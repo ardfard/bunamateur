@@ -10,6 +10,7 @@ const KANJI_TO_KANA: &[(&str, &str)] = &[
     ("上手", "じょうず"),
     ("下手", "へた"),
     ("有名", "ゆうめい"),
+    ("面白", "おもしろ"),
     ("一方", "いっぽう"),
     ("関わ", "かかわ"),
     ("お陰", "おかげ"),
@@ -368,8 +369,6 @@ const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("あります", "ある"),
     ("います", "いる"),
     ("ありません", "ない"),
-    ("じゃありませんでした", "じゃなかったです"),
-    ("じゃありません", "じゃないです"),
     ("じゃなかったです", "じゃなかった"),
     ("ではなかったです", "ではなかった"),
     ("じゃないです", "じゃない"),
@@ -1680,32 +1679,16 @@ mod tests {
             ("na-adjective", "有名じゃないです", "ゆうめいじゃないです"),
             ("suki-jouzu", "上手じゃないです", "上手ではありません"),
             ("suki-jouzu", "好きじゃないです", "すきじゃありません"),
+            ("suki-jouzu", "好きじゃないです", "好きじゃありません"),
+            ("suki-jouzu", "好きじゃないです", "好きではありません"),
+            ("i-adjective", "おもしろくないです", "面白くないです"),
+            ("i-adjective", "おもしろかったです", "面白かったです"),
+            ("amari-zenzen", "おもしろくなかったです", "面白くなかったです"),
         ] {
             assert!(
                 matches!(grade_seed_card(slug, answer, input), GradeOutcome::Correct { .. }),
                 "{slug}: {input} should be Correct against {answer}"
             );
-        }
-    }
-
-    #[test]
-    fn test_ja_arimasen_and_ja_nai_desu_are_register_variants() {
-        for (formal, conversational) in [
-            ("じゃありません", "じゃないです"),
-            ("じゃありませんでした", "じゃなかったです"),
-        ] {
-            for (input, target) in [(formal, conversational), (conversational, formal)] {
-                match grade_answer(input, target, &[], "polite") {
-                    GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
-                    other => panic!("expected register AlmostRight for {input} -> {target}, got {other:?}"),
-                }
-            }
-        }
-
-        // 好 has no kana fold, so a kanji answer with the other polite ending is a near miss, not a hard miss.
-        match grade_seed_card("suki-jouzu", "好きじゃないです", "好きじゃありません") {
-            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
-            other => panic!("expected register AlmostRight, got {other:?}"),
         }
     }
 

@@ -200,8 +200,8 @@
     },
     {
       "speaker": "A",
-      "ruby": "[歌詞|かし]が[分|わ]かりますか。",
-      "english": "Do you understand the lyrics?"
+      "ruby": "[歌|うた]が[分|わ]かりますか。",
+      "english": "Do you understand the songs?"
     },
     {
       "speaker": "B",
@@ -210,8 +210,8 @@
     },
     {
       "speaker": "A",
-      "ruby": "[私|わたし]の[姉|あね]は[日本語|にほんご]が[上手|じょうず]です。[歌詞|かし]も[分|わ]かります。",
-      "english": "My older sister is good at Japanese. She understands the lyrics too."
+      "ruby": "[私|わたし]の[姉|あね]は[日本語|にほんご]が[上手|じょうず]です。[歌|うた]も[分|わ]かります。",
+      "english": "My older sister is good at Japanese. She understands the songs too."
     }
   ],
   "checks": [

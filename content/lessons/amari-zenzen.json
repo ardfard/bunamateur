@@ -89,7 +89,7 @@
       "why": "あまり needs a negative ending. ×あまり高いです has nothing for あまり to pair with."
     },
     {
-      "wrong_ruby": "[全然|ぜんぜん][分|わ]かります。",
+      "wrong_ruby": "[全然|ぜんぜん][分|わ]かります。(Meaning: casual \"I totally get it.\")",
       "right_ruby": "[全然|ぜんぜん][分|わ]かりません。",
       "why": "In polite Japanese, 全然 pairs with a negative. 全然 with a positive word belongs to casual talk."
     },
@@ -268,7 +268,7 @@
       "why": "\"Not much\" with a verb is あまり + ません."
     },
     {
-      "prompt": "Fix: この本はあまり面白いです。",
+      "prompt": "Fix: この本はあまり面白いです。 (This book isn't very interesting.)",
       "options": [
         "この本はあまり面白いじゃないです。",
         "この本はとても面白くないです。",
