@@ -25,20 +25,25 @@ test.describe('BunAmateur Core Flows', () => {
     await expect(page.getByText('BunAmateur')).toBeVisible()
 
     // Switch to register mode if currently on sign in
-    const createAccountBtn = page.getByRole('button', { name: /create account|register|sign up/i })
-    if (await createAccountBtn.isVisible()) {
-      await createAccountBtn.click()
+    const createAccountTab = page.getByRole('button', { name: 'Create Account' })
+    if (await createAccountTab.isVisible()) {
+      await createAccountTab.click()
     }
 
-    await page.getByPlaceholder(/email/i).fill(email)
-    const usernameField = page.getByPlaceholder(/username/i)
-    if (await usernameField.isVisible()) {
-      await usernameField.fill(username)
-    }
-    await page.getByPlaceholder(/password/i).fill(password)
-    await page.getByRole('button', { name: /create account|register|sign in/i }).first().click()
+    // Auth placeholders are example values, not the word "email"/"password".
+    await page.getByPlaceholder('you@example.com').fill(email)
+    const usernameField = page.getByPlaceholder('akira_jp')
+    await expect(usernameField).toBeVisible()
+    await usernameField.fill(username)
+    await page.getByPlaceholder('At least 8 characters').fill(password)
+    await page.getByRole('button', { name: 'Create Account' }).last().click()
 
-    // Wait for authenticated top navigation
+    // New accounts land in the Setup Wizard — skip into the main app.
+    await expect(page.getByRole('button', { name: 'Skip Setup' })).toBeVisible({
+      timeout: 10_000,
+    })
+    await page.getByRole('button', { name: 'Skip Setup' }).click()
+
     const nav = page.getByRole('navigation', { name: 'Primary' })
     await expect(nav).toBeVisible({ timeout: 10_000 })
 
@@ -47,9 +52,8 @@ test.describe('BunAmateur Core Flows', () => {
     await expect(page).toHaveURL(/\/grammar$/)
     await expect(page.getByRole('heading', { name: 'Grammar Library' })).toBeVisible()
 
-    // Open first grammar point and verify URL updates to /grammar/:slug
-    const firstCard = page.locator('main button').filter({ hasText: /JLPT|N5|N4|N3|N2|N1/ }).first()
-    await firstCard.click()
+    // Open a grammar card by title prefix (structure text on other cards also mentions です).
+    await page.getByRole('button', { name: /^だ \/ です/ }).click()
     await expect(page).toHaveURL(/\/grammar\/[^/]+$/)
     await expect(page.getByText('Structure / Formation')).toBeVisible()
 
@@ -59,8 +63,12 @@ test.describe('BunAmateur Core Flows', () => {
     await expect(page).toHaveURL(deepUrl)
     await expect(page.getByText('Structure / Formation')).toBeVisible({ timeout: 10_000 })
 
+    // Close the modal so Primary nav links are clickable again.
+    await page.getByRole('button', { name: 'Close grammar detail' }).click()
+    await expect(page).toHaveURL(/\/grammar$/)
+
     // Navigate to Conjugation Dojo and verify IME mode cycling + live conversion
-    await nav.getByRole('link', { name: 'Conjugation' }).click()
+    await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Conjugation' }).click()
     await expect(page).toHaveURL(/\/conjugation$/)
     const conjInput = page.locator('form input[type="text"]')
     await conjInput.fill('tabete')
@@ -74,7 +82,7 @@ test.describe('BunAmateur Core Flows', () => {
     await expect(conjInput).toHaveValue('カップ')
 
     // Navigate to Reviews and verify shortcut legend
-    await nav.getByRole('link', { name: /Reviews/i }).click()
+    await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: /Reviews/i }).click()
     await expect(page).toHaveURL(/\/reviews/)
     await page.getByRole('button', { name: 'Cram Mode' }).click()
     await expect(page).toHaveURL(/\/reviews\?mode=cram/)

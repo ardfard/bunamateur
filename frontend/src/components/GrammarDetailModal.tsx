@@ -160,6 +160,8 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
                 </p>
               </div>
               <button
+                type="button"
+                aria-label="Close grammar detail"
                 onClick={onClose}
                 className="rounded-lg p-2 transition-colors hover:opacity-75 cursor-pointer"
                 style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}
