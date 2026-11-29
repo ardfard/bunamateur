@@ -105,6 +105,15 @@
       "ex_a_en": "I go to school.",
       "ex_b_ruby": "[本|ほん]を[読|よ]みます。",
       "ex_b_en": "I read a book."
+    },
+    {
+      "other_slug": "contrast-ni-he",
+      "label": "Coming up: へ also works",
+      "summary": "In a later lesson you'll meet へ, which also marks where you go. For go / come / return, に and へ both work.",
+      "ex_a_ruby": "[学校|がっこう]に[行|い]きます。",
+      "ex_a_en": "I go to school.",
+      "ex_b_ruby": "[学校|がっこう]へ[行|い]きます。",
+      "ex_b_en": "I go to school. (へ = え)"
     }
   ],
   "examples": [

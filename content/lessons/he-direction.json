@@ -107,12 +107,12 @@
     },
     {
       "other_slug": "contrast-ni-he",
-      "label": "に and へ for movement",
-      "summary": "へ and に both work for go / come / return.",
-      "ex_a_ruby": "[学校|がっこう]へ[行|い]きます。",
-      "ex_a_en": "I go toward school.",
-      "ex_b_ruby": "[学校|がっこう]に[行|い]きます。",
-      "ex_b_en": "I go to school."
+      "label": "に only for time",
+      "summary": "Movement accepts both に and へ; clock time takes only に.",
+      "ex_a_ruby": "[駅|えき]へ[行|い]きます。",
+      "ex_a_en": "I go to the station. (に also OK)",
+      "ex_b_ruby": "[七時|しちじ]に[起|お]きます。",
+      "ex_b_en": "I get up at seven. (に only)"
     }
   ],
   "examples": [

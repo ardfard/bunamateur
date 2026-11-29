@@ -83,7 +83,7 @@
   ],
   "contrasts": [
     {
-      "other_slug": null,
+      "other_slug": "ni-destination",
       "label": "に destination (also OK: へ)",
       "summary": "学校に行きます is fine; 学校へ行きます is the same movement scene.",
       "ex_a_ruby": "[学校|がっこう]に[行|い]きます。",

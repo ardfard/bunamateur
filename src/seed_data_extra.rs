@@ -5544,7 +5544,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                     answer: "帰りませんでした",
                     alt_answers: &["かえりませんでした"],
                     hint: "polite past negative • didn't return",
-                    english: "I didn't go home. / (Someone) didn't return.",
+                    english: "I didn't go home.",
                     nuance_note: "帰る is a u-verb → 帰ります / 帰りませんでした (not ×帰ます).",
                 },
                 SeedSentence {
@@ -5672,7 +5672,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
             caution: "×図書館に勉強します → 図書館で勉強します. Place of an action takes で, not existence に.",
             confusable_with: "に (existence location) vs で (action place).",
             pitch_note: "で is short after the place noun; stress falls on the action.",
-            match_patterns: &["で勉強します", "で飲みます", "で読みます"],
+            match_patterns: &["図書館で", "カフェで", "教室で", "家で", "学校で", "駅で", "部屋で"],
             initial_srs: 0,
             initial_due_offset_hours: None,
             initial_ghost: 0,
