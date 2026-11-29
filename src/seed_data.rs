@@ -202,7 +202,7 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
         caution: "×食べるたい / ×食べたいます. Past is たかったです, not ×たいでした. Don't use bare たい to state a third person's desire.",
         confusable_with: "ほしい (want a thing: Nがほしいです) vs 〜たい (want to do a verb: stem + たいです).",
         pitch_note: "たい carries its own drop: たべた＼いです / いきた＼いです.",
-        match_patterns: &["たいです", "たくないです", "たかったです", "たくありません"],
+        match_patterns: &["たい", "たいです", "たくない", "たくないです", "たかった", "たかったです", "たくなかったです", "たくありません"],
         initial_srs: 8,
         initial_due_offset_hours: Some(240),
         initial_ghost: 0,

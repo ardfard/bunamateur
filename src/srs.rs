@@ -14,6 +14,8 @@ const KANJI_TO_KANA: &[(&str, &str)] = &[
     ("面白", "おもしろ"),
     ("美味し", "おいし"),
     ("欲し", "ほし"),
+    ("良く", "よく"),
+    ("良か", "よか"),
     ("綺麗", "きれい"),
     ("下さい", "ください"),
     ("一方", "いっぽう"),
@@ -32,7 +34,6 @@ const KANJI_TO_KANA: &[(&str, &str)] = &[
     ("対", "たい"),
     ("代", "か"),
     ("方", "ほう"),
-    ("良", "よ"),
     ("後ろ", "うしろ"),
     ("後", "あと"),
     ("前", "まえ"),
@@ -618,12 +619,29 @@ fn is_desu_copula_pair(a: &str, b: &str) -> bool {
     )
 }
 
+/// な-adj / auxiliaries that end in い but take でした / だ legitimately.
+const NA_ADJ_OR_AUX_ENDING_I: &[&str] = &[
+    "きれい", "きらい", "ゆうめい", "みたい", "らしい", "嫌い",
+];
+
 fn desu_copula_swap_blocked(prefix: &str) -> bool {
-    prefix.ends_with("くなかった")
+    if prefix.ends_with("くなかった")
         || prefix.ends_with("かった")
         || prefix.ends_with("くない")
         || prefix.ends_with("じゃない")
         || prefix.ends_with("ではない")
+        || prefix.ends_with("ほしい")
+        || prefix == "たい"
+    {
+        return true;
+    }
+    // Present い-adj + でした/だ is ungrammatical (past is 〜かったです).
+    // Exact `たい` is already blocked; do not use ends_with("たい") so みたいでした stays OK.
+    // な-adj/aux that end in い (きれい, みたい, …) remain valid tense/register near-misses.
+    if prefix.ends_with('い') && !NA_ADJ_OR_AUX_ENDING_I.iter().any(|a| prefix.ends_with(a)) {
+        return true;
+    }
+    false
 }
 
 fn try_pair_transform(norm_in: &str, targets: &[String], pairs: &[(&str, &str)]) -> Option<bool> {
@@ -872,7 +890,8 @@ fn purpose_ni_verb_chunk(stem: &str) -> Option<&str> {
 }
 
 /// True when `norm_in` keeps a dictionary-form u-row ending on the purpose verb before
-/// に+motion (×食べるに行きます, ×かうに来ます) while `target` uses the masu stem.
+/// に+motion (×食べるに行きます, ×かうに来ます) while `target` uses the masu stem,
+/// or when the purpose chunks differ by a 1-char stem-boundary edit (×買に来ます).
 /// Needed because mixed alts like 食べにいきます make those wrong forms Levenshtein-1
 /// from an accepted target, and the masu stem-boundary guard only watches the polite tail.
 fn is_purpose_ni_dict_form_error(norm_in: &str, target: &str) -> bool {
@@ -894,15 +913,38 @@ fn is_purpose_ni_dict_form_error(norm_in: &str, target: &str) -> bool {
         .last()
         .map(|c| DICT_FORM_U_ROW.contains(&c))
         .unwrap_or(false);
-    if !in_ends_dict {
+    if in_ends_dict {
+        let target_ends_dict = chunk_t
+            .chars()
+            .last()
+            .map(|c| DICT_FORM_U_ROW.contains(&c))
+            .unwrap_or(false);
+        if !target_ends_dict {
+            return true;
+        }
+    }
+
+    // Same 1-char stem-boundary logic as is_masu_stem_boundary_error, on the
+    // purpose verb chunk (買 vs 買い, 会 vs 会い).
+    if chunk_i == chunk_t {
         return false;
     }
-    let target_ends_dict = chunk_t
-        .chars()
-        .last()
-        .map(|c| DICT_FORM_U_ROW.contains(&c))
-        .unwrap_or(false);
-    !target_ends_dict
+    let in_chars: Vec<char> = chunk_i.chars().collect();
+    let t_chars: Vec<char> = chunk_t.chars().collect();
+    if levenshtein_chars(chunk_i, chunk_t) != 1 {
+        return false;
+    }
+    if in_chars.len() == t_chars.len() {
+        let n = in_chars.len();
+        return n > 0 && in_chars[..n - 1] == t_chars[..n - 1] && in_chars[n - 1] != t_chars[n - 1];
+    }
+    if in_chars.len() == t_chars.len() + 1 {
+        return chunk_i.starts_with(chunk_t);
+    }
+    if t_chars.len() == in_chars.len() + 1 {
+        return chunk_t.starts_with(chunk_i);
+    }
+    false
 }
 
 /// Known wrong readings/forms that must grade Incorrect (never typo forgiveness).
@@ -1055,6 +1097,8 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     // Suffix pairs match real cloze targets (たいです / たかったです).
     ("たいます", "たいです"),
     ("たいでした", "たかったです"),
+    ("たいでした", "たいです"),
+    ("たいだ", "たいです"),
     // Full-phrase pairs for handmade targets / longer answers.
     ("たべるたい", "たべたい"),
     ("たべるたいです", "たべたいです"),
@@ -1092,6 +1136,19 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("安いなりません", "安くなりません"),
     ("あたたかいなりました", "あたたかくなりました"),
     ("暖かいなりました", "暖かくなりました"),
+    // Dropped く before なる (たかなります / やすなりません / あたたかなりました)
+    ("たかなります", "たかくなります"),
+    ("たかなります", "高くなります"),
+    ("高なります", "高くなります"),
+    ("やすなりません", "やすくなりません"),
+    ("安なりません", "安くなりません"),
+    ("あたたかなりました", "あたたかくなりました"),
+    ("暖かなりました", "暖かくなりました"),
+    // Unit 5 present い-adj + でした/だ (belt-and-suspenders with desu_copula_swap_blocked)
+    ("やすいでした", "やすいです"),
+    ("安いでした", "安いです"),
+    ("やすいだ", "やすいです"),
+    ("安いだ", "安いです"),
 ];
 // Note: じっぷん is a valid alternate of じゅっぷん — do not list it as incorrect.
 // Note: ななじ is accepted for 七時 (textbook しちじ remains canonical).
@@ -1981,7 +2038,34 @@ mod tests {
             ("tai", "食べたくないです", "食べたいません"),
             ("tai", "食べたくないです", "たべたいません"),
             ("tai", "たいです", "たいます"),
+            ("tai", "たいです", "たいでした"),
+            ("tai", "たいです", "たいだ"),
             ("tai", "たかったです", "たいでした"),
+            ("hoshii", "ほしいです", "ほしいでした"),
+            ("hoshii", "ほしいです", "ほしいだ"),
+            ("hoshii", "ほしいです", "欲しいでした"),
+            ("yori-hou-ga", "安いです", "安いでした"),
+            ("yori-hou-ga", "安いです", "安いだ"),
+            ("yori-hou-ga", "安いです", "やすいでした"),
+            ("yori-hou-ga", "安いです", "やすいだ"),
+            ("yori-hou-ga", "電車のほうが早いです", "電車のほうが早いでした"),
+            ("yori-hou-ga", "電車のほうが早いです", "電車のほうが早いだ"),
+            ("ichiban", "一番安いです", "一番安いでした"),
+            ("ichiban", "一番安いです", "一番安いだ"),
+            ("ichiban", "一番高いです", "一番高いでした"),
+            ("ichiban", "一番高いです", "一番高いだ"),
+            ("ichiban", "一番背が高いです", "一番背が高いでした"),
+            ("ichiban", "一番背が高いです", "一番背が高いだ"),
+            ("ni-iku", "買いに来ます", "買に来ます"),
+            ("ni-iku", "買いに来ます", "買にきます"),
+            ("ni-iku", "会いに行きます", "会に行きます"),
+            ("ni-iku", "会いに行きます", "会にいきます"),
+            ("naru", "高くなります", "たかなります"),
+            ("naru", "高くなります", "高なります"),
+            ("naru", "安くなりません", "やすなりません"),
+            ("naru", "安くなりません", "安なりません"),
+            ("naru", "暖かくなりました", "あたたかなりました"),
+            ("naru", "暖かくなりました", "暖かなりました"),
             ("naru", "よくなります", "よいなります"),
             ("naru", "よくなります", "いいなります"),
         ] {
@@ -1995,6 +2079,8 @@ mod tests {
         // Classic near-misses that are Levenshtein-1 (or pedagogical hard-fails) vs the target.
         for (input, target) in [
             ("たかいなります", "たかくなります"),
+            ("たかなります", "たかくなります"),
+            ("高なります", "高くなります"),
             ("高いになります", "高くなります"),
             ("きれくなります", "きれいになります"),
             ("たべるたい", "たべたい"),
@@ -2006,12 +2092,24 @@ mod tests {
             ("がくせいくなります", "がくせいになります"),
             ("よいなります", "よくなります"),
             ("いいなります", "よくなります"),
+            ("やすなりません", "やすくなりません"),
+            ("あたたかなりました", "あたたかくなりました"),
         ] {
             assert_eq!(
                 grade_answer(input, target, &[], "unit5"),
                 GradeOutcome::Incorrect,
                 "{input} must not be forgiven against {target}"
             );
+        }
+
+        // な-adj / みたい + でした remain tense near-misses (not blocked by い-adj guard).
+        match grade_answer("きれいでした", "きれいです", &[], "unit5") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+            other => panic!("expected tense AlmostRight for きれいでした, got {other:?}"),
+        }
+        match grade_answer("みたいでした", "みたいです", &[], "unit5") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+            other => panic!("expected tense AlmostRight for みたいでした, got {other:?}"),
         }
     }
 

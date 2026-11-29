@@ -79,7 +79,7 @@
     {
       "wrong_ruby": "[寿司|すし]を[食|た]べるたいです。",
       "right_ruby": "[寿司|すし]を[食|た]べたいです。",
-      "why": "たい attaches to the ます-stem ([食|た]べ), never the dictionary form. ×食べるたい is wrong."
+      "why": "たい attaches to the ます-stem (食べ), never the dictionary form. ×食べるたい is wrong."
     },
     {
       "wrong_ruby": "[映画|えいが]を[見|み]たいます。",

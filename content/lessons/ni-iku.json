@@ -79,7 +79,7 @@
     {
       "wrong_ruby": "[食|た]べるに[行|い]きます。",
       "right_ruby": "[食|た]べに[行|い]きます。",
-      "why": "Use the ます-stem ([食|た]べ), never the dictionary form. ×食べるに行きます is wrong."
+      "why": "Use the ます-stem (食べ), never the dictionary form. ×食べるに行きます is wrong."
     },
     {
       "wrong_ruby": "[食|た]べますに[行|い]きます。",
@@ -89,7 +89,7 @@
     {
       "wrong_ruby": "[買|か]うに[来|き]ます。",
       "right_ruby": "[買|か]いに[来|き]ます。",
-      "why": "u-verbs use the ます-stem: [買|か]います → [買|か]い, then に来ます."
+      "why": "u-verbs use the ます-stem: 買います → 買い, then に来ます."
     },
     {
       "wrong_ruby": "[学校|がっこう]に[勉強|べんきょう]しますに[行|い]きます。",
@@ -99,7 +99,7 @@
     {
       "wrong_ruby": "[見|み]ますに[映画|えいが]に[行|い]きます。",
       "right_ruby": "[映画|えいが]を[見|み]に[行|い]きます。",
-      "why": "Purpose is stem + に before the movement verb: [見|み]に行きます. Put the object with を if you name it."
+      "why": "Purpose is stem + に before the movement verb: 見に行きます. Put the object with を if you name it."
     }
   ],
   "contrasts": [

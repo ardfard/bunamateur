@@ -34,7 +34,7 @@
         "この[町|まち]が[一番|いちばん][静|しず]かです。"
       ],
       [
-        "好き",
+        "[好|す]き",
         "[一番|いちばん][好|す]きです",
         "[色|いろ]の[中|なか]で[青|あお]が[一番|いちばん][好|す]きです。"
       ]
@@ -79,7 +79,7 @@
     {
       "wrong_ruby": "[秋|あき]が[好|す]き[一番|いちばん]です。",
       "right_ruby": "[秋|あき]が[一番|いちばん][好|す]きです。",
-      "why": "[一番|いちばん] comes before the adjective or 好き, not after."
+      "why": "一番 comes before the adjective or 好き, not after."
     },
     {
       "wrong_ruby": "[季節|きせつ]の[中|なか]に[秋|あき]が[一番|いちばん][好|す]きです。",
@@ -89,7 +89,7 @@
     {
       "wrong_ruby": "この[中|なか]でどれが[一番|いちばん]ですか[安|やす]い。",
       "right_ruby": "この[中|なか]でどれが[一番|いちばん][安|やす]いですか。",
-      "why": "[一番|いちばん] and the adjective stay together before ですか."
+      "why": "一番 and the adjective stay together before ですか."
     },
     {
       "wrong_ruby": "[犬|いぬ]と[猫|ねこ]の[中|なか]で[猫|ねこ]が[一番|いちばん][好|す]きです。(Meaning: comparing only those two.)",
