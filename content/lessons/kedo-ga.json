@@ -81,9 +81,9 @@
       "why": "い-adjectives attach directly. Do not insert だ after an い-adjective."
     },
     {
-      "wrong_ruby": "[雨|あめ]が[降|ふ]るが、[試合|しあい]はあります。",
-      "right_ruby": "[雨|あめ]が[降|ふ]るけど、[試合|しあい]はあります。",
-      "why": "Bare が after a plain verb is stiff here; everyday conversation normally uses けど."
+      "wrong_ruby": "[学生|がくせい]なけど、[毎日|まいにち]アルバイトをしています。",
+      "right_ruby": "[学生|がくせい]だけど、[毎日|まいにち]アルバイトをしています。",
+      "why": "Nouns take だ, not な, before けど."
     }
   ],
   "contrasts": [
@@ -162,8 +162,8 @@
       "note": "negative contrast"
     },
     {
-      "ruby": "[学生|がくせい]だけれど、[日本語|にほんご]の[勉強|べんきょう]は[楽|たの]しいです。",
-      "english": "I am a student, but studying Japanese is fun.",
+      "ruby": "[学生|がくせい]だけれど、[毎日|まいにち][働|はたら]いています。",
+      "english": "I am a student, but I work every day.",
       "note": "longer conversational form"
     }
   ],
@@ -234,11 +234,11 @@
       "prompt": "Fix the mistake: この[店|みせ]は[高|たか]いだけど、[人気|にんき]です。",
       "options": [
         "この[店|みせ]は[高|たか]いけど、[人気|にんき]です。",
-        "この[店|みせ]は[高|たか]いですが、[人気|にんき]です。",
-        "この[店|みせ]は[高|たか]いだが、[人気|にんき]です。"
+        "この[店|みせ]は[高|たか]くけど、[人気|にんき]です。",
+        "この[店|みせ]は[高|たか]いなけど、[人気|にんき]です。"
       ],
       "answer_idx": 0,
-      "why": "An い-adjective takes けど directly: 高いけど."
+      "why": "An い-adjective takes けど directly: 高いけど. Do not use くけど or なけど."
     }
   ],
   "related": {

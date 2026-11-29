@@ -110,9 +110,9 @@
       "label": "なので vs だ + から",
       "summary": "Nouns / な-adjectives use な before ので, but だ before plain から.",
       "ex_a_ruby": "[明日|あした]はテストなので、[先|さき]に[失礼|しつれい]します。",
-      "ex_a_en": "Tomorrow is a test, so I will excuse myself first. (なので)",
+      "ex_a_en": "I have a test tomorrow, so I will excuse myself first. (なので)",
       "ex_b_ruby": "[明日|あした]はテストだから、[先|さき]に[帰|かえ]る。",
-      "ex_b_en": "Tomorrow is a test, so I am going home first. (だから)"
+      "ex_b_en": "I have a test tomorrow, so I am going home first. (だから)"
     }
   ],
   "examples": [

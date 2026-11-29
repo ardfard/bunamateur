@@ -163,7 +163,7 @@
     },
     {
       "ruby": "[明日|あした]はテストだから、[先|さき]に[帰|かえ]る。",
-      "english": "Tomorrow is a test, so I am going home first.",
+      "english": "I have a test tomorrow, so I am going home first.",
       "note": "casual direct reason"
     }
   ],
@@ -231,7 +231,7 @@
       "why": "With a noun and から, the correct form is だから."
     },
     {
-      "prompt": "[熱|ねつ]がある（　）、[今日|きょう]は[休|やす]んでもいいですか。",
+      "prompt": "[熱|ねつ]がある（　）、[今日|きょう]は[休|やす]んでもいいですか。 (polite request to your teacher)",
       "options": [
         "ので",
         "から",

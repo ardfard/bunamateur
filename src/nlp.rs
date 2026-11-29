@@ -519,16 +519,36 @@ pub fn match_pattern_against_analysis(
     }
     if cleaned == "が" {
         for (idx, tok) in tokens.iter().enumerate() {
+            let clause_boundary = |next: &AnalyzedToken| {
+                next.pos == "punctuation" || next.surface == "、" || next.surface == "。"
+            };
             if tok.surface == "が"
                 && tokens
                     .get(idx.wrapping_sub(1))
                     .filter(|_| idx > 0)
                     .is_some_and(allowed_prev_predicate)
-                && tokens.get(idx + 1).is_some_and(|next| {
-                    next.pos == "punctuation" || next.surface == "、" || next.surface == "。"
-                })
+                && tokens.get(idx + 1).is_some_and(clause_boundary)
             {
                 return Some("が".to_string());
+            }
+            // noun/na-adj + だ + が (written contrastive だが)
+            if tok.surface == "だ"
+                && tokens.get(idx + 1).is_some_and(|next| next.surface == "が")
+                && tokens
+                    .get(idx.wrapping_sub(1))
+                    .filter(|_| idx > 0)
+                    .is_some_and(|prev| prev.pos == "noun" || prev.pos == "na-adj")
+                && tokens.get(idx + 2).is_some_and(clause_boundary)
+            {
+                return Some("だが".to_string());
+            }
+            if tok.surface == "だが"
+                && tokens
+                    .get(idx.wrapping_sub(1))
+                    .filter(|_| idx > 0)
+                    .is_some_and(|prev| prev.pos == "noun" || prev.pos == "na-adj")
+            {
+                return Some("だが".to_string());
             }
         }
         return None;
@@ -539,11 +559,23 @@ pub fn match_pattern_against_analysis(
             let split_nano_de = cleaned == "なので"
                 && tok.surface == "な"
                 && tokens.get(idx + 1).is_some_and(|next| next.surface == "ので");
-            if (bare_hit || split_nano_de)
-                && tokens
+            let nano_ok = cleaned == "なので" && (bare_hit || split_nano_de);
+            let node_ok = cleaned == "ので" && bare_hit;
+            let prev_ok = if nano_ok {
+                // noun/na-adj + なので (な attaches to the noun/na-adj, not a predicate)
+                idx == 0
+                    || tokens.get(idx.wrapping_sub(1)).is_some_and(|prev| {
+                        prev.pos == "noun" || prev.pos == "na-adj"
+                    })
+            } else if node_ok {
+                tokens
                     .get(idx.wrapping_sub(1))
                     .filter(|_| idx > 0)
-                    .is_some_and(allowed_prev_predicate)
+                    .is_some_and(&allowed_prev_predicate)
+            } else {
+                false
+            };
+            if prev_ok
                 && !(tokens.get(idx + 1).is_some_and(|next| next.surface == "も" || next.surface == "す"))
                 && !(split_nano_de && tokens.get(idx + 2).is_some_and(|next| next.surface == "す"))
             {
@@ -595,12 +627,12 @@ pub fn match_pattern_against_analysis(
                 }
             }
         }
-        if plain_text.contains("なにも") && !plain_text.contains("なにもかも") {
+        if kana_phrase_at_boundary(plain_text, "なにも") && !plain_text.contains("なにもかも") {
             return Some("なにも".to_string());
         }
         return None;
     }
-    if cleaned == "何か" && plain_text.contains("なにか") {
+    if cleaned == "何か" && kana_phrase_at_boundary(plain_text, "なにか") {
         return Some("なにか".to_string());
     }
 
@@ -1817,6 +1849,38 @@ fn is_jp_punctuation(c: char) -> bool {
                 | '/'
                 | '　'
         )
+}
+
+/// True when `phrase` occurs at a text/token boundary (sentence start, punctuation,
+/// space, or particle), not mid-word hiragana (e.g. ん+なにか inside みんなにか…).
+fn kana_phrase_at_boundary(text: &str, phrase: &str) -> bool {
+    if phrase.is_empty() {
+        return false;
+    }
+    let is_particle_boundary = |c: char| {
+        matches!(
+            c,
+            'は' | 'が' | 'を' | 'も' | 'に' | 'へ' | 'で' | 'と' | 'や' | 'の'
+        )
+    };
+    let mut search_from = 0;
+    while let Some(rel) = text[search_from..].find(phrase) {
+        let abs = search_from + rel;
+        let at_boundary = if abs == 0 {
+            true
+        } else {
+            let before = text[..abs].chars().next_back().unwrap_or('\0');
+            is_jp_punctuation(before)
+                || is_particle_boundary(before)
+                || !is_hiragana(before)
+        };
+        if at_boundary {
+            return true;
+        }
+        let step = phrase.chars().next().map(|c| c.len_utf8()).unwrap_or(1);
+        search_from = abs + step;
+    }
+    false
 }
 
 fn kana_char_to_hiragana(c: char) -> char {
@@ -3979,6 +4043,10 @@ mod tests {
         check_match("だれもいません。", "誰も");
         check_match("なにか飲みますか。", "何か");
         check_match("なにも食べません。", "何も");
+        check_match("学生なので、割引があります。", "なので");
+        check_match("静かなので、ここで勉強します。", "なので");
+        check_match("雨なので、行きません。", "なので");
+        check_match("学生だが、働いている。", "が");
         check_match("だれかいますか。", "誰か");
         check_match("生活が大変なわけではありません。", "わけではない");
         check_match("遅れるわけにはいきません。", "わけにはいかない");
@@ -4104,6 +4172,8 @@ mod tests {
         check_no_match("そのつもりではありません。", "つもりだ");
         check_no_match("何回日本へ行きましたか。", "何か");
         check_no_match("何もかも忘れました。", "何も");
+        check_no_match("みんなにかさをかしました。", "何か");
+        check_no_match("みんなにもはなしました。", "何も");
         check_no_match("誰が来ましたか。", "誰か");
         check_no_match("誰でもできます。", "誰も");
         check_no_match("どこもきれいです。", "どこにも");
