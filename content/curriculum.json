@@ -653,7 +653,7 @@
           "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 44
         },
         {
@@ -666,7 +666,7 @@
           "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 45
         },
         {
@@ -679,7 +679,7 @@
           "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 46
         },
         {
@@ -731,7 +731,7 @@
           "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 50
         },
         {
@@ -745,7 +745,7 @@
           "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 51
         }
       ]
@@ -3261,10 +3261,11 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 103,
+    "seed_slug_count": 108,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
+      "adj-te",
       "amari-zenzen",
       "aru-iru",
       "ato-de",
@@ -3330,13 +3331,17 @@
       "position-nouns",
       "sei-de",
       "shi-listing",
+      "soshite-sorekara",
       "sou-da-hearsay",
       "suki-jouzu",
       "ta-koto-ga-aru",
       "tai",
       "tame-ni",
       "tara-conditional",
+      "te-form",
       "te-iru",
+      "te-kara",
+      "te-kudasai",
       "te-kureru",
       "te-miru",
       "te-mo-ii",
