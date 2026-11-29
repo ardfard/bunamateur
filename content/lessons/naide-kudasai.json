@@ -1,0 +1,280 @@
+{
+  "meaning": "〜ないでください · please don't (polite negative request)",
+  "gist": "ない-form + でください asks someone not to do something: [食|た]べないでください / [行|い]かないでください / しないでください / [来|こ]ないでください. This is a soft request, not a hard rule. Contrast [食|た]べてください (please do) and [食|た]べてはいけません (must not).",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "ru-verb",
+        "ない-stem + ないでください",
+        "[食|た]べないでください / [見|み]ないでください"
+      ],
+      [
+        "u-verb",
+        "ない-form + でください",
+        "[行|い]かないでください / [書|か]かないでください / [飲|の]まないでください"
+      ],
+      [
+        "する",
+        "しないでください",
+        "[心配|しんぱい]しないでください / [宿題|しゅくだい]をしないでください"
+      ],
+      [
+        "[来|く]る",
+        "[来|こ]ないでください",
+        "[八時|はちじ]より[早|はや]く[来|こ]ないでください"
+      ],
+      [
+        "Softer ask",
+        "ないで + くださいませんか",
+        "[窓|まど]を[開|あ]けないでくださいませんか"
+      ]
+    ],
+    "note": "Build from the ない-form, then add でください — not てください. ×[食|た]べないてください and ×[食|た]べなくでください are wrong. [来|く]る → [来|こ]ないでください. する → しないでください."
+  },
+  "explanation": "ないでください is the polite \"please don't 〜\" request. Take the ない-form you know from plain speech and add でください: [食|た]べないでください, [書|か]かないでください, [飲|の]まないでください. Irregulars: しないでください, [来|こ]ないでください. The connector is で, not て — ×[食|た]べないてください mixes the positive て-request shape into a negative. Also avoid ×[食|た]べなくでください; なく belongs to other patterns. Soften with くださいませんか: [窓|まど]を[開|あ]けないでくださいませんか. てください asks someone to do the action. てはいけません states a rule that the action is forbidden. ないでください asks politely that they not do it.",
+  "senses": [
+    {
+      "label": "Basic \"please don't\"",
+      "body": "ない-form + でください.",
+      "example_ruby": "ここで[写真|しゃしん]を[撮|と]らないでください。",
+      "example_en": "Please don't take photos here."
+    },
+    {
+      "label": "Classroom / care requests",
+      "body": "Common soft warnings and reminders.",
+      "example_ruby": "[心配|しんぱい]しないでください。",
+      "example_en": "Please don't worry."
+    },
+    {
+      "label": "来る → 来ないでください",
+      "body": "ない-form of [来|く]る is [来|こ]ない.",
+      "example_ruby": "[明日|あした]は[来|こ]ないでください。",
+      "example_en": "Please don't come tomorrow."
+    },
+    {
+      "label": "する → しないでください",
+      "body": "する becomes しないでください.",
+      "example_ruby": "[夜|よる][遅|おそ]くまでゲームをしないでください。",
+      "example_en": "Please don't play games late into the night."
+    },
+    {
+      "label": "Softer ないでくださいませんか",
+      "body": "Same negative request, gentler.",
+      "example_ruby": "[窓|まど]を[開|あ]けないでくださいませんか。",
+      "example_en": "Could you not open the window, please?"
+    }
+  ],
+  "register_context": "ないでください is the default polite negative request for class, shops, and careful speech. すみません often comes first: すみません、[写真|しゃしん]を[撮|と]らないでください. Signs and hard rules often use てはいけません instead. Bare negative commands exist later — stay with ないでください for polite asks.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[食|た]べなくでください。",
+      "right_ruby": "[食|た]べないでください。",
+      "why": "Use the ない-form + でください. ×食べなくでください swaps in なく from other patterns."
+    },
+    {
+      "wrong_ruby": "[食|た]べないてください。",
+      "right_ruby": "[食|た]べないでください。",
+      "why": "Negative requests take でください, not てください. ×食べないてください mixes the positive て-shape."
+    },
+    {
+      "wrong_ruby": "[来|き]ないでください。",
+      "right_ruby": "[来|こ]ないでください。",
+      "why": "来る → 来ない (こない). The ない-form vowel is こ, not き."
+    },
+    {
+      "wrong_ruby": "[食|た]べませんでください。",
+      "right_ruby": "[食|た]べないでください。",
+      "why": "Attach でください to the plain ない-form, not to ません."
+    },
+    {
+      "wrong_ruby": "[書|か]いてないでください。",
+      "right_ruby": "[書|か]かないでください。",
+      "why": "Start from the ない-form 書かない, then add でください. Do not build from the て-form."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "te-kudasai",
+      "label": "ないでください vs てください",
+      "summary": "ないでください asks someone not to do it. てください asks them to do it.",
+      "ex_a_ruby": "[窓|まど]を[開|あ]けないでください。",
+      "ex_a_en": "Please don't open the window.",
+      "ex_b_ruby": "[窓|まど]を[開|あ]けてください。",
+      "ex_b_en": "Please open the window."
+    },
+    {
+      "other_slug": "te-wa-ikenai",
+      "label": "ないでください vs てはいけません",
+      "summary": "ないでください is a polite request not to. てはいけません is a rule: you must not.",
+      "ex_a_ruby": "ここで[写真|しゃしん]を[撮|と]らないでください。",
+      "ex_a_en": "Please don't take photos here.",
+      "ex_b_ruby": "ここで[写真|しゃしん]を[撮|と]ってはいけません。",
+      "ex_b_en": "You must not take photos here."
+    },
+    {
+      "other_slug": null,
+      "label": "しないでください vs 来ないでください",
+      "summary": "Irregular ない-forms stay irregular before でください.",
+      "ex_a_ruby": "[心配|しんぱい]しないでください。",
+      "ex_a_en": "Please don't worry.",
+      "ex_b_ruby": "[明日|あした]は[来|こ]ないでください。",
+      "ex_b_en": "Please don't come tomorrow."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "ここで[写真|しゃしん]を[撮|と]らないでください。",
+      "english": "Please don't take photos here.",
+      "note": "u-verb · ないでください"
+    },
+    {
+      "ruby": "[心配|しんぱい]しないでください。",
+      "english": "Please don't worry.",
+      "note": "する → しないで"
+    },
+    {
+      "ruby": "[明日|あした]は[来|こ]ないでください。",
+      "english": "Please don't come tomorrow.",
+      "note": "来る → 来ないで"
+    },
+    {
+      "ruby": "このケーキを[食|た]べないでください。",
+      "english": "Please don't eat this cake.",
+      "note": "ru-verb"
+    },
+    {
+      "ruby": "[名前|なまえ]を[書|か]かないでください。",
+      "english": "Please don't write your name.",
+      "note": "く-verb ない-form"
+    },
+    {
+      "ruby": "[教室|きょうしつ]で[走|はし]らないでください。",
+      "english": "Please don't run in the classroom.",
+      "note": "soft classroom request"
+    },
+    {
+      "ruby": "[窓|まど]を[開|あ]けないでください。",
+      "english": "Please don't open the window.",
+      "note": "ru-verb request"
+    },
+    {
+      "ruby": "コーヒーを[飲|の]まないでください。",
+      "english": "Please don't drink the coffee.",
+      "note": "む → まないで"
+    },
+    {
+      "ruby": "[夜|よる][遅|おそ]くまでゲームをしないでください。",
+      "english": "Please don't play games late into the night.",
+      "note": "しないでください"
+    },
+    {
+      "ruby": "すみません、[写真|しゃしん]を[撮|と]らないでください。",
+      "english": "Excuse me, please don't take a photo.",
+      "note": "すみません + negative request"
+    },
+    {
+      "ruby": "[窓|まど]を[開|あ]けないでくださいませんか。",
+      "english": "Could you not open the window, please?",
+      "note": "softer"
+    },
+    {
+      "ruby": "[秘密|ひみつ]ですから、[誰|だれ]にも[言|い]わないでください。",
+      "english": "It's a secret, so please don't tell anyone.",
+      "note": "言わないでください"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "ここで[写真|しゃしん]を[撮|と]ってもいいですか。",
+      "english": "May I take photos here?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "すみません、[撮|と]らないでください。",
+      "english": "Sorry — please don't take any."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[外|そと]ならいいですか。",
+      "english": "Is outside okay?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい、[外|そと]では[撮|と]ってください。",
+      "english": "Yes, please take them outside."
+    },
+    {
+      "speaker": "A",
+      "ruby": "わかりました。[中|なか]では[撮|と]りません。",
+      "english": "Understood. I won't take any inside."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "食べる → please don't eat.",
+      "options": [
+        "食べないでください",
+        "食べなくでください",
+        "食べないてください"
+      ],
+      "answer_idx": 0,
+      "why": "ない-form + でください: 食べないでください."
+    },
+    {
+      "prompt": "来る → please don't come.",
+      "options": [
+        "来ないでください",
+        "来てないでください",
+        "来ないてください"
+      ],
+      "answer_idx": 0,
+      "why": "来る → 来ないでください (こないで)."
+    },
+    {
+      "prompt": "する → please don't worry (心配).",
+      "options": [
+        "心配しないでください",
+        "心配しなくてください",
+        "心配しませんでください"
+      ],
+      "answer_idx": 0,
+      "why": "する → しないでください."
+    },
+    {
+      "prompt": "Please open the window. (positive request)",
+      "options": [
+        "窓を開けてください",
+        "窓を開けないでください",
+        "窓を開けてはいけません"
+      ],
+      "answer_idx": 0,
+      "why": "Positive request uses てください."
+    },
+    {
+      "prompt": "Fix: 書かないてください。",
+      "options": [
+        "書かないでください。",
+        "書いてないでください。",
+        "書かなくでください。"
+      ],
+      "answer_idx": 0,
+      "why": "Negative requests take でください, not てください."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-nonpast",
+      "te-kudasai"
+    ],
+    "next": [
+      "noun-modifier"
+    ]
+  },
+  "lesson_version": 1
+}

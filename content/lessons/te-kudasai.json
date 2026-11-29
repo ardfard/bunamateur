@@ -130,6 +130,15 @@
       "ex_a_en": "Please sit down.",
       "ex_b_ruby": "ここに[座|すわ]ります。",
       "ex_b_en": "I'll sit here."
+    },
+    {
+      "other_slug": "naide-kudasai",
+      "label": "てください vs ないでください",
+      "summary": "てください asks someone to do it. ないでください asks them not to.",
+      "ex_a_ruby": "[窓|まど]を[開|あ]けてください。",
+      "ex_a_en": "Please open the window.",
+      "ex_b_ruby": "[窓|まど]を[開|あ]けないでください。",
+      "ex_b_en": "Please don't open the window."
     }
   ],
   "examples": [

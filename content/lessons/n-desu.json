@@ -1,0 +1,282 @@
+{
+  "meaning": "〜んです / 〜のです · explaining / seeking an explanation",
+  "gist": "Plain form + んです (or のです) adds an explanatory tone: [疲|つか]れたんです, [行|い]くんです. Nouns and な-adjectives take なんです ([学生|がくせい]なんです / [静|しず]かなんです). い-adjectives and verbs attach directly ([高|たか]いんです / [食|た]べるんです). Questions like どうしたんですか seek a reason. Casual: 〜の? / 〜んだ.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb (plain)",
+        "V普通形 + んです / のです",
+        "[行|い]くんです / [行|い]ったんです / [行|い]かないんです"
+      ],
+      [
+        "い-adjective",
+        "い-adj + んです",
+        "[忙|いそが]しいんです / [高|たか]かったんです"
+      ],
+      [
+        "な-adjective",
+        "な-adj + なんです",
+        "[静|しず]かなんです / [元気|げんき]なんです"
+      ],
+      [
+        "Noun",
+        "N + なんです",
+        "[学生|がくせい]なんです / [雨|あめ]なんです"
+      ],
+      [
+        "Seeking reason",
+        "どうしたんですか / …んですか",
+        "どうしたんですか。[熱|ねつ]があるんです。"
+      ],
+      [
+        "Casual",
+        "〜の? / 〜んだ / 〜なの?",
+        "[行|い]くの? / [疲|つか]れたんだ / [学生|がくせい]なの?"
+      ]
+    ],
+    "note": "んです and のです are the same grammar; んです is more common in speech. Nouns and な-adjectives need な → なんです (×[学生|がくせい]んです / ×[静|しず]かんです). Attach to plain forms only — never ×[行|い]きますんです."
+  },
+  "explanation": "んです (from のです) frames the sentence as an explanation or as a prompt for one. After verbs and い-adjectives, add んです to the plain form: [疲|つか]れたんです, [忙|いそが]しいんです, [行|い]かないんです. After nouns and な-adjectives, use なんです: [学生|がくせい]なんです, [静|しず]かなんです. Asking どうしたんですか invites a reason; answering with …んです supplies it. Casual speech shortens this to の? / んだ / なの?: [行|い]くの?, [疲|つか]れたんだ, [学生|がくせい]なの?. Overusing んです on every sentence sounds heavy — save it for explaining, clarifying, or asking why.",
+  "senses": [
+    {
+      "label": "Giving an explanation",
+      "body": "Plain + んです supplies the reason or background.",
+      "example_ruby": "[今日|きょう]は[早|はや]く[帰|かえ]ります。[疲|つか]れたんです。",
+      "example_en": "I'm going home early today. I'm tired (you see)."
+    },
+    {
+      "label": "Seeking an explanation",
+      "body": "…んですか / どうしたんですか asks for the story.",
+      "example_ruby": "どうしたんですか。",
+      "example_en": "What happened? / What's wrong?"
+    },
+    {
+      "label": "Noun / な-adj → なんです",
+      "body": "Insert な before んです.",
+      "example_ruby": "[私|わたし]は[学生|がくせい]なんです。",
+      "example_en": "I'm a student (you see / that's the situation)."
+    },
+    {
+      "label": "い-adj / verb → んです",
+      "body": "Attach んです directly to the plain form.",
+      "example_ruby": "このかばんはちょっと[高|たか]いんです。",
+      "example_en": "This bag is a little expensive (that's why…)."
+    },
+    {
+      "label": "Casual の / んだ",
+      "body": "Friends drop です: の? / んだ / なの?.",
+      "example_ruby": "[今日|きょう]は[行|い]かないんだ。",
+      "example_en": "I'm not going today (casual explanation)."
+    }
+  ],
+  "register_context": "んです / のです is polite explanatory speech — natural with teachers, clerks, and careful conversation. のです sounds a bit more formal or written; んです dominates everyday polite talk. Casual: の? for questions, んだ / なの for statements. Do not stack んです on every line; bare ます / です sentences still carry most conversation.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[学生|がくせい]んです。",
+      "right_ruby": "[学生|がくせい]なんです。",
+      "why": "Nouns need なんです. ×学生んです drops な."
+    },
+    {
+      "wrong_ruby": "[静|しず]かんです。",
+      "right_ruby": "[静|しず]かなんです。",
+      "why": "な-adjectives also need なんです. ×静かんです is missing な."
+    },
+    {
+      "wrong_ruby": "[行|い]きますんです。",
+      "right_ruby": "[行|い]くんです。",
+      "why": "Attach んです to the plain form, not to ます."
+    },
+    {
+      "wrong_ruby": "[忙|いそが]しいなんです。",
+      "right_ruby": "[忙|いそが]しいんです。",
+      "why": "い-adjectives take んです directly — no な."
+    },
+    {
+      "wrong_ruby": "[雨|あめ]だんです。",
+      "right_ruby": "[雨|あめ]なんです。",
+      "why": "Before んです, nouns use な (なんです), not だ."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "んです vs bare ます / です",
+      "summary": "んです adds \"here's why / that's the situation.\" Bare ます / です just states the fact.",
+      "ex_a_ruby": "[疲|つか]れたんです。",
+      "ex_a_en": "I'm tired (that's why / you see).",
+      "ex_b_ruby": "[疲|つか]れました。",
+      "ex_b_en": "I got tired. (plain fact)"
+    },
+    {
+      "other_slug": null,
+      "label": "なんです vs んです",
+      "summary": "Nouns and な-adjectives need なんです. Verbs and い-adjectives take んです.",
+      "ex_a_ruby": "[学生|がくせい]なんです。",
+      "ex_a_en": "I'm a student (なんです).",
+      "ex_b_ruby": "[忙|いそが]しいんです。",
+      "ex_b_en": "I'm busy (んです)."
+    },
+    {
+      "other_slug": null,
+      "label": "Polite んです vs casual んだ / の",
+      "summary": "んです is polite. Friends use んだ / の? / なの?.",
+      "ex_a_ruby": "[今日|きょう]は[行|い]かないんです。",
+      "ex_a_en": "I'm not going today (polite explanation).",
+      "ex_b_ruby": "[今日|きょう]は[行|い]かないんだ。",
+      "ex_b_en": "I'm not going today (casual)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[今日|きょう]は[早|はや]く[帰|かえ]ります。[疲|つか]れたんです。",
+      "english": "I'm going home early today. I'm tired (you see).",
+      "note": "verb past + んです"
+    },
+    {
+      "ruby": "どうしたんですか。",
+      "english": "What happened? / What's wrong?",
+      "note": "seeking explanation"
+    },
+    {
+      "ruby": "[私|わたし]は[学生|がくせい]なんです。",
+      "english": "I'm a student (that's the situation).",
+      "note": "noun + なんです"
+    },
+    {
+      "ruby": "このへやは[静|しず]かなんです。",
+      "english": "This room is quiet (you see).",
+      "note": "な-adj + なんです"
+    },
+    {
+      "ruby": "このかばんはちょっと[高|たか]いんです。",
+      "english": "This bag is a little expensive (that's why…).",
+      "note": "い-adj + んです"
+    },
+    {
+      "ruby": "[明日|あした]は[試験|しけん]があるんです。",
+      "english": "I have an exam tomorrow (that's why…).",
+      "note": "verb + んです"
+    },
+    {
+      "ruby": "[雨|あめ]なんです。[出|で]かけません。",
+      "english": "It's rain (you see). I won't go out.",
+      "note": "noun explanation"
+    },
+    {
+      "ruby": "[今日|きょう]は[行|い]かないんです。",
+      "english": "I'm not going today (explanation).",
+      "note": "negative verb"
+    },
+    {
+      "ruby": "[熱|ねつ]があるんです。だから、うちにいます。",
+      "english": "I have a fever. So I'm staying home.",
+      "note": "reason chain · だから"
+    },
+    {
+      "ruby": "[今日|きょう]は[忙|いそが]しいんだ。",
+      "english": "I'm busy today (casual).",
+      "note": "casual んだ"
+    },
+    {
+      "ruby": "[今|いま]から[出|で]かけるの?",
+      "english": "Are you heading out now? (casual)",
+      "note": "casual の?"
+    },
+    {
+      "ruby": "[彼|かれ]は[先生|せんせい]なの?",
+      "english": "Is he a teacher? (casual)",
+      "note": "casual noun なの?"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "どうしたんですか。",
+      "english": "What's wrong?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[少|すこ]し[熱|ねつ]があるんです。",
+      "english": "I have a slight fever."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうなんですか。[今日|きょう]はうちにいますか。",
+      "english": "Oh, is that so? Are you staying home today?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[早|はや]く[寝|ね]るんです。",
+      "english": "Yes. I'm going to bed early (that's the plan / you see)."
+    },
+    {
+      "speaker": "A",
+      "ruby": "わかりました。[元気|げんき]になってください。",
+      "english": "Understood. Please get well."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "I'm a student (explanatory).",
+      "options": [
+        "学生なんです",
+        "学生んです",
+        "学生だんです"
+      ],
+      "answer_idx": 0,
+      "why": "Nouns take なんです."
+    },
+    {
+      "prompt": "It's quiet here (explanatory).",
+      "options": [
+        "静かなんです",
+        "静かんです",
+        "静かだんです"
+      ],
+      "answer_idx": 0,
+      "why": "な-adjectives take なんです."
+    },
+    {
+      "prompt": "I'm busy (explanatory).",
+      "options": [
+        "忙しいんです",
+        "忙しいなんです",
+        "忙しますんです"
+      ],
+      "answer_idx": 0,
+      "why": "い-adjectives take んです directly."
+    },
+    {
+      "prompt": "Fix: 行きますんです。",
+      "options": [
+        "行くんです。",
+        "行きますなの。",
+        "行くだんです。"
+      ],
+      "answer_idx": 0,
+      "why": "Attach んです to the plain form: 行くんです."
+    },
+    {
+      "prompt": "What's wrong? (seek explanation)",
+      "options": [
+        "どうしたんですか",
+        "どうしますか",
+        "どうなんですしたか"
+      ],
+      "answer_idx": 0,
+      "why": "どうしたんですか asks for an explanation."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-past"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

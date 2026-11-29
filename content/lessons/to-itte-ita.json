@@ -1,0 +1,279 @@
+{
+  "meaning": "〜と言っていました / 〜と言いました · reporting what someone said",
+  "gist": "Plain clause (or a quoted line) + と[言|い]っていました / と[言|い]いました reports speech. Indirect: [行|い]くと[言|い]っていました. Direct quote: 「[行|い]きます」と[言|い]いました. Contrast with と[思|おも]う — that is your opinion, not a report of words.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Indirect (plain)",
+        "plain clause + と[言|い]っていました",
+        "[明日|あした][来|く]ると[言|い]っていました"
+      ],
+      [
+        "Indirect past report",
+        "plain + と[言|い]いました",
+        "[忙|いそが]しいと[言|い]いました"
+      ],
+      [
+        "Direct quote",
+        "「…」と[言|い]いました / [言|い]っていました",
+        "「[八時|はちじ]に[行|い]きます」と[言|い]いました"
+      ],
+      [
+        "Noun / な-adj (indirect)",
+        "N / な-adj + だ + と[言|い]っていました",
+        "[学生|がくせい]だと[言|い]っていました / [静|しず]かだと[言|い]いました"
+      ],
+      [
+        "い-adj (indirect)",
+        "い-adj + と[言|い]っていました (no だ)",
+        "おもしろいと[言|い]っていました"
+      ],
+      [
+        "Negative report",
+        "plain negative + と[言|い]っていました",
+        "[行|い]かないと[言|い]っていました"
+      ]
+    ],
+    "note": "Indirect reports keep the quoted content in plain form before と. Nouns and な-adjectives need だ (学生だと言っていました). い-adjectives stay bare. 「…」 marks a direct quote; the words inside can be polite if that is what was said."
+  },
+  "explanation": "と[言|い]っていました / と[言|い]いました packages someone else's words as a report. Indirect style puts a plain clause before と: [田中|たなか]さんは[明日|あした][来|く]ると[言|い]っていました. Nouns and な-adjectives need だ: [病気|びょうき]だと[言|い]いました / [静|しず]かだと[言|い]っていました. い-adjectives attach bare: [高|たか]いと[言|い]っていました. Direct quotes keep the original wording inside 「…」: 「[八時|はちじ]に[行|い]きます」と[言|い]いました. と[言|い]っていました often sketches what someone was saying or habitually said; と[言|い]いました is a single finished report. Do not confuse this with と[思|おも]う — that is your thought, not their speech.",
+  "senses": [
+    {
+      "label": "Indirect report (ongoing / recalled)",
+      "body": "Plain clause + と[言|い]っていました.",
+      "example_ruby": "[田中|たなか]さんは[明日|あした][来|く]ると[言|い]っていました。",
+      "example_en": "Tanaka-san was saying he'll come tomorrow. / Tanaka said he would come tomorrow."
+    },
+    {
+      "label": "Finished report",
+      "body": "と[言|い]いました for a single told fact.",
+      "example_ruby": "[山田|やまだ]さんは[忙|いそが]しいと[言|い]いました。",
+      "example_en": "Yamada-san said she is busy."
+    },
+    {
+      "label": "Direct quote",
+      "body": "「…」と keeps the exact words.",
+      "example_ruby": "[彼|かれ]は「[八時|はちじ]に[行|い]きます」と[言|い]いました。",
+      "example_en": "He said, \"I'll go at eight.\""
+    },
+    {
+      "label": "Noun / な-adj need だ",
+      "body": "Same だ rule as before と[思|おも]う.",
+      "example_ruby": "[彼女|かのじょ]は[学生|がくせい]だと[言|い]っていました。",
+      "example_en": "She was saying she is a student."
+    },
+    {
+      "label": "Negative content",
+      "body": "Keep ない in the plain clause before と.",
+      "example_ruby": "[田中|たなか]さんは[行|い]かないと[言|い]っていました。",
+      "example_en": "Tanaka-san was saying he won't go."
+    }
+  ],
+  "register_context": "Classroom default reports with polite と[言|い]っていました / と[言|い]いました. Casual speech uses と[言|い]っていた / と[言|い]った. Inside 「…」, keep whatever register the speaker actually used. Soften hearsay carefully — this lesson is reporting words you heard, not guessing thoughts (use と[思|おも]う for your own opinion).",
+  "mistakes": [
+    {
+      "wrong_ruby": "[田中|たなか]さんは[来|き]ますと[言|い]っていました。",
+      "right_ruby": "[田中|たなか]さんは[来|く]ると[言|い]っていました。",
+      "why": "Indirect reports put plain form before と. Keep ます only inside a direct quote 「来ます」と."
+    },
+    {
+      "wrong_ruby": "[彼女|かのじょ]は[学生|がくせい]と[言|い]っていました。",
+      "right_ruby": "[彼女|かのじょ]は[学生|がくせい]だと[言|い]っていました。",
+      "why": "Nouns need だ before と in indirect reports: 学生だと言っていました."
+    },
+    {
+      "wrong_ruby": "[山田|やまだ]さんはおもしろいだと[言|い]いました。",
+      "right_ruby": "[山田|やまだ]さんはおもしろいと[言|い]いました。",
+      "why": "い-adjectives take no だ before と — same rule as と思う."
+    },
+    {
+      "wrong_ruby": "[田中|たなか]さんは[来|く]ると[思|おも]っていました。(Meaning: reporting his words)",
+      "right_ruby": "[田中|たなか]さんは[来|く]ると[言|い]っていました。",
+      "why": "Thoughts use 思う; reported speech uses 言う. Use と言っていました for what someone said."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "to-omou",
+      "label": "と言っていました vs と思います",
+      "summary": "と言っていました reports speech. と思います is your own opinion.",
+      "ex_a_ruby": "[山田|やまだ]さんは[晴|は]れると[言|い]っていました。",
+      "ex_a_en": "Yamada-san was saying it will be sunny.",
+      "ex_b_ruby": "[晴|は]れると[思|おも]います。",
+      "ex_b_en": "I think it will be sunny."
+    },
+    {
+      "other_slug": null,
+      "label": "Direct quote vs indirect plain",
+      "summary": "「…」と keeps exact wording. Indirect style uses plain form before と.",
+      "ex_a_ruby": "「[八時|はちじ]に[行|い]きます」と[言|い]いました。",
+      "ex_a_en": "He said, \"I'll go at eight.\"",
+      "ex_b_ruby": "[八時|はちじ]に[行|い]くと[言|い]いました。",
+      "ex_b_en": "He said he would go at eight."
+    },
+    {
+      "other_slug": null,
+      "label": "と言っていました vs と言いました",
+      "summary": "言っていました often frames recalled or ongoing speech; 言いました is a single finished report. Both are fine at N5.",
+      "ex_a_ruby": "[来|く]ると[言|い]っていました。",
+      "ex_a_en": "He was saying he would come.",
+      "ex_b_ruby": "[来|く]ると[言|い]いました。",
+      "ex_b_en": "He said he would come."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[田中|たなか]さんは[明日|あした][来|く]ると[言|い]っていました。",
+      "english": "Tanaka-san was saying he'll come tomorrow.",
+      "note": "indirect · verb"
+    },
+    {
+      "ruby": "[山田|やまだ]さんは[忙|いそが]しいと[言|い]いました。",
+      "english": "Yamada-san said she is busy.",
+      "note": "い-adj · no だ"
+    },
+    {
+      "ruby": "[彼|かれ]は「[八時|はちじ]に[行|い]きます」と[言|い]いました。",
+      "english": "He said, \"I'll go at eight.\"",
+      "note": "direct quote"
+    },
+    {
+      "ruby": "[彼女|かのじょ]は[学生|がくせい]だと[言|い]っていました。",
+      "english": "She was saying she is a student.",
+      "note": "noun + だ"
+    },
+    {
+      "ruby": "[田中|たなか]さんは[行|い]かないと[言|い]っていました。",
+      "english": "Tanaka-san was saying he won't go.",
+      "note": "negative plain"
+    },
+    {
+      "ruby": "[先生|せんせい]は「もう[一度|いちど][読|よ]んでください」と[言|い]いました。",
+      "english": "The teacher said, \"Please read it one more time.\"",
+      "note": "direct quote · request"
+    },
+    {
+      "ruby": "[友達|ともだち]はここが[静|しず]かだと[言|い]っていました。",
+      "english": "My friend was saying it's quiet here.",
+      "note": "な-adj + だ"
+    },
+    {
+      "ruby": "[弟|おとうと]は[映画|えいが]がおもしろいと[言|い]いました。",
+      "english": "My little brother said the movie is interesting.",
+      "note": "い-adj report"
+    },
+    {
+      "ruby": "[母|はは]は[六時|ろくじ]に[晩|ばん]ごはんを[食|た]べると[言|い]っていました。",
+      "english": "Mom was saying we'll eat dinner at six.",
+      "note": "indirect · schedule"
+    },
+    {
+      "ruby": "[彼|かれ]は[昨日|きのう]うちに[帰|かえ]ったと[言|い]いました。",
+      "english": "He said he went home yesterday.",
+      "note": "past plain content"
+    },
+    {
+      "ruby": "[山田|やまだ]さんは「ちょっと[待|ま]ってください」と[言|い]いました。",
+      "english": "Yamada-san said, \"Please wait a moment.\"",
+      "note": "direct quote · てください"
+    },
+    {
+      "ruby": "[雨|あめ]だと[言|い]っていました。でも、いまは[晴|は]れています。",
+      "english": "They were saying it was rain. But it's sunny now.",
+      "note": "report vs current fact · でも"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[田中|たなか]さんは[来|き]ますか。",
+      "english": "Is Tanaka-san coming?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[明日|あした][来|く]ると[言|い]っていました。",
+      "english": "Yes. He was saying he'll come tomorrow."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[何時|なんじ]に[来|き]ますか。",
+      "english": "What time is he coming?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "「[十時|じゅうじ]に[行|い]きます」と[言|い]いました。",
+      "english": "He said, \"I'll go at ten.\""
+    },
+    {
+      "speaker": "A",
+      "ruby": "わかりました。[私|わたし]も[十時|じゅうじ]に[行|い]きます。",
+      "english": "Got it. I'll go at ten too."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "Tanaka was saying he will come tomorrow. (indirect)",
+      "options": [
+        "田中さんは明日来ると言っていました。",
+        "田中さんは明日来ますと言っていました。",
+        "田中さんは明日来ると思います。"
+      ],
+      "answer_idx": 0,
+      "why": "Indirect report: plain 来る + と言っていました."
+    },
+    {
+      "prompt": "She was saying she is a student.",
+      "options": [
+        "彼女は学生だと言っていました。",
+        "彼女は学生と言っていました。",
+        "彼女は学生なと言っていました。"
+      ],
+      "answer_idx": 0,
+      "why": "Nouns need だ before と: 学生だと言っていました."
+    },
+    {
+      "prompt": "He said, \"I'll go at eight.\" (direct quote)",
+      "options": [
+        "「八時に行きます」と言いました。",
+        "八時に行きますと言いました。",
+        "八時に行くと思います。"
+      ],
+      "answer_idx": 0,
+      "why": "Direct quote keeps the original polite wording inside 「…」と."
+    },
+    {
+      "prompt": "Reporting speech, not your opinion: 晴れる（　）。",
+      "options": [
+        "と言っていました",
+        "と思います",
+        "ですと言っていました"
+      ],
+      "answer_idx": 0,
+      "why": "Reported speech → と言っていました. と思います is your thought."
+    },
+    {
+      "prompt": "Fix: 山田さんはおもしろいだと言いました。",
+      "options": [
+        "山田さんはおもしろいと言いました。",
+        "山田さんはおもしろいなと言いました。",
+        "山田さんはおもしろいですと言っていました。"
+      ],
+      "answer_idx": 0,
+      "why": "い-adjectives take no だ before と."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "to-omou"
+    ],
+    "next": [
+      "naide-kudasai"
+    ]
+  },
+  "lesson_version": 1
+}

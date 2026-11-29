@@ -129,6 +129,15 @@
       "ex_a_en": "You must not be late.",
       "ex_b_ruby": "[早|はや]く[来|こ]なければなりません。",
       "ex_b_en": "You must come early."
+    },
+    {
+      "other_slug": "naide-kudasai",
+      "label": "てはいけません vs ないでください",
+      "summary": "てはいけません is a hard rule: must not. ないでください is a polite request: please don't.",
+      "ex_a_ruby": "ここで[写真|しゃしん]を[撮|と]ってはいけません。",
+      "ex_a_en": "You must not take photos here.",
+      "ex_b_ruby": "ここで[写真|しゃしん]を[撮|と]らないでください。",
+      "ex_b_en": "Please don't take photos here."
     }
   ],
   "examples": [
