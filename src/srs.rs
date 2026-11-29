@@ -616,6 +616,48 @@ const CONFUSABLE_GRAMMAR: &[(&str, &str, &str)] = &[
         "にもかかわらず",
         "Watch the も: 'despite' and 'regardless of' are different grammar points.",
     ),
+    // Unit 8: experience たことがある vs bare/dictionary ことがある ("sometimes")
+    (
+        "たことがある",
+        "ことがある",
+        "Dictionary form marks 'sometimes happens'; life experience needs the past-marked experience pattern.",
+    ),
+    (
+        "たことがあります",
+        "ことがあります",
+        "Dictionary form marks 'sometimes happens'; life experience needs the past-marked experience pattern.",
+    ),
+    // Unit 8: まだ〜ていません (not yet) vs 〜ませんでした (did not)
+    (
+        "まだ食べていません",
+        "まだ食べませんでした",
+        "Not-yet uses the incomplete te-iru negative — past polite negative means 'did not', not 'not yet'.",
+    ),
+    (
+        "まだたべていません",
+        "まだたべませんでした",
+        "Not-yet uses the incomplete te-iru negative — past polite negative means 'did not', not 'not yet'.",
+    ),
+    (
+        "まだ行っていません",
+        "まだ行きませんでした",
+        "Not-yet uses the incomplete te-iru negative — past polite negative means 'did not', not 'not yet'.",
+    ),
+    (
+        "まだいっていません",
+        "まだいきませんでした",
+        "Not-yet uses the incomplete te-iru negative — past polite negative means 'did not', not 'not yet'.",
+    ),
+    (
+        "まだ行っていません",
+        "まだ行ませんでした",
+        "Not-yet uses the incomplete te-iru negative — past polite negative means 'did not', not 'not yet'.",
+    ),
+    (
+        "まだいっていません",
+        "まだいませんでした",
+        "Not-yet uses the incomplete te-iru negative — past polite negative means 'did not', not 'not yet'.",
+    ),
 ];
 
 fn matches_any_target(candidate: &str, targets: &[String]) -> bool {
@@ -1915,6 +1957,38 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("こないてください", "こないでください"),
     ("しなくでください", "しないでください"),
     ("しないてください", "しないでください"),
+    // =================== Unit 8 time / experience / simultaneous ===================
+    // 前に needs dictionary form (not た-form)
+    ("行った前に", "行く前に"),
+    ("いったまえに", "いくまえに"),
+    ("食べた前に", "食べる前に"),
+    ("たべたまえに", "たべるまえに"),
+    ("来た前に", "来る前に"),
+    ("きたまえに", "くるまえに"),
+    ("した前に", "する前に"),
+    // あとで / 後で needs た-form (not dictionary)
+    ("食べる後で", "食べた後で"),
+    ("食べるあとで", "食べたあとで"),
+    ("たべるあとで", "たべたあとで"),
+    ("行く後で", "行った後で"),
+    ("行くあとで", "行ったあとで"),
+    ("いくあとで", "いったあとで"),
+    ("する後で", "した後で"),
+    ("するあとで", "したあとで"),
+    // ながら needs ます-stem (not dictionary / て-form). しながら is correct — do not list.
+    ("食べるながら", "食べながら"),
+    ("たべるながら", "たべながら"),
+    ("食べてながら", "食べながら"),
+    ("たべてながら", "たべながら"),
+    ("行くながら", "行きながら"),
+    ("いくながら", "いきながら"),
+    ("行ってながら", "行きながら"),
+    ("いってながら", "いきながら"),
+    ("聞くながら", "聞きながら"),
+    ("きくながら", "ききながら"),
+    ("聞いてながら", "聞きながら"),
+    ("きいてながら", "ききながら"),
+    // Note: ×行ったりする (single たり) is grammatical — do NOT list in KNOWN_INCORRECT.
 ];
 // Note: じっぷん is a valid alternate of じゅっぷん — do not list it as incorrect.
 // Note: ななじ is accepted for 七時 (textbook しちじ remains canonical).
@@ -3453,6 +3527,113 @@ mod tests {
                 GradeOutcome::Incorrect | GradeOutcome::Correct { .. } => {}
             }
         }
+    }
+
+    #[test]
+    fn test_unit8_time_experience_grading() {
+        // Hard Incorrect: 前に / あとで / ながら formation mistakes
+        for (input, target) in [
+            ("行った前に", "行く前に"),
+            ("食べた前に", "食べる前に"),
+            ("いったまえに", "いくまえに"),
+            ("食べる後で", "食べた後で"),
+            ("食べるあとで", "食べたあとで"),
+            ("たべるあとで", "たべたあとで"),
+            ("食べるながら", "食べながら"),
+            ("食べてながら", "食べながら"),
+            ("行くながら", "行きながら"),
+            ("行ってながら", "行きながら"),
+            ("聞くながら", "聞きながら"),
+            ("きくながら", "ききながら"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "unit8"),
+                GradeOutcome::Incorrect,
+                "{input} must hard-fail against {target}"
+            );
+        }
+
+        // AlmostRight: dictionary ことがある vs experience たことがある
+        for (input, target) in [
+            ("行くことがある", "行ったことがある"),
+            ("食べることがある", "食べたことがある"),
+            ("行くことがある", "たことがある"),
+            ("ことがある", "たことがある"),
+            ("行くことがあります", "行ったことがあります"),
+            ("ことがあります", "たことがあります"),
+        ] {
+            match grade_answer(input, target, &[], "unit8 experience") {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(
+                        category, "synonym",
+                        "{input} vs {target} should be synonym AlmostRight"
+                    );
+                    assert!(
+                        hint.contains("sometimes") || hint.contains("experience"),
+                        "hint should mention experience vs sometimes: {hint}"
+                    );
+                }
+                other => panic!(
+                    "expected synonym AlmostRight for {input} vs {target}, got {other:?}"
+                ),
+            }
+        }
+
+        // AlmostRight: まだ〜ませんでした vs まだ〜ていません (not yet)
+        for (input, target) in [
+            ("まだ食べませんでした", "まだ食べていません"),
+            ("まだたべませんでした", "まだたべていません"),
+            ("まだ行きませんでした", "まだ行っていません"),
+            ("まだ行ませんでした", "まだ行っていません"),
+        ] {
+            match grade_answer(input, target, &[], "unit8 mou-mada") {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(
+                        category, "synonym",
+                        "{input} vs {target} should be synonym AlmostRight"
+                    );
+                    assert!(
+                        hint.contains("Not-yet")
+                            || hint.contains("not yet")
+                            || hint.contains("te-iru"),
+                        "hint should explain not-yet te-iru negative: {hint}"
+                    );
+                }
+                other => panic!(
+                    "expected synonym AlmostRight for {input} vs {target}, got {other:?}"
+                ),
+            }
+        }
+
+        // Correct: canonical Unit 8 forms
+        for (input, target) in [
+            ("行く前に", "行く前に"),
+            ("食べたあとで", "食べたあとで"),
+            ("食べた後で", "食べたあとで"),
+            ("食べながら", "食べながら"),
+            ("しながら", "しながら"),
+            ("行ったり来たりする", "行ったり来たりする"),
+            ("行ったことがある", "行ったことがある"),
+            ("まだ食べていません", "まだ食べていません"),
+            ("もう食べました", "もう食べました"),
+        ] {
+            assert!(
+                matches!(
+                    grade_answer(input, target, &[], "unit8 correct"),
+                    GradeOutcome::Correct { .. }
+                ),
+                "{input} should be Correct against {target}"
+            );
+        }
+
+        // Single たり is grammatical — must NOT be listed as a known-incorrect pair.
+        assert!(
+            !is_known_incorrect_form(
+                &normalize_jp("行ったりする"),
+                &[normalize_jp("行ったり来たりする")]
+            ),
+            "行ったりする must not be hard-coded as KNOWN_INCORRECT vs 行ったり来たりする"
+        );
     }
 
     #[test]

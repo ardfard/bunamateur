@@ -694,6 +694,25 @@ pub fn match_pattern_against_analysis(
                     }
                 }
             }
+
+            // Unit 8 とき: dictionary-form verb / い-adj + とき|時 → るとき / いとき.
+            // surface==lemma so extract_verb_inflection_suffix is None (行くとき, 眠いとき).
+            if j == i + 1
+                && cleaned_core.ends_with("とき")
+                && cleaned_core.chars().count() == 3
+                && (tokens[j].surface == "とき" || tokens[j].surface == "時")
+                && matches!(tokens[i].pos.as_str(), "verb" | "i-adj")
+                && tokens[i].surface == tokens[i].lemma
+            {
+                if let Some(last) = tokens[i].surface.chars().last() {
+                    let joined = format!("{last}とき");
+                    if joined == cleaned_core
+                        || normalize_grammar_form(&joined) == pat_norm_core
+                    {
+                        return Some(joined);
+                    }
+                }
+            }
         }
     }
 
@@ -899,6 +918,8 @@ pub(crate) fn normalize_grammar_form(s: &str) -> String {
         ("でした", "だ"),
         ("だった", "だ"),
         ("です", "だ"),
+        // Clause とき written with kanji 時 (行った時 → たとき)
+        ("時", "とき"),
     ];
 
     for &(from, to) in REPLACEMENTS {
@@ -3302,6 +3323,50 @@ mod tests {
         check_no_match("田中さんだ。", "だった");
         check_no_match("雨だと思います。", "と言いました");
         check_no_match("来ると思います。", "と言っていました");
+
+        // Unit 8 time / experience / simultaneous — anchored patterns (前に, あとで/後で,
+        // ながら, たことがある, たとき/るとき, concrete たり, mou-mada phrases).
+        check_match("寝る前に歯を磨きます。", "前に");
+        check_match("出かけるまえに鍵を閉めた。", "まえに");
+        check_match("仕事が終わったあとで会います。", "あとで");
+        check_match("映画を見た後で食べました。", "後で");
+        check_match("音楽を聞きながら散歩する。", "ながら");
+        check_match("富士山に登ったことがある。", "たことがある");
+        check_match("納豆を食べたことがあります。", "たことがあります");
+        check_match("日本へ行くとき、パスポートを持っていきます。", "とき");
+        check_match("家を出るとき、窓を閉めてください。", "るとき"); // dict る-verb + とき
+        check_match("日本へ行ったとき、写真を撮りました。", "たとき");
+        check_match("子供のとき、よく泳ぎました。", "のとき");
+        check_match("眠いとき、コーヒーを飲みます。", "いとき");
+        check_match("京都では寺に行ったり、おいしいものを食べたりしました。", "行ったり");
+        check_match("昼ごはんはラーメンを食べたりします。", "食べたり");
+        check_match("掃除をしたり、洗濯をしたりしました。", "したり");
+        // Note: seed also lists たりしたり for the AたりBたり frame; matcher needs a
+        // contiguous span, so concrete 行ったり/食べたり/したり patterns carry detection.
+        check_match("昼ごはんはもう食べました。", "もう食べました");
+        check_match("いいえ、まだ食べていません。", "まだ食べていません");
+        check_match("田中さんはまだ行っていません。", "まだ行っていません");
+        check_match("仕事はもう終わった。", "もう終わった");
+        check_match("映画はまだ見ていない。", "まだ見ていない");
+        // とき matching kanji 時 (via normalize_grammar_form) is fine
+        check_match("日本へ行った時、写真を撮りました。", "たとき");
+
+        // Short kana traps against real Unit 8 patterns (seeds never use bare まえ/あと/もう/まだ —
+        // those would over-tag 名前 / おとうと / もう一度 / まだまだ via Strategy 1).
+        check_no_match("名前は田中です。", "前に");
+        check_no_match("名前は田中です。", "まえに");
+        check_no_match("弟は学生です。", "あとで");
+        check_no_match("弟は学生です。", "後で");
+        check_no_match("もう一度お願いします。", "もう食べました");
+        check_no_match("もう一度お願いします。", "もう行きました");
+        check_no_match("まだまだ練習が必要です。", "まだ食べていません");
+        check_no_match("まだまだ練習が必要です。", "まだ行っていません");
+        // Place/time disambiguation: ni-time clock 時 must not fire clause とき endings.
+        check_no_match("七時に起きます。", "たとき");
+        check_no_match("七時に起きます。", "るとき");
+        check_no_match("一時から勉強します。", "たとき");
+        // あとで already handled as a unit; bare trailing で、 must stay clear
+        check_no_match("仕事のあとで、会います。", "で、");
     }
 
     #[test]
@@ -3340,4 +3405,5 @@ mod tests {
             );
         }
     }
+
 }
