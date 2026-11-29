@@ -1034,42 +1034,38 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
     if let Some(p) = norm_in
         .strip_suffix("こなかった")
         .or_else(|| norm_in.strip_suffix("来なかった"))
+        && te_kuru(p)
     {
-        if te_kuru(p) {
-            push_unique(&mut out, format!("{p}きませんでした"));
-            push_unique(&mut out, format!("{p}来ませんでした"));
-            return Some(out);
-        }
+        push_unique(&mut out, format!("{p}きませんでした"));
+        push_unique(&mut out, format!("{p}来ませんでした"));
+        return Some(out);
     }
     if let Some(p) = norm_in
         .strip_suffix("こない")
         .or_else(|| norm_in.strip_suffix("来ない"))
+        && te_kuru(p)
     {
-        if te_kuru(p) {
-            push_unique(&mut out, format!("{p}きません"));
-            push_unique(&mut out, format!("{p}来ません"));
-            return Some(out);
-        }
+        push_unique(&mut out, format!("{p}きません"));
+        push_unique(&mut out, format!("{p}来ません"));
+        return Some(out);
     }
     if let Some(p) = norm_in
         .strip_suffix("くる")
         .or_else(|| norm_in.strip_suffix("来る"))
+        && te_kuru(p)
     {
-        if te_kuru(p) {
-            push_unique(&mut out, format!("{p}きます"));
-            push_unique(&mut out, format!("{p}来ます"));
-            return Some(out);
-        }
+        push_unique(&mut out, format!("{p}きます"));
+        push_unique(&mut out, format!("{p}来ます"));
+        return Some(out);
     }
     if let Some(p) = norm_in
         .strip_suffix("きた")
         .or_else(|| norm_in.strip_suffix("来た"))
+        && te_kuru(p)
     {
-        if te_kuru(p) {
-            push_unique(&mut out, format!("{p}きました"));
-            push_unique(&mut out, format!("{p}来ました"));
-            return Some(out);
-        }
+        push_unique(&mut out, format!("{p}きました"));
+        push_unique(&mut out, format!("{p}来ました"));
+        return Some(out);
     }
     match norm_in {
         // Kept for clarity; compounds handled above.
