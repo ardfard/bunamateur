@@ -483,12 +483,23 @@ mod tests {
             "te-kudasai",
             "te-kara",
             "adj-te",
+            "plain-nonpast",
+            "plain-past",
+            "casual-speech",
+            "to-itte-ita",
+            "naide-kudasai",
+            "noun-modifier",
+            "n-desu",
+            "toki",
+            "tari-tari",
+            "mou-mada",
+            "contrast-mae-ato-tekara",
         ] {
             assert!(
                 lessons.contains_key(slug),
                 "missing embedded lesson '{slug}'"
             );
         }
-        assert_eq!(lessons.len(), 73);
+        assert_eq!(lessons.len(), 84);
     }
 }

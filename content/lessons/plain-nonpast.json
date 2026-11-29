@@ -1,0 +1,303 @@
+{
+  "meaning": "Dictionary form and ない-form · plain nonpast",
+  "gist": "The dictionary form is the plain present/future: [食|た]べる / [行|い]く / する. The plain negative is the ない-form: [食|た]べない / [行|い]かない / しない. U-verbs change the final sound before ない (う→わない, つ→たない, く→かない…). Ru-verbs drop る and add ない. Irregular: する→しない, [来|く]る→[来|こ]ない, ある→ない. い-adjectives: [高|たか]い / [高|たか]くない (いい→よくない). Nouns and な-adjectives: [学生|がくせい]だ / [学生|がくせい]じゃない.",
+  "formation": {
+    "columns": [
+      "Group",
+      "ます → dictionary",
+      "ない-form",
+      "Example"
+    ],
+    "rows": [
+      [
+        "ru-verbs",
+        "[食|た]べます → [食|た]べる · [見|み]ます → [見|み]る",
+        "[食|た]べない · [見|み]ない",
+        "[昼|ひる]ごはんを[食|た]べる。 / テレビを[見|み]ない。"
+      ],
+      [
+        "う / つ / る (u)",
+        "[買|か]います → [買|か]う · [待|ま]ちます → [待|ま]つ · [帰|かえ]ります → [帰|かえ]る",
+        "[買|か]わない · [待|ま]たない · [帰|かえ]らない",
+        "かばんを[買|か]う。 / うちに[帰|かえ]らない。"
+      ],
+      [
+        "む / ぶ / ぬ",
+        "[飲|の]みます → [飲|の]む · [遊|あそ]びます → [遊|あそ]ぶ · [死|し]にます → [死|し]ぬ",
+        "[飲|の]まない · [遊|あそ]ばない · [死|し]なない",
+        "コーヒーを[飲|の]む。 / [公園|こうえん]で[遊|あそ]ばない。"
+      ],
+      [
+        "く / ぐ / す",
+        "[書|か]きます → [書|か]く · [泳|およ]ぎます → [泳|およ]ぐ · [話|はな]します → [話|はな]す",
+        "[書|か]かない · [泳|およ]がない · [話|はな]さない",
+        "[名前|なまえ]を[書|か]く。 / [日本語|にほんご]を[話|はな]さない。"
+      ],
+      [
+        "Irregular",
+        "します → する · [来|き]ます → [来|く]る · あります → ある",
+        "しない · [来|こ]ない · ない",
+        "[宿題|しゅくだい]をしない。 / [明日|あした][来|こ]ない。"
+      ],
+      [
+        "い-adjectives",
+        "[高|たか]いです → [高|たか]い · いいです → いい",
+        "[高|たか]くない · よくない",
+        "このかばんは[高|たか]い。 / この[店|みせ]はよくない。"
+      ],
+      [
+        "Nouns / な-adjectives",
+        "[学生|がくせい]です → [学生|がくせい]だ · [静|しず]かです → [静|しず]かだ",
+        "[学生|がくせい]じゃない · [静|しず]かじゃない",
+        "[田中|たなか]さんは[学生|がくせい]だ。 / この[部屋|へや]は[静|しず]かじゃない。"
+      ]
+    ],
+    "note": "ます maps to dictionary by reversing the polite stem: [食|た]べます→[食|た]べる, [書|か]きます→[書|か]く, します→する. For ない, u-verbs swap the final u-row sound for the a-row + ない ([買|か]う→[買|か]わない, never ×[買|か]あない). Ru-verbs: drop る + ない. ある→ない (not ×あらない). [来|く]る→[来|こ]ない (reading こない)."
+  },
+  "explanation": "Dictionary form is the plain nonpast — the form you look up in a dictionary and the plain present/future used with friends, in writing, and inside later patterns. [食|た]べる means \"eat / will eat\" without ます. The plain negative is the ない-form: [食|た]べない. Ru-verbs drop る and add ない: [見|み]ない, [起|お]きない. U-verbs change the last kana to the a-row before ない: う→わない ([買|か]わない), つ→たない ([待|ま]たない), る→らない ([帰|かえ]らない), む→まない ([飲|の]まない), ぶ→ばない ([遊|あそ]ばない), ぬ→なない ([死|し]なない), く→かない ([書|か]かない), ぐ→がない ([泳|およ]がない), す→さない ([話|はな]さない). Irregular: する→しない, [来|く]る→[来|こ]ない, ある→ない. い-adjectives bend い→くない: [高|たか]くない; いい becomes よくない. Nouns and な-adjectives use だ / じゃない: [学生|がくせい]だ, [静|しず]かじゃない. Same meaning as ます / ません — different register.",
+  "senses": [
+    {
+      "label": "Dictionary form (plain nonpast)",
+      "body": "Present or near-future action without ます.",
+      "example_ruby": "[毎日|まいにち]コーヒーを[飲|の]む。",
+      "example_en": "I drink coffee every day."
+    },
+    {
+      "label": "ない-form (plain negative)",
+      "body": "Plain \"do not / will not.\"",
+      "example_ruby": "[今日|きょう]はうちに[帰|かえ]らない。",
+      "example_en": "I'm not going home today."
+    },
+    {
+      "label": "U-verb ない patterns",
+      "body": "Final sound shifts to the a-row + ない: [買|か]わない, [書|か]かない, [飲|の]まない.",
+      "example_ruby": "そのかばんを[買|か]わない。",
+      "example_en": "I won't buy that bag."
+    },
+    {
+      "label": "する / 来る / ある",
+      "body": "Irregular negatives: しない, [来|こ]ない, ない.",
+      "example_ruby": "[田中|たなか]さんは[明日|あした][学校|がっこう]に[来|こ]ない。",
+      "example_en": "Tanaka-san won't come to school tomorrow."
+    },
+    {
+      "label": "い-adjectives",
+      "body": "[高|たか]い / [高|たか]くない. いい → よくない.",
+      "example_ruby": "この[本|ほん]は[高|たか]くない。",
+      "example_en": "This book isn't expensive."
+    },
+    {
+      "label": "Nouns and な-adjectives",
+      "body": "だ affirms; じゃない denies.",
+      "example_ruby": "[佐藤|さとう]さんは[先生|せんせい]じゃない。",
+      "example_en": "Sato-san isn't a teacher."
+    }
+  ],
+  "register_context": "Use dictionary and ない forms with friends, family, diaries, and inner thoughts. Classroom and strangers still prefer ます / ません / です. Plain forms also feed later patterns (〜と思う, noun modifiers). よ and ね attach directly: [行|い]くよ / [食|た]べないね. Rising questions often drop だ after nouns: [学生|がくせい]？",
+  "mistakes": [
+    {
+      "wrong_ruby": "かばんを[買|か]あない。",
+      "right_ruby": "かばんを[買|か]わない。",
+      "why": "う-verbs take わない, not ×あない: 買う → 買わない."
+    },
+    {
+      "wrong_ruby": "[帰|かえ]ない。",
+      "right_ruby": "[帰|かえ]らない。",
+      "why": "帰る is a u-verb, so る → らない: 帰らない. ×帰ない treats it like a ru-verb."
+    },
+    {
+      "wrong_ruby": "[来|き]ない。",
+      "right_ruby": "[来|こ]ない。",
+      "why": "来る is irregular: 来ない reads こない, not ×きない."
+    },
+    {
+      "wrong_ruby": "お[金|かね]があらない。",
+      "right_ruby": "お[金|かね]がない。",
+      "why": "ある becomes ない in the negative — not ×あらない."
+    },
+    {
+      "wrong_ruby": "この[店|みせ]はいくない。",
+      "right_ruby": "この[店|みせ]はよくない。",
+      "why": "いい uses よ in changed forms: よくない, not ×いくない."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "plain-past",
+      "label": "Nonpast vs past (plain)",
+      "summary": "Dictionary / ない report present or future. た / なかった report finished past.",
+      "ex_a_ruby": "[毎日|まいにち][日本語|にほんご]を[勉強|べんきょう]する。",
+      "ex_a_en": "I study Japanese every day.",
+      "ex_b_ruby": "[昨日|きのう][日本語|にほんご]を[勉強|べんきょう]した。",
+      "ex_b_en": "I studied Japanese yesterday."
+    },
+    {
+      "other_slug": null,
+      "label": "ます vs dictionary form",
+      "summary": "Same tense and meaning; ます is polite, dictionary form is plain.",
+      "ex_a_ruby": "[図書館|としょかん]に[行|い]きます。",
+      "ex_a_en": "I'll go to the library. (polite)",
+      "ex_b_ruby": "[図書館|としょかん]に[行|い]く。",
+      "ex_b_en": "I'll go to the library. (plain)"
+    },
+    {
+      "other_slug": "casual-speech",
+      "label": "Plain forms vs casual conversation habits",
+      "summary": "Plain-nonpast teaches the conjugations. Casual speech covers when to use them with friends, dropping だ in questions, うん/ううん, and の？",
+      "ex_a_ruby": "[学生|がくせい]だ。",
+      "ex_a_en": "I'm a student. (plain statement)",
+      "ex_b_ruby": "[学生|がくせい]？",
+      "ex_b_en": "Are you a student? (casual rising question — だ usually dropped)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[毎日|まいにち]コーヒーを[飲|の]む。",
+      "english": "I drink coffee every day.",
+      "note": "dictionary · む"
+    },
+    {
+      "ruby": "[今日|きょう]はうちに[帰|かえ]らない。",
+      "english": "I'm not going home today.",
+      "note": "u-verb る → らない"
+    },
+    {
+      "ruby": "デパートでかばんを[買|か]う。",
+      "english": "I'll buy a bag at the department store.",
+      "note": "う → dictionary"
+    },
+    {
+      "ruby": "その[本|ほん]を[買|か]わない。",
+      "english": "I won't buy that book.",
+      "note": "う → わない"
+    },
+    {
+      "ruby": "[名前|なまえ]を[書|か]く。",
+      "english": "I'll write my name.",
+      "note": "く → dictionary"
+    },
+    {
+      "ruby": "[漢字|かんじ]を[書|か]かない。",
+      "english": "I don't write kanji.",
+      "note": "く → かない"
+    },
+    {
+      "ruby": "[昼|ひる]ごはんを[食|た]べる。",
+      "english": "I'll eat lunch.",
+      "note": "ru-verb"
+    },
+    {
+      "ruby": "[夜|よる]はテレビを[見|み]ない。",
+      "english": "I don't watch TV at night.",
+      "note": "ru-verb ない"
+    },
+    {
+      "ruby": "[宿題|しゅくだい]をしない。",
+      "english": "I won't do the homework.",
+      "note": "する → しない"
+    },
+    {
+      "ruby": "[明日|あした][友達|ともだち]が[来|こ]ない。",
+      "english": "My friend won't come tomorrow.",
+      "note": "来る → 来ない"
+    },
+    {
+      "ruby": "このかばんは[高|たか]くない。",
+      "english": "This bag isn't expensive.",
+      "note": "い-adj くない"
+    },
+    {
+      "ruby": "[田中|たなか]さんは[学生|がくせい]だ。",
+      "english": "Tanaka-san is a student.",
+      "note": "noun + だ"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[今日|きょう]、[学校|がっこう]に[行|い]く？",
+      "english": "Are you going to school today?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ううん、[行|い]かない。[家|いえ]で[勉強|べんきょう]する。",
+      "english": "No, I'm not. I'll study at home."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[昼|ひる]ごはん、[何|なに]を[食|た]べる？",
+      "english": "What will you eat for lunch?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ラーメンを[食|た]べる。[君|きみ]は？",
+      "english": "I'll eat ramen. How about you?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "[私|わたし]は[何|なに]も[食|た]べない。あまりお[腹|なか]が[空|す]いていない。",
+      "english": "I won't eat anything. I'm not very hungry."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "買う → plain negative (won't buy).",
+      "options": [
+        "買あない",
+        "買わない",
+        "買いらない"
+      ],
+      "answer_idx": 1,
+      "why": "う → わない: 買わない."
+    },
+    {
+      "prompt": "来る → plain negative (won't come).",
+      "options": [
+        "来ない (こない)",
+        "来ない (きない)",
+        "来らない"
+      ],
+      "answer_idx": 0,
+      "why": "来る is irregular: 来ない reads こない."
+    },
+    {
+      "prompt": "帰る → plain negative (u-verb).",
+      "options": [
+        "帰ない",
+        "帰りない",
+        "帰らない"
+      ],
+      "answer_idx": 2,
+      "why": "帰る is a u-verb: 帰らない."
+    },
+    {
+      "prompt": "いい → plain negative (not good).",
+      "options": [
+        "いくない",
+        "よくない",
+        "いいない"
+      ],
+      "answer_idx": 1,
+      "why": "いい → よくない."
+    },
+    {
+      "prompt": "ある → plain negative (there isn't / don't have).",
+      "options": [
+        "あらない",
+        "ありませんない",
+        "ない"
+      ],
+      "answer_idx": 2,
+      "why": "ある → ない (irregular)."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "masu-form"
+    ],
+    "next": [
+      "plain-past"
+    ]
+  },
+  "lesson_version": 1
+}

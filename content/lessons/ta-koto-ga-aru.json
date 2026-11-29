@@ -66,7 +66,7 @@
       "label": "Have never done",
       "body": "Also casual: そんな[難|むずか]しい[漢字|かんじ]は[見|み]たことがない。",
       "example_ruby": "[納豆|なっとう]はまだ[食|た]べたことがありません。",
-      "example_en": "I have never eaten natto yet."
+      "example_en": "I haven't tried natto yet."
     },
     {
       "label": "Asking about experience",
@@ -109,13 +109,22 @@
       "ex_b_en": "I ate breakfast this morning (specific past)"
     },
     {
-      "other_slug": "koto-ga-aru-sometimes",
+      "other_slug": null,
       "label": "たことがある vs ことがある (dictionary)",
       "summary": "Past experience vs \"sometimes / there are times when\".",
       "ex_a_ruby": "[北海道|ほっかいどう]に[行|い]ったことがある。",
       "ex_a_en": "I have been to Hokkaido (experience)",
       "ex_b_ruby": "[冬|ふゆ]は[雪|ゆき]が[降|ふ]ることがある。",
       "ex_b_en": "In winter it sometimes snows"
+    },
+    {
+      "other_slug": "mou-mada",
+      "label": "たことがない vs まだ〜ていません",
+      "summary": "たことがない = have never done. まだ〜ていません = not done yet (expected later).",
+      "ex_a_ruby": "[納豆|なっとう]を[食|た]べたことがありません。",
+      "ex_a_en": "I have never eaten natto.",
+      "ex_b_ruby": "まだ[昼|ひる]ごはんを[食|た]べていません。",
+      "ex_b_en": "I haven't eaten lunch yet."
     }
   ],
   "examples": [
@@ -136,7 +145,7 @@
     },
     {
       "ruby": "[納豆|なっとう]はまだ[食|た]べたことがありません。",
-      "english": "I have never eaten natto yet.",
+      "english": "I haven't tried natto yet.",
       "note": "polite · never"
     },
     {
@@ -195,26 +204,40 @@
   "checks": [
     {
       "prompt": "今朝、駅に（　）。",
-      "options": ["行ったことがあります", "行きました"],
+      "options": [
+        "行ったことがあります",
+        "行きました"
+      ],
       "answer_idx": 1,
-      "why": "A specific past event this morning uses plain past, not life-experience たことがある."
+      "why": "A specific past event this morning uses simple past (行きました), not life-experience たことがある."
     },
     {
       "prompt": "寿司を（　）ことがあります。（\"I have eaten sushi before\"）",
-      "options": ["食べた", "食べる"],
+      "options": [
+        "食べた",
+        "食べる"
+      ],
       "answer_idx": 0,
       "why": "Experience needs た-form; dictionary + ことがある means \"sometimes\"."
     },
     {
       "prompt": "納豆は一度も（　）。",
-      "options": ["食べたことがありません", "食べたことがあります"],
+      "options": [
+        "食べたことがありません",
+        "食べたことがあります"
+      ],
       "answer_idx": 0,
       "why": "一度も needs a negative: たことがありません / たことがない."
     }
   ],
   "related": {
-    "prerequisites": ["た-form (Dojo)"],
-    "next": ["koto-ga-aru-sometimes"]
+    "prerequisites": [
+      "た-form (Dojo)",
+      "tari-tari"
+    ],
+    "next": [
+      "mou-mada"
+    ]
   },
   "lesson_version": 1
 }

@@ -76,7 +76,7 @@
       "why": "Verbs take あとで directly after the た-form — do not insert の (*見たのあとで). の is only for nouns (授業のあとで)."
     },
     {
-      "wrong_ruby": "[仕事|しごと]が[終|お]わる前に、[友達|ともだち]と[会|あ]います。",
+      "wrong_ruby": "[仕事|しごと]が[終|お]わる[前|まえ]に、[友達|ともだち]と[会|あ]います。",
       "right_ruby": "[仕事|しごと]が[終|お]わったあとで、[友達|ともだち]と[会|あ]います。",
       "why": "Learner meant \"I'll meet my friend after work finishes.\" 前に = before; use た-form + あとで for after."
     }
@@ -86,9 +86,9 @@
       "other_slug": "mae-ni",
       "label": "あとで vs 前に",
       "summary": "After (た-form + あとで) vs before (dictionary + 前に). Host form flips with the meaning.",
-      "ex_a_ruby": "[寝|ね]たあとで[本|ほん]を[読|よ]む。",
-      "ex_a_en": "I read a book after going to bed / sleeping",
-      "ex_b_ruby": "[寝|ね]る前に[歯|は]を[磨|みが]く。",
+      "ex_a_ruby": "[歯|は]を[磨|みが]いたあとで[寝|ね]る。",
+      "ex_a_en": "I go to bed after brushing my teeth.",
+      "ex_b_ruby": "[寝|ね]る[前|まえ]に[歯|は]を[磨|みが]く。",
       "ex_b_en": "I brush my teeth before sleeping"
     },
     {
@@ -108,6 +108,15 @@
       "ex_a_en": "After exercising, I took a shower (verb)",
       "ex_b_ruby": "[試験|しけん]のあとで[旅行|りょこう]しよう。",
       "ex_b_en": "Let's travel after the exam (noun + の)"
+    },
+    {
+      "other_slug": "contrast-mae-ato-tekara",
+      "label": "あとで vs 前に vs てから",
+      "summary": "After with a gap (あとで) vs before (前に) vs finish-then (てから).",
+      "ex_a_ruby": "[仕事|しごと]が[終|お]わったあとで[会|あ]います。",
+      "ex_a_en": "I'll meet after work finishes — gap OK.",
+      "ex_b_ruby": "[仕事|しごと]が[終|お]わってから[会|あ]います。",
+      "ex_b_en": "I'll finish work and then meet — next step."
     }
   ],
   "examples": [
@@ -195,7 +204,7 @@
       "why": "あとで needs た-form 終わった even for a future plan."
     },
     {
-      "prompt": "授業（　）、図書館へ行く。",
+      "prompt": "授業（　）、図書館へ行く。(After class, I'll go to the library.)",
       "options": [
         "のあとで",
         "あとで",
@@ -219,7 +228,9 @@
       "た-form (Dojo)",
       "mae-ni"
     ],
-    "next": []
+    "next": [
+      "toki"
+    ]
   },
   "lesson_version": 1
 }

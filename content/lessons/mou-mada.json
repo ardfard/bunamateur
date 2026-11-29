@@ -1,0 +1,250 @@
+{
+  "meaning": "already · not yet · still",
+  "gist": "もう + past (もう[食|た]べました) = already done. まだ + ていません (まだ[食|た]べていません) = not yet. Affirmative まだ (まだ[雨|あめ]が[降|ふ]っています) = still. Do not use ×まだ食べませんでした for \"not yet.\"",
+  "formation": {
+    "columns": [
+      "Pattern",
+      "Meaning",
+      "Example"
+    ],
+    "rows": [
+      [
+        "もう + Vました / Vた",
+        "already",
+        "もう[食|た]べました / もう[行|い]った"
+      ],
+      [
+        "まだ + Vていません / Vていない",
+        "not yet",
+        "まだ[食|た]べていません / まだ[行|い]っていない"
+      ],
+      [
+        "まだ + affirmative",
+        "still",
+        "まだ[雨|あめ]が[降|ふ]っています / まだ[学生|がくせい]です"
+      ],
+      [
+        "もう + question",
+        "already…?",
+        "もう[宿題|しゅくだい]をしましたか。"
+      ],
+      [
+        "まだ + question",
+        "not yet…? / still…?",
+        "まだ[食|た]べていませんか。 / まだ[熱|ねつ]がありますか。"
+      ]
+    ],
+    "note": "For \"not yet,\" pair まだ with a ている negative (ていません / ていない). ×まだ食べませんでした is the classic wrong form for that meaning. もう with past = already; まだ with affirmative = still."
+  },
+  "explanation": "もう and まだ answer whether something has happened yet. もう食べました / もう帰りました means the action is already done. まだ食べていません / まだ帰っていません means it has not happened yet — the state is still unfinished. The safe \"not yet\" pattern is まだ + ていません (or casual ていない). Learners often invent ×まだ食べませんでした; that past negative does not mean \"not yet.\" Separate sense: まだ with an affirmative means \"still\": まだ雨が降っています / まだ学生です. Questions: もう宿題をしましたか — はい、もうしました / いいえ、まだしていません.",
+  "senses": [
+    {
+      "label": "もう + past · already",
+      "body": "The action is finished.",
+      "example_ruby": "もう[晩|ばん]ごはんを[食|た]べました。",
+      "example_en": "I already ate dinner."
+    },
+    {
+      "label": "まだ + ていません · not yet",
+      "body": "Use ている negative, not past negative ませんでした.",
+      "example_ruby": "まだ[晩|ばん]ごはんを[食|た]べていません。",
+      "example_en": "I haven't eaten dinner yet."
+    },
+    {
+      "label": "まだ + affirmative · still",
+      "body": "The situation continues.",
+      "example_ruby": "まだ[雨|あめ]が[降|ふ]っています。",
+      "example_en": "It's still raining."
+    },
+    {
+      "label": "Question pairs",
+      "body": "もう…ましたか / まだ…ていませんか.",
+      "example_ruby": "もう[宿題|しゅくだい]をしましたか。—いいえ、まだしていません。",
+      "example_en": "Have you done your homework yet? — No, not yet."
+    },
+    {
+      "label": "もう + negative · no longer / not anymore",
+      "body": "もう with a negative means the situation has stopped — not \"already.\"",
+      "example_ruby": "もう[肉|にく]は[食|た]べていません。",
+      "example_en": "I don't eat meat anymore."
+    }
+  ],
+  "register_context": "Polite: もうしました / まだしていません. Casual: もうした / まだしていない / まだだよ. もう and まだ themselves are neutral; politeness rides on the verb ending. In short answers, まだです can stand in for \"not yet\" when the verb is clear from context. For \"already,\" repeat the verb (もうしました) rather than ×もうです.",
+  "mistakes": [
+    {
+      "wrong_ruby": "まだ[食|た]べませんでした。",
+      "right_ruby": "まだ[食|た]べていません。",
+      "why": "\"Not yet\" needs まだ + ていません. ×まだ食べませんでした is the classic wrong form for that meaning."
+    },
+    {
+      "wrong_ruby": "もう[食|た]べていません。(Meaning: I already ate.)",
+      "right_ruby": "もう[食|た]べました。",
+      "why": "\"Already done\" takes もう + past (ました / た), not a ている negative. Note: もう + negative means \"not anymore / no longer\" (もう食べていません = I'm not eating anymore), not \"already.\""
+    },
+    {
+      "wrong_ruby": "まだ[食|た]べました。(Meaning: I haven't eaten yet.)",
+      "right_ruby": "まだ[食|た]べていません。",
+      "why": "まだ + past affirmative does not mean \"not yet.\" Use ていません for unfinished actions."
+    },
+    {
+      "wrong_ruby": "もう[雨|あめ]が[降|ふ]っています。(Meaning: It's still raining.)",
+      "right_ruby": "まだ[雨|あめ]が[降|ふ]っています。",
+      "why": "\"Still\" continuing uses まだ + affirmative. もう would push toward \"already\" / \"now\" readings."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "もう〜ました vs まだ〜ていません",
+      "summary": "Already done vs not yet done. Same verb; different adverb + ending.",
+      "ex_a_ruby": "もう[宿題|しゅくだい]をしました。",
+      "ex_a_en": "I already did my homework.",
+      "ex_b_ruby": "まだ[宿題|しゅくだい]をしていません。",
+      "ex_b_en": "I haven't done my homework yet."
+    },
+    {
+      "other_slug": null,
+      "label": "まだ \"not yet\" vs まだ \"still\"",
+      "summary": "まだ + ていません = not yet. まだ + affirmative = still.",
+      "ex_a_ruby": "まだ[着|つ]いていません。",
+      "ex_a_en": "I haven't arrived yet.",
+      "ex_b_ruby": "まだ[電車|でんしゃ]に[乗|の]っています。",
+      "ex_b_en": "I'm still on the train."
+    },
+    {
+      "other_slug": "ta-koto-ga-aru",
+      "label": "まだ〜ていません vs たことがない",
+      "summary": "まだ〜ていません = not done yet (expected later). たことがない = have never done (life experience).",
+      "ex_a_ruby": "まだ[昼|ひる]ごはんを[食|た]べていません。",
+      "ex_a_en": "I haven't eaten lunch yet.",
+      "ex_b_ruby": "[納豆|なっとう]を[食|た]べたことがありません。",
+      "ex_b_en": "I have never eaten natto."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "もう[晩|ばん]ごはんを[食|た]べました。",
+      "english": "I already ate dinner.",
+      "note": "もう + past"
+    },
+    {
+      "ruby": "まだ[晩|ばん]ごはんを[食|た]べていません。",
+      "english": "I haven't eaten dinner yet.",
+      "note": "まだ + ていません"
+    },
+    {
+      "ruby": "もう[宿題|しゅくだい]をしましたか。",
+      "english": "Have you done your homework yet?",
+      "note": "question · already"
+    },
+    {
+      "ruby": "いいえ、まだしていません。",
+      "english": "No, not yet.",
+      "note": "short answer"
+    },
+    {
+      "ruby": "まだ[雨|あめ]が[降|ふ]っています。",
+      "english": "It's still raining.",
+      "note": "まだ · still"
+    },
+    {
+      "ruby": "もう[日本|にほん]に[着|つ]きました。",
+      "english": "I've already arrived in Japan.",
+      "note": "もう · arrival"
+    },
+    {
+      "ruby": "まだ[駅|えき]に[着|つ]いていません。",
+      "english": "I haven't arrived at the station yet.",
+      "note": "not yet · motion"
+    },
+    {
+      "ruby": "まだ[学生|がくせい]です。",
+      "english": "I'm still a student.",
+      "note": "まだ · noun affirmative"
+    },
+    {
+      "ruby": "もう[時間|じかん]ですよ。",
+      "english": "It's already time.",
+      "note": "もう · clock / schedule"
+    },
+    {
+      "ruby": "まだ[寝|ね]ていない。",
+      "english": "I haven't gone to bed yet.",
+      "note": "casual · not yet"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "もう[昼|ひる]ごはんを[食|た]べましたか。",
+      "english": "Have you eaten lunch yet?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、まだ[食|た]べていません。",
+      "english": "No, I haven't eaten yet."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[宿題|しゅくだい]は？",
+      "english": "What about homework?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "もうしました。[今|いま]から[食|た]べます。",
+      "english": "I already did it. I'll eat now."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "I haven't eaten yet.",
+      "options": [
+        "まだ食べませんでした。",
+        "もう食べていません。",
+        "まだ食べていません。"
+      ],
+      "answer_idx": 2,
+      "why": "\"Not yet\" → まだ + ていません. ×まだ食べませんでした is wrong for this meaning."
+    },
+    {
+      "prompt": "もう（　）。 (I already did my homework.)",
+      "options": [
+        "宿題をしていません",
+        "宿題をしました",
+        "宿題をします"
+      ],
+      "answer_idx": 1,
+      "why": "\"Already\" pairs with past: もう宿題をしました."
+    },
+    {
+      "prompt": "It's still raining.",
+      "options": [
+        "まだ雨が降っています。",
+        "もう雨が降っています。",
+        "まだ雨が降っていません。"
+      ],
+      "answer_idx": 0,
+      "why": "\"Still\" → まだ + affirmative progressive."
+    },
+    {
+      "prompt": "A: もう着きましたか。 B: いいえ、（　）。",
+      "options": [
+        "まだ着きませんでした",
+        "もう着いていません",
+        "まだ着いていません"
+      ],
+      "answer_idx": 2,
+      "why": "Negative answer to \"already?\" → まだ…ていません."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ta-koto-ga-aru",
+      "te-iru"
+    ],
+    "next": [
+      "contrast-mae-ato-tekara"
+    ]
+  },
+  "lesson_version": 1
+}

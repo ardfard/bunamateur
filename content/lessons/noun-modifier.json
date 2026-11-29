@@ -1,0 +1,284 @@
+{
+  "meaning": "Clause + noun · relative clause modifiers",
+  "gist": "A plain clause before a noun describes that noun: [昨日|きのう][買|か]った[本|ほん], [日本|にほん]に[住|す]んでいる[友達|ともだち], [行|い]かない[人|ひと]. Past vs nonpast changes the time meaning. In modifier clauses, subject が can often become の: [友達|ともだち]が / の[作|つく]ったケーキ. Short modifiers still use な-adj + な + noun and N + の + N.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb past",
+        "plain past + N",
+        "[昨日|きのう][買|か]った[本|ほん]"
+      ],
+      [
+        "Verb nonpast",
+        "dictionary / ている + N",
+        "[毎日|まいにち][飲|の]むコーヒー / [日本|にほん]に[住|す]んでいる[友達|ともだち]"
+      ],
+      [
+        "Verb negative",
+        "ない-form + N",
+        "[行|い]かない[人|ひと] / [食|た]べない[物|もの]"
+      ],
+      [
+        "Subject in clause",
+        "が or の + plain + N",
+        "[友達|ともだち]が[作|つく]ったケーキ / [友達|ともだち]の[作|つく]ったケーキ"
+      ],
+      [
+        "な-adjective",
+        "な-adj + な + N",
+        "[静|しず]かな[町|まち] / [便利|べんり]な[駅|えき]"
+      ],
+      [
+        "Noun linker",
+        "N + の + N",
+        "[日本|にほん]の[友達|ともだち] / [学校|がっこう]の[先生|せんせい]"
+      ]
+    ],
+    "note": "The modifying clause stays plain — no ます / です inside it. Tense lives on the clause verb: [買|か]った[本|ほん] (already bought) vs [買|か]う[本|ほん] (the book one buys / will buy). が→の is optional for the clause subject; keep を / に / で as usual."
+  },
+  "explanation": "Japanese puts the description before the noun. A whole plain clause can sit there: [昨日|きのう][買|か]った[本|ほん] = \"the book (I) bought yesterday.\" Nonpast marks habits or futures: [毎日|まいにち][読|よ]む[雑誌|ざっし]. ている often marks a continuing state: [日本|にほん]に[住|す]んでいる[友達|ともだち]. Negatives work the same way: [行|い]かない[人|ひと]. Inside the clause, the subject may use が or の: [友達|ともだち]が[作|つく]ったケーキ and [友達|ともだち]の[作|つく]ったケーキ are both fine. Shorter modifiers you already know still apply: [静|しず]かな[町|まち], [日本|にほん]の[料理|りょうり]. Do not put ます inside the modifier (×[買|か]いました[本|ほん]). The main sentence after the noun carries politeness: [昨日|きのう][買|か]った[本|ほん]を[読|よ]みます.",
+  "senses": [
+    {
+      "label": "Past clause + noun",
+      "body": "Finished action that identifies the noun.",
+      "example_ruby": "[昨日|きのう][買|か]った[本|ほん]はおもしろいです。",
+      "example_en": "The book I bought yesterday is interesting."
+    },
+    {
+      "label": "Nonpast / ongoing clause + noun",
+      "body": "Dictionary or ている before the noun.",
+      "example_ruby": "[日本|にほん]に[住|す]んでいる[友達|ともだち]から[手紙|てがみ]が[来|き]ました。",
+      "example_en": "A letter came from a friend who lives in Japan."
+    },
+    {
+      "label": "Negative clause + noun",
+      "body": "ない-form identifies who/what does not do it.",
+      "example_ruby": "[肉|にく]を[食|た]べない[人|ひと]もいます。",
+      "example_en": "There are also people who don't eat meat."
+    },
+    {
+      "label": "が / の on the clause subject",
+      "body": "Both mark the subject inside the modifier.",
+      "example_ruby": "[友達|ともだち]の[作|つく]ったケーキを[食|た]べました。",
+      "example_en": "I ate the cake my friend made."
+    },
+    {
+      "label": "な-adj / noun modifiers",
+      "body": "な-adj + な + N; N + の + N.",
+      "example_ruby": "[静|しず]かな[町|まち]に[住|す]んでいます。",
+      "example_en": "I live in a quiet town."
+    }
+  ],
+  "register_context": "Modifier clauses stay plain in both polite and casual speech; politeness sits on the main verb after the noun. Classroom default: …[買|か]った[本|ほん]を[読|よ]みます. Casual: …[買|か]った[本|ほん]を[読|よ]む. が and の both appear in real Japanese for clause subjects — neither is \"more correct\" for this N5 pattern.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[昨日|きのう][買|か]いました[本|ほん]を[読|よ]みます。",
+      "right_ruby": "[昨日|きのう][買|か]った[本|ほん]を[読|よ]みます。",
+      "why": "The clause before the noun must be plain. ×買いました本 keeps ます inside the modifier."
+    },
+    {
+      "wrong_ruby": "[静|しず]か[町|まち]に[住|す]んでいます。",
+      "right_ruby": "[静|しず]かな[町|まち]に[住|す]んでいます。",
+      "why": "な-adjectives need な before a noun: 静かな町."
+    },
+    {
+      "wrong_ruby": "[日本|にほん][友達|ともだち]から[手紙|てがみ]が[来|き]ました。",
+      "right_ruby": "[日本|にほん]の[友達|ともだち]から[手紙|てがみ]が[来|き]ました。",
+      "why": "Noun + noun needs の: 日本の友達."
+    },
+    {
+      "wrong_ruby": "[買|か]ったの[本|ほん]を[読|よ]みます。",
+      "right_ruby": "[買|か]った[本|ほん]を[読|よ]みます。",
+      "why": "A verb clause attaches directly to the noun. Do not insert の between plain verb and noun."
+    },
+    {
+      "wrong_ruby": "[友達|ともだち]を[作|つく]ったケーキを[食|た]べました。",
+      "right_ruby": "[友達|ともだち]が[作|つく]ったケーキを[食|た]べました。",
+      "why": "The clause subject takes が (or の), not を. を marks the object of 作る inside other sentence shapes."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "Past vs nonpast modifier",
+      "summary": "た marks a finished identifying action; dictionary / ている marks habit, future, or ongoing state.",
+      "ex_a_ruby": "[昨日|きのう][買|か]った[本|ほん]",
+      "ex_a_en": "the book (I) bought yesterday",
+      "ex_b_ruby": "[毎日|まいにち][読|よ]む[本|ほん]",
+      "ex_b_en": "the book (I) read every day"
+    },
+    {
+      "other_slug": null,
+      "label": "が vs の in a modifier clause",
+      "summary": "Both can mark the clause subject before the noun. Meaning stays the same here.",
+      "ex_a_ruby": "[友達|ともだち]が[作|つく]ったケーキ",
+      "ex_a_en": "the cake my friend made (が)",
+      "ex_b_ruby": "[友達|ともだち]の[作|つく]ったケーキ",
+      "ex_b_en": "the cake my friend made (の)"
+    },
+    {
+      "other_slug": "no-noun-link",
+      "label": "Clause + noun vs NのN",
+      "summary": "A plain clause adds who/what/when detail. NのN only links two nouns.",
+      "ex_a_ruby": "[日本|にほん]に[住|す]んでいる[友達|ともだち]",
+      "ex_a_en": "a friend who lives in Japan",
+      "ex_b_ruby": "[日本|にほん]の[友達|ともだち]",
+      "ex_b_en": "a friend in/from Japan (noun link)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[昨日|きのう][買|か]った[本|ほん]はおもしろいです。",
+      "english": "The book I bought yesterday is interesting.",
+      "note": "past clause"
+    },
+    {
+      "ruby": "[日本|にほん]に[住|す]んでいる[友達|ともだち]から[手紙|てがみ]が[来|き]ました。",
+      "english": "A letter came from a friend who lives in Japan.",
+      "note": "ている clause"
+    },
+    {
+      "ruby": "[行|い]かない[人|ひと]はここにいてください。",
+      "english": "People who aren't going, please stay here.",
+      "note": "negative clause"
+    },
+    {
+      "ruby": "[友達|ともだち]が[作|つく]ったケーキを[食|た]べました。",
+      "english": "I ate the cake my friend made.",
+      "note": "が subject"
+    },
+    {
+      "ruby": "[友達|ともだち]の[作|つく]ったケーキはおいしいです。",
+      "english": "The cake my friend made is delicious.",
+      "note": "の subject"
+    },
+    {
+      "ruby": "[毎日|まいにち][飲|の]むコーヒーはこれです。",
+      "english": "This is the coffee I drink every day.",
+      "note": "nonpast habit"
+    },
+    {
+      "ruby": "[静|しず]かな[町|まち]に[住|す]んでいます。",
+      "english": "I live in a quiet town.",
+      "note": "な-adj + な"
+    },
+    {
+      "ruby": "[学校|がっこう]の[先生|せんせい]に[会|あ]いました。",
+      "english": "I met a teacher from school.",
+      "note": "NのN"
+    },
+    {
+      "ruby": "[母|はは]が[作|つく]った[晩|ばん]ごはんを[食|た]べます。",
+      "english": "I'll eat the dinner Mom made.",
+      "note": "past clause · object"
+    },
+    {
+      "ruby": "[来|こ]ない[学生|がくせい]の[名前|なまえ]を[書|か]いてください。",
+      "english": "Please write the names of the students who aren't coming.",
+      "note": "negative · 来る"
+    },
+    {
+      "ruby": "[昨日|きのう][見|み]た[映画|えいが]はちょっと[難|むずか]しかったです。",
+      "english": "The movie I saw yesterday was a little hard.",
+      "note": "past clause · い-adj predicate"
+    },
+    {
+      "ruby": "[明日|あした][会|あ]う[人|ひと]は[田中|たなか]さんです。",
+      "english": "The person I'll meet tomorrow is Tanaka-san.",
+      "note": "nonpast future"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "それは[何|なん]ですか。",
+      "english": "What's that?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[昨日|きのう][買|か]った[本|ほん]です。",
+      "english": "It's the book I bought yesterday."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[誰|だれ]が[書|か]いた[本|ほん]ですか。",
+      "english": "Who wrote it?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[日本|にほん]に[住|す]んでいる[友達|ともだち]が[書|か]いた[本|ほん]です。",
+      "english": "It's a book written by a friend who lives in Japan."
+    },
+    {
+      "speaker": "A",
+      "ruby": "いいですね。[私|わたし]も[読|よ]みたいです。",
+      "english": "Nice. I want to read it too."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "the book (I) bought yesterday",
+      "options": [
+        "昨日買いました本",
+        "昨日買った本",
+        "昨日買ったの本"
+      ],
+      "answer_idx": 1,
+      "why": "Plain past + noun: 買った本."
+    },
+    {
+      "prompt": "a friend who lives in Japan",
+      "options": [
+        "日本に住んでいます友達",
+        "日本に住むの友達",
+        "日本に住んでいる友達"
+      ],
+      "answer_idx": 2,
+      "why": "Plain ている clause + noun."
+    },
+    {
+      "prompt": "the cake my friend made (が or の)",
+      "options": [
+        "友達が作ったケーキ",
+        "友達を作ったケーキ",
+        "友達は作ったケーキ"
+      ],
+      "answer_idx": 0,
+      "why": "Clause subject takes が (の also OK). Not を / は here."
+    },
+    {
+      "prompt": "quiet town",
+      "options": [
+        "静か町",
+        "静かな町",
+        "静かだ町"
+      ],
+      "answer_idx": 1,
+      "why": "な-adjective + な + noun."
+    },
+    {
+      "prompt": "Fix: 行きません人はここにいてください。",
+      "options": [
+        "行きない人はここにいてください。",
+        "行かないの人はここにいてください。",
+        "行かない人はここにいてください。"
+      ],
+      "answer_idx": 2,
+      "why": "Negative modifiers use the plain ない-form: 行かない人."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-past"
+    ],
+    "next": [
+      "n-desu"
+    ]
+  },
+  "lesson_version": 1
+}

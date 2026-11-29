@@ -767,10 +767,10 @@
           "prerequisites": [
             "masu-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 52
         },
         {
@@ -781,10 +781,10 @@
             "plain-nonpast",
             "te-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 53
         },
         {
@@ -795,10 +795,10 @@
             "plain-past",
             "yo-ne"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 54
         },
         {
@@ -821,10 +821,10 @@
           "prerequisites": [
             "to-omou"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 56
         },
         {
@@ -835,10 +835,10 @@
             "plain-nonpast",
             "te-kudasai"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 57
         },
         {
@@ -848,10 +848,10 @@
           "prerequisites": [
             "plain-past"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 58
         },
         {
@@ -861,10 +861,10 @@
           "prerequisites": [
             "plain-past"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 59
         }
       ]
@@ -913,10 +913,10 @@
             "plain-past",
             "noun-modifier"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 62
         },
         {
@@ -940,10 +940,10 @@
           "prerequisites": [
             "plain-past"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 64
         },
         {
@@ -967,10 +967,10 @@
             "te-iru",
             "plain-past"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 66
         },
         {
@@ -982,10 +982,10 @@
             "ato-de",
             "te-kara"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 67
         }
       ]
@@ -3261,7 +3261,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 108,
+    "seed_slug_count": 119,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3272,6 +3272,8 @@
       "ba-conditional",
       "bakari",
       "beki-da",
+      "casual-speech",
+      "contrast-mae-ato-tekara",
       "contrast-ni-de",
       "contrast-ni-he",
       "contrast-to-ya",
@@ -3305,8 +3307,11 @@
       "masenka-mashou",
       "masu-form",
       "mo-also",
+      "mou-mada",
+      "n-desu",
       "na-adjective",
       "nagara",
+      "naide-kudasai",
       "nakereba-naranai",
       "nakute-mo-ii",
       "nara-conditional",
@@ -3326,8 +3331,11 @@
       "no-noun-link",
       "node",
       "noni",
+      "noun-modifier",
       "numbers-counters",
       "okage-de",
+      "plain-nonpast",
+      "plain-past",
       "position-nouns",
       "sei-de",
       "shi-listing",
@@ -3338,6 +3346,7 @@
       "tai",
       "tame-ni",
       "tara-conditional",
+      "tari-tari",
       "te-form",
       "te-iru",
       "te-kara",
@@ -3349,10 +3358,12 @@
       "te-shimau",
       "te-wa-ikenai",
       "to-and",
+      "to-itte-ita",
       "to-iu-koto-da",
       "to-omou",
       "to-shitara",
       "to-with",
+      "toki",
       "tsumori",
       "uchi-ni",
       "wa-topic",

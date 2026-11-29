@@ -95,6 +95,15 @@
       "ex_a_en": "It's Tanaka-san's umbrella. (possession)",
       "ex_b_ruby": "[日本語|にほんご]の[先生|せんせい]です。",
       "ex_b_en": "(She's) a Japanese-language teacher. (description)"
+    },
+    {
+      "other_slug": "noun-modifier",
+      "label": "Preview (Unit 7): NのN vs clause + noun",
+      "summary": "NのN only links two nouns. A plain clause before the noun adds who/what/when detail.",
+      "ex_a_ruby": "[日本|にほん]の[友達|ともだち]",
+      "ex_a_en": "a friend in/from Japan (noun link)",
+      "ex_b_ruby": "[日本|にほん]に[住|す]んでいる[友達|ともだち]",
+      "ex_b_en": "a friend who lives in Japan"
     }
   ],
   "examples": [

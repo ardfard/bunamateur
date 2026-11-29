@@ -484,6 +484,21 @@ pub fn match_pattern_against_analysis(
         return match_contracted_te_iru(cleaned, tokens);
     }
 
+    // Unit 8 前に / まえに: time "before doing" only — not place の前に + ある/いる.
+    if cleaned == "前に" || cleaned == "まえに" {
+        return match_mae_ni_time(cleaned, tokens);
+    }
+
+    // Patterns that must NOT match via reading alone (うん≠運, しない≠市内, なんです≠何です).
+    // とき: clock 時 also reads とき in this analyzer — use the explicit clause-とき branch.
+    let no_reading_match = matches!(
+        cleaned,
+        "うん" | "ううん" | "しない" | "なんです" | "のです" | "んだよ" | "とき"
+    );
+    // Bare だった normalizes to だ and would tag every です/だ/でした — surface-only.
+    // Bare とき: do not normalize-match kanji 時 (clocks); use explicit branch below.
+    let surface_only_norm = cleaned == "だった" || cleaned == "とき";
+
     // Strategy 1: Single-token exact surface, lemma, reading (len >= 2), or verb inflectional suffix
     for (idx, tok) in tokens.iter().enumerate() {
         if tok.pos == "punctuation" {
@@ -492,10 +507,21 @@ pub fn match_pattern_against_analysis(
         if tok.surface == cleaned || tok.lemma == cleaned {
             return Some(tok.surface.clone());
         }
-        if pat_chars >= 2 && !tok.reading.is_empty() && tok.reading == cleaned {
+        if !no_reading_match
+            && pat_chars >= 2
+            && !tok.reading.is_empty()
+            && tok.reading == cleaned
+        {
             return Some(tok.surface.clone());
         }
-        if pat_chars >= 2 && normalize_grammar_form(&tok.surface) == pat_norm {
+        if surface_only_norm {
+            // だった: only exact surface (handled above); skip normalize==だ path.
+            // とき: accept kana とき (above) or clause 時 (reading とき/トキ, not counter).
+            if cleaned == "とき" && is_clause_toki_token(tok, tokens.get(idx.wrapping_sub(1)).filter(|_| idx > 0))
+            {
+                return Some(tok.surface.clone());
+            }
+        } else if pat_chars >= 2 && normalize_grammar_form(&tok.surface) == pat_norm {
             return Some(tok.surface.clone());
         }
 
@@ -577,20 +603,46 @@ pub fn match_pattern_against_analysis(
 
             let span_norm = normalize_grammar_form(&span_surface);
             let lemma_tail_norm = normalize_grammar_form(&span_lemma_tail);
+            let reading_ok = cleaned_core.chars().count() >= 2
+                && span_reading == cleaned_core
+                && !matches!(
+                    cleaned_core,
+                    "うん" | "ううん" | "しない" | "なんです" | "のです" | "んだよ" | "だった"
+                        | "とき"
+                );
 
             // Direct span equality (Option A: patterns ending in 、 may consume one trailing 、)
             let core_hit = span_surface == cleaned_core
                 || span_lemma_tail == cleaned_core
-                || span_norm == pat_norm_core
-                || lemma_tail_norm == pat_norm_core
-                || (cleaned_core.chars().count() >= 2 && span_reading == cleaned_core);
+                || (cleaned_core != "だった"
+                    && (span_norm == pat_norm_core || lemma_tail_norm == pat_norm_core))
+                || reading_ok;
             if core_hit {
                 // ない + で/て + ください (particle-split) is "please don't", not てください
                 let naide_kudasai = (cleaned_core == "でください" || cleaned_core == "てください")
                     && (span_surface == "でください" || span_surface == "てください")
                     && i > 0
                     && tokens[i - 1].surface.ends_with("ない");
-                if !naide_kudasai {
+                // Token-split な + んですか is ka-question なんですか, not explanatory んですか
+                let nandesuka = cleaned_core == "んですか"
+                    && span_surface == "んですか"
+                    && i > 0
+                    && tokens[i - 1].surface == "な";
+                // 何 + です(か) must not tag explanatory なんです (何 may be sentence-initial).
+                let nani_desu = cleaned_core == "なんです"
+                    && ((i > 0 && tokens[i - 1].surface == "何") || tokens[i].surface == "何");
+                // Possessive の+です after a noun/pronoun (私のです) often tokenizes as ので+す.
+                // Explanatory のです/んです follows a plain predicate (verb / い-adj / …な).
+                // Guard both patterns: normalize maps のです → んです, so pattern んです
+                // would otherwise tag possessive 私のです.
+                let possessive_no_desu = matches!(cleaned_core, "のです" | "んです")
+                    && i > 0
+                    && matches!(tokens[i - 1].pos.as_str(), "noun" | "pronoun" | "suffix")
+                    && matches!(
+                        tokens[i].surface.as_str(),
+                        "の" | "ので" | "のです"
+                    );
+                if !naide_kudasai && !nandesuka && !nani_desu && !possessive_no_desu {
                     if pattern_wants_comma {
                         if let Some(next) = tokens.get(j + 1)
                             && next.pos == "punctuation"
@@ -619,6 +671,12 @@ pub fn match_pattern_against_analysis(
                 // ないでください is "please don't" — do not tag as て/でください
                 if (cleaned == "でください" || cleaned == "てください")
                     && first_suffix.ends_with("ないで")
+                {
+                    continue;
+                }
+                // Godan past 〜んだ + よ (遊んだよ) is not explanatory んだよ
+                if cleaned == "んだよ"
+                    && (first_suffix == "んだ" || first_suffix.ends_with("んだ"))
                 {
                     continue;
                 }
@@ -651,6 +709,22 @@ pub fn match_pattern_against_analysis(
                     }
                 }
             }
+
+            // Unit 8 とき: dictionary-form verb / い-adj + とき|時 → るとき / いとき.
+            // surface==lemma so extract_verb_inflection_suffix is None (行くとき, 眠いとき).
+            if j == i + 1
+                && cleaned_core.ends_with("とき")
+                && cleaned_core.chars().count() == 3
+                && (tokens[j].surface == "とき" || tokens[j].surface == "時")
+                && matches!(tokens[i].pos.as_str(), "verb" | "i-adj")
+                && tokens[i].surface == tokens[i].lemma
+                && let Some(last) = tokens[i].surface.chars().last()
+            {
+                let joined = format!("{last}とき");
+                if joined == cleaned_core || normalize_grammar_form(&joined) == pat_norm_core {
+                    return Some(joined);
+                }
+            }
         }
     }
 
@@ -664,6 +738,14 @@ pub fn match_pattern_against_analysis(
             && !plain_text
                 .match_indices(cleaned)
                 .any(|(idx, _)| !plain_text[..idx].ends_with("ない"))
+        {
+            return None;
+        }
+        // Avoid tagging ka-question なんですか as explanatory んですか via substring.
+        if cleaned == "んですか"
+            && !plain_text
+                .match_indices(cleaned)
+                .any(|(idx, _)| !plain_text[..idx].ends_with('な'))
         {
             return None;
         }
@@ -714,7 +796,7 @@ fn matches_grammar_tail(
 }
 
 /// Normalize polite/tense/kanji variations of grammar expressions to a canonical plain form.
-fn normalize_grammar_form(s: &str) -> String {
+pub(crate) fn normalize_grammar_form(s: &str) -> String {
     // Check longest suffixes first
     const REPLACEMENTS: &[(&str, &str)] = &[
         ("なければなりませんでした", "なければならない"),
@@ -837,13 +919,29 @@ fn normalize_grammar_form(s: &str) -> String {
         ("たくない", "たい"),
         ("たかった", "たい"),
         ("たいです", "たい"),
+        // Explanatory んです / のです must NOT collapse via bare です→だ
+        // (that would make pattern んです match verb past 飲んだ via んだ).
+        ("なんです", "なんです"),
+        ("なのです", "なんです"),
+        ("んです", "んです"),
+        ("のです", "んです"),
+        ("なんだよ", "なんだよ"),
+        ("んだよ", "んだよ"),
         ("でした", "だ"),
         ("だった", "だ"),
         ("です", "だ"),
+        // Clause とき written with kanji 時 (行った時 → たとき). Bare 時 alone is
+        // handled below so empty-prefix replacement does not fire (clocks stay 時).
+        ("時", "とき"),
     ];
 
     for &(from, to) in REPLACEMENTS {
         if let Some(prefix) = s.strip_suffix(from) {
+            // Do not rewrite the whole string 時 → とき (ni-time clocks / bare 時).
+            // Spans ≥2 chars (行った時 → たとき, 子供の時 → のとき) still normalize.
+            if from == "時" && prefix.is_empty() {
+                continue;
+            }
             return format!("{prefix}{to}");
         }
     }
@@ -858,6 +956,116 @@ fn is_desiderative_suffix(suffix: &str) -> bool {
         || suffix.ends_with("たくない")
         || suffix.ends_with("たかった")
         || suffix.ends_with("たくなかった")
+}
+
+/// Clause とき written as kana or kanji 時 (not clock-counter 時).
+///
+/// This analyzer's lexicon reads standalone 時 as とき (never じ) and tags it
+/// `noun` (never `suffix`), so number/何 + 時 is treated as a counter context.
+fn is_clause_toki_token(tok: &AnalyzedToken, prev: Option<&AnalyzedToken>) -> bool {
+    if tok.surface == "とき" {
+        return true;
+    }
+    if tok.surface != "時" {
+        return false;
+    }
+    // Counter suffix (MeCab-style) or clock reading じ — reject when present.
+    if tok.pos == "suffix" {
+        return false;
+    }
+    let reading_toki = tok.reading == "とき" || tok.reading == "トキ";
+    let reading_ji = tok.reading == "じ" || tok.reading == "ジ";
+    if reading_ji || !reading_toki {
+        return false;
+    }
+    // Clock o'clock: 七時 / 一時 / 何時 — prev number or 何.
+    if let Some(p) = prev
+        && (p.pos == "number" || p.surface == "何")
+    {
+        return false;
+    }
+    true
+}
+
+/// Unit 8 前に / まえに: "before doing X" (time), not place "in front of".
+/// (a) verb dictionary form + 前/まえ + に
+/// (b) の + 前/まえ + に when the clause predicate is not existence ある/いる
+///
+/// Spans may be 前+に or kana-split ま+え+に (lexicon may not keep まえ intact).
+fn match_mae_ni_time(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
+    for i in 0..tokens.len() {
+        if tokens[i].pos == "punctuation" {
+            continue;
+        }
+        let mut span = String::new();
+        for j in i..(i + 4).min(tokens.len()) {
+            if tokens[j].pos == "punctuation" {
+                break;
+            }
+            span.push_str(&tokens[j].surface);
+            if span.chars().count() > cleaned.chars().count() {
+                break;
+            }
+            if span != cleaned {
+                continue;
+            }
+            let Some(before) = tokens.get(i.wrapping_sub(1)).filter(|_| i > 0) else {
+                break;
+            };
+            // (a) dictionary-form verb + 前に
+            if before.pos == "verb" && before.surface == before.lemma {
+                return Some(cleaned.to_string());
+            }
+            // (b) Nの前に for event nouns (食事/会議/…), not place (駅/ドア/家/…).
+            if before.surface == "の"
+                && i >= 2
+                && !is_place_noun_for_mae_ni(&tokens[i - 2])
+                && !clause_has_existence_aru_iru(tokens, j + 1)
+            {
+                return Some(cleaned.to_string());
+            }
+            break;
+        }
+    }
+    None
+}
+
+/// Place nouns whose Nの前に is spatial "in front of" (owned by position-nouns).
+fn is_place_noun_for_mae_ni(tok: &AnalyzedToken) -> bool {
+    matches!(
+        tok.surface.as_str(),
+        "駅" | "ドア" | "家" | "学校" | "店" | "公園" | "病院" | "部屋"
+            | "窓" | "門" | "橋" | "銀行" | "会社" | "駅前" | "玄関"
+    ) || matches!(
+        tok.lemma.as_str(),
+        "駅" | "ドア" | "家" | "学校" | "店" | "公園" | "病院" | "部屋"
+            | "窓" | "門" | "橋" | "銀行" | "会社"
+    )
+}
+
+/// True if a verb with lemma ある/いる appears before the next punctuation
+/// (covers ある/あり/いる/い and conjugated あります/います, etc.).
+/// Skips ている / てある auxiliaries (previous token ends in て/で).
+fn clause_has_existence_aru_iru(tokens: &[AnalyzedToken], from: usize) -> bool {
+    for (idx, t) in tokens.iter().enumerate().skip(from) {
+        if t.pos == "punctuation" {
+            break;
+        }
+        if t.lemma != "ある" && t.lemma != "いる" {
+            continue;
+        }
+        // 洗って + いる / 書いて + ある → progressive/resultative, not existence.
+        if idx > 0 {
+            let prev = &tokens[idx - 1].surface;
+            if prev.ends_with('て') || prev.ends_with('で') {
+                continue;
+            }
+        }
+        if matches!(t.surface.as_str(), "ある" | "あり" | "いる" | "い") || t.pos == "verb" {
+            return true;
+        }
+    }
+    false
 }
 
 /// Match casual contracted 〜てる / 〜でる (て-form + いる → てる).
@@ -3187,6 +3395,122 @@ mod tests {
         check_match("まだその本を読んでいない。", "ています");
         check_match("まだ東京に住んでいない。", "でいます");
         check_match("先週まで東京に住んでいた。", "でいます");
+
+        // Unit 7 plain forms / quoting / ないでください / んです / noun modifiers
+        check_match("明日このかばんを買わない。", "買わない");
+        check_match("宿題をしない。", "しない");
+        check_match("明日学校に来ない。", "来ない");
+        check_match("このレストランは高くない。", "高くない");
+        check_match("彼は学生じゃない。", "学生じゃない");
+        check_match("部屋は静かじゃない。", "静かじゃない");
+        check_match("昨日図書館に行った。", "行った");
+        check_match("お茶を飲んだ。", "飲んだ");
+        check_match("名前を書いた。", "書いた");
+        check_match("天気がよかった。", "天気がよかった");
+        check_match("学生だった。", "学生だった");
+        check_match("部屋は静かだった。", "静かだった");
+        check_match("食べなかった。", "食べなかった");
+        check_match("行かなかった。", "行かなかった");
+        check_match("彼は学生じゃなかった。", "学生じゃなかった");
+        check_match("うん、行く。", "うん");
+        check_match("ううん、行かない。", "ううん");
+        check_match("学生だよ。", "だよ");
+        check_match("きれいだね。", "だね");
+        // だよ/だね also hit 飲んだよ/読んだね — accepted as casual speech (noted in seeds).
+        check_match("田中さんは来ると言いました。", "と言いました");
+        check_match("山田さんは忙しいと言っていました。", "と言っていました");
+        check_match("ここに入らないでください。", "ないでください");
+        check_match("写真を撮らないでください。", "ないでください");
+        check_match("昨日買った本はおもしろい。", "買った本");
+        check_match("日本に住んでいる友達。", "住んでいる友達");
+        check_match("行かない人。", "行かない人");
+        check_match("友達が作ったケーキ。", "作ったケーキ");
+        check_match("頭が痛いんです。", "んです");
+        check_match("明日は試験なんです。", "なんです");
+        check_match("どうしたんですか。", "んですか");
+        check_match("実はまだ終わっていないんだよ。", "んだよ");
+        check_match("疲れたのです。", "のです");
+
+        // Negatives: short/overlapping forms must not false-hit
+        check_no_match("お茶を飲んだ。", "んです"); // んだ ≠ explanatory んです
+        check_no_match("公園で遊んだ。", "んだよ");
+        check_no_match("公園で遊んだよ。", "んだよ"); // godan past + よ ≠ explanatory
+        check_no_match("本を読んだよ。", "んだよ");
+        check_no_match("写真を撮ってください。", "ないでください");
+        check_no_match("水を飲んでください。", "ないでください");
+        check_no_match("日本に行きたいです。", "高くない"); // たい ≠ くない adj
+        check_no_match("食べたくないです。", "高くない");
+        check_no_match("何ですか。", "んですか");
+        check_no_match("これは何なんですか。", "んですか"); // なんですか is ka-question's pattern
+        check_no_match("これは何ですか。", "なんです"); // 何ですか ≠ explanatory なんです
+        check_no_match("何ですか。", "なんです"); // 何 sentence-initial
+        check_no_match("この傘は私のです。", "のです"); // possessive の + です
+        check_no_match("この傘は私のです。", "んです"); // のです→んです must not tag possessive
+        check_no_match("今日は運がいい。", "うん"); // 運 reading うん
+        check_no_match("市内のホテルに泊まる。", "しない"); // 市内 reading しない
+        check_no_match("学生です。", "だった"); // bare だった must not tag via です→だ
+        check_no_match("静かでした。", "だった");
+        check_no_match("田中さんだ。", "だった");
+        check_no_match("雨だと思います。", "と言いました");
+        check_no_match("来ると思います。", "と言っていました");
+
+        // Unit 8 time / experience / simultaneous — anchored patterns (前に, あとで/後で,
+        // ながら, たことがある, たとき/るとき, concrete たり, mou-mada phrases).
+        check_match("寝る前に歯を磨きます。", "前に");
+        check_match("食事の前に手を洗います。", "前に");
+        check_match("会議の前に資料を確認しています。", "前に");
+        check_match("出かけるまえに鍵を閉めた。", "まえに");
+        check_match("仕事が終わったあとで会います。", "あとで");
+        check_match("映画を見た後で食べました。", "後で");
+        check_match("音楽を聞きながら散歩する。", "ながら");
+        check_match("富士山に登ったことがある。", "たことがある");
+        check_match("納豆を食べたことがあります。", "たことがあります");
+        check_match("日本へ行くとき、パスポートを持っていきます。", "とき");
+        check_match("家を出るとき、窓を閉めてください。", "るとき"); // dict る-verb + とき
+        check_match("日本へ行ったとき、写真を撮りました。", "たとき");
+        check_match("子供のとき、よく泳ぎました。", "のとき");
+        check_match("眠いとき、コーヒーを飲みます。", "いとき");
+        check_match("京都では寺に行ったり、おいしいものを食べたりしました。", "行ったり");
+        check_match("昼ごはんはラーメンを食べたりします。", "食べたり");
+        check_match("掃除をしたり、洗濯をしたりしました。", "したり");
+        // Contiguous 行ったり/食べたり/したり patterns carry AたりBたり detection
+        // (a span たりしたり never appears in real tokenizations).
+        check_match("昼ごはんはもう食べました。", "もう食べました");
+        check_match("いいえ、まだ食べていません。", "まだ食べていません");
+        check_match("田中さんはまだ行っていません。", "まだ行っていません");
+        check_match("仕事はもう終わった。", "もう終わった");
+        check_match("映画はまだ見ていない。", "まだ見ていない");
+        // Clause とき as kanji 時 (normalize on ≥2-char spans; bare とき via surface/reading guard)
+        check_match("その時、雨が降っていました。", "とき");
+        check_match("日本へ行った時、写真を撮りました。", "たとき");
+
+        // Short kana traps against real Unit 8 patterns (seeds never use bare まえ/あと/もう/まだ —
+        // those would over-tag 名前 / おとうと / もう一度 / まだまだ via Strategy 1).
+        check_no_match("名前は田中です。", "前に");
+        check_no_match("名前は田中です。", "まえに");
+        check_no_match("弟は学生です。", "あとで");
+        check_no_match("弟は学生です。", "後で");
+        check_no_match("もう一度お願いします。", "もう食べました");
+        check_no_match("もう一度お願いします。", "もう行きました");
+        check_no_match("まだまだ練習が必要です。", "まだ食べていません");
+        check_no_match("まだまだ練習が必要です。", "まだ行っていません");
+        // Place の前に + ある/いる must not tag time 前に
+        check_no_match("駅の前に銀行があります。", "前に");
+        check_no_match("ドアの前に猫がいます。", "前に");
+        // Place の前に + ている (not existence) — heuristic still partial; document no-match intent
+        check_no_match("ドアの前に立っている。", "前に");
+        check_no_match("家の前に車を止めた。", "前に");
+        // Place/time disambiguation: ni-time clock 時 must not fire clause とき endings.
+        check_no_match("七時に起きます。", "とき");
+        check_no_match("何時ですか。", "とき");
+        check_no_match("一時から勉強します。", "とき");
+        check_no_match("時々映画を見ます。", "とき");
+        check_no_match("時間がありません。", "とき");
+        check_no_match("七時に起きます。", "たとき");
+        check_no_match("七時に起きます。", "るとき");
+        check_no_match("一時から勉強します。", "たとき");
+        // あとで already handled as a unit; bare trailing で、 must stay clear
+        check_no_match("仕事のあとで、会います。", "で、");
     }
 
     #[test]

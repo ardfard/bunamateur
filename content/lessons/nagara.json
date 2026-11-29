@@ -61,8 +61,8 @@
   "mistakes": [
     {
       "wrong_ruby": "[私|わたし]が[料理|りょうり]を[作|つく]りながら、[弟|おとうと]はゲームをした。",
-      "right_ruby": "[私|わたし]が[料理|りょうり]を[作|つく]っている[間|あいだ]に、[弟|おとうと]はゲームをした。",
-      "why": "ながら requires the same subject for both actions. Different subjects need ている間(に)."
+      "right_ruby": "[私|わたし]が[料理|りょうり]を[作|つく]っている[間|あいだ]、[弟|おとうと]はゲームをしていた。",
+      "why": "ながら requires the same subject for both actions. Different subjects need ている間 (here with past progressive していた)."
     },
     {
       "wrong_ruby": "[音楽|おんがく]を[聞|き]いてながら、[散歩|さんぽ]をする。",
@@ -107,6 +107,24 @@
       "ex_a_en": "Spoke while smiling (simultaneous)",
       "ex_b_ruby": "[狭|せま]いながらも[住|す]みやすい[部屋|へや]だ。",
       "ex_b_en": "It's a small room, but comfortable to live in (concessive; advanced)"
+    },
+    {
+      "other_slug": "toki",
+      "label": "ながら vs とき",
+      "summary": "ながら = same-subject simultaneous actions. とき = at the time when.",
+      "ex_a_ruby": "[音楽|おんがく]を[聞|き]きながら[歩|ある]きます。",
+      "ex_a_en": "I walk while listening to music.",
+      "ex_b_ruby": "[子供|こども]のとき、よく[外|そと]で[遊|あそ]びました。",
+      "ex_b_en": "When I was a child, I often played outside."
+    },
+    {
+      "other_slug": "tari-tari",
+      "label": "ながら vs たりたり",
+      "summary": "ながら = two actions at once. たりたり = non-exhaustive list of example actions.",
+      "ex_a_ruby": "[音楽|おんがく]を[聞|き]きながら[歩|ある]きます。",
+      "ex_a_en": "I walk while listening to music.",
+      "ex_b_ruby": "[歌|うた]ったり[踊|おど]ったりします。",
+      "ex_b_en": "I do things like singing and dancing."
     }
   ],
   "examples": [
@@ -136,9 +154,9 @@
       "note": "long-term parallel"
     },
     {
-      "ruby": "[笑顔|えがお]で[挨拶|あいさつ]しながら、[店|みせ]に[入|はい]った。",
-      "english": "I entered the shop while greeting with a smile.",
-      "note": "casual past · し + ながら"
+      "ruby": "[歌|うた]いながら[歩|ある]いた。",
+      "english": "I walked while singing.",
+      "note": "casual past · stem + ながら"
     },
     {
       "ruby": "テレビを[見|み]ながらごはんを[食|た]べる。",
@@ -186,26 +204,42 @@
   "checks": [
     {
       "prompt": "音楽を聞き（　）、散歩をするのが好きです。",
-      "options": ["ながら", "ている間に", "ても"],
+      "options": [
+        "ながら",
+        "ている間に",
+        "ても"
+      ],
       "answer_idx": 0,
       "why": "Same-subject simultaneous action → ます-stem + ながら (seed cloze)."
     },
     {
       "prompt": "音楽を（　）ながら、部屋を掃除します。",
-      "options": ["聞き", "聞く", "聞きます"],
+      "options": [
+        "聞き",
+        "聞く",
+        "聞きます"
+      ],
       "answer_idx": 0,
       "why": "ながら attaches to the ます-stem (聞き), not dictionary or full ます-form."
     },
     {
       "prompt": "私が料理を作っている（　）、弟はゲームをした。",
-      "options": ["間に", "ながら"],
+      "options": [
+        "間に",
+        "ながら"
+      ],
       "answer_idx": 0,
       "why": "Different subjects need ている間(に), not ながら."
     }
   ],
   "related": {
-    "prerequisites": ["ます-form (Dojo)"],
-    "next": []
+    "prerequisites": [
+      "ます-form (Dojo)",
+      "toki"
+    ],
+    "next": [
+      "tari-tari"
+    ]
   },
   "lesson_version": 1
 }

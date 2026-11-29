@@ -145,6 +145,15 @@
       "ex_a_en": "I got up and drank coffee.",
       "ex_b_ruby": "コーヒーを[飲|の]みました。",
       "ex_b_en": "I drank coffee."
+    },
+    {
+      "other_slug": "plain-past",
+      "label": "Preview (Unit 7): て sequence vs た finished action",
+      "summary": "て links to the next action. た reports a completed past event on its own.",
+      "ex_a_ruby": "[朝|あさ][起|お]きて、コーヒーを[飲|の]みました。",
+      "ex_a_en": "I got up and drank coffee.",
+      "ex_b_ruby": "コーヒーを[飲|の]んだ。",
+      "ex_b_en": "I drank coffee."
     }
   ],
   "examples": [

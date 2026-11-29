@@ -11,22 +11,22 @@
       [
         "Godan dictionary",
         "Vる + 前に",
-        "[寝|ね]る前に / [出|で]かける前に"
+        "[寝|ね]る[前|まえ]に / [出|で]かける[前|まえ]に"
       ],
       [
         "Ichidan dictionary",
         "Vる + 前に",
-        "[食|た]べる前に / [忘|わす]れる前に"
+        "[食|た]べる[前|まえ]に / [忘|わす]れる[前|まえ]に"
       ],
       [
         "Irregular",
         "する / [来|く]る + 前に",
-        "する前に / [来|く]る前に"
+        "する[前|まえ]に / [来|く]る[前|まえ]に"
       ],
       [
         "Noun",
         "N + の前に",
-        "[食事|しょくじ]の前に / [会議|かいぎ]の前に"
+        "[食事|しょくじ]の[前|まえ]に / [会議|かいぎ]の[前|まえ]に"
       ]
     ],
     "note": "Always dictionary (non-past) form before 前に — even if the main sentence is past (勉強しました / 閉めた). The general noun pattern is Nの前に. Some everyday nouns also form compounds without の (食事前、授業前) — both 食事の前に and 食事前に are fine."
@@ -36,48 +36,48 @@
     {
       "label": "Before doing (habit / plan)",
       "body": "",
-      "example_ruby": "[寝|ね]る前に、[歯|は]を[磨|みが]きます。",
+      "example_ruby": "[寝|ね]る[前|まえ]に、[歯|は]を[磨|みが]きます。",
       "example_en": "I brush my teeth before going to bed."
     },
     {
       "label": "Before doing (past main clause)",
       "body": "The verb before 前に stays dictionary form: [来|く]る前に…勉強しました — not *来た前に.",
-      "example_ruby": "[日本|にほん]へ[来|く]る前に、[少|すこ]し[日本語|にほんご]を[勉強|べんきょう]しました。",
+      "example_ruby": "[日本|にほん]へ[来|く]る[前|まえ]に、[少|すこ]し[日本語|にほんご]を[勉強|べんきょう]しました。",
       "example_en": "Before coming to Japan, I studied a little Japanese."
     },
     {
       "label": "Before a noun event",
       "body": "Nouns take の: [会議|かいぎ]の前に、[資料|しりょう]を[確認|かくにん]しました。",
-      "example_ruby": "[食事|しょくじ]の前に[手|て]を[洗|あら]ってください。",
+      "example_ruby": "[食事|しょくじ]の[前|まえ]に[手|て]を[洗|あら]ってください。",
       "example_en": "Please wash your hands before the meal."
     },
     {
       "label": "Before something happens (caution)",
       "body": "",
-      "example_ruby": "[忘|わす]れる前に、メモを[書|か]いておこう。",
+      "example_ruby": "[忘|わす]れる[前|まえ]に、メモを[書|か]いておこう。",
       "example_en": "Let's write a note before I forget."
     }
   ],
   "register_context": "Neutral in both polite and casual speech. Polite main clauses: 磨きます / してください. Casual past: 鍵を閉めた. 前に itself does not force politeness — the main verb does.",
   "mistakes": [
     {
-      "wrong_ruby": "[日本|にほん]へ[来|き]た前に、[日本語|にほんご]を[勉強|べんきょう]しました。",
-      "right_ruby": "[日本|にほん]へ[来|く]る前に、[日本語|にほんご]を[勉強|べんきょう]しました。",
+      "wrong_ruby": "[日本|にほん]へ[来|き]た[前|まえ]に、[日本語|にほんご]を[勉強|べんきょう]しました。",
+      "right_ruby": "[日本|にほん]へ[来|く]る[前|まえ]に、[日本語|にほんご]を[勉強|べんきょう]しました。",
       "why": "前に takes the dictionary form, never the た-form — even when the main clause is past."
     },
     {
-      "wrong_ruby": "[寝|ね]た前に、[歯|は]を[磨|みが]きました。",
-      "right_ruby": "[寝|ね]る前に、[歯|は]を[磨|みが]きました。",
+      "wrong_ruby": "[寝|ね]た[前|まえ]に、[歯|は]を[磨|みが]きました。",
+      "right_ruby": "[寝|ね]る[前|まえ]に、[歯|は]を[磨|みが]きました。",
       "why": "前に takes the dictionary form even when the main clause is past — *寝た前に is wrong; use 寝る前に."
     },
     {
-      "wrong_ruby": "[寝|ね]るの前に、[歯|は]を[磨|みが]きます。",
-      "right_ruby": "[寝|ね]る前に、[歯|は]を[磨|みが]きます。",
+      "wrong_ruby": "[寝|ね]るの[前|まえ]に、[歯|は]を[磨|みが]きます。",
+      "right_ruby": "[寝|ね]る[前|まえ]に、[歯|は]を[磨|みが]きます。",
       "why": "Verbs take 前に directly — do not insert の (*寝るの前に). の belongs with nouns (Nの前に)."
     },
     {
       "wrong_ruby": "[会議|かいぎ]のあとで、[資料|しりょう]を[確認|かくにん]しました。",
-      "right_ruby": "[会議|かいぎ]の前に、[資料|しりょう]を[確認|かくにん]しました。",
+      "right_ruby": "[会議|かいぎ]の[前|まえ]に、[資料|しりょう]を[確認|かくにん]しました。",
       "why": "Learner meant \"I checked the documents before the meeting.\" あとで = after; use 前に for before."
     }
   ],
@@ -86,27 +86,27 @@
       "other_slug": "ato-de",
       "label": "前に vs あとで",
       "summary": "Before (dictionary + 前に) vs after (た-form + あとで). Host form flips with the meaning.",
-      "ex_a_ruby": "[寝|ね]る前に[歯|は]を[磨|みが]く。",
+      "ex_a_ruby": "[寝|ね]る[前|まえ]に[歯|は]を[磨|みが]く。",
       "ex_a_en": "I brush my teeth before sleeping",
-      "ex_b_ruby": "[寝|ね]たあとで[本|ほん]を[読|よ]む。",
-      "ex_b_en": "I read a book after sleeping / going to bed"
+      "ex_b_ruby": "[歯|は]を[磨|みが]いたあとで[寝|ね]る。",
+      "ex_b_en": "I go to bed after brushing my teeth."
     },
     {
       "other_slug": null,
       "label": "Verb 前に vs Noun の前に",
       "summary": "Verbs attach directly (dictionary + 前に). Nouns use Nの前に in general; some everyday nouns also form compounds (食事前、授業前) while others stay with の.",
-      "ex_a_ruby": "[出|で]かける前に[鍵|かぎ]を[閉|し]めた。",
+      "ex_a_ruby": "[出|で]かける[前|まえ]に[鍵|かぎ]を[閉|し]めた。",
       "ex_a_en": "I locked up before going out (verb)",
-      "ex_b_ruby": "[会議|かいぎ]の前に[資料|しりょう]を[確認|かくにん]した。",
+      "ex_b_ruby": "[会議|かいぎ]の[前|まえ]に[資料|しりょう]を[確認|かくにん]した。",
       "ex_b_en": "I checked the documents before the meeting (noun + の)"
     },
     {
       "other_slug": null,
       "label": "Main-clause tense vs 前に form",
       "summary": "Past or present in the main clause does not change the dictionary form before 前に.",
-      "ex_a_ruby": "[寝|ね]る前に[歯|は]を[磨|みが]きます。",
+      "ex_a_ruby": "[寝|ね]る[前|まえ]に[歯|は]を[磨|みが]きます。",
       "ex_a_en": "Habit: brush before sleeping (present main)",
-      "ex_b_ruby": "[出|で]かける前に[鍵|かぎ]を[閉|し]めた。",
+      "ex_b_ruby": "[出|で]かける[前|まえ]に[鍵|かぎ]を[閉|し]めた。",
       "ex_b_en": "Past main: locked before going out — still 出かける"
     },
     {
@@ -117,56 +117,74 @@
       "ex_a_en": "I wash my hands before the meal.",
       "ex_b_ruby": "[食事|しょくじ]をしてから、コーヒーを[飲|の]みます。",
       "ex_b_en": "I'll drink coffee after I eat."
+    },
+    {
+      "other_slug": "toki",
+      "label": "前に vs とき",
+      "summary": "前に = before the event. とき = at the time when.",
+      "ex_a_ruby": "[寝|ね]る[前|まえ]に、[歯|は]を[磨|みが]きます。",
+      "ex_a_en": "I brush my teeth before going to bed.",
+      "ex_b_ruby": "[寝|ね]るとき、[電気|でんき]を[消|け]します。",
+      "ex_b_en": "When I go to bed, I turn off the light."
+    },
+    {
+      "other_slug": "contrast-mae-ato-tekara",
+      "label": "前に vs あとで vs てから",
+      "summary": "Before (前に) vs after with a gap (あとで) vs finish-then (てから).",
+      "ex_a_ruby": "[行|い]く[前|まえ]に[電話|でんわ]します。",
+      "ex_a_en": "I'll call before I go.",
+      "ex_b_ruby": "[行|い]ってから[電話|でんわ]します。",
+      "ex_b_en": "I'll go and then call."
     }
   ],
   "examples": [
     {
-      "ruby": "[寝|ね]る前に、[歯|は]を[磨|みが]きます。",
+      "ruby": "[寝|ね]る[前|まえ]に、[歯|は]を[磨|みが]きます。",
       "english": "I brush my teeth before going to bed.",
       "note": "polite · habit"
     },
     {
-      "ruby": "[日本|にほん]へ[来|く]る前に、[少|すこ]し[日本語|にほんご]を[勉強|べんきょう]しました。",
+      "ruby": "[日本|にほん]へ[来|く]る[前|まえ]に、[少|すこ]し[日本語|にほんご]を[勉強|べんきょう]しました。",
       "english": "Before coming to Japan, I studied a little Japanese.",
       "note": "dictionary + past main"
     },
     {
-      "ruby": "[食事|しょくじ]の前に[手|て]を[洗|あら]ってください。",
+      "ruby": "[食事|しょくじ]の[前|まえ]に[手|て]を[洗|あら]ってください。",
       "english": "Please wash your hands before the meal.",
       "note": "noun + の前に · request"
     },
     {
-      "ruby": "[出|で]かける前に、[鍵|かぎ]を[閉|し]めた。",
+      "ruby": "[出|で]かける[前|まえ]に、[鍵|かぎ]を[閉|し]めた。",
       "english": "I locked the door before going out.",
       "note": "casual past main"
     },
     {
-      "ruby": "[忘|わす]れる前に、メモを[書|か]いておこう。",
+      "ruby": "[忘|わす]れる[前|まえ]に、メモを[書|か]いておこう。",
       "english": "Let's write a note before I forget.",
       "note": "casual · volitional"
     },
     {
-      "ruby": "[会議|かいぎ]の前に、[資料|しりょう]を[確認|かくにん]しました。",
+      "ruby": "[会議|かいぎ]の[前|まえ]に、[資料|しりょう]を[確認|かくにん]しました。",
       "english": "I checked the documents before the meeting.",
       "note": "noun · polite past"
     },
     {
-      "ruby": "[寝|ね]る前に、スマホを[見|み]ない。",
+      "ruby": "[寝|ね]る[前|まえ]に、スマホを[見|み]ない。",
       "english": "I don't look at my phone before sleeping.",
       "note": "casual · negative habit"
     },
     {
-      "ruby": "[旅行|りょこう]の前に、ホテルを[予約|よやく]します。",
+      "ruby": "[旅行|りょこう]の[前|まえ]に、ホテルを[予約|よやく]します。",
       "english": "I book a hotel before the trip.",
       "note": "noun + の前に · plan"
     },
     {
-      "ruby": "[買|か]う前に、よく[考|かんが]えてください。",
+      "ruby": "[買|か]う[前|まえ]に、よく[考|かんが]えてください。",
       "english": "Please think carefully before buying.",
       "note": "polite request"
     },
     {
-      "ruby": "[寝|ね]る前に[本|ほん]を[読|よ]むのが[好|す]きです。",
+      "ruby": "[寝|ね]る[前|まえ]に[本|ほん]を[読|よ]むのが[好|す]きです。",
       "english": "I like reading a book before going to bed.",
       "note": "polite · preference"
     }
@@ -174,7 +192,7 @@
   "dialogue": [
     {
       "speaker": "A",
-      "ruby": "[寝|ね]る前に、[何|なに]をしますか。",
+      "ruby": "[寝|ね]る[前|まえ]に、[何|なに]をしますか。",
       "english": "What do you do before going to bed?"
     },
     {
@@ -184,7 +202,7 @@
     },
     {
       "speaker": "A",
-      "ruby": "[食事|しょくじ]の前に[手|て]を[洗|あら]いましたか。",
+      "ruby": "[食事|しょくじ]の[前|まえ]に[手|て]を[洗|あら]いましたか。",
       "english": "Did you wash your hands before the meal?"
     },
     {
