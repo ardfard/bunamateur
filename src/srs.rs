@@ -778,7 +778,14 @@ fn is_kana_char(c: char) -> bool {
     ('ぁ'..='ゖ').contains(&c) || ('ァ'..='ヺ').contains(&c)
 }
 
-/// Ichidan masu-stem heuristic: e-row kana, kanji-final, or a few high-frequency kana stems.
+/// Fallback i-row ichidan masu-stems when JMdict miss (kana / less common).
+const ICHIDAN_I_ROW_STEMS: &[&str] = &[
+    "起き", "借り", "浴び", "信じ", "生き", "足り", "落ち", "過ぎ", "閉じ", "降り", "おり",
+    "でき", "おき", "かり", "あび", "み", "い", "着", "見", "寝",
+];
+
+/// Ichidan masu-stem: e-row, JMdict ichidan (stem+る), or a small i-row allowlist.
+/// Not a blanket kanji+i-row rule — ×行きない must stay a hard fail.
 fn is_plausible_ichidan_stem(stem: &str) -> bool {
     let Some(last) = stem.chars().last() else {
         return false;
@@ -786,15 +793,20 @@ fn is_plausible_ichidan_stem(stem: &str) -> bool {
     if is_e_row_kana(last) {
         return true;
     }
-    if !is_kana_char(last) {
-        return true; // 見 / 着 / 寝 …
+    let dict = format!("{stem}る");
+    if crate::nlp::is_ichidan_verb_dict(&dict) {
+        return true;
     }
-    stem.ends_with("でき")
-        || stem.ends_with("おき")
-        || stem.ends_with("おり")
-        || stem.ends_with("降り")
-        || stem == "み"
-        || stem == "い"
+    if !is_kana_char(last) && crate::nlp::is_ichidan_verb_dict(&format!("{stem}る")) {
+        return true;
+    }
+    ICHIDAN_I_ROW_STEMS
+        .iter()
+        .any(|s| stem == *s || stem.ends_with(s))
+}
+
+fn is_e_row_godan_dict(dict: &str) -> bool {
+    crate::nlp::is_godan_verb_dict(dict)
 }
 
 /// Short yes/no register pairs — exact full-answer match only (no suffix swap).
@@ -802,12 +814,28 @@ const EXACT_REGISTER_PAIRS: &[(&str, &str)] = &[("はい", "うん"), ("いい�
 
 /// Block generic polite↔plain suffix swaps when the polite form canonically maps to a
 /// *different* plain (e.g. わけにはいきません → わけにはいかない, not ×いきない;
-/// ようになりました → ようになる, not ×ようになりた).
+/// ようになりました → ようになる, not ×ようになりた), or when same-stem ない on a
+/// godan masu-stem is a formation error (×行きない).
 fn short_register_same_stem_blocked(prefix: &str, polite_end: &str, plain_end: &str) -> bool {
     let polite = format!("{prefix}{polite_end}");
     let same_stem_plain = format!("{prefix}{plain_end}");
     let canon = crate::nlp::normalize_grammar_form(&polite);
-    canon != polite && canon != same_stem_plain
+    if canon != polite && canon != same_stem_plain {
+        return true;
+    }
+    // Godan i-row masu-stem + ない/なかった is ×行きない, not a register near-miss.
+    if matches!(
+        (polite_end, plain_end),
+        ("ません", "ない") | ("ませんでした", "なかった")
+    ) && prefix
+        .chars()
+        .last()
+        .is_some_and(|c| i_row_to_a(c).is_some())
+        && !is_plausible_ichidan_stem(prefix)
+    {
+        return true;
+    }
+    false
 }
 
 #[derive(Clone, Copy)]
@@ -899,12 +927,14 @@ fn plain_candidates_from_masu_stem(stem: &str, kind: MasuSuffixKind) -> Vec<Stri
             }
             if let Some(u) = i_row_to_u(last) {
                 // ×てくれります / ×食べります: e-row + り is an ichidan stem insertion, not godan.
+                // Keep godan for e-row godan verbs (かえる→かえります).
                 let ichidan_ri_insertion = last == 'り'
                     && stem
                         .chars()
                         .rev()
                         .nth(1)
-                        .is_some_and(is_e_row_kana);
+                        .is_some_and(is_e_row_kana)
+                    && !is_e_row_godan_dict(&format!("{prefix}{u}"));
                 if !ichidan_ri_insertion {
                     push_unique(&mut out, format!("{prefix}{u}"));
                 }
@@ -1113,8 +1143,10 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
         let prefix: String = chars[..chars.len() - 1].iter().collect();
         if let Some(i) = u_row_to_i(last) {
             // Ichidan …eる → …eます only; do not also emit …eります (×てくれります).
+            // E-row godan (かえる) still needs …ります.
             let skip_godan_ri = last == 'る'
-                && prefix.chars().last().is_some_and(is_e_row_kana);
+                && prefix.chars().last().is_some_and(is_e_row_kana)
+                && !is_e_row_godan_dict(norm_in);
             if !skip_godan_ri {
                 push_unique(&mut out, format!("{prefix}{i}ます"));
             }
@@ -3518,6 +3550,26 @@ mod tests {
             ("書かなかった", "書きませんでした"),
             ("はい", "うん"),
             ("いいえ", "ううん"),
+            // Ichidan i-row stems (JMdict / allowlist) — both directions
+            ("起きる", "起きます"),
+            ("起きます", "起きる"),
+            ("起きた", "起きました"),
+            ("起きました", "起きた"),
+            ("借りる", "借ります"),
+            ("借ります", "借りる"),
+            ("借りた", "借りました"),
+            ("借りました", "借りた"),
+            ("浴びる", "浴びます"),
+            ("浴びます", "浴びる"),
+            ("信じる", "信じます"),
+            ("信じます", "信じる"),
+            ("生きる", "生きます"),
+            ("生きます", "生きる"),
+            ("かりる", "かります"),
+            ("かります", "かりる"),
+            // E-row godan kana
+            ("かえる", "かえります"),
+            ("かえります", "かえる"),
         ] {
             match grade_answer(input, target, &[], "unit7 register") {
                 GradeOutcome::AlmostRight { category, .. } => assert_eq!(
@@ -3556,6 +3608,7 @@ mod tests {
             ("わけにはいきない", "わけにはいきません"),
             ("ようになりた", "ようになりました"),
             ("てくれります", "てくれる"),
+            ("行きない", "行きません"),
         ] {
             assert_eq!(
                 grade_answer(input, target, &[], "unit7 malformed"),

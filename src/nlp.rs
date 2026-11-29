@@ -932,6 +932,10 @@ pub(crate) fn normalize_grammar_form(s: &str) -> String {
 
     for &(from, to) in REPLACEMENTS {
         if let Some(prefix) = s.strip_suffix(from) {
+            // した→する must not fire inside ました / でした (else 食べました→食べまする).
+            if from == "した" && (prefix.ends_with('ま') || prefix.ends_with('で')) {
+                continue;
+            }
             return format!("{prefix}{to}");
         }
     }
@@ -1480,6 +1484,33 @@ pub fn is_i_adjective_dict_form(surface: &str) -> bool {
     EMBEDDED_LEXICON
         .iter()
         .any(|e| e.kind == WordKind::IAdj && e.reading == surface)
+}
+
+fn lexicon_has_kind(surface: &str, kind: WordKind) -> bool {
+    if surface.is_empty() {
+        return false;
+    }
+    let lex = lexicon();
+    if lex
+        .by_surface
+        .get(surface)
+        .is_some_and(|entries| entries.iter().any(|e| e.kind == kind))
+    {
+        return true;
+    }
+    EMBEDDED_LEXICON
+        .iter()
+        .any(|e| e.kind == kind && e.reading == surface)
+}
+
+/// True when `surface` is an ichidan verb dictionary form (kanji or kana reading).
+pub fn is_ichidan_verb_dict(surface: &str) -> bool {
+    lexicon_has_kind(surface, WordKind::Ichidan)
+}
+
+/// True when `surface` is a godan verb dictionary form (kanji or kana reading).
+pub fn is_godan_verb_dict(surface: &str) -> bool {
+    lexicon_has_kind(surface, WordKind::Godan)
 }
 
 fn is_in_lexicon_with_class(lemma: &str, cls: TargetClass, lex: &LexiconIndex) -> bool {
@@ -3342,6 +3373,20 @@ mod tests {
         check_no_match("私は田中と言います。", "と言いました"); // self-intro ≠ quoted speech
         check_no_match("田中と言います。", "と言いました");
         check_no_match("田中と言いません。", "と言いました");
+    }
+
+    #[test]
+    fn normalize_grammar_form_does_not_rewrite_mashita_via_shita() {
+        // した→する must not fire inside ました / でした.
+        assert_eq!(normalize_grammar_form("食べました"), "食べました");
+        assert_eq!(normalize_grammar_form("借りました"), "借りました");
+        assert_eq!(normalize_grammar_form("書きました"), "書きました");
+        assert_eq!(normalize_grammar_form("学生でした"), "学生だ");
+        assert_eq!(normalize_grammar_form("しました"), "する");
+        assert_eq!(normalize_grammar_form("した"), "する");
+        // Longer explicit rows still win.
+        assert_eq!(normalize_grammar_form("ようになりました"), "ようになる");
+        assert_eq!(normalize_grammar_form("わけにはいきません"), "わけにはいかない");
     }
 
     #[test]
