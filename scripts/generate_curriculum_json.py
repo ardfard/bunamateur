@@ -83,11 +83,11 @@ UNITS: list[dict] = [
   { "n": 8, "level": "N5", "title": "Time and experience", "goal": "Sequence events and talk about experiences.", "points": [
     ["mae-ni", "〜前に", "Before doing X", "plain-nonpast", "keep"],
     ["ato-de", "〜あとで", "After doing X", "plain-past", "keep"],
-    ["toki", "〜とき", "When X; how tense inside とき works", "plain-past,noun-modifier", "new"],
+    ["toki", "〜とき", "When X; how tense inside とき works", "plain-past,noun-modifier", "keep"],
     ["nagara", "〜ながら", "Doing two things at once", "masu-form,te-iru", "keep"],
-    ["tari-tari", "〜たり〜たりする", "Listing example actions", "plain-past", "new"],
+    ["tari-tari", "〜たり〜たりする", "Listing example actions", "plain-past", "keep"],
     ["ta-koto-ga-aru", "〜たことがある", "Having done something before", "plain-past", "keep"],
-    ["mou-mada", "もう〜た / まだ〜ていない", "Already done, not yet done", "te-iru,plain-past", "new"],
+    ["mou-mada", "もう〜た / まだ〜ていない", "Already done, not yet done", "te-iru,plain-past", "keep"],
   ], "contrasts": ["contrast-mae-ato-tekara: 前に vs あとで vs てから"], "dojo": "", "reading": "A travel diary" },
   { "n": 9, "level": "N5", "title": "Ability, advice and obligation", "goal": "Say what you can, should, must and needn't do.", "points": [
     ["koto-ga-dekiru", "〜ことができる", "Ability and possibility", "plain-nonpast", "keep"],
@@ -257,6 +257,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-ni-de": "keep",
     "contrast-ni-he": "keep",
     "contrast-wa-ga-1": "keep",
+    "contrast-mae-ato-tekara": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.
