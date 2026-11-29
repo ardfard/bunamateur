@@ -7452,7 +7452,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
             caution: "×車をほしいです → 車がほしいです. Past is ほしかったです, not ×ほしいでした. Don't use bare ほしい to state a third person's want.",
             confusable_with: "ほしい (want a noun/thing) vs 〜たい (want to do a verb: stem + たいです).",
             pitch_note: "ほしい behaves like an い-adjective; polite です stays light after it.",
-            match_patterns: &["ほしい", "ほしくない", "ほしかった"],
+            match_patterns: &["がほしい", "ほしくない", "ほしかった", "が欲しい"],
             initial_srs: 0,
             initial_due_offset_hours: None,
             initial_ghost: 0,
@@ -7544,7 +7544,28 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
             caution: "×食べますに行きます / ×食べるに行きます → 食べに行きます. Plain destination 学校に行きます is not this purpose pattern.",
             confusable_with: "に-destination (Place に行きます: go to a place) vs stem に行きます (go in order to do something).",
             pitch_note: "Purpose に stays light; movement ます keeps its drop on ま (たべに いきま＼す).",
-            match_patterns: &["に行きます", "に来ます", "に帰ります", "にいきます", "にきます", "にかえります"],
+            // Verb-stem anchored (prefix OK). Bare に+motion tails overlap ni-destination.
+            match_patterns: &[
+                "食べに行",
+                "見に行",
+                "買いに行",
+                "会いに行",
+                "遊びに行",
+                "飲みに行",
+                "食べに来",
+                "見に来",
+                "買いに来",
+                "遊びに来",
+                "取りに帰",
+                "たべにい",
+                "みにい",
+                "かいにい",
+                "あいにい",
+                "あそびにい",
+                "のみにい",
+                "かいにき",
+                "あそびにき",
+            ],
             initial_srs: 0,
             initial_due_offset_hours: None,
             initial_ghost: 0,
@@ -7948,6 +7969,24 @@ mod tests {
                 g.slug,
                 sents.len()
             );
+        }
+    }
+
+    #[test]
+    fn match_pattern_strings_are_unique_across_slugs() {
+        // Identical pattern strings under two slugs double-tag reading text
+        // (e.g. bare に行きます on both ni-iku and ni-destination).
+        let mut seen: std::collections::HashMap<&str, &str> = std::collections::HashMap::new();
+        for g in all_seed_grammar() {
+            for pat in g.match_patterns {
+                if let Some(other) = seen.insert(*pat, g.slug) {
+                    assert_eq!(
+                        other, g.slug,
+                        "match_pattern {pat:?} is shared by {other:?} and {:?}",
+                        g.slug
+                    );
+                }
+            }
         }
     }
 
