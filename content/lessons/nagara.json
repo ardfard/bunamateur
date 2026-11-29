@@ -107,6 +107,24 @@
       "ex_a_en": "Spoke while smiling (simultaneous)",
       "ex_b_ruby": "[狭|せま]いながらも[住|す]みやすい[部屋|へや]だ。",
       "ex_b_en": "It's a small room, but comfortable to live in (concessive; advanced)"
+    },
+    {
+      "other_slug": "toki",
+      "label": "ながら vs とき",
+      "summary": "ながら = same-subject simultaneous actions. とき = at the time when.",
+      "ex_a_ruby": "[音楽|おんがく]を[聞|き]きながら[歩|ある]きます。",
+      "ex_a_en": "I walk while listening to music.",
+      "ex_b_ruby": "[子供|こども]のとき、よく[外|そと]で[遊|あそ]びました。",
+      "ex_b_en": "When I was a child, I often played outside."
+    },
+    {
+      "other_slug": "tari-tari",
+      "label": "ながら vs たりたり",
+      "summary": "ながら = two actions at once. たりたり = non-exhaustive list of example actions.",
+      "ex_a_ruby": "[音楽|おんがく]を[聞|き]きながら[歩|ある]きます。",
+      "ex_a_en": "I walk while listening to music.",
+      "ex_b_ruby": "[歌|うた]ったり[踊|おど]ったりします。",
+      "ex_b_en": "I do things like singing and dancing."
     }
   ],
   "examples": [
@@ -204,8 +222,8 @@
     }
   ],
   "related": {
-    "prerequisites": ["ます-form (Dojo)"],
-    "next": []
+    "prerequisites": ["ます-form (Dojo)", "toki"],
+    "next": ["tari-tari"]
   },
   "lesson_version": 1
 }

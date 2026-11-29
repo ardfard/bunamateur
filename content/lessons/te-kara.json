@@ -124,8 +124,8 @@
     },
     {
       "other_slug": "mae-ni",
-      "label": "Preview (Unit 8): てから vs 前に (before)",
-      "summary": "てから places Y after X. 前に places Y before an event — with nouns, Nの前に is enough for now.",
+      "label": "てから vs 前に",
+      "summary": "てから places Y after finishing X. 前に places Y before an event (dictionary + 前に / Nの前に).",
       "ex_a_ruby": "[食事|しょくじ]をしてから、コーヒーを[飲|の]みます。",
       "ex_a_en": "I'll drink coffee after I eat.",
       "ex_b_ruby": "[食事|しょくじ]の[前|まえ]に、[手|て]を[洗|あら]います。",
@@ -133,12 +133,21 @@
     },
     {
       "other_slug": "ato-de",
-      "label": "Preview (Unit 8): てから vs あとで (later)",
-      "summary": "てから names the finished first action. あとで alone can mean \"later\" without spelling out that earlier step.",
+      "label": "てから vs あとで",
+      "summary": "てから = finish X, then Y (tight sequence). あとで = after (gap OK); bare あとで can also mean \"later.\"",
       "ex_a_ruby": "[宿題|しゅくだい]をしてから、[電話|でんわ]します。",
       "ex_a_en": "I'll call after I do my homework.",
       "ex_b_ruby": "あとで[電話|でんわ]します。",
       "ex_b_en": "I'll call later."
+    },
+    {
+      "other_slug": "contrast-mae-ato-tekara",
+      "label": "てから vs 前に vs あとで",
+      "summary": "Finish-then (てから) vs before (前に) vs after with a gap (あとで).",
+      "ex_a_ruby": "[行|い]ってから[電話|でんわ]します。",
+      "ex_a_en": "I'll go and then call.",
+      "ex_b_ruby": "[行|い]く前に[電話|でんわ]します。",
+      "ex_b_en": "I'll call before I go."
     }
   ],
   "examples": [

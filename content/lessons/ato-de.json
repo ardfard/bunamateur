@@ -108,6 +108,15 @@
       "ex_a_en": "After exercising, I took a shower (verb)",
       "ex_b_ruby": "[試験|しけん]のあとで[旅行|りょこう]しよう。",
       "ex_b_en": "Let's travel after the exam (noun + の)"
+    },
+    {
+      "other_slug": "contrast-mae-ato-tekara",
+      "label": "あとで vs 前に vs てから",
+      "summary": "After with a gap (あとで) vs before (前に) vs finish-then (てから).",
+      "ex_a_ruby": "[仕事|しごと]が[終|お]わったあとで[会|あ]います。",
+      "ex_a_en": "I'll meet after work finishes — gap OK.",
+      "ex_b_ruby": "[仕事|しごと]が[終|お]わってから[会|あ]います。",
+      "ex_b_en": "I'll finish work and then meet — next step."
     }
   ],
   "examples": [
@@ -219,7 +228,9 @@
       "た-form (Dojo)",
       "mae-ni"
     ],
-    "next": []
+    "next": [
+      "toki"
+    ]
   },
   "lesson_version": 1
 }

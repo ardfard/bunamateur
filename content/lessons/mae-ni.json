@@ -117,6 +117,24 @@
       "ex_a_en": "I wash my hands before the meal.",
       "ex_b_ruby": "[食事|しょくじ]をしてから、コーヒーを[飲|の]みます。",
       "ex_b_en": "I'll drink coffee after I eat."
+    },
+    {
+      "other_slug": "toki",
+      "label": "前に vs とき",
+      "summary": "前に = before the event. とき = at the time when.",
+      "ex_a_ruby": "[寝|ね]る前に、[歯|は]を[磨|みが]きます。",
+      "ex_a_en": "I brush my teeth before going to bed.",
+      "ex_b_ruby": "[寝|ね]るとき、[電気|でんき]を[消|け]します。",
+      "ex_b_en": "When I go to bed, I turn off the light."
+    },
+    {
+      "other_slug": "contrast-mae-ato-tekara",
+      "label": "前に vs あとで vs てから",
+      "summary": "Before (前に) vs after with a gap (あとで) vs finish-then (てから).",
+      "ex_a_ruby": "[行|い]く前に[電話|でんわ]します。",
+      "ex_a_en": "I'll call before I go.",
+      "ex_b_ruby": "[行|い]ってから[電話|でんわ]します。",
+      "ex_b_en": "I'll go and then call."
     }
   ],
   "examples": [
