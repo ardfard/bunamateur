@@ -1,0 +1,274 @@
+{
+  "meaning": "より / のほうが / どちら · comparing two things",
+  "gist": "To compare two things with an adjective, use three patterns. AはBより[高|たか]いです (A is 〜er than B). AよりBのほうが[高|たか]いです (B is more 〜 than A). AとBとどちらが[高|たか]いですか asks which, and the answer is Bのほうが[高|たか]いです. な-adjectives and [好|す]き work the same way: こちらのほうが[静|しず]かです / [犬|いぬ]と[猫|ねこ]とどちらが[好|す]きですか.",
+  "formation": {
+    "columns": [
+      "Pattern",
+      "Shape",
+      "Example"
+    ],
+    "rows": [
+      [
+        "A is 〜er than B",
+        "A は B より + adj",
+        "このかばんはあのかばんより[高|たか]いです。"
+      ],
+      [
+        "B is more 〜 than A",
+        "A より B のほうが + adj",
+        "バスより[電車|でんしゃ]のほうが[早|はや]いです。"
+      ],
+      [
+        "Which of the two?",
+        "A と B とどちらが + adj か",
+        "[犬|いぬ]と[猫|ねこ]とどちらが[好|す]きですか。"
+      ],
+      [
+        "Answer with のほう",
+        "B のほうが + adj",
+        "[猫|ねこ]のほうが[好|す]きです。"
+      ],
+      [
+        "な-adjective",
+        "のほうが + な-adj",
+        "こちらのほうが[静|しず]かです。"
+      ],
+      [
+        "い-adjective",
+        "のほうが + い-adj",
+        "こちらのほうが[安|やす]いです。"
+      ]
+    ],
+    "note": "より marks the baseline you measure against. のほう points to the side that has more of the quality. Always put の before ほう: ×電車ほうが is wrong. どちらが asks which of two; answer with のほうが, not by repeating どちら. This lesson is comparison only — not advice with ほうがいい."
+  },
+  "explanation": "Japanese has clear patterns for comparing two things. The first puts the topic first: AはBより[高|たか]いです. A is the topic, B is the baseline, and the adjective describes A. The second flips the spotlight onto the winner: AよりBのほうが[高|たか]いです. Here B is the one that is more 〜. Both sentences can describe the same fact; they just start from a different side. To ask which of two, use AとBとどちらが[高|たか]いですか. The answer names one side with のほうが: Bのほうが[高|たか]いです. な-adjectives keep their sentence-end form: こちらのほうが[静|しず]かです / [便利|べんり]です. With [好|す]き, the thing still takes が: [犬|いぬ]と[猫|ねこ]とどちらが[好|す]きですか — [猫|ねこ]のほうが[好|す]きです. Do not mix the pieces: ×よりのほう jammed together, or ×電車ほうが with の missing, are wrong.",
+  "senses": [
+    {
+      "label": "AはBより〜",
+      "body": "A is the topic. B is what you measure against.",
+      "example_ruby": "このホテルはあのホテルより[高|たか]いです。",
+      "example_en": "This hotel is more expensive than that hotel."
+    },
+    {
+      "label": "AよりBのほうが〜",
+      "body": "Highlights B as the side that has more of the quality.",
+      "example_ruby": "[車|くるま]より[電車|でんしゃ]のほうが[早|はや]いです。",
+      "example_en": "Trains are quicker than cars."
+    },
+    {
+      "label": "AとBとどちらが〜か",
+      "body": "Asks which of two. Answer with のほうが.",
+      "example_ruby": "[夏|なつ]と[冬|ふゆ]とどちらが[好|す]きですか。",
+      "example_en": "Which do you like better, summer or winter?"
+    },
+    {
+      "label": "な-adjective comparison",
+      "body": "のほうが + な-adjective, same as with です.",
+      "example_ruby": "こちらの[部屋|へや]のほうが[静|しず]かです。",
+      "example_en": "This room is quieter."
+    },
+    {
+      "label": "好き with どちら",
+      "body": "The thing liked still takes が.",
+      "example_ruby": "[犬|いぬ]と[猫|ねこ]とどちらが[好|す]きですか。",
+      "example_en": "Which do you like better, dogs or cats?"
+    }
+  ],
+  "register_context": "Polite default ends in です / ですか: [高|たか]いです / [静|しず]かです / どちらが[好|す]きですか. よ and ね fit at the end: [電車|でんしゃ]のほうが[早|はや]いですよ / こちらのほうがいいですね. In short answers, name only the winner: [猫|ねこ]のほうが[好|す]きです / こちらです.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[電車|でんしゃ]ほうが[早|はや]いです。",
+      "right_ruby": "[電車|でんしゃ]のほうが[早|はや]いです。",
+      "why": "ほう needs の before it: のほうが. ×電車ほうが leaves の out."
+    },
+    {
+      "wrong_ruby": "バスよりのほうが[早|はや]いです。",
+      "right_ruby": "バスより[電車|でんしゃ]のほうが[早|はや]いです。",
+      "why": "より and のほう need two different things. ×よりのほう sticks them together with nothing in between."
+    },
+    {
+      "wrong_ruby": "[犬|いぬ]と[猫|ねこ]とどちらが[好|す]きですか。[犬|いぬ]より[好|す]きです。 (Meaning: \"I like it more than dogs\" — the winner is never named.)",
+      "right_ruby": "[犬|いぬ]と[猫|ねこ]とどちらが[好|す]きですか。[猫|ねこ]のほうが[好|す]きです。",
+      "why": "Answer a どちら question with のほうが (or the noun alone). ×犬より好きです leaves out the winner."
+    },
+    {
+      "wrong_ruby": "このかばんはあのかばんよりの[高|たか]いです。",
+      "right_ruby": "このかばんはあのかばんより[高|たか]いです。",
+      "why": "AはBより takes the adjective straight after より. Do not insert の there."
+    },
+    {
+      "wrong_ruby": "[夏|なつ]と[冬|ふゆ]とどちらが[好|す]きですか。[夏|なつ]が[好|す]きのほうです。",
+      "right_ruby": "[夏|なつ]と[冬|ふゆ]とどちらが[好|す]きですか。[夏|なつ]のほうが[好|す]きです。",
+      "why": "のほう comes before the adjective: 夏のほうが好きです. ×好きのほう reverses the order."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "AはBより vs AよりBのほうが",
+      "summary": "Both compare two things. は…より keeps A as the topic. より…のほうが points at B as the winner.",
+      "ex_a_ruby": "このかばんはあのかばんより[安|やす]いです。",
+      "ex_a_en": "This bag is cheaper than that bag.",
+      "ex_b_ruby": "あのかばんよりこのかばんのほうが[安|やす]いです。",
+      "ex_b_en": "This bag is cheaper than that bag. (spotlight on this one)"
+    },
+    {
+      "other_slug": null,
+      "label": "どちらが vs のほうが",
+      "summary": "どちらが asks which of two. のほうが answers by naming the side.",
+      "ex_a_ruby": "[電車|でんしゃ]とバスとどちらが[早|はや]いですか。",
+      "ex_a_en": "Which is quicker, the train or the bus?",
+      "ex_b_ruby": "[電車|でんしゃ]のほうが[早|はや]いです。",
+      "ex_b_en": "The train is quicker."
+    },
+    {
+      "other_slug": null,
+      "label": "い-adjective vs な-adjective after のほうが",
+      "summary": "い-adjectives end in いです. な-adjectives stay whole, like with です.",
+      "ex_a_ruby": "こちらのほうが[大|おお]きいです。",
+      "ex_a_en": "This one is bigger.",
+      "ex_b_ruby": "こちらのほうが[静|しず]かです。",
+      "ex_b_en": "This one is quieter."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "このホテルはあのホテルより[高|たか]いです。",
+      "english": "This hotel is more expensive than that hotel.",
+      "note": "AはBより"
+    },
+    {
+      "ruby": "[車|くるま]より[電車|でんしゃ]のほうが[早|はや]いです。",
+      "english": "Trains are quicker than cars.",
+      "note": "AよりBのほうが"
+    },
+    {
+      "ruby": "こちらの[部屋|へや]のほうが[静|しず]かです。",
+      "english": "This room is quieter.",
+      "note": "な-adj · のほうが"
+    },
+    {
+      "ruby": "[犬|いぬ]と[猫|ねこ]とどちらが[好|す]きですか。",
+      "english": "Which do you like better, dogs or cats?",
+      "note": "どちらが · 好き"
+    },
+    {
+      "ruby": "[猫|ねこ]のほうが[好|す]きです。",
+      "english": "I like cats better.",
+      "note": "answer · のほうが"
+    },
+    {
+      "ruby": "[夏|なつ]と[冬|ふゆ]とどちらが[暑|あつ]いですか。",
+      "english": "Which is hotter, summer or winter?",
+      "note": "どちらが · い-adj"
+    },
+    {
+      "ruby": "[日本|にほん][料理|りょうり]よりイタリア[料理|りょうり]のほうが[好|す]きです。",
+      "english": "I like Italian food more than Japanese food.",
+      "note": "より…のほうが · 好き"
+    },
+    {
+      "ruby": "このかばんはあのかばんより[小|ちい]さいです。",
+      "english": "This bag is smaller than that bag.",
+      "note": "AはBより · い-adj"
+    },
+    {
+      "ruby": "[駅|えき]の[近|ちか]くのアパートのほうが[便利|べんり]ですよ。",
+      "english": "The apartment near the station is more convenient, you know.",
+      "note": "のほうが · な-adj · よ"
+    },
+    {
+      "ruby": "[今日|きょう]は[昨日|きのう]より[寒|さむ]いです。",
+      "english": "Today is colder than yesterday.",
+      "note": "AはBより · time"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[電車|でんしゃ]とバスとどちらが[早|はや]いですか。",
+      "english": "Which is quicker, the train or the bus?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[電車|でんしゃ]のほうが[早|はや]いですよ。",
+      "english": "The train is quicker."
+    },
+    {
+      "speaker": "A",
+      "ruby": "どちらが[安|やす]いですか。",
+      "english": "Which is cheaper?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "バスのほうが[安|やす]いです。[私|わたし]はバスより[電車|でんしゃ]のほうが[好|す]きです。",
+      "english": "The bus is cheaper. I like the train better than the bus."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうですか。[今日|きょう]は[電車|でんしゃ]で[行|い]きましょう。",
+      "english": "I see. Let's go by train today."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "電車（　）ほうが早いです。",
+      "options": [
+        "に",
+        "の",
+        "より"
+      ],
+      "answer_idx": 1,
+      "why": "ほう needs の: 電車のほうが早いです."
+    },
+    {
+      "prompt": "このかばんはあのかばん（　）高いです。",
+      "options": [
+        "より",
+        "のほうが",
+        "どちらが"
+      ],
+      "answer_idx": 0,
+      "why": "AはBより + adjective: あのかばんより高いです."
+    },
+    {
+      "prompt": "犬と猫と（　）が好きですか。",
+      "options": [
+        "どれ",
+        "どちら",
+        "ほう"
+      ],
+      "answer_idx": 1,
+      "why": "For two things, ask with どちらが."
+    },
+    {
+      "prompt": "Fix: バスよりのほうが早いです。",
+      "options": [
+        "バスより電車のほうが早いです。",
+        "バスより早いのほうです。",
+        "バスのよりほうが早いです。"
+      ],
+      "answer_idx": 0,
+      "why": "Put the compared noun between より and のほう: バスより電車のほうが."
+    },
+    {
+      "prompt": "Answer: 夏と冬とどちらが好きですか。",
+      "options": [
+        "夏よりのほうが好きです。",
+        "夏のほうが好きです。",
+        "夏が好きのほうです。"
+      ],
+      "answer_idx": 1,
+      "why": "Name the winner with のほうが: 夏のほうが好きです."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "i-adjective"
+    ],
+    "next": [
+      "ichiban"
+    ]
+  },
+  "lesson_version": 1
+}

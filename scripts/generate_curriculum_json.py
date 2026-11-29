@@ -52,13 +52,13 @@ UNITS: list[dict] = [
     ["demo-suggestion", "でも (suggestion)", "Suggestion でも for offering an example option: お茶でも飲みませんか", "masenka-mashou", "keep"],
   ], "contrasts": ["contrast-wa-ga-1: は vs が, first pass (topic vs new information)"], "dojo": "い- and な-adjective forms", "reading": "At a café: a short ordering dialogue" },
   { "n": 5, "level": "N5", "title": "Wanting and comparing", "goal": "Say what you want, why, and which is better.", "points": [
-    ["hoshii", "〜がほしい", "Wanting a thing", "suki-jouzu", "new"],
+    ["hoshii", "〜がほしい", "Wanting a thing", "suki-jouzu", "keep"],
     ["tai", "〜たい", "Wanting to do", "masu-form,hoshii", "keep"],
-    ["ni-iku", "Verb stem + に行く", "Going somewhere to do something", "masu-form,ni-destination", "new"],
+    ["ni-iku", "Verb stem + に行く", "Going somewhere to do something", "masu-form,ni-destination", "keep"],
     ["kara-reason", "〜から (reason)", "Giving a reason; polite clauses now, plain ones in Unit 7", "masu-form,i-adjective", "keep"],
-    ["naru", "〜になる / 〜くなる", "Becoming: 高くなる, 医者になる", "i-adjective,na-adjective", "new"],
-    ["yori-hou-ga", "より / ほうが / どちら", "Comparing two things", "i-adjective", "new"],
-    ["ichiban", "〜の中で〜が一番", "Superlatives", "yori-hou-ga", "new"],
+    ["naru", "〜になる / 〜くなる", "Becoming: 高くなる, 医者になる", "i-adjective,na-adjective", "keep"],
+    ["yori-hou-ga", "より / ほうが / どちら", "Comparing two things", "i-adjective", "keep"],
+    ["ichiban", "〜の中で〜が一番", "Superlatives", "yori-hou-ga", "keep"],
   ], "contrasts": [], "dojo": "", "reading": "Planning a trip: a polite message to a friend" },
   { "n": 6, "level": "N5", "title": "The て-form", "goal": "Link actions, make requests, give and refuse permission.", "points": [
     ["te-form", "Verb-て (and then)", "Linking actions in order; the て-form sound changes", "masu-form", "new"],

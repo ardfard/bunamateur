@@ -1238,6 +1238,26 @@ fn is_suru_noun(surface: &str, lex: &LexiconIndex) -> bool {
         .is_some_and(|entries| entries.iter().any(|e| e.kind == WordKind::SuruNoun))
 }
 
+/// True when `surface` is an い-adjective dictionary form in the embedded JMdict-core
+/// lexicon (kanji `surface` or kana `reading`). Used by SRS grading to hard-fail
+/// ungrammatical い-adj + でした/だ without blocking nouns/な-adj that end in い.
+pub fn is_i_adjective_dict_form(surface: &str) -> bool {
+    if surface.is_empty() {
+        return false;
+    }
+    let lex = lexicon();
+    if lex
+        .by_surface
+        .get(surface)
+        .is_some_and(|entries| entries.iter().any(|e| e.kind == WordKind::IAdj))
+    {
+        return true;
+    }
+    EMBEDDED_LEXICON
+        .iter()
+        .any(|e| e.kind == WordKind::IAdj && e.reading == surface)
+}
+
 fn is_in_lexicon_with_class(lemma: &str, cls: TargetClass, lex: &LexiconIndex) -> bool {
     lex.by_surface
         .get(lemma)

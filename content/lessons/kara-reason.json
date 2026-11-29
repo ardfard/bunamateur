@@ -1,155 +1,186 @@
 {
-  "meaning": "because / since (speaker's reason)",
-  "gist": "から after a full clause marks the reason the speaker is offering — often personal or assertive. Plain or polite clauses both work; nouns and な-adjectives need だ (casual) or です (polite) before から: [暇|ひま]だから / [学生|がくせい]ですから. ので sounds more explanatory and polite (especially to superiors); both are fine before ましょう in everyday speech.",
+  "meaning": "〜から · giving a reason (polite clauses)",
+  "gist": "A polite reason clause ends in ます or です, then から: [雨|あめ]が[降|ふ]りますから、タクシーで[行|い]きます / [忙|いそが]しいですから、[明日|あした]は[行|い]きません. Nouns and な-adjectives use ですから (not bare から). い-adjectives keep their own form: [忙|いそが]しいですから / [忙|いそが]しかったですから.",
   "formation": {
-    "columns": ["Host", "Pattern", "Example"],
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
     "rows": [
       [
-        "Verb (plain)",
-        "V普通形 + から",
-        "[時間|じかん]がないから"
-      ],
-      [
         "Verb (polite)",
-        "Vます / Vています + から",
-        "[雨|あめ]が[降|ふ]っていますから"
+        "Vます + から",
+        "[雨|あめ]が[降|ふ]りますから"
       ],
       [
         "い-adjective",
-        "い-adj + から (past: 〜かったから)",
-        "[早|はや]いから / [忙|いそが]しかったから"
+        "い-adj + ですから",
+        "[忙|いそが]しいですから / [忙|いそが]しかったですから"
       ],
       [
-        "な-adjective / Noun (casual)",
-        "な-adj / N + だ + から",
-        "[静|しず]かだから / [学生|がくせい]だから"
+        "な-adjective",
+        "な-adj + ですから",
+        "[静|しず]かですから"
       ],
       [
-        "な-adjective / Noun (polite)",
-        "な-adj / N + です + から",
-        "[静|しず]かですから / [学生|がくせい]ですから"
+        "Noun",
+        "N + ですから",
+        "[学生|がくせい]ですから"
+      ],
+      [
+        "Reason → result",
+        "…から、…ます / …です",
+        "[雨|あめ]が[降|ふ]りますから、うちに[帰|かえ]ります。"
+      ],
+      [
+        "Past reason",
+        "ました / かったです + から",
+        "[昨日|きのう]は[忙|いそが]しかったですから、[返事|へんじ]を[書|か]きませんでした。"
       ]
     ],
-    "note": "から can follow polite endings (ます/です) as well as plain ones. Do not use な before から (×静かなから); that な belongs to ので."
+    "note": "For now, keep both the reason and the result polite (ます / です). Nouns and な-adjectives need です before から: [学生|がくせい]ですから, [静|しず]かですから — never ×[学生|がくせい]から or ×[静|しず]かなから. い-adjectives do not take だ: ×[忙|いそが]しいだから → [忙|いそが]しいですから. Plain reason clauses come later."
   },
-  "explanation": "から links a reason clause to what follows. It often feels personal or assertive, so it fits invitations and casual explanations: 時間がないから、タクシーで行きましょう / 急ごう. It can also explain a past outcome: 忙しかったから、返事ができませんでした. ので is not banned before ましょう — both are natural in everyday speech — but ので tends to sound more explanatory and polite, especially in requests or excuses to superiors.",
+  "explanation": "から after a full polite clause gives the reason for what follows. Verbs use ます + から: [雨|あめ]が[降|ふ]りますから、タクシーで[行|い]きます. い-adjectives keep their ending and add ですから: [忙|いそが]しいですから、[今日|きょう]は[外|そと]に[出|で]ません. Past い-adjective: [忙|いそが]しかったですから. Nouns and な-adjectives need です before から: [学生|がくせい]ですから、[静|しず]かですから. The result clause stays polite too: …ます / …です / …ましょう. This lesson stays in polite ます / です + から. Plain reason clauses come in a later unit.",
   "senses": [
     {
-      "label": "Reason + invitation / volitional",
-      "body": "Also: もう[時間|じかん]がないから、[急|いそ]ごう。 \"There's no time left, so let's hurry.\"",
-      "example_ruby": "[時間|じかん]がないから、タクシーで[行|い]きましょう。",
+      "label": "Verb reason",
+      "body": "Vます + から, then a polite result.",
+      "example_ruby": "[雨|あめ]が[降|ふ]りますから、タクシーで[行|い]きます。",
+      "example_en": "It's going to rain, so I'll go by taxi."
+    },
+    {
+      "label": "い-adjective reason",
+      "body": "[忙|いそが]しいですから / [忙|いそが]しかったですから.",
+      "example_ruby": "[忙|いそが]しいですから、[明日|あした]は[行|い]きません。",
+      "example_en": "I'm busy, so I won't go tomorrow."
+    },
+    {
+      "label": "Noun reason",
+      "body": "N + ですから. Never bare N + から.",
+      "example_ruby": "[学生|がくせい]ですから、[割引|わりびき]がありますか。",
+      "example_en": "I'm a student, so is there a discount?"
+    },
+    {
+      "label": "な-adjective reason",
+      "body": "な-adj + ですから, not ×なから.",
+      "example_ruby": "ここは[静|しず]かですから、よく[勉強|べんきょう]します。",
+      "example_en": "It's quiet here, so I study well."
+    },
+    {
+      "label": "Reason + suggestion",
+      "body": "から pairs naturally with ましょう / ませんか.",
+      "example_ruby": "[時間|じかん]がありませんから、タクシーで[行|い]きましょう。",
       "example_en": "We don't have time, so let's go by taxi."
-    },
-    {
-      "label": "Reason for a statement or past result",
-      "body": "",
-      "example_ruby": "[昨日|きのう]は[忙|いそが]しかったから、[返事|へんじ]ができませんでした。",
-      "example_en": "I was busy yesterday, so I couldn't reply."
-    },
-    {
-      "label": "Noun / な-adjective reason (だ / です)",
-      "body": "Polite: [学生|がくせい]ですから、[割引|わりびき]があります。",
-      "example_ruby": "ここは[静|しず]かだから、[勉強|べんきょう]しやすい。",
-      "example_en": "It's quiet here, so it's easy to study."
     }
   ],
-  "register_context": "から sounds more personal and assertive; ので sounds more explanatory and polite. Requests or excuses to superiors usually take ので. Some style guides avoid ので before ましょう or commands, but in everyday speech both から and ので are fine there. Casual: plain + から (ないから、静かだから). Polite narrative: ます/です + から (降っていますから、学生ですから).",
+  "register_context": "Polite classroom default: ます / です + から, and a polite result. Keep one register for the whole sentence — do not mix a polite reason with a casual ending. Plain + から comes later; stay with ます and です for now. から can sound like you're justifying yourself; when apologising to a teacher or boss, ので (later) is softer.",
   "mistakes": [
     {
       "wrong_ruby": "[学生|がくせい]から、[割引|わりびき]があります。",
-      "right_ruby": "[学生|がくせい]だから、[割引|わりびき]があります。",
-      "why": "Nouns and な-adjectives need だ (casual) or です (polite) before から — not the bare noun."
+      "right_ruby": "[学生|がくせい]ですから、[割引|わりびき]があります。",
+      "why": "Nouns need です before から. ×学生から is missing the copula."
     },
     {
-      "wrong_ruby": "[静|しず]かなから、[勉強|べんきょう]しやすい。",
-      "right_ruby": "[静|しず]かだから、[勉強|べんきょう]しやすい。",
-      "why": "Before から use だ (or です), never the な that belongs with ので."
+      "wrong_ruby": "[静|しず]かなから、[勉強|べんきょう]します。",
+      "right_ruby": "[静|しず]かですから、[勉強|べんきょう]します。",
+      "why": "な-adjectives take ですから before から, never ×なから."
     },
     {
-      "wrong_ruby": "[忙|いそが]しいだから、[返事|へんじ]ができませんでした。",
-      "right_ruby": "[忙|いそが]しかったから、[返事|へんじ]ができませんでした。",
-      "why": "い-adjectives attach directly (忙しいから / past 忙しかったから). Do not insert だ after an い-adjective."
+      "wrong_ruby": "[忙|いそが]しいだから、[返事|へんじ]を[書|か]きませんでした。",
+      "right_ruby": "[忙|いそが]しいですから、[返事|へんじ]を[書|か]きませんでした。",
+      "why": "い-adjectives do not take だ. Use 忙しいですから (or past 忙しかったですから)."
+    },
+    {
+      "wrong_ruby": "[雨|あめ]が[降|ふ]りますだから、タクシーで[行|い]きます。",
+      "right_ruby": "[雨|あめ]が[降|ふ]りますから、タクシーで[行|い]きます。",
+      "why": "から follows ます directly. ×ますだから stacks a second copula."
+    },
+    {
+      "wrong_ruby": "[昨日|きのう]は[忙|いそが]しいでしたから、[行|い]きませんでした。",
+      "right_ruby": "[昨日|きのう]は[忙|いそが]しかったですから、[行|い]きませんでした。",
+      "why": "Past of an い-adjective is かったです, then から: 忙しかったですから. ×忙しいでしたから is wrong."
     }
   ],
   "contrasts": [
     {
+      "other_slug": null,
+      "label": "Fact alone vs fact + reason",
+      "summary": "A bare statement gives the result. から adds why.",
+      "ex_a_ruby": "タクシーで[行|い]きます。",
+      "ex_a_en": "I'll go by taxi. (no reason)",
+      "ex_b_ruby": "[雨|あめ]が[降|ふ]りますから、タクシーで[行|い]きます。",
+      "ex_b_en": "It's going to rain, so I'll go by taxi. (reason)"
+    },
+    {
+      "other_slug": null,
+      "label": "から / まで (time) vs reason から",
+      "summary": "から / まで mark start and end points in time or place. Reason から follows a full polite clause and means \"because.\"",
+      "ex_a_ruby": "[九時|くじ]から[五時|ごじ]まで[働|はたら]きます。",
+      "ex_a_en": "I work from nine until five. (span)",
+      "ex_b_ruby": "[忙|いそが]しいですから、[今日|きょう]は[早|はや]く[帰|かえ]ります。",
+      "ex_b_en": "I'm busy, so I'll go home early today. (reason)"
+    },
+    {
       "other_slug": "node",
       "label": "から vs ので",
-      "summary": "Register, not a hard ban: から is more personal/assertive; ので is more explanatory/polite (especially to superiors). Everyday speech allows either before ましょう.",
-      "ex_a_ruby": "[時間|じかん]がないから、タクシーで[行|い]きましょう。",
-      "ex_a_en": "We don't have time, so let's go by taxi. (personal/assertive から)",
-      "ex_b_ruby": "[時間|じかん]がないので、タクシーで[行|い]きましょう。",
-      "ex_b_en": "We don't have time, so let's go by taxi. (explanatory ので — also natural)"
-    },
-    {
-      "other_slug": null,
-      "label": "だ + から vs な + ので",
-      "summary": "Nouns / な-adjectives: から needs だ/です; ので needs な — never だので or bare 学生から.",
-      "ex_a_ruby": "[学生|がくせい]だから、[安|やす]いです。",
-      "ex_a_en": "Because I'm a student (casual だ + から)",
-      "ex_b_ruby": "[学生|がくせい]なので、[安|やす]いです。",
-      "ex_b_en": "Because I'm a student (な + ので)"
-    },
-    {
-      "other_slug": null,
-      "label": "Personal vs polite excuse",
-      "summary": "To a friend, から is fine; telling a teacher or boss why you were late usually takes ので.",
-      "ex_a_ruby": "[電車|でんしゃ]が[遅|おく]れたから、[遅|おく]れたよ。",
-      "ex_a_en": "The train was late, so I was late. (casual, personal)",
-      "ex_b_ruby": "[電車|でんしゃ]が[遅|おく]れたので、[遅|おく]れました。",
-      "ex_b_en": "The train was delayed, so I was late. (polite excuse)"
+      "summary": "Both give a reason after a polite clause. から is the everyday reason marker in this unit. ので sounds a little softer and more explanatory; you will study it later.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]りますから、タクシーで[行|い]きます。",
+      "ex_a_en": "It's going to rain, so I'll go by taxi. (から)",
+      "ex_b_ruby": "[雨|あめ]が[降|ふ]りますので、タクシーで[行|い]きます。",
+      "ex_b_en": "It's going to rain, so I'll go by taxi. (ので — softer; later lesson)"
     }
   ],
   "examples": [
     {
-      "ruby": "[時間|じかん]がないから、タクシーで[行|い]きましょう。",
+      "ruby": "[雨|あめ]が[降|ふ]りますから、タクシーで[行|い]きます。",
+      "english": "It's going to rain, so I'll go by taxi.",
+      "note": "verb ます + から"
+    },
+    {
+      "ruby": "[時間|じかん]がありませんから、タクシーで[行|い]きましょう。",
       "english": "We don't have time, so let's go by taxi.",
-      "note": "plain + から · invitation"
+      "note": "reason + ましょう"
     },
     {
-      "ruby": "[雨|あめ]が[降|ふ]っていますから、[傘|かさ]を[持|も]っていきましょう。",
-      "english": "It's raining, so let's take an umbrella.",
-      "note": "polite ています + から · invitation"
+      "ruby": "[忙|いそが]しいですから、[明日|あした]は[行|い]きません。",
+      "english": "I'm busy, so I won't go tomorrow.",
+      "note": "い-adj + ですから"
     },
     {
-      "ruby": "もう[時間|じかん]がないから、[急|いそ]ごう。",
-      "english": "There's no time left, so let's hurry.",
-      "note": "casual · volitional 〜よう"
-    },
-    {
-      "ruby": "[昨日|きのう]は[忙|いそが]しかったから、[返事|へんじ]ができませんでした。",
-      "english": "I was busy yesterday, so I couldn't reply.",
-      "note": "past い-adj · past result (ので also possible)"
-    },
-    {
-      "ruby": "ここは[静|しず]かだから、[勉強|べんきょう]しやすい。",
-      "english": "It's quiet here, so it's easy to study.",
-      "note": "な-adj + だ + から · casual"
-    },
-    {
-      "ruby": "[明日|あした]は[早|はや]いから、もう[寝|ね]ます。",
-      "english": "Tomorrow is early, so I'm going to bed now.",
-      "note": "い-adj + から · polite main clause"
+      "ruby": "[昨日|きのう]は[忙|いそが]しかったですから、[返事|へんじ]を[書|か]きませんでした。",
+      "english": "I was busy yesterday, so I didn't write a reply.",
+      "note": "past い-adj · かったですから"
     },
     {
       "ruby": "[学生|がくせい]ですから、[割引|わりびき]がありますか。",
       "english": "I'm a student, so is there a discount?",
-      "note": "noun + です + から · polite"
+      "note": "noun + ですから"
     },
     {
-      "ruby": "[疲|つか]れたから、[今日|きょう]は[早|はや]く[帰|かえ]ろう。",
-      "english": "I'm tired, so let's go home early today.",
-      "note": "plain past · volitional"
+      "ruby": "ここは[静|しず]かですから、よく[勉強|べんきょう]します。",
+      "english": "It's quiet here, so I study well.",
+      "note": "な-adj + ですから"
     },
     {
-      "ruby": "[寒|さむ]いから、[窓|まど]を[閉|し]めてください。",
-      "english": "It's cold, so please close the window.",
-      "note": "reason + てください (directive)"
+      "ruby": "[明日|あした]は[早|はや]いですから、もう[寝|ね]ます。",
+      "english": "Tomorrow is early, so I'm going to bed now.",
+      "note": "い-adj reason · polite result"
     },
     {
-      "ruby": "[秘密|ひみつ]だから、[誰|だれ]にも[言|い]わないで。",
-      "english": "It's a secret, so don't tell anyone.",
-      "note": "noun + だ + から · casual command"
+      "ruby": "[寒|さむ]いですから、まどを[閉|し]めます。",
+      "english": "It's cold, so I'll close the window.",
+      "note": "い-adj + action"
+    },
+    {
+      "ruby": "[電車|でんしゃ]が[遅|おく]れますから、[少|すこ]し[待|ま]ちます。",
+      "english": "The train will be late, so I'll wait a bit.",
+      "note": "verb reason"
+    },
+    {
+      "ruby": "[今日|きょう]は[天気|てんき]がいいですから、[公園|こうえん]に[行|い]きませんか。",
+      "english": "The weather is nice today, so shall we go to the park?",
+      "note": "reason + ませんか"
     }
   ],
   "dialogue": [
@@ -160,43 +191,85 @@
     },
     {
       "speaker": "B",
-      "ruby": "ええ。[時間|じかん]がないから、タクシーで[行|い]きましょう。",
+      "ruby": "ええ。[時間|じかん]がありませんから、タクシーで[行|い]きましょう。",
       "english": "Yes. We don't have time, so let's go by taxi."
     },
     {
       "speaker": "A",
-      "ruby": "[傘|かさ]も[持|も]っていきますか。",
-      "english": "Are you taking an umbrella too?"
+      "ruby": "[傘|かさ]も[持|も]ちますか。",
+      "english": "Will you take an umbrella too?"
     },
     {
       "speaker": "B",
-      "ruby": "はい。[雨|あめ]が[降|ふ]っていますから。",
-      "english": "Yes — because it's raining."
+      "ruby": "はい。[雨|あめ]が[降|ふ]りますから。",
+      "english": "Yes — because it's going to rain."
+    },
+    {
+      "speaker": "A",
+      "ruby": "わかりました。[私|わたし]も[傘|かさ]を[持|も]ちます。",
+      "english": "Got it. I'll take an umbrella too."
     }
   ],
   "checks": [
     {
-      "prompt": "学生（　）、割引があります。（から pattern）",
-      "options": ["だから", "から", "だので"],
-      "answer_idx": 0,
-      "why": "Noun + から needs だ (学生だから). Bare から and だので are wrong."
+      "prompt": "学生（　）、割引があります。",
+      "options": [
+        "から",
+        "ですから",
+        "なから"
+      ],
+      "answer_idx": 1,
+      "why": "Nouns need です before から: 学生ですから."
     },
     {
-      "prompt": "静か（　）、勉強しやすい。（から pattern）",
-      "options": ["だから", "なから"],
+      "prompt": "静か（　）、よく勉強します。",
+      "options": [
+        "ですから",
+        "なから",
+        "でから"
+      ],
       "answer_idx": 0,
-      "why": "な-adjective + から → 静かだから, not ×静かなから."
+      "why": "な-adjectives take ですから. ×静かなから and ×静かでから are wrong."
     },
     {
-      "prompt": "Telling a close friend why you left early — which sounds more personal?",
-      "options": ["疲れたから、先に帰ったよ。", "疲れたので、先に帰ったよ。"],
+      "prompt": "忙しい（　）、明日は行きません。",
+      "options": [
+        "だから",
+        "ですから",
+        "でしたから"
+      ],
+      "answer_idx": 1,
+      "why": "い-adjectives: 忙しいですから. Do not insert だ."
+    },
+    {
+      "prompt": "昨日は忙しい → polite reason with から.",
+      "options": [
+        "昨日は忙しいでしたから",
+        "昨日は忙しかったですから",
+        "昨日は忙しいだから"
+      ],
+      "answer_idx": 1,
+      "why": "Past い-adjective: 忙しかったですから."
+    },
+    {
+      "prompt": "Fix: 雨が降りますだから、タクシーで行きます。",
+      "options": [
+        "雨が降りますから、タクシーで行きます。",
+        "雨が降りますですから、タクシーで行きます。",
+        "雨が降りましたでから、タクシーで行きます。"
+      ],
       "answer_idx": 0,
-      "why": "から sounds more personal/assertive among friends; ので is more explanatory/polite (both grammatical)."
+      "why": "ます + から, nothing in between."
     }
   ],
   "related": {
-    "prerequisites": [],
-    "next": ["node"]
+    "prerequisites": [
+      "masu-form",
+      "i-adjective"
+    ],
+    "next": [
+      "naru"
+    ]
   },
   "lesson_version": 1
 }
