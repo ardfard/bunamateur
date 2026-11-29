@@ -97,8 +97,8 @@
       "why": "Attach はいけません to the て-form, not the dictionary form."
     },
     {
-      "wrong_ruby": "[遅|おく]れていけません。",
-      "right_ruby": "[遅|おく]れてはいけません。",
+      "wrong_ruby": "[教室|きょうしつ]で[走|はし]っていけません。",
+      "right_ruby": "[教室|きょうしつ]で[走|はし]ってはいけません。",
       "why": "Don't drop は. The pattern is て + は + いけません."
     }
   ],

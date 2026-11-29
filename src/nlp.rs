@@ -479,7 +479,7 @@ pub fn match_pattern_against_analysis(
     let tokens = &analysis.tokens;
 
     // Strategy 1: Single-token exact surface, lemma, reading (len >= 2), or verb inflectional suffix
-    for tok in tokens {
+    for (idx, tok) in tokens.iter().enumerate() {
         if tok.pos == "punctuation" {
             continue;
         }
@@ -505,13 +505,29 @@ pub fn match_pattern_against_analysis(
             return Some(suffix.to_string());
         }
 
-        // い-adj くて linking (安くて, 新しくて) — skip negative-te なくて auxiliaries
-        if cleaned == "くて"
+        // い-adj くて / しくて linking (安くて, 新しくて) — skip negative-te なくて auxiliaries
+        if (cleaned == "くて" || cleaned == "しくて")
             && tok.pos == "i-adj"
-            && tok.surface.ends_with("くて")
+            && tok.surface.ends_with(cleaned)
             && !tok.surface.ends_with("なくて")
         {
-            return Some("くて".to_string());
+            return Some(cleaned.to_string());
+        }
+
+        // Verb て/で clause linking before 、 (起きて、 / 飲んで、). Requires the comma so
+        // てください / てから are not tagged. Bare して without 、 would false-match those.
+        if (cleaned == "て、" || cleaned == "で、") && tok.pos == "verb" {
+            let te_ok = cleaned == "て、" && tok.surface.ends_with('て');
+            let de_ok = cleaned == "で、"
+                && tok.surface.ends_with('で')
+                && !tok.surface.ends_with("ないで");
+            if (te_ok || de_ok)
+                && tokens
+                    .get(idx + 1)
+                    .is_some_and(|n| n.pos == "punctuation" && n.surface == "、")
+            {
+                return Some(cleaned.to_string());
+            }
         }
     }
 
@@ -3060,11 +3076,17 @@ mod tests {
         check_match("遅れるわけにはいきません。", "わけにはいかない");
         check_match("日本へ行きたいです。", "たい");
         check_match("今日は忙しくて休めません。", "くて");
+        check_match("安くておいしいです。", "くて");
+        check_match("新しくて面白いです。", "しくて");
         check_match("部屋は静かできれいです。", "静かできれい");
         check_match("今日は忙しいです。でも、明日は暇です。", "でも、");
+        check_match("宿題をして、遊びます。", "て、");
+        check_match("お茶を飲んで、休みます。", "で、");
         check_match("ここで写真を撮ってもいいです。", "てもいいです");
         check_match("ここでお酒を飲んでもいいです。", "でもいいです");
         check_match("ここで走ってはいけません。", "てはいけない");
+        check_match("ここで食べてはいけない。", "てはいけません");
+        check_match("食べちゃいけないよ。", "ちゃいけない");
         check_match("水を飲んでください。", "でください");
 
         // False-positive avoidance
@@ -3075,6 +3097,11 @@ mod tests {
         check_no_match("まだ分からない漢字があります。", "から");
         check_no_match("行かなくていいです。", "くて");
         check_no_match("ここに入らないでください。", "でください");
+        // Bare て/で without 、 must not tag てください / てから
+        check_no_match("起きてください。", "て、");
+        check_no_match("してから遊びます。", "て、");
+        // Compact 静かで would false-hit 静かでした — keep compound patterns only
+        check_no_match("静かでした。", "静かできれい");
     }
 
     #[test]
@@ -3113,4 +3140,5 @@ mod tests {
             );
         }
     }
+
 }

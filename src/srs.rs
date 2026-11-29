@@ -305,6 +305,8 @@ const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("てはいけませんでした", "てはいけなかった"),
     ("なくてもいいです", "なくてもいい"),
     ("なくてもよかったです", "なくてもよかった"),
+    ("てもいいです", "てもいい"),
+    ("でもいいです", "でもいい"),
     ("ことができます", "ことができる"),
     ("ことができません", "ことができない"),
     ("ことができました", "ことができた"),
@@ -2674,9 +2676,11 @@ mod tests {
             ("adj-te", "静かで", "しずかで"),
             ("adj-te", "学生で", "がくせいで"),
             ("te-iru", "結婚しています", "けっこんしています"),
-            ("te-iru", "知りません", "しりません"),
+            ("te-iru", "知っています", "しっています"),
             ("te-mo-ii", "てもいいです", "てもいいです"),
             ("te-mo-ii", "てもいいです", "てもよろしいです"),
+            ("te-mo-ii", "てもよろしいです", "てもよろしいです"),
+            ("te-mo-ii", "てもよろしいです", "てもいいです"),
             ("te-wa-ikenai", "てはいけません", "てはいけません"),
             ("te-wa-ikenai", "ではいけません", "ではいけません"),
         ] {
@@ -2684,6 +2688,13 @@ mod tests {
                 matches!(grade_seed_card(slug, answer, input), GradeOutcome::Correct { .. }),
                 "{slug}: {input} should be Correct against {answer}"
             );
+        }
+        // Plain てもいい / でもいい keep register AlmostRight (consistent with te-iru / te-wa-ikenai).
+        for (input, target) in [("てもいい", "てもいいです"), ("でもいい", "でもいいです")] {
+            match grade_answer(input, target, &[], "te-mo-ii register") {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+                other => panic!("expected register AlmostRight for {input} vs {target}, got {other:?}"),
+            }
         }
     }
 
