@@ -849,10 +849,8 @@ fn polite_verb_plain_candidates(norm_in: &str) -> Option<Vec<String>> {
         s
     } else if let Some(s) = norm_in.strip_suffix("ません") {
         s
-    } else if let Some(s) = norm_in.strip_suffix("ます") {
-        s
     } else {
-        return None;
+        norm_in.strip_suffix("ます")?
     };
     if stem.is_empty() {
         return None;
@@ -1025,15 +1023,15 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
 
 /// Godan/ichidan/irregular polite↔plain register near-miss (after REGISTER_PAIRS).
 fn try_verb_register_transform(norm_in: &str, targets: &[String]) -> Option<bool> {
-    if let Some(cands) = polite_verb_plain_candidates(norm_in) {
-        if cands.iter().any(|c| matches_any_target(c, targets)) {
-            return Some(true); // user polite, target plain
-        }
+    if let Some(cands) = polite_verb_plain_candidates(norm_in)
+        && cands.iter().any(|c| matches_any_target(c, targets))
+    {
+        return Some(true); // user polite, target plain
     }
-    if let Some(cands) = plain_verb_polite_candidates(norm_in) {
-        if cands.iter().any(|c| matches_any_target(c, targets)) {
-            return Some(false); // user plain, target polite
-        }
+    if let Some(cands) = plain_verb_polite_candidates(norm_in)
+        && cands.iter().any(|c| matches_any_target(c, targets))
+    {
+        return Some(false); // user plain, target polite
     }
     None
 }
