@@ -602,23 +602,48 @@ fn matches_any_target(candidate: &str, targets: &[String]) -> bool {
     targets.contains(&norm)
 }
 
+/// Bare です↔でした / です↔だ must not forgive ungrammatical い-adj attachments like
+/// くないでした, かったでした, じゃないだ. (きれいでした / 先生だ remain valid.)
+fn is_desu_copula_pair(a: &str, b: &str) -> bool {
+    matches!(
+        (a, b),
+        ("です", "でした")
+            | ("でした", "です")
+            | ("です", "だ")
+            | ("だ", "です")
+    )
+}
+
+fn desu_copula_swap_blocked(prefix: &str) -> bool {
+    prefix.ends_with("くなかった")
+        || prefix.ends_with("かった")
+        || prefix.ends_with("くない")
+        || prefix.ends_with("じゃない")
+        || prefix.ends_with("ではない")
+}
+
 fn try_pair_transform(norm_in: &str, targets: &[String], pairs: &[(&str, &str)]) -> Option<bool> {
     for &(a, b) in pairs {
         let na = normalize_jp(a);
         let nb = normalize_jp(b);
+        let block_desu = is_desu_copula_pair(&na, &nb);
         if norm_in == na && targets.contains(&nb) {
             return Some(true); // user gave `a`, target wanted `b`
         }
         if norm_in == nb && targets.contains(&na) {
             return Some(false); // user gave `b`, target wanted `a`
         }
-        if let Some(prefix) = norm_in.strip_suffix(&na) {
+        if let Some(prefix) = norm_in.strip_suffix(&na)
+            && !(block_desu && desu_copula_swap_blocked(prefix))
+        {
             let swapped = format!("{}{}", prefix, nb);
             if matches_any_target(&swapped, targets) {
                 return Some(true);
             }
         }
-        if let Some(prefix) = norm_in.strip_suffix(&nb) {
+        if let Some(prefix) = norm_in.strip_suffix(&nb)
+            && !(block_desu && desu_copula_swap_blocked(prefix))
+        {
             let swapped = format!("{}{}", prefix, na);
             if matches_any_target(&swapped, targets) {
                 return Some(false);
@@ -746,8 +771,17 @@ fn is_restricted_typo(norm_in: &str, target: &str) -> bool {
     edit_chars.iter().any(|&c| is_particle_morpheme(c))
 }
 
-/// Polite endings checked longest-first so ませんでした wins over ません / ました / ます.
-const POLITE_ENDINGS: &[&str] = &["ませんでした", "ません", "ました", "ます"];
+/// Polite endings checked longest-first so ませんでした / ましょうか win over shorter tails.
+const POLITE_ENDINGS: &[&str] = &[
+    "ませんでした",
+    "ましょうか",
+    "ませんか",
+    "ましょう",
+    "ますか",
+    "ません",
+    "ました",
+    "ます",
+];
 
 /// Dictionary-form u-row kana that learners sometimes leave on before a polite ending
 /// (食べるます, 読むます, 行くません, 帰るませんでした, 買うます).
@@ -918,6 +952,27 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("おおきいでした", "おおきかったです"),
     ("おおきいでした", "大きかったです"),
     ("大きいでした", "大きかったです"),
+    // い-adj + でした / だ (ungrammatical; bare です↔でした / です↔だ would otherwise forgive)
+    ("たかいでした", "たかいです"),
+    ("高いでした", "高いです"),
+    ("たかいだ", "たかいです"),
+    ("高いだ", "高いです"),
+    ("おもしろいでした", "おもしろいです"),
+    ("面白いでした", "おもしろいです"),
+    ("おもしろいだ", "おもしろいです"),
+    ("面白いだ", "おもしろいです"),
+    ("おおきいだ", "おおきかったです"),
+    ("大きいだ", "大きかったです"),
+    ("あたらしいでした", "あたらしい"),
+    ("新しいでした", "新しい"),
+    // な-adj look-alike: ×静かいです (extra い) must not get typo retry
+    ("静かいです", "静かです"),
+    ("しずかいです", "しずかです"),
+    // 二本 counter sound-change near-misses (3-mora; otherwise typo retry)
+    ("にぼん", "にほん"),
+    ("にぼん", "二本"),
+    ("にぽん", "にほん"),
+    ("にぽん", "二本"),
     ("すきくない", "すきじゃない"),
     ("すきくない", "好きじゃない"),
     ("すきくないです", "すきじゃないです"),
@@ -1710,6 +1765,84 @@ mod tests {
                 "{slug}: {input} should be Correct against {answer}"
             );
         }
+    }
+
+    #[test]
+    fn test_i_adj_deshita_and_da_are_hard_incorrect() {
+        // Ungrammatical い-adj + でした / だ must not get tense/register near-miss.
+        for (input, target) in [
+            ("高いでした", "高いです"),
+            ("たかいでした", "たかいです"),
+            ("高いだ", "高いです"),
+            ("おもしろくないでした", "おもしろくないです"),
+            ("よくないでした", "よくないです"),
+            ("おもしろかったでした", "おもしろかったです"),
+            ("大きかったでした", "大きかったです"),
+            ("よかったでした", "よかったです"),
+            ("おいしくなかったでした", "おいしくなかったです"),
+            ("おもしろかっただ", "おもしろかったです"),
+            ("きれいじゃないだ", "きれいじゃないです"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "polite"),
+                GradeOutcome::Incorrect,
+                "{input} vs {target} must be Incorrect, not AlmostRight"
+            );
+        }
+        // な-adj / noun + でした / だ remain valid tense/register near-misses.
+        match grade_answer("きれいでした", "きれいです", &[], "polite") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+            other => panic!("expected tense AlmostRight for な-adj past, got {other:?}"),
+        }
+        match grade_answer("きれいだ", "きれいです", &[], "polite") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected register AlmostRight for な-adj plain, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_masenka_mashou_stem_boundary_hard_incorrect() {
+        for (input, target) in [
+            ("行くましょう", "行きましょう"),
+            ("いくましょう", "行きましょう"),
+            ("行ましょう", "行きましょう"),
+            ("行くましょうか", "行きましょうか"),
+            ("会うましょう", "会いましょう"),
+            ("会ましょう", "会いましょう"),
+            ("持つましょうか", "持ちましょうか"),
+            ("持ましょうか", "持ちましょうか"),
+            ("飲むますか", "飲みますか"),
+            ("飲ますか", "飲みますか"),
+            ("飲むましょうか", "飲みましょうか"),
+            ("見るませんか", "見ませんか"),
+            ("食べるませんか", "食べませんか"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "polite"),
+                GradeOutcome::Incorrect,
+                "{input} vs {target} must not get typo forgiveness"
+            );
+        }
+    }
+
+    #[test]
+    fn test_shizukai_and_nihon_counter_hard_incorrect() {
+        assert_eq!(
+            grade_answer("静かいです", "静かです", &["しずかです".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("しずかいです", "静かです", &["しずかです".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("にぼん", "二本", &["にほん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("にぽん", "二本", &["にほん".into()], ""),
+            GradeOutcome::Incorrect
+        );
     }
 
     #[test]

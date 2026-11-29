@@ -79,7 +79,7 @@
     {
       "wrong_ruby": "[猫|ねこ]を[好|す]きです。",
       "right_ruby": "[猫|ねこ]が[好|す]きです。",
-      "why": "[好|す]き is an adjective, not an action verb. The thing you like takes が, not ×を."
+      "why": "好き is an adjective, not an action verb. The thing you like takes が, not ×を."
     },
     {
       "wrong_ruby": "[日本語|にほんご]を[分|わ]かります。",

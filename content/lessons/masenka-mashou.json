@@ -73,7 +73,7 @@
     {
       "wrong_ruby": "[帰|かえ]ましょう。",
       "right_ruby": "[帰|かえ]りましょう。",
-      "why": "[帰|かえ]る is a u-verb, so the stem is [帰|かえ]り: [帰|かえ]ります → [帰|かえ]りましょう, not ×[帰|かえ]ましょう."
+      "why": "帰る is a u-verb, so the stem is 帰り: 帰ります → 帰りましょう, not ×帰ましょう."
     },
     {
       "wrong_ruby": "[一緒|いっしょ]に[映画|えいが]を[見|み]ますか。(Meaning: Are you going to watch a movie together?)",
