@@ -9253,6 +9253,24 @@ mod tests {
     }
 
     #[test]
+    fn match_pattern_norms_are_unique_across_slugs() {
+        // Catch collisions like bare だった → だ colliding with desu-da's です→だ.
+        let mut seen: std::collections::HashMap<String, &str> = std::collections::HashMap::new();
+        for g in all_seed_grammar() {
+            for pat in g.match_patterns {
+                let norm = crate::nlp::normalize_grammar_form(pat);
+                if let Some(other) = seen.insert(norm.clone(), g.slug) {
+                    assert_eq!(
+                        other, g.slug,
+                        "normalized match_pattern {pat:?}→{norm:?} is shared by {other:?} and {:?}",
+                        g.slug
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn every_accepted_answer_and_alt_has_kana_equivalent_path() {
         for g in all_seed_grammar() {
             for s in sentences_for_grammar(g) {

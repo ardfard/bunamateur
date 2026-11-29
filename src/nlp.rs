@@ -484,6 +484,14 @@ pub fn match_pattern_against_analysis(
         return match_contracted_te_iru(cleaned, tokens);
     }
 
+    // Patterns that must NOT match via reading alone (うん≠運, しない≠市内, なんです≠何です).
+    let no_reading_match = matches!(
+        cleaned,
+        "うん" | "ううん" | "しない" | "なんです" | "のです" | "んだよ"
+    );
+    // Bare だった normalizes to だ and would tag every です/だ/でした — surface-only.
+    let surface_only_norm = cleaned == "だった";
+
     // Strategy 1: Single-token exact surface, lemma, reading (len >= 2), or verb inflectional suffix
     for (idx, tok) in tokens.iter().enumerate() {
         if tok.pos == "punctuation" {
@@ -492,10 +500,16 @@ pub fn match_pattern_against_analysis(
         if tok.surface == cleaned || tok.lemma == cleaned {
             return Some(tok.surface.clone());
         }
-        if pat_chars >= 2 && !tok.reading.is_empty() && tok.reading == cleaned {
+        if !no_reading_match
+            && pat_chars >= 2
+            && !tok.reading.is_empty()
+            && tok.reading == cleaned
+        {
             return Some(tok.surface.clone());
         }
-        if pat_chars >= 2 && normalize_grammar_form(&tok.surface) == pat_norm {
+        if surface_only_norm {
+            // Only exact surface だった (handled above); skip normalize==だ path.
+        } else if pat_chars >= 2 && normalize_grammar_form(&tok.surface) == pat_norm {
             return Some(tok.surface.clone());
         }
 
@@ -577,13 +591,19 @@ pub fn match_pattern_against_analysis(
 
             let span_norm = normalize_grammar_form(&span_surface);
             let lemma_tail_norm = normalize_grammar_form(&span_lemma_tail);
+            let reading_ok = cleaned_core.chars().count() >= 2
+                && span_reading == cleaned_core
+                && !matches!(
+                    cleaned_core,
+                    "うん" | "ううん" | "しない" | "なんです" | "のです" | "んだよ" | "だった"
+                );
 
             // Direct span equality (Option A: patterns ending in 、 may consume one trailing 、)
             let core_hit = span_surface == cleaned_core
                 || span_lemma_tail == cleaned_core
-                || span_norm == pat_norm_core
-                || lemma_tail_norm == pat_norm_core
-                || (cleaned_core.chars().count() >= 2 && span_reading == cleaned_core);
+                || (cleaned_core != "だった"
+                    && (span_norm == pat_norm_core || lemma_tail_norm == pat_norm_core))
+                || reading_ok;
             if core_hit {
                 // ない + で/て + ください (particle-split) is "please don't", not てください
                 let naide_kudasai = (cleaned_core == "でください" || cleaned_core == "てください")
@@ -595,7 +615,20 @@ pub fn match_pattern_against_analysis(
                     && span_surface == "んですか"
                     && i > 0
                     && tokens[i - 1].surface == "な";
-                if !naide_kudasai && !nandesuka {
+                // 何 + です(か) reading-span must not tag explanatory なんです
+                let nani_desu = cleaned_core == "なんです"
+                    && i > 0
+                    && (tokens[i - 1].surface == "何" || tokens[i].surface == "何");
+                // Possessive の+です after a noun/pronoun (私のです) often tokenizes as ので+す.
+                // Explanatory のです follows a plain predicate (verb / い-adj / …な).
+                let possessive_no_desu = cleaned_core == "のです"
+                    && i > 0
+                    && matches!(tokens[i - 1].pos.as_str(), "noun" | "pronoun" | "suffix")
+                    && matches!(
+                        tokens[i].surface.as_str(),
+                        "の" | "ので" | "のです"
+                    );
+                if !naide_kudasai && !nandesuka && !nani_desu && !possessive_no_desu {
                     if pattern_wants_comma {
                         if let Some(next) = tokens.get(j + 1)
                             && next.pos == "punctuation"
@@ -624,6 +657,12 @@ pub fn match_pattern_against_analysis(
                 // ないでください is "please don't" — do not tag as て/でください
                 if (cleaned == "でください" || cleaned == "てください")
                     && first_suffix.ends_with("ないで")
+                {
+                    continue;
+                }
+                // Godan past 〜んだ + よ (遊んだよ) is not explanatory んだよ
+                if cleaned == "んだよ"
+                    && (first_suffix == "んだ" || first_suffix.ends_with("んだ"))
                 {
                     continue;
                 }
@@ -727,7 +766,7 @@ fn matches_grammar_tail(
 }
 
 /// Normalize polite/tense/kanji variations of grammar expressions to a canonical plain form.
-fn normalize_grammar_form(s: &str) -> String {
+pub(crate) fn normalize_grammar_form(s: &str) -> String {
     // Check longest suffixes first
     const REPLACEMENTS: &[(&str, &str)] = &[
         ("なければなりませんでした", "なければならない"),
@@ -3220,13 +3259,15 @@ mod tests {
         check_match("お茶を飲んだ。", "飲んだ");
         check_match("名前を書いた。", "書いた");
         check_match("天気がよかった。", "よかった");
-        check_match("学生だった。", "だった");
+        check_match("学生だった。", "学生だった");
+        check_match("部屋は静かだった。", "静かだった");
         check_match("食べなかった。", "なかった");
         check_match("彼は学生じゃなかった。", "学生じゃなかった");
         check_match("うん、行く。", "うん");
         check_match("ううん、行かない。", "ううん");
         check_match("学生だよ。", "だよ");
         check_match("きれいだね。", "だね");
+        // だよ/だね also hit 飲んだよ/読んだね — accepted as casual speech (noted in seeds).
         check_match("田中さんは来ると言いました。", "と言いました");
         check_match("山田さんは忙しいと言っていました。", "と言っていました");
         check_match("ここに入らないでください。", "ないでください");
@@ -3244,12 +3285,21 @@ mod tests {
         // Negatives: short/overlapping forms must not false-hit
         check_no_match("お茶を飲んだ。", "んです"); // んだ ≠ explanatory んです
         check_no_match("公園で遊んだ。", "んだよ");
+        check_no_match("公園で遊んだよ。", "んだよ"); // godan past + よ ≠ explanatory
+        check_no_match("本を読んだよ。", "んだよ");
         check_no_match("写真を撮ってください。", "ないでください");
         check_no_match("水を飲んでください。", "ないでください");
         check_no_match("日本に行きたいです。", "高くない"); // たい ≠ くない adj
         check_no_match("食べたくないです。", "高くない");
         check_no_match("何ですか。", "んですか");
         check_no_match("これは何なんですか。", "んですか"); // なんですか is ka-question's pattern
+        check_no_match("これは何ですか。", "なんです"); // 何ですか ≠ explanatory なんです
+        check_no_match("この傘は私のです。", "のです"); // possessive の + です
+        check_no_match("今日は運がいい。", "うん"); // 運 reading うん
+        check_no_match("市内のホテルに泊まる。", "しない"); // 市内 reading しない
+        check_no_match("学生です。", "だった"); // bare だった must not tag via です→だ
+        check_no_match("静かでした。", "だった");
+        check_no_match("田中さんだ。", "だった");
         check_no_match("雨だと思います。", "と言いました");
         check_no_match("来ると思います。", "と言っていました");
     }
