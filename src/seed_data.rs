@@ -1045,6 +1045,13 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         content_ruby: "[台風|たいふう]が[近|ちか]づいているにもかかわらず、[会議|かいぎ]は[予定|よてい][通|どお]り[行|おこな]われるはずです。[大切|たいせつ]な[約束|やくそく]なので、[遅|おく]れるわけにはいきません。[大雨|おおあめ]で[交通|こうつう]が[乱|みだ]れるに[違|ちが]いないので、[早|はや]めに[出発|しゅっぱつ]しておくつもりです。",
         english: "Despite the approaching typhoon, the meeting is expected to be held as scheduled. Because it is an important commitment, I cannot possibly be late. Since traffic will undoubtedly be disrupted in the heavy rain, I intend to leave early.",
     },
+    SeedPassage {
+        title: "クリニックからのお知らせ (Advice from a Clinic)",
+        jlpt_level: "N5",
+        topic: "Health & Notices",
+        content_ruby: "[風邪|かぜ]の[季節|きせつ]です。[熱|ねつ]があるときは、[早|はや]く[寝|ね]たほうがいいでしょう。[夜|よる][遅|おそ]くまで[起|お]きていないほうがいいです。お[酒|さけ]を[飲|の]みすぎないでください。[薬|くすり]は[毎日|まいにち][三回|さんかい]、ご[飯|はん]の[後|あと]に[飲|の]まなければなりません。[熱|ねつ]がないときは、[病院|びょういん]に[来|こ]なくてもいいです。[予約|よやく]は[電話|でんわ]ですることができます。[日曜日|にちようび]は[休|やす]みです。",
+        english: "It's cold season. When you have a fever, you'd probably better go to bed early. It's better not to stay up late at night. Please don't drink too much alcohol. You must take the medicine three times a day, after meals. If you don't have a fever, you don't need to come to the clinic. You can make an appointment by phone. We are closed on Sundays.",
+    },
 ];
 
 pub static SEED_CONJUGATIONS: &[SeedConjugation] = &[

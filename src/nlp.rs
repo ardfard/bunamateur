@@ -498,6 +498,14 @@ pub fn match_pattern_against_analysis(
         return match_sugiru_excess(cleaned, tokens);
     }
 
+    // Unit 9 ほうがいい: advice after verb た/ない — not comparative こっちのほう / 安いほう.
+    if matches!(
+        cleaned,
+        "ほうがいい" | "方がいい" | "ほうがいいです" | "方がいいです"
+    ) {
+        return match_hou_ga_ii_advice(cleaned, tokens);
+    }
+
     // Patterns that must NOT match via reading alone (うん≠運, しない≠市内, なんです≠何です).
     // とき: clock 時 also reads とき in this analyzer — use the explicit clause-とき branch.
     let no_reading_match = matches!(
@@ -1110,7 +1118,7 @@ fn is_clause_toki_token(tok: &AnalyzedToken, prev: Option<&AnalyzedToken>) -> bo
 
 /// Unit 9 excess すぎる / すぎます / すぎた / すぎて.
 /// Matches verb/adj host + すぎ… (食べすぎました / 高すぎます / よすぎる).
-/// Rejects clock すぎ after 時 (三時すぎ / 3時すぎ) and bare motion 過ぎる without a host.
+/// Rejects clock すぎ after 時 (三時すぎ / 3時すぎ), time-noun すぎに, and bare motion 過ぎる.
 fn match_sugiru_excess(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
     let kana_form = match cleaned {
         "すぎる" | "過ぎる" => "すぎる",
@@ -1121,7 +1129,8 @@ fn match_sugiru_excess(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String
     };
 
     for (i, tok) in tokens.iter().enumerate() {
-        if tok.pos == "punctuation" || is_clock_sugi_token(tokens, i) {
+        if tok.pos == "punctuation" || is_clock_sugi_token(tokens, i) || is_time_noun_sugi_use(tokens, i)
+        {
             continue;
         }
 
@@ -1135,7 +1144,9 @@ fn match_sugiru_excess(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String
         }
 
         // Split: [食べ, すぎました] / [高, すぎます] / [よ, すぎる] — require a host stem.
+        // Reject 通り + 過ぎ… (通り過ぎました).
         if i > 0
+            && !matches!(tokens[i - 1].surface.as_str(), "通り" | "とおり")
             && is_sugiru_host_token(&tokens[i - 1])
             && split_sugiru_token_matches(surface, kana_form, is_sugiru_lemma)
         {
@@ -1145,7 +1156,67 @@ fn match_sugiru_excess(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String
     None
 }
 
+/// Advice ほうがいい / 方がいい(です): require the token before ほう/方 to be a verb in た/ない form.
+fn match_hou_ga_ii_advice(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
+    let pat_norm = normalize_grammar_form(cleaned);
+    for i in 0..tokens.len() {
+        let hou = &tokens[i];
+        if hou.surface != "ほう" && hou.surface != "方" {
+            continue;
+        }
+        if i == 0 || !is_hou_ga_ii_verb_host(&tokens[i - 1]) {
+            continue;
+        }
+        if tokens.get(i + 1).map(|t| t.surface.as_str()) != Some("が") {
+            continue;
+        }
+        let Some(ii) = tokens.get(i + 2) else {
+            continue;
+        };
+        if ii.surface != "いい" && ii.lemma != "いい" {
+            continue;
+        }
+        let with_desu = tokens.get(i + 3).is_some_and(|t| t.surface == "です");
+        let core: String = tokens[i..i + 3]
+            .iter()
+            .map(|t| t.surface.as_str())
+            .collect();
+        let full = if with_desu {
+            format!("{core}です")
+        } else {
+            core.clone()
+        };
+        if cleaned.ends_with("です") && !with_desu {
+            continue;
+        }
+        if normalize_grammar_form(&core) == pat_norm
+            || normalize_grammar_form(&full) == pat_norm
+            || core == cleaned
+            || full == cleaned
+        {
+            return Some(if cleaned.ends_with("です") {
+                full
+            } else {
+                core
+            });
+        }
+    }
+    None
+}
+
+fn is_hou_ga_ii_verb_host(tok: &AnalyzedToken) -> bool {
+    if tok.pos != "verb" {
+        return false;
+    }
+    let s = tok.surface.as_str();
+    s.ends_with('た') || s.ends_with('だ') || s.ends_with("ない")
+}
+
 fn compound_sugiru_matches(surface: &str, kana_form: &str, is_sugiru_lemma: bool) -> bool {
+    // Motion compound 通り過ぎる / 通りすぎる is not excess すぎる.
+    if surface.starts_with("通り") || surface.starts_with("とおり") {
+        return false;
+    }
     let host_len = surface.chars().count().saturating_sub(kana_form.chars().count());
     if host_len == 0 {
         return false;
@@ -1197,13 +1268,20 @@ fn surface_ends_with_sugiru_aux(surface: &str) -> bool {
         || surface.ends_with("過ぎて")
 }
 
-/// Host stem before excess すぎ: masu-stem verb, i/na-adj stem, or short unknown stem (よ / 高).
+/// Host stem before excess すぎ: verb / i-adj / na-adj, or short i-adj stem (よ / 高 / 大き / 難し).
 fn is_sugiru_host_token(tok: &AnalyzedToken) -> bool {
     // いい → よすぎる: the stem よ is often tagged as sentence-final particle.
     if matches!(tok.surface.as_str(), "よ" | "良" | "よい" | "いい") {
         return true;
     }
-    if matches!(tok.pos.as_str(), "punctuation" | "particle" | "number") {
+    // Short unknown i-adj stems (lexicon may tag 高 as noun).
+    if matches!(
+        tok.surface.as_str(),
+        "高" | "たか" | "大き" | "おおき" | "難し" | "むずかし"
+    ) {
+        return true;
+    }
+    if !matches!(tok.pos.as_str(), "verb" | "i-adj" | "na-adj") {
         return false;
     }
     // Clock 時 must not count as a host for すぎる.
@@ -1211,6 +1289,41 @@ fn is_sugiru_host_token(tok: &AnalyzedToken) -> bool {
         return false;
     }
     true
+}
+
+/// Time-noun すぎ (五分すぎに / 昼すぎに): すぎ/過ぎ followed by に/の/ごろ/から after a noun/counter.
+fn is_time_noun_sugi_use(tokens: &[AnalyzedToken], i: usize) -> bool {
+    let tok = &tokens[i];
+    let surface = tok.surface.as_str();
+    let is_sugi = matches!(surface, "すぎ" | "過ぎ")
+        || surface.starts_with("すぎ")
+        || surface.starts_with("過ぎ");
+    if !is_sugi {
+        return false;
+    }
+    let followed = tokens.get(i + 1).is_some_and(|n| {
+        matches!(
+            n.surface.as_str(),
+            "に" | "の" | "ごろ" | "から"
+        )
+    }) || surface.contains("すぎに")
+        || surface.contains("過ぎに")
+        || surface.contains("すぎの")
+        || surface.contains("過ぎの")
+        || surface.contains("すぎごろ")
+        || surface.contains("過ぎごろ")
+        || surface.contains("すぎから")
+        || surface.contains("過ぎから");
+    if !followed {
+        return false;
+    }
+    if i == 0 {
+        return false;
+    }
+    let host = &tokens[i - 1];
+    matches!(host.pos.as_str(), "noun" | "number" | "counter")
+        || host.surface == "分"
+        || host.lemma == "分"
 }
 
 /// True when `tokens[i]` is clock すぎ / 過ぎ after a 時 time expression (三時すぎ / 3時すぎ).
@@ -3831,13 +3944,22 @@ mod tests {
 
         check_match("日本語を話すことができる。", "ことができる");
         check_match("早く寝たほうがいいです。", "ほうがいい");
+        check_match("飲まないほうがいいです。", "ほうがいい");
         check_match("行かなければなりません。", "なければならない");
         check_match("行かなくてもいいです。", "なくてもいい");
+        // Clinic reading: 飲みすぎない tagged as sugiru excess
+        check_match("お酒を飲みすぎないでください。", "すぎる");
 
         // Clock すぎ is not excess すぎる
         check_no_match("三時すぎに来てください。", "すぎる");
         check_no_match("3時すぎに来てください。", "すぎる");
         check_no_match("三時すぎに来てください。", "すぎます");
+
+        // Time-noun / motion すぎ・過ぎ — not excess すぎる
+        check_no_match("五分すぎに着きました。", "すぎる");
+        check_no_match("昼すぎに来てください。", "すぎる");
+        check_no_match("駅を通り過ぎました。", "すぎる");
+        check_no_match("時間が過ぎました。", "すぎた");
 
         // でしょう must not tag でした / bare です
         check_no_match("学生でした。", "でしょう");
@@ -3846,9 +3968,11 @@ mod tests {
         // ことができる must not tag completed/made ご飯ができました
         check_no_match("ご飯ができました。", "ことができる");
 
-        // Directional ほう (こっちのほう / 駅のほう) is not advice ほうがいい
+        // Directional / comparative ほう is not advice ほうがいい
         check_no_match("こっちのほうへ行きます。", "ほうがいい");
         check_no_match("駅のほうです。", "ほうがいい");
+        check_no_match("こっちのほうがいいです。", "ほうがいい");
+        check_no_match("安いほうがいいです。", "ほうがいい");
     }
 
     #[test]

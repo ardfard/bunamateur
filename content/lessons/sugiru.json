@@ -76,8 +76,8 @@
       "why": "Use the masu-stem (食べ), not the dictionary form (食べる), before すぎる."
     },
     {
-      "wrong_ruby": "この[服|ふく]はいいすぎます。",
-      "right_ruby": "この[服|ふく]はよすぎます。",
+      "wrong_ruby": "[天気|てんき]がいいすぎます。",
+      "right_ruby": "[天気|てんき]がよすぎます。",
       "why": "いい / よい becomes よすぎる, not ×いいすぎる."
     },
     {
@@ -147,24 +147,34 @@
       "note": "verb · nouny すぎ"
     },
     {
-      "ruby": "[塩|しお]を[入|い]れすぎて、[辛|から]くなりました。",
-      "english": "I added too much salt, and it got salty.",
+      "ruby": "[塩|しお]を[入|い]れすぎて、しょっぱくなりました。",
+      "english": "I added too much salt, and it got too salty.",
       "note": "すぎて · result"
     },
     {
-      "ruby": "この[服|ふく]はよすぎます。[毎日|まいにち]は[着|き]ません。",
-      "english": "These clothes are too nice. I don't wear them every day.",
-      "note": "よすぎる"
+      "ruby": "[天気|てんき]がよすぎて、[暑|あつ]いです。",
+      "english": "The weather is so nice it's hot.",
+      "note": "いい → よすぎる"
     },
     {
-      "ruby": "[夜|よる][遅|おそ]くまで[勉強|べんきょう]しすぎました。",
-      "english": "I studied too late into the night.",
+      "ruby": "[昨日|きのう]は[勉強|べんきょう]しすぎて、[疲|つか]れました。",
+      "english": "I studied too much yesterday and got tired.",
       "note": "する → しすぎる"
     },
     {
       "ruby": "[今日|きょう]は[暑|あつ]すぎて、[外|そと]に[出|で]たくないです。",
       "english": "It's too hot today; I don't want to go outside.",
       "note": "い-adj · すぎて"
+    },
+    {
+      "ruby": "[時間|じかん]が[少|すく]なすぎます。",
+      "english": "There is too little time.",
+      "note": "ない → なさすぎる / 少なすぎる"
+    },
+    {
+      "ruby": "[食|た]べすぎに[注意|ちゅうい]してください。",
+      "english": "Please be careful not to overeat.",
+      "note": "masu-stem + すぎ as a noun"
     }
   ],
   "dialogue": [
@@ -211,11 +221,11 @@
       "why": "Masu-stem + ichidan すぎる → 食べすぎました."
     },
     {
-      "prompt": "この服は（　）。 (These clothes are too good / too nice.)",
+      "prompt": "天気が（　）、暑いです。 (The weather is too nice — it's hot.)",
       "options": [
-        "よすぎます",
-        "いいすぎます",
-        "よくすぎます"
+        "よすぎて",
+        "いいすぎて",
+        "よくすぎて"
       ],
       "answer_idx": 0,
       "why": "いい → よすぎる."

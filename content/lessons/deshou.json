@@ -152,8 +152,8 @@
       "note": "plain · だろう"
     },
     {
-      "ruby": "[駅|えき]まで[歩|ある]くでしょう。",
-      "english": "We'll probably walk to the station.",
+      "ruby": "[田中|たなか]さんは[駅|えき]まで[歩|ある]くでしょう。",
+      "english": "Tanaka-san will probably walk to the station.",
       "note": "verb plain"
     },
     {
@@ -162,9 +162,19 @@
       "note": "negative い-adj"
     },
     {
-      "ruby": "[来週|らいしゅう]は[暇|ひま]でしょう。",
-      "english": "I'll probably be free next week.",
+      "ruby": "[来週|らいしゅう]は[山田|やまだ]さんも[暇|ひま]でしょう。",
+      "english": "Yamada-san will probably be free next week too.",
       "note": "な-adj"
+    },
+    {
+      "ruby": "[明日|あした]は[晴|は]れるでしょうか。",
+      "english": "I wonder if it will be sunny tomorrow.",
+      "note": "でしょうか · polite wondering"
+    },
+    {
+      "ruby": "[昨日|きのう]は[寒|さむ]かったでしょう。",
+      "english": "It was probably cold yesterday.",
+      "note": "い-adj past + でしょう"
     }
   ],
   "dialogue": [
@@ -190,8 +200,8 @@
     },
     {
       "speaker": "A",
-      "ruby": "わかりました。ありがとう。",
-      "english": "Got it. Thanks."
+      "ruby": "わかりました。ありがとうございます。",
+      "english": "I see. Thank you very much."
     }
   ],
   "checks": [
@@ -206,7 +216,7 @@
       "why": "Noun + でしょう with no だ."
     },
     {
-      "prompt": "この部屋は静か（　）。",
+      "prompt": "この部屋は静か（　）。 (This room is probably quiet.)",
       "options": [
         "だでしょう",
         "なでしょう",
@@ -216,11 +226,11 @@
       "why": "な-adj stem + でしょう; no だ."
     },
     {
-      "prompt": "明日行きます（　）。 → correct the host",
+      "prompt": "\"He'll probably go tomorrow.\" — which is correct?",
       "options": [
-        "明日行きますでしょう。",
-        "明日行くだでしょう。",
-        "明日行くでしょう。"
+        "彼は明日行きますでしょう。",
+        "彼は明日行くだでしょう。",
+        "彼は明日行くでしょう。"
       ],
       "answer_idx": 2,
       "why": "Plain host 行く + でしょう; not ます and not だ."

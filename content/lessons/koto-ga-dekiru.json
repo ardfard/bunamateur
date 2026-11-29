@@ -36,7 +36,7 @@
     ],
     "note": "Particle is が before できる (×をできる). Do not attach ことができる to ます-form (×話しますことができる). Potential forms like 話せる come later — for now use ことができる or Nができる."
   },
-  "explanation": "ことができる states ability or situational possibility: 日本語を少し話すことができます = \"I can speak a little Japanese\"; ここではカードを使うことができません = \"You cannot use a card here.\" Build it from the dictionary form only. A related short pattern is noun + が + できる: 日本語ができます / ピアノができます — useful for skills named as nouns. You will learn the conjugated potential (話せる, 行ける) later at N4; until then, stick to ことができる or Nができる. Do not confuse ability with life experience たことがある: 話すことができる = \"can speak,\" while 話したことがある = \"have spoken before.\"",
+  "explanation": "ことができる states ability or situational possibility: 日本語を少し話すことができます = \"I can speak a little Japanese\"; ここではカードを使うことができません = \"You cannot use a card here.\" Build it from the dictionary form only. A related short pattern is noun + が + できる: 日本語ができます / ピアノができます — useful for skills named as nouns. You will learn the conjugated potential (話せる, 行ける) later at N4; until then, stick to ことができる or Nができる. Do not confuse ability with life experience たことがある: 話すことができる = \"can speak,\" while 話したことがある = \"have spoken before.\" Note: Nができる can also mean \"be ready / be made\" (ご飯ができました) — that is not ability.",
   "senses": [
     {
       "label": "Personal ability",
@@ -54,12 +54,12 @@
       "label": "Nができる · noun skills",
       "body": "Short ability pattern with a noun.",
       "example_ruby": "[日本語|にほんご]ができますか。",
-      "example_en": "Can you speak Japanese? / Are you able in Japanese?"
+      "example_en": "Can you speak Japanese?"
     },
     {
       "label": "Past · was able / could not",
       "body": "できた / できなかった.",
-      "example_ruby": "[早|はや]く[起|お]きて、[始発|しはつ][電車|でんしゃ]に[乗|の]ることができました。",
+      "example_ruby": "[早|はや]く[起|お]きて、[一番|いちばん][早|はや]い[電車|でんしゃ]に[乗|の]ることができました。",
       "example_en": "I got up early and was able to take the first train."
     }
   ],
@@ -94,7 +94,7 @@
       "ex_a_ruby": "[日本語|にほんご]を[話|はな]すことができます。",
       "ex_a_en": "I can speak Japanese (V + ことができる).",
       "ex_b_ruby": "[日本語|にほんご]ができます。",
-      "ex_b_en": "I can do Japanese / I'm able in Japanese (Nができる)."
+      "ex_b_en": "I can speak Japanese (noun + ができる)."
     },
     {
       "other_slug": "ta-koto-ga-aru",
@@ -103,7 +103,7 @@
       "ex_a_ruby": "[寿司|すし]を[作|つく]ることができる。",
       "ex_a_en": "I can make sushi (ability).",
       "ex_b_ruby": "[寿司|すし]を[作|つく]ったことがある。",
-      "ex_b_en": "I have made sushi before (experience)."
+      "ex_b_en": "I can speak Japanese (noun + ができる)."
     },
     {
       "other_slug": "no-ga-jouzu",
@@ -112,7 +112,7 @@
       "ex_a_ruby": "[彼|かれ]は[日本語|にほんご]を[話|はな]すことができます。",
       "ex_a_en": "He can speak Japanese (ability).",
       "ex_b_ruby": "[彼|かれ]は[日本語|にほんご]を[話|はな]すのが[上手|じょうず]です。",
-      "ex_b_en": "He is good at speaking Japanese (skill quality)."
+      "ex_b_en": "I can speak Japanese (noun + ができる)."
     }
   ],
   "examples": [
@@ -142,7 +142,7 @@
       "note": "asking ability"
     },
     {
-      "ruby": "[早|はや]く[起|お]きて、[始発|しはつ][電車|でんしゃ]に[乗|の]ることができました。",
+      "ruby": "[早|はや]く[起|お]きて、[一番|いちばん][早|はや]い[電車|でんしゃ]に[乗|の]ることができました。",
       "english": "I got up early and was able to take the first train.",
       "note": "past · was able"
     },

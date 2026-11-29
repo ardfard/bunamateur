@@ -23,20 +23,20 @@
       ],
       [
         "なければならない",
-        "ない-stem + ければ",
+        "Vない − い + ければ (食べな + ければ)",
         "must / have to",
         "[食|た]べなければなりません"
       ],
       [
         "なくてもいい",
-        "ない-stem + くて",
+        "Vない − い + くて (食べな + くて)",
         "don't have to",
         "[食|た]べなくてもいいです"
       ],
       [
-        "Same verb · four readings",
+        "Same verb, four jobs",
         "食べる",
-        "grid",
+        "may / must not / must / needn't",
         "[食|た]べてもいい / [食|た]べてはいけない / [食|た]べなければならない / [食|た]べなくてもいい"
       ]
     ],
@@ -246,14 +246,14 @@
       "why": "\"Don't have to\" → なくてもいい."
     },
     {
-      "prompt": "Same verb 食べる: which means \"don't have to eat\"?",
+      "prompt": "美術館で（　）。(You must not take photos.)",
       "options": [
-        "食べなくてもいいです",
-        "食べなければなりません",
-        "食べてはいけません"
+        "写真を撮らなくてもいいです",
+        "写真を撮ってはいけません",
+        "写真を撮ってもいいです"
       ],
-      "answer_idx": 0,
-      "why": "Optional / no obligation is なくてもいい."
+      "answer_idx": 1,
+      "why": "Prohibition → てはいけません."
     }
   ],
   "related": {

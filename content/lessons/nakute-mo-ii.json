@@ -78,14 +78,14 @@
   "register_context": "なくてもいいです is neutral-polite. Plain なくてもいい / casual なくていい are everyday speech. なくてもかまいません is a softer, more formal equivalent. Reassurance to a friend: 心配しなくてもいいよ.",
   "mistakes": [
     {
-      "wrong_ruby": "このケーキは[食|た]べないでもいいよ。",
+      "wrong_ruby": "このケーキは[食|た]べないくてもいいよ。",
       "right_ruby": "このケーキは[食|た]べなくてもいいよ。",
-      "why": "Pattern is なくてもいい (くて + も), not ×ないでもいい."
+      "why": "Drop the い of ない first: 食べない → 食べなく + てもいい."
     },
     {
       "wrong_ruby": "[行|い]くなくてもいいです。",
       "right_ruby": "[行|い]かなくてもいいです。",
-      "why": "Use the ない-stem (行か), not the dictionary form (行く)."
+      "why": "Build from the ない-form 行かない → 行かなくてもいい, not the dictionary form 行く."
     },
     {
       "wrong_ruby": "このケーキは[食|た]べてはいけないよ。(Meaning: you don't have to eat it.)",
@@ -235,11 +235,11 @@
       "prompt": "行く → don't have to go",
       "options": [
         "行くなくてもいいです",
-        "行かないでもいいです",
+        "行かないくてもいいです",
         "行かなくてもいいです"
       ],
       "answer_idx": 2,
-      "why": "ない-stem 行か + くてもいい."
+      "why": "行かない → drop い → 行かなくてもいい."
     },
     {
       "prompt": "もう心配し（　）よ。",

@@ -81,9 +81,9 @@
       "why": "Nominalize the verb with の before が — ×歌うが上手 drops the required の."
     },
     {
-      "wrong_ruby": "[私|わたし]は[日本語|にほんご]が[上手|じょうず]です。(self-praise)",
-      "right_ruby": "[私|わたし]は[日本語|にほんご]が[得意|とくい]です。",
-      "why": "Grammatical, but self-praise with 上手 often sounds awkward. Prefer 得意です, できます, or a modest negative."
+      "wrong_ruby": "[泳|およ]ぐのを[好|す]きです。",
+      "right_ruby": "[泳|およ]ぐのが[好|す]きです。",
+      "why": "好き takes が on the nominalized verb: 泳ぐのが好き, not ×泳ぐのを好き."
     }
   ],
   "contrasts": [
@@ -113,6 +113,15 @@
       "ex_a_en": "He plays the piano skillfully.",
       "ex_b_ruby": "[私|わたし]はピアノが[得意|とくい]です。",
       "ex_b_en": "Piano is my strong suit."
+    },
+    {
+      "other_slug": null,
+      "label": "Self: 上手 vs 得意",
+      "summary": "上手 about yourself sounds boastful; 得意 or まだ下手です is the usual way to talk about your own skill.",
+      "ex_a_ruby": "[私|わたし]は[料理|りょうり]が[得意|とくい]です。",
+      "ex_a_en": "Cooking is my strong suit.",
+      "ex_b_ruby": "いいえ、まだ[下手|へた]です。",
+      "ex_b_en": "No, I'm still bad at it (modest reply to praise)."
     }
   ],
   "examples": [
@@ -193,12 +202,12 @@
     {
       "prompt": "彼女は料理を作る（　）上手です。",
       "options": [
-        "ことが",
+        "のを",
         "のが",
         "ますのが"
       ],
       "answer_idx": 1,
-      "why": "Dictionary + のが + 上手."
+      "why": "Dictionary + のが + 上手 (が, not を)."
     },
     {
       "prompt": "私は歌う（　）。（modest · not good at）",
@@ -223,7 +232,7 @@
     {
       "prompt": "泳ぐ（　）好きです。",
       "options": [
-        "の",
+        "のを",
         "のが",
         "を"
       ],

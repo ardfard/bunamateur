@@ -58,9 +58,9 @@
     },
     {
       "label": "Dictionary + ほうがいい (note)",
-      "body": "Grammatical preference pattern; textbooks still favor た for clear advice.",
-      "example_ruby": "[病院|びょういん]へ[行|い]くほうがいいです。",
-      "example_en": "Going to the hospital is better (preference; also OK)."
+      "body": "Dictionary form + ほうがいい often compares options in general; for advice to a person, use た.",
+      "example_ruby": "バスより[電車|でんしゃ]で[行|い]くほうがいいです。",
+      "example_en": "Going by train is better than by bus (general preference)."
     }
   ],
   "register_context": "ほうがいいです is neutral-polite advice; ほうがいい / ほうがいいよ is casual. Adding よ softens or emphasizes spoken advice. Dictionary-form affirmative is a real preference pattern some speakers use; for clear \"you'd better\" advice, stick with たほうがいい in this unit.",
@@ -149,7 +149,7 @@
     {
       "ruby": "[今日|きょう]は[傘|かさ]を[持|も]っていったほうがいいです。",
       "english": "You'd better take an umbrella today.",
-      "note": "compound verb"
+      "note": "持っていく (て + いく)"
     },
     {
       "ruby": "[塩|しお]を[入|い]れすぎないほうがいいよ。",
@@ -201,7 +201,7 @@
       "why": "Strong practical advice → ほうがいいです."
     },
     {
-      "prompt": "夜遅くにコーヒーを（　）ほうがいいです。",
+      "prompt": "夜遅くにコーヒーを（　）ほうがいいです。 (You'd better NOT drink coffee late at night.)",
       "options": [
         "飲んだ",
         "飲みます",
