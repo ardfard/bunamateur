@@ -1,0 +1,281 @@
+{
+  "meaning": "〜になります / 〜くなります · becoming",
+  "gist": "なります marks a change of state. A noun or な-adjective takes に: [医者|いしゃ]になります / [静|しず]かになります / きれいになります. An い-adjective drops its い and adds く: [高|たか]くなります / [暖|あたた]かくなります. Past is なりました; negative is なりません.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "い-adjective",
+        "い → くなります",
+        "このかばんは[高|たか]くなります。"
+      ],
+      [
+        "な-adjective",
+        "stem + になります",
+        "この[町|まち]は[静|しず]かになります。"
+      ],
+      [
+        "Noun",
+        "N + になります",
+        "[来年|らいねん]、[医者|いしゃ]になります。"
+      ],
+      [
+        "Past",
+        "なりました",
+        "[春|はる]に[暖|あたた]かくなりました。"
+      ],
+      [
+        "Negative",
+        "なりません",
+        "この[店|みせ]は[安|やす]くなりません。"
+      ],
+      [
+        "いい (good)",
+        "よくなります",
+        "[日本語|にほんご]がよくなります。"
+      ]
+    ],
+    "note": "い-adjectives bend: [高|たか]くなります, never ×[高|たか]いになります. な-adjectives and nouns keep their full form and take に: きれいになります, [学生|がくせい]になります — never ×きれくなります or ×[学生|がくせい]くなります. いい becomes よくなります, like its other changed forms."
+  },
+  "explanation": "なります says something changes into a new state. With a noun, add に: [医者|いしゃ]になります (become a doctor), [学生|がくせい]になります (become a student). な-adjectives work the same way: [静|しず]かになります, きれいになります, [元気|げんき]になります. い-adjectives change their ending first. Drop the last い and add くなります: [高|たか]い → [高|たか]くなります, [暖|あたた]かい → [暖|あたた]かくなります, [大|おお]きい → [大|おお]きくなります. The past is なりました and the negative is なりません: [暖|あたた]かくなりました, [安|やす]くなりません. いい follows its usual pattern and becomes よくなります. Do not mix the two patterns. ×[高|たか]いになります copies the noun pattern onto an い-adjective. ×きれくなります or ×きれいくなります tries to bend きれい as if it were an い-adjective. ×[学生|がくせい]くなります puts く on a noun.",
+  "senses": [
+    {
+      "label": "Noun + になります",
+      "body": "A role, job, age, or category you move into.",
+      "example_ruby": "[来年|らいねん]、[大学|だいがく]の[先生|せんせい]になります。",
+      "example_en": "Next year I'll become a university teacher."
+    },
+    {
+      "label": "な-adjective + になります",
+      "body": "The full な-adjective stays, then に + なります.",
+      "example_ruby": "この[町|まち]は[静|しず]かになりました。",
+      "example_en": "This town has become quiet."
+    },
+    {
+      "label": "い-adjective → くなります",
+      "body": "Drop the last い, then add くなります.",
+      "example_ruby": "[夏|なつ]に[暑|あつ]くなります。",
+      "example_en": "It gets hot in the summer."
+    },
+    {
+      "label": "Past なりました",
+      "body": "The change already happened.",
+      "example_ruby": "[日本語|にほんご]が[上手|じょうず]になりました。",
+      "example_en": "My Japanese has gotten good."
+    },
+    {
+      "label": "Negative なりません",
+      "body": "The change does not / will not happen.",
+      "example_ruby": "この[部屋|へや]は[暖|あたた]かくなりません。",
+      "example_en": "This room doesn't get warm."
+    },
+    {
+      "label": "いい → よくなります",
+      "body": "いい switches to よ, the same as よくない / よかった.",
+      "example_ruby": "[毎日|まいにち][練習|れんしゅう]しますから、[歌|うた]がよくなります。",
+      "example_en": "I practice every day, so my singing gets better."
+    }
+  ],
+  "register_context": "Polite default is なります / なりました / なりません. Questions: [医者|いしゃ]になりますか / [暖|あたた]かくなりますか. With よ or ね: [暑|あつ]くなりますよ / [静|しず]かになりましたね. から can give the reason for the change: [春|はる]ですから、[暖|あたた]かくなります.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[高|たか]いになります。",
+      "right_ruby": "[高|たか]くなります。",
+      "why": "An い-adjective drops い and adds くなります. ×高いになります keeps the い and copies the noun pattern."
+    },
+    {
+      "wrong_ruby": "きれくなります。",
+      "right_ruby": "きれいになります。",
+      "why": "きれい is a な-adjective. Its い never bends. Use きれいになります, not ×きれくなります or ×きれいくなります."
+    },
+    {
+      "wrong_ruby": "[学生|がくせい]くなります。",
+      "right_ruby": "[学生|がくせい]になります。",
+      "why": "Nouns take に + なります. く is only for い-adjectives."
+    },
+    {
+      "wrong_ruby": "[静|しず]かなります。",
+      "right_ruby": "[静|しず]かになります。",
+      "why": "な-adjectives need に before なります. ×静かなります leaves に out."
+    },
+    {
+      "wrong_ruby": "いくなります。",
+      "right_ruby": "よくなります。",
+      "why": "いい becomes よくなります in every changed form, the same as よくない and よかった."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "です (is) vs なります (becomes)",
+      "summary": "です states how something is now. なります says it changes into that state.",
+      "ex_a_ruby": "このかばんは[高|たか]いです。",
+      "ex_a_en": "This bag is expensive.",
+      "ex_b_ruby": "このかばんは[高|たか]くなります。",
+      "ex_b_en": "This bag will get expensive."
+    },
+    {
+      "other_slug": null,
+      "label": "い-adjective vs な-adjective becoming",
+      "summary": "い-adjectives bend to くなります. な-adjectives stay whole and take に.",
+      "ex_a_ruby": "[大|おお]きくなります。",
+      "ex_a_en": "It gets big.",
+      "ex_b_ruby": "[静|しず]かになります。",
+      "ex_b_en": "It becomes quiet."
+    },
+    {
+      "other_slug": null,
+      "label": "Noun becoming vs adjective becoming",
+      "summary": "A noun uses に too: 医者になります. An い-adjective never takes that に.",
+      "ex_a_ruby": "[来年|らいねん]、[医者|いしゃ]になります。",
+      "ex_a_en": "Next year I'll become a doctor.",
+      "ex_b_ruby": "[来年|らいねん]、[忙|いそが]しくなります。",
+      "ex_b_en": "Next year I'll get busy."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[夏|なつ]に[暑|あつ]くなります。",
+      "english": "It gets hot in the summer.",
+      "note": "い-adj · くなります"
+    },
+    {
+      "ruby": "[春|はる]に[暖|あたた]かくなりました。",
+      "english": "It got warm in the spring.",
+      "note": "past · なりました"
+    },
+    {
+      "ruby": "この[町|まち]は[静|しず]かになります。",
+      "english": "This town will become quiet.",
+      "note": "な-adj · になります"
+    },
+    {
+      "ruby": "[部屋|へや]がきれいになりました。",
+      "english": "The room has become clean.",
+      "note": "look-alike きれい · past"
+    },
+    {
+      "ruby": "[来年|らいねん]、[医者|いしゃ]になります。",
+      "english": "Next year I'll become a doctor.",
+      "note": "noun · future role"
+    },
+    {
+      "ruby": "[四月|しがつ]に[大学|だいがく]の[学生|がくせい]になります。",
+      "english": "In April I'll become a university student.",
+      "note": "noun · time に"
+    },
+    {
+      "ruby": "この[店|みせ]は[安|やす]くなりません。",
+      "english": "This shop won't get cheaper.",
+      "note": "negative · なりません"
+    },
+    {
+      "ruby": "[毎日|まいにち][練習|れんしゅう]しますから、[日本語|にほんご]がよくなります。",
+      "english": "I practice every day, so my Japanese gets better.",
+      "note": "いい → よく · から reason"
+    },
+    {
+      "ruby": "[子供|こども]のころ、[先生|せんせい]になりたかったです。",
+      "english": "When I was a child, I wanted to become a teacher.",
+      "note": "なります stem + たい · past desire"
+    },
+    {
+      "ruby": "[元気|げんき]になりましたか。",
+      "english": "Have you gotten well?",
+      "note": "な-adj · past question"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[来年|らいねん]、なにになりますか。",
+      "english": "What will you become next year?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[大学|だいがく]の[学生|がくせい]になります。[木村|きむら]さんは？",
+      "english": "I'll become a university student. What about you, Kimura-san?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "[私|わたし]は[会社員|かいしゃいん]になります。[忙|いそが]しくなりますよ。",
+      "english": "I'll become a company employee. I'll get busy, you know."
+    },
+    {
+      "speaker": "B",
+      "ruby": "そうですか。[日本語|にほんご]はよくなりましたか。",
+      "english": "I see. Has your Japanese gotten better?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "はい、[毎日|まいにち][勉強|べんきょう]しますから、すこしよくなりました。",
+      "english": "Yes — I study every day, so it's gotten a little better."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "高い → becomes expensive.",
+      "options": [
+        "高いになります",
+        "高くなります",
+        "高なります"
+      ],
+      "answer_idx": 1,
+      "why": "い → くなります: 高くなります."
+    },
+    {
+      "prompt": "きれい → becomes clean / pretty.",
+      "options": [
+        "きれくなります",
+        "きれいくなります",
+        "きれいになります"
+      ],
+      "answer_idx": 2,
+      "why": "きれい is a な-adjective, so it takes に: きれいになります."
+    },
+    {
+      "prompt": "（　）になります。 (I'll become a student.)",
+      "options": [
+        "学生く",
+        "学生に",
+        "学生な"
+      ],
+      "answer_idx": 1,
+      "why": "A noun takes に before なります: 学生になります."
+    },
+    {
+      "prompt": "Fix: この町は静かなります。",
+      "options": [
+        "この町は静かになります。",
+        "この町は静かくなります。",
+        "この町は静かにです。"
+      ],
+      "answer_idx": 0,
+      "why": "な-adjectives need に: 静かになります."
+    },
+    {
+      "prompt": "いい → gets better.",
+      "options": [
+        "いくなります",
+        "いいになります",
+        "よくなります"
+      ],
+      "answer_idx": 2,
+      "why": "いい switches to よ: よくなります."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "i-adjective",
+      "na-adjective"
+    ],
+    "next": [
+      "yori-hou-ga"
+    ]
+  },
+  "lesson_version": 1
+}
