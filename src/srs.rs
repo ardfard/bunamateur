@@ -1101,10 +1101,10 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
         if stem.is_empty() {
             push_unique(&mut out, "しました".into());
         }
-    } else if let Some(stem) = norm_in.strip_suffix('た') {
-        if is_plausible_ichidan_stem(stem) {
-            push_unique(&mut out, format!("{stem}ました"));
-        }
+    } else if let Some(stem) = norm_in.strip_suffix('た')
+        && is_plausible_ichidan_stem(stem)
+    {
+        push_unique(&mut out, format!("{stem}ました"));
     }
 
     // Dictionary form → ます
