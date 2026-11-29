@@ -1,0 +1,274 @@
+{
+  "meaning": "〜がほしい · wanting a thing",
+  "gist": "N がほしいです says you want a thing: [新|あたら]しい[車|くるま]がほしいです. ほしい conjugates like an い-adjective: ほしくないです / ほしかったです / ほしくなかったです. Also ほしくありません. Use it for your own wants, or to ask the listener ([何|なに]がほしいですか).",
+  "formation": {
+    "columns": [
+      "Form",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Present",
+        "N が ほしいです",
+        "[新|あたら]しい[車|くるま]がほしいです。"
+      ],
+      [
+        "Negative",
+        "ほしくないです / ほしくありません",
+        "[高|たか]いかばんはほしくないです。"
+      ],
+      [
+        "Past",
+        "ほしかったです",
+        "[子供|こども]のころ、[犬|いぬ]がほしかったです。"
+      ],
+      [
+        "Past negative",
+        "ほしくなかったです",
+        "[昨日|きのう]は[何|なに]もほしくなかったです。"
+      ],
+      [
+        "Question",
+        "[何|なに]が ほしいですか",
+        "[誕生日|たんじょうび]に[何|なに]がほしいですか。"
+      ],
+      [
+        "Person + thing",
+        "Person は + N が + ほしいです",
+        "[私|わたし]は[新|あたら]しい[本|ほん]がほしいです。"
+      ]
+    ],
+    "note": "ほしい bends like an い-adjective, so the past is inside it: ほしかったです, not ×ほしいでした. ～ほしくありません is a more formal polite negative than ～ほしくないです. Statements with ほしい are about the speaker; asking the listener is fine. Do not use bare ほしい to state what a third person wants."
+  },
+  "explanation": "ほしい marks wanting a thing. The thing takes が: [新|あたら]しい[車|くるま]がほしいです. It conjugates like an い-adjective. Present: ほしいです. Negative: change い to くない → ほしくないです. Past: ほしかったです. Past negative: ほしくなかったです. A more formal polite negative is ほしくありません. The person who wants something usually comes first with は: [私|わたし]はカメラがほしいです. Questions put が on the thing asked about: [何|なに]がほしいですか / このかばんがほしいですか. ほしい statements report the speaker's own want. Asking the listener is natural. Do not use bare ほしい to declare what someone else wants.",
+  "senses": [
+    {
+      "label": "Want a thing",
+      "body": "N がほしいです. The thing takes が.",
+      "example_ruby": "[私|わたし]は[新|あたら]しい[車|くるま]がほしいです。",
+      "example_en": "I want a new car."
+    },
+    {
+      "label": "Negative",
+      "body": "ほしくないです. More formal: ほしくありません.",
+      "example_ruby": "[高|たか]いかばんはほしくないです。",
+      "example_en": "I don't want an expensive bag."
+    },
+    {
+      "label": "Past desire",
+      "body": "ほしかったです / ほしくなかったです.",
+      "example_ruby": "[子供|こども]のころ、[犬|いぬ]がほしかったです。",
+      "example_en": "When I was a child, I wanted a dog."
+    },
+    {
+      "label": "Asking the listener",
+      "body": "[何|なに]がほしいですか is a natural question.",
+      "example_ruby": "[誕生日|たんじょうび]に[何|なに]がほしいですか。",
+      "example_en": "What do you want for your birthday?"
+    },
+    {
+      "label": "Not for third-person statements",
+      "body": "Bare ほしい reports your own want. Do not use it to state someone else's.",
+      "example_ruby": "[私|わたし]は[時計|とけい]がほしいです。",
+      "example_en": "I want a watch. (speaker's own desire)"
+    }
+  ],
+  "register_context": "Polite default: N がほしいです / ほしくないです / ほしかったです / ほしくなかったです. ほしくありません sounds more formal. Questions: [何|なに]がほしいですか. Keep one register per speaker. Statements with ほしい are first-person; asking the listener is fine.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[新|あたら]しい[車|くるま]をほしいです。",
+      "right_ruby": "[新|あたら]しい[車|くるま]がほしいです。",
+      "why": "The thing you want takes が, not ×を. ほしい is an adjective-like word, not an action verb."
+    },
+    {
+      "wrong_ruby": "[犬|いぬ]がほしいでした。",
+      "right_ruby": "[犬|いぬ]がほしかったです。",
+      "why": "ほしい conjugates like an い-adjective: past is ほしかったです, not ×ほしいでした."
+    },
+    {
+      "wrong_ruby": "[高|たか]いかばんはほしいじゃないです。",
+      "right_ruby": "[高|たか]いかばんはほしくないです。",
+      "why": "Negate ほしい like an い-adjective: ほしくないです. じゃないです is for nouns and な-adjectives."
+    },
+    {
+      "wrong_ruby": "[弟|おとうと]は[新|あたら]しいゲームがほしいです。(Meaning: stating your brother's desire as a fact about him.)",
+      "right_ruby": "[弟|おとうと]は[新|あたら]しいゲームがほしいですか。",
+      "why": "Bare ほしい statements are for the speaker. Asking someone what they want is fine; do not use bare ほしい to declare a third person's want."
+    },
+    {
+      "wrong_ruby": "ほしいの[本|ほん]がありますか。",
+      "right_ruby": "ほしい[本|ほん]がありますか。",
+      "why": "ほしい goes straight before a noun like an い-adjective. No の between them."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "ほしい vs 好き",
+      "summary": "ほしい is wanting a thing. 好き is liking it. You can like coffee and still not want any right now.",
+      "ex_a_ruby": "[私|わたし]はコーヒーがほしいです。",
+      "ex_a_en": "I want coffee. (desire for a thing now)",
+      "ex_b_ruby": "[私|わたし]はコーヒーが[好|す]きです。",
+      "ex_b_en": "I like coffee. (general preference)"
+    },
+    {
+      "other_slug": null,
+      "label": "ほしい vs たい (preview)",
+      "summary": "ほしい takes a noun: want a thing. たい attaches to a verb stem: want to do an action. The next lesson covers たい.",
+      "ex_a_ruby": "[水|みず]がほしいです。",
+      "ex_a_en": "I want water. (thing)",
+      "ex_b_ruby": "[水|みず]を[飲|の]みたいです。",
+      "ex_b_en": "I want to drink water. (action — next lesson)"
+    },
+    {
+      "other_slug": null,
+      "label": "Present vs past",
+      "summary": "Now: ほしいです. Before: ほしかったです.",
+      "ex_a_ruby": "[今|いま]、[新|あたら]しい[携帯|けいたい]がほしいです。",
+      "ex_a_en": "I want a new phone now.",
+      "ex_b_ruby": "[去年|きょねん]、[新|あたら]しい[携帯|けいたい]がほしかったです。",
+      "ex_b_en": "Last year, I wanted a new phone."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[私|わたし]は[新|あたら]しい[車|くるま]がほしいです。",
+      "english": "I want a new car.",
+      "note": "present · polite"
+    },
+    {
+      "ruby": "[高|たか]いかばんはほしくないです。",
+      "english": "I don't want an expensive bag.",
+      "note": "negative · ほしくない"
+    },
+    {
+      "ruby": "このカメラはほしくありません。",
+      "english": "I do not want this camera.",
+      "note": "negative · ほしくありません (more formal)"
+    },
+    {
+      "ruby": "[子供|こども]のころ、[犬|いぬ]がほしかったです。",
+      "english": "When I was a child, I wanted a dog.",
+      "note": "past · ほしかった"
+    },
+    {
+      "ruby": "[昨日|きのう]は[何|なに]もほしくなかったです。",
+      "english": "Yesterday I didn't want anything.",
+      "note": "past negative"
+    },
+    {
+      "ruby": "[誕生日|たんじょうび]に[何|なに]がほしいですか。",
+      "english": "What do you want for your birthday?",
+      "note": "question to the listener"
+    },
+    {
+      "ruby": "はい、この[本|ほん]がほしいです。",
+      "english": "Yes, I want this book.",
+      "note": "answer · present"
+    },
+    {
+      "ruby": "[私|わたし]は[青|あお]いシャツがほしいです。",
+      "english": "I want a blue shirt.",
+      "note": "い-adjective before the noun"
+    },
+    {
+      "ruby": "[今|いま]はコーヒーがほしくないです。お[茶|ちゃ]がほしいです。",
+      "english": "I don't want coffee now. I want tea.",
+      "note": "negative then affirmative"
+    },
+    {
+      "ruby": "ほしい[物|もの]はこのかばんです。",
+      "english": "The thing I want is this bag.",
+      "note": "ほしい before a noun"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[田中|たなか]さんの[誕生日|たんじょうび]は[来週|らいしゅう]ですね。[何|なに]がほしいですか。",
+      "english": "Your birthday is next week, isn't it, Tanaka-san? What do you want?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[新|あたら]しい[本|ほん]がほしいです。[日本|にほん]の[歴史|れきし]の[本|ほん]です。",
+      "english": "I want a new book. A book about Japanese history."
+    },
+    {
+      "speaker": "A",
+      "ruby": "かばんはほしくないですか。",
+      "english": "Don't you want a bag?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、かばんはほしくないです。[今|いま]のかばんで[大丈夫|だいじょうぶ]です。",
+      "english": "No, I don't want a bag. My current bag is fine."
+    },
+    {
+      "speaker": "A",
+      "ruby": "わかりました。[本|ほん]を[探|さが]しますね。",
+      "english": "Got it. I'll look for a book, then."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "私は新しい車（　）ほしいです。",
+      "options": [
+        "を",
+        "が",
+        "に"
+      ],
+      "answer_idx": 1,
+      "why": "The thing you want takes が: 車がほしいです."
+    },
+    {
+      "prompt": "犬がほしい → polite past.",
+      "options": [
+        "犬がほしいでした",
+        "犬がほしかったです",
+        "犬がほしいでしたです"
+      ],
+      "answer_idx": 1,
+      "why": "ほしい conjugates like an い-adjective: ほしかったです."
+    },
+    {
+      "prompt": "高いカバンは（　）。 (I don't want an expensive bag.)",
+      "options": [
+        "ほしいじゃないです",
+        "ほしくないです",
+        "ほしくありませんでした"
+      ],
+      "answer_idx": 1,
+      "why": "Present negative: ほしくないです. じゃないです is for nouns / な-adjectives."
+    },
+    {
+      "prompt": "誕生日に（　）がほしいですか。",
+      "options": [
+        "何",
+        "だれ",
+        "どこ"
+      ],
+      "answer_idx": 0,
+      "why": "Ask what someone wants with 何がほしいですか."
+    },
+    {
+      "prompt": "Fix: 弟は新しいゲームがほしいです。 (stating brother's desire)",
+      "options": [
+        "弟は新しいゲームをほしいです。",
+        "弟は新しいゲームがほしいですか。",
+        "弟は新しいゲームがほしかったじゃないです。"
+      ],
+      "answer_idx": 1,
+      "why": "Bare ほしい statements are for the speaker. Asking is fine: ほしいですか."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "suki-jouzu"
+    ],
+    "next": [
+      "tai"
+    ]
+  },
+  "lesson_version": 1
+}

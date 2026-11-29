@@ -1,0 +1,275 @@
+{
+  "meaning": "ます-stem + に行きます / 来ます / 帰ります · going somewhere to do something",
+  "gist": "ます-stem + に + [行|い]きます / [来|き]ます / [帰|かえ]ります marks the purpose of movement: [食|た]べに[行|い]きます (go to eat), [買|か]いに[来|き]ます (come to buy), [取|と]りに[帰|かえ]ります (go home to get something). The stem is the same one you use before ます.",
+  "formation": {
+    "columns": [
+      "Movement",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "[行|い]きます",
+        "stem + に[行|い]きます",
+        "[食|た]べに[行|い]きます。"
+      ],
+      [
+        "[来|き]ます",
+        "stem + に[来|き]ます",
+        "[遊|あそ]びに[来|き]ます。"
+      ],
+      [
+        "[帰|かえ]ります",
+        "stem + に[帰|かえ]ります",
+        "[取|と]りに[帰|かえ]ります。"
+      ],
+      [
+        "Place + purpose",
+        "Place に + stem に + movement",
+        "レストランに[食|た]べに[行|い]きます。"
+      ],
+      [
+        "u-verb stem",
+        "buy → [買|か]い",
+        "[買|か]いに[行|い]きます。"
+      ],
+      [
+        "する",
+        "し + に",
+        "[買|か]い[物|もの]しに[行|い]きます。"
+      ]
+    ],
+    "note": "Use the ます-stem, never the full ます form (×[食|た]べますに[行|い]きます) and never the dictionary form (×[食|た]べるに[行|い]きます). Common patterns: [見|み]に[行|い]きます, [食|た]べに[行|い]きます, [買|か]いに[来|き]ます, [会|あ]いに[行|い]きます. You can name the place and the purpose together: [駅|えき]に[友|とも]だちに[会|あ]いに[行|い]きます."
+  },
+  "explanation": "When you move somewhere in order to do something, put the ます-stem of that action before に, then [行|い]きます, [来|き]ます, or [帰|かえ]ります: [食|た]べに[行|い]きます (go to eat), [買|か]いに[来|き]ます (come to buy), [遊|あそ]びに[来|き]ます (come to hang out), [取|と]りに[帰|かえ]ります (go home to get something). The stem is the same piece that sits before ます: [食|た]べます → [食|た]べ, [買|か]います → [買|か]い, [見|み]ます → [見|み], します → し. Destination に and purpose に can both appear: レストランに[食|た]べに[行|い]きます. This is different from a plain destination with no purpose named: [学校|がっこう]に[行|い]きます means you are going to school, not that \"school\" is an action you will do.",
+  "senses": [
+    {
+      "label": "Go to do something",
+      "body": "stem + に[行|い]きます.",
+      "example_ruby": "[昼|ひる]ごはんを[食|た]べに[行|い]きます。",
+      "example_en": "I'm going (somewhere) to eat lunch."
+    },
+    {
+      "label": "Come to do something",
+      "body": "stem + に[来|き]ます.",
+      "example_ruby": "[遊|あそ]びに[来|き]ます。",
+      "example_en": "I'll come over to hang out."
+    },
+    {
+      "label": "Return to do something",
+      "body": "stem + に[帰|かえ]ります — often \"go home to…\".",
+      "example_ruby": "[本|ほん]を[取|と]りに[帰|かえ]ります。",
+      "example_en": "I'll go home to get a book."
+    },
+    {
+      "label": "Place + purpose",
+      "body": "Name where, then the purpose stem + に.",
+      "example_ruby": "デパートに[買|か]いに[行|い]きます。",
+      "example_en": "I'm going to the department store to buy something."
+    },
+    {
+      "label": "Meet / see / shop",
+      "body": "Common everyday stems: [会|あ]い, [見|み], [買|か]い, [食|た]べ.",
+      "example_ruby": "[友|とも]だちに[会|あ]いに[行|い]きます。",
+      "example_en": "I'm going to meet a friend."
+    }
+  ],
+  "register_context": "Polite everyday movement: stem に行きます / 来ます / 帰ります. Keep the same polite ます endings in the result. Questions: [何|なに]をしに[行|い]きますか / [食|た]べに[行|い]きませんか.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[食|た]べるに[行|い]きます。",
+      "right_ruby": "[食|た]べに[行|い]きます。",
+      "why": "Use the ます-stem ([食|た]べ), never the dictionary form. ×食べるに行きます is wrong."
+    },
+    {
+      "wrong_ruby": "[食|た]べますに[行|い]きます。",
+      "right_ruby": "[食|た]べに[行|い]きます。",
+      "why": "Drop ます before に. The purpose slot takes only the stem."
+    },
+    {
+      "wrong_ruby": "[買|か]うに[来|き]ます。",
+      "right_ruby": "[買|か]いに[来|き]ます。",
+      "why": "u-verbs use the ます-stem: [買|か]います → [買|か]い, then に来ます."
+    },
+    {
+      "wrong_ruby": "[学校|がっこう]に[勉強|べんきょう]しますに[行|い]きます。",
+      "right_ruby": "[学校|がっこう]に[勉強|べんきょう]しに[行|い]きます。",
+      "why": "する → し before に. Do not keep します inside the purpose."
+    },
+    {
+      "wrong_ruby": "[見|み]ますに[映画|えいが]に[行|い]きます。",
+      "right_ruby": "[映画|えいが]を[見|み]に[行|い]きます。",
+      "why": "Purpose is stem + に before the movement verb: [見|み]に行きます. Put the object with を if you name it."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "Purpose vs plain destination",
+      "summary": "Destination alone names the place. Purpose に names what you will do there.",
+      "ex_a_ruby": "[学校|がっこう]に[行|い]きます。",
+      "ex_a_en": "I go to school. (place only)",
+      "ex_b_ruby": "[昼|ひる]ごはんを[食|た]べに[行|い]きます。",
+      "ex_b_en": "I go (somewhere) to eat lunch. (purpose)"
+    },
+    {
+      "other_slug": null,
+      "label": "Place に + purpose に",
+      "summary": "You can stack destination and purpose: Place に + stem に + 行きます.",
+      "ex_a_ruby": "レストランに[行|い]きます。",
+      "ex_a_en": "I go to a restaurant.",
+      "ex_b_ruby": "レストランに[食|た]べに[行|い]きます。",
+      "ex_b_en": "I go to a restaurant to eat."
+    },
+    {
+      "other_slug": null,
+      "label": "行きます vs 来ます vs 帰ります",
+      "summary": "Choose the movement verb from the speaker's point of view: go, come, or return home.",
+      "ex_a_ruby": "[買|か]いに[行|い]きます。",
+      "ex_a_en": "I'll go (there) to buy something.",
+      "ex_b_ruby": "[遊|あそ]びに[来|き]ます。",
+      "ex_b_en": "I'll come (here) to hang out."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[昼|ひる]ごはんを[食|た]べに[行|い]きます。",
+      "english": "I'm going to eat lunch.",
+      "note": "食べに行きます"
+    },
+    {
+      "ruby": "デパートに[買|か]いに[行|い]きます。",
+      "english": "I'm going to the department store to shop.",
+      "note": "買いに · place + purpose"
+    },
+    {
+      "ruby": "[友|とも]だちが[遊|あそ]びに[来|き]ます。",
+      "english": "A friend is coming over to hang out.",
+      "note": "遊びに来ます"
+    },
+    {
+      "ruby": "かぎを[取|と]りに[帰|かえ]ります。",
+      "english": "I'll go home to get my key.",
+      "note": "取りに帰ります"
+    },
+    {
+      "ruby": "[映画|えいが]を[見|み]に[行|い]ませんか。",
+      "english": "Shall we go see a movie?",
+      "note": "見に · invitation"
+    },
+    {
+      "ruby": "[駅|えき]に[田中|たなか]さんに[会|あ]いに[行|い]きます。",
+      "english": "I'm going to the station to meet Tanaka-san.",
+      "note": "会いに行きます"
+    },
+    {
+      "ruby": "[買|か]い[物|もの]しに[行|い]きます。",
+      "english": "I'm going shopping.",
+      "note": "する → しに"
+    },
+    {
+      "ruby": "[来週|らいしゅう]、[京都|きょうと]に[遊|あそ]びに[行|い]きます。",
+      "english": "Next week I'm going to Kyoto for fun.",
+      "note": "place + 遊びに"
+    },
+    {
+      "ruby": "[何|なに]をしに[行|い]きますか。",
+      "english": "What are you going to do (there)?",
+      "note": "question · しに"
+    },
+    {
+      "ruby": "[図書館|としょかん]に[本|ほん]を[借|か]りに[行|い]きました。",
+      "english": "I went to the library to borrow a book.",
+      "note": "past · 借りに"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[午後|ごご]、[何|なに]をしますか。",
+      "english": "What are you doing this afternoon?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[駅|えき]の[前|まえ]のカフェに[食|た]べに[行|い]ます。",
+      "english": "I'm going to eat at the café in front of the station."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[一人|ひとり]で[行|い]きますか。[一緒|いっしょ]に[行|い]きませんか。",
+      "english": "Are you going alone? Shall we go together?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいですね。[三時|さんじ]に[駅|えき]で[会|あ]いましょう。",
+      "english": "Sounds good. Let's meet at the station at three."
+    },
+    {
+      "speaker": "A",
+      "ruby": "わかりました。[食|た]べに[行|い]きましょう。",
+      "english": "Got it. Let's go eat."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "ランチを（　）に行きます。",
+      "options": [
+        "食べる",
+        "食べ",
+        "食べます"
+      ],
+      "answer_idx": 1,
+      "why": "Purpose uses the ます-stem: 食べに行きます."
+    },
+    {
+      "prompt": "デパートに（　）に行きます。 (go to buy)",
+      "options": [
+        "買う",
+        "買い",
+        "買います"
+      ],
+      "answer_idx": 1,
+      "why": "買います → 買い + に行きます."
+    },
+    {
+      "prompt": "友達が遊びに（　）。",
+      "options": [
+        "行きます",
+        "来ます",
+        "します"
+      ],
+      "answer_idx": 1,
+      "why": "From the speaker's place, a friend coming over uses 来ます: 遊びに来ます."
+    },
+    {
+      "prompt": "する → purpose before 行きます.",
+      "options": [
+        "するに行きます",
+        "しますに行きます",
+        "しに行きます"
+      ],
+      "answer_idx": 2,
+      "why": "します → し + に行きます."
+    },
+    {
+      "prompt": "Fix: 映画を見るに行きます。",
+      "options": [
+        "映画を見ますに行きます。",
+        "映画を見に行きます。",
+        "映画に見ます行きます。"
+      ],
+      "answer_idx": 1,
+      "why": "ます-stem + に: 見に行きます."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "masu-form",
+      "ni-destination"
+    ],
+    "next": [
+      "kara-reason"
+    ]
+  },
+  "lesson_version": 1
+}

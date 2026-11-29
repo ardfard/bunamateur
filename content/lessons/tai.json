@@ -1,6 +1,6 @@
 {
-  "meaning": "want to do · want to V (speaker's desire)",
-  "gist": "ます-stem + たい. たい behaves like an い-adjective (たいです / たくない / たかった / たくなかった) and marks the speaker's desire to do V — \"I want to…\". Asking the listener directly is fine; bare たい does not report a third person's wish.",
+  "meaning": "〜たい · wanting to do (speaker's desire)",
+  "gist": "Attach たい to the ます-stem: [食|た]べます → [食|た]べたいです. たい conjugates like an い-adjective: たくないです / たかったです / たくなかったです. Also たくありません. It marks the speaker's desire to do something; asking the listener is fine ([何|なに]が[食|た]べたいですか).",
   "formation": {
     "columns": [
       "Host",
@@ -9,141 +9,138 @@
     ],
     "rows": [
       [
-        "Godan ます-stem",
-        "stem + たい / たいです",
-        "[行|い]きます → [行|い]きたいです"
-      ],
-      [
-        "Ichidan ます-stem",
-        "stem + たい / たいです",
+        "ru-verb ます-stem",
+        "stem + たいです",
         "[食|た]べます → [食|た]べたいです"
       ],
       [
-        "Irregular",
-        "し / [来|き] + たい",
-        "したいです / [来|き]たいです"
+        "u-verb ます-stem",
+        "stem + たいです",
+        "[行|い]きます → [行|い]きたいです"
       ],
       [
-        "Negative (い-adj)",
-        "たくない / たくないです",
+        "Irregular",
+        "し / [来|き] + たいです",
+        "します → したいです / [来|き]ます → [来|き]たいです"
+      ],
+      [
+        "Negative",
+        "たくないです / たくありません",
         "[行|い]きたくないです"
       ],
       [
-        "Past (い-adj)",
-        "たかった / たかったです",
-        "[行|い]きたかったです"
+        "Past",
+        "たかったです",
+        "[見|み]たかったです"
       ],
       [
         "Past negative",
-        "たくなかった / たくなかったです",
-        "[出|で]たくなかった"
+        "たくなかったです",
+        "[出|で]たくなかったです"
       ]
     ],
-    "note": "Never attach たい to the dictionary form (*食べるたい). Object of たい often takes が ([寿司|すし]が[食|た]べたい), especially in questions and negatives; を is also common and accepted ([寿司|すし]を[食|た]べたい)."
+    "note": "たい attaches to the ます-stem, never the dictionary form (×[食|た]べるたい) and never inside ます (×[食|た]べたいます). The past is inside たい: たかったです, not ×たいでした. ～たくありません is a more formal polite negative. The object may take を or が — both are fine; が is especially natural in questions and negatives. Statements with たい are about the speaker; asking the listener is fine."
   },
-  "explanation": "たい attaches to the ます-stem and conjugates like an い-adjective: 行きたいです, 行きたくない(です), 行きたかった(です), 行きたくなかった(です). It expresses the speaker's own desire, or asks the listener what they want (何が食べたいですか). The object of a たい verb often takes が — textbooks prefer が especially in questions and negatives (何が飲みたい？ / 肉が食べたくない) — though を is widely used too and is not wrong. For a third person's desire, do not use bare たい: use 〜たがる / 〜たがっている, or quote them with 〜たいと言っている.",
+  "explanation": "たい turns a verb into \"want to V.\" Drop ます and add たいです: [食|た]べます → [食|た]べたいです, [行|い]きます → [行|い]きたいです, します → したいです, [来|き]ます → [来|き]たいです. たい conjugates like an い-adjective. Negative: たくないです (more formal: たくありません). Past: たかったです. Past negative: たくなかったです. The object of a たい verb may take を or が — both are accepted. が is especially natural in questions and negatives: [何|なに]が[食|た]べたいですか / [肉|にく]が[食|た]べたくないです. を is also common: ラーメンを[食|た]べたいです. Never attach たい to the dictionary form (×[食|た]べるたい) or keep ます (×[食|た]べたいます). Never put the past on です alone (×たいでした). たい statements report the speaker's own desire. Asking the listener is natural. Do not use bare たい to declare what a third person wants.",
   "senses": [
     {
       "label": "Speaker's desire",
-      "body": "",
-      "example_ruby": "[来年|らいねん]、[日本|にほん]へ[旅行|りょこう]に[行|い]きたいです。",
-      "example_en": "Next year, I want to go on a trip to Japan."
+      "body": "ます-stem + たいです. \"I want to…\"",
+      "example_ruby": "[来年|らいねん]、[日本|にほん]に[行|い]きたいです。",
+      "example_en": "I want to go to Japan next year."
     },
     {
       "label": "Asking the listener",
-      "body": "が is especially natural on the object in questions: [何|なに]が[食|た]べたいですか。",
+      "body": "が is especially natural on the object in questions.",
       "example_ruby": "[今日|きょう]の[夜|よる]、[何|なに]が[食|た]べたいですか。",
       "example_en": "What do you want to eat tonight?"
     },
     {
-      "label": "Past / negative desire",
-      "body": "Also: [本当|ほんとう]は[会議|かいぎ]に[出|で]たくなかった。 \"Honestly, I didn't want to attend the meeting.\"",
-      "example_ruby": "[子供|こども]のころ、[医者|いしゃ]になりたかったです。",
-      "example_en": "When I was a child, I wanted to become a doctor."
+      "label": "Negative desire",
+      "body": "たくないです. More formal: たくありません.",
+      "example_ruby": "[今日|きょう]は[外|そと]に[出|で]たくないです。",
+      "example_en": "I don't want to go out today."
+    },
+    {
+      "label": "Past desire",
+      "body": "たかったです / たくなかったです.",
+      "example_ruby": "[子供|こども]のころ、パイロットに[会|あ]いたかったです。",
+      "example_en": "When I was a child, I wanted to meet a pilot."
+    },
+    {
+      "label": "を or が on the object",
+      "body": "Both work. が is especially natural in questions and negatives.",
+      "example_ruby": "ラーメンを[食|た]べたいです。 / ラーメンが[食|た]べたいです。",
+      "example_en": "I want to eat ramen. (both particles OK)"
     }
   ],
-  "register_context": "たいです is neutral-polite; たい / たくない / たかった are plain-casual. Soften with んです (行きたいんです) for explanation or hesitation. Do not use bare たい to narrate someone else's wish in polite report — prefer たがっている or たいと言っている.",
+  "register_context": "Polite default: stem + たいです / たくないです / たかったです / たくなかったです. たくありません sounds more formal. Pitch of ます has its nucleus on ま (たべま＼す); drop ます and add たいです. Keep one register per speaker. Statements with たい are first-person; asking the listener is fine.",
   "mistakes": [
     {
       "wrong_ruby": "[寿司|すし]を[食|た]べるたいです。",
-      "right_ruby": "[寿司|すし]が[食|た]べたいです。",
-      "why": "たい attaches to the ます-stem (食べ), never the dictionary form (*食べるたい)."
+      "right_ruby": "[寿司|すし]を[食|た]べたいです。",
+      "why": "たい attaches to the ます-stem ([食|た]べ), never the dictionary form. ×食べるたい is wrong."
     },
     {
-      "wrong_ruby": "[弟|おとうと]はゲームをしたいです。",
-      "right_ruby": "[弟|おとうと]はゲームをしたがっています。",
-      "why": "Bare たい is for the speaker (or a direct question to the listener). Third-person desire needs たがる / たがっている or たいと言っている."
+      "wrong_ruby": "[映画|えいが]を[見|み]たいます。",
+      "right_ruby": "[映画|えいが]を[見|み]たいです。",
+      "why": "Drop ます completely, then add たいです. ×見たいます keeps ます inside."
     },
     {
       "wrong_ruby": "[寿司|すし]が[食|た]べたいでした。",
       "right_ruby": "[寿司|すし]が[食|た]べたかったです。",
-      "why": "Past tense conjugates たい like an い-adjective: たかった / たかったです — not *たいでした."
+      "why": "たい conjugates like an い-adjective: past is たかったです, not ×たいでした."
     },
     {
-      "wrong_ruby": "[彼|かれ]は[日本|にほん]に[行|い]きたい。",
-      "right_ruby": "[彼|かれ]は[日本|にほん]に[行|い]きたいと[言|い]っている。",
-      "why": "Reporting his wish: quote it, or use たがっている — not bare declarative たい."
+      "wrong_ruby": "[行|い]きたいじゃないです。",
+      "right_ruby": "[行|い]きたくないです。",
+      "why": "Negate たい like an い-adjective: たくないです. じゃないです is for nouns and な-adjectives."
+    },
+    {
+      "wrong_ruby": "[弟|おとうと]はゲームをしたいです。(Meaning: stating your brother's desire as a fact about him.)",
+      "right_ruby": "[弟|おとうと]はゲームをしたいですか。",
+      "why": "Bare たい statements are for the speaker. Asking someone what they want to do is fine; do not use bare たい to declare a third person's desire."
     }
   ],
   "contrasts": [
     {
       "other_slug": null,
       "label": "たい vs ほしい",
-      "summary": "Want to do a verb vs want a noun/thing.",
-      "ex_a_ruby": "[冷|つめ]たい[水|みず]を[飲|の]みたい。",
-      "ex_a_en": "I want to drink cold water (verb desire)",
-      "ex_b_ruby": "[冷|つめ]たい[水|みず]がほしい。",
-      "ex_b_en": "I want (some) cold water (thing desire)"
+      "summary": "たい attaches to a verb stem: want to do an action. ほしい takes a noun: want a thing.",
+      "ex_a_ruby": "[冷|つめ]たい[水|みず]を[飲|の]みたいです。",
+      "ex_a_en": "I want to drink cold water. (action)",
+      "ex_b_ruby": "[冷|つめ]たい[水|みず]がほしいです。",
+      "ex_b_en": "I want cold water. (thing)"
     },
     {
       "other_slug": null,
-      "label": "たい vs たがる / たがっている",
-      "summary": "Speaker's desire vs observable third-person desire.",
-      "ex_a_ruby": "[私|わたし]は[映画|えいが]を[見|み]たい。",
-      "ex_a_en": "I want to watch a movie",
-      "ex_b_ruby": "[妹|いもうと]は[映画|えいが]を[見|み]たがっている。",
-      "ex_b_en": "My little sister wants to watch a movie (shows signs of wanting)"
+      "label": "を vs が with たい",
+      "summary": "Both particles are fine on the object. が is especially natural in questions and negatives.",
+      "ex_a_ruby": "コーヒーを[飲|の]みたいです。",
+      "ex_a_en": "I want to drink coffee. (を — common)",
+      "ex_b_ruby": "[何|なに]が[飲|の]みたいですか。",
+      "ex_b_en": "What do you want to drink? (が — natural in questions)"
     },
     {
-      "other_slug": "tsumori",
-      "label": "たい vs つもりだ",
-      "summary": "Desire (\"I want to\") vs intention/plan (\"I intend to\").",
-      "ex_a_ruby": "[来年|らいねん][日本|にほん]へ[行|い]きたいです。",
-      "ex_a_en": "I want to go to Japan next year",
-      "ex_b_ruby": "[来年|らいねん][日本|にほん]へ[行|い]くつもりです。",
-      "ex_b_en": "I plan / intend to go to Japan next year"
+      "other_slug": null,
+      "label": "Present vs past desire",
+      "summary": "Now: たいです. Before: たかったです.",
+      "ex_a_ruby": "[今|いま]、[映画|えいが]を[見|み]たいです。",
+      "ex_a_en": "I want to watch a movie now.",
+      "ex_b_ruby": "[昨日|きのう]、[映画|えいが]を[見|み]たかったです。",
+      "ex_b_en": "Yesterday I wanted to watch a movie."
     }
   ],
   "examples": [
     {
-      "ruby": "[来年|らいねん]、[日本|にほん]へ[旅行|りょこう]に[行|い]きたいです。",
-      "english": "Next year, I want to go on a trip to Japan.",
-      "note": "polite · speaker desire"
+      "ruby": "[来年|らいねん]、[日本|にほん]に[行|い]きたいです。",
+      "english": "I want to go to Japan next year.",
+      "note": "u-verb stem · polite"
     },
     {
-      "ruby": "[今年|ことし]の[夏|なつ]は[京都|きょうと]へ[行|い]きたいです。",
-      "english": "I want to go to Kyoto this summer.",
-      "note": "polite"
-    },
-    {
-      "ruby": "[疲|つか]れたから、[今日|きょう]は[何|なに]もしたくないです。",
-      "english": "I'm tired, so I don't want to do anything today.",
-      "note": "negative · polite"
-    },
-    {
-      "ruby": "[子供|こども]のころ、[医者|いしゃ]になりたかったです。",
-      "english": "When I was a child, I wanted to become a doctor.",
-      "note": "past desire"
-    },
-    {
-      "ruby": "[本当|ほんとう]は[会議|かいぎ]に[出|で]たくなかった。",
-      "english": "Honestly, I didn't want to attend the meeting.",
-      "note": "past negative · plain"
-    },
-    {
-      "ruby": "[寒|さむ]いので、[温|あたた]かいお[茶|ちゃ]を[飲|の]みたい。",
-      "english": "It's cold, so I want to drink warm tea.",
-      "note": "casual"
+      "ruby": "[今日|きょう]の[夜|よる]、ラーメンを[食|た]べたいです。",
+      "english": "I want to eat ramen tonight.",
+      "note": "ru-verb · object with を"
     },
     {
       "ruby": "[寿司|すし]が[食|た]べたいです。",
@@ -153,17 +150,42 @@
     {
       "ruby": "[何|なに]が[飲|の]みたいですか。",
       "english": "What do you want to drink?",
-      "note": "question · が preferred"
+      "note": "question · が natural"
     },
     {
-      "ruby": "[弟|おとうと]はゲームをしたがっている。",
-      "english": "My little brother wants to play games.",
-      "note": "third person · たがっている"
+      "ruby": "[今日|きょう]は[外|そと]に[出|で]たくないです。",
+      "english": "I don't want to go out today.",
+      "note": "negative · たくない"
     },
     {
-      "ruby": "[友達|ともだち]は[来月|らいげつ][北海道|ほっかいどう]に[行|い]きたいと[言|い]っている。",
-      "english": "My friend says they want to go to Hokkaido next month.",
-      "note": "third person · quoted desire"
+      "ruby": "[今|いま]は[歩|ある]きたくありません。",
+      "english": "I do not want to walk right now.",
+      "note": "negative · たくありません (more formal)"
+    },
+    {
+      "ruby": "[子供|こども]のころ、パイロットに[会|あ]いたかったです。",
+      "english": "When I was a child, I wanted to meet a pilot.",
+      "note": "past · たかった"
+    },
+    {
+      "ruby": "[昨日|きのう]は[早|はや]く[起|お]きたくなかったです。",
+      "english": "Yesterday I didn't want to get up early.",
+      "note": "past negative"
+    },
+    {
+      "ruby": "[週末|しゅうまつ]に[京都|きょうと]へ[行|い]きたいです。",
+      "english": "I want to go to Kyoto on the weekend.",
+      "note": "destination · へ"
+    },
+    {
+      "ruby": "[日本語|にほんご]を[勉強|べんきょう]したいです。",
+      "english": "I want to study Japanese.",
+      "note": "する → したい"
+    },
+    {
+      "ruby": "[来月|らいげつ]、また[来|き]たいです。",
+      "english": "I want to come again next month.",
+      "note": "来る → 来たい"
     }
   ],
   "dialogue": [
@@ -179,38 +201,80 @@
     },
     {
       "speaker": "A",
-      "ruby": "[一緒|いっしょ]に[行|い]きましょうか。",
-      "english": "Shall we go together?"
+      "ruby": "[駅|えき]の[前|まえ]の[店|みせ]に[行|い]きませんか。",
+      "english": "Shall we go to the shop in front of the station?"
     },
     {
       "speaker": "B",
-      "ruby": "ええ、[行|い]きたいです。",
-      "english": "Yes, I'd like to."
+      "ruby": "ええ、[行|い]きたいです。[一緒|いっしょ]に[行|い]きましょう。",
+      "english": "Yes, I'd like to. Let's go together."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[私|わたし]もラーメンが[食|た]べたかったですよ。",
+      "english": "I wanted to eat ramen too, you know."
     }
   ],
   "checks": [
     {
       "prompt": "寿司を（　）たいです。",
-      "options": ["食べる", "食べ"],
+      "options": [
+        "食べる",
+        "食べ",
+        "食べます"
+      ],
       "answer_idx": 1,
-      "why": "たい attaches to the ます-stem (食べ), not the dictionary form."
-    },
-    {
-      "prompt": "弟はゲームを（　）。",
-      "options": ["したいです", "したがっています"],
-      "answer_idx": 1,
-      "why": "Third-person desire needs たがっている (or たいと言っている), not bare たい."
+      "why": "たい attaches to the ます-stem (食べ), not the dictionary form or ます."
     },
     {
       "prompt": "昨日は寿司が食べ（　）。",
-      "options": ["たかったです", "たいでした"],
+      "options": [
+        "たいでした",
+        "たかったです",
+        "たいでしたです"
+      ],
+      "answer_idx": 1,
+      "why": "Past of たい is たかったです (い-adjective conjugation), not ×たいでした."
+    },
+    {
+      "prompt": "今日は外に出（　）。 (I don't want to go out today.)",
+      "options": [
+        "たくないです",
+        "たいじゃないです",
+        "たくありませんでした"
+      ],
       "answer_idx": 0,
-      "why": "Past of たい is たかったです (い-adjective conjugation), not *たいでした."
+      "why": "Present negative: たくないです."
+    },
+    {
+      "prompt": "する → polite \"want to\".",
+      "options": [
+        "するたいです",
+        "したいです",
+        "しますたいです"
+      ],
+      "answer_idx": 1,
+      "why": "します → drop ます → し + たいです."
+    },
+    {
+      "prompt": "Fix: 映画を見たいます。",
+      "options": [
+        "映画を見るたいです。",
+        "映画を見たいです。",
+        "映画を見ましたいです。"
+      ],
+      "answer_idx": 1,
+      "why": "Drop ます, then add たいです: 見たいです."
     }
   ],
   "related": {
-    "prerequisites": ["ます-form (Dojo)"],
-    "next": ["tsumori", "hou-ga-ii"]
+    "prerequisites": [
+      "masu-form",
+      "hoshii"
+    ],
+    "next": [
+      "ni-iku"
+    ]
   },
   "lesson_version": 1
 }
