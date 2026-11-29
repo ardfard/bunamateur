@@ -1,0 +1,284 @@
+{
+  "meaning": "〜くて / 〜で · linking adjectives and nouns",
+  "gist": "Join two い-adjectives by dropping い and adding くて: [安|やす]くておいしいです. な-adjectives and nouns take で: [静|しず]かできれいです / [学生|がくせい]で[日本人|にほんじん]です. いい becomes よくて. Only the last word takes です; the くて / で piece stays in the middle.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "い-adjective",
+        "い → くて",
+        "[安|やす]くておいしいです。"
+      ],
+      [
+        "な-adjective",
+        "stem + で",
+        "[静|しず]かできれいです。"
+      ],
+      [
+        "Noun",
+        "N + で",
+        "[学生|がくせい]で[日本人|にほんじん]です。"
+      ],
+      [
+        "いい",
+        "よくて",
+        "このカフェはよくて[安|やす]いです。"
+      ],
+      [
+        "い + な",
+        "くて + な-adj",
+        "[大|おお]きくて[静|しず]かです。"
+      ],
+      [
+        "Negative later word",
+        "くて / で + …ないです",
+        "[安|やす]くて[忙|いそが]しくないです。"
+      ]
+    ],
+    "note": "い-adjectives bend: [安|やす]くて, never ×[安|やす]いで or ×[安|やす]いて. な-adjectives and nouns use で: [静|しず]かで, [学生|がくせい]で — never ×[静|しず]かくて. いい → よくて, like よくない and よかった. The final adjective or noun still ends the sentence with です."
+  },
+  "explanation": "くて and で let you stack descriptions in one polite sentence. For an い-adjective, drop the last い and add くて: [安|やす]い → [安|やす]くておいしいです, [大|おお]きい → [大|おお]きくて[便利|べんり]です. な-adjectives keep their stem and take で: [静|しず]かできれいです, [元気|げんき]で[親切|しんせつ]です. Nouns work the same way: [学生|がくせい]で[日本人|にほんじん]です. いい is irregular: よくて[安|やす]いです. Do not put です on the first half — ×[安|やす]いですくて is wrong. Do not mix the endings: ×きれくて copies the い-adjective bend onto きれい, and ×[高|たか]いで copies で onto an い-adjective.",
+  "senses": [
+    {
+      "label": "い-adjective + くて",
+      "body": "Drop い, add くて, then another description + です.",
+      "example_ruby": "このラーメンは[安|やす]くておいしいです。",
+      "example_en": "This ramen is cheap and delicious."
+    },
+    {
+      "label": "な-adjective + で",
+      "body": "Stem + で, then the next word + です.",
+      "example_ruby": "この[町|まち]は[静|しず]かできれいです。",
+      "example_en": "This town is quiet and pretty."
+    },
+    {
+      "label": "Noun + で",
+      "body": "Two noun descriptions in one sentence.",
+      "example_ruby": "[山田|やまだ]さんは[学生|がくせい]で[日本人|にほんじん]です。",
+      "example_en": "Yamada-san is a student and Japanese."
+    },
+    {
+      "label": "いい → よくて",
+      "body": "いい becomes よくて before the next description.",
+      "example_ruby": "このカフェはよくて[安|やす]いです。",
+      "example_en": "This café is good and cheap."
+    },
+    {
+      "label": "Mixing い and な",
+      "body": "First word still follows its own rule.",
+      "example_ruby": "この[部屋|へや]は[大|おお]きくて[静|しず]かです。",
+      "example_en": "This room is big and quiet."
+    },
+    {
+      "label": "Two い-adjectives",
+      "body": "Only the first bends to くて; the last keeps いです.",
+      "example_ruby": "[今日|きょう]は[暑|あつ]くて[忙|いそが]しいです。",
+      "example_en": "Today is hot and busy."
+    }
+  ],
+  "register_context": "Polite default ends on the last adjective or noun with です: [安|やす]くておいしいです / [静|しず]かで[便利|べんり]です. よ and ね fit at the end: [安|やす]くておいしいですよ / [静|しず]かできれいですね. Keep くて / で in the middle — they are linkers, not sentence endings.",
+  "mistakes": [
+    {
+      "wrong_ruby": "このラーメンは[安|やす]いでおいしいです。",
+      "right_ruby": "このラーメンは[安|やす]くておいしいです。",
+      "why": "い-adjectives take くて, not で. ×安いで copies the noun / な-adjective linker."
+    },
+    {
+      "wrong_ruby": "この[町|まち]は[静|しず]かくてきれいです。",
+      "right_ruby": "この[町|まち]は[静|しず]かできれいです。",
+      "why": "な-adjectives take で. ×静かて / ×静かくて bend them like い-adjectives."
+    },
+    {
+      "wrong_ruby": "[学生|がくせい]くて[日本人|にほんじん]です。",
+      "right_ruby": "[学生|がくせい]で[日本人|にほんじん]です。",
+      "why": "Nouns link with で, not くて."
+    },
+    {
+      "wrong_ruby": "このカフェはいくて[安|やす]いです。",
+      "right_ruby": "このカフェはよくて[安|やす]いです。",
+      "why": "いい becomes よくて in linked forms, the same family as よくない."
+    },
+    {
+      "wrong_ruby": "きれくて[静|しず]かです。",
+      "right_ruby": "きれいで[静|しず]かです。",
+      "why": "きれい is a な-adjective. Use きれいで, not ×きれくて."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "い-adjective くて vs な-adjective で",
+      "summary": "い-adjectives bend to くて. な-adjectives stay whole and take で.",
+      "ex_a_ruby": "[安|やす]くておいしいです。",
+      "ex_a_en": "It's cheap and delicious.",
+      "ex_b_ruby": "[静|しず]かできれいです。",
+      "ex_b_en": "It's quiet and pretty."
+    },
+    {
+      "other_slug": null,
+      "label": "Linked adjectives vs two です sentences",
+      "summary": "くて / で packs two descriptions into one sentence. Two です sentences list them separately.",
+      "ex_a_ruby": "この[町|まち]は[静|しず]かできれいです。",
+      "ex_a_en": "This town is quiet and pretty.",
+      "ex_b_ruby": "この[町|まち]は[静|しず]かです。きれいです。",
+      "ex_b_en": "This town is quiet. It's pretty."
+    },
+    {
+      "other_slug": null,
+      "label": "Adjective で vs noun で",
+      "summary": "Both use で, but one links な-adjective qualities and the other links noun categories.",
+      "ex_a_ruby": "[元気|げんき]で[親切|しんせつ]です。",
+      "ex_a_en": "He's energetic and kind.",
+      "ex_b_ruby": "[会社員|かいしゃいん]で[日本人|にほんじん]です。",
+      "ex_b_en": "He's a company employee and Japanese."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "このラーメンは[安|やす]くておいしいです。",
+      "english": "This ramen is cheap and delicious.",
+      "note": "い-adj · くて"
+    },
+    {
+      "ruby": "この[町|まち]は[静|しず]かできれいです。",
+      "english": "This town is quiet and pretty.",
+      "note": "な-adj · で"
+    },
+    {
+      "ruby": "[山田|やまだ]さんは[学生|がくせい]で[日本人|にほんじん]です。",
+      "english": "Yamada-san is a student and Japanese.",
+      "note": "noun · で"
+    },
+    {
+      "ruby": "このカフェはよくて[安|やす]いです。",
+      "english": "This café is good and cheap.",
+      "note": "いい → よくて"
+    },
+    {
+      "ruby": "この[部屋|へや]は[大|おお]きくて[静|しず]かです。",
+      "english": "This room is big and quiet.",
+      "note": "い + な"
+    },
+    {
+      "ruby": "[今日|きょう]は[暑|あつ]くて[忙|いそが]しいです。",
+      "english": "Today is hot and busy.",
+      "note": "two い-adjectives"
+    },
+    {
+      "ruby": "そのホテルは[新|あたら]しくて[便利|べんり]です。",
+      "english": "That hotel is new and convenient.",
+      "note": "くて + な-adj"
+    },
+    {
+      "ruby": "[木村|きむら]さんは[元気|げんき]で[親切|しんせつ]です。",
+      "english": "Kimura-san is energetic and kind.",
+      "note": "two な-adjectives"
+    },
+    {
+      "ruby": "このかばんは[軽|かる]くて[小|ちい]さいです。",
+      "english": "This bag is light and small.",
+      "note": "くて · い-adj"
+    },
+    {
+      "ruby": "あのレストランは[有名|ゆうめい]でおいしいですよ。",
+      "english": "That restaurant is famous and delicious.",
+      "note": "で · よ"
+    },
+    {
+      "ruby": "[週末|しゅうまつ]は[暇|ひま]で[楽|たの]しいです。",
+      "english": "Weekends are free and fun.",
+      "note": "な + い"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "このカフェはどうですか。",
+      "english": "How is this café?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[安|やす]くておいしいですよ。",
+      "english": "It's cheap and delicious."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[店|みせ]は[静|しず]かですか。",
+      "english": "Is the place quiet?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[静|しず]かできれいです。",
+      "english": "Yes. It's quiet and pretty."
+    },
+    {
+      "speaker": "A",
+      "ruby": "いいですね。[私|わたし]も[行|い]きたいです。[週末|しゅうまつ]は[暇|ひま]で[楽|たの]しいですから。",
+      "english": "Nice. I want to go too — weekends are free and fun."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "安い + おいしい → linked.",
+      "options": [
+        "安いでおいしいです",
+        "安くておいしいです",
+        "安いいておいしいです"
+      ],
+      "answer_idx": 1,
+      "why": "い → くて: 安くておいしいです."
+    },
+    {
+      "prompt": "静か + きれい → linked.",
+      "options": [
+        "静かできれいです",
+        "静かくてきれいです",
+        "静かてきれいです"
+      ],
+      "answer_idx": 0,
+      "why": "な-adjectives take で: 静かできれいです."
+    },
+    {
+      "prompt": "学生 + 日本人 → linked.",
+      "options": [
+        "学生くて日本人です",
+        "学生で日本人です",
+        "学生にて日本人です"
+      ],
+      "answer_idx": 1,
+      "why": "Nouns take で: 学生で日本人です."
+    },
+    {
+      "prompt": "いい + 安い → linked.",
+      "options": [
+        "いくて安いです",
+        "いいで安いです",
+        "よくて安いです"
+      ],
+      "answer_idx": 2,
+      "why": "いい → よくて."
+    },
+    {
+      "prompt": "Fix: きれくて静かです。",
+      "options": [
+        "きれいで静かです。",
+        "きれいくて静かです。",
+        "きれいいて静かです。"
+      ],
+      "answer_idx": 0,
+      "why": "きれい is a な-adjective: きれいで."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-form",
+      "na-adjective"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

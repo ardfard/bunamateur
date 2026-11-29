@@ -1,0 +1,296 @@
+{
+  "meaning": "Verb-て · and then (linking actions in order)",
+  "gist": "The て-form links verbs so one action follows another: [朝|あさ][起|お]きて、[顔|かお]を[洗|あら]います / [図書館|としょかん]に[行|い]って、[本|ほん]を[借|か]ります. Only the last verb takes ます / ました. U-verbs change by ending (う・つ・る → って, む・ぶ・ぬ → んで, く → いて but [行|い]く → [行|い]って, ぐ → いで, す → して). Ru-verbs drop る and add て. Irregular: する → して, [来|く]る → [来|き]て.",
+  "formation": {
+    "columns": [
+      "Ending",
+      "Dictionary → て",
+      "Example"
+    ],
+    "rows": [
+      [
+        "う / つ / る",
+        "[買|か]う → [買|か]って · [待|ま]つ → [待|ま]って · [帰|かえ]る → [帰|かえ]って",
+        "[友達|ともだち]を[待|ま]って、いっしょに[帰|かえ]ります。"
+      ],
+      [
+        "む / ぶ / ぬ",
+        "[飲|の]む → [飲|の]んで · [遊|あそ]ぶ → [遊|あそ]んで · [死|し]ぬ → [死|し]んで",
+        "コーヒーを[飲|の]んで、[休|やす]みます。"
+      ],
+      [
+        "く → いて",
+        "[書|か]く → [書|か]いて · [聞|き]く → [聞|き]いて",
+        "[名前|なまえ]を[書|か]いて、[出|だ]します。"
+      ],
+      [
+        "[行|い]く (exception)",
+        "[行|い]く → [行|い]って (not ×[行|い]いて)",
+        "[図書館|としょかん]に[行|い]って、[本|ほん]を[借|か]ります。"
+      ],
+      [
+        "ぐ → いで",
+        "[泳|およ]ぐ → [泳|およ]いで",
+        "プールで[泳|およ]いで、うちに[帰|かえ]ります。"
+      ],
+      [
+        "す → して",
+        "[話|はな]す → [話|はな]して",
+        "[先生|せんせい]と[話|はな]して、うちに[帰|かえ]ります。"
+      ],
+      [
+        "ru-verbs",
+        "[食|た]べる → [食|た]べて · [見|み]る → [見|み]て · [起|お]きる → [起|お]きて",
+        "[朝|あさ][起|お]きて、[顔|かお]を[洗|あら]います。"
+      ],
+      [
+        "Irregular",
+        "する → して · [来|く]る → [来|き]て",
+        "[勉強|べんきょう]して、[寝|ね]ます。"
+      ]
+    ],
+    "note": "Dictionary forms appear only as the conjugation source. In sentences, non-final verbs stay in て and the last verb is polite: …て、…ます / …ました. [行|い]く is special: [行|い]って, never ×[行|い]いて. [帰|かえ]る looks like a ru-verb but is a u-verb: [帰|かえ]って, not ×[帰|かえ]て."
+  },
+  "explanation": "て links actions in one sentence so the first finishes (or is set up) and the next follows. [朝|あさ][起|お]きて、[顔|かお]を[洗|あら]います means you get up, then wash your face. Only the final verb carries tense and politeness: …て、…ます or …て、…ました. U-verb て-forms follow sound groups: う・つ・る become って ([買|か]って / [待|ま]って / [帰|かえ]って); む・ぶ・ぬ become んで ([飲|の]んで / [遊|あそ]んで / [死|し]んで); く becomes いて ([書|か]いて) except [行|い]く → [行|い]って; ぐ becomes いで ([泳|およ]いで); す becomes して ([話|はな]して). Ru-verbs drop る and add て: [食|た]べて, [見|み]て. Irregular: して, [来|き]て. Do not put ます on every verb in the chain — ×[起|お]きますて is wrong. Two separate ます sentences are fine, but they do not package the sequence as tightly as て.",
+  "senses": [
+    {
+      "label": "Sequence: Aて、Bます",
+      "body": "Do A, then B. Only B takes ます.",
+      "example_ruby": "[朝|あさ][起|お]きて、[顔|かお]を[洗|あら]います。",
+      "example_en": "I get up in the morning and wash my face."
+    },
+    {
+      "label": "Go and then do",
+      "body": "Motion first, then the next action at the place.",
+      "example_ruby": "[図書館|としょかん]に[行|い]って、[本|ほん]を[借|か]ります。",
+      "example_en": "I go to the library and borrow a book."
+    },
+    {
+      "label": "Past sequence",
+      "body": "The last verb can be ました for a finished chain.",
+      "example_ruby": "[朝|あさ][起|お]きて、コーヒーを[飲|の]みました。",
+      "example_en": "I got up in the morning and drank coffee."
+    },
+    {
+      "label": "う・つ・る → って",
+      "body": "Same sound group: [買|か]って, [待|ま]って, [帰|かえ]って.",
+      "example_ruby": "[友達|ともだち]を[待|ま]って、いっしょに[帰|かえ]ります。",
+      "example_en": "I'll wait for my friend, then go home together."
+    },
+    {
+      "label": "む・ぶ → んで",
+      "body": "んで before the next action (ぬ follows the same pattern).",
+      "example_ruby": "[公園|こうえん]で[遊|あそ]んで、うちに[帰|かえ]ります。",
+      "example_en": "I'll play in the park, then go home."
+    },
+    {
+      "label": "する / 来る",
+      "body": "Irregular て-forms: して and [来|き]て.",
+      "example_ruby": "[宿題|しゅくだい]をして、[寝|ね]ます。",
+      "example_en": "I'll do my homework, then go to bed."
+    }
+  ],
+  "register_context": "Classroom default keeps the final verb polite: …て、…ます / …ました. Questions still end politely: [朝|あさ]なにをして、[学校|がっこう]に[行|い]きますか. よ and ね fit on the last clause: [食|た]べて、すぐ[出|で]ますよ. Dictionary forms stay in formation tables and lookups — not as finite classroom sentences yet.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[行|い]いて、[本|ほん]を[借|か]ります。",
+      "right_ruby": "[行|い]って、[本|ほん]を[借|か]ります。",
+      "why": "行く is the exception to く → いて. Use 行って, never ×行いて."
+    },
+    {
+      "wrong_ruby": "[帰|かえ]て、[寝|ね]ます。",
+      "right_ruby": "[帰|かえ]って、[寝|ね]ます。",
+      "why": "帰る is a u-verb in the る group, so it takes って: 帰って. ×帰て treats it like a ru-verb."
+    },
+    {
+      "wrong_ruby": "[起|お]きますて、[顔|かお]を[洗|あら]います。",
+      "right_ruby": "[起|お]きて、[顔|かお]を[洗|あら]います。",
+      "why": "Non-final verbs use て alone. Do not attach ます before て."
+    },
+    {
+      "wrong_ruby": "[書|か]くて、[出|だ]します。",
+      "right_ruby": "[書|か]いて、[出|だ]します。",
+      "why": "く-verbs become いて: 書いて. ×書くて leaves the dictionary ending in place."
+    },
+    {
+      "wrong_ruby": "[飲|の]むて、[休|やす]みます。",
+      "right_ruby": "[飲|の]んで、[休|やす]みます。",
+      "why": "む・ぶ・ぬ become んで: 飲んで. ×飲むて is not a て-form."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "て sequence vs two ます sentences",
+      "summary": "て packs A then B into one sentence. Two ます sentences list the actions separately.",
+      "ex_a_ruby": "[朝|あさ][起|お]きて、[顔|かお]を[洗|あら]います。",
+      "ex_a_en": "I get up and wash my face.",
+      "ex_b_ruby": "[朝|あさ][起|お]きます。[顔|かお]を[洗|あら]います。",
+      "ex_b_en": "I get up. I wash my face."
+    },
+    {
+      "other_slug": null,
+      "label": "Connective て vs から (reason)",
+      "summary": "て lines up actions. ます／です + から gives a reason, not a verb-chain sequence.",
+      "ex_a_ruby": "うちに[帰|かえ]って、[本|ほん]を[読|よ]みます。",
+      "ex_a_en": "I go home and read a book.",
+      "ex_b_ruby": "[雨|あめ]が[降|ふ]りますから、うちに[帰|かえ]ります。",
+      "ex_b_en": "It's going to rain, so I'll go home."
+    },
+    {
+      "other_slug": null,
+      "label": "Connective て vs finished ました alone",
+      "summary": "A lone ました reports one finished action. て + ました still sequences A before that finished B.",
+      "ex_a_ruby": "[朝|あさ][起|お]きて、コーヒーを[飲|の]みました。",
+      "ex_a_en": "I got up and drank coffee.",
+      "ex_b_ruby": "コーヒーを[飲|の]みました。",
+      "ex_b_en": "I drank coffee."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[朝|あさ][起|お]きて、[顔|かお]を[洗|あら]います。",
+      "english": "I get up in the morning and wash my face.",
+      "note": "ru-verb · sequence"
+    },
+    {
+      "ruby": "[図書館|としょかん]に[行|い]って、[本|ほん]を[借|か]ります。",
+      "english": "I go to the library and borrow a book.",
+      "note": "行く → 行って"
+    },
+    {
+      "ruby": "コーヒーを[飲|の]んで、[休|やす]みます。",
+      "english": "I'll drink coffee and rest.",
+      "note": "む → んで"
+    },
+    {
+      "ruby": "[名前|なまえ]を[書|か]いて、[出|だ]します。",
+      "english": "I'll write my name and hand it in.",
+      "note": "く → いて"
+    },
+    {
+      "ruby": "プールで[泳|およ]いで、うちに[帰|かえ]ります。",
+      "english": "I'll swim in the pool, then go home.",
+      "note": "ぐ → いで"
+    },
+    {
+      "ruby": "[先生|せんせい]と[話|はな]して、うちに[帰|かえ]ります。",
+      "english": "I'll talk with the teacher, then go home.",
+      "note": "す → して"
+    },
+    {
+      "ruby": "デパートでかばんを[買|か]って、うちに[帰|かえ]ります。",
+      "english": "I'll buy a bag at the department store, then go home.",
+      "note": "う → って"
+    },
+    {
+      "ruby": "[友達|ともだち]を[待|ま]って、いっしょに[食|た]べます。",
+      "english": "I'll wait for my friend, then we'll eat together.",
+      "note": "つ → って"
+    },
+    {
+      "ruby": "[宿題|しゅくだい]をして、[寝|ね]ました。",
+      "english": "I did my homework, then went to bed.",
+      "note": "する → して · past"
+    },
+    {
+      "ruby": "[京都|きょうと]に[来|き]て、[寺|てら]を[見|み]ます。",
+      "english": "I'll come to Kyoto and see temples.",
+      "note": "来る → 来て"
+    },
+    {
+      "ruby": "[映画|えいが]を[見|み]て、レストランで[晩|ばん]ごはんを[食|た]べます。",
+      "english": "I'll watch a movie, then eat dinner at a restaurant.",
+      "note": "ru-verb · two activities"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[週末|しゅうまつ]はなにをしますか。",
+      "english": "What will you do on the weekend?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[朝|あさ][起|お]きて、[公園|こうえん]で[走|はし]ります。",
+      "english": "I'll get up in the morning and run in the park."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[昼|ひる]はなにをしますか。",
+      "english": "What will you do at midday?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[図書館|としょかん]に[行|い]って、[本|ほん]を[借|か]ります。",
+      "english": "I'll go to the library and borrow a book."
+    },
+    {
+      "speaker": "A",
+      "ruby": "いいですね。[私|わたし]も[本|ほん]を[借|か]りて、うちで[読|よ]みます。",
+      "english": "Nice. I'll borrow a book too and read it at home."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "行く → て-form (then borrow a book).",
+      "options": [
+        "行いて",
+        "行って",
+        "行きて"
+      ],
+      "answer_idx": 1,
+      "why": "行く is the く exception: 行って."
+    },
+    {
+      "prompt": "飲む → て-form (then rest).",
+      "options": [
+        "飲んで",
+        "飲みて",
+        "飲むて"
+      ],
+      "answer_idx": 0,
+      "why": "む → んで: 飲んで."
+    },
+    {
+      "prompt": "Fix: 起きますて、顔を洗います。",
+      "options": [
+        "起きて、顔を洗います。",
+        "起きまして、顔を洗います。",
+        "起きるて、顔を洗います。"
+      ],
+      "answer_idx": 0,
+      "why": "Non-final verbs take て only: 起きて、…"
+    },
+    {
+      "prompt": "帰る → て-form (u-verb).",
+      "options": [
+        "帰て",
+        "帰りて",
+        "帰って"
+      ],
+      "answer_idx": 2,
+      "why": "帰る is a u-verb in the る group: 帰って."
+    },
+    {
+      "prompt": "書く → て-form (then hand it in).",
+      "options": [
+        "書いて",
+        "書って",
+        "書くて"
+      ],
+      "answer_idx": 0,
+      "why": "Ordinary く → いて: 書いて."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "masu-form"
+    ],
+    "next": [
+      "soshite-sorekara",
+      "te-kudasai"
+    ]
+  },
+  "lesson_version": 1
+}

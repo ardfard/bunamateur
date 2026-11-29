@@ -650,7 +650,7 @@
           "prerequisites": [
             "masu-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
           "source": "new",
@@ -663,7 +663,7 @@
           "prerequisites": [
             "te-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
           "source": "new",
@@ -676,7 +676,7 @@
           "prerequisites": [
             "te-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
           "source": "new",
@@ -728,7 +728,7 @@
           "prerequisites": [
             "te-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
           "source": "new",
@@ -742,7 +742,7 @@
             "te-form",
             "na-adjective"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
           "source": "new",
