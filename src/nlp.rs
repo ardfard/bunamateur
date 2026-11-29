@@ -504,10 +504,22 @@ pub fn match_pattern_against_analysis(
         {
             return Some(suffix.to_string());
         }
+
+        // い-adj くて linking (安くて, 新しくて) — skip negative-te なくて auxiliaries
+        if cleaned == "くて"
+            && tok.pos == "i-adj"
+            && tok.surface.ends_with("くて")
+            && !tok.surface.ends_with("なくて")
+        {
+            return Some("くて".to_string());
+        }
     }
 
     // Strategy 2: Contiguous multi-token spans (1..=6 tokens)
     let max_span = 6usize;
+    let pattern_wants_comma = cleaned.ends_with('、');
+    let cleaned_core = cleaned.strip_suffix('、').unwrap_or(cleaned);
+    let pat_norm_core = normalize_grammar_form(cleaned_core);
     for i in 0..tokens.len() {
         if tokens[i].pos == "punctuation" {
             continue;
@@ -537,14 +549,29 @@ pub fn match_pattern_against_analysis(
             let span_norm = normalize_grammar_form(&span_surface);
             let lemma_tail_norm = normalize_grammar_form(&span_lemma_tail);
 
-            // Direct span equality
-            if span_surface == cleaned
-                || span_lemma_tail == cleaned
-                || span_norm == pat_norm
-                || lemma_tail_norm == pat_norm
-                || (pat_chars >= 2 && span_reading == cleaned)
-            {
-                return Some(span_surface);
+            // Direct span equality (Option A: patterns ending in 、 may consume one trailing 、)
+            let core_hit = span_surface == cleaned_core
+                || span_lemma_tail == cleaned_core
+                || span_norm == pat_norm_core
+                || lemma_tail_norm == pat_norm_core
+                || (cleaned_core.chars().count() >= 2 && span_reading == cleaned_core);
+            if core_hit {
+                // ない + で/て + ください (particle-split) is "please don't", not てください
+                let naide_kudasai = (cleaned_core == "でください" || cleaned_core == "てください")
+                    && (span_surface == "でください" || span_surface == "てください")
+                    && i > 0
+                    && tokens[i - 1].surface.ends_with("ない");
+                if !naide_kudasai {
+                    if pattern_wants_comma {
+                        if let Some(next) = tokens.get(j + 1) {
+                            if next.pos == "punctuation" && next.surface == "、" {
+                                return Some(format!("{span_surface}、"));
+                            }
+                        }
+                    } else {
+                        return Some(span_surface);
+                    }
+                }
             }
 
             // First-token verb inflectional suffix + rest of span
@@ -559,6 +586,13 @@ pub fn match_pattern_against_analysis(
                 && let Some(first_suffix) =
                     extract_verb_inflection_suffix(&tokens[i].surface, &tokens[i].lemma)
             {
+                // ないでください is "please don't" — do not tag as て/でください
+                if (cleaned == "でください" || cleaned == "てください")
+                    && first_suffix.ends_with("ないで")
+                {
+                    continue;
+                }
+
                 let rest_surface = &span_surface[tokens[i].surface.len()..];
                 let rest_lemma_tail = &span_lemma_tail[tokens[i].surface.len()..];
 
@@ -573,6 +607,12 @@ pub fn match_pattern_against_analysis(
                 for &boundary in &["なければ", "て", "で", "た", "だ", "たい", "たく", "たかっ"]
                 {
                     if first_suffix.ends_with(boundary) {
+                        if (cleaned == "でください" || cleaned == "てください")
+                            && boundary == "で"
+                            && first_suffix.ends_with("ないで")
+                        {
+                            continue;
+                        }
                         let b_surface = format!("{boundary}{rest_surface}");
                         let b_lemma = format!("{boundary}{rest_lemma_tail}");
                         if matches_grammar_tail(&b_surface, &b_lemma, cleaned, &pat_norm) {
@@ -588,6 +628,15 @@ pub fn match_pattern_against_analysis(
     // (>= 4 chars, or >= 3 chars containing kanji) so short patterns never false-match.
     let has_kanji = cleaned.chars().any(is_kanji);
     if (pat_chars >= 4 || (pat_chars >= 3 && has_kanji)) && plain_text.contains(cleaned) {
+        // Avoid tagging ないでください as で/てください via bare substring.
+        if (cleaned == "でください" || cleaned == "てください")
+            && plain_text.contains(&format!("ない{cleaned}"))
+            && !plain_text
+                .match_indices(cleaned)
+                .any(|(idx, _)| !plain_text[..idx].ends_with("ない"))
+        {
+            return None;
+        }
         return Some(cleaned.to_string());
     }
 
@@ -705,7 +754,14 @@ fn normalize_grammar_form(s: &str) -> String {
         ("たことがない", "たことがある"),
         ("てもいいです", "てもいい"),
         ("てもいいですか", "てもいい"),
+        ("てもよろしいです", "てもいい"),
         ("てもよろしいですか", "てもいい"),
+        ("でもいいです", "でもいい"),
+        ("でもいいですか", "でもいい"),
+        ("てはいけませんでした", "てはいけない"),
+        ("ではいけませんでした", "ではいけない"),
+        ("てはいけません", "てはいけない"),
+        ("ではいけません", "ではいけない"),
         ("つもりでした", "つもりだ"),
         ("つもりだった", "つもりだ"),
         ("つもりです", "つもりだ"),
@@ -3002,6 +3058,13 @@ mod tests {
         check_match("生活が大変なわけではありません。", "わけではない");
         check_match("遅れるわけにはいきません。", "わけにはいかない");
         check_match("日本へ行きたいです。", "たい");
+        check_match("今日は忙しくて休めません。", "くて");
+        check_match("部屋は静かできれいです。", "静かできれい");
+        check_match("今日は忙しいです。でも、明日は暇です。", "でも、");
+        check_match("ここで写真を撮ってもいいです。", "てもいいです");
+        check_match("ここでお酒を飲んでもいいです。", "でもいいです");
+        check_match("ここで走ってはいけません。", "てはいけない");
+        check_match("水を飲んでください。", "でください");
 
         // False-positive avoidance
         check_no_match("台風が近づいている。", "たい");
@@ -3009,6 +3072,8 @@ mod tests {
         check_no_match("頭が痛いです。", "たい");
         check_no_match("昨日の荷物です。", "のに");
         check_no_match("まだ分からない漢字があります。", "から");
+        check_no_match("行かなくていいです。", "くて");
+        check_no_match("ここに入らないでください。", "でください");
     }
 
     #[test]

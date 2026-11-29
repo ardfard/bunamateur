@@ -129,7 +129,7 @@
       "ex_b_en": "I get up. I wash my face."
     },
     {
-      "other_slug": null,
+      "other_slug": "kara-reason",
       "label": "Connective て vs から (reason)",
       "summary": "て lines up actions. ます／です + から gives a reason, not a verb-chain sequence.",
       "ex_a_ruby": "うちに[帰|かえ]って、[本|ほん]を[読|よ]みます。",
@@ -194,9 +194,9 @@
       "note": "する → して · past"
     },
     {
-      "ruby": "[京都|きょうと]に[来|き]て、[寺|てら]を[見|み]ます。",
-      "english": "I'll come to Kyoto and see temples.",
-      "note": "来る → 来て"
+      "ruby": "[京都|きょうと]に[行|い]って、お[寺|てら]を[見|み]ます。",
+      "english": "I'll go to Kyoto and see temples.",
+      "note": "行く → 行って"
     },
     {
       "ruby": "[映画|えいが]を[見|み]て、レストランで[晩|ばん]ごはんを[食|た]べます。",
@@ -256,7 +256,7 @@
       "prompt": "Fix: 起きますて、顔を洗います。",
       "options": [
         "起きて、顔を洗います。",
-        "起きまして、顔を洗います。",
+        "起きりて、顔を洗います。",
         "起きるて、顔を洗います。"
       ],
       "answer_idx": 0,

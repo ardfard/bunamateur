@@ -1,6 +1,6 @@
 {
   "meaning": "〜くて / 〜で · linking adjectives and nouns",
-  "gist": "Join two い-adjectives by dropping い and adding くて: [安|やす]くておいしいです. な-adjectives and nouns take で: [静|しず]かできれいです / [学生|がくせい]で[日本人|にほんじん]です. いい becomes よくて. Only the last word takes です; the くて / で piece stays in the middle.",
+  "gist": "Join two い-adjectives by dropping い and adding くて: [安|やす]くておいしいです. な-adjectives and nouns take で: [静|しず]かできれいです / [学生|がくせい]で[日本人|にほんじん]です. いい becomes よくて: [今日|きょう]は[天気|てんき]がよくて[暖|あたた]かいです. Only the last word takes です; the くて / で piece stays in the middle.",
   "formation": {
     "columns": [
       "Host",
@@ -26,7 +26,7 @@
       [
         "いい",
         "よくて",
-        "このカフェはよくて[安|やす]いです。"
+        "[今日|きょう]は[天気|てんき]がよくて[暖|あたた]かいです。"
       ],
       [
         "い + な",
@@ -36,12 +36,12 @@
       [
         "Negative later word",
         "くて / で + …ないです",
-        "[安|やす]くて[忙|いそが]しくないです。"
+        "この[部屋|へや]は[広|ひろ]くて、うるさくないです。"
       ]
     ],
-    "note": "い-adjectives bend: [安|やす]くて, never ×[安|やす]いで or ×[安|やす]いて. な-adjectives and nouns use で: [静|しず]かで, [学生|がくせい]で — never ×[静|しず]かくて. いい → よくて, like よくない and よかった. The final adjective or noun still ends the sentence with です."
+    "note": "い-adjectives bend: [安|やす]くて, never ×[安|やす]いで or ×[安|やす]いて. な-adjectives and nouns use で: [静|しず]かで, [学生|がくせい]で — never ×[静|しず]かくて. いい → よくて, like よくない and よかった. The final adjective or noun still ends the sentence with です. くて/で joins same-direction descriptions; contrast uses でも."
   },
-  "explanation": "くて and で let you stack descriptions in one polite sentence. For an い-adjective, drop the last い and add くて: [安|やす]い → [安|やす]くておいしいです, [大|おお]きい → [大|おお]きくて[便利|べんり]です. な-adjectives keep their stem and take で: [静|しず]かできれいです, [元気|げんき]で[親切|しんせつ]です. Nouns work the same way: [学生|がくせい]で[日本人|にほんじん]です. いい is irregular: よくて[安|やす]いです. Do not put です on the first half — ×[安|やす]いですくて is wrong. Do not mix the endings: ×きれくて copies the い-adjective bend onto きれい, and ×[高|たか]いで copies で onto an い-adjective.",
+  "explanation": "くて and で let you stack descriptions in one polite sentence. For an い-adjective, drop the last い and add くて: [安|やす]い → [安|やす]くておいしいです, [大|おお]きい → [大|おお]きくて[便利|べんり]です. な-adjectives keep their stem and take で: [静|しず]かできれいです, [元気|げんき]で[親切|しんせつ]です. Nouns work the same way: [学生|がくせい]で[日本人|にほんじん]です. いい is irregular: よくて[暖|あたた]かいです. Do not put です on the first half — ×[安|やす]いですくて is wrong. Do not mix the endings: ×きれくて copies the い-adjective bend onto きれい, and ×[高|たか]いで copies で onto an い-adjective. くて/で joins same-direction descriptions in one sentence; for contrast across sentences, use でも.",
   "senses": [
     {
       "label": "い-adjective + くて",
@@ -63,9 +63,9 @@
     },
     {
       "label": "いい → よくて",
-      "body": "いい becomes よくて before the next description.",
-      "example_ruby": "このカフェはよくて[安|やす]いです。",
-      "example_en": "This café is good and cheap."
+      "body": "いい becomes よくて: 天気がよくて暖かいです.",
+      "example_ruby": "[今日|きょう]は[天気|てんき]がよくて[暖|あたた]かいです。",
+      "example_en": "Today's weather is nice and warm."
     },
     {
       "label": "Mixing い and な",
@@ -98,8 +98,8 @@
       "why": "Nouns link with で, not くて."
     },
     {
-      "wrong_ruby": "このカフェはいくて[安|やす]いです。",
-      "right_ruby": "このカフェはよくて[安|やす]いです。",
+      "wrong_ruby": "[今日|きょう]は[天気|てんき]がいくて[暖|あたた]かいです。",
+      "right_ruby": "[今日|きょう]は[天気|てんき]がよくて[暖|あたた]かいです。",
       "why": "いい becomes よくて in linked forms, the same family as よくない."
     },
     {
@@ -135,6 +135,15 @@
       "ex_a_en": "He's energetic and kind.",
       "ex_b_ruby": "[会社員|かいしゃいん]で[日本人|にほんじん]です。",
       "ex_b_en": "He's a company employee and Japanese."
+    },
+    {
+      "other_slug": "soshite-sorekara",
+      "label": "くて vs でも (contrast)",
+      "summary": "くて joins same-direction descriptions. でも contrasts across two sentences.",
+      "ex_a_ruby": "この[店|みせ]は[安|やす]くて[遠|とお]いです。",
+      "ex_a_en": "This shop is cheap and far.",
+      "ex_b_ruby": "この[店|みせ]は[安|やす]いです。でも、[遠|とお]いです。",
+      "ex_b_en": "This shop is cheap. But it's far."
     }
   ],
   "examples": [
@@ -154,8 +163,8 @@
       "note": "noun · で"
     },
     {
-      "ruby": "このカフェはよくて[安|やす]いです。",
-      "english": "This café is good and cheap.",
+      "ruby": "[今日|きょう]は[天気|てんき]がよくて[暖|あたた]かいです。",
+      "english": "Today's weather is nice and warm.",
       "note": "いい → よくて"
     },
     {
@@ -217,8 +226,8 @@
     },
     {
       "speaker": "A",
-      "ruby": "いいですね。[私|わたし]も[行|い]きたいです。[週末|しゅうまつ]は[暇|ひま]で[楽|たの]しいですから。",
-      "english": "Nice. I want to go too — weekends are free and fun."
+      "ruby": "いいですね。[週末|しゅうまつ]、いっしょに[行|い]きませんか。",
+      "english": "Nice. Shall we go together on the weekend?"
     }
   ],
   "checks": [
@@ -247,17 +256,17 @@
       "options": [
         "学生くて日本人です",
         "学生で日本人です",
-        "学生にて日本人です"
+        "学生て日本人です"
       ],
       "answer_idx": 1,
       "why": "Nouns take で: 学生で日本人です."
     },
     {
-      "prompt": "いい + 安い → linked.",
+      "prompt": "いい + 暖かい → linked (天気が…)",
       "options": [
-        "いくて安いです",
-        "いいで安いです",
-        "よくて安いです"
+        "天気がいくて暖かいです",
+        "天気がいいで暖かいです",
+        "天気がよくて暖かいです"
       ],
       "answer_idx": 2,
       "why": "いい → よくて."

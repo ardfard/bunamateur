@@ -89,9 +89,9 @@
       "why": "Permission uses も (\"even\"), not は. ×てはいいです is not the \"you may\" pattern."
     },
     {
-      "wrong_ruby": "[明日|あした][早|はや]く[起|お]きなくてもいいですか。",
-      "right_ruby": "[明日|あした][早|はや]く[起|お]きてもいいですか。",
-      "why": "When you want permission to do something, use てもいいですか. なくてもいいですか asks whether it is okay not to do it."
+      "wrong_ruby": "[水|みず]を[飲|の]みてもいいですか。",
+      "right_ruby": "[水|みず]を[飲|の]んでもいいですか。",
+      "why": "飲む is a む-verb: 飲んで, so 飲んでもいいですか."
     },
     {
       "wrong_ruby": "お[酒|さけ]を[飲|の]ってもいいですか。",
@@ -121,7 +121,7 @@
     },
     {
       "other_slug": "nakute-mo-ii",
-      "label": "てもいいです vs なくてもいいです",
+      "label": "Preview (Unit 9): てもいいです vs なくてもいいです",
       "summary": "Okay to do vs okay not to do (no obligation).",
       "ex_a_ruby": "[行|い]ってもいいです。",
       "ex_a_en": "You may go.",
@@ -130,7 +130,7 @@
     },
     {
       "other_slug": "nakereba-naranai",
-      "label": "てもいいです vs なければなりません",
+      "label": "Preview (Unit 9): てもいいです vs なければなりません",
       "summary": "Optional permission vs strong obligation.",
       "ex_a_ruby": "[宿題|しゅくだい]を[出|だ]してもいいです。",
       "ex_a_en": "You may submit the homework.",
@@ -203,8 +203,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "はい、どうぞ。[撮|と]ってもいいですよ。",
-      "english": "Yes, go ahead. You may take one."
+      "ruby": "はい、どうぞ。",
+      "english": "Yes, go ahead."
     },
     {
       "speaker": "A",
@@ -213,8 +213,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "[少|すこ]し[待|ま]ってください。[今|いま]はちょっと…。",
-      "english": "Please wait a bit. Right now is a little…"
+      "ruby": "すみません、フラッシュはちょっと…。",
+      "english": "Sorry, the flash is a little…"
     },
     {
       "speaker": "A",
@@ -224,11 +224,11 @@
   ],
   "checks": [
     {
-      "prompt": "ここで写真を撮っ（　）か。",
+      "prompt": "ここで写真を撮っ（　）か。 (asking permission)",
       "options": [
         "てもいいです",
         "てはいけません",
-        "なくてもいいです"
+        "るもいいです"
       ],
       "answer_idx": 0,
       "why": "Asking permission → てもいいですか."
@@ -238,7 +238,7 @@
       "options": [
         "てはいけません",
         "てもいいです",
-        "なくてもいいです"
+        "てくださいです"
       ],
       "answer_idx": 1,
       "why": "Granting permission → てもいいですよ."
@@ -248,17 +248,17 @@
       "options": [
         "てもよろしいです",
         "てはいけません",
-        "なければなりません"
+        "てもよろしくです"
       ],
       "answer_idx": 0,
       "why": "Formal permission ask → てもよろしいですか."
     },
     {
-      "prompt": "水を飲ん（　）か。",
+      "prompt": "水を飲ん（　）か。 (asking permission)",
       "options": [
         "てもいいです",
         "でもいいです",
-        "ではいけません"
+        "んでもいいです"
       ],
       "answer_idx": 1,
       "why": "飲む → 飲んで → でもいいですか."
@@ -268,7 +268,7 @@
       "options": [
         "写真を撮ってもいいですか。",
         "写真を撮ってはいいですか。",
-        "写真を撮らなくてもいいですか。"
+        "写真を撮りてもいいですか。"
       ],
       "answer_idx": 0,
       "why": "Attach もいいです to the て-form: 撮ってもいいですか."

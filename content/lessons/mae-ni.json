@@ -108,6 +108,15 @@
       "ex_a_en": "Habit: brush before sleeping (present main)",
       "ex_b_ruby": "[出|で]かける前に[鍵|かぎ]を[閉|し]めた。",
       "ex_b_en": "Past main: locked before going out — still 出かける"
+    },
+    {
+      "other_slug": "te-kara",
+      "label": "前に vs てから",
+      "summary": "前に places Y before an event. てから places Y after finishing X.",
+      "ex_a_ruby": "[食事|しょくじ]の[前|まえ]に、[手|て]を[洗|あら]います。",
+      "ex_a_en": "I wash my hands before the meal.",
+      "ex_b_ruby": "[食事|しょくじ]をしてから、コーヒーを[飲|の]みます。",
+      "ex_b_en": "I'll drink coffee after I eat."
     }
   ],
   "examples": [
@@ -187,26 +196,40 @@
   "checks": [
     {
       "prompt": "日本へ（　）前に、少し日本語を勉強しました。",
-      "options": ["来る", "来た"],
+      "options": [
+        "来る",
+        "来た"
+      ],
       "answer_idx": 0,
       "why": "前に takes dictionary form 来る even when the main clause is past."
     },
     {
       "prompt": "出かける（　）、窓を閉めました。",
-      "options": ["前に", "の前に", "あとで"],
+      "options": [
+        "前に",
+        "の前に",
+        "あとで"
+      ],
       "answer_idx": 0,
       "why": "A verb attaches directly to 前に (*出かけるの前に is wrong). あとで would need the た-form (出かけたあとで)."
     },
     {
       "prompt": "寝る（　）、歯を磨きます。",
-      "options": ["前に", "あとで"],
+      "options": [
+        "前に",
+        "あとで"
+      ],
       "answer_idx": 0,
       "why": "Brushing happens before sleeping → 前に (dictionary host already given)."
     }
   ],
   "related": {
-    "prerequisites": ["dictionary form (Dojo)"],
-    "next": ["ato-de"]
+    "prerequisites": [
+      "dictionary form (Dojo)"
+    ],
+    "next": [
+      "ato-de"
+    ]
   },
   "lesson_version": 1
 }

@@ -109,9 +109,9 @@
       "why": "The negative of 知っています is 知りません, not ×知っていません. Ask 知っていますか; answer \"I don't\" with 知りません."
     },
     {
-      "wrong_ruby": "[私|わたし]は[結婚|けっこん]します。",
-      "right_ruby": "[私|わたし]は[結婚|けっこん]しています。",
-      "why": "結婚します is the event \"get married.\" For the state \"I am married,\" use 結婚しています."
+      "wrong_ruby": "[今|いま]、[本|ほん]を[読|よ]みています。",
+      "right_ruby": "[今|いま]、[本|ほん]を[読|よ]んでいます。",
+      "why": "読む → 読んで, then います."
     },
     {
       "wrong_ruby": "[昨日|きのう]、[本|ほん]を[読|よ]んでいます。",
@@ -124,9 +124,9 @@
       "why": "います attaches to the て-form. 食べる → 食べて → 食べています."
     },
     {
-      "wrong_ruby": "[田中|たなか]さんはめがねをかけます。",
-      "right_ruby": "[田中|たなか]さんはめがねをかけています。",
-      "why": "Wearing glasses is a resulting state. かけます sounds like a future or habitual putting-on; かけています means \"is wearing.\""
+      "wrong_ruby": "[東京|とうきょう]に[住|す]んています。",
+      "right_ruby": "[東京|とうきょう]に[住|す]んでいます。",
+      "why": "住む → 住んで. After ん the て becomes で."
     }
   ],
   "contrasts": [
@@ -156,6 +156,24 @@
       "ex_a_en": "It rained last night (it happened).",
       "ex_b_ruby": "[昨日|きのう]の[夜|よる]、[雨|あめ]が[降|ふ]っていました。",
       "ex_b_en": "It was raining last night (in progress then)."
+    },
+    {
+      "other_slug": null,
+      "label": "結婚します (event) vs 結婚しています (state)",
+      "summary": "結婚します is the event \"get married.\" 結婚しています means \"is married.\"",
+      "ex_a_ruby": "[私|わたし]は[来年|らいねん][結婚|けっこん]します。",
+      "ex_a_en": "I will get married next year (event).",
+      "ex_b_ruby": "[私|わたし]は[結婚|けっこん]しています。",
+      "ex_b_en": "I am married (state)."
+    },
+    {
+      "other_slug": null,
+      "label": "かけます vs かけています (wearing)",
+      "summary": "かけます sounds like putting on; かけています means \"is wearing.\"",
+      "ex_a_ruby": "[田中|たなか]さんはめがねをかけます。",
+      "ex_a_en": "Tanaka-san puts on glasses (habit / future).",
+      "ex_b_ruby": "[田中|たなか]さんはめがねをかけています。",
+      "ex_b_en": "Tanaka-san is wearing glasses (state)."
     }
   ],
   "examples": [

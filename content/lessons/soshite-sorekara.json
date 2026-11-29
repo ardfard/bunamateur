@@ -39,9 +39,9 @@
         "[今日|きょう]は[忙|いそが]しいです。でも、[電話|でんわ]します。"
       ]
     ],
-    "note": "These words open a new sentence (or a clear new clause after a period). Keep both sides polite: …ます。そして、…ます / …です。でも、…です. そして is \"and also,\" not a tight \"immediately after.\" Use それから when time order matters. でも is the everyday polite \"but\" — not a verb ending."
+    "note": "そして can add a fact or the next event. それから puts the focus on \"after that\" and is the clearer choice for a step-by-step order. For adding a quality (安いです。そして、おいしいです), use そして, not それから."
   },
-  "explanation": "Sentence-initial connectors join full polite sentences. そして adds something in the same general picture: コーヒーを[飲|の]みます。そして、ケーキを[食|た]べます. それから pushes the clock forward: [駅|えき]に[行|い]きます。それから、バスに[乗|の]ります. でも introduces a contrast or soft objection: この[店|みせ]は[安|やす]いです。でも、ちょっと[遠|とお]いです. The connector comes first; the new sentence still needs its own です or ます. Do not glue them mid-verb like ×[飲|の]みますそして. For actions inside one sentence, Verb-て is tighter; these connectors keep each side as its own polite sentence.",
+  "explanation": "Sentence-initial connectors join full polite sentences. そして can add a related fact or the next event: コーヒーを[飲|の]みます。そして、ケーキを[食|た]べます. それから puts the focus on \"after that\" and is the clearer choice when step-by-step order matters: [駅|えき]に[行|い]きます。それから、バスに[乗|の]ります. でも introduces a contrast or soft objection: この[店|みせ]は[安|やす]いです。でも、ちょっと[遠|とお]いです. The connector comes first; the new sentence still needs its own です or ます. Do not glue them mid-verb like ×[飲|の]みますそして. For actions inside one sentence, Verb-て is tighter; these connectors keep each side as its own polite sentence.",
   "senses": [
     {
       "label": "そして (and / and also)",
@@ -88,14 +88,14 @@
       "why": "そして starts a new sentence. Put a period (or clear break) before it — do not attach it to ます."
     },
     {
-      "wrong_ruby": "[駅|えき]に[行|い]きます。そして、バスに[乗|の]ります。 (Meaning: next in time — order is the point.)",
+      "wrong_ruby": "[駅|えき]に[行|い]きますそれから、バスに[乗|の]ります。",
       "right_ruby": "[駅|えき]に[行|い]きます。それから、バスに[乗|の]ります。",
-      "why": "When \"after that\" is the idea, それから fits better than additive そして."
+      "why": "それから also starts a new sentence. End the first sentence with a period first."
     },
     {
-      "wrong_ruby": "この[店|みせ]は[安|やす]いです。それから、ちょっと[遠|とお]いです。 (Meaning: contrast \"but.\")",
+      "wrong_ruby": "この[店|みせ]は[安|やす]いです。それから、ちょっと[遠|とお]いです。",
       "right_ruby": "この[店|みせ]は[安|やす]いです。でも、ちょっと[遠|とお]いです。",
-      "why": "Contrast needs でも. それから only moves time forward."
+      "why": "Meaning: contrast needs でも. それから only moves time forward."
     },
     {
       "wrong_ruby": "でもこの[店|みせ]は[安|やす]いです、ちょっと[遠|とお]いです。",
@@ -103,16 +103,16 @@
       "why": "でも introduces the contrasting sentence. State the first idea, then start the next sentence with でも."
     },
     {
-      "wrong_ruby": "[朝|あさ][起|お]きます。でも、[顔|かお]を[洗|あら]います。 (Meaning: and then I wash my face.)",
+      "wrong_ruby": "[朝|あさ][起|お]きます。でも、[顔|かお]を[洗|あら]います。",
       "right_ruby": "[朝|あさ][起|お]きます。それから、[顔|かお]を[洗|あら]います。",
-      "why": "A simple next step is それから (or Verb-て). でも would sound like a contrast."
+      "why": "Meaning: a simple next step is それから (or Verb-て). でも would sound like a contrast."
     }
   ],
   "contrasts": [
     {
       "other_slug": null,
       "label": "そして vs それから",
-      "summary": "そして adds related information. それから says the next thing happens after that.",
+      "summary": "そして can add a fact or the next event. それから puts the focus on \"after that.\"",
       "ex_a_ruby": "[田中|たなか]さんは[学生|がくせい]です。そして、[日本人|にほんじん]です。",
       "ex_a_en": "Tanaka-san is a student. And he's Japanese.",
       "ex_b_ruby": "[宿題|しゅくだい]をします。それから、[寝|ね]ます。",
@@ -135,6 +135,15 @@
       "ex_a_en": "This restaurant is cheap. And it's delicious.",
       "ex_b_ruby": "このレストランは[安|やす]いです。でも、ちょっと[遠|とお]いです。",
       "ex_b_en": "This restaurant is cheap. But it's a little far."
+    },
+    {
+      "other_slug": "adj-te",
+      "label": "そして / でも vs adjective くて",
+      "summary": "くて joins same-direction descriptions in one sentence. でも contrasts across two sentences.",
+      "ex_a_ruby": "この[店|みせ]は[安|やす]くて[遠|とお]いです。",
+      "ex_a_en": "This shop is cheap and far. (same-direction link)",
+      "ex_b_ruby": "この[店|みせ]は[安|やす]いです。でも、[遠|とお]いです。",
+      "ex_b_en": "This shop is cheap. But it's far. (contrast)"
     }
   ],
   "examples": [
@@ -225,11 +234,11 @@
     {
       "prompt": "駅に行きます。（　）、バスに乗ります。 (and then)",
       "options": [
-        "そして",
         "それから",
-        "でも"
+        "でも",
+        "から"
       ],
-      "answer_idx": 1,
+      "answer_idx": 0,
       "why": "Next in time → それから."
     },
     {
@@ -243,7 +252,7 @@
       "why": "Contrast → でも."
     },
     {
-      "prompt": "コーヒーを飲みます。（　）、ケーキを食べます。 (and also)",
+      "prompt": "このレストランは安いです。（　）、おいしいです。 (and also)",
       "options": [
         "でも",
         "それから",
@@ -267,7 +276,7 @@
       "options": [
         "でも",
         "それから",
-        "そして"
+        "から"
       ],
       "answer_idx": 1,
       "why": "Timeline next step → それから."

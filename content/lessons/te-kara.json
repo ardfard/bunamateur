@@ -41,7 +41,7 @@
     ],
     "note": "てから always needs a て-form before から. Do not use ますから for this \"after\" meaning (ますから is the reason pattern). The first action is completed; then the second begins. A bare Verb-て chain can feel like a loose list; てから stresses the \"only after X\" order."
   },
-  "explanation": "てから means \"after doing X.\" Form the て-form, add から, then state what comes next politely: [食|た]べてから、[勉強|べんきょう]します. The first action is finished; the second starts after that. [手|て]を[洗|あら]ってから、[食|た]べます / [宿題|しゅくだい]をしてから、[遊|あそ]びます / [日本|にほん]に[来|き]てから、[毎日|まいにち][日本語|にほんご]を[勉強|べんきょう]します. Do not confuse this から with reason から after ます or です: [雨|あめ]が[降|ふ]りますから、うちに[帰|かえ]ります gives a reason, not \"after raining.\" Plain Verb-て can also sequence actions, but てから puts a clearer \"after finishing X\" spotlight on the order.",
+  "explanation": "てから means \"after doing X.\" Form the て-form, add から, then state what comes next politely: [食|た]べてから、[勉強|べんきょう]します. The first action is finished; the second starts after that. [手|て]を[洗|あら]ってから、[食|た]べます / [宿題|しゅくだい]をしてから、[遊|あそ]びます / [日本|にほん]に[来|き]てから、[毎日|まいにち][日本語|にほんご]を[勉強|べんきょう]しています. Do not confuse this から with reason から after ます or です: [雨|あめ]が[降|ふ]りますから、うちに[帰|かえ]ります gives a reason, not \"after raining.\" Plain Verb-て can also sequence actions, but てから puts a clearer \"after finishing X\" spotlight on the order.",
   "senses": [
     {
       "label": "After doing X, do Y",
@@ -64,8 +64,8 @@
     {
       "label": "来てから / 行ってから",
       "body": "Motion first, then the next stage of the plan.",
-      "example_ruby": "[日本|にほん]に[来|き]てから、[毎日|まいにち][日本語|にほんご]を[勉強|べんきょう]します。",
-      "example_en": "Since coming to Japan, I study Japanese every day."
+      "example_ruby": "[日本|にほん]に[来|き]てから、[毎日|まいにち][日本語|にほんご]を[勉強|べんきょう]しています。",
+      "example_en": "Since coming to Japan, I've been studying Japanese every day."
     },
     {
       "label": "Past after X",
@@ -83,14 +83,9 @@
   "register_context": "てから is neutral and common in polite plans and routines: …てから、…ます / …ました. It fits schedules, instructions, and life-story lines like [日本|にほん]に[来|き]てから…. Keep reason から on full ます / です clauses when you mean \"because.\"",
   "mistakes": [
     {
-      "wrong_ruby": "[食|た]べますから、[勉強|べんきょう]します。 (Meaning: after I eat, I'll study.)",
-      "right_ruby": "[食|た]べてから、[勉強|べんきょう]します。",
-      "why": "\"After doing\" needs the て-form + から. ますから reads as a reason (\"because I eat\")."
-    },
-    {
-      "wrong_ruby": "[食|た]べるから、[勉強|べんきょう]します。",
-      "right_ruby": "[食|た]べてから、[勉強|べんきょう]します。",
-      "why": "Use the て-form before this から: 食べてから. Dictionary-form から is not the pattern here."
+      "wrong_ruby": "[飲|の]みてから、[寝|ね]ます。",
+      "right_ruby": "[飲|の]んでから、[寝|ね]ます。",
+      "why": "飲む → 飲んで, so 飲んでから."
     },
     {
       "wrong_ruby": "[手|て]を[洗|あら]って、から[食|た]べます。",
@@ -119,8 +114,17 @@
       "ex_b_en": "I'll eat and study. (sequence)"
     },
     {
-      "other_slug": null,
-      "label": "てから vs 前に (before)",
+      "other_slug": "kara-reason",
+      "label": "てから vs ますから (reason)",
+      "summary": "てから means \"after doing.\" ます／です + から gives a reason (\"because\").",
+      "ex_a_ruby": "[食|た]べてから、[勉強|べんきょう]します。",
+      "ex_a_en": "I'll study after I eat.",
+      "ex_b_ruby": "[雨|あめ]が[降|ふ]りますから、うちに[帰|かえ]ります。",
+      "ex_b_en": "It's going to rain, so I'll go home."
+    },
+    {
+      "other_slug": "mae-ni",
+      "label": "Preview (Unit 8): てから vs 前に (before)",
       "summary": "てから places Y after X. 前に places Y before an event — with nouns, Nの前に is enough for now.",
       "ex_a_ruby": "[食事|しょくじ]をしてから、コーヒーを[飲|の]みます。",
       "ex_a_en": "I'll drink coffee after I eat.",
@@ -128,8 +132,8 @@
       "ex_b_en": "I wash my hands before the meal."
     },
     {
-      "other_slug": null,
-      "label": "てから vs あとで (later)",
+      "other_slug": "ato-de",
+      "label": "Preview (Unit 8): てから vs あとで (later)",
       "summary": "てから names the finished first action. あとで alone can mean \"later\" without spelling out that earlier step.",
       "ex_a_ruby": "[宿題|しゅくだい]をしてから、[電話|でんわ]します。",
       "ex_a_en": "I'll call after I do my homework.",
@@ -154,8 +158,8 @@
       "note": "してから"
     },
     {
-      "ruby": "[日本|にほん]に[来|き]てから、[毎日|まいにち][日本語|にほんご]を[勉強|べんきょう]します。",
-      "english": "Since coming to Japan, I study Japanese every day.",
+      "ruby": "[日本|にほん]に[来|き]てから、[毎日|まいにち][日本語|にほんご]を[勉強|べんきょう]しています。",
+      "english": "Since coming to Japan, I've been studying Japanese every day.",
       "note": "来てから"
     },
     {
@@ -212,8 +216,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "[勉強|べんきょう]してから、[宿題|しゅくだい]をします。",
-      "english": "I'll do the homework after I study."
+      "ruby": "[宿題|しゅくだい]をしてから、テレビを[見|み]ます。",
+      "english": "I'll watch TV after I do my homework."
     },
     {
       "speaker": "A",
@@ -225,9 +229,9 @@
     {
       "prompt": "After I eat, I'll study.",
       "options": [
-        "食べますから、勉強します。",
+        "食べてからを、勉強します。",
         "食べてから、勉強します。",
-        "食べるから、勉強します。"
+        "食べりてから、勉強します。"
       ],
       "answer_idx": 1,
       "why": "\"After doing\" → 食べてから."
@@ -263,14 +267,14 @@
       "why": "Need て-form before から: 宿題をしてから."
     },
     {
-      "prompt": "I'll call later. (no named first action)",
+      "prompt": "After I go home, I'll take a shower.",
       "options": [
-        "電話してからします。",
-        "あとで電話します。",
-        "電話しますから。"
+        "帰りますから、シャワーを浴びます。",
+        "帰ってから、シャワーを浴びます。",
+        "帰てから、シャワーを浴びます。"
       ],
       "answer_idx": 1,
-      "why": "\"Later\" without naming X → あとで電話します."
+      "why": "\"After doing\" → 帰ってから (帰る is a u-verb: 帰って)."
     }
   ],
   "related": {

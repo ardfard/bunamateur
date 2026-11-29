@@ -129,6 +129,24 @@
       "ex_a_en": "It's going to rain, so I'll go by taxi. (から)",
       "ex_b_ruby": "[雨|あめ]が[降|ふ]りますので、タクシーで[行|い]きます。",
       "ex_b_en": "It's going to rain, so I'll go by taxi. (ので — softer; later lesson)"
+    },
+    {
+      "other_slug": "te-form",
+      "label": "から (reason) vs connective て",
+      "summary": "ます／です + から gives a reason. て lines up actions in sequence.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]りますから、うちに[帰|かえ]ります。",
+      "ex_a_en": "It's going to rain, so I'll go home.",
+      "ex_b_ruby": "うちに[帰|かえ]って、[本|ほん]を[読|よ]みます。",
+      "ex_b_en": "I go home and read a book."
+    },
+    {
+      "other_slug": "te-kara",
+      "label": "ますから (reason) vs てから (after)",
+      "summary": "ます／です + から means \"because.\" てから means \"after doing.\"",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]りますから、うちに[帰|かえ]ります。",
+      "ex_a_en": "It's going to rain, so I'll go home.",
+      "ex_b_ruby": "[食|た]べてから、[勉強|べんきょう]します。",
+      "ex_b_en": "I'll study after I eat."
     }
   ],
   "examples": [

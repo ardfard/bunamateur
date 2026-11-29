@@ -101,16 +101,11 @@
       "wrong_ruby": "[水|みず]を[飲|の]んでをください。",
       "right_ruby": "[水|みず]を[飲|の]んでください。",
       "why": "を marks the object of 飲む. Do not add another を before ください."
-    },
-    {
-      "wrong_ruby": "コーヒーをください。 (Meaning: please drink the coffee.)",
-      "right_ruby": "コーヒーを[飲|の]んでください。",
-      "why": "Nをください asks someone to give you N. To ask them to drink it, use the verb: 飲んでください."
     }
   ],
   "contrasts": [
     {
-      "other_slug": null,
+      "other_slug": "wo-kudasai",
       "label": "てください vs をください",
       "summary": "てください asks for an action. Nをください asks someone to give you a thing.",
       "ex_a_ruby": "このメニューを[見|み]てください。",
@@ -202,8 +197,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "はい。[名前|なまえ]をここに[書|か]いてください。",
-      "english": "Sure. Please write your name here."
+      "ruby": "はい。「[名前|なまえ]をここに[書|か]いてください。」",
+      "english": "Sure. \"Please write your name here.\""
     },
     {
       "speaker": "A",
@@ -217,8 +212,8 @@
     },
     {
       "speaker": "A",
-      "ruby": "わかりました。[少|すこ]し[待|ま]ってくださいませんか。",
-      "english": "Understood. Could you wait a little, please?"
+      "ruby": "わかりました。ペンを[貸|か]してください。",
+      "english": "Understood. Please lend me a pen."
     }
   ],
   "checks": [

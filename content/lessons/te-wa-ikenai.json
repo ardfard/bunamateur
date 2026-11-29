@@ -41,7 +41,7 @@
     ],
     "note": "After で-form verbs keep で: [飲|の]んではいけません, [読|よ]んではいけません. Past prohibition: てはいけませんでした."
   },
-  "explanation": "てはいけません states a rule or warning: the action is not allowed. は marks the て-form as the topic of \"won't do\" (いけません). Use it for notices, class rules, and careful speech: [美術館|びじゅつかん]で[写真|しゃしん]を[撮|と]ってはいけません. After verbs whose て-form ends in で, keep で: [運転|うんてん]のとき、お[酒|さけ]を[飲|の]んではいけません. Do not swap は for も — てもいいです is permission; てはいけません is prohibition. Attach はいけません only to the て-form, never to the dictionary form.",
+  "explanation": "てはいけません states a rule or warning: the action is not allowed. は marks the て-form as the topic of \"won't do\" (いけません). Use it for notices, class rules, and careful speech: [美術館|びじゅつかん]で[写真|しゃしん]を[撮|と]ってはいけません. After verbs whose て-form ends in で, keep で: [教室|きょうしつ]でジュースを[飲|の]んではいけません. Do not swap は for も — てもいいです is permission; てはいけません is prohibition. Attach はいけません only to the て-form, never to the dictionary form.",
   "senses": [
     {
       "label": "Rules and signs",
@@ -58,8 +58,8 @@
     {
       "label": "で-form prohibition",
       "body": "む・ぶ・ぬ verbs keep で: ではいけません.",
-      "example_ruby": "[運転|うんてん]するときはお[酒|さけ]を[飲|の]んではいけません。",
-      "example_en": "You must not drink alcohol when driving."
+      "example_ruby": "[教室|きょうしつ]でジュースを[飲|の]んではいけません。",
+      "example_en": "You must not drink juice in the classroom."
     },
     {
       "label": "Time / punctuality rules",
@@ -82,13 +82,13 @@
       "why": "Prohibition uses は, not も. てもいいです is permission; てはいけません is prohibition."
     },
     {
-      "wrong_ruby": "[明日|あした][早|はや]く[起|お]きなくてもいいです。",
-      "right_ruby": "[明日|あした][早|はや]く[起|お]きてはいけません。",
-      "why": "When the action is forbidden, use てはいけません. なくてもいいです means \"don't have to,\" not \"must not.\""
+      "wrong_ruby": "[教室|きょうしつ]で[走|はし]りてはいけません。",
+      "right_ruby": "[教室|きょうしつ]で[走|はし]ってはいけません。",
+      "why": "走る is a u-verb: 走って, then はいけません."
     },
     {
-      "wrong_ruby": "[運転|うんてん]のとき、お[酒|さけ]を[飲|の]ってはいけません。",
-      "right_ruby": "[運転|うんてん]のとき、お[酒|さけ]を[飲|の]んではいけません。",
+      "wrong_ruby": "[教室|きょうしつ]でジュースを[飲|の]ってはいけません。",
+      "right_ruby": "[教室|きょうしつ]でジュースを[飲|の]んではいけません。",
       "why": "飲む → 飲んで → 飲んではいけません (で-form + は)."
     },
     {
@@ -97,8 +97,8 @@
       "why": "Attach はいけません to the て-form, not the dictionary form."
     },
     {
-      "wrong_ruby": "[教室|きょうしつ]で[走|はし]ていけません。",
-      "right_ruby": "[教室|きょうしつ]で[走|はし]てはいけません。",
+      "wrong_ruby": "[遅|おく]れていけません。",
+      "right_ruby": "[遅|おく]れてはいけません。",
       "why": "Don't drop は. The pattern is て + は + いけません."
     }
   ],
@@ -114,7 +114,7 @@
     },
     {
       "other_slug": "nakute-mo-ii",
-      "label": "てはいけません vs なくてもいいです",
+      "label": "Preview (Unit 9): てはいけません vs なくてもいいです",
       "summary": "Must not do vs don't have to do.",
       "ex_a_ruby": "[食|た]べてはいけません。",
       "ex_a_en": "You must not eat it.",
@@ -123,7 +123,7 @@
     },
     {
       "other_slug": "nakereba-naranai",
-      "label": "てはいけません vs なければなりません",
+      "label": "Preview (Unit 9): てはいけません vs なければなりません",
       "summary": "Forbidden action vs required action.",
       "ex_a_ruby": "[遅|おく]れてはいけません。",
       "ex_a_en": "You must not be late.",
@@ -143,8 +143,8 @@
       "note": "rule"
     },
     {
-      "ruby": "[運転|うんてん]するときはお[酒|さけ]を[飲|の]んではいけません。",
-      "english": "You must not drink alcohol when driving.",
+      "ruby": "[教室|きょうしつ]でジュースを[飲|の]んではいけません。",
+      "english": "You must not drink juice in the classroom.",
       "note": "で-form · ではいけません"
     },
     {
@@ -163,7 +163,7 @@
       "note": "school rule"
     },
     {
-      "ruby": "[危|あぶ]ないものは[触|さわ]ってはいけません。",
+      "ruby": "[危|あぶ]ないものに[触|さわ]ってはいけません。",
       "english": "You must not touch dangerous things.",
       "note": "warning"
     },
@@ -217,31 +217,31 @@
   ],
   "checks": [
     {
-      "prompt": "美術館の中で写真を撮っ（　）。",
+      "prompt": "美術館の中で写真を撮っ（　）。 (rule: not allowed)",
       "options": [
         "てもいいです",
         "てはいけません",
-        "なくてもいいです"
+        "てくださいです"
       ],
       "answer_idx": 1,
       "why": "Museum rule → prohibition てはいけません."
     },
     {
-      "prompt": "運転のとき、お酒を飲ん（　）。",
+      "prompt": "教室でジュースを飲ん（　）。 (classroom rule: not allowed)",
       "options": [
         "でもいいです",
         "ではいけません",
-        "なくてもいいです"
+        "てくださいです"
       ],
       "answer_idx": 1,
       "why": "飲む → 飲んで → ではいけません."
     },
     {
-      "prompt": "教室で走っ（　）。",
+      "prompt": "教室で走っ（　）。 (rule: not allowed)",
       "options": [
         "てもいいです",
         "てはいけません",
-        "なければなりません"
+        "るはいけません"
       ],
       "answer_idx": 1,
       "why": "School rule → てはいけません."
@@ -251,7 +251,7 @@
       "options": [
         "遅れてはいけません。",
         "遅れてもいいです。",
-        "遅れなくてもいいです。"
+        "遅れるもいけません。"
       ],
       "answer_idx": 0,
       "why": "Attach はいけません to the て-form: 遅れてはいけません."
@@ -261,7 +261,7 @@
       "options": [
         "てもいいです",
         "てはいけません",
-        "なくてもいいです"
+        "てくださいです"
       ],
       "answer_idx": 1,
       "why": "Forbidden action → てはいけません."
