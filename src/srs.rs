@@ -2860,15 +2860,6 @@ const NAKUTE_MO_II_TAILS: &[&str] = &[
     "なくていい",
 ];
 
-fn strip_longest_tail<'a>(s: &'a str, tails: &[&'a str]) -> Option<(&'a str, &'a str)> {
-    for &tail in tails {
-        if let Some(stem) = s.strip_suffix(tail).filter(|h| !h.is_empty()) {
-            return Some((stem, tail));
-        }
-    }
-    None
-}
-
 fn obligation_tail_is_polite(tail: &str) -> bool {
     // Polite family: ません / いけません / なりません (all end in ません).
     tail.ends_with("ません")
@@ -2892,9 +2883,15 @@ fn try_unit9_obligation_synonym(norm_in: &str, targets: &[String]) -> Option<Gra
         });
     }
 
-    if let Some((in_stem, in_tail)) = strip_longest_tail(norm_in, OBLIGATION_TAILS) {
+    fn strip_allow_empty<'a>(s: &'a str, tails: &[&'a str]) -> Option<(&'a str, &'a str)> {
+        tails
+            .iter()
+            .find_map(|tail| s.strip_suffix(tail).map(|stem| (stem, *tail)))
+    }
+
+    if let Some((in_stem, in_tail)) = strip_allow_empty(norm_in, OBLIGATION_TAILS) {
         for t in targets {
-            if let Some((t_stem, t_tail)) = strip_longest_tail(t, OBLIGATION_TAILS)
+            if let Some((t_stem, t_tail)) = strip_allow_empty(t, OBLIGATION_TAILS)
                 && in_stem == t_stem
             {
                 let in_polite = obligation_tail_is_polite(in_tail);
@@ -2917,9 +2914,9 @@ fn try_unit9_obligation_synonym(norm_in: &str, targets: &[String]) -> Option<Gra
         }
     }
 
-    if let Some((in_stem, in_tail)) = strip_longest_tail(norm_in, NAKUTE_MO_II_TAILS) {
+    if let Some((in_stem, in_tail)) = strip_allow_empty(norm_in, NAKUTE_MO_II_TAILS) {
         for t in targets {
-            if let Some((t_stem, t_tail)) = strip_longest_tail(t, NAKUTE_MO_II_TAILS)
+            if let Some((t_stem, t_tail)) = strip_allow_empty(t, NAKUTE_MO_II_TAILS)
                 && in_stem == t_stem
             {
                 let in_polite = nakute_mo_ii_tail_is_polite(in_tail);
@@ -3024,7 +3021,7 @@ fn expected_plain_negative(dict: &str) -> Option<String> {
         return Some("しない".into());
     }
     if dict == "くる" {
-        return Some("こないない".into());
+        return Some("こない".into());
     }
     if dict == "来る" {
         return Some("来ない".into());

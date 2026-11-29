@@ -3957,6 +3957,7 @@ mod tests {
 
         // Time-noun / motion すぎ・過ぎ — not excess すぎる
         check_no_match("五分すぎに着きました。", "すぎる");
+        check_no_match("二十歳すぎの人です。", "すぎる");
         check_no_match("昼すぎに来てください。", "すぎる");
         check_no_match("駅を通り過ぎました。", "すぎる");
         check_no_match("時間が過ぎました。", "すぎた");

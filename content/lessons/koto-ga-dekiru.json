@@ -103,7 +103,7 @@
       "ex_a_ruby": "[寿司|すし]を[作|つく]ることができる。",
       "ex_a_en": "I can make sushi (ability).",
       "ex_b_ruby": "[寿司|すし]を[作|つく]ったことがある。",
-      "ex_b_en": "I can speak Japanese (noun + ができる)."
+      "ex_b_en": "I have made sushi before (experience)."
     },
     {
       "other_slug": "no-ga-jouzu",
@@ -112,7 +112,7 @@
       "ex_a_ruby": "[彼|かれ]は[日本語|にほんご]を[話|はな]すことができます。",
       "ex_a_en": "He can speak Japanese (ability).",
       "ex_b_ruby": "[彼|かれ]は[日本語|にほんご]を[話|はな]すのが[上手|じょうず]です。",
-      "ex_b_en": "I can speak Japanese (noun + ができる)."
+      "ex_b_en": "He is good at speaking Japanese (skill quality)."
     }
   ],
   "examples": [

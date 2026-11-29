@@ -169,12 +169,17 @@
     {
       "ruby": "[時間|じかん]が[少|すく]なすぎます。",
       "english": "There is too little time.",
-      "note": "ない → なさすぎる / 少なすぎる"
+      "note": "少ない → 少なすぎる (drop い)"
     },
     {
       "ruby": "[食|た]べすぎに[注意|ちゅうい]してください。",
       "english": "Please be careful not to overeat.",
       "note": "masu-stem + すぎ as a noun"
+    },
+    {
+      "ruby": "[自信|じしん]がなさすぎます。",
+      "english": "I have too little confidence.",
+      "note": "ない → なさすぎる (special)"
     }
   ],
   "dialogue": [
