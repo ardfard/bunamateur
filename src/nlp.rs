@@ -1140,17 +1140,15 @@ fn match_sugiru_excess(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String
 
         // Compound host+すぎ in one token: 食べすぎる / 高すぎます / 飲みすぎて
         if compound_sugiru_matches(surface, kana_form, is_sugiru_lemma) {
-            return Some(kana_form.to_string());
+            return Some(tok.surface.clone());
         }
 
-        // Split: [食べ, すぎました] / [高, すぎます] / [よ, すぎる] — require a host stem.
-        // Reject 通り + 過ぎ… (通り過ぎました).
-        if i > 0
-            && !matches!(tokens[i - 1].surface.as_str(), "通り" | "とおり")
-            && is_sugiru_host_token(&tokens[i - 1])
-            && split_sugiru_token_matches(surface, kana_form, is_sugiru_lemma)
+        // Split: [食べ, すぎました] / [高, すぎます] / [食, べ, 過ぎました] — require a host stem.
+        // Reject 通り + 過ぎ… (通り過ぎました) and motion 過ぎる after て/で-form clauses.
+        if split_sugiru_token_matches(surface, kana_form, is_sugiru_lemma)
+            && let Some(host_span) = sugiru_host_span(tokens, i)
         {
-            return Some(kana_form.to_string());
+            return Some(format!("{host_span}{surface}"));
         }
     }
     None
@@ -1217,6 +1215,9 @@ fn compound_sugiru_matches(surface: &str, kana_form: &str, is_sugiru_lemma: bool
     if surface.starts_with("通り") || surface.starts_with("とおり") {
         return false;
     }
+    if is_bare_sugiru_aux(surface) {
+        return false;
+    }
     let host_len = surface.chars().count().saturating_sub(kana_form.chars().count());
     if host_len == 0 {
         return false;
@@ -1232,6 +1233,24 @@ fn compound_sugiru_matches(surface: &str, kana_form: &str, is_sugiru_lemma: bool
         return true;
     }
     false
+}
+
+fn is_bare_sugiru_aux(surface: &str) -> bool {
+    matches!(
+        surface,
+        "すぎる"
+            | "すぎます"
+            | "すぎました"
+            | "すぎた"
+            | "すぎて"
+            | "すぎない"
+            | "過ぎる"
+            | "過ぎます"
+            | "過ぎました"
+            | "過ぎた"
+            | "過ぎて"
+            | "過ぎない"
+    )
 }
 
 fn split_sugiru_token_matches(surface: &str, kana_form: &str, is_sugiru_lemma: bool) -> bool {
@@ -1255,6 +1274,41 @@ fn split_sugiru_token_matches(surface: &str, kana_form: &str, is_sugiru_lemma: b
     false
 }
 
+fn sugiru_host_span(tokens: &[AnalyzedToken], i: usize) -> Option<String> {
+    if i == 0 {
+        return None;
+    }
+    let prev = &tokens[i - 1];
+    if matches!(prev.surface.as_str(), "通り" | "とおり") {
+        return None;
+    }
+    if is_sugiru_host_token(tokens, i - 1) {
+        return Some(prev.surface.clone());
+    }
+    if i < 2 || prev.pos == "punctuation" {
+        return None;
+    }
+    let prev_prev = &tokens[i - 2];
+    if matches!(prev_prev.pos.as_str(), "punctuation" | "particle")
+        || matches!(prev_prev.surface.as_str(), "通り" | "とおり" | "時" | "じ")
+        || prev_prev.lemma == "時"
+    {
+        return None;
+    }
+    if !is_sugiru_host_suffix_piece(prev) {
+        return None;
+    }
+    if prev.surface == "よ" && matches!(prev_prev.surface.as_str(), "いい" | "良い" | "よい") {
+        return None;
+    }
+    let combined = format!("{}{}", prev_prev.surface, prev.surface);
+    if is_sugiru_host_span_text(&combined) || is_split_ichidan_stem_like(prev_prev, prev, &combined) {
+        Some(combined)
+    } else {
+        None
+    }
+}
+
 fn surface_ends_with_sugiru_aux(surface: &str) -> bool {
     surface.ends_with("すぎる")
         || surface.ends_with("すぎます")
@@ -1268,10 +1322,60 @@ fn surface_ends_with_sugiru_aux(surface: &str) -> bool {
         || surface.ends_with("過ぎて")
 }
 
+fn is_sugiru_host_suffix_piece(tok: &AnalyzedToken) -> bool {
+    let s = tok.surface.as_str();
+    tok.pos != "particle" && !s.is_empty() && s.chars().all(is_hiragana) && s.chars().count() <= 2
+}
+
+fn is_sugiru_host_span_text(span: &str) -> bool {
+    if span.is_empty() || span.ends_with("通り") || span.ends_with("とおり") {
+        return false;
+    }
+    !matches!(
+        span,
+        s if s.ends_with("て")
+            || s.ends_with("で")
+            || s.ends_with("た")
+            || s.ends_with("だ")
+            || s.ends_with("る")
+            || s.ends_with("う")
+            || s.ends_with("く")
+            || s.ends_with("ぐ")
+            || s.ends_with("す")
+            || s.ends_with("つ")
+            || s.ends_with("ぬ")
+            || s.ends_with("ぶ")
+            || s.ends_with("む")
+            || s.ends_with("ない")
+            || s.ends_with("ます")
+    )
+}
+
+fn is_ichidan_stem_like(surface: &str, lemma: &str) -> bool {
+    matches!(
+        surface,
+        s if (s.ends_with('て') || s.ends_with('で')) && lemma == format!("{s}る")
+    )
+}
+
+fn is_split_ichidan_stem_like(prev_prev: &AnalyzedToken, prev: &AnalyzedToken, combined: &str) -> bool {
+    matches!(prev.surface.as_str(), "て" | "で")
+        && !combined.is_empty()
+        && !matches!(
+            prev_prev.surface.as_str(),
+            s if s.ends_with('っ') || s.ends_with('い')
+        )
+}
+
 /// Host stem before excess すぎ: verb / i-adj / na-adj, or short i-adj stem (よ / 高 / 大き / 難し).
-fn is_sugiru_host_token(tok: &AnalyzedToken) -> bool {
+fn is_sugiru_host_token(tokens: &[AnalyzedToken], idx: usize) -> bool {
+    let tok = &tokens[idx];
     // いい → よすぎる: the stem よ is often tagged as sentence-final particle.
-    if matches!(tok.surface.as_str(), "よ" | "良" | "よい" | "いい") {
+    if tok.surface == "よ" {
+        return idx == 0
+            || tokens.get(idx - 1).is_some_and(|prev| matches!(prev.pos.as_str(), "particle" | "punctuation"));
+    }
+    if tok.surface == "良" {
         return true;
     }
     // Short unknown i-adj stems (lexicon may tag 高 as noun).
@@ -1287,6 +1391,12 @@ fn is_sugiru_host_token(tok: &AnalyzedToken) -> bool {
     // Clock 時 must not count as a host for すぎる.
     if tok.surface == "時" || tok.surface == "じ" || tok.lemma == "時" {
         return false;
+    }
+    if tok.pos == "verb" {
+        if is_ichidan_stem_like(tok.surface.as_str(), tok.lemma.as_str()) {
+            return true;
+        }
+        return is_sugiru_host_span_text(tok.surface.as_str());
     }
     true
 }
@@ -3937,7 +4047,21 @@ mod tests {
         check_match("この服はよすぎる。", "すぎる");
         check_match("この服はよすぎる。", "よすぎる");
         check_match("ケーキを食べすぎました。", "食べすぎる");
+        check_match("ケーキを食べ過ぎました。", "すぎる");
         check_match("このかばんは高すぎます。", "高すぎる");
+        check_match("物を捨てすぎました。", "すぎる");
+        check_match("慌てすぎないでください。", "すぎる");
+
+        let analysis = analyze_japanese_text("ケーキを食べ過ぎました。", &wk);
+        assert_eq!(
+            match_pattern_against_analysis("すぎる", "ケーキを食べ過ぎました。", &analysis),
+            Some("食べ過ぎました".to_string())
+        );
+        let analysis = analyze_japanese_text("このかばんは高すぎます。", &wk);
+        assert_eq!(
+            match_pattern_against_analysis("すぎる", "このかばんは高すぎます。", &analysis),
+            Some("高すぎます".to_string())
+        );
 
         check_match("明日は雨でしょう。", "でしょう");
         check_match("彼は学生だろう。", "だろう");
@@ -3960,7 +4084,14 @@ mod tests {
         check_no_match("二十歳すぎの人です。", "すぎる");
         check_no_match("昼すぎに来てください。", "すぎる");
         check_no_match("駅を通り過ぎました。", "すぎる");
-        check_no_match("時間が過ぎました。", "すぎた");
+        check_no_match("駅を通って過ぎた。", "すぎる");
+        check_no_match("公園の前を歩いて過ぎました。", "すぎる");
+        check_no_match("いいよ過ぎた。", "すぎる");
+        check_no_match("時間が過ぎました。", "すぎる");
+        check_no_match("時間が過ぎた。", "すぎた");
+        check_no_match("電車が駅を過ぎた。", "すぎる");
+        check_no_match("電車が駅を過ぎた。", "すぎた");
+        check_no_match("三時を過ぎました。", "すぎる");
 
         // でしょう must not tag でした / bare です
         check_no_match("学生でした。", "でしょう");
