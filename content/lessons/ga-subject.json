@@ -97,7 +97,7 @@
       "ex_b_en": "Tanaka-san is here. / There is Tanaka-san."
     },
     {
-      "other_slug": null,
+      "other_slug": "contrast-wa-ga-1",
       "label": "だれが vs known person は",
       "summary": "Answer だれがいますか with が (山田さんがいます). Use nameは… when that person is already the topic (山田さんはどこにいますか → 山田さんは教室にいます).",
       "ex_a_ruby": "だれがいますか。—[山田|やまだ]さんがいます。",
