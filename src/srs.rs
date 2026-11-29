@@ -622,8 +622,9 @@ fn matches_any_target(candidate: &str, targets: &[String]) -> bool {
     targets.contains(&norm)
 }
 
-/// Bare です↔でした / です↔だ must not forgive ungrammatical い-adj attachments like
-/// くないでした, かったでした, じゃないだ. (きれいでした / 先生だ remain valid.)
+/// Bare です↔でした / です↔だ / ですよ↔だよ / ですね↔だね must not forgive
+/// ungrammatical い-adj attachments like くないでした, 高いだよ, おいしいだね.
+/// (きれいでした / 先生だ / 学生だよ remain valid.)
 fn is_desu_copula_pair(a: &str, b: &str) -> bool {
     matches!(
         (a, b),
@@ -631,6 +632,10 @@ fn is_desu_copula_pair(a: &str, b: &str) -> bool {
             | ("でした", "です")
             | ("です", "だ")
             | ("だ", "です")
+            | ("ですよ", "だよ")
+            | ("だよ", "ですよ")
+            | ("ですね", "だね")
+            | ("だね", "ですね")
     )
 }
 
@@ -860,23 +865,28 @@ fn plain_candidates_from_masu_stem(stem: &str, kind: MasuSuffixKind) -> Vec<Stri
     }
 
     // Irregulars: bare する / 来る, and compounds (勉強し→勉強する, 持ってき→持ってくる).
+    // Skip when `{p}す` is godan (話す): ×話しなかった must not be a register candidate.
     if let Some(p) = stem.strip_suffix('し') {
-        match kind {
-            MasuSuffixKind::Masu => push_unique(&mut out, format!("{p}する")),
-            MasuSuffixKind::Masen => push_unique(&mut out, format!("{p}しない")),
-            MasuSuffixKind::Mashita => push_unique(&mut out, format!("{p}した")),
-            MasuSuffixKind::Masendeshita => push_unique(&mut out, format!("{p}しなかった")),
+        let godan_su = !p.is_empty() && crate::nlp::is_godan_verb_dict(&format!("{p}す"));
+        if !godan_su {
+            match kind {
+                MasuSuffixKind::Masu => push_unique(&mut out, format!("{p}する")),
+                MasuSuffixKind::Masen => push_unique(&mut out, format!("{p}しない")),
+                MasuSuffixKind::Mashita => push_unique(&mut out, format!("{p}した")),
+                MasuSuffixKind::Masendeshita => push_unique(&mut out, format!("{p}しなかった")),
+            }
+            if p.is_empty() {
+                return out;
+            }
+            // Non-empty suru-noun: also try godan す below if any.
         }
-        if p.is_empty() {
-            return out;
-        }
-        // Non-empty: also try godan す below (話す → 話し).
     }
+    // て/で-form + き (持ってき / 出てき), not bare で+き (できる).
     let kuru_compound = stem.ends_with('来')
         || (stem.ends_with('き')
-            && stem
-                .strip_suffix('き')
-                .is_some_and(|p| p.ends_with('て') || p.ends_with('で')));
+            && stem.strip_suffix('き').is_some_and(|p| {
+                (p.ends_with('て') || p.ends_with('で')) && p.chars().count() > 1
+            }));
     if stem == "き" || stem == "来" || kuru_compound {
         let p = if stem.ends_with('来') {
             stem.strip_suffix('来').unwrap_or("").to_string()
@@ -1009,12 +1019,18 @@ fn polite_verb_plain_candidates(norm_in: &str) -> Option<Vec<String>> {
 fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
     let mut out = Vec::new();
 
-    // Irregulars / fixed (bare and compound する / 来る)
-    if let Some(p) = norm_in.strip_suffix("しなかった") {
+    // Irregulars / fixed (bare and compound する / 来る).
+    // Godan す (話す): ×話しなかった / ×話しない are formation errors, not する compounds.
+    let godan_su_prefix = |p: &str| !p.is_empty() && crate::nlp::is_godan_verb_dict(&format!("{p}す"));
+    if let Some(p) = norm_in.strip_suffix("しなかった")
+        && !godan_su_prefix(p)
+    {
         push_unique(&mut out, format!("{p}しませんでした"));
         return Some(out);
     }
-    if let Some(p) = norm_in.strip_suffix("しない") {
+    if let Some(p) = norm_in.strip_suffix("しない")
+        && !godan_su_prefix(p)
+    {
         push_unique(&mut out, format!("{p}しません"));
         return Some(out);
     }
@@ -1027,10 +1043,15 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
         && !p.ends_with('で')
     {
         // Bare/compound した → しました (skip ました/でした, handled elsewhere).
+        // 話した is correct godan past and maps to 話しました here (話+した).
         push_unique(&mut out, format!("{p}しました"));
         return Some(out);
     }
-    let te_kuru = |p: &str| p.ends_with('て') || p.ends_with('で') || p.is_empty();
+    // て/で-form + 来る (持ってくる); bare で is not a te-form (できる ≠ で+来る).
+    let te_kuru = |p: &str| {
+        p.is_empty()
+            || ((p.ends_with('て') || p.ends_with('で')) && p.chars().count() > 1)
+    };
     if let Some(p) = norm_in
         .strip_suffix("こなかった")
         .or_else(|| norm_in.strip_suffix("来なかった"))
@@ -1695,10 +1716,24 @@ fn is_plain_form_boundary_error(norm_in: &str, target: &str) -> bool {
         return n > 0 && in_chars[..n - 1] == t_chars[..n - 1] && in_chars[n - 1] != t_chars[n - 1];
     }
     if in_chars.len() == t_chars.len() + 1 {
-        return stem_i.starts_with(stem_t);
+        if !stem_i.starts_with(stem_t) {
+            return false;
+        }
+        // Full てい/でい vs casual contraction (食べていた vs 食べてた).
+        if stem_i.ends_with("てい") || stem_i.ends_with("でい") {
+            return false;
+        }
+        return true;
     }
     if t_chars.len() == in_chars.len() + 1 {
-        return stem_t.starts_with(stem_i);
+        if !stem_t.starts_with(stem_i) {
+            return false;
+        }
+        // Casual ていない→てない / ていた→てた: only missing the い of てい/でい.
+        if stem_t.ends_with("てい") || stem_t.ends_with("でい") {
+            return false;
+        }
+        return true;
     }
     false
 }
@@ -3722,6 +3757,9 @@ mod tests {
             // E-row godan kana
             ("かえる", "かえります"),
             ("かえります", "かえる"),
+            // できる is ichidan, not で+来る
+            ("できます", "できる"),
+            ("できる", "できます"),
         ] {
             match grade_answer(input, target, &[], "unit7 register") {
                 GradeOutcome::AlmostRight { category, .. } => assert_eq!(
@@ -3732,6 +3770,33 @@ mod tests {
                     "expected register AlmostRight for {input} vs {target}, got {other:?}"
                 ),
             }
+        }
+
+        // Casual てい/でい contractions are near-misses, not stem-boundary Incorrect.
+        for (input, target) in [
+            ("まだ食べてない", "まだ食べていない"),
+            ("見てない", "見ていない"),
+            ("食べてた", "食べていた"),
+            ("食べていた", "食べてた"),
+        ] {
+            match grade_answer(input, target, &[], "unit7 tei contraction") {
+                GradeOutcome::Incorrect => panic!(
+                    "{input} vs {target} must not be hard Incorrect (てい contraction)"
+                ),
+                GradeOutcome::AlmostRight { .. } | GradeOutcome::Correct { .. } => {}
+            }
+        }
+
+        // ×い-adj + だよ/だね must not get a register hint (casual is 高いよ / おいしいね).
+        for (input, target) in [
+            ("高いだよ", "高いですよ"),
+            ("おいしいだね", "おいしいですね"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "unit7 i-adj da"),
+                GradeOutcome::Incorrect,
+                "{input} vs {target} must be Incorrect, not register"
+            );
         }
         // Classic formation mistakes stay hard Incorrect (KNOWN_INCORRECT runs first).
         assert_eq!(
@@ -3776,6 +3841,8 @@ mod tests {
             ("おもしろいかった", "おもしろかった"),
             ("買いた本", "買った本"),
             ("分かりない", "分からない"),
+            ("話しなかった", "話しませんでした"),
+            ("話しない", "話しません"),
         ] {
             assert_eq!(
                 grade_answer(input, target, &[], "unit7 malformed"),

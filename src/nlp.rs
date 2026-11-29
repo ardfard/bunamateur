@@ -498,7 +498,7 @@ pub fn match_pattern_against_analysis(
             continue;
         }
         if tok.surface == cleaned
-            || (tok.lemma == cleaned && !tok.surface.contains("ありませんでした"))
+            || (tok.lemma == cleaned && !tok.surface.contains("ありません"))
         {
             return Some(tok.surface.clone());
         }
@@ -512,7 +512,7 @@ pub fn match_pattern_against_analysis(
         if surface_only_norm {
             // Only exact surface 〜だった (handled above); skip normalize==だ path.
         } else if pat_chars >= 2
-            && !tok.surface.contains("ありませんでした")
+            && !tok.surface.contains("ありません")
             && normalize_grammar_form(&tok.surface) == pat_norm
         {
             return Some(tok.surface.clone());
@@ -604,15 +604,18 @@ pub fn match_pattern_against_analysis(
                 );
 
             // Direct span equality (Option A: patterns ending in 、 may consume one trailing 、)
-            // Skip normalize/lemma for 〜だった and for ありません+でした (often split tokens).
-            let arimasen_past = span_surface.contains("ありませんでした")
-                || (span_surface.contains("ありません")
-                    && tokens.get(j + 1).is_some_and(|t| t.surface == "でした"));
-            let skip_norm = cleaned_core.ends_with("だった") || arimasen_past;
+            // Skip normalize/lemma for 〜だった and for polite ありません (〜くありません /
+            // じゃありません must not tag plain くない / じゃない). Dedicated longer rows
+            // (わけではありません→わけではない, …) still match via explicit allow.
+            let arimasen = span_surface.contains("ありません");
+            let arimasen_explicit =
+                arimasen && arimasen_explicit_plain_match(&span_surface, &pat_norm_core);
+            let skip_norm = cleaned_core.ends_with("だった") || (arimasen && !arimasen_explicit);
             let core_hit = span_surface == cleaned_core
-                || (span_lemma_tail == cleaned_core && !arimasen_past)
+                || (span_lemma_tail == cleaned_core && !arimasen)
                 || (!skip_norm
                     && (span_norm == pat_norm_core || lemma_tail_norm == pat_norm_core))
+                || (arimasen_explicit && span_norm == pat_norm_core)
                 || reading_ok;
             if core_hit {
                 // ない + で/て + ください (particle-split) is "please don't", not てください
@@ -749,6 +752,21 @@ pub fn match_pattern_against_analysis(
     None
 }
 
+/// Polite ありません forms with dedicated plain mappings (not the generic
+/// ありません→ない rewrite that would tag 高くありません as 高くない).
+fn arimasen_explicit_plain_match(surface: &str, pat_norm: &str) -> bool {
+    const PAIRS: &[(&str, &str)] = &[
+        ("わけではありません", "わけではない"),
+        ("訳ではありません", "わけではない"),
+        ("に違いありません", "に違いない"),
+        ("にちがいありません", "に違いない"),
+        ("たことがありません", "たことがある"),
+    ];
+    PAIRS
+        .iter()
+        .any(|(polite, plain)| surface.contains(polite) && pat_norm == *plain)
+}
+
 fn matches_grammar_tail(
     joined_surface: &str,
     joined_lemma: &str,
@@ -757,6 +775,11 @@ fn matches_grammar_tail(
 ) -> bool {
     if joined_surface == cleaned_pattern || joined_lemma == cleaned_pattern {
         return true;
+    }
+    let arimasen = joined_surface.contains("ありません");
+    if arimasen && !arimasen_explicit_plain_match(joined_surface, pat_norm) {
+        // Polite 〜ありません must not normalize-match plain 〜ない.
+        return false;
     }
     let norm_surf = normalize_grammar_form(joined_surface);
     let norm_lemma = normalize_grammar_form(joined_lemma);
@@ -3386,6 +3409,11 @@ mod tests {
         check_no_match("高くありませんでした。", "高くない");
         check_no_match("学生じゃありませんでした。", "学生じゃない");
         check_no_match("静かじゃありませんでした。", "静かじゃない");
+        check_no_match("高くありません。", "高くない");
+        check_no_match("学生じゃありません。", "学生じゃない");
+        check_no_match("静かじゃありません。", "静かじゃない");
+        // Dedicated polite→plain rows still match.
+        check_match("生活が大変なわけではありません。", "わけではない");
         check_no_match("雨だと思います。", "と言いました");
         check_no_match("来ると思います。", "と言っていました");
         check_no_match("私は田中と言います。", "と言いました"); // self-intro ≠ quoted speech
