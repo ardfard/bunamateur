@@ -740,9 +740,81 @@ fn is_restricted_typo(norm_in: &str, target: &str) -> bool {
     edit_chars.iter().any(|&c| is_particle_morpheme(c))
 }
 
-/// Known wrong readings that must grade Incorrect (never typo forgiveness).
+/// Polite endings checked longest-first so ませんでした wins over ません / ました / ます.
+const POLITE_ENDINGS: &[&str] = &["ませんでした", "ません", "ました", "ます"];
+
+/// Dictionary-form u-row kana that learners sometimes leave on before a polite ending
+/// (食べるます, 読むます, 行くません, 帰るませんでした, 買うます).
+const DICT_FORM_U_ROW: &[char] = &['る', 'む', 'く', 'う', 'す', 'ぐ', 'ぶ', 'ぬ', 'つ'];
+
+fn strip_polite_ending(s: &str) -> Option<(&str, &str)> {
+    for ending in POLITE_ENDINGS {
+        if let Some(stem) = s.strip_suffix(ending) {
+            // Require a non-empty stem so bare ます/ません are not treated as conjugated.
+            if !stem.is_empty() {
+                return Some((stem, *ending));
+            }
+        }
+    }
+    None
+}
+
+/// True when `norm_in` looks like a masu-form stem/formation mistake against `target`:
+/// same polite ending, and either (a) a single edit touching only the last stem character,
+/// or (b) the answer stem ends in a dictionary-form u-row kana while the target's does not.
+/// Edits earlier in the stem are left for normal typo handling.
+fn is_masu_stem_boundary_error(norm_in: &str, target: &str) -> bool {
+    let Some((stem_t, ending)) = strip_polite_ending(target) else {
+        return false;
+    };
+    let Some(stem_i) = norm_in.strip_suffix(ending) else {
+        return false;
+    };
+    if stem_i.is_empty() || stem_i == stem_t {
+        return false;
+    }
+
+    let in_chars: Vec<char> = stem_i.chars().collect();
+    let t_chars: Vec<char> = stem_t.chars().collect();
+
+    // Dictionary-form leftover: …るます / …むます / …くません / …うます / …
+    if let Some(&last_in) = in_chars.last()
+        && DICT_FORM_U_ROW.contains(&last_in)
+    {
+        let target_ends_u = t_chars
+            .last()
+            .map(|c| DICT_FORM_U_ROW.contains(c))
+            .unwrap_or(false);
+        if !target_ends_u {
+            return true;
+        }
+    }
+
+    // Only a 1-char edit at the stem/ending boundary (not earlier in the stem).
+    if levenshtein_chars(stem_i, stem_t) != 1 {
+        return false;
+    }
+
+    if in_chars.len() == t_chars.len() {
+        // Substitution of the last stem character only (帰え vs 帰り, す vs し).
+        let n = in_chars.len();
+        return n > 0 && in_chars[..n - 1] == t_chars[..n - 1] && in_chars[n - 1] != t_chars[n - 1];
+    }
+    if in_chars.len() == t_chars.len() + 1 {
+        // Insertion right before the polite ending (食べり vs 食べ).
+        return stem_i.starts_with(stem_t);
+    }
+    if t_chars.len() == in_chars.len() + 1 {
+        // Deletion of the last stem character (読 vs 読み, 買 vs 買い, 行 vs 行き).
+        return stem_t.starts_with(stem_i);
+    }
+    false
+}
+
+/// Known wrong readings/forms that must grade Incorrect (never typo forgiveness).
 /// Pairs are (wrong_form, correct_form); both compared after `normalize_jp`.
-/// Covers counter sound-change mistakes taught in numbers-counters.
+/// Covers counter sound changes, clock/minute misreadings, and masu-form
+/// formation mistakes taught in Unit 3 (must not get Levenshtein-1 typo retry).
 const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("さんほん", "さんぼん"),
     ("さんほん", "三本"),
@@ -756,7 +828,78 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("きゅうぼん", "九本"),
     ("みつ", "みっつ"),
     ("みつ", "三つ"),
+    // Clock hours (ni-time). ななじ is accepted for 七時 — not listed here.
+    ("よんじ", "よじ"),
+    ("よんじ", "四時"),
+    ("きゅうじ", "くじ"),
+    ("きゅうじ", "九時"),
+    // Minutes (ni-time) — include one-edit near-misses that would otherwise get typo retry
+    ("いちぷん", "いっぷん"),
+    ("いちぷん", "一分"),
+    ("いっふん", "いっぷん"),
+    ("いっふん", "一分"),
+    ("さんふん", "さんぷん"),
+    ("さんふん", "三分"),
+    ("ろくふん", "ろっぷん"),
+    ("ろくふん", "六分"),
+    ("ろくぷん", "ろっぷん"),
+    ("ろくぷん", "六分"),
+    ("ろっふん", "ろっぷん"),
+    ("ろっふん", "六分"),
+    ("じゅうふん", "じゅっぷん"),
+    ("じゅうふん", "十分"),
+    ("じゅうふん", "じっぷん"),
+    ("じゅうぷん", "じゅっぷん"),
+    ("じゅうぷん", "十分"),
+    ("じゅうぷん", "じっぷん"),
+    ("じっふん", "じゅっぷん"),
+    ("じっふん", "十分"),
+    ("じっふん", "じっぷん"),
+    ("じゅっふん", "じゅっぷん"),
+    ("じゅっふん", "十分"),
+    ("じゅっふん", "じっぷん"),
+    // Classic minute misreadings (distance-1 from accepted ぷん forms)
+    ("さんぶん", "さんぷん"),
+    ("さんぶん", "三分"),
+    ("いぷん", "いっぷん"),
+    ("いぷん", "一分"),
+    ("ろぷん", "ろっぷん"),
+    ("ろぷん", "六分"),
+    ("じゅぷん", "じゅっぷん"),
+    ("じゅぷん", "十分"),
+    ("じゅぷん", "じっぷん"),
+    ("じぷん", "じゅっぷん"),
+    ("じぷん", "十分"),
+    ("じぷん", "じっぷん"),
+    // masu-form formation mistakes (Unit 3) — belt-and-suspenders; structural
+    // stem-boundary guard also blocks these and many more verb × ending pairs.
+    ("くます", "きます"),
+    ("くます", "来ます"),
+    ("こます", "きます"),
+    ("こます", "来ます"),
+    ("くました", "きました"),
+    ("くました", "来ました"),
+    ("こました", "きました"),
+    ("こました", "来ました"),
+    ("くません", "きません"),
+    ("くません", "来ません"),
+    ("こません", "きません"),
+    ("こません", "来ません"),
+    ("くませんでした", "きませんでした"),
+    ("くませんでした", "来ませんでした"),
+    ("こませんでした", "きませんでした"),
+    ("こませんでした", "来ませんでした"),
+    ("すます", "します"),
+    ("するます", "します"),
+    ("かえます", "かえります"),
+    ("かえます", "帰ります"),
+    ("帰ます", "帰ります"),
+    ("かえませんでした", "かえりませんでした"),
+    ("かえませんでした", "帰りませんでした"),
+    ("帰ませんでした", "帰りませんでした"),
 ];
+// Note: じっぷん is a valid alternate of じゅっぷん — do not list it as incorrect.
+// Note: ななじ is accepted for 七時 (textbook しちじ remains canonical).
 
 fn is_known_incorrect_form(norm_in: &str, targets: &[String]) -> bool {
     KNOWN_INCORRECT_FORMS.iter().any(|(wrong, correct)| {
@@ -852,7 +995,13 @@ pub fn grade_answer(
         }
     }
 
-    // 5. Minor 1-character kana typo on answers of length >= 3
+    // 5. Masu-form stem/formation errors at the polite-ending boundary → hard Incorrect
+    // (食べります, 帰えます, 読ます, 食べるます, … must not get typo forgiveness).
+    if targets.iter().any(|t| is_masu_stem_boundary_error(&norm_in, t)) {
+        return GradeOutcome::Incorrect;
+    }
+
+    // 6. Minor 1-character kana typo on answers of length >= 3
     // Skip when the edit touches a particle/morpheme, or when the input is a valid
     // accepted form of a *different* grammar point in the curriculum.
     if norm_in.chars().count() >= 3 && !is_other_curriculum_form(&norm_in, &targets) {
@@ -1110,6 +1259,208 @@ mod tests {
             grade_answer("みつ", "三つ", &["みっつ".into()], ""),
             GradeOutcome::Incorrect
         );
+
+        // Near-misses that would otherwise get Levenshtein-1 typo forgiveness
+        assert_eq!(
+            grade_answer("さんふん", "三分", &["さんぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("いちぷん", "一分", &["いっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("じゅうぷん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("ろくぷん", "六分", &["ろっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("いっふん", "一分", &["いっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("じゅっふん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("じっふん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("ろっふん", "六分", &["ろっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        // Classic minute misreadings vs kana and kanji targets
+        assert_eq!(
+            grade_answer("さんぶん", "三分", &["さんぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("さんぶん", "さんぷん", &[], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("いぷん", "一分", &["いっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("いぷん", "いっぷん", &[], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("ろぷん", "六分", &["ろっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("ろぷん", "ろっぷん", &[], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("じゅぷん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("じゅぷん", "じゅっぷん", &["じっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("じぷん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("じぷん", "じっぷん", &["じゅっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        // じっぷん is a valid alternate reading, not a known-incorrect form
+        assert!(matches!(
+            grade_answer("じっぷん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
+            GradeOutcome::Correct { .. }
+        ));
+        // ななじ is accepted for 七時 (textbook しちじ remains canonical)
+        assert!(matches!(
+            grade_answer("ななじ", "七時", &["しちじ".into(), "ななじ".into()], ""),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer("しちじ", "七時", &["しちじ".into(), "ななじ".into()], ""),
+            GradeOutcome::Correct { .. }
+        ));
+
+        // masu-form formation mistakes must not get typo forgiveness
+        assert_eq!(
+            grade_answer("くます", "来ます", &["きます".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("こます", "来ます", &["きます".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("こました", "来ました", &["きました".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("くました", "来ました", &["きました".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("こません", "来ません", &["きません".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        // Stem-boundary / dictionary-form mistakes (distance-1 near-misses)
+        assert_eq!(
+            grade_answer("食べります", "食べます", &["たべます".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("たべります", "食べます", &["たべます".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("帰えます", "帰ります", &["かえります".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("帰えませんでした", "帰りませんでした", &["かえりませんでした".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("読ます", "読みます", &["よみます".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("行ません", "行きません", &["いきません".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("買ます", "買います", &["かいます".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("すます", "します", &[], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("食べるます", "食べます", &["たべます".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("かえます", "帰ります", &["かえります".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("帰ます", "帰ります", &["かえります".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("かえませんでした", "帰りませんでした", &["かえりませんでした".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("帰ませんでした", "帰りませんでした", &["かえりませんでした".into()], ""),
+            GradeOutcome::Incorrect
+        );
+
+        // Correct masu answers (kanji + kana alts) still grade Correct
+        assert!(matches!(
+            grade_answer("食べます", "食べます", &["たべます".into()], ""),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer("たべます", "食べます", &["たべます".into()], ""),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer("帰ります", "帰ります", &["かえります".into()], ""),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer("かえります", "帰ります", &["かえります".into()], ""),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer("します", "します", &[], ""),
+            GradeOutcome::Correct { .. }
+        ));
+
+        // Non-boundary one-char slip still gets normal typo treatment
+        match grade_answer("かあります", "帰ります", &["かえります".into()], "") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "typo"),
+            other => panic!("expected typo AlmostRight for mid-stem slip, got {:?}", other),
+        }
+
+        // に / へ movement destination cards accept either particle
+        assert!(matches!(
+            grade_answer("へ", "に", &["へ".into()], "go to school"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer("に", "へ", &["に".into()], "go to school"),
+            GradeOutcome::Correct { .. }
+        ));
 
         // Wrong grammar form — not Correct
         assert!(!matches!(
