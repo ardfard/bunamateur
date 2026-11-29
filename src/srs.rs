@@ -586,11 +586,8 @@ const CONFUSABLE_GRAMMAR: &[(&str, &str, &str)] = &[
         "にとって",
         "Close particle pair: toward/against vs for someone's perspective.",
     ),
-    (
-        "前に",
-        "あとで",
-        "Opposite timeline: before vs after — check the verb form this sentence needs.",
-    ),
+    // Note: bare 前に↔あとで dropped (P2-14) — formation is covered by KNOWN_INCORRECT
+    // and stem-aware てから↔たあとで AlmostRight; wrong linker on a cloze is hard Incorrect.
     (
         "わけではない",
         "わけにはいかない",
@@ -616,48 +613,8 @@ const CONFUSABLE_GRAMMAR: &[(&str, &str, &str)] = &[
         "にもかかわらず",
         "Watch the も: 'despite' and 'regardless of' are different grammar points.",
     ),
-    // Unit 8: experience たことがある vs bare/dictionary ことがある ("sometimes")
-    (
-        "たことがある",
-        "ことがある",
-        "Dictionary form marks 'sometimes happens'; life experience needs the past-marked experience pattern.",
-    ),
-    (
-        "たことがあります",
-        "ことがあります",
-        "Dictionary form marks 'sometimes happens'; life experience needs the past-marked experience pattern.",
-    ),
-    // Unit 8: まだ〜ていません (not yet) vs 〜ませんでした (did not)
-    (
-        "まだ食べていません",
-        "まだ食べませんでした",
-        "Not-yet uses the incomplete te-iru negative — past polite negative means 'did not', not 'not yet'.",
-    ),
-    (
-        "まだたべていません",
-        "まだたべませんでした",
-        "Not-yet uses the incomplete te-iru negative — past polite negative means 'did not', not 'not yet'.",
-    ),
-    (
-        "まだ行っていません",
-        "まだ行きませんでした",
-        "Not-yet uses the incomplete te-iru negative — past polite negative means 'did not', not 'not yet'.",
-    ),
-    (
-        "まだいっていません",
-        "まだいきませんでした",
-        "Not-yet uses the incomplete te-iru negative — past polite negative means 'did not', not 'not yet'.",
-    ),
-    (
-        "まだ行っていません",
-        "まだ行ませんでした",
-        "Not-yet uses the incomplete te-iru negative — past polite negative means 'did not', not 'not yet'.",
-    ),
-    (
-        "まだいっていません",
-        "まだいませんでした",
-        "Not-yet uses the incomplete te-iru negative — past polite negative means 'did not', not 'not yet'.",
-    ),
+    // Unit 8 たことがある / まだ〜ていません: handled by stem-aware / generic
+    // checks in grade_answer (not bare CONFUSABLE ends_with — those over-matched).
 ];
 
 fn matches_any_target(candidate: &str, targets: &[String]) -> bool {
@@ -1958,9 +1915,13 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("しなくでください", "しないでください"),
     ("しないてください", "しないでください"),
     // =================== Unit 8 time / experience / simultaneous ===================
-    // 前に needs dictionary form (not た-form)
+    // 前に needs dictionary form (not た-form). Cover kanji/kana/mixed targets.
     ("行った前に", "行く前に"),
     ("いったまえに", "いくまえに"),
+    ("行ったまえに", "行くまえに"),
+    ("いったまえに", "行くまえに"),
+    ("行った前に", "いくまえに"),
+    ("いった前に", "行く前に"),
     ("食べた前に", "食べる前に"),
     ("たべたまえに", "たべるまえに"),
     ("来た前に", "来る前に"),
@@ -1975,7 +1936,10 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("いくあとで", "いったあとで"),
     ("する後で", "した後で"),
     ("するあとで", "したあとで"),
-    // ながら needs ます-stem (not dictionary / て-form). しながら is correct — do not list.
+    ("終わる後で", "終わった後で"),
+    ("終わるあとで", "終わったあとで"),
+    ("おわるあとで", "おわったあとで"),
+    // ながら needs ます-stem (not dictionary / て-form / polite). しながら is correct — do not list.
     ("食べるながら", "食べながら"),
     ("たべるながら", "たべながら"),
     ("食べてながら", "食べながら"),
@@ -1988,6 +1952,23 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("きくながら", "ききながら"),
     ("聞いてながら", "聞きながら"),
     ("きいてながら", "ききながら"),
+    ("見るながら", "見ながら"),
+    ("みてながら", "みながら"),
+    ("みるながら", "みながら"),
+    ("見ますながら", "見ながら"),
+    ("飲むながら", "飲みながら"),
+    ("飲むながら", "のみながら"),
+    ("のんでながら", "飲みながら"),
+    ("のんでながら", "のみながら"),
+    ("のむながら", "のみながら"),
+    ("のむながら", "飲みながら"),
+    // たり needs た-form host (not dictionary / ます-stem). Targets from tari seeds.
+    ("読むたり", "読んだり"),
+    ("よむたり", "よんだり"),
+    ("読みたり", "読んだり"),
+    ("見るたり", "見たり"),
+    ("行くたり", "行ったり"),
+    ("買うたり", "買ったり"),
     // Note: ×行ったりする (single たり) is grammatical — do NOT list in KNOWN_INCORRECT.
 ];
 // Note: じっぷん is a valid alternate of じゅっぷん — do not list it as incorrect.
@@ -2001,6 +1982,170 @@ fn is_known_incorrect_form(norm_in: &str, targets: &[String]) -> bool {
         let c = normalize_jp(correct);
         norm_in == w && targets.contains(&c)
     })
+}
+
+/// Strip てから / でから host stem (non-empty).
+fn strip_te_kara_stem(s: &str) -> Option<&str> {
+    for end in ["てから", "でから"] {
+        if let Some(stem) = s.strip_suffix(end)
+            && !stem.is_empty()
+        {
+            return Some(stem);
+        }
+    }
+    None
+}
+
+/// Strip たあとで / だあとで / たあと / だあと host stem (non-empty).
+/// Call on normalize_jp output so 後で has already folded to あとで.
+fn strip_ta_ato_stem(s: &str) -> Option<&str> {
+    for end in ["たあとで", "だあとで", "たあと", "だあと"] {
+        if let Some(stem) = s.strip_suffix(end)
+            && !stem.is_empty()
+        {
+            return Some(stem);
+        }
+    }
+    None
+}
+
+/// Stem-aware てから ↔ たあとで near-miss (same host stem, swapped linker).
+fn is_te_kara_ato_de_near_miss(a: &str, b: &str) -> bool {
+    match (
+        strip_te_kara_stem(a),
+        strip_ta_ato_stem(a),
+        strip_te_kara_stem(b),
+        strip_ta_ato_stem(b),
+    ) {
+        (Some(te), None, None, Some(ato)) | (None, Some(ato), Some(te), None) => te == ato,
+        _ => false,
+    }
+}
+
+fn ends_with_ta_koto_ga_aru(s: &str) -> bool {
+    s.ends_with("たことがある")
+        || s.ends_with("だことがある")
+        || s.ends_with("たことがあります")
+        || s.ends_with("だことがあります")
+}
+
+fn ends_with_koto_ga_aru(s: &str) -> bool {
+    s.ends_with("ことがあります") || s.ends_with("ことがある")
+}
+
+/// Dictionary-host ことがある ("sometimes") vs experience たことがある.
+/// Both ending in たことがある with different stems must NOT match (wrong verb).
+fn is_ta_koto_ga_aru_near_miss(norm_in: &str, target: &str) -> bool {
+    let in_exp = ends_with_ta_koto_ga_aru(norm_in);
+    let t_exp = ends_with_ta_koto_ga_aru(target);
+    if in_exp && t_exp {
+        return false; // same pattern, possibly different verb → fall through
+    }
+    let in_bare = ends_with_koto_ga_aru(norm_in) && !in_exp;
+    let t_bare = ends_with_koto_ga_aru(target) && !t_exp;
+    (t_exp && in_bare) || (in_exp && t_bare)
+}
+
+/// Generic まだ〜ていません / ていない vs まだ〜ませんでした / なかった.
+/// Guards against いる (remainder `い`) so まだいませんでした is not forgiven.
+fn is_mada_not_yet_near_miss(norm_in: &str, target: &str) -> bool {
+    fn teiru_neg(s: &str) -> bool {
+        s.starts_with("まだ")
+            && (s.ends_with("ていません")
+                || s.ends_with("でいません")
+                || s.ends_with("ていない")
+                || s.ends_with("でいない"))
+    }
+    fn past_neg_ok(s: &str) -> bool {
+        let Some(rest) = s.strip_prefix("まだ") else {
+            return false;
+        };
+        for end in ["ませんでした", "なかった"] {
+            if let Some(stem) = rest.strip_suffix(end)
+                && !stem.is_empty()
+                && stem != "い"
+            {
+                return true;
+            }
+        }
+        false
+    }
+    (teiru_neg(target) && past_neg_ok(norm_in)) || (teiru_neg(norm_in) && past_neg_ok(target))
+}
+
+fn strip_toki_host(s: &str) -> Option<&str> {
+    s.strip_suffix("とき")
+        .or_else(|| s.strip_suffix("時"))
+        .filter(|h| !h.is_empty())
+}
+
+fn past_verb_stem_key(host: &str) -> Option<String> {
+    if host == "した" {
+        return Some("し".to_string());
+    }
+    if host == "きた" {
+        return Some("き".to_string());
+    }
+    if host == "来た" {
+        return Some("来".to_string());
+    }
+    for end in ["った", "んだ", "いた", "いだ", "した", "た", "だ"] {
+        if let Some(stem) = host.strip_suffix(end)
+            && !stem.is_empty()
+        {
+            return Some(stem.to_string());
+        }
+    }
+    None
+}
+
+fn dict_verb_stem_key(host: &str) -> Option<String> {
+    if host == "する" {
+        return Some("し".to_string());
+    }
+    if host == "くる" {
+        return Some("き".to_string());
+    }
+    if host == "来る" {
+        return Some("来".to_string());
+    }
+    let mut chars: Vec<char> = host.chars().collect();
+    if chars.len() < 2 {
+        return None;
+    }
+    let last = *chars.last()?;
+    if DICT_FORM_U_ROW.contains(&last) {
+        chars.pop();
+        return Some(chars.into_iter().collect());
+    }
+    None
+}
+
+/// Same-verb dictionary+とき ↔ た+とき relative-tense near-miss.
+fn is_toki_relative_tense_near_miss(a: &str, b: &str) -> bool {
+    let Some(ha) = strip_toki_host(a) else {
+        return false;
+    };
+    let Some(hb) = strip_toki_host(b) else {
+        return false;
+    };
+    let a_past = past_verb_stem_key(ha);
+    let b_past = past_verb_stem_key(hb);
+    match (a_past.is_some(), b_past.is_some()) {
+        (true, false) => {
+            let Some(dict) = dict_verb_stem_key(hb) else {
+                return false;
+            };
+            a_past.as_ref() == Some(&dict)
+        }
+        (false, true) => {
+            let Some(dict) = dict_verb_stem_key(ha) else {
+                return false;
+            };
+            b_past.as_ref() == Some(&dict)
+        }
+        _ => false,
+    }
 }
 
 /// Grades a learner's answer with contextual nuance detection (politeness/register, tense,
@@ -2109,6 +2254,48 @@ pub fn grade_answer(
                 category: "synonym",
             };
         }
+    }
+
+    // 4b. Unit 8 stem-aware / generic near-misses (before typo forgiveness)
+    // てから ↔ たあとで (same host stem; card drills the two sequencers)
+    if targets
+        .iter()
+        .any(|t| is_te_kara_ato_de_near_miss(&norm_in, t))
+    {
+        return GradeOutcome::AlmostRight {
+            hint: "Almost! This card drills てから (finish X, then Y) vs たあとで (after X) — check which linker this sentence wants.".to_string(),
+            category: "synonym",
+        };
+    }
+    // たことがある (experience) vs dictionary ことがある ("sometimes")
+    if targets
+        .iter()
+        .any(|t| is_ta_koto_ga_aru_near_miss(&norm_in, t))
+    {
+        return GradeOutcome::AlmostRight {
+            hint: "Almost! Dictionary form marks 'sometimes happens'; life experience needs the past-marked experience pattern.".to_string(),
+            category: "synonym",
+        };
+    }
+    // まだ〜ていません (not yet) vs まだ〜ませんでした / なかった (did not)
+    if targets
+        .iter()
+        .any(|t| is_mada_not_yet_near_miss(&norm_in, t))
+    {
+        return GradeOutcome::AlmostRight {
+            hint: "Almost! Not-yet uses the incomplete te-iru negative — past polite negative means 'did not', not 'not yet'.".to_string(),
+            category: "synonym",
+        };
+    }
+    // とき relative tense: dictionary+とき ↔ た+とき (same verb stem)
+    if targets
+        .iter()
+        .any(|t| is_toki_relative_tense_near_miss(&norm_in, t))
+    {
+        return GradeOutcome::AlmostRight {
+            hint: "Almost! Check relative tense inside とき — dictionary form means the とき event is not finished yet; past means it already is.".to_string(),
+            category: "tense",
+        };
     }
 
     // 5. Masu-form / て-form stem/formation errors at the conjugation boundary → hard Incorrect
@@ -3531,20 +3718,41 @@ mod tests {
 
     #[test]
     fn test_unit8_time_experience_grading() {
-        // Hard Incorrect: 前に / あとで / ながら formation mistakes
+        // Hard Incorrect: 前に / あとで / ながら / たり formation mistakes
         for (input, target) in [
             ("行った前に", "行く前に"),
             ("食べた前に", "食べる前に"),
             ("いったまえに", "いくまえに"),
+            ("行ったまえに", "行くまえに"),
             ("食べる後で", "食べた後で"),
             ("食べるあとで", "食べたあとで"),
             ("たべるあとで", "たべたあとで"),
+            ("終わる後で", "終わった後で"),
+            ("終わるあとで", "終わったあとで"),
+            ("おわるあとで", "おわったあとで"),
             ("食べるながら", "食べながら"),
             ("食べてながら", "食べながら"),
             ("行くながら", "行きながら"),
             ("行ってながら", "行きながら"),
             ("聞くながら", "聞きながら"),
             ("きくながら", "ききながら"),
+            ("見るながら", "見ながら"),
+            ("みてながら", "みながら"),
+            ("みるながら", "みながら"),
+            ("見ますながら", "見ながら"),
+            ("飲むながら", "飲みながら"),
+            ("のんでながら", "のみながら"),
+            ("読むたり", "読んだり"),
+            ("よむたり", "よんだり"),
+            ("読みたり", "読んだり"),
+            ("見るたり", "見たり"),
+            ("行くたり", "行ったり"),
+            ("買うたり", "買ったり"),
+            // Wrong verb for てから ↔ たあとで (stems differ)
+            ("食べたあとで", "洗ってから"),
+            // Wrong verb for experience たことがある
+            ("食べたことがある", "行ったことがある"),
+            ("食べたことがあります", "行ったことがあります"),
         ] {
             assert_eq!(
                 grade_answer(input, target, &[], "unit8"),
@@ -3579,12 +3787,14 @@ mod tests {
             }
         }
 
-        // AlmostRight: まだ〜ませんでした vs まだ〜ていません (not yet)
+        // AlmostRight: まだ〜ませんでした / なかった vs まだ〜ていません / ていない
         for (input, target) in [
             ("まだ食べませんでした", "まだ食べていません"),
             ("まだたべませんでした", "まだたべていません"),
             ("まだ行きませんでした", "まだ行っていません"),
-            ("まだ行ませんでした", "まだ行っていません"),
+            ("まだ見ませんでした", "まだ見ていない"),
+            ("まだしませんでした", "まだしていません"),
+            ("まだ見なかった", "まだ見ていない"),
         ] {
             match grade_answer(input, target, &[], "unit8 mou-mada") {
                 GradeOutcome::AlmostRight { category, hint } => {
@@ -3604,18 +3814,93 @@ mod tests {
                 ),
             }
         }
+        // いる trap: まだいませんでした must NOT forgive against まだいっていません
+        assert_eq!(
+            grade_answer(
+                "まだいませんでした",
+                "まだいっていません",
+                &[],
+                "unit8 mou-mada"
+            ),
+            GradeOutcome::Incorrect,
+            "まだいませんでした vs まだいっていません must not be AlmostRight"
+        );
 
-        // Correct: canonical Unit 8 forms
+        // AlmostRight: stem-aware てから ↔ たあとで / た後で / たあと
+        for (input, target) in [
+            ("したあとで", "してから"),
+            ("してから", "したあとで"),
+            ("飲んだあとで", "飲んでから"),
+            ("飲んでから", "飲んだあとで"),
+            ("洗った後で", "洗ってから"),
+            ("洗ってから", "洗った後で"),
+            ("したあと", "してから"),
+        ] {
+            match grade_answer(input, target, &[], "unit8 te-kara-ato") {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(
+                        category, "synonym",
+                        "{input} vs {target} should be synonym AlmostRight"
+                    );
+                    assert!(
+                        hint.contains("てから") || hint.contains("あとで"),
+                        "hint should mention てから vs たあとで: {hint}"
+                    );
+                }
+                other => panic!(
+                    "expected synonym AlmostRight for {input} vs {target}, got {other:?}"
+                ),
+            }
+        }
+
+        // AlmostRight: toki relative tense (dictionary ↔ past, same stem)
+        for (input, target) in [
+            ("出たとき", "出るとき"),
+            ("出るとき", "出たとき"),
+            ("帰ったとき", "帰るとき"),
+            ("帰るとき", "帰ったとき"),
+            ("出た時", "出るとき"),
+        ] {
+            match grade_answer(input, target, &[], "unit8 toki") {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(
+                        category, "tense",
+                        "{input} vs {target} should be tense AlmostRight"
+                    );
+                    assert!(
+                        hint.contains("とき") || hint.contains("tense") || hint.contains("relative"),
+                        "hint should mention relative tense / とき: {hint}"
+                    );
+                }
+                other => panic!(
+                    "expected tense AlmostRight for {input} vs {target}, got {other:?}"
+                ),
+            }
+        }
+
+        // Correct: canonical Unit 8 forms (including new primaries/alts)
         for (input, target) in [
             ("行く前に", "行く前に"),
+            ("食べる前に", "食べる前に"),
+            ("いくまえに", "いくまえに"),
             ("食べたあとで", "食べたあとで"),
             ("食べた後で", "食べたあとで"),
+            ("したあと", "したあと"),
             ("食べながら", "食べながら"),
+            ("見ながら", "見ながら"),
+            ("みながら", "みながら"),
             ("しながら", "しながら"),
             ("行ったり来たりする", "行ったり来たりする"),
             ("行ったことがある", "行ったことがある"),
+            ("行ったことがあります", "行ったことがあります"),
             ("まだ食べていません", "まだ食べていません"),
+            ("まだしていません", "まだしていません"),
             ("もう食べました", "もう食べました"),
+            ("してから", "してから"),
+            ("飲んでから", "飲んでから"),
+            ("のんでから", "のんでから"),
+            ("出るとき", "出るとき"),
+            ("帰ったとき", "帰ったとき"),
         ] {
             assert!(
                 matches!(
