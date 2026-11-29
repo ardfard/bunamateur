@@ -762,24 +762,48 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("よんじ", "四時"),
     ("きゅうじ", "くじ"),
     ("きゅうじ", "九時"),
-    // Minutes (ni-time)
+    // Minutes (ni-time) — include one-edit near-misses that would otherwise get typo retry
     ("いちぷん", "いっぷん"),
     ("いちぷん", "一分"),
+    ("いっふん", "いっぷん"),
+    ("いっふん", "一分"),
     ("さんふん", "さんぷん"),
     ("さんふん", "三分"),
     ("ろくふん", "ろっぷん"),
     ("ろくふん", "六分"),
+    ("ろくぷん", "ろっぷん"),
+    ("ろくぷん", "六分"),
+    ("ろっふん", "ろっぷん"),
+    ("ろっふん", "六分"),
     ("じゅうふん", "じゅっぷん"),
     ("じゅうふん", "十分"),
     ("じゅうふん", "じっぷん"),
+    ("じゅうぷん", "じゅっぷん"),
+    ("じゅうぷん", "十分"),
+    ("じゅうぷん", "じっぷん"),
     ("じっふん", "じゅっぷん"),
     ("じっふん", "十分"),
     ("じっふん", "じっぷん"),
+    ("じゅっふん", "じゅっぷん"),
+    ("じゅっふん", "十分"),
+    ("じゅっふん", "じっぷん"),
     // masu-form formation mistakes (Unit 3)
     ("くます", "きます"),
     ("くます", "来ます"),
     ("こます", "きます"),
     ("こます", "来ます"),
+    ("くました", "きました"),
+    ("くました", "来ました"),
+    ("こました", "きました"),
+    ("こました", "来ました"),
+    ("くません", "きません"),
+    ("くません", "来ません"),
+    ("こません", "きません"),
+    ("こません", "来ません"),
+    ("くませんでした", "きませんでした"),
+    ("くませんでした", "来ませんでした"),
+    ("こませんでした", "きませんでした"),
+    ("こませんでした", "来ませんでした"),
     ("するます", "します"),
     ("かえます", "かえります"),
     ("かえます", "帰ります"),
@@ -1144,29 +1168,29 @@ mod tests {
             GradeOutcome::Incorrect
         );
 
-        // Clock / minute misreadings (ni-time) must not get typo forgiveness
-        assert_eq!(
-            grade_answer("よんじ", "四時", &["よじ".into()], ""),
-            GradeOutcome::Incorrect
-        );
-        assert_eq!(
-            grade_answer("きゅうじ", "九時", &["くじ".into()], ""),
-            GradeOutcome::Incorrect
-        );
-        assert_eq!(
-            grade_answer("いちぷん", "一分", &["いっぷん".into()], ""),
-            GradeOutcome::Incorrect
-        );
+        // Near-misses that would otherwise get Levenshtein-1 typo forgiveness
         assert_eq!(
             grade_answer("さんふん", "三分", &["さんぷん".into()], ""),
             GradeOutcome::Incorrect
         );
         assert_eq!(
-            grade_answer("ろくふん", "六分", &["ろっぷん".into()], ""),
+            grade_answer("じゅうぷん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
             GradeOutcome::Incorrect
         );
         assert_eq!(
-            grade_answer("じゅうふん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
+            grade_answer("ろくぷん", "六分", &["ろっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("いっふん", "一分", &["いっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("じゅっふん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("ろっふん", "六分", &["ろっぷん".into()], ""),
             GradeOutcome::Incorrect
         );
         // じっぷん is a valid alternate reading, not a known-incorrect form
@@ -1191,6 +1215,18 @@ mod tests {
         );
         assert_eq!(
             grade_answer("こます", "来ます", &["きます".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("こました", "来ました", &["きました".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("くました", "来ました", &["きました".into()], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("こません", "来ません", &["きません".into()], ""),
             GradeOutcome::Incorrect
         );
         assert_eq!(

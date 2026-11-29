@@ -99,15 +99,6 @@
       "ex_a_en": "I go by bus.",
       "ex_b_ruby": "[学校|がっこう]に[行|い]きます。",
       "ex_b_en": "I go to school."
-    },
-    {
-      "other_slug": null,
-      "label": "で means vs で place",
-      "summary": "Same particle: place of action vs tool/transport/language.",
-      "ex_a_ruby": "バスで[行|い]きます。",
-      "ex_a_en": "I go by bus.",
-      "ex_b_ruby": "[図書館|としょかん]で[勉強|べんきょう]します。",
-      "ex_b_en": "I study at the library."
     }
   ],
   "examples": [

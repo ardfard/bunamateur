@@ -92,13 +92,13 @@
       "ex_b_en": "I go to school. (へ)"
     },
     {
-      "other_slug": null,
+      "other_slug": "he-direction",
       "label": "へ direction (also OK: に)",
-      "summary": "へ marks direction toward a place; for basic movement it pairs with に as both-OK.",
-      "ex_a_ruby": "[駅|えき]へ[行|い]きます。",
-      "ex_a_en": "I go to the station. (へ = え)",
-      "ex_b_ruby": "[駅|えき]に[行|い]きます。",
-      "ex_b_en": "I go to the station. (に)"
+      "summary": "へ marks direction. に also works for go / come / return.",
+      "ex_a_ruby": "[学校|がっこう]へ[行|い]きます。",
+      "ex_a_en": "I go toward school.",
+      "ex_b_ruby": "[学校|がっこう]に[行|い]きます。",
+      "ex_b_en": "I go to school."
     },
     {
       "other_slug": null,
@@ -108,24 +108,6 @@
       "ex_a_en": "I go to school. (both OK)",
       "ex_b_ruby": "[七時|しちじ]に[起|お]きます。",
       "ex_b_en": "I get up at seven. (に only — not ×へ)"
-    },
-    {
-      "other_slug": null,
-      "label": "に destination (also OK: へ)",
-      "summary": "に marks the destination of movement. へ also works for go / come / return.",
-      "ex_a_ruby": "[学校|がっこう]に[行|い]きます。",
-      "ex_a_en": "I go to school.",
-      "ex_b_ruby": "[学校|がっこう]へ[行|い]きます。",
-      "ex_b_en": "I go toward school."
-    },
-    {
-      "other_slug": "he-direction",
-      "label": "へ direction (also OK: に)",
-      "summary": "へ marks direction. に also works for go / come / return.",
-      "ex_a_ruby": "[学校|がっこう]へ[行|い]きます。",
-      "ex_a_en": "I go toward school.",
-      "ex_b_ruby": "[学校|がっこう]に[行|い]きます。",
-      "ex_b_en": "I go to school."
     }
   ],
   "examples": [
