@@ -92,7 +92,7 @@
       "ex_b_en": "He should already be at the station (logical expectation)"
     },
     {
-      "other_slug": null,
+      "other_slug": "deshou",
       "label": "かもしれない vs でしょう",
       "summary": "かもしれない ≈ 50% \"might\"; でしょう is a more confident probability / speaker's prediction.",
       "ex_a_ruby": "[明日|あした]は[雨|あめ]が[降|ふ]るかもしれません。",

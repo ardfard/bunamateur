@@ -1,0 +1,269 @@
+{
+  "meaning": "probably · I suppose · right?",
+  "gist": "Plain form + でしょう: speaker's probability or soft prediction (明日は雨でしょう). No だ before でしょう after nouns / な-adj (学生でしょう / 静かでしょう). Rising でしょう？ seeks confirmation. Casual note: でしょ？ Plain counterpart: だろう (often men's speech / writing).",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb plain",
+        "Vる / Vた / Vない + でしょう",
+        "[行|い]くでしょう / [行|い]ったでしょう"
+      ],
+      [
+        "い-adjective",
+        "い-adj + でしょう",
+        "[高|たか]いでしょう"
+      ],
+      [
+        "Noun / な-adj",
+        "stem + でしょう (no だ)",
+        "[学生|がくせい]でしょう / [静|しず]かでしょう"
+      ],
+      [
+        "Confirmation",
+        "…でしょう？ (rising)",
+        "[明日|あした]は[雨|あめ]でしょう？"
+      ],
+      [
+        "Plain counterpart",
+        "…だろう",
+        "[明日|あした]は[雨|あめ]だろう"
+      ]
+    ],
+    "note": "Never put だ before でしょう (×学生だでしょう / ×静かだでしょう). Host is plain, not ます (×行きますでしょう). Casual spoken confirmation often shortens to でしょ？"
+  },
+  "explanation": "でしょう softens a prediction or judgment: 明日は雨でしょう = \"It will probably rain tomorrow.\" Attach it to a plain form: 行くでしょう, 高いでしょう, 学生でしょう, 静かでしょう. Nouns and な-adjectives do not take だ before でしょう — ×学生だでしょう and ×静かだでしょう are wrong here. Rising でしょう？ checks with the listener (\"…right?\"). The plain counterpart is だろう (明日は雨だろう), common in writing and often associated with men's casual speech. A useful note: だろうと思います stacks probability inside an opinion, but the core pattern for this lesson is plain + でしょう / だろう. Do not confuse strength with かもしれない (weaker \"might\") — that contrast is below.",
+  "senses": [
+    {
+      "label": "Probability / prediction",
+      "body": "Speaker judges something as likely.",
+      "example_ruby": "[明日|あした]は[雨|あめ]でしょう。",
+      "example_en": "It will probably rain tomorrow."
+    },
+    {
+      "label": "Noun / な-adj + でしょう (no だ)",
+      "body": "Bare stem before でしょう.",
+      "example_ruby": "[田中|たなか]さんは[学生|がくせい]でしょう。",
+      "example_en": "Tanaka-san is probably a student."
+    },
+    {
+      "label": "Confirmation でしょう？",
+      "body": "Rising intonation seeks agreement.",
+      "example_ruby": "[今日|きょう]は[暑|あつ]いでしょう？",
+      "example_en": "It's hot today, isn't it?"
+    },
+    {
+      "label": "だろう · plain counterpart",
+      "body": "Same meaning; more plain / written / often men's speech.",
+      "example_ruby": "[彼|かれ]はもう[家|いえ]に[着|つ]いただろう。",
+      "example_en": "He's probably already home."
+    }
+  ],
+  "register_context": "でしょう is the neutral-polite default in class, weather talk, and careful speech. だろう is plain: common in writing, internal thought, and casual men's speech. Spoken confirmation often shortens to でしょ？ (あした来るでしょ？). だろうと思います is a soft opinion wrapper you will meet in conversation; master plain + でしょう first.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[田中|たなか]さんは[学生|がくせい]だでしょう。",
+      "right_ruby": "[田中|たなか]さんは[学生|がくせい]でしょう。",
+      "why": "Nouns take bare stem + でしょう — no だ before でしょう."
+    },
+    {
+      "wrong_ruby": "この[部屋|へや]は[静|しず]かだでしょう。",
+      "right_ruby": "この[部屋|へや]は[静|しず]かでしょう。",
+      "why": "な-adjectives also drop だ before でしょう: 静かでしょう."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[明日|あした][行|い]きますでしょう。",
+      "right_ruby": "[彼|かれ]は[明日|あした][行|い]くでしょう。",
+      "why": "Host must be plain form (行く), not ます-form."
+    },
+    {
+      "wrong_ruby": "[明日|あした]は[雨|あめ]が[降|ふ]るだでしょう。",
+      "right_ruby": "[明日|あした]は[雨|あめ]が[降|ふ]るでしょう。",
+      "why": "Verbs attach bare plain form + でしょう — no だ."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "kamo-shirenai",
+      "label": "でしょう vs かもしれない",
+      "summary": "でしょう is a more confident probability. かもしれない is a weaker \"might\" (~50%).",
+      "ex_a_ruby": "[明日|あした]は[雨|あめ]が[降|ふ]るでしょう。",
+      "ex_a_en": "It will probably rain tomorrow.",
+      "ex_b_ruby": "[明日|あした]は[雨|あめ]が[降|ふ]るかもしれません。",
+      "ex_b_en": "It might rain tomorrow."
+    },
+    {
+      "other_slug": "hazu-da",
+      "label": "でしょう vs はずだ",
+      "summary": "でしょう is the speaker's probability guess. はずだ is a stronger expectation from facts or a schedule.",
+      "ex_a_ruby": "[彼|かれ]はもう[着|つ]いているでしょう。",
+      "ex_a_en": "He's probably already there.",
+      "ex_b_ruby": "[彼|かれ]はもう[着|つ]いているはずです。",
+      "ex_b_en": "He should already be there (based on the timetable)."
+    },
+    {
+      "other_slug": "to-omou",
+      "label": "でしょう vs と思う",
+      "summary": "でしょう softens a prediction. と思う frames the clause as your opinion.",
+      "ex_a_ruby": "[明日|あした]は[晴|は]れるでしょう。",
+      "ex_a_en": "It will probably be sunny tomorrow.",
+      "ex_b_ruby": "[明日|あした]は[晴|は]れると[思|おも]います。",
+      "ex_b_en": "I think it will be sunny tomorrow."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[明日|あした]は[雨|あめ]でしょう。",
+      "english": "It will probably rain tomorrow.",
+      "note": "prediction · noun"
+    },
+    {
+      "ruby": "[彼|かれ]はもう[家|いえ]に[帰|かえ]ったでしょう。",
+      "english": "He has probably already gone home.",
+      "note": "past plain + でしょう"
+    },
+    {
+      "ruby": "このかばんは[高|たか]いでしょう。",
+      "english": "This bag is probably expensive.",
+      "note": "い-adj"
+    },
+    {
+      "ruby": "あの[町|まち]は[静|しず]かでしょう。",
+      "english": "That town is probably quiet.",
+      "note": "な-adj · no だ"
+    },
+    {
+      "ruby": "[田中|たなか]さんは[学生|がくせい]でしょう。",
+      "english": "Tanaka-san is probably a student.",
+      "note": "noun · no だ"
+    },
+    {
+      "ruby": "[今日|きょう]は[忙|いそが]しいでしょう？",
+      "english": "You're busy today, aren't you?",
+      "note": "confirmation"
+    },
+    {
+      "ruby": "[明日|あした]は[雪|ゆき]だろう。",
+      "english": "It will probably snow tomorrow.",
+      "note": "plain · だろう"
+    },
+    {
+      "ruby": "[田中|たなか]さんは[駅|えき]まで[歩|ある]くでしょう。",
+      "english": "Tanaka-san will probably walk to the station.",
+      "note": "verb plain"
+    },
+    {
+      "ruby": "[試験|しけん]はあまり[難|むずか]しくないでしょう。",
+      "english": "The exam probably won't be very hard.",
+      "note": "negative い-adj"
+    },
+    {
+      "ruby": "[来週|らいしゅう]は[山田|やまだ]さんも[暇|ひま]でしょう。",
+      "english": "Yamada-san will probably be free next week too.",
+      "note": "な-adj"
+    },
+    {
+      "ruby": "[明日|あした]は[晴|は]れるでしょうか。",
+      "english": "I wonder if it will be sunny tomorrow.",
+      "note": "でしょうか · polite wondering"
+    },
+    {
+      "ruby": "[昨日|きのう]は[寒|さむ]かったでしょう。",
+      "english": "It was probably cold yesterday.",
+      "note": "い-adj past + でしょう"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[明日|あした]の[天気|てんき]はどうですか。",
+      "english": "How's the weather tomorrow?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[雨|あめ]でしょう。[傘|かさ]を[持|も]っていったほうがいいですよ。",
+      "english": "It'll probably rain. You'd better take an umbrella."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[午後|ごご]からですか。",
+      "english": "From the afternoon?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ。[午前中|ごぜんちゅう]は[大丈夫|だいじょうぶ]でしょう。",
+      "english": "Yes. The morning should be fine."
+    },
+    {
+      "speaker": "A",
+      "ruby": "わかりました。ありがとうございます。",
+      "english": "I see. Thank you very much."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "田中さんは学生（　）。 (Tanaka-san is probably a student.)",
+      "options": [
+        "だでしょう",
+        "でしょう",
+        "ですでしょう"
+      ],
+      "answer_idx": 1,
+      "why": "Noun + でしょう with no だ."
+    },
+    {
+      "prompt": "この部屋は静か（　）。 (This room is probably quiet.)",
+      "options": [
+        "だでしょう",
+        "なでしょう",
+        "でしょう"
+      ],
+      "answer_idx": 2,
+      "why": "な-adj stem + でしょう; no だ."
+    },
+    {
+      "prompt": "\"He'll probably go tomorrow.\" — which is correct?",
+      "options": [
+        "彼は明日行きますでしょう。",
+        "彼は明日行くだでしょう。",
+        "彼は明日行くでしょう。"
+      ],
+      "answer_idx": 2,
+      "why": "Plain host 行く + でしょう; not ます and not だ."
+    },
+    {
+      "prompt": "It will probably rain tomorrow. (more confident than \"might\")",
+      "options": [
+        "明日は雨が降るかもしれません。",
+        "明日は雨が降るでしょう。",
+        "明日は雨が降るつもりです。"
+      ],
+      "answer_idx": 1,
+      "why": "Confident probability → でしょう. かもしれない is weaker \"might.\""
+    },
+    {
+      "prompt": "今日は暑い（　）？ (seeking confirmation)",
+      "options": [
+        "でしょう",
+        "かもしれません",
+        "はずです"
+      ],
+      "answer_idx": 0,
+      "why": "Rising confirmation uses でしょう？"
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-past",
+      "plain-nonpast"
+    ],
+    "next": [
+      "contrast-permission-obligation"
+    ]
+  },
+  "lesson_version": 1
+}

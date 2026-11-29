@@ -93,10 +93,10 @@ UNITS: list[dict] = [
     ["koto-ga-dekiru", "〜ことができる", "Ability and possibility", "plain-nonpast", "keep"],
     ["no-ga-jouzu", "〜のが上手 / 好き", "Turning a verb into a noun to like it or be good at it", "suki-jouzu,plain-nonpast", "keep"],
     ["hou-ga-ii", "〜ほうがいい", "Advice", "plain-past", "keep"],
-    ["sugiru", "〜すぎる", "Too much", "i-adjective,masu-form", "new"],
+    ["sugiru", "〜すぎる", "Too much", "i-adjective,masu-form", "keep"],
     ["nakereba-naranai", "〜なければならない", "Obligation; also なきゃ and ないといけない", "plain-nonpast", "keep"],
     ["nakute-mo-ii", "〜なくてもいい", "No need to", "nakereba-naranai,te-mo-ii", "keep"],
-    ["deshou", "でしょう / だろう", "Probably; checking with the listener", "plain-past", "new"],
+    ["deshou", "でしょう / だろう", "Probably; checking with the listener", "plain-past", "keep"],
   ], "contrasts": ["contrast-permission-obligation: てもいい / てはいけない / なければならない / なくてもいい as one grid"], "dojo": "", "reading": "Advice from a clinic: a short notice" },
   { "n": 10, "level": "N5", "title": "Plans, reasons and linking", "goal": "Wrap up N5: intentions, soft reasons, but-clauses.", "points": [
     ["tsumori", "〜つもり", "Intention", "plain-nonpast", "keep"],
@@ -258,6 +258,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-ni-he": "keep",
     "contrast-wa-ga-1": "keep",
     "contrast-mae-ato-tekara": "keep",
+    "contrast-permission-obligation": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

@@ -104,6 +104,15 @@
   ],
   "contrasts": [
     {
+      "other_slug": "deshou",
+      "label": "と思う vs でしょう",
+      "summary": "と思う frames the clause as your opinion. でしょう softens a prediction.",
+      "ex_a_ruby": "[明日|あした]は[晴|は]れると[思|おも]います。",
+      "ex_a_en": "I think it will be sunny tomorrow.",
+      "ex_b_ruby": "[明日|あした]は[晴|は]れるでしょう。",
+      "ex_b_en": "It will probably be sunny tomorrow."
+    },
+    {
       "other_slug": "to-itte-ita",
       "label": "と思う vs と言っていました",
       "summary": "と思う is your opinion. と言っていました reports what someone said.",

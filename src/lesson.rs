@@ -494,12 +494,15 @@ mod tests {
             "tari-tari",
             "mou-mada",
             "contrast-mae-ato-tekara",
+            "sugiru",
+            "deshou",
+            "contrast-permission-obligation",
         ] {
             assert!(
                 lessons.contains_key(slug),
                 "missing embedded lesson '{slug}'"
             );
         }
-        assert_eq!(lessons.len(), 84);
+        assert_eq!(lessons.len(), 87);
     }
 }

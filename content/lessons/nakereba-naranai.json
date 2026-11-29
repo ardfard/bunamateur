@@ -1,89 +1,101 @@
 {
   "meaning": "must / have to · (past) had to",
-  "gist": "ない-stem (ない without い) + ければならない: \"if one does not do X, it won't do\" → must. Polite: なければなりません. Colloquial: 〜なきゃ / 〜なくちゃ / 〜ないと; also なくてはいけない. Past: なければなりませんでした / なければならなかった.",
+  "gist": "From the ない-form, drop い and add ければなりません / ならない: 行かなければなりません = \"must go.\" Also なければいけません, ないといけない; casual なきゃ. Build from each class: 行かなければ, 食べなければ, しなければ, こなければ.",
   "formation": {
-    "columns": ["Verb", "ない-stem", "Must (plain)", "Must (polite)", "Casual"],
+    "columns": [
+      "Verb",
+      "ない-form",
+      "Must (plain)",
+      "Must (polite)",
+      "Casual note"
+    ],
     "rows": [
       [
         "[行|い]く",
-        "[行|い]か",
+        "[行|い]かない",
         "[行|い]かなければならない",
         "[行|い]かなければなりません",
-        "[行|い]かなきゃ / [行|い]かなくちゃ / [行|い]かないと"
+        "[行|い]かなきゃ"
       ],
       [
         "[食|た]べる",
-        "[食|た]べ",
+        "[食|た]べない",
         "[食|た]べなければならない",
         "[食|た]べなければなりません",
-        "[食|た]べなきゃ / [食|た]べないと"
+        "[食|た]べなきゃ"
       ],
       [
-        "[起|お]きる",
-        "[起|お]き",
-        "[起|お]きなければならない",
-        "[起|お]きなければなりません",
-        "[起|お]きなきゃ"
+        "する",
+        "しない",
+        "しなければならない",
+        "しなければなりません",
+        "しなきゃ"
+      ],
+      [
+        "[来|く]る",
+        "[来|こ]ない",
+        "[来|こ]なければならない",
+        "[来|こ]なければなりません",
+        "[来|こ]なきゃ"
       ],
       [
         "[飲|の]む",
-        "[飲|の]ま",
+        "[飲|の]まない",
         "[飲|の]まなければならない",
         "[飲|の]まなければなりません",
         "[飲|の]まなきゃ"
-      ],
-      [
-        "する / [来|く]る",
-        "し / [来|こ]",
-        "しなければならない / [来|こ]なければならない",
-        "しなければなりません / [来|こ]なければなりません",
-        "しなきゃ / [来|こ]なきゃ"
       ]
     ],
-    "note": "Build from the ない form, drop い, then add ければならない. Near-synonym: なくてはいけない / なくちゃ. Past polite: なければなりませんでした; past plain: なければならなかった."
+    "note": "From ない, drop い → ければならない / なければなりません. Near-synonyms: なければいけません, ないといけない, なくてはいけない. Casual short form: なきゃ. Past: なければなりませんでした / なければならなかった."
   },
-  "explanation": "なければならない expresses obligation: if you don't do it, that situation is unacceptable. It is the standard textbook and written form. Conversation often shortens to なきゃ (なければ → なきゃ), なくちゃ (なくては → なくちゃ), or simply ないと. なくてはいけない is a parallel pattern with the same meaning. Past obligation conjugates ならない: なりませんでした / ならなかった. Attach only to the ない-stem — never to the dictionary form.",
+  "explanation": "なければならない expresses obligation: if you don't do it, that won't do — so you must. Start from the ない-form of each verb class: 行かない → 行かなければ, 食べない → 食べなければ, しない → しなければ, こない → こなければ, then add なりません / ならない. Polite textbook form is なければなりません. Parallel chunks with the same meaning include なければいけません and ないといけない. Conversation often shortens to なきゃ (行かなきゃ). Past obligation conjugates ならない: なりませんでした / ならなかった. Build from the ない-form (drop い): 行かな + ければ — never after the dictionary form (×行くなければ).",
   "senses": [
     {
       "label": "Present obligation (polite)",
-      "body": "",
+      "body": "なければなりません.",
       "example_ruby": "[明日|あした][早|はや]く[起|お]きなければなりません。",
       "example_en": "I have to wake up early tomorrow."
     },
     {
       "label": "Plain / casual obligation",
-      "body": "Also: そろそろ[帰|かえ]らなきゃ。",
+      "body": "ならない / なきゃ / ないといけない.",
       "example_ruby": "[試験|しけん]のために[毎日|まいにち][漢字|かんじ]を[覚|おぼ]えなければならない。",
       "example_en": "I must memorize kanji every day for the exam."
     },
     {
       "label": "Past obligation (had to)",
-      "body": "Also plain: [急|いそ]いで[駅|えき]まで[走|はし]らなければならなかった。",
+      "body": "なりませんでした / ならなかった.",
       "example_ruby": "[昨日|きのう]は[残業|ざんぎょう]をしなければなりませんでした。",
       "example_en": "Yesterday I had to work overtime."
+    },
+    {
+      "label": "Parallel chunks",
+      "body": "なければいけません / ないといけない / なきゃ.",
+      "example_ruby": "[明日|あした]までに[本|ほん]を[返|かえ]さないといけない。",
+      "example_en": "I have to return the book by tomorrow."
     }
   ],
-  "register_context": "なければなりません is neutral-polite (announcements, class, careful speech). なければならない fits writing and firm plain speech. Friends usually say なきゃ / ないと / なくちゃ. なくてはいけません is a common polite alternative.",
+  "register_context": "なければなりません is neutral-polite (class, announcements, careful speech). なければならない fits writing and firm plain speech. Friends usually say なきゃ / ないと / なくちゃ. なければいけません and ないといけない are common spoken alternatives with the same core meaning.",
   "mistakes": [
+    {
+      "wrong_ruby": "[明日|あした][早|はや]く[行|い]かないければなりません。",
+      "right_ruby": "[明日|あした][早|はや]く[行|い]かなければなりません。",
+      "why": "From 行かない, drop only い → 行かなければ. ×行かないければ keeps an extra い."
+    },
+    {
+      "wrong_ruby": "[全部|ぜんぶ][食|た]べなくければなりません。",
+      "right_ruby": "[全部|ぜんぶ][食|た]べなければなりません。",
+      "why": "Ichidan: 食べない → 食べなければ (not ×食べなくければ)."
+    },
     {
       "wrong_ruby": "[明日|あした][早|はや]く[起|お]きるなければなりません。",
       "right_ruby": "[明日|あした][早|はや]く[起|お]きなければなりません。",
-      "why": "Attach to the ない-stem (起き), not the dictionary form (起きる)."
+      "why": "Build from the ない-form 起きない → 起きなければ, not the dictionary form 起きる."
     },
     {
-      "wrong_ruby": "[明日|あした][早|はや]く[起|お]きなくてもいいです。",
+      "wrong_ruby": "[明日|あした][早|はや]く[起|お]きなくてもいいです。(Meaning: I have to get up early.)",
       "right_ruby": "[明日|あした][早|はや]く[起|お]きなければなりません。",
-      "why": "(You have an early train tomorrow and must get up.) なくてもいい = \"don't have to\"; なければならない = \"must\"."
-    },
-    {
-      "wrong_ruby": "[来週|らいしゅう]レポートを[出|だ]さなければなりませんでした。",
-      "right_ruby": "[来週|らいしゅう]レポートを[出|だ]さなければなりません。",
-      "why": "(Future obligation.) なりませんでした / ならなかった is past \"had to\" — use non-past なりません for something still ahead."
-    },
-    {
-      "wrong_ruby": "[昨日|きのう][残業|ざんぎょう]をしなければなりません。",
-      "right_ruby": "[昨日|きのう][残業|ざんぎょう]をしなければなりませんでした。",
-      "why": "Past \"had to\" needs past on ならない: なりませんでした / ならなかった."
+      "why": "なくてもいい = \"don't have to\"; なければならない = \"must.\""
     }
   ],
   "contrasts": [
@@ -92,27 +104,45 @@
       "label": "なければならない vs なくてもいい",
       "summary": "Must do vs don't have to do.",
       "ex_a_ruby": "[早|はや]く[起|お]きなければなりません。",
-      "ex_a_en": "I have to wake up early",
+      "ex_a_en": "I have to wake up early.",
       "ex_b_ruby": "[早|はや]く[起|お]きなくてもいいです。",
-      "ex_b_en": "I don't have to wake up early"
+      "ex_b_en": "I don't have to wake up early."
     },
     {
       "other_slug": "te-wa-ikenai",
       "label": "なければならない vs てはいけない",
       "summary": "Required action vs forbidden action.",
       "ex_a_ruby": "[宿題|しゅくだい]を[出|だ]さなければなりません。",
-      "ex_a_en": "You must submit the homework",
+      "ex_a_en": "You must submit the homework.",
       "ex_b_ruby": "[宿題|しゅくだい]を[忘|わす]れてはいけません。",
-      "ex_b_en": "You must not forget the homework"
+      "ex_b_en": "You must not forget the homework."
     },
     {
       "other_slug": "te-mo-ii",
       "label": "なければならない vs てもいい",
       "summary": "Obligation vs mere permission.",
       "ex_a_ruby": "[今日|きょう]レポートを[出|だ]さなければなりません。",
-      "ex_a_en": "I must submit the report today",
+      "ex_a_en": "I must submit the report today.",
       "ex_b_ruby": "[今日|きょう]レポートを[出|だ]してもいいです。",
-      "ex_b_en": "I may submit the report today"
+      "ex_b_en": "I may submit the report today."
+    },
+    {
+      "other_slug": "hou-ga-ii",
+      "label": "なければならない vs たほうがいい",
+      "summary": "Must / have to (obligation) vs should / had better (advice).",
+      "ex_a_ruby": "[薬|くすり]を[飲|の]まなければなりません。",
+      "ex_a_en": "You must take the medicine.",
+      "ex_b_ruby": "[薬|くすり]を[飲|の]んだほうがいいです。",
+      "ex_b_en": "You'd better take the medicine."
+    },
+    {
+      "other_slug": "contrast-permission-obligation",
+      "label": "Permission–obligation grid",
+      "summary": "See てもいい / てはいけない / なければならない / なくてもいい side by side.",
+      "ex_a_ruby": "[食|た]べなければなりません。",
+      "ex_a_en": "You must eat.",
+      "ex_b_ruby": "[食|た]べなくてもいいです。",
+      "ex_b_en": "You don't have to eat."
     }
   ],
   "examples": [
@@ -137,19 +167,9 @@
       "note": "casual · なきゃ"
     },
     {
-      "ruby": "[今日|きょう][中|じゅう]に[掃除|そうじ]しなくちゃ。",
-      "english": "I've got to clean today.",
-      "note": "casual · なくちゃ"
-    },
-    {
       "ruby": "[昨日|きのう]は[残業|ざんぎょう]をしなければなりませんでした。",
       "english": "Yesterday I had to work overtime.",
       "note": "polite past"
-    },
-    {
-      "ruby": "[急|いそ]いで[駅|えき]まで[走|はし]らなければならなかった。",
-      "english": "I had to run to the station in a hurry.",
-      "note": "plain past"
     },
     {
       "ruby": "[薬|くすり]を[飲|の]まなければなりません。",
@@ -157,19 +177,24 @@
       "note": "polite"
     },
     {
-      "ruby": "[明日|あした]までに[本|ほん]を[返|かえ]さなくてはいけない。",
+      "ruby": "[明日|あした]までに[本|ほん]を[返|かえ]さないといけない。",
       "english": "I have to return the book by tomorrow.",
-      "note": "plain · なくてはいけない"
-    },
-    {
-      "ruby": "パスポートを[持|も]って[行|い]かないと。",
-      "english": "I have to take my passport.",
-      "note": "casual · ないと"
+      "note": "ないといけない"
     },
     {
       "ruby": "[毎日|まいにち][練習|れんしゅう]しなければなりません。",
       "english": "I have to practice every day.",
-      "note": "polite · する"
+      "note": "する → しなければ"
+    },
+    {
+      "ruby": "[明日|あした][会議|かいぎ]に[来|こ]なければなりません。",
+      "english": "You have to come to the meeting tomorrow.",
+      "note": "来る → こなければ"
+    },
+    {
+      "ruby": "パスポートを[持|も]って[行|い]かなければいけません。",
+      "english": "You must take your passport.",
+      "note": "なければいけません"
     }
   ],
   "dialogue": [
@@ -180,7 +205,7 @@
     },
     {
       "speaker": "B",
-      "ruby": "六[時|じ]に[起|お]きなければなりません。[電車|でんしゃ]が[早|はや]いんです。",
+      "ruby": "[六時|ろくじ]に[起|お]きなければなりません。[電車|でんしゃ]が[早|はや]いんです。",
       "english": "I have to get up at six. The train is early."
     },
     {
@@ -190,39 +215,70 @@
     },
     {
       "speaker": "B",
-      "ruby": "[駅|えき]で[買|か]わなきゃ。[時間|じかん]がないから。",
-      "english": "I'll have to buy it at the station — there's no time."
+      "ruby": "[駅|えき]で[買|か]わなければなりません。[時間|じかん]がないんです。",
+      "english": "I'll have to buy it at the station. There's no time."
     }
   ],
   "checks": [
     {
-      "prompt": "明日早く起き（　）。",
-      "options": ["てもいいです", "なければなりません", "なくてもいいです"],
+      "prompt": "明日早く起き（　）。 (I have to wake up early.)",
+      "options": [
+        "てもいいです",
+        "なければなりません",
+        "なくてもいいです"
+      ],
       "answer_idx": 1,
       "why": "Obligation → なければなりません."
     },
     {
-      "prompt": "試験のために漢字を覚え（　）。",
-      "options": ["なければならない", "てもいい", "なくてもいい"],
-      "answer_idx": 0,
-      "why": "Plain must → なければならない."
+      "prompt": "行く → must go (polite)",
+      "options": [
+        "行かないければなりません",
+        "行くなければなりません",
+        "行かなければなりません"
+      ],
+      "answer_idx": 2,
+      "why": "行かない → 行かなければ + なりません."
+    },
+    {
+      "prompt": "食べる → must eat",
+      "options": [
+        "食べなくければなりません",
+        "食べなければなりません",
+        "食べるなければなりません"
+      ],
+      "answer_idx": 1,
+      "why": "食べない → 食べなければ."
     },
     {
       "prompt": "もう遅いから、そろそろ帰ら（　）。",
-      "options": ["なくてもいい", "なきゃ", "てもいい"],
-      "answer_idx": 1,
+      "options": [
+        "なきゃ",
+        "なくてもいい",
+        "てもいい"
+      ],
+      "answer_idx": 0,
       "why": "Casual obligation → なきゃ."
     },
     {
-      "prompt": "昨日は残業をし（　）。",
-      "options": ["なければなりませんでした", "てもよかったです", "なくてもよかったです"],
-      "answer_idx": 0,
-      "why": "Past \"had to\" → なければなりませんでした."
+      "prompt": "You must take the medicine. (obligation, not advice)",
+      "options": [
+        "薬を飲んだほうがいいです。",
+        "薬を飲んでもいいです。",
+        "薬を飲まなければなりません。"
+      ],
+      "answer_idx": 2,
+      "why": "\"Must\" obligation → なければならない."
     }
   ],
   "related": {
-    "prerequisites": ["ない-form (Dojo)", "te-mo-ii"],
-    "next": ["nakute-mo-ii"]
+    "prerequisites": [
+      "plain-nonpast"
+    ],
+    "next": [
+      "nakute-mo-ii",
+      "contrast-permission-obligation"
+    ]
   },
   "lesson_version": 1
 }
