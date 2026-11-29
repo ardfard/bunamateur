@@ -781,14 +781,12 @@ fn is_e_row_kana(c: char) -> bool {
     )
 }
 
-fn is_kana_char(c: char) -> bool {
-    ('ぁ'..='ゖ').contains(&c) || ('ァ'..='ヺ').contains(&c)
-}
-
 /// Fallback i-row ichidan masu-stems when JMdict miss (kana / less common).
+/// 1-char kana `"み"` / `"い"` are matched exactly (or after て/で) — never via
+/// unrestricted `ends_with`, or godan 飲み/買い would look ichidan.
 const ICHIDAN_I_ROW_STEMS: &[&str] = &[
     "起き", "借り", "浴び", "信じ", "生き", "足り", "落ち", "過ぎ", "閉じ", "降り", "おり",
-    "でき", "おき", "かり", "あび", "み", "い", "着", "見", "寝",
+    "でき", "おき", "かり", "あび", "着", "見", "寝",
 ];
 
 /// Ichidan masu-stem: e-row, JMdict ichidan (stem+る), or a small i-row allowlist.
@@ -800,11 +798,17 @@ fn is_plausible_ichidan_stem(stem: &str) -> bool {
     if is_e_row_kana(last) {
         return true;
     }
-    let dict = format!("{stem}る");
-    if crate::nlp::is_ichidan_verb_dict(&dict) {
+    if crate::nlp::is_ichidan_verb_dict(&format!("{stem}る")) {
         return true;
     }
-    if !is_kana_char(last) && crate::nlp::is_ichidan_verb_dict(&format!("{stem}る")) {
+    // Bare / te-form みる・いる (kana); do not `ends_with("み")` on 飲み etc.
+    if stem == "み"
+        || stem == "い"
+        || stem.ends_with("てみ")
+        || stem.ends_with("でみ")
+        || stem.ends_with("てい")
+        || stem.ends_with("でい")
+    {
         return true;
     }
     ICHIDAN_I_ROW_STEMS
@@ -1095,6 +1099,8 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
             push_unique(&mut out, "来ませんでした".into());
             return Some(out);
         }
+        // ある → plain negative is ない / なかった, never ×あらない / ×あらなかった.
+        "あらない" | "あらなかった" => return None,
         "行く" | "いく" => {
             push_unique(&mut out, "行きます".into());
             push_unique(&mut out, "いきます".into());
@@ -2142,6 +2148,9 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("たべたない", "たべなかった"),
     // Plain negative / irregular near-misses
     ("あらない", "ない"),
+    ("あらない", "ありません"), // beginner ×あらない vs polite ありません
+    ("あらなかった", "なかった"),
+    ("あらなかった", "ありませんでした"),
     ("すない", "しない"),
     ("しらない", "しない"), // beginner misspelling of しない — not 知らない
     ("きない", "こない"),
@@ -3843,6 +3852,16 @@ mod tests {
             ("分かりない", "分からない"),
             ("話しなかった", "話しませんでした"),
             ("話しない", "話しません"),
+            // み/い allowlist must not make godan む/う stems look ichidan
+            ("飲みない", "飲みません"),
+            ("飲みなかった", "飲みませんでした"),
+            ("飲みた", "飲みました"),
+            ("飲みる", "飲みます"),
+            ("買いない", "買いません"),
+            ("読みない", "読みません"),
+            ("読みた", "読みました"),
+            ("あらない", "ありません"),
+            ("あらなかった", "ありませんでした"),
         ] {
             assert_eq!(
                 grade_answer(input, target, &[], "unit7 malformed"),
@@ -3850,6 +3869,12 @@ mod tests {
                 "{input} vs {target} must be Incorrect, not register"
             );
         }
+        // 買いました must not register-match 書いた via kana かい→かいた
+        assert_eq!(
+            grade_answer("かいました", "書いた", &["かいた".into()], "unit7 kai"),
+            GradeOutcome::Incorrect,
+            "かいました vs 書いた must be Incorrect"
+        );
     }
 
     #[test]
