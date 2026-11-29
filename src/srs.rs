@@ -313,6 +313,8 @@ const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("んです", "んだ"),
     ("のです", "のだ"),
     ("なんです", "なんだ"),
+    ("ですよ", "だよ"),
+    ("ですね", "だね"),
     ("ことができます", "ことができる"),
     ("ことができません", "ことができない"),
     ("ことができました", "ことができた"),
@@ -857,36 +859,51 @@ fn plain_candidates_from_masu_stem(stem: &str, kind: MasuSuffixKind) -> Vec<Stri
         return out;
     }
 
-    // Irregulars
-    if stem == "し" {
+    // Irregulars: bare する / 来る, and compounds (勉強し→勉強する, 持ってき→持ってくる).
+    if let Some(p) = stem.strip_suffix('し') {
         match kind {
-            MasuSuffixKind::Masu => push_unique(&mut out, "する".into()),
-            MasuSuffixKind::Masen => push_unique(&mut out, "しない".into()),
-            MasuSuffixKind::Mashita => push_unique(&mut out, "した".into()),
-            MasuSuffixKind::Masendeshita => push_unique(&mut out, "しなかった".into()),
+            MasuSuffixKind::Masu => push_unique(&mut out, format!("{p}する")),
+            MasuSuffixKind::Masen => push_unique(&mut out, format!("{p}しない")),
+            MasuSuffixKind::Mashita => push_unique(&mut out, format!("{p}した")),
+            MasuSuffixKind::Masendeshita => push_unique(&mut out, format!("{p}しなかった")),
         }
-        return out;
+        if p.is_empty() {
+            return out;
+        }
+        // Non-empty: also try godan す below (話す → 話し).
     }
-    if stem == "き" || stem == "来" {
+    let kuru_compound = stem.ends_with('来')
+        || (stem.ends_with('き')
+            && stem
+                .strip_suffix('き')
+                .is_some_and(|p| p.ends_with('て') || p.ends_with('で')));
+    if stem == "き" || stem == "来" || kuru_compound {
+        let p = if stem.ends_with('来') {
+            stem.strip_suffix('来').unwrap_or("").to_string()
+        } else {
+            stem.strip_suffix('き').unwrap_or("").to_string()
+        };
         match kind {
             MasuSuffixKind::Masu => {
-                push_unique(&mut out, "くる".into());
-                push_unique(&mut out, "来る".into());
+                push_unique(&mut out, format!("{p}くる"));
+                push_unique(&mut out, format!("{p}来る"));
             }
             MasuSuffixKind::Masen => {
-                push_unique(&mut out, "こない".into());
-                push_unique(&mut out, "来ない".into());
+                push_unique(&mut out, format!("{p}こない"));
+                push_unique(&mut out, format!("{p}来ない"));
             }
             MasuSuffixKind::Mashita => {
-                push_unique(&mut out, "きた".into());
-                push_unique(&mut out, "来た".into());
+                push_unique(&mut out, format!("{p}きた"));
+                push_unique(&mut out, format!("{p}来た"));
             }
             MasuSuffixKind::Masendeshita => {
-                push_unique(&mut out, "こなかった".into());
-                push_unique(&mut out, "来なかった".into());
+                push_unique(&mut out, format!("{p}こなかった"));
+                push_unique(&mut out, format!("{p}来なかった"));
             }
         }
-        return out;
+        if p.is_empty() || kuru_compound {
+            return out;
+        }
     }
 
     let chars: Vec<char> = stem.chars().collect();
@@ -992,39 +1009,70 @@ fn polite_verb_plain_candidates(norm_in: &str) -> Option<Vec<String>> {
 fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
     let mut out = Vec::new();
 
-    // Irregulars / fixed
+    // Irregulars / fixed (bare and compound する / 来る)
+    if let Some(p) = norm_in.strip_suffix("しなかった") {
+        push_unique(&mut out, format!("{p}しませんでした"));
+        return Some(out);
+    }
+    if let Some(p) = norm_in.strip_suffix("しない") {
+        push_unique(&mut out, format!("{p}しません"));
+        return Some(out);
+    }
+    if let Some(p) = norm_in.strip_suffix("する") {
+        push_unique(&mut out, format!("{p}します"));
+        return Some(out);
+    }
+    if let Some(p) = norm_in.strip_suffix("した")
+        && !p.ends_with('ま')
+        && !p.ends_with('で')
+    {
+        // Bare/compound した → しました (skip ました/でした, handled elsewhere).
+        push_unique(&mut out, format!("{p}しました"));
+        return Some(out);
+    }
+    let te_kuru = |p: &str| p.ends_with('て') || p.ends_with('で') || p.is_empty();
+    if let Some(p) = norm_in
+        .strip_suffix("こなかった")
+        .or_else(|| norm_in.strip_suffix("来なかった"))
+    {
+        if te_kuru(p) {
+            push_unique(&mut out, format!("{p}きませんでした"));
+            push_unique(&mut out, format!("{p}来ませんでした"));
+            return Some(out);
+        }
+    }
+    if let Some(p) = norm_in
+        .strip_suffix("こない")
+        .or_else(|| norm_in.strip_suffix("来ない"))
+    {
+        if te_kuru(p) {
+            push_unique(&mut out, format!("{p}きません"));
+            push_unique(&mut out, format!("{p}来ません"));
+            return Some(out);
+        }
+    }
+    if let Some(p) = norm_in
+        .strip_suffix("くる")
+        .or_else(|| norm_in.strip_suffix("来る"))
+    {
+        if te_kuru(p) {
+            push_unique(&mut out, format!("{p}きます"));
+            push_unique(&mut out, format!("{p}来ます"));
+            return Some(out);
+        }
+    }
+    if let Some(p) = norm_in
+        .strip_suffix("きた")
+        .or_else(|| norm_in.strip_suffix("来た"))
+    {
+        if te_kuru(p) {
+            push_unique(&mut out, format!("{p}きました"));
+            push_unique(&mut out, format!("{p}来ました"));
+            return Some(out);
+        }
+    }
     match norm_in {
-        "する" => {
-            push_unique(&mut out, "します".into());
-            return Some(out);
-        }
-        "しない" => {
-            push_unique(&mut out, "しません".into());
-            return Some(out);
-        }
-        "した" => {
-            push_unique(&mut out, "しました".into());
-            return Some(out);
-        }
-        "しなかった" => {
-            push_unique(&mut out, "しませんでした".into());
-            return Some(out);
-        }
-        "くる" | "来る" => {
-            push_unique(&mut out, "きます".into());
-            push_unique(&mut out, "来ます".into());
-            return Some(out);
-        }
-        "こない" | "来ない" => {
-            push_unique(&mut out, "きません".into());
-            push_unique(&mut out, "来ません".into());
-            return Some(out);
-        }
-        "きた" | "来た" => {
-            push_unique(&mut out, "きました".into());
-            push_unique(&mut out, "来ました".into());
-            return Some(out);
-        }
+        // Kept for clarity; compounds handled above.
         "こなかった" | "来なかった" => {
             push_unique(&mut out, "きませんでした".into());
             push_unique(&mut out, "来ませんでした".into());
@@ -1115,21 +1163,30 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
 
     // Past た/だ → ました (godan onbin reverse is lossy; try common reconstructions)
     if let Some(stem) = norm_in.strip_suffix("った") {
-        push_unique(&mut out, format!("{stem}いました")); // 買う→買い
-        push_unique(&mut out, format!("{stem}ちました")); // 待つ→待ち
-        push_unique(&mut out, format!("{stem}りました")); // 帰る→帰り
+        if !stem.is_empty() {
+            push_unique(&mut out, format!("{stem}いました")); // 買う→買い
+            push_unique(&mut out, format!("{stem}ちました")); // 待つ→待ち
+            push_unique(&mut out, format!("{stem}りました")); // 帰る→帰り
+        }
     } else if let Some(stem) = norm_in.strip_suffix("んだ") {
-        push_unique(&mut out, format!("{stem}みました"));
-        push_unique(&mut out, format!("{stem}びました"));
-        push_unique(&mut out, format!("{stem}にました"));
+        if !stem.is_empty() {
+            push_unique(&mut out, format!("{stem}みました"));
+            push_unique(&mut out, format!("{stem}びました"));
+            push_unique(&mut out, format!("{stem}にました"));
+        }
     } else if let Some(stem) = norm_in.strip_suffix("いだ") {
-        push_unique(&mut out, format!("{stem}ぎました"));
+        if !stem.is_empty() {
+            push_unique(&mut out, format!("{stem}ぎました"));
+        }
     } else if let Some(stem) = norm_in.strip_suffix("いた") {
-        push_unique(&mut out, format!("{stem}きました"));
-    } else if let Some(stem) = norm_in.strip_suffix("した") {
-        push_unique(&mut out, format!("{stem}しました")); // 話す
-        if stem.is_empty() {
-            push_unique(&mut out, "しました".into());
+        // Skip empty stem (いた≠来ました) and 〜ていた / ×行いた / ×いいた.
+        if !stem.is_empty()
+            && !stem.ends_with('て')
+            && !stem.ends_with('で')
+            && stem != "行"
+            && stem != "い"
+        {
+            push_unique(&mut out, format!("{stem}きました"));
         }
     } else if let Some(stem) = norm_in.strip_suffix('た')
         && is_plausible_ichidan_stem(stem)
@@ -1593,6 +1650,63 @@ fn is_masu_stem_boundary_error(norm_in: &str, target: &str) -> bool {
     false
 }
 
+/// Plain-form endings used by Unit 7 conjugation cards (longest first).
+const PLAIN_FORM_ENDINGS: &[&str] = &[
+    "ないでください",
+    "なかった",
+    "かった",
+    "ない",
+    "った",
+    "んだ",
+    "いだ",
+    "いた",
+    "した",
+    "た",
+    "だ",
+];
+
+fn strip_plain_form_ending(s: &str) -> Option<(&str, &str)> {
+    for &ending in PLAIN_FORM_ENDINGS {
+        if let Some(stem) = s.strip_suffix(ending) {
+            return Some((stem, ending));
+        }
+    }
+    None
+}
+
+/// True when `norm_in` shares a plain ending with `target` but differs by a 1-char
+/// stem-boundary edit (×撮りないでください, ×書きた, ×食べらない, ×高いない, …).
+fn is_plain_form_boundary_error(norm_in: &str, target: &str) -> bool {
+    let Some((stem_t, ending)) = strip_plain_form_ending(target) else {
+        return false;
+    };
+    let Some(stem_i) = norm_in.strip_suffix(ending) else {
+        return false;
+    };
+    if stem_i == stem_t {
+        return false;
+    }
+    // Phrase answers (買った本): require the shared tail after the verb ending.
+    // Already handled when ending strips cleanly from both.
+
+    let in_chars: Vec<char> = stem_i.chars().collect();
+    let t_chars: Vec<char> = stem_t.chars().collect();
+    if levenshtein_chars(stem_i, stem_t) != 1 {
+        return false;
+    }
+    if in_chars.len() == t_chars.len() {
+        let n = in_chars.len();
+        return n > 0 && in_chars[..n - 1] == t_chars[..n - 1] && in_chars[n - 1] != t_chars[n - 1];
+    }
+    if in_chars.len() == t_chars.len() + 1 {
+        return stem_i.starts_with(stem_t);
+    }
+    if t_chars.len() == in_chars.len() + 1 {
+        return stem_t.starts_with(stem_i);
+    }
+    false
+}
+
 /// Purpose-motion verbs after に (longest first so いき wins over き, かえり over shorter tails).
 const PURPOSE_MOTIONS: &[&str] = &["帰り", "かえり", "行き", "いき", "来", "き"];
 
@@ -1975,8 +2089,16 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     // Plain past sound-change near-misses (paired only with the correct target)
     ("行いた", "行った"),
     ("いいた", "いった"),
+    ("行いた", "行きました"),
+    ("いいた", "いきました"),
     ("書った", "書いた"),
     ("かった", "かいた"), // only when target is 書いた (not 買った)
+    ("書きた", "書いた"),
+    ("かきた", "かいた"),
+    ("行きった", "行った"),
+    ("いきった", "いった"),
+    ("食べった", "食べた"),
+    ("たべった", "たべた"),
     ("飲みた", "飲んだ"),
     ("のみた", "のんだ"),
     ("飲った", "飲んだ"),
@@ -1997,9 +2119,32 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("来なった", "来なかった"),
     ("きなった", "こなかった"),
     ("こなった", "こなかった"),
+    ("食べらない", "食べない"),
+    ("たべらない", "たべない"),
+    ("高いない", "高くない"),
+    ("たかいない", "たかくない"),
+    ("分かりない", "分からない"),
+    ("わかりない", "わからない"),
+    // ないでください stem mistakes (masu-stem / wrong 来 stem)
+    ("きないでください", "来ないでください"),
+    ("きないでください", "こないでください"),
+    ("撮りないでください", "撮らないでください"),
+    ("とりないでください", "とらないでください"),
+    ("飲みないでください", "飲まないでください"),
+    ("のみないでください", "のまないでください"),
+    ("入りないでください", "入らないでください"),
+    ("はいりないでください", "はいらないでください"),
+    ("話しないでください", "話さないでください"),
+    ("はなしないでください", "はなさないでください"),
+    // Relative-clause phrase mistakes
+    ("買いた本", "買った本"),
+    ("かいたほん", "かったほん"),
+    ("作たケーキ", "作ったケーキ"),
+    ("作りたケーキ", "作ったケーキ"),
     // い-adj / な-adj plain mistakes
     ("いいかった", "よかった"),
     ("いかった", "よかった"),
+    ("おもしろいかった", "おもしろかった"),
     ("いくなかった", "よくなかった"),
     ("いいくなかった", "よくなかった"),
     ("きれいかった", "きれいだった"),
@@ -2079,6 +2224,7 @@ pub fn grade_answer(
         is_masu_stem_boundary_error(&norm_in, t)
             || is_purpose_ni_dict_form_error(&norm_in, t)
             || is_te_form_boundary_error(&norm_in, t)
+            || is_plain_form_boundary_error(&norm_in, t)
     }) {
         return GradeOutcome::Incorrect;
     }
@@ -3550,6 +3696,16 @@ mod tests {
             ("書かなかった", "書きませんでした"),
             ("はい", "うん"),
             ("いいえ", "ううん"),
+            ("ですよ", "だよ"),
+            ("だよ", "ですよ"),
+            ("ですね", "だね"),
+            ("だね", "ですね"),
+            // Compound する / てくる
+            ("運動します", "運動する"),
+            ("運動する", "運動します"),
+            ("勉強します", "勉強する"),
+            ("持ってきます", "持ってくる"),
+            ("持ってくる", "持ってきます"),
             // Ichidan i-row stems (JMdict / allowlist) — both directions
             ("起きる", "起きます"),
             ("起きます", "起きる"),
@@ -3609,6 +3765,21 @@ mod tests {
             ("ようになりた", "ようになりました"),
             ("てくれります", "てくれる"),
             ("行きない", "行きません"),
+            ("いた", "きました"),
+            ("んだ", "みました"),
+            ("った", "いました"),
+            ("食べていた", "食べてきました"),
+            ("行いた", "行きました"),
+            ("いいた", "いきました"),
+            ("きないでください", "来ないでください"),
+            ("撮りないでください", "撮らないでください"),
+            ("書きた", "書いた"),
+            ("行きった", "行った"),
+            ("食べらない", "食べない"),
+            ("高いない", "高くない"),
+            ("おもしろいかった", "おもしろかった"),
+            ("買いた本", "買った本"),
+            ("分かりない", "分からない"),
         ] {
             assert_eq!(
                 grade_answer(input, target, &[], "unit7 malformed"),

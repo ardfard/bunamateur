@@ -489,15 +489,17 @@ pub fn match_pattern_against_analysis(
         cleaned,
         "うん" | "ううん" | "しない" | "なんです" | "のです" | "んだよ"
     );
-    // Bare だった normalizes to だ and would tag every です/だ/でした — surface-only.
-    let surface_only_norm = cleaned == "だった";
+    // 〜だった normalizes to 〜だ and would tag です/だ/でした — require surface/lemma/reading.
+    let surface_only_norm = cleaned == "だった" || cleaned.ends_with("だった");
 
     // Strategy 1: Single-token exact surface, lemma, reading (len >= 2), or verb inflectional suffix
     for (idx, tok) in tokens.iter().enumerate() {
         if tok.pos == "punctuation" {
             continue;
         }
-        if tok.surface == cleaned || tok.lemma == cleaned {
+        if tok.surface == cleaned
+            || (tok.lemma == cleaned && !tok.surface.contains("ありませんでした"))
+        {
             return Some(tok.surface.clone());
         }
         if !no_reading_match
@@ -508,8 +510,11 @@ pub fn match_pattern_against_analysis(
             return Some(tok.surface.clone());
         }
         if surface_only_norm {
-            // Only exact surface だった (handled above); skip normalize==だ path.
-        } else if pat_chars >= 2 && normalize_grammar_form(&tok.surface) == pat_norm {
+            // Only exact surface 〜だった (handled above); skip normalize==だ path.
+        } else if pat_chars >= 2
+            && !tok.surface.contains("ありませんでした")
+            && normalize_grammar_form(&tok.surface) == pat_norm
+        {
             return Some(tok.surface.clone());
         }
 
@@ -599,9 +604,14 @@ pub fn match_pattern_against_analysis(
                 );
 
             // Direct span equality (Option A: patterns ending in 、 may consume one trailing 、)
+            // Skip normalize/lemma for 〜だった and for ありません+でした (often split tokens).
+            let arimasen_past = span_surface.contains("ありませんでした")
+                || (span_surface.contains("ありません")
+                    && tokens.get(j + 1).is_some_and(|t| t.surface == "でした"));
+            let skip_norm = cleaned_core.ends_with("だった") || arimasen_past;
             let core_hit = span_surface == cleaned_core
-                || span_lemma_tail == cleaned_core
-                || (cleaned_core != "だった"
+                || (span_lemma_tail == cleaned_core && !arimasen_past)
+                || (!skip_norm
                     && (span_norm == pat_norm_core || lemma_tail_norm == pat_norm_core))
                 || reading_ok;
             if core_hit {
@@ -3368,6 +3378,14 @@ mod tests {
         check_no_match("学生です。", "だった"); // bare だった must not tag via です→だ
         check_no_match("静かでした。", "だった");
         check_no_match("田中さんだ。", "だった");
+        check_no_match("学生です。", "学生だった");
+        check_no_match("静かでした。", "静かだった");
+        check_no_match("学生だ。", "学生だった");
+        check_no_match("静かだ。", "静かだった");
+        check_no_match("学生でした。", "学生だった");
+        check_no_match("高くありませんでした。", "高くない");
+        check_no_match("学生じゃありませんでした。", "学生じゃない");
+        check_no_match("静かじゃありませんでした。", "静かじゃない");
         check_no_match("雨だと思います。", "と言いました");
         check_no_match("来ると思います。", "と言っていました");
         check_no_match("私は田中と言います。", "と言いました"); // self-intro ≠ quoted speech

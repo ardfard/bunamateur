@@ -219,11 +219,11 @@
     {
       "prompt": "食べる → please don't eat.",
       "options": [
-        "食べないでください",
         "食べなくでください",
+        "食べないでください",
         "食べないてください"
       ],
-      "answer_idx": 0,
+      "answer_idx": 1,
       "why": "ない-form + でください: 食べないでください."
     },
     {
@@ -239,21 +239,21 @@
     {
       "prompt": "する → please don't worry (心配).",
       "options": [
-        "心配しないでください",
         "心配しなくてください",
-        "心配しませんでください"
+        "心配しませんでください",
+        "心配しないでください"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "する → しないでください."
     },
     {
       "prompt": "Please open the window. (positive request)",
       "options": [
-        "窓を開けてください",
         "窓を開けないでください",
+        "窓を開けてください",
         "窓を開けてはいけません"
       ],
-      "answer_idx": 0,
+      "answer_idx": 1,
       "why": "Positive request uses てください."
     },
     {

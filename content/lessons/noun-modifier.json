@@ -224,11 +224,11 @@
     {
       "prompt": "the book (I) bought yesterday",
       "options": [
-        "昨日買った本",
         "昨日買いました本",
+        "昨日買った本",
         "昨日買ったの本"
       ],
-      "answer_idx": 0,
+      "answer_idx": 1,
       "why": "Plain past + noun: 買った本."
     },
     {
@@ -244,21 +244,21 @@
     {
       "prompt": "the cake my friend made (が or の)",
       "options": [
-        "友達が作ったケーキ",
         "友達を作ったケーキ",
-        "友達は作ったケーキ"
+        "友達は作ったケーキ",
+        "友達が作ったケーキ"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "Clause subject takes が (の also OK). Not を / は here."
     },
     {
       "prompt": "quiet town",
       "options": [
-        "静かな町",
         "静か町",
+        "静かな町",
         "静かだ町"
       ],
-      "answer_idx": 0,
+      "answer_idx": 1,
       "why": "な-adjective + な + noun."
     },
     {
