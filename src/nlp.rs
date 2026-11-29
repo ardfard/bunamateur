@@ -590,7 +590,12 @@ pub fn match_pattern_against_analysis(
                     && (span_surface == "でください" || span_surface == "てください")
                     && i > 0
                     && tokens[i - 1].surface.ends_with("ない");
-                if !naide_kudasai {
+                // Token-split な + んですか is ka-question なんですか, not explanatory んですか
+                let nandesuka = cleaned_core == "んですか"
+                    && span_surface == "んですか"
+                    && i > 0
+                    && tokens[i - 1].surface == "な";
+                if !naide_kudasai && !nandesuka {
                     if pattern_wants_comma {
                         if let Some(next) = tokens.get(j + 1)
                             && next.pos == "punctuation"
@@ -664,6 +669,14 @@ pub fn match_pattern_against_analysis(
             && !plain_text
                 .match_indices(cleaned)
                 .any(|(idx, _)| !plain_text[..idx].ends_with("ない"))
+        {
+            return None;
+        }
+        // Avoid tagging ka-question なんですか as explanatory んですか via substring.
+        if cleaned == "んですか"
+            && !plain_text
+                .match_indices(cleaned)
+                .any(|(idx, _)| !plain_text[..idx].ends_with('な'))
         {
             return None;
         }
@@ -837,6 +850,14 @@ fn normalize_grammar_form(s: &str) -> String {
         ("たくない", "たい"),
         ("たかった", "たい"),
         ("たいです", "たい"),
+        // Explanatory んです / のです must NOT collapse via bare です→だ
+        // (that would make pattern んです match verb past 飲んだ via んだ).
+        ("なんです", "なんです"),
+        ("なのです", "なんです"),
+        ("んです", "んです"),
+        ("のです", "んです"),
+        ("なんだよ", "なんだよ"),
+        ("んだよ", "んだよ"),
         ("でした", "だ"),
         ("だった", "だ"),
         ("です", "だ"),
@@ -3187,6 +3208,50 @@ mod tests {
         check_match("まだその本を読んでいない。", "ています");
         check_match("まだ東京に住んでいない。", "でいます");
         check_match("先週まで東京に住んでいた。", "でいます");
+
+        // Unit 7 plain forms / quoting / ないでください / んです / noun modifiers
+        check_match("明日このかばんを買わない。", "買わない");
+        check_match("宿題をしない。", "しない");
+        check_match("明日学校に来ない。", "来ない");
+        check_match("このレストランは高くない。", "高くない");
+        check_match("彼は学生じゃない。", "学生じゃない");
+        check_match("部屋は静かじゃない。", "静かじゃない");
+        check_match("昨日図書館に行った。", "行った");
+        check_match("お茶を飲んだ。", "飲んだ");
+        check_match("名前を書いた。", "書いた");
+        check_match("天気がよかった。", "よかった");
+        check_match("学生だった。", "だった");
+        check_match("食べなかった。", "なかった");
+        check_match("彼は学生じゃなかった。", "学生じゃなかった");
+        check_match("うん、行く。", "うん");
+        check_match("ううん、行かない。", "ううん");
+        check_match("学生だよ。", "だよ");
+        check_match("きれいだね。", "だね");
+        check_match("田中さんは来ると言いました。", "と言いました");
+        check_match("山田さんは忙しいと言っていました。", "と言っていました");
+        check_match("ここに入らないでください。", "ないでください");
+        check_match("写真を撮らないでください。", "ないでください");
+        check_match("昨日買った本はおもしろい。", "買った本");
+        check_match("日本に住んでいる友達。", "住んでいる友達");
+        check_match("行かない人。", "行かない人");
+        check_match("友達が作ったケーキ。", "作ったケーキ");
+        check_match("頭が痛いんです。", "んです");
+        check_match("明日は試験なんです。", "なんです");
+        check_match("どうしたんですか。", "んですか");
+        check_match("実はまだ終わっていないんだよ。", "んだよ");
+        check_match("疲れたのです。", "のです");
+
+        // Negatives: short/overlapping forms must not false-hit
+        check_no_match("お茶を飲んだ。", "んです"); // んだ ≠ explanatory んです
+        check_no_match("公園で遊んだ。", "んだよ");
+        check_no_match("写真を撮ってください。", "ないでください");
+        check_no_match("水を飲んでください。", "ないでください");
+        check_no_match("日本に行きたいです。", "高くない"); // たい ≠ くない adj
+        check_no_match("食べたくないです。", "高くない");
+        check_no_match("何ですか。", "んですか");
+        check_no_match("これは何なんですか。", "んですか"); // なんですか is ka-question's pattern
+        check_no_match("雨だと思います。", "と言いました");
+        check_no_match("来ると思います。", "と言っていました");
     }
 
     #[test]
@@ -3225,4 +3290,5 @@ mod tests {
             );
         }
     }
+
 }

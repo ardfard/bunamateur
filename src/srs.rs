@@ -307,6 +307,13 @@ const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("なくてもよかったです", "なくてもよかった"),
     ("てもいいです", "てもいい"),
     ("でもいいです", "でもいい"),
+    // Unit 7 plain / explanatory / quoting register pairs
+    ("と言っていました", "と言っていた"),
+    ("と言いました", "と言った"),
+    ("んです", "んだ"),
+    ("のです", "のだ"),
+    ("なんです", "なんだ"),
+    ("んですか", "のか"),
     ("ことができます", "ことができる"),
     ("ことができません", "ことができない"),
     ("ことができました", "ことができた"),
@@ -1486,6 +1493,61 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("きれいくて", "きれいで"),
     ("学生くて", "学生で"),
     ("がくせいくて", "がくせいで"),
+    // =================== Unit 7 plain forms / ないでください / んです ===================
+    // Plain past sound-change near-misses (paired only with the correct target)
+    ("行いた", "行った"),
+    ("いいた", "いった"),
+    ("書った", "書いた"),
+    ("かった", "かいた"), // only when target is 書いた (not 買った)
+    ("飲みた", "飲んだ"),
+    ("のみた", "のんだ"),
+    ("飲った", "飲んだ"),
+    ("のった", "のんだ"),
+    ("帰た", "帰った"),
+    ("かえた", "かえった"),
+    ("買いた", "買った"),
+    ("かいた", "かった"), // only when target is 買った (not 書いた)
+    ("食べたない", "食べなかった"),
+    ("たべたない", "たべなかった"),
+    // Plain negative / irregular near-misses
+    ("あらない", "ない"),
+    ("すない", "しない"),
+    ("しらない", "しない"), // beginner misspelling of しない — not 知らない
+    ("きない", "こない"),
+    ("くない", "こない"), // only when target is こない (来ない)
+    ("来ないない", "来ない"),
+    ("来なった", "来なかった"),
+    ("きなった", "こなかった"),
+    ("こなった", "こなかった"),
+    // い-adj / な-adj plain mistakes
+    ("いいかった", "よかった"),
+    ("いかった", "よかった"),
+    ("いくなかった", "よくなかった"),
+    ("いいくなかった", "よくなかった"),
+    ("きれいかった", "きれいだった"),
+    ("きれいくない", "きれいじゃない"),
+    ("静かかった", "静かだった"),
+    ("しずかかった", "しずかだった"),
+    ("静かくない", "静かじゃない"),
+    ("しずかくない", "しずかじゃない"),
+    ("学生かった", "学生だった"),
+    ("がくせいかった", "がくせいだった"),
+    // んです formation
+    ("学生んです", "学生なんです"),
+    ("がくせいんです", "がくせいなんです"),
+    ("静かんです", "静かなんです"),
+    ("しずかんです", "しずかなんです"),
+    // ないでください formation
+    ("食べなくでください", "食べないでください"),
+    ("たべなくでください", "たべないでください"),
+    ("食べないてください", "食べないでください"),
+    ("たべないてください", "たべないでください"),
+    ("来なくでください", "来ないでください"),
+    ("こなくでください", "こないでください"),
+    ("来ないてください", "来ないでください"),
+    ("こないてください", "こないでください"),
+    ("しなくでください", "しないでください"),
+    ("しないてください", "しないでください"),
 ];
 // Note: じっぷん is a valid alternate of じゅっぷん — do not list it as incorrect.
 // Note: ななじ is accepted for 七時 (textbook しちじ remains canonical).
@@ -2860,6 +2922,119 @@ mod tests {
             grade_seed_card("i-adjective", "おもしろかったです", "おもしろかった"),
             GradeOutcome::AlmostRight { category, .. } if category == "register"
         ));
+    }
+
+    #[test]
+    fn test_unit7_plain_form_mistakes_grade_incorrect() {
+        for (slug, answer, input) in [
+            ("plain-past", "行った", "行いた"),
+            ("plain-past", "書いた", "書った"),
+            ("plain-past", "飲んだ", "飲った"),
+            ("plain-past", "飲んだ", "飲みた"),
+            ("plain-past", "よかった", "いいかった"),
+            ("plain-nonpast", "しない", "すない"),
+            ("plain-nonpast", "しない", "しらない"),
+            ("plain-nonpast", "来ない", "きない"),
+            ("plain-nonpast", "来ない", "くない"),
+            ("naide-kudasai", "食べないでください", "食べなくでください"),
+            ("naide-kudasai", "食べないでください", "食べないてください"),
+            ("naide-kudasai", "来ないでください", "来ないてください"),
+            ("naide-kudasai", "しないでください", "しなくでください"),
+        ] {
+            assert_eq!(
+                grade_seed_card(slug, answer, input),
+                GradeOutcome::Incorrect,
+                "{slug}: {input} must not be forgiven against {answer}"
+            );
+        }
+
+        for (input, target) in [
+            ("行いた", "行った"),
+            ("いいた", "いった"),
+            ("書った", "書いた"),
+            ("かった", "かいた"),
+            ("飲みた", "飲んだ"),
+            ("飲った", "飲んだ"),
+            ("帰た", "帰った"),
+            ("かえた", "かえった"),
+            ("あらない", "ない"),
+            ("すない", "しない"),
+            ("しらない", "しない"),
+            ("きない", "こない"),
+            ("くない", "こない"),
+            ("来なった", "来なかった"),
+            ("いいかった", "よかった"),
+            ("いくなかった", "よくなかった"),
+            ("きれいかった", "きれいだった"),
+            ("きれいくない", "きれいじゃない"),
+            ("学生んです", "学生なんです"),
+            ("静かんです", "静かなんです"),
+            ("食べなくでください", "食べないでください"),
+            ("食べないてください", "食べないでください"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "unit7"),
+                GradeOutcome::Incorrect,
+                "{input} must not be forgiven against {target}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_unit7_plain_form_correct_answers_stay_correct() {
+        for (slug, answer, input) in [
+            ("plain-past", "行った", "行った"),
+            ("plain-past", "行った", "いった"),
+            ("plain-past", "書いた", "かいた"),
+            ("plain-past", "飲んだ", "のんだ"),
+            ("plain-past", "よかった", "よかった"),
+            ("plain-nonpast", "来ない", "来ない"),
+            ("plain-nonpast", "来ない", "こない"),
+            ("plain-nonpast", "しない", "しない"),
+            ("plain-nonpast", "買わない", "かわない"),
+            ("naide-kudasai", "食べないでください", "たべないでください"),
+            ("naide-kudasai", "来ないでください", "こないでください"),
+            ("naide-kudasai", "しないでください", "しないでください"),
+            ("n-desu", "なんです", "なんです"),
+            ("n-desu", "んです", "のです"),
+            ("to-itte-ita", "と言いました", "といいました"),
+            ("to-itte-ita", "と言っていました", "といっていました"),
+            ("casual-speech", "だよ", "だよ"),
+            ("casual-speech", "うん", "うん"),
+        ] {
+            assert!(
+                matches!(grade_seed_card(slug, answer, input), GradeOutcome::Correct { .. }),
+                "{slug}: {input} should be Correct against {answer}"
+            );
+        }
+
+        // Polite ↔ plain register near-misses (not hard fails).
+        // Note: godan 行きました↔行った is NOT a suffix swap (stem 行き vs 行っ),
+        // so it stays outside REGISTER_PAIRS — ichidan/する/copula/fixed phrases work.
+        for (input, target) in [
+            ("食べません", "食べない"),
+            ("食べない", "食べません"),
+            ("しました", "した"),
+            ("した", "しました"),
+            ("学生です", "学生だ"),
+            ("学生だ", "学生です"),
+            ("と言いました", "と言った"),
+            ("と言った", "と言いました"),
+            ("と言っていました", "と言っていた"),
+            ("んです", "んだ"),
+            ("んだ", "んです"),
+            ("なんです", "なんだ"),
+        ] {
+            match grade_answer(input, target, &[], "unit7 register") {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(
+                    category, "register",
+                    "{input} vs {target} should be register AlmostRight"
+                ),
+                other => panic!(
+                    "expected register AlmostRight for {input} vs {target}, got {other:?}"
+                ),
+            }
+        }
     }
 
     #[test]
