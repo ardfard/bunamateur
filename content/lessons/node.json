@@ -1,6 +1,6 @@
 {
   "meaning": "because / since (soft, explanatory)",
-  "gist": "Plain clause + ので gives a reason that sounds softer and more explanatory than から. Verbs and い-adjectives attach in the plain form; nouns and な-adjectives take なので: [学生|がくせい]なので, [静|しず]かなので. Formal speech also uses ですので / ましたので.",
+  "gist": "Plain clause + ので gives a reason that sounds softer and more explanatory than から. Verbs and い-adjectives attach in the plain form; nouns and な-adjectives take なので: [学生|がくせい]なので, [静|しず]かなので. Formal speech also uses ですので / ますので / ましたので.",
   "formation": {
     "columns": [
       "Host",
@@ -30,13 +30,13 @@
       ],
       [
         "Formal speech",
-        "ですので / ましたので",
-        "[遅|おく]れましたので"
+        "ですので / ますので / ましたので",
+        "[少|すこ]し[遅|おく]れますので"
       ]
     ],
-    "note": "Standard form: plain clause + ので. Nouns and な-adjectives take な before ので, never だ (×[学生|がくせい]だので, ×[静|しず]かだので). Formal speech also allows ですので / ましたので."
+    "note": "Standard form: plain clause + ので. Nouns and な-adjectives take な before ので, never だ (×[学生|がくせい]だので, ×[静|しず]かだので). Formal speech also allows ですので, ますので, and ましたので."
   },
-  "explanation": "ので presents the reason as a circumstance and sounds softer than から. That makes it natural for excuses, apologies, and polite requests: [熱|ねつ]があるので、[今日|きょう]は[休|やす]ませてください. Verbs and い-adjectives attach in the plain form: [雨|あめ]が[降|ふ]るので, [忙|いそが]しかったので. Nouns and な-adjectives take な: [学生|がくせい]なので, [静|しず]かなので. In more formal speech, ですので and ましたので are common. Compared with から, ので sounds less pushy and more explanatory.",
+  "explanation": "ので presents the reason as a circumstance and sounds softer than から. That makes it natural for excuses, apologies, and polite requests: [熱|ねつ]があるので、[今日|きょう]は[休|やす]んでもいいですか. Verbs and い-adjectives attach in the plain form: [雨|あめ]が[降|ふ]るので, [忙|いそが]しかったので. Nouns and な-adjectives take な: [学生|がくせい]なので, [静|しず]かなので. In more formal speech, ですので and ますので are common. Compared with から, ので sounds less pushy and more explanatory.",
   "senses": [
     {
       "label": "Soft explanation",
@@ -57,13 +57,13 @@
       "example_en": "It is raining, so please be careful on the way home."
     },
     {
-      "label": "Formal ですので / ましたので",
+      "label": "Formal ですので / ますので",
       "body": "More formal than the usual N5 plain-clause pattern.",
-      "example_ruby": "[少|すこ]し[遅|おく]れましたので、[先|さき]に[始|はじ]めてください。",
-      "example_en": "I was a little late, so please start first."
+      "example_ruby": "[少|すこ]し[遅|おく]れますので、[先|さき]に[始|はじ]めてください。",
+      "example_en": "I will be a little late, so please start first."
     }
   ],
-  "register_context": "ので is softer and more explanatory than から, so it often fits apologies, excuses, and requests to superiors. Plain-clause + ので is the standard pattern at this level. Formal speech also uses ですので and ましたので. ので is natural before 〜てください; it sounds less direct than から in that kind of request.",
+  "register_context": "ので is softer and more explanatory than から, so it often fits apologies, excuses, and requests to superiors. Plain-clause + ので is the standard pattern at this level. Formal speech also uses ですので, ますので, and ましたので. ので is natural before 〜てください; it sounds less direct than から in that kind of request.",
   "mistakes": [
     {
       "wrong_ruby": "[学生|がくせい]だので、[割引|わりびき]があります。",
@@ -76,14 +76,14 @@
       "why": "な-adjectives also take な before ので."
     },
     {
-      "wrong_ruby": "[忙|いそが]しいなので、[返事|へんじ]ができませんでした。",
-      "right_ruby": "[忙|いそが]しかったので、[返事|へんじ]ができませんでした。",
-      "why": "い-adjectives attach directly: 忙しいので / 忙しかったので. Do not add な."
+      "wrong_ruby": "[忙|いそが]しいなので、[今日|きょう]は[行|い]きません。",
+      "right_ruby": "[忙|いそが]しいので、[今日|きょう]は[行|い]きません。",
+      "why": "い-adjectives attach directly: 忙しいので. Do not add な."
     },
     {
-      "wrong_ruby": "[電車|でんしゃ]が[遅|おく]れましたから、[失礼|しつれい]しました。",
-      "right_ruby": "[電車|でんしゃ]が[遅|おく]れたので、[失礼|しつれい]しました。",
-      "why": "から is grammatical, but this kind of polite apology more naturally uses the softer explanatory ので."
+      "wrong_ruby": "[有名|ゆうめい]だので、いつも[人|ひと]が[多|おお]いです。",
+      "right_ruby": "[有名|ゆうめい]なので、いつも[人|ひと]が[多|おお]いです。",
+      "why": "な-adjectives take な before ので: 有名なので."
     }
   ],
   "contrasts": [
@@ -91,28 +91,28 @@
       "other_slug": "kara-reason",
       "label": "ので vs から",
       "summary": "Both mean \"because\"; ので is softer and more explanatory, while から is more direct and personal.",
-      "ex_a_ruby": "[熱|ねつ]があるので、[今日|きょう]は[休|やす]ませてください。",
-      "ex_a_en": "I have a fever, so please let me take the day off. (soft / polite)",
+      "ex_a_ruby": "[熱|ねつ]があるので、[今日|きょう]は[休|やす]んでもいいですか。",
+      "ex_a_en": "I have a fever, so may I take the day off today? (soft / polite)",
       "ex_b_ruby": "[時間|じかん]がないから、タクシーで[行|い]きましょう。",
-      "ex_b_en": "We do not have time, so let's go by taxi. (more direct)"
+      "ex_b_en": "We do not have time, so let us go by taxi. (more direct)"
     },
     {
       "other_slug": "contrast-kara-node",
       "label": "Tone contrast: から vs ので",
       "summary": "This contrast lesson focuses on tone and context, not on right vs wrong grammar.",
-      "ex_a_ruby": "[遅|おく]れたので、[申|もう]し[訳|わけ]ありません。",
-      "ex_a_en": "I was late, so I am sorry. (softer apology)",
+      "ex_a_ruby": "[電車|でんしゃ]が[遅|おく]れたので、[遅刻|ちこく]しました。すみません。",
+      "ex_a_en": "The train was delayed, so I was late. I am sorry. (softer apology)",
       "ex_b_ruby": "[急|いそ]ぐから、[先|さき]に[行|い]くね。",
-      "ex_b_en": "I'm in a hurry, so I'll go first, okay? (direct / casual)"
+      "ex_b_en": "I am in a hurry, so I will go first, okay? (direct / casual)"
     },
     {
       "other_slug": null,
       "label": "なので vs だ + から",
       "summary": "Nouns / な-adjectives use な before ので, but だ before plain から.",
-      "ex_a_ruby": "[学生|がくせい]なので、[早|はや]く[帰|かえ]ります。",
-      "ex_a_en": "I am a student, so I will go home early. (なので)",
-      "ex_b_ruby": "[学生|がくせい]だから、[早|はや]く[帰|かえ]る。",
-      "ex_b_en": "I am a student, so I am going home early. (だから)"
+      "ex_a_ruby": "[明日|あした]はテストなので、[先|さき]に[失礼|しつれい]します。",
+      "ex_a_en": "Tomorrow is a test, so I will excuse myself first. (なので)",
+      "ex_b_ruby": "[明日|あした]はテストだから、[先|さき]に[帰|かえ]る。",
+      "ex_b_en": "Tomorrow is a test, so I am going home first. (だから)"
     }
   ],
   "examples": [
@@ -142,8 +142,13 @@
       "note": "ている + ので + request"
     },
     {
-      "ruby": "[少|すこ]し[遅|おく]れましたので、[先|さき]に[始|はじ]めてください。",
-      "english": "I was a little late, so please start first.",
+      "ruby": "[少|すこ]し[遅|おく]れますので、[先|さき]に[始|はじ]めてください。",
+      "english": "I will be a little late, so please start first.",
+      "note": "formal · ますので"
+    },
+    {
+      "ruby": "[電車|でんしゃ]が[遅|おく]れましたので、[遅刻|ちこく]しました。",
+      "english": "The train was delayed, so I was late.",
       "note": "formal · ましたので"
     },
     {
@@ -160,6 +165,11 @@
       "ruby": "[有名|ゆうめい]なので、いつも[人|ひと]が[多|おお]いです。",
       "english": "Because it is famous, there are always many people.",
       "note": "な-adj + なので"
+    },
+    {
+      "ruby": "[熱|ねつ]があるので、[今日|きょう]は[休|やす]みます。",
+      "english": "I have a fever, so I will be absent today.",
+      "note": "polite explanation"
     }
   ],
   "dialogue": [
@@ -190,7 +200,7 @@
       "options": [
         "だので",
         "なので",
-        "だから"
+        "なから"
       ],
       "answer_idx": 1,
       "why": "Noun + ので becomes なので."
@@ -198,11 +208,11 @@
     {
       "prompt": "[静|しず]か（　）、ここで[本|ほん]を[読|よ]みます。",
       "options": [
-        "なので",
         "だので",
-        "ですから"
+        "なで",
+        "なので"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "A な-adjective takes な before ので: 静かなので."
     },
     {
@@ -214,6 +224,26 @@
       ],
       "answer_idx": 0,
       "why": "In a polite apology, the softer explanatory ので is the most natural choice."
+    },
+    {
+      "prompt": "Fix the mistake: [忙|いそが]しいなので、[今日|きょう]は[行|い]きません。",
+      "options": [
+        "[忙|いそが]しいので、[今日|きょう]は[行|い]きません。",
+        "[忙|いそが]しなで、[今日|きょう]は[行|い]きません。",
+        "[忙|いそが]しかったなので、[今日|きょう]は[行|い]きません。"
+      ],
+      "answer_idx": 0,
+      "why": "い-adjectives attach directly to ので: 忙しいので."
+    },
+    {
+      "prompt": "[大事|だいじ]な[話|はなし]（　）、[後|あと]でお[電話|でんわ]してもいいですか。 (formal)",
+      "options": [
+        "なので",
+        "ですので",
+        "だので"
+      ],
+      "answer_idx": 1,
+      "why": "In a more formal style, ですので is natural here."
     }
   ],
   "related": {

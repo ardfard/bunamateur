@@ -36,7 +36,7 @@
     ],
     "note": "This lesson is not the basic topic-vs-new-information contrast from Unit 4. Here, focus on contrastive は, は in negative statements, and the fact that が stays inside subordinate and relative clauses."
   },
-  "explanation": "At first, you learned that は marks the topic and が marks what is new or asked about. Here, notice some later N5 uses. は often marks contrast: [魚|さかな]は[食|た]べますが、[肉|にく]は[食|た]べません. It also often appears with negatives to mean something like \"as for X, not …\": [肉|にく]は[食|た]べません. Inside subordinate clauses and relative clauses, が marks the subject of that smaller clause: [雨|あめ]が[降|ふ]ったとき, [私|わたし]が[作|つく]った[料理|りょうり]. And answers to [誰|だれ]が / どれが still use exhaustive が: [山田|やまだ]さんが[作|つく]りました.",
+  "explanation": "At first, you learned that は marks the topic and が marks what is new or asked about. Here, notice some later N5 uses. は often marks contrast: [魚|さかな]は[食|た]べますが、[肉|にく]は[食|た]べません. It also often appears with negatives to mean something like \"as for X, not …\": [肉|にく]は[食|た]べません. Inside subordinate clauses and relative clauses, が marks the subject of that smaller clause: [雨|あめ]が[降|ふ]ったとき, [私|わたし]が[作|つく]った[料理|りょうり]. And answers to [誰|だれ]が / どれが still use exhaustive が.",
   "senses": [
     {
       "label": "Contrastive は",
@@ -68,12 +68,12 @@
     {
       "wrong_ruby": "[魚|さかな]が[食|た]べますが、[肉|にく]が[食|た]べません。",
       "right_ruby": "[魚|さかな]は[食|た]べますが、[肉|にく]は[食|た]べません。",
-      "why": "Here the two foods are being contrasted, so は is the natural particle."
+      "why": "[魚|さかな]が[食|た]べます would mean \"the fish eats.\" Here the two foods are being contrasted, so は is the natural particle."
     },
     {
       "wrong_ruby": "[雨|あめ]は[降|ふ]ったとき、[家|いえ]にいました。",
       "right_ruby": "[雨|あめ]が[降|ふ]ったとき、[家|いえ]にいました。",
-      "why": "Inside the とき clause, [雨|あめ] is the subject of \"fell / rained,\" so が is the normal marker."
+      "why": "Inside the とき clause, [雨|あめ] is the subject of [降|ふ]った, so が is the normal marker."
     },
     {
       "wrong_ruby": "[私|わたし]は[作|つく]った[料理|りょうり]です。",
@@ -137,9 +137,9 @@
       "note": "relative clause subject"
     },
     {
-      "ruby": "[誰|だれ]が[作|つく]りましたか。—[山田|やまだ]さんが[作|つく]りました。",
-      "english": "Who made it? — Yamada-san did.",
-      "note": "exhaustive が"
+      "ruby": "[先生|せんせい]が[話|はな]しているとき、[学生|がくせい]は[静|しず]かです。",
+      "english": "When the teacher is speaking, the students are quiet.",
+      "note": "が inside とき clause"
     },
     {
       "ruby": "この[中|なか]でどれがいちばん[安|やす]いですか。",
@@ -152,9 +152,19 @@
       "note": "repeated contrastive は"
     },
     {
-      "ruby": "[先生|せんせい]が[話|はな]しているとき、[学生|がくせい]は[静|しず]かです。",
-      "english": "When the teacher is speaking, the students are quiet.",
-      "note": "が inside とき clause"
+      "ruby": "[山田|やまだ]さんが[作|つく]ったケーキはおいしかったです。",
+      "english": "The cake that Yamada-san made was delicious.",
+      "note": "relative clause + topic"
+    },
+    {
+      "ruby": "[魚|さかな]は[入|はい]っていますが、[肉|にく]は[入|はい]っていません。",
+      "english": "It has fish in it, but it does not have meat.",
+      "note": "contrast in a negative"
+    },
+    {
+      "ruby": "[私|わたし]の[作|つく]った[料理|りょうり]です。",
+      "english": "It is the dish I made.",
+      "note": "の is also possible in a relative clause"
     }
   ],
   "dialogue": [
@@ -185,7 +195,7 @@
       "options": [
         "が",
         "は",
-        "も"
+        "に"
       ],
       "answer_idx": 1,
       "why": "The fish is being contrasted with meat, so は is the natural particle."
@@ -201,14 +211,34 @@
       "why": "Inside the とき clause, [雨|あめ] is the subject of [降|ふ]った, so use が."
     },
     {
-      "prompt": "[誰|だれ]が[作|つく]りましたか。—[山田|やまだ]さん（　）[作|つく]りました。",
+      "prompt": "A: [肉|にく]も[食|た]べますか。 B: いいえ、[肉|にく]（　）[食|た]べません。",
+      "options": [
+        "が",
+        "は",
+        "を"
+      ],
+      "answer_idx": 1,
+      "why": "In a negative reply that contrasts meat with other foods, は is natural."
+    },
+    {
+      "prompt": "これは[私|わたし]（　）[作|つく]った[料理|りょうり]です。",
       "options": [
         "は",
         "が",
         "を"
       ],
       "answer_idx": 1,
-      "why": "The answer to [誰|だれ]が keeps が."
+      "why": "Inside the relative clause, が marks who made the dish."
+    },
+    {
+      "prompt": "[先生|せんせい]（　）[話|はな]しているとき、[学生|がくせい]は[静|しず]かです。",
+      "options": [
+        "が",
+        "は",
+        "を"
+      ],
+      "answer_idx": 0,
+      "why": "The subject inside the とき clause is [先生|せんせい]が."
     }
   ],
   "related": {

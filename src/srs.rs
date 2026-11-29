@@ -2837,6 +2837,102 @@ fn kedo_ga_register_target(norm_in: &str, target: &str) -> Option<ButConnectorSt
     (canonical_but_host(in_host) == canonical_but_host(target_host)).then_some(target_style)
 }
 
+fn is_unit10_connector_form_error(norm_in: &str, targets: &[String]) -> bool {
+    let target_has_reason = targets.iter().any(|t| {
+        t.ends_with("ので") || t.ends_with("なので") || t.ends_with("ですので") || t.ends_with("から") || t.ends_with("だから") || t.ends_with("ですから")
+    });
+    let target_has_but = targets.iter().any(|t| {
+        t.ends_with("けど") || t.ends_with("だけど") || t.ends_with("が") || t.ends_with("ですが") || t.ends_with("けれど") || t.ends_with("けれども")
+    });
+    if target_has_reason && (norm_in.ends_with("だので") || norm_in.ends_with("なから")) {
+        return true;
+    }
+    if norm_in.ends_with("ますつもりです") || norm_in.ends_with("ますつもりだ") || norm_in.ends_with("のつもりです") || norm_in.ends_with("のつもりだ") {
+        return targets.iter().any(|t| t.contains("つもり"));
+    }
+    if target_has_but {
+        if norm_in.ends_with("いだけど") || norm_in.ends_with("いだが") || norm_in.ends_with("いだけれど") || norm_in.ends_with("いだけれども") || norm_in.ends_with("くけど") {
+            return true;
+        }
+        if let Some((in_host, _)) = strip_but_connector(norm_in) {
+            for t in targets {
+                if let Some((target_host, _)) = strip_but_connector(t)
+                    && canonical_but_host(in_host) == canonical_but_host(target_host)
+                    && ((t.ends_with("だけど") || t.ends_with("ですが")) && !matches!(in_host.chars().last(), Some('だ') | Some('す')))
+                {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+fn hosts_match_or_register(a: &str, b: &str) -> bool {
+    if a == b {
+        return true;
+    }
+    let target = vec![b.to_string()];
+    try_pair_transform(a, &target, REGISTER_PAIRS).is_some() || try_verb_register_transform(a, &target).is_some()
+}
+
+fn strip_reason_tail(s: &str) -> Option<(&str, &'static str)> {
+    for end in ["ですので", "ましたので", "ますので", "なので", "ので", "ですから", "ましたから", "ますから", "だから", "から"] {
+        if let Some(host) = s.strip_suffix(end) {
+            return Some((host, end));
+        }
+    }
+    None
+}
+
+fn try_unit10_register_transform(norm_in: &str, targets: &[String]) -> bool {
+    if let Some(in_host) = strip_tsumori_host(norm_in) {
+        for t in targets {
+            if let Some(target_host) = strip_tsumori_host(t)
+                && hosts_match_or_register(in_host, target_host)
+                && (norm_in.ends_with("つもり") || t.ends_with("つもり") || norm_in.ends_with("つもりです") || t.ends_with("つもりです"))
+                && norm_in != *t
+            {
+                return true;
+            }
+        }
+    }
+    if let Some((in_host, _)) = strip_but_connector(norm_in) {
+        for t in targets {
+            if let Some((target_host, _)) = strip_but_connector(t)
+                && hosts_match_or_register(canonical_but_host(in_host), canonical_but_host(target_host))
+                && norm_in != *t
+            {
+                return true;
+            }
+        }
+    }
+    if let Some((in_host, in_tail)) = strip_reason_tail(norm_in) {
+        for t in targets {
+            if let Some((target_host, target_tail)) = strip_reason_tail(t)
+                && (!in_host.is_empty() || !target_host.is_empty())
+                && ((in_tail.ends_with("ので") && target_tail.ends_with("ので"))
+                    || (in_tail.ends_with("から") && target_tail.ends_with("から")))
+                && hosts_match_or_register(in_host, target_host)
+                && norm_in != *t
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn normalize_kedo_variant_to_target(norm_in: &str, target: &str) -> bool {
+    if let Some(host) = target.strip_suffix("けど") {
+        return norm_in == format!("{host}けれど") || norm_in == format!("{host}けれども");
+    }
+    if let Some(host) = target.strip_suffix("だけど") {
+        return norm_in == format!("{host}だけれど") || norm_in == format!("{host}だけれども");
+    }
+    false
+}
+
 /// Unit 8 grammar tails whose verb stem must conjugate correctly.
 const UNIT8_STEM_TAILS: &[&str] = &[
     "たことがありません",
@@ -3405,6 +3501,13 @@ pub fn grade_answer(
     }
 
     let norm_in = normalize_jp(user_input);
+    if normalize_kedo_variant_to_target(&norm_in, &normalize_jp(primary))
+        || alts.iter().any(|alt| normalize_kedo_variant_to_target(&norm_in, &normalize_jp(alt)))
+    {
+        return GradeOutcome::Correct {
+            matched: primary.to_string(),
+        };
+    }
     if norm_in.is_empty() {
         return GradeOutcome::Incorrect;
     }
@@ -3446,6 +3549,7 @@ pub fn grade_answer(
             || is_plain_form_boundary_error(&norm_in, t)
             || is_unit8_stem_boundary_error(&norm_in, t)
             || is_unit9_stem_boundary_error(&norm_in, t)
+            || is_unit10_connector_form_error(&norm_in, &targets)
     }) {
         return GradeOutcome::Incorrect;
     }
@@ -3489,6 +3593,12 @@ pub fn grade_answer(
         };
         return GradeOutcome::AlmostRight {
             hint: msg.to_string(),
+            category: "register",
+        };
+    }
+    if try_unit10_register_transform(&norm_in, &targets) {
+        return GradeOutcome::AlmostRight {
+            hint: "Almost! Right grammar, wrong register — try the polite (〜ます / 〜です) form or the plain / casual form this card cues.".to_string(),
             category: "register",
         };
     }
@@ -3564,6 +3674,28 @@ pub fn grade_answer(
             hint: msg.to_string(),
             category: "register",
         };
+    }
+
+    // 4d. Unit 10: directional から ↔ ので tone hint.
+    let reason_family = |s: &str| s.ends_with("ので") || s.ends_with("なので") || s.ends_with("ですので") || s.ends_with("から") || s.ends_with("だから") || s.ends_with("ですから");
+    if reason_family(&norm_in) && targets.iter().any(|t| reason_family(t)) {
+        let longer = norm_in.chars().count() >= 3 || targets.iter().any(|t| t.chars().count() >= 3) || _hint.contains("apology") || _hint.contains("request") || _hint.contains("reason");
+        if longer {
+            let wants_node = targets.iter().any(|t| t.ends_with("ので") || t.ends_with("なので") || t.ends_with("ですので"));
+            let wants_kara = targets.iter().any(|t| t.ends_with("から") || t.ends_with("だから") || t.ends_with("ですから"));
+            if wants_node && (norm_in.ends_with("から") || norm_in.ends_with("だから") || norm_in.ends_with("ですから")) {
+                return GradeOutcome::AlmostRight {
+                    hint: "Almost! から also means 'because', but this card wants the softer, more explanatory ので.".to_string(),
+                    category: "synonym",
+                };
+            }
+            if wants_kara && (norm_in.ends_with("ので") || norm_in.ends_with("なので") || norm_in.ends_with("ですので")) {
+                return GradeOutcome::AlmostRight {
+                    hint: "Almost! ので also means 'because', but this card wants the more direct から.".to_string(),
+                    category: "synonym",
+                };
+            }
+        }
     }
 
     // 5. Close synonym / confusable grammar point

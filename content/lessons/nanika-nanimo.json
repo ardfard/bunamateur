@@ -11,7 +11,7 @@
       [
         "something / someone / somewhere",
         "question word + か",
-        "[何|なに]か[食|た]べました / [誰|だれ]かいます"
+        "[何|なに]か[食|た]べました / [教室|きょうしつ]に[誰|だれ]かいます"
       ],
       [
         "nothing / no one",
@@ -24,14 +24,14 @@
         "どこにも[行|い]きません / どこへも[行|い]きません"
       ],
       [
-        "Object particles often drop",
+        "Object particles and も",
         "[何|なに]か / [何|なに]も (+ verb)",
-        "[何|なに]か[食|た]べました / [何|なに]も[食|た]べませんでした"
+        "[何|なに]かを[食|た]べました / [何|なに]も[食|た]べませんでした"
       ]
     ],
-    "note": "For negative forms, も needs a negative verb: [何|なに]もありません, [誰|だれ]も[来|き]ません. With place words, put the particle before も: どこにも / どこへも. After [何|なに]か and [何|なに]も, を and が usually drop."
+    "note": "For negative forms, も needs a negative verb: [何|なに]もありません, [誰|だれ]も[来|き]ません. With place words, put the particle before も: どこにも / どこへも. With [何|なに]も / [誰|だれ]も, も replaces を and が (×[何|なに]もを). After [何|なに]か / [誰|だれ]か, を and が are optional and often dropped."
   },
-  "explanation": "Question word + か means \"some- / any-\": [何|なに]か = something, [誰|だれ]か = someone, どこか = somewhere. Question word + も with a negative verb means \"no- / not any\": [何|なに]も[食|た]べません, [誰|だれ]も[来|き]ません. With place words, the particle comes before も: どこにも[行|い]きません and どこへも[行|い]きません. In everyday Japanese, [何|なに]か and [何|なに]も often appear without を or が: [何|なに]かありますか / [何|なに]もありません.",
+  "explanation": "Question word + か means \"some- / any-\": [何|なに]か = something, [誰|だれ]か = someone, どこか = somewhere. Question word + も with a negative verb means \"no- / not any\": [何|なに]も[食|た]べません, [誰|だれ]も[来|き]ません. With place words, the particle comes before も: どこにも[行|い]きません and どこへも[行|い]きません. In everyday Japanese, [何|なに]か often appears without を or が: [何|なに]かありますか. With [何|なに]も and [誰|だれ]も, も itself replaces を or が.",
   "senses": [
     {
       "label": "Indefinite someone / something",
@@ -53,12 +53,12 @@
     },
     {
       "label": "Object particles often drop",
-      "body": "Especially with [何|なに]か and [何|なに]も.",
+      "body": "[何|なに]か often drops を; [何|なに]も already contains も instead of を.",
       "example_ruby": "[何|なに]か[飲|の]みますか。",
       "example_en": "Will you drink something?"
     }
   ],
-  "register_context": "These forms are neutral and work in both casual and polite speech; politeness comes from the verb ending. [何|なに]も and [誰|だれ]も normally require a negative verb. どこも with a positive verb means \"everywhere,\" so do not use it as a substitute for どこにも[行|い]きません.",
+  "register_context": "These forms are neutral and work in both casual and polite speech; politeness comes from the verb ending. [何|なに]も and [誰|だれ]も normally require a negative verb. In standard Japanese, use どこにも / どこへも with a movement verb. Bare どこも usually means \"everywhere\" with a positive verb.",
   "mistakes": [
     {
       "wrong_ruby": "[何|なに]もあります。",
@@ -68,12 +68,12 @@
     {
       "wrong_ruby": "[何|なに]もを[食|た]べませんでした。",
       "right_ruby": "[何|なに]も[食|た]べませんでした。",
-      "why": "After [何|なに]も, を usually drops."
+      "why": "も replaces を here; を and も cannot stack: ×[何|なに]もを."
     },
     {
       "wrong_ruby": "どこも[行|い]きません。",
       "right_ruby": "どこにも[行|い]きません。",
-      "why": "With a negative movement verb, use どこにも or どこへも. Bare どこも does not mean \"nowhere\" here."
+      "why": "In standard Japanese, use どこにも / どこへも with a movement verb. Bare どこも usually means \"everywhere\" with a positive verb."
     },
     {
       "wrong_ruby": "[誰|だれ]も[来|き]ました。",
@@ -122,8 +122,8 @@
       "note": "negative pair"
     },
     {
-      "ruby": "[誰|だれ]か[教室|きょうしつ]にいます。",
-      "english": "Someone is in the classroom.",
+      "ruby": "[教室|きょうしつ]に[誰|だれ]かいます。",
+      "english": "There is someone in the classroom.",
       "note": "indefinite person"
     },
     {
@@ -148,13 +148,23 @@
     },
     {
       "ruby": "[誰|だれ]か[先生|せんせい]に[聞|き]いてください。",
-      "english": "Please ask someone (for me) / someone, please ask the teacher.",
+      "english": "Could someone ask the teacher?",
       "note": "someone"
     },
     {
       "ruby": "[何|なに]もありません。",
       "english": "There is nothing.",
       "note": "negative existence"
+    },
+    {
+      "ruby": "[何|なに]かを[食|た]べました。",
+      "english": "I ate something.",
+      "note": "を can appear after [何|なに]か"
+    },
+    {
+      "ruby": "[誰|だれ]かが[来|き]ました。",
+      "english": "Someone came.",
+      "note": "が can appear after [誰|だれ]か"
     }
   ],
   "dialogue": [
@@ -193,12 +203,12 @@
     {
       "prompt": "[昨日|きのう]は（　）[会|あ]いませんでした。",
       "options": [
-        "[誰|だれ]も",
-        "[誰|だれ]か",
-        "[誰|だれ]を"
+        "[誰|だれ]かに",
+        "[誰|だれ]にも",
+        "[誰|だれ]に"
       ],
-      "answer_idx": 0,
-      "why": "No one = [誰|だれ]も + negative verb."
+      "answer_idx": 1,
+      "why": "With [会|あ]う the person takes に, and に comes before も: [誰|だれ]にも[会|あ]いませんでした."
     },
     {
       "prompt": "[休|やす]みの[日|ひ]は（　）[行|い]きません。",
@@ -209,6 +219,26 @@
       ],
       "answer_idx": 2,
       "why": "With a negative movement verb, use どこにも or どこへも."
+    },
+    {
+      "prompt": "[机|つくえ]の[上|うえ]に（　）あります。",
+      "options": [
+        "[何|なに]も",
+        "[何|なに]か",
+        "[何|なに]を"
+      ],
+      "answer_idx": 1,
+      "why": "Affirmative existence takes [何|なに]か, not [何|なに]も."
+    },
+    {
+      "prompt": "[週末|しゅうまつ]は（　）へ[行|い]きたいです。",
+      "options": [
+        "どこも",
+        "どこにも",
+        "どこか"
+      ],
+      "answer_idx": 2,
+      "why": "どこか means \"somewhere.\" どこにも is only with a negative verb."
     }
   ],
   "related": {

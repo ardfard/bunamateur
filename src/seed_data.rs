@@ -1008,8 +1008,8 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         title: "先生へのメール (An Email to a Teacher)",
         jlpt_level: "N5",
         topic: "School & Communication",
-        content_ruby: "[先生|せんせい]、お[元気|げんき]ですか。[昨日|きのう]は[熱|ねつ]があったので、[授業|じゅぎょう]を[休|やす]みました。[今日|きょう]は[家|いえ]で[日本語|にほんご]を[勉強|べんきょう]するつもりです。[何|なに]か[宿題|しゅくだい]はありますか。まだ[分|わ]からないところがあるんですが、[明日|あした][先生|せんせい]に[聞|き]いてもいいですか。よろしくお[願|ねが]いします。",
-        english: "Teacher, how are you? I had a fever yesterday, so I missed class. Today I plan to study Japanese at home. Is there any homework? There is still something I do not understand, so would it be okay if I ask you tomorrow? Thank you.",
+        content_ruby: "[先生|せんせい]、お[元気|げんき]ですか。[昨日|きのう]は[熱|ねつ]があったので、[授業|じゅぎょう]を[休|やす]みました。すみませんでした。[熱|ねつ]はもうありませんが、まだ[少|すこ]し[頭|あたま]が[痛|いた]いです。[今日|きょう]は[家|いえ]で[日本語|にほんご]を[勉強|べんきょう]するつもりです。[何|なに]か[宿題|しゅくだい]はありますか。まだ[分|わ]からないところがあるんですが、[明日|あした][先生|せんせい]に[聞|き]いてもいいですか。よろしくお[願|ねが]いします。マリアより",
+        english: "Teacher, how are you? I had a fever yesterday, so I missed class. I'm sorry. I don't have a fever anymore, but my head still hurts a little. Today I plan to study Japanese at home. Is there any homework? There's a part I still don't understand — may I ask you about it tomorrow? Thank you. From Maria.",
     },
     SeedPassage {
         title: "日本の暮らしに慣れるまで (Getting Used to Japan)",

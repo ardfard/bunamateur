@@ -1,6 +1,6 @@
 {
   "meaning": "intend to / plan to · (ないつもり) intend not to · (つもりはない) have no intention of",
-  "gist": "Dictionary form or ない-form + つもりです states the speaker's intention: [行|い]くつもりです / [行|い]かないつもりです. Standard negative intention is ないつもり; つもりはありません is stronger (\"I have no intention of …\"). Past + つもり ([行|い]ったつもり) is a different pattern meaning \"I thought I had …,\" not future intention.",
+  "gist": "Dictionary form or ない-form + つもりです states the speaker's intention: [行|い]くつもりです / [行|い]かないつもりです. Standard negative intention is ないつもり; つもりはありません is stronger. Past + つもり ([行|い]ったつもり) is a different pattern meaning \"I thought I had …,\" not future intention.",
   "formation": {
     "columns": [
       "Host",
@@ -16,7 +16,7 @@
       [
         "Verb (negative intention)",
         "Vない + つもりだ / つもりです",
-        "[今夜|こんや]はお[酒|さけ]を[飲|の]まないつもりです"
+        "[今日|きょう]は[外|そと]で[食|た]べないつもりです"
       ],
       [
         "Stronger denial",
@@ -26,10 +26,10 @@
       [
         "Different meaning",
         "Vた + つもり",
-        "[宿題|しゅくだい]をしたつもりだった"
+        "[宿題|しゅくだい]をしたつもりでした"
       ]
     ],
-    "note": "Attach つもり to the plain dictionary form or the ない-form — never the ます-form (×[行|い]きますつもり). ないつもり is the standard way to say \"I intend not to …\". つもりはない / つもりはありません is a stronger denial. [名詞|めいし] + のつもり is outside this lesson."
+    "note": "Attach つもり to the plain dictionary form or the ない-form — never the ます-form (×[行|い]きますつもり). ないつもり is the standard way to say \"I intend not to …\". [名詞|めいし] + のつもり is outside this lesson."
   },
   "explanation": "つもり marks a personal plan or intention you mean to carry out: [週末|しゅうまつ]は[家|いえ]で[勉強|べんきょう]するつもりです. Use the dictionary form for affirmative intention and the ない-form for negative intention: [今日|きょう]は[何|なに]も[買|か]わないつもりです. つもりはありません is stronger than ないつもり and sounds like a firm denial of intention. Be careful with past + つもり: [宿題|しゅくだい]をしたつもり means \"I thought I had done the homework,\" not a future plan. [行|い]くつもりですか can sound presumptuous if you ask a superior directly about their plan, so use it carefully.",
   "senses": [
@@ -42,7 +42,7 @@
     {
       "label": "Negative intention (ないつもり)",
       "body": "The standard N5 way to say you intend not to do something.",
-      "example_ruby": "[今週|こんしゅう]は[外食|がいしょく]しないつもりです。",
+      "example_ruby": "[今週|こんしゅう]は[外|そと]で[食|た]べないつもりです。",
       "example_en": "I intend not to eat out this week."
     },
     {
@@ -164,6 +164,16 @@
       "ruby": "[今年|ことし]はあまり[新|あたら]しい[服|ふく]を[買|か]わないつもりです。",
       "english": "I intend not to buy many new clothes this year.",
       "note": "polite · deliberate restraint"
+    },
+    {
+      "ruby": "[夏休|なつやす]みは[毎日|まいにち][日本語|にほんご]を[勉強|べんきょう]するつもりです。",
+      "english": "I plan to study Japanese every day during summer vacation.",
+      "note": "polite · routine plan"
+    },
+    {
+      "ruby": "[今週|こんしゅう]は[外|そと]で[食|た]べないつもりです。",
+      "english": "I intend not to eat out this week.",
+      "note": "polite · simple N5 vocabulary"
     }
   ],
   "dialogue": [
@@ -179,8 +189,8 @@
     },
     {
       "speaker": "A",
-      "ruby": "[外|そと]へ[出|で]るつもりはありませんか。",
-      "english": "Do you have no intention of going out?"
+      "ruby": "[出|で]かけないんですか。",
+      "english": "Aren’t you going out?"
     },
     {
       "speaker": "B",
@@ -192,21 +202,21 @@
     {
       "prompt": "[来年|らいねん]、[日本|にほん]へ[行|い]く（　）。",
       "options": [
-        "つもりです",
         "たいです",
-        "つもりをします"
+        "つもりをします",
+        "つもりです"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "A personal plan takes dictionary form + つもりです."
     },
     {
       "prompt": "[今日|きょう]は[何|なに]も[買|か]わ（　）です。",
       "options": [
-        "ないつもり",
         "つもりはない",
+        "ないつもり",
         "たつもり"
       ],
-      "answer_idx": 0,
+      "answer_idx": 1,
       "why": "Negative intention uses the ない-form + つもり."
     },
     {
@@ -218,6 +228,26 @@
       ],
       "answer_idx": 0,
       "why": "Past + つもり is the different \"I thought I had …\" pattern."
+    },
+    {
+      "prompt": "Fix the mistake: [来年|らいねん]、[日本|にほん]へ[行|い]きますつもりです。",
+      "options": [
+        "[来年|らいねん]、[日本|にほん]へ[行|い]くつもりです。",
+        "[来年|らいねん]、[日本|にほん]へ[行|い]ったつもりです。",
+        "[来年|らいねん]、[日本|にほん]へ[行|い]きたいつもりです。"
+      ],
+      "answer_idx": 0,
+      "why": "つもり takes the plain dictionary form, not the ます-form."
+    },
+    {
+      "prompt": "Which best means \"I want to go to Japan next year\"?",
+      "options": [
+        "[来年|らいねん][日本|にほん]へ[行|い]きたいです。",
+        "[来年|らいねん][日本|にほん]へ[行|い]くつもりです。",
+        "[来年|らいねん][日本|にほん]へ[行|い]ったつもりです。"
+      ],
+      "answer_idx": 0,
+      "why": "たい expresses desire; つもり expresses a plan / intention."
     }
   ],
   "related": {

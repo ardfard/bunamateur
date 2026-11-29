@@ -63,17 +63,17 @@
       "example_en": "Teacher, I have a question …"
     }
   ],
-  "register_context": "けど is the everyday conversational choice; が is a little more formal or written. Both can follow polite clauses. すみませんが and 〜んですが are common softeners in natural speech. A sentence-final けど… can trail off politely, but do not build drills around it yet.",
+  "register_context": "けど is the everyday conversational choice; が is a little more formal or written. Both can follow polite clauses. すみませんが and 〜んですが are common softeners in natural speech. 〜んですが is often the most natural soft opening; 〜ますけど is fine too, but plainer. A sentence-final けど… can trail off politely, but do not build drills around it yet.",
   "mistakes": [
     {
-      "wrong_ruby": "[私|わたし]は[学生|がくせい]けど、[毎日|まいにち][忙|いそが]しいです。",
-      "right_ruby": "[私|わたし]は[学生|がくせい]だけど、[毎日|まいにち][忙|いそが]しいです。",
+      "wrong_ruby": "[私|わたし]は[学生|がくせい]けど、[毎日|まいにち]アルバイトをしています。",
+      "right_ruby": "[私|わたし]は[学生|がくせい]だけど、[毎日|まいにち]アルバイトをしています。",
       "why": "Nouns need だ before けど: 学生だけど."
     },
     {
-      "wrong_ruby": "この[町|まち]は[静|しず]かけど、[便利|べんり]です。",
+      "wrong_ruby": "この[町|まち]は[静|しず]かなけど、[便利|べんり]です。",
       "right_ruby": "この[町|まち]は[静|しず]かだけど、[便利|べんり]です。",
-      "why": "な-adjectives also need だ before けど."
+      "why": "な-adjectives take だ (not な) before けど."
     },
     {
       "wrong_ruby": "この[店|みせ]は[高|たか]いだけど、[人気|にんき]です。",
@@ -81,9 +81,9 @@
       "why": "い-adjectives attach directly. Do not insert だ after an い-adjective."
     },
     {
-      "wrong_ruby": "[先生|せんせい]、[質問|しつもん]がありますけど。",
-      "right_ruby": "[先生|せんせい]、[質問|しつもん]があるんですが。",
-      "why": "This is grammatical, but 〜んですが is the more natural soft-preface pattern for this kind of polite opening."
+      "wrong_ruby": "[雨|あめ]が[降|ふ]るが、[試合|しあい]はあります。",
+      "right_ruby": "[雨|あめ]が[降|ふ]るけど、[試合|しあい]はあります。",
+      "why": "Bare が after a plain verb is stiff here; everyday conversation normally uses けど."
     }
   ],
   "contrasts": [
@@ -127,8 +127,8 @@
       "note": "polite + が"
     },
     {
-      "ruby": "[私|わたし]は[学生|がくせい]だけど、[毎日|まいにち]アルバイトがあります。",
-      "english": "I am a student, but I have a part-time job every day.",
+      "ruby": "[私|わたし]は[学生|がくせい]だけど、[毎日|まいにち]アルバイトをしています。",
+      "english": "I am a student, but I work part-time every day.",
       "note": "noun + だけど"
     },
     {
@@ -152,14 +152,19 @@
       "note": "verb + けど"
     },
     {
-      "ruby": "[雨|あめ]が[降|ふ]りますが、[出発|しゅっぱつ]します。",
-      "english": "It will rain, but we will depart.",
+      "ruby": "[雨|あめ]が[降|ふ]っていますが、[出|で]かけます。",
+      "english": "It is raining, but I am going out.",
       "note": "polite verb + が"
     },
     {
       "ruby": "[肉|にく]は[食|た]べないけど、[魚|さかな]は[食|た]べます。",
       "english": "I do not eat meat, but I do eat fish.",
       "note": "negative contrast"
+    },
+    {
+      "ruby": "[学生|がくせい]だけれど、[日本語|にほんご]の[勉強|べんきょう]は[楽|たの]しいです。",
+      "english": "I am a student, but studying Japanese is fun.",
+      "note": "longer conversational form"
     }
   ],
   "dialogue": [
@@ -196,7 +201,7 @@
       "why": "With an い-adjective, casual contrast takes けど. だけど would wrongly add だ."
     },
     {
-      "prompt": "[私|わたし]は[学生|がくせい]（　）、[毎日|まいにち][忙|いそが]しいです。",
+      "prompt": "[私|わたし]は[学生|がくせい]（　）、[毎日|まいにち]アルバイトをしています。",
       "options": [
         "が",
         "だけど",
@@ -206,14 +211,34 @@
       "why": "A noun needs だ before けど: 学生だけど."
     },
     {
-      "prompt": "Which is the more natural soft opening to a teacher?",
+      "prompt": "Which is the more formal opening?",
       "options": [
         "すみませんが、[質問|しつもん]があります。",
         "すみませんけど、[質問|しつもん]があります。",
         "すみませんだが、[質問|しつもん]があります。"
       ],
       "answer_idx": 0,
-      "why": "すみませんが is a very common polite softener."
+      "why": "Both are natural, but すみませんが is the more formal softener."
+    },
+    {
+      "prompt": "[雨|あめ]が（　）、[出|で]かけます。 (formal contrast)",
+      "options": [
+        "[降|ふ]っていますが",
+        "[降|ふ]っていますけど",
+        "[降|ふ]るだけど"
+      ],
+      "answer_idx": 0,
+      "why": "This careful style card cues polite verb + が."
+    },
+    {
+      "prompt": "Fix the mistake: この[店|みせ]は[高|たか]いだけど、[人気|にんき]です。",
+      "options": [
+        "この[店|みせ]は[高|たか]いけど、[人気|にんき]です。",
+        "この[店|みせ]は[高|たか]いですが、[人気|にんき]です。",
+        "この[店|みせ]は[高|たか]いだが、[人気|にんき]です。"
+      ],
+      "answer_idx": 0,
+      "why": "An い-adjective takes けど directly: 高いけど."
     }
   ],
   "related": {
