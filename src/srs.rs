@@ -901,9 +901,49 @@ fn is_te_boundary_non_verb_expression(target: &str) -> bool {
     })
 }
 
-/// True when `norm_in` is a distance-1 slip inside a fixed non-verb て/で expression
-/// that does not change the expression's final て/で (so あどで→あとで is a typo,
-/// but あとに→あとで stays a particle swap).
+/// Voiced/semi-voiced (dakuten/handakuten) kana pairs. Used so fixed-expression typo
+/// grace only covers slips like と↔ど / か↔が, not arbitrary particle swaps (に↔を).
+fn is_dakuten_or_handakuten_pair(a: char, b: char) -> bool {
+    const PAIRS: &[[char; 2]] = &[
+        ['か', 'が'],
+        ['き', 'ぎ'],
+        ['く', 'ぐ'],
+        ['け', 'げ'],
+        ['こ', 'ご'],
+        ['さ', 'ざ'],
+        ['し', 'じ'],
+        ['す', 'ず'],
+        ['せ', 'ぜ'],
+        ['そ', 'ぞ'],
+        ['た', 'だ'],
+        ['ち', 'ぢ'],
+        ['つ', 'づ'],
+        ['て', 'で'],
+        ['と', 'ど'],
+        ['は', 'ば'],
+        ['は', 'ぱ'],
+        ['ば', 'ぱ'],
+        ['ひ', 'び'],
+        ['ひ', 'ぴ'],
+        ['び', 'ぴ'],
+        ['ふ', 'ぶ'],
+        ['ふ', 'ぷ'],
+        ['ぶ', 'ぷ'],
+        ['へ', 'べ'],
+        ['へ', 'ぺ'],
+        ['べ', 'ぺ'],
+        ['ほ', 'ぼ'],
+        ['ほ', 'ぽ'],
+        ['ぼ', 'ぽ'],
+    ];
+    PAIRS
+        .iter()
+        .any(|p| (p[0] == a && p[1] == b) || (p[0] == b && p[1] == a))
+}
+
+/// True when `norm_in` is a dakuten/handakuten slip inside a fixed non-verb て/で
+/// expression that does not change the expression's final て/で (so あどで→あとで
+/// is a typo, but あとに→あとで and をついて→について stay Incorrect).
 fn is_fixed_expression_internal_typo(norm_in: &str, target: &str) -> bool {
     if !is_te_boundary_non_verb_expression(target) {
         return false;
@@ -913,8 +953,8 @@ fn is_fixed_expression_internal_typo(norm_in: &str, target: &str) -> bool {
     };
     match distance1_edit_chars(norm_in, target) {
         Some(chars) if chars.contains(&last) => false,
-        Some(_) => true,
-        None => false,
+        Some(chars) if chars.len() == 2 => is_dakuten_or_handakuten_pair(chars[0], chars[1]),
+        _ => false,
     }
 }
 
@@ -2777,11 +2817,24 @@ mod tests {
                 other => panic!("expected typo AlmostRight for {input} vs {target}, got {other:?}"),
             }
         }
-        // Leading の + fixed expression is also exempt.
+        // Leading の + fixed expression is also exempt from te-boundary hard-fail.
         assert!(!is_te_form_boundary_error(
             &normalize_jp("のあどで"),
             &normalize_jp("のあとで")
         ));
+        // Dakuten-only exemption: wrong leading particle stays Incorrect (not typo).
+        for (input, target) in [
+            ("をついて", "について"),
+            ("がとって", "にとって"),
+            ("をよって", "によって"),
+            ("あので", "あとで"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "particle swap"),
+                GradeOutcome::Incorrect,
+                "{input} vs {target} must stay Incorrect (not typo)"
+            );
+        }
         // 落として is a real te-form — exemption must NOT use bare ends_with("として").
         assert!(
             !is_te_boundary_non_verb_expression(&normalize_jp("落として")),

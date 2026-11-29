@@ -531,6 +531,13 @@ pub fn match_pattern_against_analysis(
         }
     }
 
+    // `て、` / `で、` are fully handled above (verb-only + trailing 、). Do not fall
+    // through to Strategy 2: cleaned_core "で"/"て" would false-match particle で/て + 、
+    // (駅で、 / 静かで、 / あとで、).
+    if cleaned == "て、" || cleaned == "で、" {
+        return None;
+    }
+
     // Strategy 2: Contiguous multi-token spans (1..=6 tokens)
     let max_span = 6usize;
     let pattern_wants_comma = cleaned.ends_with('、');
@@ -3100,8 +3107,16 @@ mod tests {
         // Bare て/で without 、 must not tag てください / てから
         check_no_match("起きてください。", "て、");
         check_no_match("してから遊びます。", "て、");
+        // Particle/na-adj で、 must not false-tag te-form's で、
+        check_no_match("駅で、友達に会いました。", "で、");
+        check_no_match("部屋は静かで、きれいです。", "で、");
+        check_no_match("仕事のあとで、会います。", "で、");
         // Compact 静かで would false-hit 静かでした — keep compound patterns only
         check_no_match("静かでした。", "静かできれい");
+        // Casual contracted te-iru / formal permission still detectable
+        check_match("今ご飯を食べてる。", "てる");
+        check_match("本を読んでる。", "でる");
+        check_match("写真を撮ってもかまいません。", "てもかまいません");
     }
 
     #[test]
