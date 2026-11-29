@@ -8463,7 +8463,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
             confusable_with: "Polite ます/です vs plain dictionary/ない. Past plain is a separate point (plain-past).",
             pitch_note: "",
             // Avoid bare くない (たい negative) and bare じゃない (owned by ja-nai).
-            // Fixed phrases only; structural plain+noun detection: bunamateur-bn7.
+            // Fixed phrases only; structural plain+noun detection is follow-up work.
             match_patterns: &[
                 "買わない",
                 "行かない",
@@ -9012,7 +9012,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
             caution: "×買いました本 → 買った本. ×買ったの本 → 買った本. Affirmative/negative and nonpast/past all use plain forms.",
             confusable_with: "の-possession (私の本) vs relative clause (買った本). Polite ます-form never modifies a noun.",
             pitch_note: "",
-            // Fixed phrases only; structural plain+noun detection: bunamateur-bn7.
+            // Fixed phrases only; structural plain+noun detection is follow-up work.
             match_patterns: &["買った本", "住んでいる友達", "行かない人", "作ったケーキ"],
             initial_srs: 0,
             initial_due_offset_hours: None,
