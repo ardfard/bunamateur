@@ -74,7 +74,7 @@
       "example_en": "We don't have time, so let's go by taxi."
     }
   ],
-  "register_context": "Polite classroom default: ます / です + から, and a polite result. Keep one register for the whole sentence — do not mix a polite reason with a casual ending. Plain + から comes later; stay with ます and です for now.",
+  "register_context": "Polite classroom default: ます / です + から, and a polite result. Keep one register for the whole sentence — do not mix a polite reason with a casual ending. Plain + から comes later; stay with ます and です for now. から can sound like you're justifying yourself; when apologising to a teacher or boss, ので (later) is softer.",
   "mistakes": [
     {
       "wrong_ruby": "[学生|がくせい]から、[割引|わりびき]があります。",
@@ -92,9 +92,9 @@
       "why": "い-adjectives do not take だ. Use 忙しいですから (or past 忙しかったですから)."
     },
     {
-      "wrong_ruby": "[雨|あめ]が[降|ふ]るから、タクシーで[行|い]きます。",
+      "wrong_ruby": "[雨|あめ]が[降|ふ]りますだから、タクシーで[行|い]きます。",
       "right_ruby": "[雨|あめ]が[降|ふ]りますから、タクシーで[行|い]きます。",
-      "why": "For now, keep the reason polite: 降りますから. Plain verb + から comes later."
+      "why": "から follows ます directly. ×ますだから stacks a second copula."
     },
     {
       "wrong_ruby": "[昨日|きのう]は[忙|いそが]しいでしたから、[行|い]きませんでした。",
@@ -206,8 +206,8 @@
     },
     {
       "speaker": "A",
-      "ruby": "わかりました。[駅|えき]で[会|あ]いましょう。",
-      "english": "Got it. Let's meet at the station."
+      "ruby": "わかりました。[私|わたし]も[傘|かさ]を[持|も]ちます。",
+      "english": "Got it. I'll take an umbrella too."
     }
   ],
   "checks": [
@@ -226,10 +226,10 @@
       "options": [
         "ですから",
         "なから",
-        "だから"
+        "でから"
       ],
       "answer_idx": 0,
-      "why": "な-adjectives take ですから. ×静かなから and casual だから are not the polite pattern for this lesson."
+      "why": "な-adjectives take ですから. ×静かなから and ×静かでから are wrong."
     },
     {
       "prompt": "忙しい（　）、明日は行きません。",
@@ -252,14 +252,14 @@
       "why": "Past い-adjective: 忙しかったですから."
     },
     {
-      "prompt": "Fix: 雨が降るから、タクシーで行きます。",
+      "prompt": "Fix: 雨が降りますだから、タクシーで行きます。",
       "options": [
         "雨が降りますから、タクシーで行きます。",
-        "雨が降るですから、タクシーで行きます。",
-        "雨が降ったから、タクシーで行きます。"
+        "雨が降りますですから、タクシーで行きます。",
+        "雨が降りましたでから、タクシーで行きます。"
       ],
       "answer_idx": 0,
-      "why": "Keep the reason polite for now: 降りますから."
+      "why": "ます + から, nothing in between."
     }
   ],
   "related": {

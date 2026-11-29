@@ -36,10 +36,10 @@
       [
         "する",
         "し + に",
-        "[買|か]い[物|もの]しに[行|い]きます。"
+        "テニスをしに[行|い]きます。"
       ]
     ],
-    "note": "Use the ます-stem, never the full ます form (×[食|た]べますに[行|い]きます) and never the dictionary form (×[食|た]べるに[行|い]きます). Common patterns: [見|み]に[行|い]きます, [食|た]べに[行|い]きます, [買|か]いに[来|き]ます, [会|あ]いに[行|い]きます. You can name the place and the purpose together: [駅|えき]に[友|とも]だちに[会|あ]いに[行|い]きます."
+    "note": "Use the ます-stem, never the full ます form (×[食|た]べますに[行|い]きます) and never the dictionary form (×[食|た]べるに[行|い]きます). Common patterns: [見|み]に[行|い]きます, [食|た]べに[行|い]きます, [買|か]いに[来|き]ます, [会|あ]いに[行|い]きます. You can name the place and the purpose together: [駅|えき]に[友達|ともだち]に[会|あ]いに[行|い]きます."
   },
   "explanation": "When you move somewhere in order to do something, put the ます-stem of that action before に, then [行|い]きます, [来|き]ます, or [帰|かえ]ります: [食|た]べに[行|い]きます (go to eat), [買|か]いに[来|き]ます (come to buy), [遊|あそ]びに[来|き]ます (come to hang out), [取|と]りに[帰|かえ]ります (go home to get something). The stem is the same piece that sits before ます: [食|た]べます → [食|た]べ, [買|か]います → [買|か]い, [見|み]ます → [見|み], します → し. Destination に and purpose に can both appear: レストランに[食|た]べに[行|い]きます. This is different from a plain destination with no purpose named: [学校|がっこう]に[行|い]きます means you are going to school, not that \"school\" is an action you will do.",
   "senses": [
@@ -70,7 +70,7 @@
     {
       "label": "Meet / see / shop",
       "body": "Common everyday stems: [会|あ]い, [見|み], [買|か]い, [食|た]べ.",
-      "example_ruby": "[友|とも]だちに[会|あ]いに[行|い]きます。",
+      "example_ruby": "[友達|ともだち]に[会|あ]いに[行|い]きます。",
       "example_en": "I'm going to meet a friend."
     }
   ],
@@ -143,7 +143,7 @@
       "note": "買いに · place + purpose"
     },
     {
-      "ruby": "[友|とも]だちが[遊|あそ]びに[来|き]ます。",
+      "ruby": "[友達|ともだち]が[遊|あそ]びに[来|き]ます。",
       "english": "A friend is coming over to hang out.",
       "note": "遊びに来ます"
     },
@@ -153,7 +153,7 @@
       "note": "取りに帰ります"
     },
     {
-      "ruby": "[映画|えいが]を[見|み]に[行|い]ませんか。",
+      "ruby": "[映画|えいが]を[見|み]に[行|い]きませんか。",
       "english": "Shall we go see a movie?",
       "note": "見に · invitation"
     },
@@ -163,9 +163,9 @@
       "note": "会いに行きます"
     },
     {
-      "ruby": "[買|か]い[物|もの]しに[行|い]きます。",
+      "ruby": "[買|か]い[物|もの]に[行|い]きます。",
       "english": "I'm going shopping.",
-      "note": "する → しに"
+      "note": "買い物に行きます"
     },
     {
       "ruby": "[来週|らいしゅう]、[京都|きょうと]に[遊|あそ]びに[行|い]きます。",
@@ -191,13 +191,13 @@
     },
     {
       "speaker": "B",
-      "ruby": "[駅|えき]の[前|まえ]のカフェに[食|た]べに[行|い]ます。",
+      "ruby": "[駅|えき]の[前|まえ]のカフェに[食|た]べに[行|い]きます。",
       "english": "I'm going to eat at the café in front of the station."
     },
     {
       "speaker": "A",
-      "ruby": "[一人|ひとり]で[行|い]きますか。[一緒|いっしょ]に[行|い]きませんか。",
-      "english": "Are you going alone? Shall we go together?"
+      "ruby": "[一人|ひとり]で[行|い]きますか。[私|わたし]も[行|い]きたいです。[一緒|いっしょ]に[行|い]きませんか。",
+      "english": "Are you going alone? I want to go too. Shall we go together?"
     },
     {
       "speaker": "B",
@@ -232,7 +232,7 @@
       "why": "買います → 買い + に行きます."
     },
     {
-      "prompt": "友達が遊びに（　）。",
+      "prompt": "友達が私のうちに遊びに（　）。",
       "options": [
         "行きます",
         "来ます",

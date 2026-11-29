@@ -39,7 +39,7 @@
         "[色|いろ]の[中|なか]で[青|あお]が[一番|いちばん][好|す]きです。"
       ]
     ],
-    "note": "[一番|いちばん] comes right before the adjective or [好|す]き, not after: ×[好|す]き[一番|いちばん]です. の[中|なか]で names the set you are picking from. Use 一番 for three or more, or for a whole group. For exactly two things, prefer より / のほうが / どちら."
+    "note": "[一番|いちばん] comes right before the adjective or [好|す]き, not after: ×[好|す]き[一番|いちばん]です. の[中|なか]で names the set you are picking from. Use 一番 for three or more, or for a whole group. For exactly two things, prefer より / のほうが / どちら. For a place or group noun, で alone also works: クラスで / 日本で."
   },
   "explanation": "一番 picks the top item in a group. First name the group with の[中|なか]で, then mark the winner with が, then put [一番|いちばん] before the adjective: [季節|きせつ]の[中|なか]で[秋|あき]が[一番|いちばん][好|す]きです. Questions use どれが, だれが, or いつが: この[中|なか]でどれが[一番|いちばん][安|やす]いですか / クラスでだれが[一番|いちばん][上手|じょうず]ですか. [一番|いちばん] works with い-adjectives ([一番|いちばん][高|たか]い), な-adjectives ([一番|いちばん][静|しず]か), and [好|す]き ([一番|いちばん][好|す]き). The reading is いちばん. Use this pattern when the set has three or more members, or when you mean \"of all of these.\" When you are comparing only two, より / のほうが / どちら is the natural choice.",
   "senses": [
@@ -181,7 +181,7 @@
   "dialogue": [
     {
       "speaker": "A",
-      "ruby": "[季節|きせつ]の[中|なか]でどれが[一番|いちばん][好|す]きですか。",
+      "ruby": "[季節|きせつ]の[中|なか]でいつが[一番|いちばん][好|す]きですか。",
       "english": "Which season do you like the best?"
     },
     {
@@ -201,8 +201,8 @@
     },
     {
       "speaker": "A",
-      "ruby": "[夏|なつ]と[冬|ふゆ]と[秋|あき]の[中|なか]で、[秋|あき]が[一番|いちばん]いいですね。",
-      "english": "Of summer, winter, and autumn, autumn is the best, isn't it?"
+      "ruby": "[冬|ふゆ]は[一番|いちばん][寒|さむ]いですから、あまり[好|す]きじゃないです。",
+      "english": "Winter is the coldest, so I don't like it much."
     }
   ],
   "checks": [
@@ -217,7 +217,7 @@
       "why": "The group takes の中で: 季節の中で."
     },
     {
-      "prompt": "秋が（　）好きです。",
+      "prompt": "秋が（　）です。",
       "options": [
         "好き一番",
         "一番好き",

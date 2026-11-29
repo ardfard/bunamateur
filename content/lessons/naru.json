@@ -11,7 +11,7 @@
       [
         "い-adjective",
         "い → くなります",
-        "このかばんは[高|たか]くなります。"
+        "[来月|らいげつ]、このかばんは[高|たか]くなります。"
       ],
       [
         "な-adjective",
@@ -36,7 +36,7 @@
       [
         "いい (good)",
         "よくなります",
-        "[日本語|にほんご]がよくなります。"
+        "[天気|てんき]がよくなります。"
       ]
     ],
     "note": "い-adjectives bend: [高|たか]くなります, never ×[高|たか]いになります. な-adjectives and nouns keep their full form and take に: きれいになります, [学生|がくせい]になります — never ×きれくなります or ×[学生|がくせい]くなります. いい becomes よくなります, like its other changed forms."
@@ -74,9 +74,9 @@
       "example_en": "This room doesn't get warm."
     },
     {
-      "label": "いい → よくなります",
-      "body": "いい switches to よ, the same as よくない / よかった.",
-      "example_ruby": "[毎日|まいにち][練習|れんしゅう]しますから、[歌|うた]がよくなります。",
+      "label": "Skill → 上手になります",
+      "body": "For a skill, [上手|じょうず]になります is natural. いい → よくなります suits weather and situations (see formation).",
+      "example_ruby": "[毎日|まいにち][練習|れんしゅう]しますから、[歌|うた]が[上手|じょうず]になります。",
       "example_en": "I practice every day, so my singing gets better."
     }
   ],
@@ -164,7 +164,7 @@
       "note": "noun · future role"
     },
     {
-      "ruby": "[四月|しがつ]に[大学|だいがく]の[学生|がくせい]になります。",
+      "ruby": "[四月|しがつ]に[大学生|だいがくせい]になります。",
       "english": "In April I'll become a university student.",
       "note": "noun · time に"
     },
@@ -174,9 +174,9 @@
       "note": "negative · なりません"
     },
     {
-      "ruby": "[毎日|まいにち][練習|れんしゅう]しますから、[日本語|にほんご]がよくなります。",
-      "english": "I practice every day, so my Japanese gets better.",
-      "note": "いい → よく · から reason"
+      "ruby": "[明日|あした]は[天気|てんき]がよくなります。",
+      "english": "The weather will get better tomorrow.",
+      "note": "いい → よく"
     },
     {
       "ruby": "[子供|こども]のころ、[先生|せんせい]になりたかったです。",
@@ -197,7 +197,7 @@
     },
     {
       "speaker": "B",
-      "ruby": "[大学|だいがく]の[学生|がくせい]になります。[木村|きむら]さんは？",
+      "ruby": "[大学生|だいがくせい]になります。[木村|きむら]さんは？",
       "english": "I'll become a university student. What about you, Kimura-san?"
     },
     {
@@ -207,13 +207,13 @@
     },
     {
       "speaker": "B",
-      "ruby": "そうですか。[日本語|にほんご]はよくなりましたか。",
-      "english": "I see. Has your Japanese gotten better?"
+      "ruby": "そうですか。[仕事|しごと]で[英語|えいご]も[使|つか]いますか。",
+      "english": "I see. Will you use English at work too?"
     },
     {
       "speaker": "A",
-      "ruby": "はい、[毎日|まいにち][勉強|べんきょう]しますから、すこしよくなりました。",
-      "english": "Yes — I study every day, so it's gotten a little better."
+      "ruby": "はい。[毎日|まいにち][勉強|べんきょう]しますから、すこし[上手|じょうず]になりました。",
+      "english": "Yes. I study every day, so I've gotten a bit better."
     }
   ],
   "checks": [
@@ -238,7 +238,7 @@
       "why": "きれい is a な-adjective, so it takes に: きれいになります."
     },
     {
-      "prompt": "（　）になります。 (I'll become a student.)",
+      "prompt": "（　）なります。 (I'll become a student.)",
       "options": [
         "学生く",
         "学生に",

@@ -53,7 +53,7 @@
       "label": "AよりBのほうが〜",
       "body": "Highlights B as the side that has more of the quality.",
       "example_ruby": "[車|くるま]より[電車|でんしゃ]のほうが[早|はや]いです。",
-      "example_en": "Trains are faster than cars."
+      "example_en": "Trains are quicker than cars."
     },
     {
       "label": "AとBとどちらが〜か",
@@ -87,7 +87,7 @@
       "why": "より and のほう need two different things. ×よりのほう sticks them together with nothing in between."
     },
     {
-      "wrong_ruby": "[犬|いぬ]と[猫|ねこ]とどちらが[好|す]きですか。[犬|いぬ]より[好|す]きです。",
+      "wrong_ruby": "[犬|いぬ]と[猫|ねこ]とどちらが[好|す]きですか。[犬|いぬ]より[好|す]きです。 (Meaning: \"I like it more than dogs\" — the winner is never named.)",
       "right_ruby": "[犬|いぬ]と[猫|ねこ]とどちらが[好|す]きですか。[猫|ねこ]のほうが[好|す]きです。",
       "why": "Answer a どちら question with のほうが (or the noun alone). ×犬より好きです leaves out the winner."
     },
@@ -117,9 +117,9 @@
       "label": "どちらが vs のほうが",
       "summary": "どちらが asks which of two. のほうが answers by naming the side.",
       "ex_a_ruby": "[電車|でんしゃ]とバスとどちらが[早|はや]いですか。",
-      "ex_a_en": "Which is faster, the train or the bus?",
+      "ex_a_en": "Which is quicker, the train or the bus?",
       "ex_b_ruby": "[電車|でんしゃ]のほうが[早|はや]いです。",
-      "ex_b_en": "The train is faster."
+      "ex_b_en": "The train is quicker."
     },
     {
       "other_slug": null,
@@ -139,7 +139,7 @@
     },
     {
       "ruby": "[車|くるま]より[電車|でんしゃ]のほうが[早|はや]いです。",
-      "english": "Trains are faster than cars.",
+      "english": "Trains are quicker than cars.",
       "note": "AよりBのほうが"
     },
     {
@@ -163,7 +163,7 @@
       "note": "どちらが · い-adj"
     },
     {
-      "ruby": "[日本|にほん]のご[飯|はん]よりイタリアのご[飯|はん]のほうが[好|す]きです。",
+      "ruby": "[日本|にほん][料理|りょうり]よりイタリア[料理|りょうり]のほうが[好|す]きです。",
       "english": "I like Italian food more than Japanese food.",
       "note": "より…のほうが · 好き"
     },
@@ -187,12 +187,12 @@
     {
       "speaker": "A",
       "ruby": "[電車|でんしゃ]とバスとどちらが[早|はや]いですか。",
-      "english": "Which is faster, the train or the bus?"
+      "english": "Which is quicker, the train or the bus?"
     },
     {
       "speaker": "B",
       "ruby": "[電車|でんしゃ]のほうが[早|はや]いですよ。",
-      "english": "The train is faster."
+      "english": "The train is quicker."
     },
     {
       "speaker": "A",
@@ -254,7 +254,7 @@
     {
       "prompt": "Answer: 夏と冬とどちらが好きですか。",
       "options": [
-        "夏より好きです。",
+        "夏よりのほうが好きです。",
         "夏のほうが好きです。",
         "夏が好きのほうです。"
       ],
