@@ -543,10 +543,10 @@
           "prerequisites": [
             "suki-jouzu"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 37
         },
         {
@@ -571,10 +571,10 @@
             "masu-form",
             "ni-destination"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 39
         },
         {
@@ -599,10 +599,10 @@
             "i-adjective",
             "na-adjective"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 41
         },
         {
@@ -612,10 +612,10 @@
           "prerequisites": [
             "i-adjective"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 42
         },
         {
@@ -625,10 +625,10 @@
           "prerequisites": [
             "yori-hou-ga"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 43
         }
       ]

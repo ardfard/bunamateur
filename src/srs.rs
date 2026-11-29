@@ -10,6 +10,7 @@ const KANJI_TO_KANA: &[(&str, &str)] = &[
     ("上手", "じょうず"),
     ("下手", "へた"),
     ("有名", "ゆうめい"),
+    ("一番", "いちばん"),
     ("面白", "おもしろ"),
     ("美味し", "おいし"),
     ("下さい", "ください"),
@@ -854,8 +855,9 @@ fn is_masu_stem_boundary_error(norm_in: &str, target: &str) -> bool {
 /// Known wrong readings/forms that must grade Incorrect (never typo forgiveness).
 /// Pairs are (wrong_form, correct_form); both compared after `normalize_jp`.
 /// Covers counter sound changes, clock/minute misreadings, masu-form formation
-/// mistakes (Unit 3), and adjective conjugation mistakes (Unit 4); none may get
-/// Levenshtein-1 typo retry.
+/// mistakes (Unit 3), adjective conjugation mistakes (Unit 4), and wanting /
+/// becoming / purpose-movement mistakes (Unit 5); none may get Levenshtein-1
+/// typo retry.
 const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("さんほん", "さんぼん"),
     ("さんほん", "三本"),
@@ -981,9 +983,46 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("好きくないです", "好きじゃないです"),
     ("ゆうめいくない", "ゆうめいじゃない"),
     ("ゆうめいくないです", "ゆうめいじゃないです"),
+    // Wanting / becoming / purpose-movement mistakes (Unit 5)
+    // Adjective → なる
+    ("たかいなります", "たかくなります"),
+    ("たかいなります", "高くなります"),
+    ("高いなります", "高くなります"),
+    ("たかいになります", "たかくなります"),
+    ("たかいになります", "高くなります"),
+    ("高いになります", "高くなります"),
+    ("きれくなります", "きれいになります"),
+    ("きれいくなります", "きれいになります"),
+    ("がくせいくなります", "がくせいになります"),
+    ("がくせいくなります", "学生になります"),
+    ("学生くなります", "学生になります"),
+    // たい formation / conjugation
+    ("たべるたい", "たべたい"),
+    ("たべるたいです", "たべたいです"),
+    ("食べるたい", "食べたい"),
+    ("食べるたいです", "食べたいです"),
+    ("たべたいます", "たべたいです"),
+    ("食べたいます", "食べたいです"),
+    ("たべたいでした", "たべたかったです"),
+    ("食べたいでした", "食べたかったです"),
+    ("たべたいません", "たべたくないです"),
+    ("食べたいません", "食べたくないです"),
+    ("いきたいません", "いきたくないです"),
+    ("行きたいません", "行きたくないです"),
+    // Purpose に行きます stem errors (Levenshtein-1 near-misses)
+    ("いくにいきます", "いきにいきます"),
+    ("いくにいきます", "行きに行きます"),
+    ("行くに行きます", "行きに行きます"),
+    ("たべるにいきます", "たべにいきます"),
+    ("たべるにいきます", "食べに行きます"),
+    ("食べるに行きます", "食べに行きます"),
+    ("かうにきます", "かいにきます"),
+    ("かうにきます", "買いに来ます"),
+    ("買うに来ます", "買いに来ます"),
 ];
 // Note: じっぷん is a valid alternate of じゅっぷん — do not list it as incorrect.
 // Note: ななじ is accepted for 七時 (textbook しちじ remains canonical).
+// Note: たくありません is a valid polite negative of たい — accept via alt_answers, not listed here.
 
 fn is_known_incorrect_form(norm_in: &str, targets: &[String]) -> bool {
     KNOWN_INCORRECT_FORMS.iter().any(|(wrong, correct)| {
@@ -1826,6 +1865,51 @@ mod tests {
     }
 
     #[test]
+    fn test_unit5_wanting_becoming_mistakes_grade_incorrect() {
+        assert!(has_kana_equivalent_path("一番"));
+        for (slug, answer, input) in [
+            ("naru", "高くなります", "高いなります"),
+            ("naru", "高くなります", "高いになります"),
+            ("naru", "高くなります", "たかいなります"),
+            ("naru", "きれいになります", "きれくなります"),
+            ("naru", "きれいになります", "きれいくなります"),
+            ("ni-iku", "食べに行きます", "食べるに行きます"),
+            ("ni-iku", "食べに行きます", "たべるにいきます"),
+            ("ni-iku", "買いに来ます", "買うに来ます"),
+            ("tai", "食べたくないです", "食べたいません"),
+            ("tai", "食べたくないです", "たべたいません"),
+        ] {
+            assert_eq!(
+                grade_seed_card(slug, answer, input),
+                GradeOutcome::Incorrect,
+                "{slug}: {input} must not be forgiven against {answer}"
+            );
+        }
+
+        // Classic near-misses that are Levenshtein-1 (or pedagogical hard-fails) vs the target.
+        for (input, target) in [
+            ("たかいなります", "たかくなります"),
+            ("高いになります", "高くなります"),
+            ("きれくなります", "きれいになります"),
+            ("たべるたい", "たべたい"),
+            ("食べるたいです", "食べたいです"),
+            ("たべたいません", "たべたくないです"),
+            ("食べたいません", "食べたくないです"),
+            ("いくにいきます", "いきにいきます"),
+            ("行くに行きます", "行きに行きます"),
+            ("かうにきます", "かいにきます"),
+            ("学生くなります", "学生になります"),
+            ("がくせいくなります", "がくせいになります"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "unit5"),
+                GradeOutcome::Incorrect,
+                "{input} must not be forgiven against {target}"
+            );
+        }
+    }
+
+    #[test]
     fn test_shizukai_and_nihon_counter_hard_incorrect() {
         assert_eq!(
             grade_answer("静かいです", "静かです", &["しずかです".into()], ""),
@@ -1861,6 +1945,25 @@ mod tests {
         match grade_answer("ので", "雨だから", &[], "reason") {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
             other => panic!("expected synonym AlmostRight for embedded から, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_unit5_polite_alts_and_particle_flexibility() {
+        for (slug, answer, input) in [
+            ("tai", "食べたくないです", "食べたくありません"),
+            ("tai", "食べたくないです", "たべたくありません"),
+            ("hoshii", "ほしくないです", "ほしくありません"),
+            ("hoshii", "ほしくありません", "ほしくないです"),
+            ("tai", "が", "を"),
+            ("ichiban", "一番安いです", "いちばんやすいです"),
+            ("ichiban", "いちばん", "一番"),
+            ("naru", "有名になります", "ゆうめいになります"),
+        ] {
+            assert!(
+                matches!(grade_seed_card(slug, answer, input), GradeOutcome::Correct { .. }),
+                "{slug}: {input} should be Correct against {answer}"
+            );
         }
     }
 

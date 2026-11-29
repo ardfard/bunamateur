@@ -83,7 +83,7 @@
   ],
   "contrasts": [
     {
-      "other_slug": "tai",
+      "other_slug": null,
       "label": "つもりだ vs たい",
       "summary": "Intention/plan (\"I intend to\") vs desire (\"I want to\").",
       "ex_a_ruby": "[来年|らいねん][日本|にほん]へ[行|い]くつもりです。",

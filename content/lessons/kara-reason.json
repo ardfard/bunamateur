@@ -122,13 +122,13 @@
       "ex_b_en": "I'm busy, so I'll go home early today. (reason)"
     },
     {
-      "other_slug": null,
-      "label": "Polite から now; plain later",
-      "summary": "This lesson uses ます / です + から. Plain clauses before から come in a later unit.",
-      "ex_a_ruby": "[時間|じかん]がありませんから、タクシーで[行|い]きます。",
-      "ex_a_en": "We don't have time, so I'll go by taxi. (polite — now)",
-      "ex_b_ruby": "[時間|じかん]がありませんから、[早|はや]く[出|で]ましょう。",
-      "ex_b_en": "We don't have time, so let's leave early. (still polite)"
+      "other_slug": "node",
+      "label": "から vs ので",
+      "summary": "Both give a reason after a polite clause. から is the everyday reason marker in this unit. ので sounds a little softer and more explanatory; you will study it later.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]りますから、タクシーで[行|い]きます。",
+      "ex_a_en": "It's going to rain, so I'll go by taxi. (から)",
+      "ex_b_ruby": "[雨|あめ]が[降|ふ]りますので、タクシーで[行|い]きます。",
+      "ex_b_en": "It's going to rain, so I'll go by taxi. (ので — softer; later lesson)"
     }
   ],
   "examples": [
