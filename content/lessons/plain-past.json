@@ -46,7 +46,7 @@
         "[去年|きょねん]は[学生|がくせい]だった。 / この[部屋|へや]は[静|しず]かじゃなかった。"
       ]
     ],
-    "note": "Build た from て: て→た, で→だ. Never invent ×行いた or ×書った — follow the て-form you already know ([行|い]って→[行|い]った, [書|か]いて→[書|か]いた). Past negative replaces ない with なかった: [食|た]べない→[食|た]べなかった. いい→よかった / よくなかった. Nouns take だった / じゃなかった, not ×きれいかった."
+    "note": "Build た from て: て→た, で→だ. Never invent ×行いた or ×書った — follow the て-form you already know ([行|い]って→[行|い]った, [書|か]いて→[書|か]いた). Past negative replaces ない with なかった: [食|た]べない→[食|た]べなかった. いい→よかった / よくなかった. Nouns and な-adjectives take だった / じゃなかった (きれいだった, not ×きれいかった)."
   },
   "explanation": "Plain past affirmative is the た-form. Start from the て-form, then swap て for た and で for だ: [行|い]って→[行|い]った, [飲|の]んで→[飲|の]んだ, [書|か]いて→[書|か]いた, [泳|およ]いで→[泳|およ]いだ, [話|はな]して→[話|はな]した, [食|た]べて→[食|た]べた, して→した, [来|き]て→[来|き]た. [行|い]く keeps its special shape: [行|い]った, never ×[行|い]いた. Plain past negative uses なかった on the ない stem: [食|た]べなかった, [行|い]かなかった, しなかった, [来|こ]なかった. い-adjectives change い→かった / くなかった: [高|たか]かった, [高|たか]くなかった; いい→よかった / よくなかった. Nouns and な-adjectives: [学生|がくせい]だった / [学生|がくせい]じゃなかった, きれいだった (not ×きれいかった). Same facts as ました / ませんでした — plain register.",
   "senses": [
@@ -234,8 +234,8 @@
     },
     {
       "speaker": "A",
-      "ruby": "そうか。[昨日|きのう]は[寒|さむ]かったね。",
-      "english": "I see. It was cold yesterday, wasn't it?"
+      "ruby": "そうか。ラーメン、おいしかった？",
+      "english": "I see. Was the ramen good?"
     }
   ],
   "checks": [
