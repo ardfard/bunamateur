@@ -1,0 +1,229 @@
+{
+  "meaning": "but / although · soft preface",
+  "gist": "Clause + けど / が links contrasting clauses: [高|たか]いけど、[買|か]いません / [高|たか]いですが、[買|か]いません. Before けど / が, verbs and い-adjectives can be plain or polite; nouns and な-adjectives need だ or です: [学生|がくせい]だけど, [静|しず]かですが. けど is more conversational; が is more formal or written.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb / い-adjective (plain)",
+        "plain clause + けど / が",
+        "[高|たか]いけど"
+      ],
+      [
+        "Verb / い-adjective (polite)",
+        "ます / です + けど / が",
+        "[高|たか]いですが"
+      ],
+      [
+        "な-adjective",
+        "な-adj + だ / です + けど / が",
+        "[静|しず]かだけど / [静|しず]かですが"
+      ],
+      [
+        "Noun",
+        "N + だ / です + けど / が",
+        "[学生|がくせい]だけど / [学生|がくせい]ですが"
+      ],
+      [
+        "Soft preface",
+        "すみませんが… / 〜んですが…",
+        "すみませんが、[質問|しつもん]があります"
+      ]
+    ],
+    "note": "Nouns and な-adjectives need だ or です before けど / が: [学生|がくせい]だけど, [静|しず]かですが. Do not say ×[学生|がくせい]けど or ×[高|たか]いだけど. けれど / けれども are possible longer forms, but けど and が are the core patterns here."
+  },
+  "explanation": "けど and が both mean \"but\" and link one clause to another. けど is the everyday conversational choice, while が sounds a little more formal or written. Verbs and い-adjectives can be plain or polite before them: [雨|あめ]が[降|ふ]るけど / [雨|あめ]が[降|ふ]りますが. Nouns and な-adjectives need だ or です: [学生|がくせい]だけど, [静|しず]かですが. These forms are also used to soften what comes next: すみませんが、… and [聞|き]きたいことがあるんですが、… . A trailing けど… can leave the sentence hanging, but treat that only as a note for now.",
+  "senses": [
+    {
+      "label": "Simple contrast",
+      "body": "Two facts are placed in contrast.",
+      "example_ruby": "この[店|みせ]は[安|やす]いけど、あまりおいしくありません。",
+      "example_en": "This shop is cheap, but it is not very tasty."
+    },
+    {
+      "label": "Formal / written contrast",
+      "body": "が is common in careful speech and writing.",
+      "example_ruby": "[値段|ねだん]は[高|たか]いですが、とても[便利|べんり]です。",
+      "example_en": "The price is high, but it is very convenient."
+    },
+    {
+      "label": "Soft preface",
+      "body": "Often used before a request or question.",
+      "example_ruby": "すみませんが、[名前|なまえ]をもう[一度|いちど][言|い]ってください。",
+      "example_en": "Excuse me, but please say your name one more time."
+    },
+    {
+      "label": "んですが preface",
+      "body": "The sentence opens gently instead of sounding abrupt.",
+      "example_ruby": "[先生|せんせい]、[質問|しつもん]があるんですが。",
+      "example_en": "Teacher, I have a question …"
+    }
+  ],
+  "register_context": "けど is the everyday conversational choice; が is a little more formal or written. Both can follow polite clauses. すみませんが and 〜んですが are common softeners in natural speech. A sentence-final けど… can trail off politely, but do not build drills around it yet.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[私|わたし]は[学生|がくせい]けど、[毎日|まいにち][忙|いそが]しいです。",
+      "right_ruby": "[私|わたし]は[学生|がくせい]だけど、[毎日|まいにち][忙|いそが]しいです。",
+      "why": "Nouns need だ before けど: 学生だけど."
+    },
+    {
+      "wrong_ruby": "この[町|まち]は[静|しず]かけど、[便利|べんり]です。",
+      "right_ruby": "この[町|まち]は[静|しず]かだけど、[便利|べんり]です。",
+      "why": "な-adjectives also need だ before けど."
+    },
+    {
+      "wrong_ruby": "この[店|みせ]は[高|たか]いだけど、[人気|にんき]です。",
+      "right_ruby": "この[店|みせ]は[高|たか]いけど、[人気|にんき]です。",
+      "why": "い-adjectives attach directly. Do not insert だ after an い-adjective."
+    },
+    {
+      "wrong_ruby": "[先生|せんせい]、[質問|しつもん]がありますけど。",
+      "right_ruby": "[先生|せんせい]、[質問|しつもん]があるんですが。",
+      "why": "This is grammatical, but 〜んですが is the more natural soft-preface pattern for this kind of polite opening."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "けど vs が",
+      "summary": "Both mean \"but\"; けど is more conversational, and が is more formal or written.",
+      "ex_a_ruby": "この[店|みせ]は[安|やす]いけど、[駅|えき]から[遠|とお]いです。",
+      "ex_a_en": "This shop is cheap, but it is far from the station. (conversational)",
+      "ex_b_ruby": "この[店|みせ]は[安|やす]いですが、[駅|えき]から[遠|とお]いです。",
+      "ex_b_en": "This shop is cheap, but it is far from the station. (more formal)"
+    },
+    {
+      "other_slug": null,
+      "label": "Plain contrast vs 〜んですが preface",
+      "summary": "A soft preface often uses 〜んですが, especially before a question or request.",
+      "ex_a_ruby": "[時間|じかん]がないけど、[行|い]きます。",
+      "ex_a_en": "I do not have time, but I am going. (plain contrast)",
+      "ex_b_ruby": "[先生|せんせい]、[少|すこ]し[聞|き]きたいことがあるんですが。",
+      "ex_b_en": "Teacher, there is something I would like to ask … (soft opening)"
+    },
+    {
+      "other_slug": null,
+      "label": "Contrast vs simple reason",
+      "summary": "けど / が connect contrast; から / ので give a reason.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]っているけど、[出|で]かけます。",
+      "ex_a_en": "It is raining, but I am going out.",
+      "ex_b_ruby": "[雨|あめ]が[降|ふ]っているので、[出|で]かけません。",
+      "ex_b_en": "It is raining, so I am not going out."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "この[店|みせ]は[安|やす]いけど、[駅|えき]から[遠|とお]いです。",
+      "english": "This shop is cheap, but it is far from the station.",
+      "note": "plain + けど"
+    },
+    {
+      "ruby": "[値段|ねだん]は[高|たか]いですが、とても[便利|べんり]です。",
+      "english": "The price is high, but it is very convenient.",
+      "note": "polite + が"
+    },
+    {
+      "ruby": "[私|わたし]は[学生|がくせい]だけど、[毎日|まいにち]アルバイトがあります。",
+      "english": "I am a student, but I have a part-time job every day.",
+      "note": "noun + だけど"
+    },
+    {
+      "ruby": "この[町|まち]は[静|しず]かですが、[買|か]い[物|もの]は[便利|べんり]です。",
+      "english": "This town is quiet, but shopping is convenient.",
+      "note": "な-adj + ですが"
+    },
+    {
+      "ruby": "すみませんが、[駅|えき]はどこですか。",
+      "english": "Excuse me, but where is the station?",
+      "note": "soft request opener"
+    },
+    {
+      "ruby": "[聞|き]きたいことがあるんですが、[今|いま]いいですか。",
+      "english": "I have something I want to ask; is now okay?",
+      "note": "んですが preface"
+    },
+    {
+      "ruby": "[雨|あめ]が[降|ふ]るけど、[試合|しあい]はあります。",
+      "english": "It will rain, but there will be a game.",
+      "note": "verb + けど"
+    },
+    {
+      "ruby": "[雨|あめ]が[降|ふ]りますが、[出発|しゅっぱつ]します。",
+      "english": "It will rain, but we will depart.",
+      "note": "polite verb + が"
+    },
+    {
+      "ruby": "[肉|にく]は[食|た]べないけど、[魚|さかな]は[食|た]べます。",
+      "english": "I do not eat meat, but I do eat fish.",
+      "note": "negative contrast"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "この[店|みせ]、どうですか。",
+      "english": "How is this shop?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[安|やす]いけど、[駅|えき]から[遠|とお]いです。",
+      "english": "It is cheap, but it is far from the station."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうですか。",
+      "english": "I see."
+    },
+    {
+      "speaker": "B",
+      "ruby": "でも、[料理|りょうり]はとてもおいしいですよ。",
+      "english": "But the food is very good."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "この[店|みせ]は[高|たか]い（　）、[人気|にんき]です。 (casual contrast)",
+      "options": [
+        "が",
+        "けど",
+        "だけど"
+      ],
+      "answer_idx": 1,
+      "why": "With an い-adjective, casual contrast takes けど. だけど would wrongly add だ."
+    },
+    {
+      "prompt": "[私|わたし]は[学生|がくせい]（　）、[毎日|まいにち][忙|いそが]しいです。",
+      "options": [
+        "が",
+        "だけど",
+        "けど"
+      ],
+      "answer_idx": 1,
+      "why": "A noun needs だ before けど: 学生だけど."
+    },
+    {
+      "prompt": "Which is the more natural soft opening to a teacher?",
+      "options": [
+        "すみませんが、[質問|しつもん]があります。",
+        "すみませんけど、[質問|しつもん]があります。",
+        "すみませんだが、[質問|しつもん]があります。"
+      ],
+      "answer_idx": 0,
+      "why": "すみませんが is a very common polite softener."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-past",
+      "n-desu"
+    ],
+    "next": [
+      "contrast-wa-ga-2"
+    ]
+  },
+  "lesson_version": 1
+}

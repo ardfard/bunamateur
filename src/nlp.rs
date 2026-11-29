@@ -488,6 +488,46 @@ pub fn match_pattern_against_analysis(
     if cleaned == "前に" || cleaned == "まえに" {
         return match_mae_ni_time(cleaned, tokens);
     }
+    if cleaned == "けど" || cleaned == "ので" {
+        let allowed_prev = |prev: &AnalyzedToken| {
+            prev.pos == "verb"
+                || prev.pos == "i-adj"
+                || matches!(prev.surface.as_str(), "だ" | "です" | "ます")
+        };
+        for (idx, tok) in tokens.iter().enumerate() {
+            if tok.surface == cleaned
+                && tokens
+                    .get(idx.wrapping_sub(1))
+                    .filter(|_| idx > 0)
+                    .is_some_and(allowed_prev)
+                && !(cleaned == "ので"
+                    && tokens.get(idx + 1).is_some_and(|next| next.surface == "も"))
+            {
+                return Some(tok.surface.clone());
+            }
+        }
+        return None;
+    }
+    // Unit 10 negative-indefinite family: 誰も can surface as 誰にも before 会う, 話す, etc.
+    if cleaned == "誰も" {
+        for i in 0..tokens.len().saturating_sub(1) {
+            if tokens[i].surface == "誰" && tokens[i + 1].surface.ends_with("も") {
+                return Some(format!("{}{}", tokens[i].surface, tokens[i + 1].surface));
+            }
+        }
+    }
+    if cleaned == "何も" {
+        for i in 0..tokens.len().saturating_sub(1) {
+            if tokens[i].surface == "何" && tokens[i + 1].surface == "も" {
+                let is_nanimo_kamo = tokens.get(i + 2).is_some_and(|t| t.surface == "か")
+                    && tokens.get(i + 3).is_some_and(|t| t.surface == "も");
+                if !is_nanimo_kamo {
+                    return Some("何も".to_string());
+                }
+            }
+        }
+        return None;
+    }
 
     // Unit 9 すぎる: excess auxiliary (verb/adj + すぎ) — not clock すぎ (三時すぎ) and
     // not bare motion 過ぎる ("pass by") without a host stem.
@@ -3848,6 +3888,18 @@ mod tests {
         check_match("新しい傘を買わなければなりませんでした。", "なければならない");
         check_match("公園へ行くつもりです。", "つもり");
         check_match("公園へ行くつもりです。", "つもりだ");
+        check_match("この店は高いけど、人気です。", "けど");
+        check_match("この町は静かですが、便利です。", "ですが");
+        check_match("今日は何か食べましたか。", "何か");
+        check_match("いいえ、何も食べませんでした。", "何も");
+        check_match("昨日は誰にも会いませんでした。", "誰も");
+        check_match("休みの日はどこにも行きません。", "どこにも");
+        check_match("休みの日はどこへも行きません。", "どこへも");
+        check_match("時間がないから、急ぎましょう。", "時間がないから");
+        check_match("電車が遅れたので、遅刻しました。", "電車が遅れたので");
+        check_match("雨が降ったとき、家にいました。", "雨が降ったとき");
+        check_match("私が作った料理です。", "私が作った");
+        check_match("魚は食べますが、肉は食べません。", "魚は食べますが");
         check_match("生活が大変なわけではありません。", "わけではない");
         check_match("遅れるわけにはいきません。", "わけにはいかない");
         check_match("日本へ行きたいです。", "たい");
@@ -3960,6 +4012,16 @@ mod tests {
         check_no_match("この傘は私のです。", "んです"); // のです→んです must not tag possessive
         check_no_match("今日は運がいい。", "うん"); // 運 reading うん
         check_no_match("市内のホテルに泊まる。", "しない"); // 市内 reading しない
+        check_no_match("やけどが痛いです。", "けど");
+        check_no_match("田中さんが来ました。", "ですが");
+        check_no_match("家のでんわは古いです。", "ので");
+        check_no_match("歩くので運動になります。", "のです");
+        check_no_match("歩くのでも楽しいです。", "ので");
+        check_no_match("そのつもりではありません。", "つもりだ");
+        check_no_match("何回日本へ行きましたか。", "何か");
+        check_no_match("何もかも忘れました。", "何も");
+        check_no_match("誰が来ましたか。", "誰か");
+        check_no_match("どこもきれいです。", "どこにも");
         check_no_match("学生です。", "だった"); // bare だった must not tag via です→だ
         check_no_match("静かでした。", "だった");
         check_no_match("田中さんだ。", "だった");

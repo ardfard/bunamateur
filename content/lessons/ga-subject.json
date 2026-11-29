@@ -2,7 +2,11 @@
   "meaning": "subject marker が · marks who/what exists or is asked about",
   "gist": "が marks the subject when it is new information or a question word: だれがいますか / [何|なに]がありますか. Question words take が — not ×だれは. You already know topic は; here が pairs with existence forms います / あります.",
   "formation": {
-    "columns": ["Use", "Pattern", "Example"],
+    "columns": [
+      "Use",
+      "Pattern",
+      "Example"
+    ],
     "rows": [
       [
         "Who exists?",
@@ -104,6 +108,15 @@
       "ex_a_en": "Who is there? — Yamada-san is there. (が answers だれが)",
       "ex_b_ruby": "[山田|やまだ]さんはどこにいますか。—[山田|やまだ]さんは[教室|きょうしつ]にいます。",
       "ex_b_en": "Where is Yamada-san? — Yamada-san is in the classroom. (は for a known topic)"
+    },
+    {
+      "other_slug": "contrast-wa-ga-2",
+      "label": "Second pass: が inside smaller clauses",
+      "summary": "A later lesson shows that が remains the subject marker inside とき clauses and relative clauses.",
+      "ex_a_ruby": "[部屋|へや]に[猫|ねこ]がいます。",
+      "ex_a_en": "There is a cat in the room.",
+      "ex_b_ruby": "[私|わたし]が[作|つく]った[料理|りょうり]です。",
+      "ex_b_en": "It is the dish that I made."
     }
   ],
   "examples": [
@@ -173,32 +186,52 @@
   "checks": [
     {
       "prompt": "（　）いますか。 (Who is there?)",
-      "options": ["だれが", "だれは", "だれに"],
+      "options": [
+        "だれが",
+        "だれは",
+        "だれに"
+      ],
       "answer_idx": 0,
       "why": "Question word だれ takes が: だれがいますか. ×だれは is wrong here."
     },
     {
       "prompt": "何（　）。 (What is there?)",
-      "options": ["はありますか", "のありますか", "がありますか"],
+      "options": [
+        "はありますか",
+        "のありますか",
+        "がありますか"
+      ],
       "answer_idx": 2,
       "why": "何がありますか — question words take が."
     },
     {
       "prompt": "Context: introducing a cat in the room as new information.",
-      "options": ["猫は部屋にいます。", "部屋に猫がいます。", "部屋が猫にいます。"],
+      "options": [
+        "猫は部屋にいます。",
+        "部屋に猫がいます。",
+        "部屋が猫にいます。"
+      ],
       "answer_idx": 1,
       "why": "New info in a place → Placeに + Nが + います. ×部屋が猫にいます swaps the particles."
     },
     {
       "prompt": "Context: the cat is already known; you say where it is.",
-      "options": ["部屋に猫がいます。", "猫が部屋はいます。", "猫は部屋にいます。"],
+      "options": [
+        "部屋に猫がいます。",
+        "猫が部屋はいます。",
+        "猫は部屋にいます。"
+      ],
       "answer_idx": 2,
       "why": "Known topic → 猫は…にいます."
     }
   ],
   "related": {
-    "prerequisites": ["wa-topic"],
-    "next": ["aru-iru"]
+    "prerequisites": [
+      "wa-topic"
+    ],
+    "next": [
+      "aru-iru"
+    ]
   },
   "lesson_version": 1
 }

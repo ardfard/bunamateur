@@ -1,0 +1,223 @@
+{
+  "meaning": "は vs が · contrast, subordinate clauses, exhaustive answers",
+  "gist": "This second pass focuses on jobs that the first は / が lesson did not cover: contrastive は ([魚|さかな]は[食|た]べますが、[肉|にく]は[食|た]べません), は in negatives ([肉|にく]は[食|た]べません), and が inside subordinate or relative clauses ([雨|あめ]が[降|ふ]ったとき, [私|わたし]が[作|つく]った[料理|りょうり]). [誰|だれ]が / どれが still take exhaustive が in the answer.",
+  "formation": {
+    "columns": [
+      "Use",
+      "Particle",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Contrast between items",
+        "Nは … が / でも … Nは …",
+        "[魚|さかな]は[食|た]べますが、[肉|にく]は[食|た]べません"
+      ],
+      [
+        "Negative contrast / limitation",
+        "Nは + negative",
+        "[肉|にく]は[食|た]べません"
+      ],
+      [
+        "Subject inside とき / subordinate clause",
+        "Nが + clause",
+        "[雨|あめ]が[降|ふ]ったとき"
+      ],
+      [
+        "Subject inside a relative clause",
+        "Nが + plain clause + noun",
+        "[私|わたし]が[作|つく]った[料理|りょうり]"
+      ],
+      [
+        "Answer to [誰|だれ]が / どれが",
+        "answer + が",
+        "[田中|たなか]さんが[作|つく]りました"
+      ]
+    ],
+    "note": "This lesson is not the basic topic-vs-new-information contrast from Unit 4. Here, focus on contrastive は, は in negative statements, and the fact that が stays inside subordinate and relative clauses."
+  },
+  "explanation": "At first, you learned that は marks the topic and が marks what is new or asked about. Here, notice some later N5 uses. は often marks contrast: [魚|さかな]は[食|た]べますが、[肉|にく]は[食|た]べません. It also often appears with negatives to mean something like \"as for X, not …\": [肉|にく]は[食|た]べません. Inside subordinate clauses and relative clauses, が marks the subject of that smaller clause: [雨|あめ]が[降|ふ]ったとき, [私|わたし]が[作|つく]った[料理|りょうり]. And answers to [誰|だれ]が / どれが still use exhaustive が: [山田|やまだ]さんが[作|つく]りました.",
+  "senses": [
+    {
+      "label": "Contrastive は",
+      "body": "Marks one item against another.",
+      "example_ruby": "[魚|さかな]は[食|た]べますが、[肉|にく]は[食|た]べません。",
+      "example_en": "I eat fish, but I do not eat meat."
+    },
+    {
+      "label": "は in negatives",
+      "body": "Often means \"as for X, not …\" without claiming the whole world is negative.",
+      "example_ruby": "[肉|にく]は[食|た]べません。",
+      "example_en": "I do not eat meat."
+    },
+    {
+      "label": "が inside smaller clauses",
+      "body": "The subject belongs to that clause, not to the whole sentence topic.",
+      "example_ruby": "[雨|あめ]が[降|ふ]ったとき、[家|いえ]にいました。",
+      "example_en": "When it rained, I was at home."
+    },
+    {
+      "label": "Exhaustive が in answers",
+      "body": "The answer fills the slot asked by [誰|だれ]が / どれが.",
+      "example_ruby": "[誰|だれ]が[作|つく]りましたか。—[私|わたし]が[作|つく]りました。",
+      "example_en": "Who made it? — I did."
+    }
+  ],
+  "register_context": "These are meaning differences, not politeness differences. Keep the same です / ます level in the sentence. The key is to decide whether the noun is being contrasted with something else, or whether it is the subject inside a smaller clause where が stays in place.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[魚|さかな]が[食|た]べますが、[肉|にく]が[食|た]べません。",
+      "right_ruby": "[魚|さかな]は[食|た]べますが、[肉|にく]は[食|た]べません。",
+      "why": "Here the two foods are being contrasted, so は is the natural particle."
+    },
+    {
+      "wrong_ruby": "[雨|あめ]は[降|ふ]ったとき、[家|いえ]にいました。",
+      "right_ruby": "[雨|あめ]が[降|ふ]ったとき、[家|いえ]にいました。",
+      "why": "Inside the とき clause, [雨|あめ] is the subject of \"fell / rained,\" so が is the normal marker."
+    },
+    {
+      "wrong_ruby": "[私|わたし]は[作|つく]った[料理|りょうり]です。",
+      "right_ruby": "[私|わたし]が[作|つく]った[料理|りょうり]です。",
+      "why": "Inside the relative clause, が marks who made the dish."
+    },
+    {
+      "wrong_ruby": "[誰|だれ]が[作|つく]りましたか。—[山田|やまだ]さんは[作|つく]りました。",
+      "right_ruby": "[誰|だれ]が[作|つく]りましたか。—[山田|やまだ]さんが[作|つく]りました。",
+      "why": "The answer to [誰|だれ]が keeps が, because it fills the asked-about slot."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "contrast-wa-ga-1",
+      "label": "First pass vs second pass",
+      "summary": "The first pass teaches topic vs new information; this pass adds contrastive は and clause-internal が.",
+      "ex_a_ruby": "[田中|たなか]さんは[来|き]ましたか。",
+      "ex_a_en": "Did Tanaka-san come? (known topic)",
+      "ex_b_ruby": "[私|わたし]が[作|つく]った[料理|りょうり]です。",
+      "ex_b_en": "It is the dish that I made. (が inside a relative clause)"
+    },
+    {
+      "other_slug": "wa-topic",
+      "label": "Contrastive は",
+      "summary": "は can mark contrast, especially with pairs and negatives.",
+      "ex_a_ruby": "[魚|さかな]は[食|た]べますが、[肉|にく]は[食|た]べません。",
+      "ex_a_en": "I eat fish, but I do not eat meat.",
+      "ex_b_ruby": "[猫|ねこ]は[部屋|へや]にいます。",
+      "ex_b_en": "As for the cat, it is in the room. (topic, not contrast)"
+    },
+    {
+      "other_slug": "ga-subject",
+      "label": "が inside subordinate / relative clauses",
+      "summary": "が still marks the subject inside the smaller clause.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]ったとき、[家|いえ]にいました。",
+      "ex_a_en": "When it rained, I was at home.",
+      "ex_b_ruby": "[私|わたし]が[作|つく]った[料理|りょうり]です。",
+      "ex_b_en": "It is the dish that I made."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[魚|さかな]は[食|た]べますが、[肉|にく]は[食|た]べません。",
+      "english": "I eat fish, but I do not eat meat.",
+      "note": "contrastive は"
+    },
+    {
+      "ruby": "[肉|にく]は[食|た]べません。",
+      "english": "I do not eat meat.",
+      "note": "negative with は"
+    },
+    {
+      "ruby": "[雨|あめ]が[降|ふ]ったとき、[家|いえ]にいました。",
+      "english": "When it rained, I was at home.",
+      "note": "subordinate clause subject"
+    },
+    {
+      "ruby": "[私|わたし]が[作|つく]った[料理|りょうり]です。",
+      "english": "It is the dish that I made.",
+      "note": "relative clause subject"
+    },
+    {
+      "ruby": "[誰|だれ]が[作|つく]りましたか。—[山田|やまだ]さんが[作|つく]りました。",
+      "english": "Who made it? — Yamada-san did.",
+      "note": "exhaustive が"
+    },
+    {
+      "ruby": "この[中|なか]でどれがいちばん[安|やす]いですか。",
+      "english": "Which is the cheapest among these?",
+      "note": "どれが question"
+    },
+    {
+      "ruby": "[私|わたし]はコーヒーは[飲|の]みますが、お[酒|さけ]は[飲|の]みません。",
+      "english": "I drink coffee, but I do not drink alcohol.",
+      "note": "repeated contrastive は"
+    },
+    {
+      "ruby": "[先生|せんせい]が[話|はな]しているとき、[学生|がくせい]は[静|しず]かです。",
+      "english": "When the teacher is speaking, the students are quiet.",
+      "note": "が inside とき clause"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[誰|だれ]がこの[料理|りょうり]を[作|つく]りましたか。",
+      "english": "Who made this dish?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[私|わたし]が[作|つく]りました。",
+      "english": "I made it."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[肉|にく]は[入|はい]っていますか。",
+      "english": "Does it have meat in it?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ。[魚|さかな]は[入|はい]っていますが、[肉|にく]は[入|はい]っていません。",
+      "english": "No. It has fish in it, but it does not have meat."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[魚|さかな]（　）[食|た]べますが、[肉|にく]は[食|た]べません。",
+      "options": [
+        "が",
+        "は",
+        "も"
+      ],
+      "answer_idx": 1,
+      "why": "The fish is being contrasted with meat, so は is the natural particle."
+    },
+    {
+      "prompt": "[雨|あめ]（　）[降|ふ]ったとき、[家|いえ]にいました。",
+      "options": [
+        "が",
+        "は",
+        "を"
+      ],
+      "answer_idx": 0,
+      "why": "Inside the とき clause, [雨|あめ] is the subject of [降|ふ]った, so use が."
+    },
+    {
+      "prompt": "[誰|だれ]が[作|つく]りましたか。—[山田|やまだ]さん（　）[作|つく]りました。",
+      "options": [
+        "は",
+        "が",
+        "を"
+      ],
+      "answer_idx": 1,
+      "why": "The answer to [誰|だれ]が keeps が."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "contrast-wa-ga-1",
+      "wa-topic",
+      "ga-subject"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

@@ -1,0 +1,222 @@
+{
+  "meaning": "から vs ので · direct reason vs softer reason",
+  "gist": "Both から and ので mean \"because,\" but the difference is mainly tone. から is more direct, personal, and assertive; ので is softer, more explanatory, and often more polite. Compare [学生|がくせい]だから with [学生|がくせい]なので.",
+  "formation": {
+    "columns": [
+      "Host",
+      "More direct",
+      "Softer / more explanatory",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb (plain)",
+        "plain clause + から",
+        "plain clause + ので",
+        "[遅|おく]れたから / [遅|おく]れたので"
+      ],
+      [
+        "い-adjective",
+        "い-adj + から",
+        "い-adj + ので",
+        "[忙|いそが]しいから / [忙|いそが]しいので"
+      ],
+      [
+        "な-adjective",
+        "な-adj + だ + から",
+        "な-adj + な + ので",
+        "[静|しず]かだから / [静|しず]かなので"
+      ],
+      [
+        "Noun",
+        "N + だ + から",
+        "N + な + ので",
+        "[学生|がくせい]だから / [学生|がくせい]なので"
+      ],
+      [
+        "Formal speech",
+        "ですから / ましたから",
+        "ですので / ましたので",
+        "[遅|おく]れましたから / [遅|おく]れましたので"
+      ]
+    ],
+    "note": "This is a tone contrast, not a right-vs-wrong chart. Many sentences can use either. Choose から when the sentence sounds more direct, assertive, or personal; choose ので when it should sound softer, more explanatory, or more polite."
+  },
+  "explanation": "から and ので both connect a reason to what follows, and in many situations both are grammatical. The main difference is tone. から sounds more personal and assertive, so it fits direct opinions, invitations, and commands well: [時間|じかん]がないから、[急|いそ]ぎましょう. ので sounds more objective, softer, and more polite, so it often fits apologies, excuses, and requests to superiors: [体調|たいちょう]が[悪|わる]いので、[今日|きょう]は[休|やす]みます. With nouns and な-adjectives, the forms are different too: [学生|がくせい]だから vs [学生|がくせい]なので.",
+  "senses": [
+    {
+      "label": "Direct / subjective reason",
+      "body": "Natural with stronger commands, invitations, and personal judgments.",
+      "example_ruby": "[時間|じかん]がないから、タクシーで[行|い]きましょう。",
+      "example_en": "We do not have time, so let us go by taxi."
+    },
+    {
+      "label": "Soft / explanatory reason",
+      "body": "Natural for excuses, apologies, and polite requests.",
+      "example_ruby": "[熱|ねつ]があるので、[今日|きょう]は[休|やす]ませてください。",
+      "example_en": "I have a fever, so please let me take the day off."
+    },
+    {
+      "label": "Noun / な-adjective contrast",
+      "body": "The form changes as well as the tone.",
+      "example_ruby": "[学生|がくせい]だから[安|やす]いです / [学生|がくせい]なので[安|やす]いです。",
+      "example_en": "It is cheaper because I am a student / since I am a student."
+    }
+  ],
+  "register_context": "This lesson is about choosing the tone that fits the situation. から is common and natural, especially in casual conversation. ので is common too, but it sounds less pushy and more explanatory, so it is often better in polite requests, excuses, and speech to superiors. Neither one is automatically wrong just because the other is also possible.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[先生|せんせい]、[電車|でんしゃ]が[遅|おく]れたから、[遅刻|ちこく]しました。",
+      "right_ruby": "[先生|せんせい]、[電車|でんしゃ]が[遅|おく]れたので、[遅刻|ちこく]しました。",
+      "why": "から is grammatical, but this polite apology sounds more natural with the softer explanatory ので."
+    },
+    {
+      "wrong_ruby": "[時間|じかん]がないので、[急|いそ]げ。",
+      "right_ruby": "[時間|じかん]がないから、[急|いそ]げ。",
+      "why": "ので is grammatical here too, but a direct command often fits the more assertive tone of から better."
+    },
+    {
+      "wrong_ruby": "[学生|がくせい]だので、[割引|わりびき]があります。",
+      "right_ruby": "[学生|がくせい]なので、[割引|わりびき]があります。",
+      "why": "When you choose ので with a noun, use な before it: 学生なので."
+    },
+    {
+      "wrong_ruby": "[静|しず]かなから、ここで[勉強|べんきょう]します。",
+      "right_ruby": "[静|しず]かだから、ここで[勉強|べんきょう]します。",
+      "why": "When you choose から with a な-adjective, use だ + から, not な + から."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "kara-reason",
+      "label": "Direct から",
+      "summary": "から often sounds more direct and subjective.",
+      "ex_a_ruby": "[時間|じかん]がないから、[急|いそ]ぎましょう。",
+      "ex_a_en": "We do not have time, so let us hurry.",
+      "ex_b_ruby": "[時間|じかん]がないので、[急|いそ]ぎましょう。",
+      "ex_b_en": "We do not have time, so let us hurry. (softer tone)"
+    },
+    {
+      "other_slug": "node",
+      "label": "Softer ので",
+      "summary": "ので often sounds softer and more explanatory, especially in requests and apologies.",
+      "ex_a_ruby": "[熱|ねつ]があるので、[今日|きょう]は[休|やす]ませてください。",
+      "ex_a_en": "I have a fever, so please let me take the day off.",
+      "ex_b_ruby": "[熱|ねつ]があるから、[今日|きょう]は[休|やす]みます。",
+      "ex_b_en": "I have a fever, so I am taking the day off."
+    },
+    {
+      "other_slug": null,
+      "label": "[学生|がくせい]だから vs [学生|がくせい]なので",
+      "summary": "The tone changes, and the linker changes too.",
+      "ex_a_ruby": "[学生|がくせい]だから、[先|さき]に[帰|かえ]る。",
+      "ex_a_en": "I am a student, so I am going home first. (direct / casual)",
+      "ex_b_ruby": "[学生|がくせい]なので、[先|さき]に[失礼|しつれい]します。",
+      "ex_b_en": "Since I am a student, I will excuse myself first. (softer / polite)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[時間|じかん]がないから、タクシーで[行|い]きましょう。",
+      "english": "We do not have time, so let us go by taxi.",
+      "note": "direct reason"
+    },
+    {
+      "ruby": "[時間|じかん]がないので、タクシーで[行|い]きます。",
+      "english": "Since we do not have time, we will go by taxi.",
+      "note": "softer explanation"
+    },
+    {
+      "ruby": "[電車|でんしゃ]が[遅|おく]れたので、[遅刻|ちこく]しました。",
+      "english": "The train was delayed, so I was late.",
+      "note": "apology / explanation"
+    },
+    {
+      "ruby": "[雨|あめ]だから、[傘|かさ]を[持|も]っていこう。",
+      "english": "It is raining, so let us take an umbrella.",
+      "note": "casual direct reason"
+    },
+    {
+      "ruby": "[学生|がくせい]なので、[割引|わりびき]があります。",
+      "english": "Because I am a student, there is a discount.",
+      "note": "noun + なので"
+    },
+    {
+      "ruby": "[学生|がくせい]だから、[安|やす]い[店|みせ]がいい。",
+      "english": "Because I am a student, I prefer a cheap shop.",
+      "note": "noun + だから"
+    },
+    {
+      "ruby": "[静|しず]かだから、ここで[勉強|べんきょう]しよう。",
+      "english": "It is quiet, so let us study here.",
+      "note": "な-adj + だから"
+    },
+    {
+      "ruby": "[静|しず]かなので、ここで[勉強|べんきょう]しています。",
+      "english": "It is quiet, so I am studying here.",
+      "note": "な-adj + なので"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[今日|きょう]はタクシーで[行|い]きますか。",
+      "english": "Are we going by taxi today?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ。[時間|じかん]がないから、タクシーで[行|い]きましょう。",
+      "english": "Yes. We do not have time, so let us go by taxi."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[先生|せんせい]にはどう[言|い]いますか。",
+      "english": "What will you say to the teacher?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[電車|でんしゃ]が[遅|おく]れたので、[遅刻|ちこく]しましたと[言|い]います。",
+      "english": "I will say that the train was delayed, so I was late."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[先生|せんせい]への[丁寧|ていねい]な[言|い]い[訳|わけ]: [電車|でんしゃ]が[遅|おく]れた（　）、[遅刻|ちこく]しました。",
+      "options": [
+        "だから",
+        "ので",
+        "から"
+      ],
+      "answer_idx": 1,
+      "why": "A polite apology usually fits the softer explanatory ので best."
+    },
+    {
+      "prompt": "[時間|じかん]がない（　）、タクシーで[行|い]きましょう。",
+      "options": [
+        "から",
+        "ので",
+        "なから"
+      ],
+      "answer_idx": 0,
+      "why": "A direct invitation or suggestion naturally fits から here."
+    },
+    {
+      "prompt": "[学生|がくせい]（　）、[割引|わりびき]があります。",
+      "options": [
+        "だから",
+        "なので",
+        "だので"
+      ],
+      "answer_idx": 1,
+      "why": "With a noun and ので, the correct form is なので."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "kara-reason",
+      "node"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

@@ -512,7 +512,7 @@ const CONFUSABLE_GRAMMAR: &[(&str, &str, &str)] = &[
     (
         "から",
         "ので",
-        "Both mean 'because' — check whether this sentence wants a more direct or a softer/objective reason.",
+        "This sentence wants the same reason meaning, but with a different tone or level of softness.",
     ),
     (
         "たら",
@@ -2780,6 +2780,63 @@ fn is_toki_relative_tense_near_miss(a: &str, b: &str) -> bool {
     }
 }
 
+fn strip_tsumori_host(s: &str) -> Option<&str> {
+    for end in ["つもりはありません", "つもりはない", "つもりです", "つもりだ", "つもり"] {
+        if let Some(host) = s.strip_suffix(end).filter(|h| !h.is_empty()) {
+            return Some(host);
+        }
+    }
+    None
+}
+
+fn is_past_tsumori_meaning_near_miss(norm_in: &str, target: &str) -> bool {
+    let Some(in_host) = strip_tsumori_host(norm_in) else {
+        return false;
+    };
+    let Some(target_host) = strip_tsumori_host(target) else {
+        return false;
+    };
+    looks_like_plain_past_host(in_host)
+        && !looks_like_plain_past_host(target_host)
+        && past_form_matches_dict(in_host, target_host)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ButConnectorStyle {
+    Casual,
+    Formal,
+}
+
+fn strip_but_connector(s: &str) -> Option<(&str, ButConnectorStyle)> {
+    for end in ["だけど", "けど"] {
+        if let Some(host) = s.strip_suffix(end).filter(|h| !h.is_empty()) {
+            return Some((host, ButConnectorStyle::Casual));
+        }
+    }
+    for end in ["ですが", "だが", "ますが", "が"] {
+        if let Some(host) = s.strip_suffix(end).filter(|h| !h.is_empty()) {
+            return Some((host, ButConnectorStyle::Formal));
+        }
+    }
+    None
+}
+
+fn canonical_but_host(host: &str) -> &str {
+    host.strip_suffix("です")
+        .or_else(|| host.strip_suffix("ます"))
+        .or_else(|| host.strip_suffix('だ'))
+        .unwrap_or(host)
+}
+
+fn kedo_ga_register_target(norm_in: &str, target: &str) -> Option<ButConnectorStyle> {
+    let (in_host, in_style) = strip_but_connector(norm_in)?;
+    let (target_host, target_style) = strip_but_connector(target)?;
+    if in_style == target_style {
+        return None;
+    }
+    (canonical_but_host(in_host) == canonical_but_host(target_host)).then_some(target_style)
+}
+
 /// Unit 8 grammar tails whose verb stem must conjugate correctly.
 const UNIT8_STEM_TAILS: &[&str] = &[
     "たことがありません",
@@ -3476,6 +3533,36 @@ pub fn grade_answer(
         return GradeOutcome::AlmostRight {
             hint: msg.to_string(),
             category: "polarity",
+        };
+    }
+
+    // 4b. Unit 10: past + つもり is grammatical but means something different.
+    if targets
+        .iter()
+        .any(|t| is_past_tsumori_meaning_near_miss(&norm_in, t))
+    {
+        return GradeOutcome::AlmostRight {
+            hint: "Almost! Past + つもり is grammatical, but it means 'I thought I had ...'; this card wants an intention / plan.".to_string(),
+            category: "synonym",
+        };
+    }
+
+    // 4c. Unit 10: けど / が register-style near-miss on the same host clause.
+    if let Some(target_style) = targets
+        .iter()
+        .find_map(|t| kedo_ga_register_target(&norm_in, t))
+    {
+        let msg = match target_style {
+            ButConnectorStyle::Casual => {
+                "Almost! Both mean 'but' — this card cues the more casual / conversational form."
+            }
+            ButConnectorStyle::Formal => {
+                "Almost! Both mean 'but' — this card cues the more formal / careful form."
+            }
+        };
+        return GradeOutcome::AlmostRight {
+            hint: msg.to_string(),
+            category: "register",
         };
     }
 
@@ -5124,6 +5211,69 @@ mod tests {
             GradeOutcome::Incorrect,
             "かいました vs 書いた must be Incorrect"
         );
+    }
+
+    #[test]
+    fn test_unit10_grading_rules() {
+        for (input, target) in [
+            ("学生だので", "学生なので"),
+            ("静かだので", "静かなので"),
+            ("学生けど", "学生だけど"),
+            ("静かけど", "静かだけど"),
+            ("高いだけど", "高いけど"),
+            ("行きますつもりです", "行くつもりです"),
+            ("行くのつもりです", "行くつもりです"),
+            ("行かないのつもりです", "行かないつもりです"),
+            ("何もあります", "何かあります"),
+            ("何もを食べませんでした", "何も食べませんでした"),
+            ("どこも行きません", "どこにも行きません"),
+            ("どこも行きません", "どこへも行きません"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "unit10"),
+                GradeOutcome::Incorrect,
+                "{input} vs {target} must hard-fail"
+            );
+        }
+
+        match grade_answer("いったつもりです", "いくつもりです", &[], "intention") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+            other => panic!("expected synonym AlmostRight for past+tsumori near-miss, got {other:?}"),
+        }
+
+        match grade_answer("高いですが", "高いけど", &[], "casual contrast") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected register AlmostRight for が→けど, got {other:?}"),
+        }
+        match grade_answer("すみませんけど", "すみませんが", &[], "formal opener") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected register AlmostRight for けど→が, got {other:?}"),
+        }
+        match grade_answer(
+            "電車が遅れたから",
+            "電車が遅れたので",
+            &[],
+            "polite apology",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+            other => panic!("expected synonym AlmostRight for から↔ので, got {other:?}"),
+        }
+
+        for (input, target, alts) in [
+            ("学生なので", "学生なので", Vec::<String>::new()),
+            ("静かなので", "静かなので", Vec::<String>::new()),
+            ("高いですが", "高いですが", Vec::<String>::new()),
+            ("行くつもりです", "行くつもりです", vec!["いくつもりです".into()]),
+            ("行かないつもりです", "行かないつもりです", vec!["いかないつもりです".into()]),
+            ("どこにも行きません", "どこにも行きません", vec!["どこにもいきません".into()]),
+            ("誰にも会いませんでした", "誰にも会いませんでした", vec!["だれにもあいませんでした".into()]),
+            ("日本へ行くつもりです", "日本へ行くつもりです", vec!["にほんへいくつもりです".into()]),
+        ] {
+            assert!(
+                matches!(grade_answer(input, target, &alts, "unit10 correct"), GradeOutcome::Correct { .. }),
+                "{input} should stay Correct against {target}"
+            );
+        }
     }
 
     #[test]

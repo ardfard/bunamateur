@@ -1,0 +1,224 @@
+{
+  "meaning": "something / someone / somewhere · nothing / no one / nowhere",
+  "gist": "Question word + か makes an indefinite word: [何|なに]か, [誰|だれ]か, どこか, いつか. Question word + も + negative makes a negative meaning: [何|なに]も[食|た]べません, [誰|だれ]も[来|き]ません, どこにも[行|い]きません. With place words, particles come before も: どこにも / どこへも.",
+  "formation": {
+    "columns": [
+      "Meaning",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "something / someone / somewhere",
+        "question word + か",
+        "[何|なに]か[食|た]べました / [誰|だれ]かいます"
+      ],
+      [
+        "nothing / no one",
+        "question word + も + negative",
+        "[何|なに]もありません / [誰|だれ]も[来|き]ません"
+      ],
+      [
+        "nowhere (location)",
+        "どこ + に / へ + も + negative",
+        "どこにも[行|い]きません / どこへも[行|い]きません"
+      ],
+      [
+        "Object particles often drop",
+        "[何|なに]か / [何|なに]も (+ verb)",
+        "[何|なに]か[食|た]べました / [何|なに]も[食|た]べませんでした"
+      ]
+    ],
+    "note": "For negative forms, も needs a negative verb: [何|なに]もありません, [誰|だれ]も[来|き]ません. With place words, put the particle before も: どこにも / どこへも. After [何|なに]か and [何|なに]も, を and が usually drop."
+  },
+  "explanation": "Question word + か means \"some- / any-\": [何|なに]か = something, [誰|だれ]か = someone, どこか = somewhere. Question word + も with a negative verb means \"no- / not any\": [何|なに]も[食|た]べません, [誰|だれ]も[来|き]ません. With place words, the particle comes before も: どこにも[行|い]きません and どこへも[行|い]きません. In everyday Japanese, [何|なに]か and [何|なに]も often appear without を or が: [何|なに]かありますか / [何|なに]もありません.",
+  "senses": [
+    {
+      "label": "Indefinite someone / something",
+      "body": "Used when the exact person or thing is not specified.",
+      "example_ruby": "[誰|だれ]か[来|き]ましたか。",
+      "example_en": "Did someone come?"
+    },
+    {
+      "label": "Negative nothing / no one",
+      "body": "Needs a negative verb.",
+      "example_ruby": "[何|なに]も[食|た]べませんでした。",
+      "example_en": "I did not eat anything."
+    },
+    {
+      "label": "Nowhere with a place particle",
+      "body": "The particle comes before も.",
+      "example_ruby": "[休|やす]みの[日|ひ]はどこにも[行|い]きません。",
+      "example_en": "On my days off, I do not go anywhere."
+    },
+    {
+      "label": "Object particles often drop",
+      "body": "Especially with [何|なに]か and [何|なに]も.",
+      "example_ruby": "[何|なに]か[飲|の]みますか。",
+      "example_en": "Will you drink something?"
+    }
+  ],
+  "register_context": "These forms are neutral and work in both casual and polite speech; politeness comes from the verb ending. [何|なに]も and [誰|だれ]も normally require a negative verb. どこも with a positive verb means \"everywhere,\" so do not use it as a substitute for どこにも[行|い]きません.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[何|なに]もあります。",
+      "right_ruby": "[何|なに]かあります。",
+      "why": "[何|なに]も needs a negative verb. For an affirmative meaning like \"there is something,\" use [何|なに]か."
+    },
+    {
+      "wrong_ruby": "[何|なに]もを[食|た]べませんでした。",
+      "right_ruby": "[何|なに]も[食|た]べませんでした。",
+      "why": "After [何|なに]も, を usually drops."
+    },
+    {
+      "wrong_ruby": "どこも[行|い]きません。",
+      "right_ruby": "どこにも[行|い]きません。",
+      "why": "With a negative movement verb, use どこにも or どこへも. Bare どこも does not mean \"nowhere\" here."
+    },
+    {
+      "wrong_ruby": "[誰|だれ]も[来|き]ました。",
+      "right_ruby": "[誰|だれ]か[来|き]ました。",
+      "why": "[誰|だれ]も also needs a negative verb. With an affirmative verb, use [誰|だれ]か."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "Question word + か vs a real question",
+      "summary": "[何|なに]か means \"something\" inside a statement; [何|なに]を[食|た]べましたか is an actual question asking what.",
+      "ex_a_ruby": "[何|なに]か[食|た]べました。",
+      "ex_a_en": "I ate something.",
+      "ex_b_ruby": "[何|なに]を[食|た]べましたか。",
+      "ex_b_en": "What did you eat?"
+    },
+    {
+      "other_slug": null,
+      "label": "[何|なに]か vs [何|なに]も",
+      "summary": "[何|なに]か goes with affirmative meaning; [何|なに]も goes with a negative verb.",
+      "ex_a_ruby": "[何|なに]か[飲|の]みますか。",
+      "ex_a_en": "Will you drink something?",
+      "ex_b_ruby": "いいえ、[何|なに]も[飲|の]みません。",
+      "ex_b_en": "No, I will not drink anything."
+    },
+    {
+      "other_slug": null,
+      "label": "どこか vs どこにも",
+      "summary": "どこか = somewhere; どこにも + negative = nowhere / not anywhere.",
+      "ex_a_ruby": "[週末|しゅうまつ]はどこかへ[行|い]きたいです。",
+      "ex_a_en": "I want to go somewhere this weekend.",
+      "ex_b_ruby": "[週末|しゅうまつ]はどこにも[行|い]きません。",
+      "ex_b_en": "I am not going anywhere this weekend."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[何|なに]か[食|た]べましたか。",
+      "english": "Did you eat something?",
+      "note": "indefinite thing"
+    },
+    {
+      "ruby": "いいえ、[何|なに]も[食|た]べませんでした。",
+      "english": "No, I did not eat anything.",
+      "note": "negative pair"
+    },
+    {
+      "ruby": "[誰|だれ]か[教室|きょうしつ]にいます。",
+      "english": "Someone is in the classroom.",
+      "note": "indefinite person"
+    },
+    {
+      "ruby": "[昨日|きのう]は[誰|だれ]にも[会|あ]いませんでした。",
+      "english": "I did not meet anyone yesterday.",
+      "note": "negative person + にも"
+    },
+    {
+      "ruby": "[週末|しゅうまつ]はどこかへ[行|い]きたいです。",
+      "english": "I want to go somewhere this weekend.",
+      "note": "indefinite place"
+    },
+    {
+      "ruby": "[休|やす]みの[日|ひ]はどこにも[行|い]きません。",
+      "english": "I do not go anywhere on my days off.",
+      "note": "negative place + にも"
+    },
+    {
+      "ruby": "[休|やす]みの[日|ひ]はどこへも[行|い]きません。",
+      "english": "I do not go anywhere on my days off.",
+      "note": "negative place + へも"
+    },
+    {
+      "ruby": "[誰|だれ]か[先生|せんせい]に[聞|き]いてください。",
+      "english": "Please ask someone (for me) / someone, please ask the teacher.",
+      "note": "someone"
+    },
+    {
+      "ruby": "[何|なに]もありません。",
+      "english": "There is nothing.",
+      "note": "negative existence"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[何|なに]か[食|た]べましたか。",
+      "english": "Did you eat anything?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、[何|なに]も[食|た]べませんでした。",
+      "english": "No, I did not eat anything."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[誰|だれ]か[来|き]ましたか。",
+      "english": "Did someone come?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、[誰|だれ]も[来|き]ませんでした。",
+      "english": "No, no one came."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "A: [何|なに]か[食|た]べましたか。 B: いいえ、（　）[食|た]べませんでした。",
+      "options": [
+        "[何|なに]か",
+        "[何|なに]も",
+        "[何|なに]を"
+      ],
+      "answer_idx": 1,
+      "why": "[何|なに]も goes with a negative verb: [何|なに]も[食|た]べませんでした."
+    },
+    {
+      "prompt": "[昨日|きのう]は（　）[会|あ]いませんでした。",
+      "options": [
+        "[誰|だれ]も",
+        "[誰|だれ]か",
+        "[誰|だれ]を"
+      ],
+      "answer_idx": 0,
+      "why": "No one = [誰|だれ]も + negative verb."
+    },
+    {
+      "prompt": "[休|やす]みの[日|ひ]は（　）[行|い]きません。",
+      "options": [
+        "どこも",
+        "どこか",
+        "どこにも"
+      ],
+      "answer_idx": 2,
+      "why": "With a negative movement verb, use どこにも or どこへも."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ka-question",
+      "plain-nonpast"
+    ],
+    "next": [
+      "contrast-wa-ga-2"
+    ]
+  },
+  "lesson_version": 1
+}

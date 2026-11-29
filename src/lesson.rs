@@ -503,6 +503,6 @@ mod tests {
                 "missing embedded lesson '{slug}'"
             );
         }
-        assert_eq!(lessons.len(), 87);
+        assert_eq!(lessons.len(), 91);
     }
 }
