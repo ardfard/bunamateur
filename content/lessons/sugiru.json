@@ -1,0 +1,255 @@
+{
+  "meaning": "too much · excessively",
+  "gist": "Masu-stem + すぎる: 食べすぎる (eat too much), 飲みすぎた (drank too much). い-adj drops い (高すぎる; いい → よすぎる). な-adj uses the stem (静かすぎる). すぎる conjugates as ichidan: すぎます / すぎた / すぎて.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Attach",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb masu-stem",
+        "stem + すぎる",
+        "[食|た]べすぎる / [飲|の]みすぎた"
+      ],
+      [
+        "い-adjective",
+        "drop い + すぎる",
+        "[高|たか]すぎる / [大|おお]きすぎる"
+      ],
+      [
+        "いい / よい",
+        "よ + すぎる",
+        "よすぎる"
+      ],
+      [
+        "な-adjective",
+        "stem + すぎる",
+        "[静|しず]かすぎる / [便利|べんり]すぎる"
+      ],
+      [
+        "Polite / past / て",
+        "すぎる as ichidan",
+        "すぎます / すぎた / すぎて"
+      ]
+    ],
+    "note": "すぎる is ichidan: 食べすぎます (not ×食べすぎります). いい becomes よすぎる. Do not attach すぎる to dictionary or ます whole forms (×食べるすぎる / ×高いすぎる)."
+  },
+  "explanation": "すぎる marks excess: more than is good or needed. On verbs, take the masu-stem: 食べる → 食べすぎる, 飲む → 飲みすぎる, 働く → 働きすぎる. On い-adjectives, drop い: 高い → 高すぎる, 難しい → 難しすぎる. Special case: いい / よい → よすぎる (not ×いいすぎる). On な-adjectives, use the stem: 静か → 静かすぎる, 便利 → 便利すぎる. Once built, すぎる conjugates like an ichidan verb: 食べすぎます / 食べすぎた / 食べすぎて / 食べすぎない. Meaning is \"too much,\" not mild preference — for advice, use たほうがいい instead.",
+  "senses": [
+    {
+      "label": "Verb + すぎる · do too much",
+      "body": "Masu-stem + すぎる.",
+      "example_ruby": "[昨日|きのう]ケーキを[食|た]べすぎました。",
+      "example_en": "I ate too much cake yesterday."
+    },
+    {
+      "label": "い-adjective + すぎる",
+      "body": "Drop い; いい → よすぎる.",
+      "example_ruby": "このかばんは[高|たか]すぎます。",
+      "example_en": "This bag is too expensive."
+    },
+    {
+      "label": "な-adjective + すぎる",
+      "body": "Stem + すぎる (no な).",
+      "example_ruby": "この[部屋|へや]は[静|しず]かすぎます。",
+      "example_en": "This room is too quiet."
+    },
+    {
+      "label": "Past / て-form of すぎる",
+      "body": "すぎる conjugates as ichidan.",
+      "example_ruby": "[酒|さけ]を[飲|の]みすぎて、[頭|あたま]が[痛|いた]いです。",
+      "example_en": "I drank too much, and my head hurts."
+    }
+  ],
+  "register_context": "すぎます / すぎました is neutral-polite. Casual: 食べすぎた / 高すぎるよ. Same stem pattern in every register; only the ending of すぎる changes. Common in everyday complaints about price, volume, noise, and overdoing habits.",
+  "mistakes": [
+    {
+      "wrong_ruby": "このかばんは[高|たか]いすぎます。",
+      "right_ruby": "このかばんは[高|たか]すぎます。",
+      "why": "い-adjectives drop い before すぎる: 高い → 高すぎる, not ×高いすぎる."
+    },
+    {
+      "wrong_ruby": "ケーキを[食|た]べるすぎました。",
+      "right_ruby": "ケーキを[食|た]べすぎました。",
+      "why": "Use the masu-stem (食べ), not the dictionary form (食べる), before すぎる."
+    },
+    {
+      "wrong_ruby": "この[服|ふく]はいいすぎます。",
+      "right_ruby": "この[服|ふく]はよすぎます。",
+      "why": "いい / よい becomes よすぎる, not ×いいすぎる."
+    },
+    {
+      "wrong_ruby": "ケーキを[食|た]べすぎります。",
+      "right_ruby": "ケーキを[食|た]べすぎます。",
+      "why": "すぎる is ichidan. Polite is すぎます, not godan-style ×すぎります."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "hou-ga-ii",
+      "label": "すぎる vs たほうがいい",
+      "summary": "すぎる marks excess (\"too much\"). たほうがいい gives advice (\"you'd better\").",
+      "ex_a_ruby": "[塩|しお]を[入|い]れすぎました。",
+      "ex_a_en": "I added too much salt.",
+      "ex_b_ruby": "[塩|しお]を[少|すこ]し[入|い]れたほうがいいです。",
+      "ex_b_en": "You'd better add a little salt."
+    },
+    {
+      "other_slug": null,
+      "label": "すぎる vs あまり〜ない",
+      "summary": "すぎる = excessively much. あまり〜ない = not very / not much (with a negative).",
+      "ex_a_ruby": "このカレーは[辛|から]すぎます。",
+      "ex_a_en": "This curry is too spicy.",
+      "ex_b_ruby": "このカレーはあまり[辛|から]くないです。",
+      "ex_b_en": "This curry is not very spicy."
+    },
+    {
+      "other_slug": null,
+      "label": "すぎる vs 〜くなる / 〜になる",
+      "summary": "すぎる judges amount as excessive. なる tracks change into a new state.",
+      "ex_a_ruby": "[最近|さいきん][忙|いそが]しすぎます。",
+      "ex_a_en": "Lately I've been too busy.",
+      "ex_b_ruby": "[最近|さいきん][忙|いそが]しくなりました。",
+      "ex_b_en": "I've become busy lately."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[昨日|きのう]ケーキを[食|た]べすぎました。",
+      "english": "I ate too much cake yesterday.",
+      "note": "verb · polite past"
+    },
+    {
+      "ruby": "お[酒|さけ]を[飲|の]みすぎないでください。",
+      "english": "Please don't drink too much.",
+      "note": "verb · negative request"
+    },
+    {
+      "ruby": "このかばんは[高|たか]すぎます。",
+      "english": "This bag is too expensive.",
+      "note": "い-adj"
+    },
+    {
+      "ruby": "この[問題|もんだい]は[難|むずか]しすぎます。",
+      "english": "This problem is too difficult.",
+      "note": "い-adj"
+    },
+    {
+      "ruby": "この[部屋|へや]は[静|しず]かすぎます。",
+      "english": "This room is too quiet.",
+      "note": "な-adj"
+    },
+    {
+      "ruby": "[毎日|まいにち][働|はたら]きすぎです。",
+      "english": "You work too much every day.",
+      "note": "verb · nouny すぎ"
+    },
+    {
+      "ruby": "[塩|しお]を[入|い]れすぎて、[辛|から]くなりました。",
+      "english": "I added too much salt, and it got salty.",
+      "note": "すぎて · result"
+    },
+    {
+      "ruby": "この[服|ふく]はよすぎます。[毎日|まいにち]は[着|き]ません。",
+      "english": "These clothes are too nice. I don't wear them every day.",
+      "note": "よすぎる"
+    },
+    {
+      "ruby": "[夜|よる][遅|おそ]くまで[勉強|べんきょう]しすぎました。",
+      "english": "I studied too late into the night.",
+      "note": "する → しすぎる"
+    },
+    {
+      "ruby": "[今日|きょう]は[暑|あつ]すぎて、[外|そと]に[出|で]たくないです。",
+      "english": "It's too hot today; I don't want to go outside.",
+      "note": "い-adj · すぎて"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "このカレー、どうですか。",
+      "english": "How's this curry?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ちょっと[辛|から]すぎます。",
+      "english": "It's a bit too spicy."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[水|みず]を[飲|の]みますか。",
+      "english": "Do you want some water?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[昨日|きのう]も[辛|から]いものを[食|た]べすぎました。",
+      "english": "Yes. I ate too much spicy food yesterday too."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "このかばんは（　）。 (This bag is too expensive.)",
+      "options": [
+        "高いすぎます",
+        "高すぎます",
+        "高くすぎます"
+      ],
+      "answer_idx": 1,
+      "why": "い-adj drops い: 高い → 高すぎます."
+    },
+    {
+      "prompt": "昨日ケーキを（　）。 (I ate too much cake.)",
+      "options": [
+        "食べるすぎました",
+        "食べすぎります",
+        "食べすぎました"
+      ],
+      "answer_idx": 2,
+      "why": "Masu-stem + ichidan すぎる → 食べすぎました."
+    },
+    {
+      "prompt": "この服は（　）。 (These clothes are too good / too nice.)",
+      "options": [
+        "よすぎます",
+        "いいすぎます",
+        "よくすぎます"
+      ],
+      "answer_idx": 0,
+      "why": "いい → よすぎる."
+    },
+    {
+      "prompt": "この部屋は（　）。 (This room is too quiet.)",
+      "options": [
+        "静かなすぎます",
+        "静かだすぎます",
+        "静かすぎます"
+      ],
+      "answer_idx": 2,
+      "why": "な-adj stem + すぎる: 静かすぎます (no な / だ)."
+    },
+    {
+      "prompt": "Which is the correct polite form of 食べすぎる?",
+      "options": [
+        "食べすぎります",
+        "食べすぎます",
+        "食べますすぎる"
+      ],
+      "answer_idx": 1,
+      "why": "すぎる is ichidan → すぎます, not ×すぎります."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "i-adjective",
+      "masu-form"
+    ],
+    "next": [
+      "deshou",
+      "nakereba-naranai"
+    ]
+  },
+  "lesson_version": 1
+}

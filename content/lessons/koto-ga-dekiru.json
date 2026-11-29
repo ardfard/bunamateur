@@ -1,6 +1,6 @@
 {
   "meaning": "can / be able to · it is possible to",
-  "gist": "Dictionary form + ことができる / できます: \"can V\" / \"it is possible to V.\" Slightly more formal and objective than the potential conjugation (話せる). The particle before できる is が, never を. Host is always plain dictionary — not ます-form.",
+  "gist": "Dictionary form + ことができる / できます: \"can V\" / \"it is possible to V.\" Particle before できる is が, never を. Host is always plain dictionary — not ます-form. For nouns, Nができる (日本語ができます) is the short ability pattern. Potential conjugation comes later at N4.",
   "formation": {
     "columns": [
       "Host",
@@ -10,18 +10,18 @@
     "rows": [
       [
         "Verb (dictionary)",
-        "V辞書形 + ことができる",
+        "Vる + ことができる",
         "[話|はな]すことができる"
       ],
       [
         "Polite",
-        "V辞書形 + ことができます",
+        "Vる + ことができます",
         "[日本語|にほんご]を[話|はな]すことができます"
       ],
       [
         "Negative",
         "ことができない / できません",
-        "クレジットカードを[使|つか]うことができません"
+        "カードを[使|つか]うことができません"
       ],
       [
         "Past",
@@ -29,35 +29,41 @@
         "[乗|の]ることができました"
       ],
       [
-        "Past negative",
-        "ことができなかった / できませんでした",
-        "[出|で]ることができなかった"
+        "Noun ability",
+        "Nが できる",
+        "[日本語|にほんご]ができます"
       ]
     ],
-    "note": "Particle is が before できる (*をできる is wrong). Do not attach ことができる to ます-form (*話しますことができる)."
+    "note": "Particle is が before できる (×をできる). Do not attach ことができる to ます-form (×話しますことができる). Potential forms like 話せる come later — for now use ことができる or Nができる."
   },
-  "explanation": "ことができる states ability or situational possibility: 日本語を少し話すことができます = \"I can speak a little Japanese\"; ここではクレジットカードを使うことができません = \"You cannot use a credit card here.\" It is a clear, slightly formal alternative to the potential form (話せる). Both are correct; ことができる often feels more objective or textbook-polite. Do not confuse it with たことがある (life experience): 話すことができる = \"can speak,\" while 話したことがある = \"have spoken (before).\"",
+  "explanation": "ことができる states ability or situational possibility: 日本語を少し話すことができます = \"I can speak a little Japanese\"; ここではカードを使うことができません = \"You cannot use a card here.\" Build it from the dictionary form only. A related short pattern is noun + が + できる: 日本語ができます / ピアノができます — useful for skills named as nouns. You will learn the conjugated potential (話せる, 行ける) later at N4; until then, stick to ことができる or Nができる. Do not confuse ability with life experience たことがある: 話すことができる = \"can speak,\" while 話したことがある = \"have spoken before.\"",
   "senses": [
     {
       "label": "Personal ability",
-      "body": "Also casual: [彼|かれ]はピアノを[弾|ひ]くことができる。",
+      "body": "Dictionary + ことができる.",
       "example_ruby": "[私|わたし]は[日本語|にほんご]を[少|すこ]し[話|はな]すことができます。",
       "example_en": "I can speak a little Japanese."
     },
     {
-      "label": "Situational possibility / permission-like ban",
-      "body": "Also: この[窓|まど]から[富士山|ふじさん]を[見|み]ることができますか。",
-      "example_ruby": "ここではクレジットカードを[使|つか]うことができません。",
-      "example_en": "You cannot use a credit card here."
+      "label": "Situational possibility",
+      "body": "Often on signs and rules.",
+      "example_ruby": "ここではカードを[使|つか]うことができません。",
+      "example_en": "You cannot use a card here."
     },
     {
-      "label": "Past achievement / failure",
-      "body": "Also: [雨|あめ]が[強|つよ]くて、[外|そと]に[出|で]ることができなかった。",
-      "example_ruby": "[早|はや]く[起|お]きたので、[始発|しはつ][電車|でんしゃ]に[乗|の]ることができました。",
-      "example_en": "Because I woke up early, I was able to catch the first train."
+      "label": "Nができる · noun skills",
+      "body": "Short ability pattern with a noun.",
+      "example_ruby": "[日本語|にほんご]ができますか。",
+      "example_en": "Can you speak Japanese? / Are you able in Japanese?"
+    },
+    {
+      "label": "Past · was able / could not",
+      "body": "できた / できなかった.",
+      "example_ruby": "[早|はや]く[起|お]きて、[始発|しはつ][電車|でんしゃ]に[乗|の]ることができました。",
+      "example_en": "I got up early and was able to take the first train."
     }
   ],
-  "register_context": "ことができます / ことができません is neutral-polite and common in signs, textbooks, and careful speech. Casual: ことができる / できない. The short potential (話せる / 話せます) is often more natural in everyday conversation; ことができる sounds a bit more formal or explicit.",
+  "register_context": "ことができます / できません is neutral-polite and common in textbooks, signs, and careful speech. Casual: ことができる / できない. Nができます is everyday for named skills. The short potential conjugation (話せる) is more conversational later — you will meet it at N4; this lesson stays with ことができる and Nができる.",
   "mistakes": [
     {
       "wrong_ruby": "[日本語|にほんご]を[話|はな]すことをできます。",
@@ -70,55 +76,60 @@
       "why": "Attach ことができる to the dictionary form (話す), never the ます-form."
     },
     {
-      "wrong_ruby": "[私|わたし]は[日本語|にほんご]を[話|はな]したことができます。",
-      "right_ruby": "[私|わたし]は[日本語|にほんご]を[話|はな]すことができます。",
-      "why": "(Meant \"I can speak Japanese.\") たことがある = life experience; ability needs dictionary + ことができる."
+      "wrong_ruby": "[駅|えき]へ[行|い]くことをできる。",
+      "right_ruby": "[駅|えき]へ[行|い]くことができる。",
+      "why": "Need が before できる: ことができる, not ×ことをできる."
     },
     {
-      "wrong_ruby": "クレジットカードを[使|つか]うをできません。",
-      "right_ruby": "クレジットカードを[使|つか]うことができません。",
-      "why": "Need こと + が before できる — not bare をできません."
+      "wrong_ruby": "[早|はや]く[行|い]きことができる。",
+      "right_ruby": "[早|はや]く[行|い]くことができる。",
+      "why": "Use the full dictionary form 行く, not a cut masu-stem 行き, before こと."
     }
   ],
   "contrasts": [
     {
       "other_slug": null,
-      "label": "ことができる vs potential form",
-      "summary": "Same core meaning (\"can\"); ことができる is slightly more formal/objective; 話せる is the conjugated potential and often more conversational.",
+      "label": "Vことができる vs Nができる",
+      "summary": "Verb phrase ability (話すことができる) vs noun skill (日本語ができます). Same できる; different host.",
       "ex_a_ruby": "[日本語|にほんご]を[話|はな]すことができます。",
-      "ex_a_en": "I can speak Japanese (ことができる)",
-      "ex_b_ruby": "[日本語|にほんご]が[話|はな]せます。",
-      "ex_b_en": "I can speak Japanese (potential form)"
+      "ex_a_en": "I can speak Japanese (V + ことができる).",
+      "ex_b_ruby": "[日本語|にほんご]ができます。",
+      "ex_b_en": "I can do Japanese / I'm able in Japanese (Nができる)."
     },
     {
-      "other_slug": null,
+      "other_slug": "ta-koto-ga-aru",
       "label": "ことができる vs たことがある",
       "summary": "Ability / possibility now vs life experience (have done before).",
       "ex_a_ruby": "[寿司|すし]を[作|つく]ることができる。",
-      "ex_a_en": "I can make sushi (ability)",
+      "ex_a_en": "I can make sushi (ability).",
       "ex_b_ruby": "[寿司|すし]を[作|つく]ったことがある。",
-      "ex_b_en": "I have made sushi before (experience)"
+      "ex_b_en": "I have made sushi before (experience)."
     },
     {
       "other_slug": "no-ga-jouzu",
       "label": "ことができる vs のが上手",
       "summary": "Able to do vs skilled / good at doing.",
       "ex_a_ruby": "[彼|かれ]は[日本語|にほんご]を[話|はな]すことができます。",
-      "ex_a_en": "He can speak Japanese (ability)",
+      "ex_a_en": "He can speak Japanese (ability).",
       "ex_b_ruby": "[彼|かれ]は[日本語|にほんご]を[話|はな]すのが[上手|じょうず]です。",
-      "ex_b_en": "He is good at speaking Japanese (skill quality)"
+      "ex_b_en": "He is good at speaking Japanese (skill quality)."
     }
   ],
   "examples": [
     {
       "ruby": "[私|わたし]は[日本語|にほんご]を[少|すこ]し[話|はな]すことができます。",
       "english": "I can speak a little Japanese.",
-      "note": "polite · ability · seed"
+      "note": "polite · ability"
     },
     {
-      "ruby": "ここではクレジットカードを[使|つか]うことができません。",
-      "english": "You cannot use a credit card here.",
-      "note": "polite negative · situational"
+      "ruby": "ここではカードを[使|つか]うことができません。",
+      "english": "You cannot use a card here.",
+      "note": "situational negative"
+    },
+    {
+      "ruby": "[日本語|にほんご]ができますか。",
+      "english": "Can you speak Japanese?",
+      "note": "Nができる"
     },
     {
       "ruby": "[彼|かれ]はピアノを[弾|ひ]くことができる。",
@@ -126,24 +137,24 @@
       "note": "casual"
     },
     {
-      "ruby": "[早|はや]く[起|お]きたので、[始発|しはつ][電車|でんしゃ]に[乗|の]ることができました。",
-      "english": "Because I woke up early, I was able to catch the first train.",
-      "note": "polite past · achievement"
+      "ruby": "[漢字|かんじ]を[書|か]くことができますか。",
+      "english": "Can you write kanji?",
+      "note": "asking ability"
+    },
+    {
+      "ruby": "[早|はや]く[起|お]きて、[始発|しはつ][電車|でんしゃ]に[乗|の]ることができました。",
+      "english": "I got up early and was able to take the first train.",
+      "note": "past · was able"
     },
     {
       "ruby": "[雨|あめ]が[強|つよ]くて、[外|そと]に[出|で]ることができなかった。",
       "english": "The rain was heavy, so I couldn't go outside.",
-      "note": "casual past negative"
+      "note": "past negative"
     },
     {
       "ruby": "この[窓|まど]から[富士山|ふじさん]を[見|み]ることができますか。",
       "english": "Can you see Mt. Fuji from this window?",
-      "note": "polite question · possibility"
-    },
-    {
-      "ruby": "[漢字|かんじ]を[書|か]くことができますか。",
-      "english": "Can you write kanji?",
-      "note": "polite · asking ability"
+      "note": "possibility"
     },
     {
       "ruby": "[今日|きょう]は[早|はや]く[帰|かえ]ることができません。",
@@ -153,12 +164,7 @@
     {
       "ruby": "[子供|こども]でも[使|つか]うことができます。",
       "english": "Even a child can use it.",
-      "note": "polite · general possibility"
-    },
-    {
-      "ruby": "[昨日|きのう]は[忙|いそが]しくて、[電話|でんわ]することができなかった。",
-      "english": "I was busy yesterday, so I couldn't call.",
-      "note": "casual past negative"
+      "note": "general possibility"
     }
   ],
   "dialogue": [
@@ -186,26 +192,62 @@
   "checks": [
     {
       "prompt": "私は日本語を少し話す（　）。",
-      "options": ["ことができます", "をできます", "したことがあります"],
-      "answer_idx": 0,
-      "why": "Dictionary + ことができます. Seed: 話す（ことができます）."
+      "options": [
+        "をできます",
+        "したことがあります",
+        "ことができます"
+      ],
+      "answer_idx": 2,
+      "why": "Dictionary + ことができます. Particle is が."
     },
     {
-      "prompt": "ここではクレジットカードを使う（　）。",
-      "options": ["ことができません", "をできません", "ことがあります"],
+      "prompt": "ここではカードを使う（　）。",
+      "options": [
+        "ことができません",
+        "をできません",
+        "ことがあります"
+      ],
       "answer_idx": 0,
-      "why": "Negative ability/possibility: ことができません — が, not を."
+      "why": "Negative ability: ことができません."
     },
     {
-      "prompt": "\"I can make sushi\" (ability) — which is correct?",
-      "options": ["寿司を作ることができます。", "寿司を作ったことがあります。"],
+      "prompt": "\"I can make sushi\" (ability, not experience)",
+      "options": [
+        "寿司を作ったことがあります。",
+        "寿司を作ることができます。",
+        "寿司を作りことができます。"
+      ],
+      "answer_idx": 1,
+      "why": "Ability = dictionary + ことができる. たことがある is experience."
+    },
+    {
+      "prompt": "Which asks about a noun skill?",
+      "options": [
+        "日本語ができますか。",
+        "日本語を話しますことができますか。",
+        "日本語を話すことをできますか。"
+      ],
       "answer_idx": 0,
-      "why": "Ability = dictionary + ことができる; たことがある is life experience (\"have made before\")."
+      "why": "Nができる is the short noun-ability pattern."
+    },
+    {
+      "prompt": "駅へ（　）ことができる。",
+      "options": [
+        "行き",
+        "行きます",
+        "行く"
+      ],
+      "answer_idx": 2,
+      "why": "Host is full dictionary 行く, not stem or ます."
     }
   ],
   "related": {
-    "prerequisites": ["dictionary form (Dojo)"],
-    "next": ["no-ga-jouzu"]
+    "prerequisites": [
+      "plain-nonpast"
+    ],
+    "next": [
+      "no-ga-jouzu"
+    ]
   },
   "lesson_version": 1
 }

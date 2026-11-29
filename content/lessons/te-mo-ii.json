@@ -121,7 +121,7 @@
     },
     {
       "other_slug": "nakute-mo-ii",
-      "label": "Preview (Unit 9): てもいいです vs なくてもいいです",
+      "label": "てもいいです vs なくてもいいです",
       "summary": "Okay to do vs okay not to do (no obligation).",
       "ex_a_ruby": "[行|い]ってもいいです。",
       "ex_a_en": "You may go.",
@@ -130,12 +130,30 @@
     },
     {
       "other_slug": "nakereba-naranai",
-      "label": "Preview (Unit 9): てもいいです vs なければなりません",
+      "label": "てもいいです vs なければなりません",
       "summary": "Optional permission vs strong obligation.",
       "ex_a_ruby": "[宿題|しゅくだい]を[出|だ]してもいいです。",
       "ex_a_en": "You may submit the homework.",
       "ex_b_ruby": "[宿題|しゅくだい]を[出|だ]さなければなりません。",
       "ex_b_en": "You must submit the homework."
+    },
+    {
+      "other_slug": "hou-ga-ii",
+      "label": "てもいいです vs たほうがいいです",
+      "summary": "Permission (\"you may\") vs advice (\"you'd better\").",
+      "ex_a_ruby": "[早|はや]く[寝|ね]てもいいです。",
+      "ex_a_en": "You may sleep early.",
+      "ex_b_ruby": "[早|はや]く[寝|ね]たほうがいいです。",
+      "ex_b_en": "You'd better sleep early."
+    },
+    {
+      "other_slug": "contrast-permission-obligation",
+      "label": "Permission–obligation grid",
+      "summary": "てもいい / てはいけない / なければならない / なくてもいい as one map.",
+      "ex_a_ruby": "[食|た]べてもいいです。",
+      "ex_a_en": "You may eat.",
+      "ex_b_ruby": "[食|た]べなければなりません。",
+      "ex_b_en": "You must eat."
     }
   ],
   "examples": [

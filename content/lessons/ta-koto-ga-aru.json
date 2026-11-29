@@ -100,6 +100,15 @@
   ],
   "contrasts": [
     {
+      "other_slug": "koto-ga-dekiru",
+      "label": "たことがある vs ことができる",
+      "summary": "Life experience (have done before) vs ability / possibility now.",
+      "ex_a_ruby": "[寿司|すし]を[作|つく]ったことがある。",
+      "ex_a_en": "I have made sushi before (experience).",
+      "ex_b_ruby": "[寿司|すし]を[作|つく]ることができる。",
+      "ex_b_en": "I can make sushi (ability)."
+    },
+    {
       "other_slug": null,
       "label": "たことがある vs plain past た",
       "summary": "Life experience (ever / at least once) vs a specific past event.",

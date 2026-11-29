@@ -1,0 +1,269 @@
+{
+  "meaning": "てもいい / てはいけない / なければならない / なくてもいい · permission–obligation grid",
+  "gist": "Four related endings on one map: てもいい = may / allowed. てはいけない = must not. なければならない = must / have to. なくてもいい = don't have to. Same verb scene, four different jobs.",
+  "formation": {
+    "columns": [
+      "Pattern",
+      "Host",
+      "Meaning",
+      "Example"
+    ],
+    "rows": [
+      [
+        "てもいい",
+        "Vて",
+        "may / allowed",
+        "[食|た]べてもいいです"
+      ],
+      [
+        "てはいけない",
+        "Vて",
+        "must not",
+        "[食|た]べてはいけません"
+      ],
+      [
+        "なければならない",
+        "ない-stem + ければ",
+        "must / have to",
+        "[食|た]べなければなりません"
+      ],
+      [
+        "なくてもいい",
+        "ない-stem + くて",
+        "don't have to",
+        "[食|た]べなくてもいいです"
+      ],
+      [
+        "Same verb · four readings",
+        "食べる",
+        "grid",
+        "[食|た]べてもいい / [食|た]べてはいけない / [食|た]べなければならない / [食|た]べなくてもいい"
+      ]
+    ],
+    "note": "Permission and prohibition ride on て-form (てもいい / てはいけない). Obligation and \"don't have to\" ride on the ない-form (なければならない / なくてもいい). English \"must\" is ambiguous — Japanese splits \"must do\" from \"must not.\""
+  },
+  "explanation": "These four patterns answer permission and obligation questions. 食べてもいいです = you may eat (allowed). 食べてはいけません = you must not eat (forbidden). 食べなければなりません = you must / have to eat (required). 食べなくてもいいです = you don't have to eat (no obligation). English \"must\" covers both obligation and prohibition; Japanese keeps them apart with なければならない vs てはいけない. \"Don't have to\" is not \"must not\" — なくてもいい leaves the action optional; てはいけない bans it. Ask: allowed, forbidden, required, or optional?",
+  "senses": [
+    {
+      "label": "てもいい — may / allowed",
+      "body": "Permission to do the action.",
+      "example_ruby": "ここで[写真|しゃしん]を[撮|と]ってもいいです。",
+      "example_en": "You may take photos here."
+    },
+    {
+      "label": "てはいけない — must not",
+      "body": "The action is forbidden.",
+      "example_ruby": "ここで[写真|しゃしん]を[撮|と]ってはいけません。",
+      "example_en": "You must not take photos here."
+    },
+    {
+      "label": "なければならない — must / have to",
+      "body": "The action is required.",
+      "example_ruby": "[宿題|しゅくだい]を[出|だ]さなければなりません。",
+      "example_en": "You must submit the homework."
+    },
+    {
+      "label": "なくてもいい — don't have to",
+      "body": "Skipping the action is fine.",
+      "example_ruby": "[今日|きょう]はネクタイをしなくてもいいです。",
+      "example_en": "You don't have to wear a tie today."
+    }
+  ],
+  "register_context": "Polite classroom set: てもいいです / てはいけません / なければなりません / なくてもいいです. Casual: てもいい / ちゃダメ / なきゃ / なくていい. Signs and rules favor てはいけません and なければなりません. Soft permission often adds よ: てもいいですよ.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[食|た]べなくてもいいです。(Meaning: You must not eat.)",
+      "right_ruby": "[食|た]べてはいけません。",
+      "why": "\"Must not\" is prohibition てはいけません. なくてもいい means \"don't have to.\""
+    },
+    {
+      "wrong_ruby": "[食|た]べてもいいです。(Meaning: You have to eat.)",
+      "right_ruby": "[食|た]べなければなりません。",
+      "why": "\"Have to / must do\" is なければならない. てもいい only grants permission."
+    },
+    {
+      "wrong_ruby": "[行|い]かなければなりません。(Meaning: You don't have to go.)",
+      "right_ruby": "[行|い]かなくてもいいです。",
+      "why": "\"Don't have to\" is なくてもいい, the opposite of obligation."
+    },
+    {
+      "wrong_ruby": "[写真|しゃしん]を[撮|と]ってはいけません。(Meaning: You may take photos.)",
+      "right_ruby": "[写真|しゃしん]を[撮|と]ってもいいです。",
+      "why": "Permission uses てもいい. てはいけません forbids the action."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "te-mo-ii",
+      "label": "てもいい — permission",
+      "summary": "Allowed to do it. Pair against prohibition, obligation, and \"don't have to.\"",
+      "ex_a_ruby": "[食|た]べてもいいです。",
+      "ex_a_en": "You may eat.",
+      "ex_b_ruby": "[食|た]べてはいけません。",
+      "ex_b_en": "You must not eat."
+    },
+    {
+      "other_slug": "te-wa-ikenai",
+      "label": "てはいけない — prohibition",
+      "summary": "Must not do it. Opposite of permission; different from \"don't have to.\"",
+      "ex_a_ruby": "[走|はし]ってはいけません。",
+      "ex_a_en": "You must not run.",
+      "ex_b_ruby": "[走|はし]らなくてもいいです。",
+      "ex_b_en": "You don't have to run."
+    },
+    {
+      "other_slug": "nakereba-naranai",
+      "label": "なければならない — obligation",
+      "summary": "Must / have to do it. Opposite of なくてもいい.",
+      "ex_a_ruby": "[早|はや]く[起|お]きなければなりません。",
+      "ex_a_en": "You must wake up early.",
+      "ex_b_ruby": "[早|はや]く[起|お]きなくてもいいです。",
+      "ex_b_en": "You don't have to wake up early."
+    },
+    {
+      "other_slug": "nakute-mo-ii",
+      "label": "なくてもいい — no obligation",
+      "summary": "Don't have to. Skipping is fine; the action is not banned.",
+      "ex_a_ruby": "[全部|ぜんぶ][食|た]べなくてもいいです。",
+      "ex_a_en": "You don't have to eat everything.",
+      "ex_b_ruby": "[全部|ぜんぶ][食|た]べなければなりません。",
+      "ex_b_en": "You must eat everything."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[食|た]べてもいいです。",
+      "english": "You may eat.",
+      "note": "permission"
+    },
+    {
+      "ruby": "[食|た]べてはいけません。",
+      "english": "You must not eat.",
+      "note": "prohibition"
+    },
+    {
+      "ruby": "[食|た]べなければなりません。",
+      "english": "You must eat. / You have to eat.",
+      "note": "obligation"
+    },
+    {
+      "ruby": "[食|た]べなくてもいいです。",
+      "english": "You don't have to eat.",
+      "note": "no obligation"
+    },
+    {
+      "ruby": "ここで[写真|しゃしん]を[撮|と]ってもいいですか。",
+      "english": "May I take a photo here?",
+      "note": "asking permission"
+    },
+    {
+      "ruby": "[教室|きょうしつ]で[走|はし]ってはいけません。",
+      "english": "You must not run in the classroom.",
+      "note": "rule"
+    },
+    {
+      "ruby": "[明日|あした]レポートを[出|だ]さなければなりません。",
+      "english": "I have to submit the report tomorrow.",
+      "note": "must do"
+    },
+    {
+      "ruby": "[今日|きょう]はネクタイをしなくてもいいです。",
+      "english": "You don't have to wear a tie today.",
+      "note": "optional"
+    },
+    {
+      "ruby": "[窓|まど]を[開|あ]けてもいいですよ。",
+      "english": "You may open the window.",
+      "note": "granting"
+    },
+    {
+      "ruby": "[遅|おく]れてはいけません。",
+      "english": "You must not be late.",
+      "note": "prohibition"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "ここで[写真|しゃしん]を[撮|と]ってもいいですか。",
+      "english": "May I take photos here?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、ここでは[撮|と]ってはいけません。",
+      "english": "No, you must not take photos here."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[名前|なまえ]は[書|か]かなければなりませんか。",
+      "english": "Do I have to write my name?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、[書|か]かなくてもいいですよ。",
+      "english": "No, you don't have to write it."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "You may eat. (permission)",
+      "options": [
+        "食べてはいけません。",
+        "食べてもいいです。",
+        "食べなければなりません。"
+      ],
+      "answer_idx": 1,
+      "why": "Permission → てもいい."
+    },
+    {
+      "prompt": "You must not eat. (prohibition)",
+      "options": [
+        "食べなくてもいいです。",
+        "食べてもいいです。",
+        "食べてはいけません。"
+      ],
+      "answer_idx": 2,
+      "why": "\"Must not\" → てはいけません, not \"don't have to.\""
+    },
+    {
+      "prompt": "You have to wake up early. (obligation)",
+      "options": [
+        "早く起きなくてもいいです。",
+        "早く起きなければなりません。",
+        "早く起きてもいいです。"
+      ],
+      "answer_idx": 1,
+      "why": "\"Have to / must do\" → なければならない."
+    },
+    {
+      "prompt": "You don't have to wear a tie. (no obligation)",
+      "options": [
+        "ネクタイをしてはいけません。",
+        "ネクタイをしなければなりません。",
+        "ネクタイをしなくてもいいです。"
+      ],
+      "answer_idx": 2,
+      "why": "\"Don't have to\" → なくてもいい."
+    },
+    {
+      "prompt": "Same verb 食べる: which means \"don't have to eat\"?",
+      "options": [
+        "食べなくてもいいです",
+        "食べなければなりません",
+        "食べてはいけません"
+      ],
+      "answer_idx": 0,
+      "why": "Optional / no obligation is なくてもいい."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-mo-ii",
+      "te-wa-ikenai",
+      "nakereba-naranai",
+      "nakute-mo-ii"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

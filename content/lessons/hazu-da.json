@@ -93,6 +93,15 @@
   ],
   "contrasts": [
     {
+      "other_slug": "deshou",
+      "label": "はずだ vs でしょう",
+      "summary": "はずだ is a stronger expectation from facts or a schedule. でしょう is the speaker's probability guess.",
+      "ex_a_ruby": "[彼|かれ]はもう[着|つ]いているはずです。",
+      "ex_a_en": "He should already be there (based on the timetable).",
+      "ex_b_ruby": "[彼|かれ]はもう[着|つ]いているでしょう。",
+      "ex_b_en": "He's probably already there."
+    },
+    {
       "other_slug": null,
       "label": "はずがない vs ないはずだ",
       "summary": "はずがない = \"there's no way (it happens).\" ないはずだ = \"it shouldn't be / I expect it isn't.\" Polarity and strength differ.",

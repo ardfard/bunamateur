@@ -114,7 +114,7 @@
     },
     {
       "other_slug": "nakute-mo-ii",
-      "label": "Preview (Unit 9): てはいけません vs なくてもいいです",
+      "label": "てはいけません vs なくてもいいです",
       "summary": "Must not do vs don't have to do.",
       "ex_a_ruby": "[食|た]べてはいけません。",
       "ex_a_en": "You must not eat it.",
@@ -123,7 +123,7 @@
     },
     {
       "other_slug": "nakereba-naranai",
-      "label": "Preview (Unit 9): てはいけません vs なければなりません",
+      "label": "てはいけません vs なければなりません",
       "summary": "Forbidden action vs required action.",
       "ex_a_ruby": "[遅|おく]れてはいけません。",
       "ex_a_en": "You must not be late.",
@@ -138,6 +138,15 @@
       "ex_a_en": "You must not take photos here.",
       "ex_b_ruby": "ここで[写真|しゃしん]を[撮|と]らないでください。",
       "ex_b_en": "Please don't take photos here."
+    },
+    {
+      "other_slug": "contrast-permission-obligation",
+      "label": "Permission–obligation grid",
+      "summary": "てもいい / てはいけない / なければならない / なくてもいい as one map.",
+      "ex_a_ruby": "[食|た]べてはいけません。",
+      "ex_a_en": "You must not eat.",
+      "ex_b_ruby": "[食|た]べてもいいです。",
+      "ex_b_en": "You may eat."
     }
   ],
   "examples": [

@@ -1,79 +1,86 @@
 {
   "meaning": "don't have to / need not · (past) didn't have to",
-  "gist": "ない-stem + くてもいい: \"it's okay even if you don't\" → no obligation. Polite: なくてもいいです. Colloquial often drops も: 〜なくていい. Past: なくてもよかった / なくてもよかったです.",
+  "gist": "From the ない-form, drop い and add くてもいいです: 行かなくてもいいです = \"don't have to go.\" Opposite of なければならない. Casual often drops も: 行かなくていい. Past: なくてもよかった.",
   "formation": {
-    "columns": ["Verb", "ない-stem", "Don't have to (plain)", "Don't have to (polite)", "Past"],
+    "columns": [
+      "Verb",
+      "ない-form",
+      "Don't have to (plain)",
+      "Don't have to (polite)",
+      "Past"
+    ],
     "rows": [
       [
         "[行|い]く",
-        "[行|い]か",
+        "[行|い]かない",
         "[行|い]かなくてもいい",
         "[行|い]かなくてもいいです",
         "[行|い]かなくてもよかった"
       ],
       [
         "[食|た]べる",
-        "[食|た]べ",
+        "[食|た]べない",
         "[食|た]べなくてもいい",
         "[食|た]べなくてもいいです",
         "[食|た]べなくてもよかった"
       ],
       [
         "[起|お]きる",
-        "[起|お]き",
+        "[起|お]きない",
         "[起|お]きなくてもいい",
         "[起|お]きなくてもいいです",
         "[起|お]きなくてもよかった"
       ],
       [
         "[急|いそ]ぐ",
-        "[急|いそ]が",
+        "[急|いそ]がない",
         "[急|いそ]がなくてもいい",
         "[急|いそ]がなくてもいいです",
         "[急|いそ]がなくてもよかった"
       ],
       [
         "する / [来|く]る",
-        "し / [来|こ]",
+        "しない / [来|こ]ない",
         "しなくてもいい / [来|こ]なくてもいい",
         "しなくてもいいです / [来|こ]なくてもいいです",
         "しなくてもよかった / [来|こ]なくてもよかった"
       ]
     ],
-    "note": "From ない, drop い → add くてもいい. Casual often drops も: 行かなくていい. Formal softener: なくてもかまいません. Past conjugates いい → よかった."
+    "note": "From ない, drop い → くてもいい. Casual often drops も: 行かなくていい. Soft formal: なくてもかまいません. Past conjugates いい → よかった."
   },
-  "explanation": "なくてもいい says the action is unnecessary: it is fine even if you skip it. It is not a prohibition — 食べなくてもいい means \"you don't have to eat,\" while 食べてはいけない means \"you must not eat.\" Asking whether something is required uses 〜なくてもいいですか. Casual speech often shortens to なくていい (も dropped). Past \"didn't have to\" uses よかった: 行かなくてもよかった.",
+  "explanation": "なくてもいい says the action is unnecessary: it is fine even if you skip it. Build from the ない-form: 行かない → 行かなくてもいい, 食べない → 食べなくてもいい. It is not a prohibition — 食べなくてもいい means \"you don't have to eat,\" while 食べてはいけない means \"you must not eat.\" Asking whether something is required uses 〜なくてもいいですか. Casual speech often shortens to なくていい (も dropped). Past \"didn't have to\" uses よかった: 行かなくてもよかった.",
   "senses": [
     {
       "label": "No obligation (polite)",
-      "body": "",
+      "body": "なくてもいいです.",
       "example_ruby": "[明日|あした]は[早|はや]く[起|お]きなくてもいいです。",
       "example_en": "You don't have to wake up early tomorrow."
     },
     {
       "label": "Asking if optional",
-      "body": "",
+      "body": "〜なくてもいいですか.",
       "example_ruby": "[靴|くつ]を[脱|ぬ]がなくてもいいですか。",
       "example_en": "Is it okay if I don't take off my shoes?"
     },
     {
       "label": "Past: didn't have to",
-      "body": "Also: しなくてもよかったです。",
+      "body": "なくてもよかった.",
       "example_ruby": "[昨日|きのう]は[会社|かいしゃ]に[行|い]かなくてもよかった。",
       "example_en": "Yesterday I didn't have to go to work."
+    },
+    {
+      "label": "Casual short form",
+      "body": "も often drops: 〜なくていい.",
+      "example_ruby": "もう[心配|しんぱい]しなくていいよ。",
+      "example_en": "You don't need to worry anymore."
     }
   ],
   "register_context": "なくてもいいです is neutral-polite. Plain なくてもいい / casual なくていい are everyday speech. なくてもかまいません is a softer, more formal equivalent. Reassurance to a friend: 心配しなくてもいいよ.",
   "mistakes": [
     {
-      "wrong_ruby": "このケーキは[食|た]べてはいけないよ。",
+      "wrong_ruby": "このケーキは[食|た]べないでもいいよ。",
       "right_ruby": "このケーキは[食|た]べなくてもいいよ。",
-      "why": "When you mean \"don't have to eat\": なくてもいい. てはいけない means \"must not eat.\""
-    },
-    {
-      "wrong_ruby": "[明日|あした]は[早|はや]く[起|お]きなければなりません。",
-      "right_ruby": "[明日|あした]は[早|はや]く[起|お]きなくてもいいです。",
-      "why": "When the action is optional: なくてもいい. なければならない means \"must.\""
+      "why": "Pattern is なくてもいい (くて + も), not ×ないでもいい."
     },
     {
       "wrong_ruby": "[行|い]くなくてもいいです。",
@@ -81,9 +88,14 @@
       "why": "Use the ない-stem (行か), not the dictionary form (行く)."
     },
     {
+      "wrong_ruby": "このケーキは[食|た]べてはいけないよ。(Meaning: you don't have to eat it.)",
+      "right_ruby": "このケーキは[食|た]べなくてもいいよ。",
+      "why": "\"Don't have to\" is なくてもいい. てはいけない means \"must not.\""
+    },
+    {
       "wrong_ruby": "[昨日|きのう][会社|かいしゃ]に[行|い]かなくてもいいです。",
       "right_ruby": "[昨日|きのう][会社|かいしゃ]に[行|い]かなくてもよかったです。",
-      "why": "(Looking back: it turned out you didn't need to go.) Past \"didn't have to\" conjugates いい → よかった."
+      "why": "Past \"didn't have to\" conjugates いい → よかった."
     }
   ],
   "contrasts": [
@@ -92,27 +104,36 @@
       "label": "なくてもいい vs なければならない",
       "summary": "Don't have to vs must.",
       "ex_a_ruby": "[早|はや]く[起|お]きなくてもいいです。",
-      "ex_a_en": "You don't have to wake up early",
+      "ex_a_en": "You don't have to wake up early.",
       "ex_b_ruby": "[早|はや]く[起|お]きなければなりません。",
-      "ex_b_en": "You must wake up early"
+      "ex_b_en": "You must wake up early."
     },
     {
       "other_slug": "te-wa-ikenai",
       "label": "なくてもいい vs てはいけない",
       "summary": "Optional (skip OK) vs forbidden.",
       "ex_a_ruby": "[食|た]べなくてもいい。",
-      "ex_a_en": "You don't have to eat it",
+      "ex_a_en": "You don't have to eat it.",
       "ex_b_ruby": "[食|た]べてはいけない。",
-      "ex_b_en": "You must not eat it"
+      "ex_b_en": "You must not eat it."
     },
     {
       "other_slug": "te-mo-ii",
       "label": "なくてもいい vs てもいい",
       "summary": "Okay not to do vs okay to do.",
       "ex_a_ruby": "[行|い]かなくてもいいです。",
-      "ex_a_en": "You don't have to go",
+      "ex_a_en": "You don't have to go.",
       "ex_b_ruby": "[行|い]ってもいいです。",
-      "ex_b_en": "You may go"
+      "ex_b_en": "You may go."
+    },
+    {
+      "other_slug": "contrast-permission-obligation",
+      "label": "Permission–obligation grid",
+      "summary": "See てもいい / てはいけない / なければならない / なくてもいい side by side.",
+      "ex_a_ruby": "[食|た]べなくてもいいです。",
+      "ex_a_en": "You don't have to eat.",
+      "ex_b_ruby": "[食|た]べなければなりません。",
+      "ex_b_en": "You must eat."
     }
   ],
   "examples": [
@@ -124,17 +145,17 @@
     {
       "ruby": "[靴|くつ]を[脱|ぬ]がなくてもいいですか。",
       "english": "Is it okay if I don't take off my shoes?",
-      "note": "polite · asking"
+      "note": "asking"
     },
     {
       "ruby": "もう[心配|しんぱい]しなくていいよ。",
       "english": "You don't need to worry anymore.",
-      "note": "casual · も often dropped"
+      "note": "casual · も dropped"
     },
     {
       "ruby": "[昨日|きのう]は[会社|かいしゃ]に[行|い]かなくてもよかった。",
       "english": "Yesterday I didn't have to go to the office.",
-      "note": "plain past"
+      "note": "past"
     },
     {
       "ruby": "[全部|ぜんぶ][覚|おぼ]えなくてもいいです。",
@@ -142,9 +163,9 @@
       "note": "polite"
     },
     {
-      "ruby": "[急|いそ]がなくてもいい、まだ[十分|じゅうぶん][時間|じかん]がある。",
-      "english": "No need to hurry; there's still plenty of time.",
-      "note": "plain"
+      "ruby": "[急|いそ]がなくてもいいです。まだ[時間|じかん]があります。",
+      "english": "No need to hurry; there's still time.",
+      "note": "polite"
     },
     {
       "ruby": "[今日|きょう]はネクタイをしなくてもいいです。",
@@ -154,7 +175,7 @@
     {
       "ruby": "[現金|げんきん]を[持|も]って[来|こ]なくてもいいよ。",
       "english": "You don't have to bring cash.",
-      "note": "casual"
+      "note": "casual · 来る"
     },
     {
       "ruby": "[全部|ぜんぶ][食|た]べなくてもかまいません。",
@@ -185,33 +206,70 @@
     },
     {
       "speaker": "B",
-      "ruby": "[一|いち][番|ばん][大切|たいせつ]なページだけ[読|よ]めばいいです。",
-      "english": "Just reading the most important pages is enough."
+      "ruby": "はい。[大切|たいせつ]なページだけ[読|よ]んでください。",
+      "english": "Yes. Please just read the important pages."
     }
   ],
   "checks": [
     {
-      "prompt": "明日は早く起き（　）。",
-      "options": ["なければなりません", "なくてもいいです", "てはいけません"],
+      "prompt": "明日は早く起き（　）。 (You don't have to wake up early.)",
+      "options": [
+        "なければなりません",
+        "なくてもいいです",
+        "てはいけません"
+      ],
       "answer_idx": 1,
       "why": "No obligation → なくてもいいです."
     },
     {
+      "prompt": "You don't have to eat it. (not \"must not\")",
+      "options": [
+        "食べてはいけません。",
+        "食べなければなりません。",
+        "食べなくてもいいです。"
+      ],
+      "answer_idx": 2,
+      "why": "\"Don't have to\" → なくてもいい, not prohibition."
+    },
+    {
+      "prompt": "行く → don't have to go",
+      "options": [
+        "行くなくてもいいです",
+        "行かないでもいいです",
+        "行かなくてもいいです"
+      ],
+      "answer_idx": 2,
+      "why": "ない-stem 行か + くてもいい."
+    },
+    {
       "prompt": "もう心配し（　）よ。",
-      "options": ["てはいけない", "なくてもいい", "なければならない"],
-      "answer_idx": 1,
+      "options": [
+        "なくてもいい",
+        "てはいけない",
+        "なければならない"
+      ],
+      "answer_idx": 0,
       "why": "Reassurance / don't need to → なくてもいい."
     },
     {
-      "prompt": "昨日は会社に行か（　）。",
-      "options": ["なければなりませんでした", "なくてもよかった", "てはいけませんでした"],
+      "prompt": "昨日は会社に行か（　）。 (didn't have to)",
+      "options": [
+        "なければなりませんでした",
+        "なくてもよかった",
+        "てはいけませんでした"
+      ],
       "answer_idx": 1,
       "why": "Past \"didn't have to\" → なくてもよかった."
     }
   ],
   "related": {
-    "prerequisites": ["ない-form (Dojo)", "te-mo-ii", "nakereba-naranai"],
-    "next": []
+    "prerequisites": [
+      "nakereba-naranai",
+      "te-mo-ii"
+    ],
+    "next": [
+      "contrast-permission-obligation"
+    ]
   },
   "lesson_version": 1
 }
