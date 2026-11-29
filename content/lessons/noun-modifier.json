@@ -234,11 +234,11 @@
     {
       "prompt": "a friend who lives in Japan",
       "options": [
-        "日本に住んでいる友達",
         "日本に住んでいます友達",
-        "日本に住むの友達"
+        "日本に住むの友達",
+        "日本に住んでいる友達"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "Plain ている clause + noun."
     },
     {
@@ -264,11 +264,11 @@
     {
       "prompt": "Fix: 行きません人はここにいてください。",
       "options": [
-        "行かない人はここにいてください。",
         "行きない人はここにいてください。",
-        "行かないの人はここにいてください。"
+        "行かないの人はここにいてください。",
+        "行かない人はここにいてください。"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "Negative modifiers use the plain ない-form: 行かない人."
     }
   ],

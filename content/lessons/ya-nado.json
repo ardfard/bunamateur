@@ -104,6 +104,15 @@
       "ex_a_en": "There are books, magazines, and so on.",
       "ex_b_ruby": "[本|ほん]や[雑誌|ざっし]などがあります。",
       "ex_b_en": "There are books, magazines, and the like."
+    },
+    {
+      "other_slug": "tari-tari",
+      "label": "や (nouns) vs たりたり (verbs)",
+      "summary": "Both leave a list open. や samples nouns; たり lists example actions.",
+      "ex_a_ruby": "[本|ほん]やノートなどがあります。",
+      "ex_a_en": "There are books, notebooks, and so on.",
+      "ex_b_ruby": "[読|よ]んだり[書|か]いたりします。",
+      "ex_b_en": "I do things like reading and writing."
     }
   ],
   "examples": [

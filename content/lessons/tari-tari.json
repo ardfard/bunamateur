@@ -1,0 +1,239 @@
+{
+  "meaning": "do things like … and … · non-exhaustive action list",
+  "gist": "た-form + たり (+ た-form + たり) + する lists example actions without claiming a complete set: [読|よ]んだり[書|か]いたりします = \"I do things like reading and writing.\" A single 〜たりする is also grammatical; teaching prefers pairs.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Godan た-form",
+        "Vた + たり",
+        "[読|よ]んだり / [買|か]ったり / [泳|およ]いだり"
+      ],
+      [
+        "Ichidan た-form",
+        "Vた + たり",
+        "[食|た]べたり / [見|み]たり"
+      ],
+      [
+        "Irregular",
+        "したり / [来|き]たり",
+        "[勉強|べんきょう]したり / [遊|あそ]びに[来|き]たり"
+      ],
+      [
+        "Pair + する",
+        "…たり…たりする",
+        "[読|よ]んだり[書|か]いたりします"
+      ],
+      [
+        "Single たり",
+        "…たりする",
+        "[映画|えいが]を[見|み]たりします"
+      ]
+    ],
+    "note": "Always build from the た-form (読んだ → 読んだり), then end with する / します / した. Pairs are the usual teaching pattern; one たりする still means \"do things like ….\""
+  },
+  "explanation": "たりたりする gives sample actions, not a closed schedule: 週末は本を読んだり、音楽を聞いたりします. Form each verb's た-form, add たり, and finish with する (polite します / past しました). Opposites and negatives appear too: 行ったり来たり / 雨が降ったり止んだり / 来たり来なかったり. A single たりする is fine when one example is enough: 映画を見たりします. Do not treat たり as a full て-form chain of \"and then\"; the list stays open, like や for nouns.",
+  "senses": [
+    {
+      "label": "Non-exhaustive pair of actions",
+      "body": "Typical classroom pattern: AたりBたりする.",
+      "example_ruby": "[週末|しゅうまつ]は[本|ほん]を[読|よ]んだり、[音楽|おんがく]を[聞|き]いたりします。",
+      "example_en": "On weekends I do things like reading books and listening to music."
+    },
+    {
+      "label": "Past listing",
+      "body": "End with した / しました.",
+      "example_ruby": "[昨日|きのう]は[買|か]い[物|もの]をしたり、[映画|えいが]を[見|み]たりしました。",
+      "example_en": "Yesterday I did things like shopping and watching a movie."
+    },
+    {
+      "label": "Single 〜たりする",
+      "body": "Grammatical with one example; still implies \"things like this.\"",
+      "example_ruby": "[休|やす]みの[日|ひ]は[散歩|さんぽ]をしたりします。",
+      "example_en": "On days off I do things like taking a walk."
+    },
+    {
+      "label": "Opposite-direction pair",
+      "body": "Common set phrases: 行ったり来たり / 食べたり飲んだり.",
+      "example_ruby": "[駅|えき]の[前|まえ]を[行|い]ったり[来|き]たりしています。",
+      "example_en": "I've been pacing back and forth in front of the station."
+    }
+  ],
+  "register_context": "Neutral and common in polite plans and casual chat. Polite: …たり…たりします / しました. Casual: …たり…たりする / した. The openness of the list is the point — you are not claiming those are the only actions.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[本|ほん]を[読|よ]むたり、[音楽|おんがく]を[聞|き]くたりします。",
+      "right_ruby": "[本|ほん]を[読|よ]んだり、[音楽|おんがく]を[聞|き]いたりします。",
+      "why": "たり attaches to the た-form (読んだり / 聞いたり), not the dictionary form."
+    },
+    {
+      "wrong_ruby": "[本|ほん]を[読|よ]みたり、[音楽|おんがく]を[聞|き]きたりします。",
+      "right_ruby": "[本|ほん]を[読|よ]んだり、[音楽|おんがく]を[聞|き]いたりします。",
+      "why": "たり attaches to the た-form (読んだり / 聞いたり), not the ます-stem (*読みたり / *聞きたり)."
+    },
+    {
+      "wrong_ruby": "[週末|しゅうまつ]は[本|ほん]を[読|よ]んだりだけします。",
+      "right_ruby": "[週末|しゅうまつ]は[本|ほん]を[読|よ]んだりします。",
+      "why": "たり already means \"things like…\"; do not add だけ to close the list."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "たりたり vs て sequencing",
+      "summary": "て orders actions (and then). たりたり lists sample actions and leaves the set open.",
+      "ex_a_ruby": "[食|た]べて、[勉強|べんきょう]します。",
+      "ex_a_en": "I eat and then study. (sequence)",
+      "ex_b_ruby": "[食|た]べたり[勉強|べんきょう]したりします。",
+      "ex_b_en": "I do things like eating and studying. (examples)"
+    },
+    {
+      "other_slug": "ya-nado",
+      "label": "たりたり (verbs) vs や (nouns)",
+      "summary": "Both leave a list open. たり lists actions; や lists nouns.",
+      "ex_a_ruby": "[読|よ]んだり[書|か]いたりします。",
+      "ex_a_en": "I do things like reading and writing.",
+      "ex_b_ruby": "[本|ほん]やノートなどがあります。",
+      "ex_b_en": "There are books, notebooks, and so on."
+    },
+    {
+      "other_slug": "nagara",
+      "label": "たりたり vs ながら",
+      "summary": "たり lists example actions (not necessarily at once). ながら = same-subject simultaneous actions.",
+      "ex_a_ruby": "[歌|うた]ったり[踊|おど]ったりします。",
+      "ex_a_en": "I do things like singing and dancing.",
+      "ex_b_ruby": "[音楽|おんがく]を[聞|き]きながら[歩|ある]きます。",
+      "ex_b_en": "I walk while listening to music."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[週末|しゅうまつ]は[本|ほん]を[読|よ]んだり、[音楽|おんがく]を[聞|き]いたりします。",
+      "english": "On weekends I do things like reading books and listening to music.",
+      "note": "polite · pair"
+    },
+    {
+      "ruby": "[昨日|きのう]は[買|か]い[物|もの]をしたり、[映画|えいが]を[見|み]たりしました。",
+      "english": "Yesterday I did things like shopping and watching a movie.",
+      "note": "polite past"
+    },
+    {
+      "ruby": "[休|やす]みの[日|ひ]は[散歩|さんぽ]をしたりします。",
+      "english": "On days off I do things like taking a walk.",
+      "note": "single たりする"
+    },
+    {
+      "ruby": "[部屋|へや]を[掃除|そうじ]したり、[洗濯|せんたく]をしたりした。",
+      "english": "I did things like cleaning the room and doing laundry.",
+      "note": "casual past"
+    },
+    {
+      "ruby": "[行|い]ったり[来|き]たりしています。",
+      "english": "I've been going back and forth.",
+      "note": "set pair · progressive"
+    },
+    {
+      "ruby": "[昼|ひる]ごはんを[食|た]べたり、コーヒーを[飲|の]んだりしました。",
+      "english": "I did things like eating lunch and drinking coffee.",
+      "note": "polite past · ichidan / godan"
+    },
+    {
+      "ruby": "[日本語|にほんご]を[勉強|べんきょう]したり、[漢字|かんじ]を[書|か]いたりします。",
+      "english": "I do things like studying Japanese and writing kanji.",
+      "note": "polite · study activities"
+    },
+    {
+      "ruby": "[雨|あめ]の[日|ひ]はうちで[映画|えいが]を[見|み]たりします。",
+      "english": "On rainy days I do things like watching movies at home.",
+      "note": "single たり · habit"
+    },
+    {
+      "ruby": "[友達|ともだち]と[話|はな]したり、ゲームをしたりするのが[好|す]きです。",
+      "english": "I like doing things like talking with friends and playing games.",
+      "note": "nominalized の"
+    },
+    {
+      "ruby": "[公園|こうえん]で[走|はし]ったり、ボールを[投|な]げたりした。",
+      "english": "I did things like running and throwing a ball in the park.",
+      "note": "casual past"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[週末|しゅうまつ]は[何|なに]をしますか。",
+      "english": "What do you do on weekends?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[本|ほん]を[読|よ]んだり、[音楽|おんがく]を[聞|き]いたりします。",
+      "english": "I do things like reading books and listening to music."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[昨日|きのう]は？",
+      "english": "What about yesterday?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[買|か]い[物|もの]をしたり、[映画|えいが]を[見|み]たりしました。",
+      "english": "I did things like shopping and watching a movie."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "本を（　）、音楽を聞いたりします。",
+      "options": [
+        "読んだり",
+        "読むたり",
+        "読みたり"
+      ],
+      "answer_idx": 0,
+      "why": "たり attaches to the た-form: 読んだり — not dictionary (*読むたり) or ます-stem (*読みたり)."
+    },
+    {
+      "prompt": "週末は本を読んだり、音楽を聞いたり（　）。",
+      "options": [
+        "します",
+        "です",
+        "あります"
+      ],
+      "answer_idx": 0,
+      "why": "Close the pattern with する / します."
+    },
+    {
+      "prompt": "休みの日は散歩をしたりします。 Is this OK?",
+      "options": [
+        "Yes — single たりする is grammatical.",
+        "No — you must always use two たり.",
+        "No — use て instead."
+      ],
+      "answer_idx": 0,
+      "why": "One たりする is fine; pairs are preferred for teaching, not required."
+    },
+    {
+      "prompt": "\"I do things like eating and studying.\"",
+      "options": [
+        "食べて、勉強します。",
+        "食べたり勉強したりします。",
+        "食べながら勉強します。"
+      ],
+      "answer_idx": 1,
+      "why": "Non-exhaustive action examples → たりたりする. て sequences; ながら means simultaneously."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "nagara",
+      "plain-past"
+    ],
+    "next": [
+      "ta-koto-ga-aru"
+    ]
+  },
+  "lesson_version": 1
+}
