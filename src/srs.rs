@@ -2135,6 +2135,15 @@ fn is_ichidan_ru_verb(dict: &str) -> bool {
     if !dict.ends_with('る') {
         return false;
     }
+    // Common godan -eru/-iru that look ichidan by ending (帰る/入る/走る/…).
+    // Omit ambiguous きる (着る vs 切る) and いる (いる vs 要る).
+    const GODAN_RU_EXCEPTIONS: &[&str] = &[
+        "かえる", "はいる", "はしる", "しる", "しゃべる", "すべる",
+        "帰る", "入る", "走る", "知る", "喋る", "滑る", "要る",
+    ];
+    if GODAN_RU_EXCEPTIONS.contains(&dict) {
+        return false;
+    }
     let stem: String = dict.chars().take(dict.chars().count().saturating_sub(1)).collect();
     if stem.is_empty() {
         return false;
@@ -2145,7 +2154,7 @@ fn is_ichidan_ru_verb(dict: &str) -> bool {
         return true;
     }
     const IE_ROW: &[char] = &[
-        'い', 'き', 'ぎ', 'し', 'じ', 'ち', 'に', 'ひ', 'び', 'み', 'り', 'い',
+        'い', 'き', 'ぎ', 'し', 'じ', 'ち', 'に', 'ひ', 'び', 'み', 'り',
         'え', 'け', 'げ', 'せ', 'ぜ', 'て', 'で', 'ね', 'へ', 'べ', 'め', 'れ',
     ];
     stem.chars().last().is_some_and(|c| IE_ROW.contains(&c))
@@ -2196,6 +2205,8 @@ fn expected_plain_past(dict: &str) -> Option<String> {
 
 /// True when `past` is the valid plain past of dictionary-form `dict`.
 /// Also accepts progressive …ていた ↔ …ている / …でいた ↔ …でいる.
+/// Kana -eru/-iru stems also accept godan `{stem}った` when the ichidan heuristic
+/// would otherwise miss 帰る/入る/走る (かえる→かえった).
 fn past_form_matches_dict(past: &str, dict: &str) -> bool {
     if past.is_empty() || dict.is_empty() {
         return false;
@@ -2205,7 +2216,17 @@ fn past_form_matches_dict(past: &str, dict: &str) -> bool {
             return !ps.is_empty() && ps == ds;
         }
     }
-    expected_plain_past(dict).is_some_and(|p| p == past)
+    if expected_plain_past(dict).is_some_and(|p| p == past) {
+        return true;
+    }
+    let kana_only = dict.chars().all(|c| ('\u{3041}'..='\u{3096}').contains(&c));
+    if kana_only && dict.ends_with('る') && dict.chars().count() >= 2 {
+        let stem: String = dict.chars().take(dict.chars().count() - 1).collect();
+        if past == format!("{stem}た") || past == format!("{stem}った") {
+            return true;
+        }
+    }
+    false
 }
 
 /// Dictionary-host ことがある ("sometimes") vs experience たことがある.
@@ -2303,6 +2324,10 @@ fn is_mada_not_yet_near_miss(norm_in: &str, target: &str) -> bool {
             if A_ROW.contains(&last) && chars.len() >= 2 {
                 out.push(chars[..chars.len() - 1].iter().collect());
             }
+            // Compound する: 勉強しなかった → root 勉強 (matches teiru 勉強し→勉強).
+            if last == 'し' && chars.len() >= 2 {
+                out.push(chars[..chars.len() - 1].iter().collect());
+            }
         } else {
             // ます-stem: drop i-row for godan (行き→行), but keep unstripped for ichidan
             // (起き/借り match te-stem 起き/借り directly via `out` above).
@@ -2388,6 +2413,8 @@ const UNIT8_STEM_TAILS: &[&str] = &[
     "だあと",
     "たとき",
     "だとき",
+    "た時",
+    "だ時",
     "ながら",
 ];
 
@@ -4193,6 +4220,9 @@ mod tests {
             ("かえたとき", "帰ったとき"),
             ("帰りたとき", "帰ったとき"),
             ("着きたとき", "着いたとき"),
+            ("帰た時", "帰った時"),
+            ("帰りた時", "帰った時"),
+            ("着きた時", "着いた時"),
             ("終わたあとで", "終わったあとで"),
             ("終わりたあとで", "終わったあとで"),
             ("すながら", "しながら"),
@@ -4290,6 +4320,8 @@ mod tests {
             ("まだ起きませんでした", "まだ起きていません"),
             ("まだ借りませんでした", "まだ借りていません"),
             ("まだこなかった", "まだきていません"),
+            ("まだ勉強しなかった", "まだ勉強していません"),
+            ("まだ運転しなかった", "まだ運転していません"),
         ] {
             match grade_answer(input, target, &[], "unit8 mou-mada classes") {
                 GradeOutcome::AlmostRight { category, .. } => assert_eq!(
@@ -4350,6 +4382,8 @@ mod tests {
             ("出るとき", "出たとき"),
             ("帰ったとき", "帰るとき"),
             ("帰るとき", "帰ったとき"),
+            ("かえったとき", "かえるとき"),
+            ("かえるとき", "かえったとき"),
             ("出た時", "出るとき"),
             ("勉強したとき", "勉強するとき"),
             ("勉強するとき", "勉強したとき"),
