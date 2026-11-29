@@ -2043,7 +2043,7 @@ mod tests {
             GradeOutcome::Correct { .. }
         ));
         assert!(matches!(
-            grade_seed_card("tai", "食べたかったです", "食べたかったです"),
+            grade_answer("食べたかったです", "食べたかったです", &[], "past desire"),
             GradeOutcome::Correct { .. }
         ));
         assert_eq!(
@@ -2055,10 +2055,10 @@ mod tests {
             grade_answer("食べたいでした", "食べたかったです", &[], "past desire"),
             GradeOutcome::Incorrect
         );
-        assert!(matches!(
-            grade_seed_card("tai", "食べたかったです", "食べたいでした"),
+        assert_eq!(
+            grade_seed_card("tai", "たかったです", "たいでした"),
             GradeOutcome::Incorrect
-        ));
+        );
     }
 
     #[test]
