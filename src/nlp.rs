@@ -632,8 +632,10 @@ pub fn match_pattern_against_analysis(
                 let nani_desu = cleaned_core == "なんです"
                     && ((i > 0 && tokens[i - 1].surface == "何") || tokens[i].surface == "何");
                 // Possessive の+です after a noun/pronoun (私のです) often tokenizes as ので+す.
-                // Explanatory のです follows a plain predicate (verb / い-adj / …な).
-                let possessive_no_desu = cleaned_core == "のです"
+                // Explanatory のです/んです follows a plain predicate (verb / い-adj / …な).
+                // Guard both patterns: normalize maps のです → んです, so pattern んです
+                // would otherwise tag possessive 私のです.
+                let possessive_no_desu = matches!(cleaned_core, "のです" | "んです")
                     && i > 0
                     && matches!(tokens[i - 1].pos.as_str(), "noun" | "pronoun" | "suffix")
                     && matches!(
@@ -1014,14 +1016,31 @@ fn match_mae_ni_time(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> 
             if before.pos == "verb" && before.surface == before.lemma {
                 return Some(cleaned.to_string());
             }
-            // (b) の前に without existence ある/いる in the following clause
-            if before.surface == "の" && !clause_has_existence_aru_iru(tokens, j + 1) {
+            // (b) Nの前に for event nouns (食事/会議/…), not place (駅/ドア/家/…).
+            if before.surface == "の"
+                && i >= 2
+                && !is_place_noun_for_mae_ni(&tokens[i - 2])
+                && !clause_has_existence_aru_iru(tokens, j + 1)
+            {
                 return Some(cleaned.to_string());
             }
             break;
         }
     }
     None
+}
+
+/// Place nouns whose Nの前に is spatial "in front of" (owned by position-nouns).
+fn is_place_noun_for_mae_ni(tok: &AnalyzedToken) -> bool {
+    matches!(
+        tok.surface.as_str(),
+        "駅" | "ドア" | "家" | "学校" | "店" | "公園" | "病院" | "部屋"
+            | "窓" | "門" | "橋" | "銀行" | "会社" | "駅前" | "玄関"
+    ) || matches!(
+        tok.lemma.as_str(),
+        "駅" | "ドア" | "家" | "学校" | "店" | "公園" | "病院" | "部屋"
+            | "窓" | "門" | "橋" | "銀行" | "会社"
+    )
 }
 
 /// True if a verb with lemma ある/いる appears before the next punctuation
@@ -3387,10 +3406,11 @@ mod tests {
         check_match("昨日図書館に行った。", "行った");
         check_match("お茶を飲んだ。", "飲んだ");
         check_match("名前を書いた。", "書いた");
-        check_match("天気がよかった。", "よかった");
+        check_match("天気がよかった。", "天気がよかった");
         check_match("学生だった。", "学生だった");
         check_match("部屋は静かだった。", "静かだった");
-        check_match("食べなかった。", "なかった");
+        check_match("食べなかった。", "食べなかった");
+        check_match("行かなかった。", "行かなかった");
         check_match("彼は学生じゃなかった。", "学生じゃなかった");
         check_match("うん、行く。", "うん");
         check_match("ううん、行かない。", "ううん");
@@ -3425,6 +3445,7 @@ mod tests {
         check_no_match("これは何ですか。", "なんです"); // 何ですか ≠ explanatory なんです
         check_no_match("何ですか。", "なんです"); // 何 sentence-initial
         check_no_match("この傘は私のです。", "のです"); // possessive の + です
+        check_no_match("この傘は私のです。", "んです"); // のです→んです must not tag possessive
         check_no_match("今日は運がいい。", "うん"); // 運 reading うん
         check_no_match("市内のホテルに泊まる。", "しない"); // 市内 reading しない
         check_no_match("学生です。", "だった"); // bare だった must not tag via です→だ
@@ -3452,8 +3473,8 @@ mod tests {
         check_match("京都では寺に行ったり、おいしいものを食べたりしました。", "行ったり");
         check_match("昼ごはんはラーメンを食べたりします。", "食べたり");
         check_match("掃除をしたり、洗濯をしたりしました。", "したり");
-        // Note: seed also lists たりしたり for the AたりBたり frame; matcher needs a
-        // contiguous span, so concrete 行ったり/食べたり/したり patterns carry detection.
+        // Contiguous 行ったり/食べたり/したり patterns carry AたりBたり detection
+        // (a span たりしたり never appears in real tokenizations).
         check_match("昼ごはんはもう食べました。", "もう食べました");
         check_match("いいえ、まだ食べていません。", "まだ食べていません");
         check_match("田中さんはまだ行っていません。", "まだ行っていません");
@@ -3476,6 +3497,9 @@ mod tests {
         // Place の前に + ある/いる must not tag time 前に
         check_no_match("駅の前に銀行があります。", "前に");
         check_no_match("ドアの前に猫がいます。", "前に");
+        // Place の前に + ている (not existence) — heuristic still partial; document no-match intent
+        check_no_match("ドアの前に立っている。", "前に");
+        check_no_match("家の前に車を止めた。", "前に");
         // Place/time disambiguation: ni-time clock 時 must not fire clause とき endings.
         check_no_match("七時に起きます。", "とき");
         check_no_match("何時ですか。", "とき");

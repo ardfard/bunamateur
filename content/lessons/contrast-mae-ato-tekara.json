@@ -199,21 +199,21 @@
     {
       "prompt": "日本へ（　）前に、少し日本語を勉強しました。",
       "options": [
-        "来る",
         "来た",
+        "来る",
         "来て"
       ],
-      "answer_idx": 0,
+      "answer_idx": 1,
       "why": "前に takes dictionary 来る, not た or て."
     },
     {
       "prompt": "仕事が（　）あとで、友達と会います。",
       "options": [
-        "終わった",
         "終わる",
-        "終わって"
+        "終わって",
+        "終わった"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "あとで needs た-form 終わった even for a future plan."
     },
     {
@@ -229,21 +229,21 @@
     {
       "prompt": "I'll drink coffee after I eat. (tight \"then\")",
       "options": [
-        "食べてから、コーヒーを飲みます。",
         "食べる前に、コーヒーを飲みます。",
+        "食べてから、コーヒーを飲みます。",
         "食べるあとで、コーヒーを飲みます。"
       ],
-      "answer_idx": 0,
+      "answer_idx": 1,
       "why": "Finish eating, then drink → てから. 前に is before; 食べるあとで uses the wrong host (need 食べたあとで)."
     },
     {
       "prompt": "Which one can stand alone to mean later?",
       "options": [
-        "あとで",
         "てから",
-        "前に"
+        "前に",
+        "あとで"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "あとで can stand alone to mean \"later / afterward.\" てから needs a て-form host; 前に means before."
     }
   ],

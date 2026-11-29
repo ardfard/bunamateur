@@ -233,21 +233,21 @@
     {
       "prompt": "I'm a student (explanatory).",
       "options": [
-        "学生なんです",
         "学生んです",
-        "学生だんです"
+        "学生だんです",
+        "学生なんです"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "Nouns take なんです."
     },
     {
       "prompt": "It's quiet here (explanatory).",
       "options": [
-        "静かなんです",
         "静かんです",
+        "静かなんです",
         "静かだんです"
       ],
-      "answer_idx": 0,
+      "answer_idx": 1,
       "why": "な-adjectives take なんです."
     },
     {
@@ -263,21 +263,21 @@
     {
       "prompt": "Fix: 行きますんです。",
       "options": [
-        "行くんです。",
         "行きますなの。",
-        "行くだんです。"
+        "行くだんです。",
+        "行くんです。"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "Attach んです to the plain form: 行くんです."
     },
     {
       "prompt": "What's wrong? (seek explanation)",
       "options": [
-        "どうしたんですか",
         "どうしますか",
+        "どうしたんですか",
         "どうなんですしたか"
       ],
-      "answer_idx": 0,
+      "answer_idx": 1,
       "why": "どうしたんですか asks for an explanation."
     }
   ],

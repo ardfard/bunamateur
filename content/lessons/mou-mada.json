@@ -199,21 +199,21 @@
     {
       "prompt": "I haven't eaten yet.",
       "options": [
-        "まだ食べていません。",
         "まだ食べませんでした。",
-        "もう食べていません。"
+        "もう食べていません。",
+        "まだ食べていません。"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "\"Not yet\" → まだ + ていません. ×まだ食べませんでした is wrong for this meaning."
     },
     {
       "prompt": "もう（　）。 (I already did my homework.)",
       "options": [
-        "宿題をしました",
         "宿題をしていません",
+        "宿題をしました",
         "宿題をします"
       ],
-      "answer_idx": 0,
+      "answer_idx": 1,
       "why": "\"Already\" pairs with past: もう宿題をしました."
     },
     {
@@ -229,11 +229,11 @@
     {
       "prompt": "A: もう着きましたか。 B: いいえ、（　）。",
       "options": [
-        "まだ着いていません",
         "まだ着きませんでした",
-        "もう着いていません"
+        "もう着いていません",
+        "まだ着いていません"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "Negative answer to \"already?\" → まだ…ていません."
     }
   ],

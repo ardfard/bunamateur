@@ -949,6 +949,8 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
             push_unique(&mut out, "いきませんでした".into());
             return Some(out);
         }
+        // ある → plain negative is ない / なかった, never ×あらない / ×あらなかった.
+        "あらない" | "あらなかった" => return None,
         _ => {}
     }
 
@@ -1877,6 +1879,9 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("たべたない", "たべなかった"),
     // Plain negative / irregular near-misses
     ("あらない", "ない"),
+    ("あらない", "ありません"), // beginner ×あらない vs polite ありません
+    ("あらなかった", "なかった"),
+    ("あらなかった", "ありませんでした"),
     ("すない", "しない"),
     ("しらない", "しない"), // beginner misspelling of しない — not 知らない
     ("きない", "こない"),
@@ -2079,30 +2084,70 @@ fn is_ta_koto_ga_aru_near_miss(norm_in: &str, target: &str) -> bool {
 }
 
 /// Generic まだ〜ていません / ていない vs まだ〜ませんでした / なかった.
-/// Guards against いる (remainder `い`) so まだいませんでした is not forgiven.
+/// Same-verb only (食べていません ↔ 食べませんでした); guards いる (`い`).
 fn is_mada_not_yet_near_miss(norm_in: &str, target: &str) -> bool {
-    fn teiru_neg(s: &str) -> bool {
-        s.starts_with("まだ")
-            && (s.ends_with("ていません")
-                || s.ends_with("でいません")
-                || s.ends_with("ていない")
-                || s.ends_with("でいない"))
-    }
-    fn past_neg_ok(s: &str) -> bool {
-        let Some(rest) = s.strip_prefix("まだ") else {
-            return false;
-        };
-        for end in ["ませんでした", "なかった"] {
-            if let Some(stem) = rest.strip_suffix(end)
-                && !stem.is_empty()
-                && stem != "い"
+    fn strip_mada_teiru_neg(s: &str) -> Option<&str> {
+        let rest = s.strip_prefix("まだ")?;
+        for end in ["ていません", "でいません", "ていない", "でいない"] {
+            if let Some(host) = rest.strip_suffix(end)
+                && !host.is_empty()
             {
-                return true;
+                return Some(host);
             }
         }
-        false
+        None
     }
-    (teiru_neg(target) && past_neg_ok(norm_in)) || (teiru_neg(norm_in) && past_neg_ok(target))
+    fn strip_mada_past_neg(s: &str) -> Option<(&str, bool)> {
+        let rest = s.strip_prefix("まだ")?;
+        for end in ["ませんでした", "なかった"] {
+            if let Some(host) = rest.strip_suffix(end)
+                && !host.is_empty()
+                && host != "い"
+            {
+                return Some((host, end == "なかった"));
+            }
+        }
+        None
+    }
+    /// Collapse て-stem (行っ/食べ/飲ん/し) or ます/ない stem to a shared verb key.
+    fn teiru_host_key(host: &str) -> Option<String> {
+        past_verb_stem_key(&format!("{host}た"))
+            .or_else(|| dict_verb_stem_key(&format!("{host}る")))
+            .or_else(|| Some(host.to_string()))
+    }
+    fn past_neg_host_key(host: &str, from_nakatta: bool) -> Option<String> {
+        let chars: Vec<char> = host.chars().collect();
+        let last = *chars.last()?;
+        if from_nakatta {
+            // ない-stem a-row (行か) → drop a-row kana; ichidan stem (食べ) kept whole.
+            const A_ROW: &[char] = &['わ', 'か', 'が', 'さ', 'た', 'な', 'は', 'ば', 'ま', 'ら'];
+            if A_ROW.contains(&last) && chars.len() >= 2 {
+                return Some(chars[..chars.len() - 1].iter().collect());
+            }
+            return Some(host.to_string());
+        }
+        // ます-stem i-row (行き) → drop i-row kana when len≥2; short し kept.
+        const I_ROW: &[char] =
+            &['い', 'き', 'ぎ', 'し', 'ち', 'に', 'ひ', 'び', 'み', 'り'];
+        if I_ROW.contains(&last) && chars.len() >= 2 {
+            return Some(chars[..chars.len() - 1].iter().collect());
+        }
+        Some(host.to_string())
+    }
+    match (
+        strip_mada_teiru_neg(target),
+        strip_mada_past_neg(norm_in),
+        strip_mada_teiru_neg(norm_in),
+        strip_mada_past_neg(target),
+    ) {
+        (Some(te), Some((past, nak)), _, _) | (_, _, Some(te), Some((past, nak))) => {
+            match (teiru_host_key(te), past_neg_host_key(past, nak)) {
+                (Some(a), Some(b)) => a == b,
+                _ => false,
+            }
+        }
+        _ => false,
+    }
 }
 
 fn strip_toki_host(s: &str) -> Option<&str> {
@@ -3636,6 +3681,9 @@ mod tests {
             ("帰た", "帰った"),
             ("かえた", "かえった"),
             ("あらない", "ない"),
+            ("あらない", "ありません"), // must stay Incorrect, not register AlmostRight
+            ("あらなかった", "なかった"),
+            ("あらなかった", "ありませんでした"),
             ("すない", "しない"),
             ("しらない", "しない"),
             ("きない", "こない"),
@@ -3864,6 +3912,17 @@ mod tests {
             ),
             GradeOutcome::Incorrect,
             "まだいませんでした vs まだいっていません must not be AlmostRight"
+        );
+        // Different verbs must stay Incorrect (same-verb near-miss only)
+        assert_eq!(
+            grade_answer(
+                "まだ食べませんでした",
+                "まだ行っていません",
+                &[],
+                "unit8 mou-mada"
+            ),
+            GradeOutcome::Incorrect,
+            "cross-verb まだ past-neg vs te-iru-neg must not be AlmostRight"
         );
 
         // AlmostRight: stem-aware てから ↔ たあとで / た後で / たあと

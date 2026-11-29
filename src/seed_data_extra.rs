@@ -8660,6 +8660,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
             pitch_note: "",
             // Avoid bare じゃなかった — owned by ja-nai.
             // Bare だった normalizes to だ and would tag every です/だ/でした.
+            // Avoid bare なかった / よかった — they false-tag じゃなかった / ばよかった.
             match_patterns: &[
                 "行った",
                 "食べた",
@@ -8667,10 +8668,11 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 "書いた",
                 "買った",
                 "帰った",
-                "なかった",
+                "食べなかった",
+                "行かなかった",
                 "学生だった",
                 "静かだった",
-                "よかった",
+                "天気がよかった",
                 "学生じゃなかった",
             ],
             initial_srs: 0,
@@ -9406,7 +9408,8 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
             confusable_with: "て-form sequence (食べて、寝る) vs たり (examples). し listing reasons is a different pattern.",
             pitch_note: "",
             // Concrete / anchored phrases — avoid over-broad bare たり if it starts colliding.
-            match_patterns: &["行ったり", "食べたり", "したり", "読んだり", "たりしたり"],
+            // Contiguous patterns only — AたりBたり never yields the span たりしたり.
+            match_patterns: &["行ったり", "食べたり", "したり", "読んだり"],
             initial_srs: 0,
             initial_due_offset_hours: None,
             initial_ghost: 0,
