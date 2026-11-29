@@ -220,10 +220,10 @@
       "prompt": "Tanaka said he will come tomorrow. (indirect)",
       "options": [
         "田中さんは明日来ますと言っていました。",
-        "田中さんは明日来ると思います。",
-        "田中さんは明日来ると言っていました。"
+        "田中さんは明日来ると言っていました。",
+        "田中さんは明日来ると思います。"
       ],
-      "answer_idx": 2,
+      "answer_idx": 1,
       "why": "Indirect report: plain 来る + と言っていました."
     },
     {
@@ -240,30 +240,30 @@
       "prompt": "He said, \"I'll go at eight.\" (direct quote)",
       "options": [
         "八時に行きますと思いました。",
-        "「八時に行きます」と言いました。",
-        "八時に行くと思います。"
+        "八時に行くと思います。",
+        "「八時に行きます」と言いました。"
       ],
-      "answer_idx": 1,
+      "answer_idx": 2,
       "why": "Direct quote keeps the original polite wording inside 「…」と."
     },
     {
       "prompt": "Reporting speech, not your opinion: 晴れる（　）。",
       "options": [
         "と思います",
-        "ですと言っていました",
-        "と言っていました"
+        "と言っていました",
+        "ですと言っていました"
       ],
-      "answer_idx": 2,
+      "answer_idx": 1,
       "why": "Reported speech → と言っていました. と思います is your thought."
     },
     {
       "prompt": "Fix: 山田さんはおもしろいだと言いました。",
       "options": [
-        "山田さんはおもしろいなと言いました。",
         "山田さんはおもしろいと言いました。",
+        "山田さんはおもしろいなと言いました。",
         "山田さんはおもしろいですと言っていました。"
       ],
-      "answer_idx": 1,
+      "answer_idx": 0,
       "why": "い-adjectives take no だ before と."
     }
   ],

@@ -244,11 +244,11 @@
     {
       "prompt": "the cake my friend made (が or の)",
       "options": [
-        "友達が作ったケーキ",
         "友達を作ったケーキ",
-        "友達は作ったケーキ"
+        "友達は作ったケーキ",
+        "友達が作ったケーキ"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "Clause subject takes が (の also OK). Not を / は here."
     },
     {

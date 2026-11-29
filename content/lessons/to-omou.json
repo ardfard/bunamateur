@@ -233,11 +233,11 @@
     {
       "prompt": "明日は晴れる（　）。",
       "options": [
-        "と思います",
         "ですと思います",
+        "と思います",
         "ますと思います"
       ],
-      "answer_idx": 0,
+      "answer_idx": 1,
       "why": "Plain clause + と思います. Never ×ですと思います / ×ますと思います."
     },
     {
@@ -253,21 +253,21 @@
     {
       "prompt": "ここは静か（　）と思います。",
       "options": [
-        "だ",
         "な",
-        "(nothing)"
+        "(nothing)",
+        "だ"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "な-adjectives also need だ before と思う: 静かだと思います."
     },
     {
       "prompt": "この映画はおもしろい（　）と思います。",
       "options": [
-        "(nothing)",
         "だ",
+        "(nothing)",
         "な"
       ],
-      "answer_idx": 0,
+      "answer_idx": 1,
       "why": "い-adjectives attach bare — no だ."
     },
     {
