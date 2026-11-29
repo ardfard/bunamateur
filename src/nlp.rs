@@ -627,7 +627,7 @@ pub fn match_pattern_against_analysis(
                 }
             }
         }
-        if kana_phrase_at_boundary(plain_text, "なにも") && !plain_text.contains("なにもかも") {
+        if kana_nanimo_at_boundary(plain_text) {
             return Some("なにも".to_string());
         }
         return None;
@@ -1875,6 +1875,62 @@ fn kana_phrase_at_boundary(text: &str, phrase: &str) -> bool {
                 || !is_hiragana(before)
         };
         if at_boundary {
+            return true;
+        }
+        let step = phrase.chars().next().map(|c| c.len_utf8()).unwrap_or(1);
+        search_from = abs + step;
+    }
+    false
+}
+
+/// Kana nouns ending in な that commonly take にも; a particle-boundary
+/// `なにも` match inside them is 〜にも, not indefinite 何も.
+const NANIMO_KANA_FALSE_STEMS: &[&str] = &["おとな", "はな"];
+
+/// True when `なにも` at byte `abs` is really `<stem ending in な> + にも`.
+fn kana_nanimo_false_stem_at(text: &str, abs: usize) -> bool {
+    for stem in NANIMO_KANA_FALSE_STEMS {
+        if !stem.ends_with('な') {
+            continue;
+        }
+        let na_len = 'な'.len_utf8();
+        let prefix_len = stem.len() - na_len;
+        let Some(stem_start) = abs.checked_sub(prefix_len) else {
+            continue;
+        };
+        if text[stem_start..].starts_with(stem)
+            && text[stem_start + stem.len()..].starts_with("にも")
+        {
+            return true;
+        }
+    }
+    false
+}
+
+/// Kana-fallback なにも: boundary match, not なにもかも, not deny-list stems.
+fn kana_nanimo_at_boundary(text: &str) -> bool {
+    if text.contains("なにもかも") {
+        return false;
+    }
+    let phrase = "なにも";
+    let is_particle_boundary = |c: char| {
+        matches!(
+            c,
+            'は' | 'が' | 'を' | 'も' | 'に' | 'へ' | 'で' | 'と' | 'や' | 'の'
+        )
+    };
+    let mut search_from = 0;
+    while let Some(rel) = text[search_from..].find(phrase) {
+        let abs = search_from + rel;
+        let at_boundary = if abs == 0 {
+            true
+        } else {
+            let before = text[..abs].chars().next_back().unwrap_or('\0');
+            is_jp_punctuation(before)
+                || is_particle_boundary(before)
+                || !is_hiragana(before)
+        };
+        if at_boundary && !kana_nanimo_false_stem_at(text, abs) {
             return true;
         }
         let step = phrase.chars().next().map(|c| c.len_utf8()).unwrap_or(1);
@@ -4174,6 +4230,8 @@ mod tests {
         check_no_match("何もかも忘れました。", "何も");
         check_no_match("みんなにかさをかしました。", "何か");
         check_no_match("みんなにもはなしました。", "何も");
+        check_no_match("おとなにもこどもにもあります。", "何も");
+        check_no_match("はなにもみずをあげます。", "何も");
         check_no_match("誰が来ましたか。", "誰か");
         check_no_match("誰でもできます。", "誰も");
         check_no_match("どこもきれいです。", "どこにも");

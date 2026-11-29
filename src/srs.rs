@@ -2847,6 +2847,16 @@ fn kedo_ga_register_target(norm_in: &str, target: &str) -> Option<ButConnectorSt
     but_hosts_match_for_register(in_host, target_host).then_some(target_style)
 }
 
+/// Bare cloze connectors (empty host) for Unit 10 けど/が cards.
+fn bare_but_connector_style(s: &str) -> Option<ButConnectorStyle> {
+    match s {
+        "けど" | "けれど" | "けれども" | "だけど" | "だけれど" | "だけれども" | "ですけど"
+        | "んですけど" => Some(ButConnectorStyle::Casual),
+        "が" | "ですが" | "だが" | "んですが" => Some(ButConnectorStyle::Formal),
+        _ => None,
+    }
+}
+
 /// Na-adj surfaces that end in い — must not hard-fail as false い-adj + だ + けど.
 const NA_ADJ_ENDING_IN_I: &[&str] = &[
     "きれい", "綺麗", "きらい", "嫌い", "ゆうめい", "有名", "だいすき", "大好き", "すき", "好き",
@@ -3837,16 +3847,18 @@ pub fn grade_answer(
         .iter()
         .find_map(|t| kedo_ga_register_target(&norm_in, t))
     {
-        let msg = match target_style {
-            ButConnectorStyle::Casual => {
-                "Almost! Both mean 'but' — this card cues the more casual / conversational form."
-            }
-            ButConnectorStyle::Formal => {
-                "Almost! Both mean 'but' — this card cues the more formal / careful form."
-            }
-        };
         return GradeOutcome::AlmostRight {
-            hint: msg.to_string(),
+            hint: but_register_hint(target_style),
+            category: "register",
+        };
+    }
+    // Short-blank が / ですが ↔ けど (hosts already outside the cloze).
+    if let Some(in_style) = bare_but_connector_style(&norm_in)
+        && let Some(target_style) = targets.iter().find_map(|t| bare_but_connector_style(t))
+        && in_style != target_style
+    {
+        return GradeOutcome::AlmostRight {
+            hint: but_register_hint(target_style),
             category: "register",
         };
     }
@@ -5569,6 +5581,19 @@ mod tests {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
             other => panic!("expected register AlmostRight for が→けど, got {other:?}"),
         }
+        match grade_answer("高いが", "高いけど", &[], "word in blank • casual contrast") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected register AlmostRight for 高いが→高いけど, got {other:?}"),
+        }
+        // Short cloze blanks on 高い【けど】: learner types only the connector.
+        match grade_answer("が", "けど", &[], "word in blank • casual contrast") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected register AlmostRight for bare が→けど, got {other:?}"),
+        }
+        match grade_answer("ですが", "けど", &[], "word in blank • casual contrast") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected register AlmostRight for bare ですが→けど, got {other:?}"),
+        }
         match grade_answer("すみませんけど", "すみませんが", &[], "formal opener") {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
             other => panic!("expected register AlmostRight for けど→が, got {other:?}"),
@@ -5651,6 +5676,7 @@ mod tests {
 
     /// Alt answers must not share a non-empty prefix/suffix overlap with
     /// `jp_before` (the 高い + 高いけれど class of double-count bug).
+
     #[test]
     fn test_unit10_seed_alt_no_jp_before_overlap() {
         const UNIT10_SLUGS: &[&str] = &[
