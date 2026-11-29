@@ -36,12 +36,12 @@
       [
         "Third person / ongoing",
         "plain + と[思|おも]っている / [思|おも]っています",
-        "[山田|やまだ]さんは[明日|あした]は[雨|あめ]だと[思|おも]っています"
+        "[山田|やまだ]さんは、[明日|あした]は[雨|あめ]だと[思|おも]っています"
       ]
     ],
     "note": "Always plain before と — never ×ですと[思|おも]います / ×ますと[思|おも]います. Nouns and な-adjectives require だ ([学生|がくせい]だと[思|おも]う). い-adjectives take no だ (おもしろいと[思|おも]う)."
   },
-  "explanation": "と[思|おも]う turns a statement into the speaker's opinion or conjecture: [明日|あした]は[晴|は]れると[思|おも]います = \"I think it will be sunny tomorrow.\" The clause before と must be plain, even when the whole sentence is polite (…と[思|おも]います). After nouns and な-adjectives, insert だ: [学生|がくせい]だと[思|おも]います / [静|しず]かだと[思|おも]う. い-adjectives attach directly: おもしろいと[思|おも]う — not ×おもしろいだと[思|おも]う. Bare と[思|おも]う reports the speaker's own thought. For someone else's belief or an ongoing stance, use と[思|おも]っている: [山田|やまだ]さんは[明日|あした]は[雨|あめ]だと[思|おも]っています.",
+  "explanation": "と[思|おも]う turns a statement into the speaker's opinion or conjecture: [明日|あした]は[晴|は]れると[思|おも]います = \"I think it will be sunny tomorrow.\" The clause before と must be plain, even when the whole sentence is polite (…と[思|おも]います). After nouns and な-adjectives, insert だ: [学生|がくせい]だと[思|おも]います / [静|しず]かだと[思|おも]う. い-adjectives attach directly: おもしろいと[思|おも]う — not ×おもしろいだと[思|おも]う. Bare と[思|おも]う reports the speaker's own thought. For someone else's belief or an ongoing stance, use と[思|おも]っている: [山田|やまだ]さんは、[明日|あした]は[雨|あめ]だと[思|おも]っています.",
   "senses": [
     {
       "label": "Speaker's opinion / conjecture",
@@ -70,7 +70,7 @@
     {
       "label": "Third person / ongoing belief",
       "body": "Report someone else's held belief with と[思|おも]っています.",
-      "example_ruby": "[山田|やまだ]さんは[明日|あした]は[雨|あめ]だと[思|おも]っています。",
+      "example_ruby": "[山田|やまだ]さんは、[明日|あした]は[雨|あめ]だと[思|おも]っています。",
       "example_en": "Yamada-san thinks it will rain tomorrow."
     }
   ],
@@ -118,7 +118,7 @@
       "summary": "Speaker's (current) opinion vs ongoing / third-person belief.",
       "ex_a_ruby": "[明日|あした]は[晴|は]れると[思|おも]います。",
       "ex_a_en": "I think it will be sunny tomorrow (speaker).",
-      "ex_b_ruby": "[山田|やまだ]さんは[明日|あした]は[雨|あめ]だと[思|おも]っています。",
+      "ex_b_ruby": "[山田|やまだ]さんは、[明日|あした]は[雨|あめ]だと[思|おも]っています。",
       "ex_b_en": "Yamada-san thinks it will rain tomorrow (third person / held belief)."
     },
     {
@@ -167,7 +167,7 @@
       "note": "polite · な-adj + だ"
     },
     {
-      "ruby": "[山田|やまだ]さんは[明日|あした]は[雨|あめ]だと[思|おも]っています。",
+      "ruby": "[山田|やまだ]さんは、[明日|あした]は[雨|あめ]だと[思|おも]っています。",
       "english": "Yamada-san thinks it will rain tomorrow.",
       "note": "third person · と思っている"
     },

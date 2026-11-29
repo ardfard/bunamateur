@@ -615,10 +615,9 @@ pub fn match_pattern_against_analysis(
                     && span_surface == "んですか"
                     && i > 0
                     && tokens[i - 1].surface == "な";
-                // 何 + です(か) reading-span must not tag explanatory なんです
+                // 何 + です(か) must not tag explanatory なんです (何 may be sentence-initial).
                 let nani_desu = cleaned_core == "なんです"
-                    && i > 0
-                    && (tokens[i - 1].surface == "何" || tokens[i].surface == "何");
+                    && ((i > 0 && tokens[i - 1].surface == "何") || tokens[i].surface == "何");
                 // Possessive の+です after a noun/pronoun (私のです) often tokenizes as ので+す.
                 // Explanatory のです follows a plain predicate (verb / い-adj / …な).
                 let possessive_no_desu = cleaned_core == "のです"
@@ -3294,6 +3293,7 @@ mod tests {
         check_no_match("何ですか。", "んですか");
         check_no_match("これは何なんですか。", "んですか"); // なんですか is ka-question's pattern
         check_no_match("これは何ですか。", "なんです"); // 何ですか ≠ explanatory なんです
+        check_no_match("何ですか。", "なんです"); // 何 sentence-initial
         check_no_match("この傘は私のです。", "のです"); // possessive の + です
         check_no_match("今日は運がいい。", "うん"); // 運 reading うん
         check_no_match("市内のホテルに泊まる。", "しない"); // 市内 reading しない
@@ -3340,5 +3340,4 @@ mod tests {
             );
         }
     }
-
 }

@@ -756,8 +756,20 @@ fn push_unique(out: &mut Vec<String>, s: String) {
     }
 }
 
-/// Plain-form candidates from a polite ます-family verb answer (Unit 7 register).
-fn plain_candidates_from_masu_stem(stem: &str) -> Vec<String> {
+#[derive(Clone, Copy)]
+enum MasuSuffixKind {
+    /// ます → dictionary form only
+    Masu,
+    /// ません → ない only
+    Masen,
+    /// ました → た only
+    Mashita,
+    /// ませんでした → なかった only
+    Masendeshita,
+}
+
+/// Plain-form candidates from a polite ます-family verb, matched to the stripped suffix.
+fn plain_candidates_from_masu_stem(stem: &str, kind: MasuSuffixKind) -> Vec<String> {
     let mut out = Vec::new();
     if stem.is_empty() {
         return out;
@@ -765,21 +777,33 @@ fn plain_candidates_from_masu_stem(stem: &str) -> Vec<String> {
 
     // Irregulars
     if stem == "し" {
-        push_unique(&mut out, "する".into());
-        push_unique(&mut out, "しない".into());
-        push_unique(&mut out, "した".into());
-        push_unique(&mut out, "しなかった".into());
+        match kind {
+            MasuSuffixKind::Masu => push_unique(&mut out, "する".into()),
+            MasuSuffixKind::Masen => push_unique(&mut out, "しない".into()),
+            MasuSuffixKind::Mashita => push_unique(&mut out, "した".into()),
+            MasuSuffixKind::Masendeshita => push_unique(&mut out, "しなかった".into()),
+        }
         return out;
     }
     if stem == "き" || stem == "来" {
-        push_unique(&mut out, "くる".into());
-        push_unique(&mut out, "来る".into());
-        push_unique(&mut out, "こない".into());
-        push_unique(&mut out, "来ない".into());
-        push_unique(&mut out, "きた".into());
-        push_unique(&mut out, "来た".into());
-        push_unique(&mut out, "こなかった".into());
-        push_unique(&mut out, "来なかった".into());
+        match kind {
+            MasuSuffixKind::Masu => {
+                push_unique(&mut out, "くる".into());
+                push_unique(&mut out, "来る".into());
+            }
+            MasuSuffixKind::Masen => {
+                push_unique(&mut out, "こない".into());
+                push_unique(&mut out, "来ない".into());
+            }
+            MasuSuffixKind::Mashita => {
+                push_unique(&mut out, "きた".into());
+                push_unique(&mut out, "来た".into());
+            }
+            MasuSuffixKind::Masendeshita => {
+                push_unique(&mut out, "こなかった".into());
+                push_unique(&mut out, "来なかった".into());
+            }
+        }
         return out;
     }
 
@@ -787,75 +811,82 @@ fn plain_candidates_from_masu_stem(stem: &str) -> Vec<String> {
     let last = *chars.last().unwrap();
     let prefix: String = chars[..chars.len() - 1].iter().collect();
 
-    // 行く exception (行きます → 行った / 行かない / 行く)
+    // 行く exception
     if stem.ends_with("行き") || stem == "いき" {
         let p = if stem == "いき" {
             String::new()
         } else {
             stem.trim_end_matches("行き").to_string()
         };
-        push_unique(&mut out, format!("{p}行く"));
-        push_unique(&mut out, format!("{p}いく"));
-        push_unique(&mut out, format!("{p}行かない"));
-        push_unique(&mut out, format!("{p}いかない"));
-        push_unique(&mut out, format!("{p}行った"));
-        push_unique(&mut out, format!("{p}いった"));
-        push_unique(&mut out, format!("{p}行かなかった"));
-        push_unique(&mut out, format!("{p}いかなかった"));
+        match kind {
+            MasuSuffixKind::Masu => {
+                push_unique(&mut out, format!("{p}行く"));
+                push_unique(&mut out, format!("{p}いく"));
+            }
+            MasuSuffixKind::Masen => {
+                push_unique(&mut out, format!("{p}行かない"));
+                push_unique(&mut out, format!("{p}いかない"));
+            }
+            MasuSuffixKind::Mashita => {
+                push_unique(&mut out, format!("{p}行った"));
+                push_unique(&mut out, format!("{p}いった"));
+            }
+            MasuSuffixKind::Masendeshita => {
+                push_unique(&mut out, format!("{p}行かなかった"));
+                push_unique(&mut out, format!("{p}いかなかった"));
+            }
+        }
     }
 
-    // Ichidan guess: stem + る / ない / た / なかった
-    push_unique(&mut out, format!("{stem}る"));
-    push_unique(&mut out, format!("{stem}ない"));
-    push_unique(&mut out, format!("{stem}た"));
-    push_unique(&mut out, format!("{stem}なかった"));
-
-    // Godan guess from i-row stem ending
-    if let Some(u) = i_row_to_u(last) {
-        push_unique(&mut out, format!("{prefix}{u}"));
-    }
-    if let Some(a) = i_row_to_a(last) {
-        push_unique(&mut out, format!("{prefix}{a}ない"));
-        push_unique(&mut out, format!("{prefix}{a}なかった"));
-    }
-    match last {
-        'き' => {
-            push_unique(&mut out, format!("{prefix}いた"));
-            push_unique(&mut out, format!("{prefix}かなかった"));
+    match kind {
+        MasuSuffixKind::Masu => {
+            // Ichidan: stem + る; godan: i-row → u-row
+            push_unique(&mut out, format!("{stem}る"));
+            if let Some(u) = i_row_to_u(last) {
+                push_unique(&mut out, format!("{prefix}{u}"));
+            }
         }
-        'ぎ' => {
-            push_unique(&mut out, format!("{prefix}いだ"));
-            push_unique(&mut out, format!("{prefix}がなかった"));
+        MasuSuffixKind::Masen => {
+            push_unique(&mut out, format!("{stem}ない"));
+            if let Some(a) = i_row_to_a(last) {
+                push_unique(&mut out, format!("{prefix}{a}ない"));
+            }
         }
-        'し' => {
-            push_unique(&mut out, format!("{prefix}した"));
-            push_unique(&mut out, format!("{prefix}さなかった"));
+        MasuSuffixKind::Mashita => {
+            push_unique(&mut out, format!("{stem}た"));
+            match last {
+                'き' => push_unique(&mut out, format!("{prefix}いた")),
+                'ぎ' => push_unique(&mut out, format!("{prefix}いだ")),
+                'し' => push_unique(&mut out, format!("{prefix}した")),
+                'ち' | 'り' | 'い' => push_unique(&mut out, format!("{prefix}った")),
+                'み' | 'び' | 'に' => push_unique(&mut out, format!("{prefix}んだ")),
+                _ => {}
+            }
         }
-        'ち' | 'り' | 'い' => {
-            push_unique(&mut out, format!("{prefix}った"));
+        MasuSuffixKind::Masendeshita => {
+            push_unique(&mut out, format!("{stem}なかった"));
+            if let Some(a) = i_row_to_a(last) {
+                push_unique(&mut out, format!("{prefix}{a}なかった"));
+            }
         }
-        'み' | 'び' | 'に' => {
-            push_unique(&mut out, format!("{prefix}んだ"));
-        }
-        _ => {}
     }
     out
 }
 
 fn polite_verb_plain_candidates(norm_in: &str) -> Option<Vec<String>> {
-    let stem = if let Some(s) = norm_in.strip_suffix("ませんでした") {
-        s
+    let (stem, kind) = if let Some(s) = norm_in.strip_suffix("ませんでした") {
+        (s, MasuSuffixKind::Masendeshita)
     } else if let Some(s) = norm_in.strip_suffix("ました") {
-        s
+        (s, MasuSuffixKind::Mashita)
     } else if let Some(s) = norm_in.strip_suffix("ません") {
-        s
+        (s, MasuSuffixKind::Masen)
     } else {
-        norm_in.strip_suffix("ます")?
+        (norm_in.strip_suffix("ます")?, MasuSuffixKind::Masu)
     };
     if stem.is_empty() {
         return None;
     }
-    Some(plain_candidates_from_masu_stem(stem))
+    Some(plain_candidates_from_masu_stem(stem, kind))
 }
 
 fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
@@ -3406,6 +3437,22 @@ mod tests {
             grade_answer("行いた", "行った", &[], "unit7"),
             GradeOutcome::Incorrect
         );
+
+        // Suffix-aware register: tense/polarity mismatches must NOT get a register hint.
+        for (input, target) in [
+            ("行きません", "行った"),
+            ("食べます", "食べた"),
+            ("行きました", "行かない"),
+            ("書きませんでした", "書く"),
+        ] {
+            match grade_answer(input, target, &[], "unit7 register narrow") {
+                GradeOutcome::AlmostRight { category, .. } => assert_ne!(
+                    category, "register",
+                    "{input} vs {target} must not be labelled register (got {category})"
+                ),
+                GradeOutcome::Incorrect | GradeOutcome::Correct { .. } => {}
+            }
+        }
     }
 
     #[test]
