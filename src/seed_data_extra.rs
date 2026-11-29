@@ -2124,7 +2124,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 alt_answers: &["のまえに", "前に", "まえに"],
                 hint: "noun + の前に • before a meal",
                 english: "Please wash your hands before the meal.",
-                nuance_note: "Nouns require の before 前に.",
+                nuance_note: "Nouns usually take の前に; bare 前に (食事前に) is also accepted.",
             },
             SeedSentence {
                 jp_before: "[出|で]かける",

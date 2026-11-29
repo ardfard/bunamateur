@@ -1991,32 +1991,34 @@ fn is_known_incorrect_form(norm_in: &str, targets: &[String]) -> bool {
     })
 }
 
-/// Strip てから / でから host stem (non-empty).
-fn strip_te_kara_stem(s: &str) -> Option<&str> {
-    for end in ["てから", "でから"] {
-        if let Some(stem) = s.strip_suffix(end)
-            && !stem.is_empty()
-        {
-            return Some(stem);
-        }
+/// Strip てから / でから → (stem, voiced). でから is voiced.
+fn strip_te_kara_stem(s: &str) -> Option<(&str, bool)> {
+    if let Some(stem) = s.strip_suffix("でから").filter(|h| !h.is_empty()) {
+        return Some((stem, true));
+    }
+    if let Some(stem) = s.strip_suffix("てから").filter(|h| !h.is_empty()) {
+        return Some((stem, false));
     }
     None
 }
 
-/// Strip たあとで / だあとで / たあと / だあと host stem (non-empty).
+/// Strip たあとで / だあとで / たあと / だあと → (stem, voiced).
 /// Call on normalize_jp output so 後で has already folded to あとで.
-fn strip_ta_ato_stem(s: &str) -> Option<&str> {
-    for end in ["たあとで", "だあとで", "たあと", "だあと"] {
-        if let Some(stem) = s.strip_suffix(end)
-            && !stem.is_empty()
-        {
-            return Some(stem);
+fn strip_ta_ato_stem(s: &str) -> Option<(&str, bool)> {
+    for (end, voiced) in [
+        ("だあとで", true),
+        ("たあとで", false),
+        ("だあと", true),
+        ("たあと", false),
+    ] {
+        if let Some(stem) = s.strip_suffix(end).filter(|h| !h.is_empty()) {
+            return Some((stem, voiced));
         }
     }
     None
 }
 
-/// Stem-aware てから ↔ たあとで near-miss (same host stem, swapped linker).
+/// Stem-aware てから ↔ たあとで near-miss (same host stem + voicing parity).
 fn is_te_kara_ato_de_near_miss(a: &str, b: &str) -> bool {
     match (
         strip_te_kara_stem(a),
@@ -2024,7 +2026,8 @@ fn is_te_kara_ato_de_near_miss(a: &str, b: &str) -> bool {
         strip_te_kara_stem(b),
         strip_ta_ato_stem(b),
     ) {
-        (Some(te), None, None, Some(ato)) | (None, Some(ato), Some(te), None) => te == ato,
+        (Some((te, te_v)), None, None, Some((ato, ato_v)))
+        | (None, Some((ato, ato_v)), Some((te, te_v)), None) => te == ato && te_v == ato_v,
         _ => false,
     }
 }
@@ -2043,6 +2046,85 @@ fn ends_with_koto_ga_aru(s: &str) -> bool {
 fn strip_koto_ga_aru_host(s: &str) -> Option<&str> {
     s.strip_suffix("ことがあります")
         .or_else(|| s.strip_suffix("ことがある"))
+}
+
+/// True when `dict` looks like an ichidan （る） verb (i/e-row stem, or known
+/// single-kanji ichidan). Godan る verbs (帰る/作る) return false.
+fn is_ichidan_ru_verb(dict: &str) -> bool {
+    if !dict.ends_with('る') {
+        return false;
+    }
+    let stem: String = dict.chars().take(dict.chars().count().saturating_sub(1)).collect();
+    if stem.is_empty() {
+        return false;
+    }
+    const SINGLE_KANJI_ICHIDAN: &[&str] =
+        &["見", "出", "着", "寝", "居", "似", "煮", "射", "鋳", "経"];
+    if SINGLE_KANJI_ICHIDAN.contains(&stem.as_str()) {
+        return true;
+    }
+    const IE_ROW: &[char] = &[
+        'い', 'き', 'ぎ', 'し', 'じ', 'ち', 'に', 'ひ', 'び', 'み', 'り', 'い',
+        'え', 'け', 'げ', 'せ', 'ぜ', 'て', 'で', 'ね', 'へ', 'べ', 'め', 'れ',
+    ];
+    stem.chars().last().is_some_and(|c| IE_ROW.contains(&c))
+}
+
+/// Expected plain past for a dictionary-form verb (valid conjugation only).
+fn expected_plain_past(dict: &str) -> Option<String> {
+    if dict.is_empty() {
+        return None;
+    }
+    // Progressive host already stripped by callers for ている cases.
+    if dict == "する" {
+        return Some("した".into());
+    }
+    if dict == "くる" {
+        return Some("きた".into());
+    }
+    if dict == "来る" {
+        return Some("来た".into());
+    }
+    // 行く is irregular: 行った, not ×行いた.
+    if dict == "行く" {
+        return Some("行った".into());
+    }
+    if dict == "いく" {
+        return Some("いった".into());
+    }
+    // Compound する: 勉強する → 勉強した
+    if let Some(stem) = dict.strip_suffix("する") {
+        return Some(format!("{stem}した"));
+    }
+    let last = dict.chars().last()?;
+    let stem: String = dict.chars().take(dict.chars().count() - 1).collect();
+    if stem.is_empty() {
+        return None;
+    }
+    match last {
+        'く' => Some(format!("{stem}いた")),
+        'ぐ' => Some(format!("{stem}いだ")),
+        'す' => Some(format!("{stem}した")),
+        'む' | 'ぶ' | 'ぬ' => Some(format!("{stem}んだ")),
+        'つ' | 'う' => Some(format!("{stem}った")),
+        'る' if is_ichidan_ru_verb(dict) => Some(format!("{stem}た")),
+        'る' => Some(format!("{stem}った")),
+        _ => None,
+    }
+}
+
+/// True when `past` is the valid plain past of dictionary-form `dict`.
+/// Also accepts progressive …ていた ↔ …ている / …でいた ↔ …でいる.
+fn past_form_matches_dict(past: &str, dict: &str) -> bool {
+    if past.is_empty() || dict.is_empty() {
+        return false;
+    }
+    for (p_end, d_end) in [("ていた", "ている"), ("でいた", "でいる")] {
+        if let (Some(ps), Some(ds)) = (past.strip_suffix(p_end), dict.strip_suffix(d_end)) {
+            return !ps.is_empty() && ps == ds;
+        }
+    }
+    expected_plain_past(dict).is_some_and(|p| p == past)
 }
 
 /// Dictionary-host ことがある ("sometimes") vs experience たことがある.
@@ -2070,29 +2152,27 @@ fn is_ta_koto_ga_aru_near_miss(norm_in: &str, target: &str) -> bool {
     {
         return true;
     }
-    let key_in = if in_exp {
-        past_verb_stem_key(in_host)
+    if in_exp {
+        past_form_matches_dict(in_host, t_host)
     } else {
-        dict_verb_stem_key(in_host)
-    };
-    let key_t = if t_exp {
-        past_verb_stem_key(t_host)
-    } else {
-        dict_verb_stem_key(t_host)
-    };
-    matches!((key_in, key_t), (Some(a), Some(b)) if a == b)
+        past_form_matches_dict(t_host, in_host)
+    }
 }
 
 /// Generic まだ〜ていません / ていない vs まだ〜ませんでした / なかった.
 /// Same-verb only (食べていません ↔ 食べませんでした); guards いる (`い`).
 fn is_mada_not_yet_near_miss(norm_in: &str, target: &str) -> bool {
-    fn strip_mada_teiru_neg(s: &str) -> Option<&str> {
+    /// (host before て/で, voiced=true when suffix starts with で)
+    fn strip_mada_teiru_neg(s: &str) -> Option<(&str, bool)> {
         let rest = s.strip_prefix("まだ")?;
-        for end in ["ていません", "でいません", "ていない", "でいない"] {
-            if let Some(host) = rest.strip_suffix(end)
-                && !host.is_empty()
-            {
-                return Some(host);
+        for (end, voiced) in [
+            ("でいません", true),
+            ("ていません", false),
+            ("でいない", true),
+            ("ていない", false),
+        ] {
+            if let Some(host) = rest.strip_suffix(end).filter(|h| !h.is_empty()) {
+                return Some((host, voiced));
             }
         }
         None
@@ -2109,30 +2189,49 @@ fn is_mada_not_yet_near_miss(norm_in: &str, target: &str) -> bool {
         }
         None
     }
-    /// Collapse て-stem (行っ/食べ/飲ん/し) or ます/ない stem to a shared verb key.
-    fn teiru_host_key(host: &str) -> Option<String> {
-        past_verb_stem_key(&format!("{host}た"))
-            .or_else(|| dict_verb_stem_key(&format!("{host}る")))
-            .or_else(|| Some(host.to_string()))
-    }
-    fn past_neg_host_key(host: &str, from_nakatta: bool) -> Option<String> {
-        let chars: Vec<char> = host.chars().collect();
-        let last = *chars.last()?;
-        if from_nakatta {
-            // ない-stem a-row (行か) → drop a-row kana; ichidan stem (食べ) kept whole.
-            const A_ROW: &[char] = &['わ', 'か', 'が', 'さ', 'た', 'な', 'は', 'ば', 'ま', 'ら'];
-            if A_ROW.contains(&last) && chars.len() >= 2 {
-                return Some(chars[..chars.len() - 1].iter().collect());
+    /// Shared verb root from a て-stem (行っ/食べ/飲ん/し), with voicing for で.
+    fn teiru_root(host: &str, voiced: bool) -> Option<String> {
+        // Rebuild a plain past and reuse conjugation-aware matching via root extraction.
+        let past = format!("{host}{}", if voiced { "だ" } else { "た" });
+        // Prefer stripping a valid onbin ending.
+        for end in ["った", "んだ", "いた", "いだ", "した", "た", "だ"] {
+            if let Some(stem) = past.strip_suffix(end).filter(|h| !h.is_empty()) {
+                // Validate: reconstructed past should match expected past of stem+dict ending
+                // for common cases; for root identity we just need a stable key.
+                return Some(stem.to_string());
             }
-            return Some(host.to_string());
-        }
-        // ます-stem i-row (行き) → drop i-row kana when len≥2; short し kept.
-        const I_ROW: &[char] =
-            &['い', 'き', 'ぎ', 'し', 'ち', 'に', 'ひ', 'び', 'み', 'り'];
-        if I_ROW.contains(&last) && chars.len() >= 2 {
-            return Some(chars[..chars.len() - 1].iter().collect());
         }
         Some(host.to_string())
+    }
+    /// Candidate roots from a ます/ない stem (includes unstripped for ichidan).
+    fn past_neg_roots(host: &str, from_nakatta: bool) -> Vec<String> {
+        let mut out = vec![host.to_string()];
+        // くる: こなかった / きませんでした ↔ きていません
+        if from_nakatta && host == "こ" {
+            out.push("き".into());
+        }
+        if !from_nakatta && host == "き" {
+            out.push("き".into());
+        }
+        let chars: Vec<char> = host.chars().collect();
+        let Some(&last) = chars.last() else {
+            return out;
+        };
+        if from_nakatta {
+            const A_ROW: &[char] = &['わ', 'か', 'が', 'さ', 'た', 'な', 'は', 'ば', 'ま', 'ら'];
+            if A_ROW.contains(&last) && chars.len() >= 2 {
+                out.push(chars[..chars.len() - 1].iter().collect());
+            }
+        } else {
+            // ます-stem: drop i-row for godan (行き→行), but keep unstripped for ichidan
+            // (起き/借り match te-stem 起き/借り directly via `out` above).
+            const I_ROW: &[char] =
+                &['い', 'き', 'ぎ', 'し', 'ち', 'に', 'ひ', 'び', 'み', 'り'];
+            if I_ROW.contains(&last) && chars.len() >= 2 {
+                out.push(chars[..chars.len() - 1].iter().collect());
+            }
+        }
+        out
     }
     match (
         strip_mada_teiru_neg(target),
@@ -2140,11 +2239,12 @@ fn is_mada_not_yet_near_miss(norm_in: &str, target: &str) -> bool {
         strip_mada_teiru_neg(norm_in),
         strip_mada_past_neg(target),
     ) {
-        (Some(te), Some((past, nak)), _, _) | (_, _, Some(te), Some((past, nak))) => {
-            match (teiru_host_key(te), past_neg_host_key(past, nak)) {
-                (Some(a), Some(b)) => a == b,
-                _ => false,
-            }
+        (Some((te, voiced)), Some((past, nak)), _, _)
+        | (_, _, Some((te, voiced)), Some((past, nak))) => {
+            let Some(te_root) = teiru_root(te, voiced) else {
+                return false;
+            };
+            past_neg_roots(past, nak).iter().any(|r| r == &te_root)
         }
         _ => false,
     }
@@ -2156,49 +2256,23 @@ fn strip_toki_host(s: &str) -> Option<&str> {
         .filter(|h| !h.is_empty())
 }
 
-fn past_verb_stem_key(host: &str) -> Option<String> {
-    if host == "した" {
-        return Some("し".to_string());
+/// True when `host` looks like a plain past verb form (valid or not).
+fn looks_like_plain_past_host(host: &str) -> bool {
+    if matches!(host, "した" | "きた" | "来た" | "行った" | "いった") {
+        return true;
     }
-    if host == "きた" {
-        return Some("き".to_string());
-    }
-    if host == "来た" {
-        return Some("来".to_string());
-    }
-    for end in ["った", "んだ", "いた", "いだ", "した", "た", "だ"] {
+    for end in ["っていた", "でいた", "った", "んだ", "いた", "いだ", "した", "た", "だ"] {
         if let Some(stem) = host.strip_suffix(end)
             && !stem.is_empty()
         {
-            return Some(stem.to_string());
+            return true;
         }
     }
-    None
-}
-
-fn dict_verb_stem_key(host: &str) -> Option<String> {
-    if host == "する" {
-        return Some("し".to_string());
-    }
-    if host == "くる" {
-        return Some("き".to_string());
-    }
-    if host == "来る" {
-        return Some("来".to_string());
-    }
-    let mut chars: Vec<char> = host.chars().collect();
-    if chars.len() < 2 {
-        return None;
-    }
-    let last = *chars.last()?;
-    if DICT_FORM_U_ROW.contains(&last) {
-        chars.pop();
-        return Some(chars.into_iter().collect());
-    }
-    None
+    false
 }
 
 /// Same-verb dictionary+とき ↔ た+とき relative-tense near-miss.
+/// Only forgives when the past host is the *valid* plain past of the dictionary host.
 fn is_toki_relative_tense_near_miss(a: &str, b: &str) -> bool {
     let Some(ha) = strip_toki_host(a) else {
         return false;
@@ -2206,23 +2280,156 @@ fn is_toki_relative_tense_near_miss(a: &str, b: &str) -> bool {
     let Some(hb) = strip_toki_host(b) else {
         return false;
     };
-    let a_past = past_verb_stem_key(ha);
-    let b_past = past_verb_stem_key(hb);
-    match (a_past.is_some(), b_past.is_some()) {
-        (true, false) => {
-            let Some(dict) = dict_verb_stem_key(hb) else {
-                return false;
-            };
-            a_past.as_ref() == Some(&dict)
-        }
-        (false, true) => {
-            let Some(dict) = dict_verb_stem_key(ha) else {
-                return false;
-            };
-            b_past.as_ref() == Some(&dict)
-        }
+    let a_past = looks_like_plain_past_host(ha);
+    let b_past = looks_like_plain_past_host(hb);
+    match (a_past, b_past) {
+        (true, false) => past_form_matches_dict(ha, hb),
+        (false, true) => past_form_matches_dict(hb, ha),
         _ => false,
     }
+}
+
+/// Unit 8 grammar tails whose verb stem must conjugate correctly.
+const UNIT8_STEM_TAILS: &[&str] = &[
+    "たことがありません",
+    "だことがありません",
+    "たことがあります",
+    "だことがあります",
+    "たことがない",
+    "だことがない",
+    "たことがある",
+    "だことがある",
+    "たり",
+    "だり",
+    "たあとで",
+    "だあとで",
+    "たあと",
+    "だあと",
+    "たとき",
+    "だとき",
+    "ながら",
+];
+
+fn strip_unit8_stem_tail(s: &str) -> Option<(&str, &str)> {
+    for ending in UNIT8_STEM_TAILS {
+        if let Some(stem) = s.strip_suffix(ending)
+            && !stem.is_empty()
+        {
+            return Some((stem, *ending));
+        }
+    }
+    None
+}
+
+/// True when `norm_in` shares a Unit 8 tail with `target` but the verb stem before
+/// that tail is a conjugation / sound-change mistake (1-edit at the stem boundary,
+/// leftover dictionary u-row, or missing/extra onbin mora). Must not get typo AlmostRight.
+fn is_unit8_stem_boundary_error(norm_in: &str, target: &str) -> bool {
+    let Some((stem_t, ending)) = strip_unit8_stem_tail(target) else {
+        return false;
+    };
+    let Some(stem_i) = norm_in.strip_suffix(ending) else {
+        return false;
+    };
+    if stem_i.is_empty() || stem_i == stem_t {
+        return false;
+    }
+
+    let in_chars: Vec<char> = stem_i.chars().collect();
+    let t_chars: Vec<char> = stem_t.chars().collect();
+
+    // Dictionary-form leftover before the tail: 食べるたり, 行くながら, 帰るたり…
+    if let Some(&last_in) = in_chars.last()
+        && DICT_FORM_U_ROW.contains(&last_in)
+    {
+        let target_ends_u = t_chars
+            .last()
+            .map(|c| DICT_FORM_U_ROW.contains(c))
+            .unwrap_or(false);
+        if !target_ends_u {
+            return true;
+        }
+    }
+
+    // する → ×すながら (dropped し)
+    if ending == "ながら" && stem_t == "し" && stem_i == "す" {
+        return true;
+    }
+
+    if levenshtein_chars(stem_i, stem_t) != 1 {
+        // Also catch 2-mora onbin gaps that are still local: 乗 vs 乗っ (len diff 1 already),
+        // 帰り vs 帰っ (replace+?), 終わ vs 終わっ — handled below when len differs by 1.
+        // Multi-edit stems (違う verb) stay for normal Incorrect / other near-misses.
+        if in_chars.len().abs_diff(t_chars.len()) == 1 {
+            // Insertion/deletion at stem end (待 vs 待っ, 乗 vs 乗っ, 行い vs 行っ).
+            if stem_i.starts_with(stem_t) || stem_t.starts_with(stem_i) {
+                return true;
+            }
+            // Shared prefix with trailing mora swap near boundary.
+            let min_len = in_chars.len().min(t_chars.len());
+            if min_len > 0
+                && in_chars[..min_len.saturating_sub(1)] == t_chars[..min_len.saturating_sub(1)]
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 1-char edit must touch the last 2 kana of the stem.
+    if in_chars.len() == t_chars.len() {
+        let n = in_chars.len();
+        if n == 0 {
+            return false;
+        }
+        let mut diff_at = None;
+        for i in 0..n {
+            if in_chars[i] != t_chars[i] {
+                if diff_at.is_some() {
+                    return false;
+                }
+                diff_at = Some(i);
+            }
+        }
+        return diff_at.map(|i| i >= n.saturating_sub(2)).unwrap_or(false);
+    }
+    if in_chars.len() == t_chars.len() + 1 {
+        if stem_i.starts_with(stem_t) {
+            return true;
+        }
+        if t_chars.is_empty() {
+            return false;
+        }
+        let last_t = *t_chars.last().unwrap();
+        let Some(&last_i) = in_chars.last() else {
+            return false;
+        };
+        if last_i != last_t {
+            return false;
+        }
+        let in_prefix: String = in_chars[..in_chars.len() - 1].iter().collect();
+        let t_prefix: String = t_chars[..t_chars.len() - 1].iter().collect();
+        return in_prefix.starts_with(&t_prefix) || t_prefix.starts_with(&in_prefix);
+    }
+    if t_chars.len() == in_chars.len() + 1 {
+        if stem_t.starts_with(stem_i) {
+            return true;
+        }
+        if in_chars.is_empty() {
+            return false;
+        }
+        let last_i = *in_chars.last().unwrap();
+        let Some(&last_t) = t_chars.last() else {
+            return false;
+        };
+        if last_i != last_t {
+            return false;
+        }
+        let in_prefix: String = in_chars[..in_chars.len() - 1].iter().collect();
+        let t_prefix: String = t_chars[..t_chars.len() - 1].iter().collect();
+        return t_prefix.starts_with(&in_prefix) || in_prefix.starts_with(&t_prefix);
+    }
+    false
 }
 
 /// Grades a learner's answer with contextual nuance detection (politeness/register, tense,
@@ -2381,14 +2588,14 @@ pub fn grade_answer(
         };
     }
 
-    // 5. Masu-form / て-form stem/formation errors at the conjugation boundary → hard Incorrect
-    // (食べります, 帰えます, 読ます, 食べるます, 行きて, 書くて, … must not get typo forgiveness).
-    // Purpose に+motion dictionary-form leftovers (食べるにいきます vs mixed alt
-    // 食べにいきます) also hard-fail — the edit sits before に, not at the polite tail.
+    // 5. Masu-form / て-form / Unit 8 stem/formation errors at the conjugation boundary
+    // → hard Incorrect (食べります, 行きて, 行いたことがあります, 行きたり, … must not
+    // get typo forgiveness). Purpose に+motion dictionary-form leftovers also hard-fail.
     if targets.iter().any(|t| {
         is_masu_stem_boundary_error(&norm_in, t)
             || is_purpose_ni_dict_form_error(&norm_in, t)
             || is_te_form_boundary_error(&norm_in, t)
+            || is_unit8_stem_boundary_error(&norm_in, t)
     }) {
         return GradeOutcome::Incorrect;
     }
@@ -3841,6 +4048,39 @@ mod tests {
             ("食べたことがあります", "行ったことがあります"),
             ("食べることがある", "行ったことがある"),
             ("食べることがあります", "行ったことがあります"),
+            // Ungrammatical past must not get toki/ta-koto AlmostRight
+            ("行いたとき", "行くとき"),
+            ("書ったとき", "書くとき"),
+            ("飲ったとき", "飲むとき"),
+            ("着ったとき", "着くとき"),
+            ("出ったとき", "出るとき"),
+            ("行いたことがある", "行くことがある"),
+            // Stem-boundary conjugation errors (must not get typo AlmostRight)
+            ("行いたことがあります", "行ったことがあります"),
+            ("いいたことがあります", "いったことがあります"),
+            ("乗たことがありません", "乗ったことがありません"),
+            ("乗りたことがありません", "乗ったことがありません"),
+            ("見ったことがあります", "見たことがあります"),
+            ("着ったことがない", "着たことがない"),
+            ("行いたり", "行ったり"),
+            ("いいたり", "行ったり"),
+            ("行きたり", "行ったり"),
+            ("いくたり", "行ったり"),
+            ("食べるたり", "食べたり"),
+            ("たべるたり", "食べたり"),
+            ("買いたり", "買ったり"),
+            ("かうたり", "買ったり"),
+            ("みるたり", "見たり"),
+            ("見ったり", "見たり"),
+            ("帰たとき", "帰ったとき"),
+            ("かえたとき", "帰ったとき"),
+            ("帰りたとき", "帰ったとき"),
+            ("着きたとき", "着いたとき"),
+            ("終わたあとで", "終わったあとで"),
+            ("終わりたあとで", "終わったあとで"),
+            ("すながら", "しながら"),
+            ("聞ながら", "聞きながら"),
+            ("食べりながら", "食べながら"),
         ] {
             assert_eq!(
                 grade_answer(input, target, &[], "unit8"),
@@ -3853,6 +4093,8 @@ mod tests {
         for (input, target) in [
             ("行くことがある", "行ったことがある"),
             ("食べることがある", "食べたことがある"),
+            ("勉強することがある", "勉強したことがある"),
+            ("勉強したことがある", "勉強することがある"),
             ("行くことがある", "たことがある"),
             ("ことがある", "たことがある"),
             ("行くことがあります", "行ったことがあります"),
@@ -3924,6 +4166,24 @@ mod tests {
             GradeOutcome::Incorrect,
             "cross-verb まだ past-neg vs te-iru-neg must not be AlmostRight"
         );
+        // Voiced んで / ichidan i-row / kana くる same-verb AlmostRight
+        for (input, target) in [
+            ("まだ飲みませんでした", "まだ飲んでいません"),
+            ("まだ読まなかった", "まだ読んでいない"),
+            ("まだ起きませんでした", "まだ起きていません"),
+            ("まだ借りませんでした", "まだ借りていません"),
+            ("まだこなかった", "まだきていません"),
+        ] {
+            match grade_answer(input, target, &[], "unit8 mou-mada classes") {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(
+                    category, "synonym",
+                    "{input} vs {target} should be synonym AlmostRight"
+                ),
+                other => panic!(
+                    "expected synonym AlmostRight for {input} vs {target}, got {other:?}"
+                ),
+            }
+        }
 
         // AlmostRight: stem-aware てから ↔ たあとで / た後で / たあと
         for (input, target) in [
@@ -3955,6 +4215,17 @@ mod tests {
                 ),
             }
         }
+        // Voicing mismatch must stay Incorrect (飲んた / 洗っで)
+        for (input, target) in [
+            ("飲んたあとで", "飲んでから"),
+            ("洗っでから", "洗ったあとで"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "unit8 te-kara voicing"),
+                GradeOutcome::Incorrect,
+                "{input} vs {target} must not forgive voicing mismatch"
+            );
+        }
 
         // AlmostRight: toki relative tense (dictionary ↔ past, same stem)
         for (input, target) in [
@@ -3963,6 +4234,10 @@ mod tests {
             ("帰ったとき", "帰るとき"),
             ("帰るとき", "帰ったとき"),
             ("出た時", "出るとき"),
+            ("勉強したとき", "勉強するとき"),
+            ("勉強するとき", "勉強したとき"),
+            ("食べていたとき", "食べているとき"),
+            ("食べているとき", "食べていたとき"),
         ] {
             match grade_answer(input, target, &[], "unit8 toki") {
                 GradeOutcome::AlmostRight { category, hint } => {
