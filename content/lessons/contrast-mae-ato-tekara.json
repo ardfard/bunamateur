@@ -13,7 +13,7 @@
         "前に",
         "Vる / Nの",
         "before",
-        "[寝|ね]る前に / [食事|しょくじ]の前に"
+        "[寝|ね]る[前|まえ]に / [食事|しょくじ]の[前|まえ]に"
       ],
       [
         "あとで",
@@ -31,7 +31,7 @@
         "Same scene · before",
         "dictionary + 前に",
         "Y first",
-        "[出|で]かける前に[鍵|かぎ]を[閉|し]める"
+        "[出|で]かける[前|まえ]に[鍵|かぎ]をかける"
       ],
       [
         "Same scene · after / then",
@@ -42,12 +42,12 @@
     ],
     "note": "Host form flips with meaning: 前に wants dictionary (or Nの); あとで wants た (or Nの); てから wants て. あとで allows a gap; てから stresses the next step after finishing X."
   },
-  "explanation": "These three place actions on a timeline. 前に means before: 寝る前に歯を磨きます / 会議の前に資料を確認しました — always dictionary form before 前に, even when the main clause is past. あとで means after: 仕事が終わったあとで会います / 授業のあとで図書館へ行く — always た-form before あとで, even for future plans; a gap after the first event is fine. てから means after finishing X, then Y: 手を洗ってから食べます / 宿題をしてから遊びます — the て-form names the finished first step, then the next action begins. Choosing wrong does not always break grammar; it changes order and tightness. Ask: before, after with possible gap, or finish-then-next?",
+  "explanation": "These three place actions on a timeline. 前に means before: 寝る前に歯を磨きます / 会議の前に資料を確認しました — always dictionary form before 前に, even when the main clause is past. あとで means after: 仕事が終わったあとで会います / 授業のあとで図書館へ行く — always た-form before あとで, even for future plans; a gap after the first event is fine. てから means after finishing X, then Y: 手を洗ってから食べます / 宿題をしてから遊びます — the て-form names the finished first step, then the next action begins. Choosing wrong does not always break grammar; it changes order and tightness. Ask: before, after with possible gap, or finish-then-next? てから can also mean \"since\" (duration from a past starting point): 日本に来てから三年になります = \"It's been three years since I came to Japan.\" That duration reading is secondary to the sequential \"after finishing, then\" taught here.",
   "senses": [
     {
       "label": "前に — before",
       "body": "Dictionary + 前に, or Nの前に.",
-      "example_ruby": "[食事|しょくじ]の前に、[手|て]を[洗|あら]います。",
+      "example_ruby": "[食事|しょくじ]の[前|まえ]に、[手|て]を[洗|あら]います。",
       "example_en": "I wash my hands before the meal."
     },
     {
@@ -65,15 +65,15 @@
     {
       "label": "Same verbs, three placements",
       "body": "Compare host form and meaning side by side.",
-      "example_ruby": "[行|い]く前に[電話|でんわ]します。 / [行|い]ったあとで[電話|でんわ]します。 / [行|い]ってから[電話|でんわ]します。",
-      "example_en": "I'll call before I go. / I'll call after I've gone. / I'll go and then call."
+      "example_ruby": "[出|で]かける[前|まえ]に[電話|でんわ]します。 / [出|で]かけたあとで[電話|でんわ]します。 / [出|で]かけてから[電話|でんわ]します。",
+      "example_en": "I'll call before I go out. / I'll call after I've gone out. / I'll go out and then call."
     }
   ],
   "register_context": "All three are neutral classroom Japanese. Politeness rides on the main verb: 磨きます / 会います / 食べます. 後で is a common kanji spelling of あとで. Keep reason から (ますから / ですから) separate from sequential てから.",
   "mistakes": [
     {
-      "wrong_ruby": "[日本|にほん]へ[来|き]た前に、[日本語|にほんご]を[勉強|べんきょう]しました。",
-      "right_ruby": "[日本|にほん]へ[来|く]る前に、[日本語|にほんご]を[勉強|べんきょう]しました。",
+      "wrong_ruby": "[日本|にほん]へ[来|き]た[前|まえ]に、[日本語|にほんご]を[勉強|べんきょう]しました。",
+      "right_ruby": "[日本|にほん]へ[来|く]る[前|まえ]に、[日本語|にほんご]を[勉強|べんきょう]しました。",
       "why": "前に takes dictionary form 来る, never た-form — even when the main clause is past."
     },
     {
@@ -87,7 +87,7 @@
       "why": "Sequential \"after doing\" is てから. ますから gives a reason (\"because\")."
     },
     {
-      "wrong_ruby": "[食|た]べる前に、コーヒーを[飲|の]みます。(Meaning: I'll drink coffee after I eat.)",
+      "wrong_ruby": "[食|た]べる[前|まえ]に、コーヒーを[飲|の]みます。(Meaning: I'll drink coffee after I eat.)",
       "right_ruby": "[食|た]べてから、コーヒーを[飲|の]みます。",
       "why": "Drinking comes after eating → てから (or 食べたあとで), not 前に."
     }
@@ -97,10 +97,10 @@
       "other_slug": "mae-ni",
       "label": "前に — before",
       "summary": "Dictionary + 前に / Nの前に places Y before the event.",
-      "ex_a_ruby": "[寝|ね]る前に[歯|は]を[磨|みが]きます。",
+      "ex_a_ruby": "[寝|ね]る[前|まえ]に[歯|は]を[磨|みが]きます。",
       "ex_a_en": "I brush my teeth before sleeping.",
-      "ex_b_ruby": "[寝|ね]たあとで[本|ほん]を[読|よ]みます。",
-      "ex_b_en": "I read a book after going to bed."
+      "ex_b_ruby": "[歯|は]を[磨|みが]いたあとで[寝|ね]ます。",
+      "ex_b_en": "I go to bed after brushing my teeth."
     },
     {
       "other_slug": "ato-de",
@@ -117,18 +117,18 @@
       "summary": "Vて + から stresses that Y starts only after X is done.",
       "ex_a_ruby": "[宿題|しゅくだい]をしてから、[遊|あそ]びます。",
       "ex_a_en": "I'll play after I finish my homework.",
-      "ex_b_ruby": "[宿題|しゅくだい]の前に、[遊|あそ]びます。",
+      "ex_b_ruby": "[宿題|しゅくだい]の[前|まえ]に、[遊|あそ]びます。",
       "ex_b_en": "I'll play before homework."
     }
   ],
   "examples": [
     {
-      "ruby": "[寝|ね]る前に、[歯|は]を[磨|みが]きます。",
+      "ruby": "[寝|ね]る[前|まえ]に、[歯|は]を[磨|みが]きます。",
       "english": "I brush my teeth before going to bed.",
       "note": "前に · habit"
     },
     {
-      "ruby": "[食事|しょくじ]の前に[手|て]を[洗|あら]ってください。",
+      "ruby": "[食事|しょくじ]の[前|まえ]に[手|て]を[洗|あら]ってください。",
       "english": "Please wash your hands before the meal.",
       "note": "Nの前に"
     },
@@ -153,18 +153,18 @@
       "note": "てから · plan"
     },
     {
-      "ruby": "[行|い]く前に[電話|でんわ]します。",
-      "english": "I'll call before I go.",
+      "ruby": "[出|で]かける[前|まえ]に[電話|でんわ]します。",
+      "english": "I'll call before I go out.",
       "note": "before · same verb set"
     },
     {
-      "ruby": "[行|い]ったあとで[電話|でんわ]します。",
-      "english": "I'll call after I've gone.",
+      "ruby": "[出|で]かけたあとで[電話|でんわ]します。",
+      "english": "I'll call after I've gone out.",
       "note": "after · same verb set"
     },
     {
-      "ruby": "[行|い]ってから[電話|でんわ]します。",
-      "english": "I'll go and then call.",
+      "ruby": "[出|で]かけてから[電話|でんわ]します。",
+      "english": "I'll go out and then call.",
       "note": "finish-then · same verb set"
     },
     {
@@ -176,7 +176,7 @@
   "dialogue": [
     {
       "speaker": "A",
-      "ruby": "[食事|しょくじ]の前に[手|て]を[洗|あら]いましたか。",
+      "ruby": "[食事|しょくじ]の[前|まえ]に[手|て]を[洗|あら]いましたか。",
       "english": "Did you wash your hands before the meal?"
     },
     {
@@ -217,14 +217,14 @@
       "why": "あとで needs た-form 終わった even for a future plan."
     },
     {
-      "prompt": "手を（　）から、食べます。",
+      "prompt": "手を（　）から、食べます。(I'll wash my hands, then eat.)",
       "options": [
         "洗って",
         "洗う",
         "洗った"
       ],
       "answer_idx": 0,
-      "why": "てから needs the て-form: 洗ってから."
+      "why": "\"Then\" (sequence) is て-form + から: 洗ってから. 洗ったから would mean \"because I washed\"."
     },
     {
       "prompt": "I'll drink coffee after I eat. (tight \"then\")",
@@ -237,14 +237,14 @@
       "why": "Finish eating, then drink → てから. 前に is before; 食べるあとで uses the wrong host (need 食べたあとで)."
     },
     {
-      "prompt": "あとで vs てから — which allows a gap more freely?",
+      "prompt": "Which one can stand alone to mean later?",
       "options": [
         "あとで",
         "てから",
         "前に"
       ],
       "answer_idx": 0,
-      "why": "あとで = afterward (gap OK). てから highlights the immediate next step after finishing X."
+      "why": "あとで can stand alone to mean \"later / afterward.\" てから needs a て-form host; 前に means before."
     }
   ],
   "related": {

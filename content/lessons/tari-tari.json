@@ -36,7 +36,7 @@
     ],
     "note": "Always build from the た-form (読んだ → 読んだり), then end with する / します / した. Pairs are the usual teaching pattern; one たりする still means \"do things like ….\""
   },
-  "explanation": "たりたりする gives sample actions, not a closed schedule: 週末は本を読んだり、音楽を聞いたりします. Form each verb's た-form, add たり, and finish with する (polite します / past しました). Negatives and other types can appear too: 行ったり来たりする / 食べたり飲んだりした. A single たりする is fine when one example is enough: 映画を見たりします. Do not treat たり as a full て-form chain of \"and then\"; the list stays open, like や for nouns.",
+  "explanation": "たりたりする gives sample actions, not a closed schedule: 週末は本を読んだり、音楽を聞いたりします. Form each verb's た-form, add たり, and finish with する (polite します / past しました). Opposites and negatives appear too: 行ったり来たり / 雨が降ったり止んだり / 来たり来なかったり. A single たりする is fine when one example is enough: 映画を見たりします. Do not treat たり as a full て-form chain of \"and then\"; the list stays open, like や for nouns.",
   "senses": [
     {
       "label": "Non-exhaustive pair of actions",
@@ -60,10 +60,10 @@
       "label": "Opposite-direction pair",
       "body": "Common set phrases: 行ったり来たり / 食べたり飲んだり.",
       "example_ruby": "[駅|えき]の[前|まえ]を[行|い]ったり[来|き]たりしています。",
-      "example_en": "I've been going back and forth in front of the station."
+      "example_en": "I've been pacing back and forth in front of the station."
     }
   ],
-  "register_context": "Neutral and common in polite plans and casual chat. Polite: …たり…たりします / しました. Casual: …たり…したりする / した. The openness of the list is the point — you are not claiming those are the only actions.",
+  "register_context": "Neutral and common in polite plans and casual chat. Polite: …たり…たりします / しました. Casual: …たり…たりする / した. The openness of the list is the point — you are not claiming those are the only actions.",
   "mistakes": [
     {
       "wrong_ruby": "[本|ほん]を[読|よ]むたり、[音楽|おんがく]を[聞|き]くたりします。",
@@ -71,14 +71,9 @@
       "why": "たり attaches to the た-form (読んだり / 聞いたり), not the dictionary form."
     },
     {
-      "wrong_ruby": "[本|ほん]を[読|よ]んだり、[音楽|おんがく]を[聞|き]いたり。",
+      "wrong_ruby": "[本|ほん]を[読|よ]みたり、[音楽|おんがく]を[聞|き]きたりします。",
       "right_ruby": "[本|ほん]を[読|よ]んだり、[音楽|おんがく]を[聞|き]いたりします。",
-      "why": "Finish the pattern with する / します (or した). Bare …たり…たり usually needs that verb."
-    },
-    {
-      "wrong_ruby": "[本|ほん]を[読|よ]んでたり、[音楽|おんがく]を[聞|き]いてたりします。",
-      "right_ruby": "[本|ほん]を[読|よ]んだり、[音楽|おんがく]を[聞|き]いたりします。",
-      "why": "Use た-form + たり (読んだり), not て-form + たり (*読んでたり)."
+      "why": "たり attaches to the た-form (読んだり / 聞いたり), not the ます-stem (*読みたり / *聞きたり)."
     },
     {
       "wrong_ruby": "[週末|しゅうまつ]は[本|ほん]を[読|よ]んだりだけします。",
@@ -195,10 +190,10 @@
       "options": [
         "読んだり",
         "読むたり",
-        "読んでたり"
+        "読みたり"
       ],
       "answer_idx": 0,
-      "why": "たり attaches to the た-form: 読んだり — not dictionary (*読むたり) or て-form (*読んでたり)."
+      "why": "たり attaches to the た-form: 読んだり — not dictionary (*読むたり) or ます-stem (*読みたり)."
     },
     {
       "prompt": "週末は本を読んだり、音楽を聞いたり（　）。",

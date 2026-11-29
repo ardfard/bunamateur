@@ -60,10 +60,16 @@
       "label": "Question pairs",
       "body": "もう…ましたか / まだ…ていませんか.",
       "example_ruby": "もう[宿題|しゅくだい]をしましたか。—いいえ、まだしていません。",
-      "example_en": "Have you already done your homework? — No, not yet."
+      "example_en": "Have you done your homework yet? — No, not yet."
+    },
+    {
+      "label": "もう + negative · no longer / not anymore",
+      "body": "もう with a negative means the situation has stopped — not \"already.\"",
+      "example_ruby": "もう[肉|にく]を[食|た]べていません。",
+      "example_en": "I don't eat meat anymore."
     }
   ],
-  "register_context": "Polite: もうしました / まだしていません. Casual: もうした / まだしていない / まだだよ. もう and まだ themselves are neutral; politeness rides on the verb ending. In short answers, もうです / まだです can stand in for fuller clauses when the verb is clear from context.",
+  "register_context": "Polite: もうしました / まだしていません. Casual: もうした / まだしていない / まだだよ. もう and まだ themselves are neutral; politeness rides on the verb ending. In short answers, まだです can stand in for \"not yet\" when the verb is clear from context. For \"already,\" repeat the verb (もうしました) rather than ×もうです.",
   "mistakes": [
     {
       "wrong_ruby": "まだ[食|た]べませんでした。",
@@ -73,7 +79,7 @@
     {
       "wrong_ruby": "もう[食|た]べていません。(Meaning: I already ate.)",
       "right_ruby": "もう[食|た]べました。",
-      "why": "\"Already done\" takes もう + past (ました / た), not a ている negative."
+      "why": "\"Already done\" takes もう + past (ました / た), not a ている negative. Note: もう + negative means \"not anymore / no longer\" (もう食べていません = I'm not eating anymore), not \"already.\""
     },
     {
       "wrong_ruby": "まだ[食|た]べました。(Meaning: I haven't eaten yet.)",
@@ -128,7 +134,7 @@
     },
     {
       "ruby": "もう[宿題|しゅくだい]をしましたか。",
-      "english": "Have you already done your homework?",
+      "english": "Have you done your homework yet?",
       "note": "question · already"
     },
     {
@@ -171,7 +177,7 @@
     {
       "speaker": "A",
       "ruby": "もう[昼|ひる]ごはんを[食|た]べましたか。",
-      "english": "Have you already eaten lunch?"
+      "english": "Have you eaten lunch yet?"
     },
     {
       "speaker": "B",

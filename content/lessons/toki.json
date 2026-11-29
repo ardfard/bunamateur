@@ -81,9 +81,9 @@
       "why": "Nouns need の before とき: 子供のとき."
     },
     {
-      "wrong_ruby": "[日本|にほん]へ[行|い]ったとき、パスポートを[持|も]っていきます。(Meaning: I take my passport when I go.)",
-      "right_ruby": "[日本|にほん]へ[行|い]くとき、パスポートを[持|も]っていきます。",
-      "why": "Taking the passport happens before / as you go, so use non-past 行くとき — not 行ったとき."
+      "wrong_ruby": "[家|いえ]に[帰|かえ]るとき、「ただいま」と[言|い]います。(Meaning: You say ただいま when you get home.)",
+      "right_ruby": "[家|いえ]に[帰|かえ]ったとき、「ただいま」と[言|い]います。",
+      "why": "You say ただいま after you are already home, so use past 帰ったとき — not 帰るとき."
     }
   ],
   "contrasts": [
@@ -91,10 +91,10 @@
       "other_slug": null,
       "label": "行くとき vs 行ったとき",
       "summary": "Non-past とき = when about to / whenever doing. Past とき = when (after having) done.",
-      "ex_a_ruby": "[家|いえ]を[出|で]るとき、[鍵|かぎ]を[閉|し]めます。",
-      "ex_a_en": "When I leave the house, I lock up. (locking as I leave)",
-      "ex_b_ruby": "[家|いえ]を[出|で]たとき、[雨|あめ]が[降|ふ]っていました。",
-      "ex_b_en": "When I left the house, it was raining. (after leaving)"
+      "ex_a_ruby": "[日本|にほん]へ[行|い]くとき、パスポートを[持|も]っていきます。",
+      "ex_a_en": "When I go to Japan, I take my passport. (as / before going)",
+      "ex_b_ruby": "[日本|にほん]へ[行|い]ったとき、[富士山|ふじさん]を[見|み]ました。",
+      "ex_b_en": "When I went to Japan, I saw Mt. Fuji. (after having gone)"
     },
     {
       "other_slug": "mae-ni",
@@ -102,7 +102,7 @@
       "summary": "とき = at the time when. 前に = before that event (dictionary + 前に).",
       "ex_a_ruby": "[寝|ね]るとき、[電気|でんき]を[消|け]します。",
       "ex_a_en": "When I go to bed, I turn off the light.",
-      "ex_b_ruby": "[寝|ね]る前に、[歯|は]を[磨|みが]きます。",
+      "ex_b_ruby": "[寝|ね]る[前|まえ]に、[歯|は]を[磨|みが]きます。",
       "ex_b_en": "I brush my teeth before going to bed."
     },
     {
@@ -127,14 +127,14 @@
       "note": "Vたとき · past experience"
     },
     {
-      "ruby": "[家|いえ]を[出|で]るとき、[鍵|かぎ]を[閉|し]めます。",
+      "ruby": "[家|いえ]を[出|で]るとき、[鍵|かぎ]をかけます。",
       "english": "When I leave the house, I lock up.",
       "note": "non-past · as leaving"
     },
     {
-      "ruby": "[家|いえ]を[出|で]たとき、[雨|あめ]が[降|ふ]っていました。",
-      "english": "When I left the house, it was raining.",
-      "note": "past · after leaving"
+      "ruby": "[家|いえ]に[帰|かえ]ったとき、「ただいま」と[言|い]います。",
+      "english": "When I get home, I say \"I'm back.\"",
+      "note": "past · ただいま"
     },
     {
       "ruby": "[忙|いそが]しいとき、[電話|でんわ]しないでください。",
@@ -157,9 +157,9 @@
       "note": "negative non-past + とき"
     },
     {
-      "ruby": "[東京|とうきょう]に[着|つ]いたとき、[連絡|れんらく]します。",
-      "english": "I'll contact you when I arrive in Tokyo.",
-      "note": "たとき · future plan after arrival"
+      "ruby": "[家|いえ]を[出|で]るとき、「[行|い]ってきます」と[言|い]います。",
+      "english": "When I leave the house, I say \"I'm off.\"",
+      "note": "non-past · 行ってきます"
     },
     {
       "ruby": "[学生|がくせい]のとき、よく[図書館|としょかん]へ[行|い]きました。",
@@ -201,13 +201,13 @@
       "why": "Taking the passport happens as / when you go → non-past 行くとき. Not ます-form."
     },
     {
-      "prompt": "日本へ（　）とき、富士山を見ました。",
+      "prompt": "家に（　）とき、「ただいま」と言います。",
       "options": [
-        "行く",
-        "行った"
+        "帰る",
+        "帰った"
       ],
       "answer_idx": 1,
-      "why": "Seeing Mt. Fuji happened after / when you had gone → 行ったとき."
+      "why": "You say ただいま after you are already home, so use past 帰ったとき. 帰るとき would mean as you leave to go home."
     },
     {
       "prompt": "暇（　）とき、本を読みます。",
@@ -230,14 +230,14 @@
       "why": "Nouns take の: 子供のとき."
     },
     {
-      "prompt": "家を出る（　）、鍵を閉めます。",
+      "prompt": "家を出る（　）、「行ってきます」と言います。",
       "options": [
         "とき",
-        "前に",
+        "あとで",
         "ながら"
       ],
       "answer_idx": 0,
-      "why": "\"When I leave\" → とき. 前に also needs dictionary form but means before; ながら needs a ます-stem."
+      "why": "とき follows the dictionary form here: 出るとき. あとで needs the た-form (出たあとで); ながら needs the ます-stem (出ながら)."
     }
   ],
   "related": {
