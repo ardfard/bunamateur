@@ -393,7 +393,8 @@ const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("ではないです", "ではない"),
     ("くなかったです", "くなかった"),
     ("かったです", "かった"),
-    ("ました", "た"),
+    // Bare ました↔た removed: suffix swap maps かいました→かいた (買う vs 書く).
+    // Verb polite↔plain past uses try_verb_register_transform / mashita_plain_from_stem.
     ("ませんでした", "なかった"),
     ("ません", "ない"),
     ("でした", "だった"),
@@ -767,6 +768,68 @@ enum MasuSuffixKind {
     Masendeshita,
 }
 
+/// Deterministic plain-past forms for a ます-stem (ました → た).
+/// Prefers godan onbin when the stem is a godan i-row; ichidan when `stem+る` is ichidan.
+/// Stems ending in い (買い/言い) are treated as godan う → った, not ×stemた.
+fn mashita_plain_from_stem(stem: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    if stem.is_empty() {
+        return out;
+    }
+    // 行く is irregular: 行きました → 行った, never ×行いた.
+    if stem.ends_with("行き") {
+        let p = stem.trim_end_matches("行き");
+        push_unique(&mut out, format!("{p}行った"));
+        return out;
+    }
+    if stem == "いき" {
+        push_unique(&mut out, "いった".into());
+        return out;
+    }
+    let chars: Vec<char> = stem.chars().collect();
+    let last = *chars.last().unwrap();
+    let prefix: String = chars[..chars.len() - 1].iter().collect();
+    let dict_ru = format!("{stem}る");
+    let ichidan = is_ichidan_ru_verb(&dict_ru);
+
+    match last {
+        // き/ぎ/し: godan onbin and ichidan stem+た are ambiguous (書く vs 起きる).
+        'き' => {
+            push_unique(&mut out, format!("{prefix}いた"));
+            push_unique(&mut out, format!("{stem}た"));
+        }
+        'ぎ' => {
+            push_unique(&mut out, format!("{prefix}いだ"));
+            push_unique(&mut out, format!("{stem}た"));
+        }
+        'し' => {
+            push_unique(&mut out, format!("{prefix}した"));
+            push_unique(&mut out, format!("{stem}た"));
+        }
+        'ち' => push_unique(&mut out, format!("{prefix}った")), // 待つ
+        // り: ichidan 借りる vs godan 帰る — mutually exclusive via stem+る class.
+        'り' if ichidan => push_unique(&mut out, format!("{stem}た")),
+        'り' => push_unique(&mut out, format!("{prefix}った")),
+        'い' => {
+            // 買う/言う godan う → った. Never ×かいた from かいました.
+            if stem == "い" || stem == "居" {
+                push_unique(&mut out, format!("{stem}た"));
+            } else {
+                push_unique(&mut out, format!("{prefix}った"));
+            }
+        }
+        'み' | 'び' | 'に' => {
+            push_unique(&mut out, format!("{prefix}んだ"));
+            push_unique(&mut out, format!("{stem}た"));
+        }
+        _ => {
+            // 食べ/見/出/… ichidan (or non-i-row stem)
+            push_unique(&mut out, format!("{stem}た"));
+        }
+    }
+    out
+}
+
 /// Plain-form candidates from a polite ます-family verb, matched to the stripped suffix.
 fn plain_candidates_from_masu_stem(stem: &str, kind: MasuSuffixKind) -> Vec<String> {
     let mut out = Vec::new();
@@ -852,14 +915,11 @@ fn plain_candidates_from_masu_stem(stem: &str, kind: MasuSuffixKind) -> Vec<Stri
             }
         }
         MasuSuffixKind::Mashita => {
-            push_unique(&mut out, format!("{stem}た"));
-            match last {
-                'き' => push_unique(&mut out, format!("{prefix}いた")),
-                'ぎ' => push_unique(&mut out, format!("{prefix}いだ")),
-                'し' => push_unique(&mut out, format!("{prefix}した")),
-                'ち' | 'り' | 'い' => push_unique(&mut out, format!("{prefix}った")),
-                'み' | 'び' | 'に' => push_unique(&mut out, format!("{prefix}んだ")),
-                _ => {}
+            // Same-verb only: do not emit every onbin guess. Godan i-row uses
+            // sound-change past; ichidan uses stem+た. Masu stems ending in い
+            // (買い/言い) are godan う — never emit ×かいた from かいました.
+            for plain in mashita_plain_from_stem(stem) {
+                push_unique(&mut out, plain);
             }
         }
         MasuSuffixKind::Masendeshita => {
@@ -1053,17 +1113,38 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
     }
 }
 
+/// True when polite `ました` form `polite` and plain past `plain` are the same verb
+/// under mashita_plain_from_stem (blocks lossy った → 借りました for 買った).
+fn mashita_register_same_verb(polite: &str, plain: &str) -> bool {
+    let Some(stem) = polite.strip_suffix("ました") else {
+        return false;
+    };
+    if stem.is_empty() {
+        return false;
+    }
+    mashita_plain_from_stem(stem).iter().any(|p| p == plain)
+}
+
 /// Godan/ichidan/irregular polite↔plain register near-miss (after REGISTER_PAIRS).
 fn try_verb_register_transform(norm_in: &str, targets: &[String]) -> Option<bool> {
+    // Polite → plain: candidates from polite_verb_plain_candidates are already
+    // stem-class aware (including 行く).
     if let Some(cands) = polite_verb_plain_candidates(norm_in)
         && cands.iter().any(|c| matches_any_target(c, targets))
     {
-        return Some(true); // user polite, target plain
+        return Some(true);
     }
-    if let Some(cands) = plain_verb_polite_candidates(norm_in)
-        && cands.iter().any(|c| matches_any_target(c, targets))
-    {
-        return Some(false); // user plain, target polite
+    // Plain → polite: onbin reverse is lossy (かった → かりました), so require
+    // the polite target to conjugate back to the user's plain form.
+    if let Some(cands) = plain_verb_polite_candidates(norm_in) {
+        for c in &cands {
+            if matches_any_target(c, targets) {
+                if c.ends_with("ました") && !mashita_register_same_verb(c, norm_in) {
+                    continue;
+                }
+                return Some(false);
+            }
+        }
     }
     None
 }
@@ -2758,6 +2839,42 @@ mod tests {
             grade_answer("ない", "たい", &[], ""),
             GradeOutcome::Incorrect
         );
+    }
+
+    #[test]
+    fn test_verb_register_rejects_lossy_onbin_cross_verb() {
+
+        // かいました (買う) must not register-match かいた (書く past kana alt).
+        assert_eq!(
+            grade_answer("かいました", "書いた", &["かいた".into()], "plain-past"),
+            GradeOutcome::Incorrect,
+            "かいました must not be register AlmostRight against かいた"
+        );
+        // かった (買った) must not register-match かりました (借りる).
+        assert_eq!(
+            grade_answer("かった", "借りました", &["かりました".into()], "polite"),
+            GradeOutcome::Incorrect,
+            "かった must not be register AlmostRight against かりました"
+        );
+        // Same-verb register still works.
+        for (input, target) in [
+            ("かいました", "かった"),
+            ("かった", "かいました"),
+            ("かりました", "かりた"),
+            ("かりた", "かりました"),
+            ("書きました", "書いた"),
+            ("書いた", "書きました"),
+        ] {
+            match grade_answer(input, target, &[], "register same-verb") {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(
+                    category, "register",
+                    "{input} vs {target} should stay register AlmostRight"
+                ),
+                other => panic!(
+                    "expected register AlmostRight for {input} vs {target}, got {other:?}"
+                ),
+            }
+        }
     }
 
     #[test]
