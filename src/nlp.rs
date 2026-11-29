@@ -615,17 +615,22 @@ pub fn match_pattern_against_analysis(
                     && span_surface == "んですか"
                     && i > 0
                     && tokens[i - 1].surface == "な";
-                // 何 + です(か) must not tag explanatory なんです (何 may be sentence-initial).
-                let nani_desu = cleaned_core == "なんです"
-                    && ((i > 0 && tokens[i - 1].surface == "何") || tokens[i].surface == "何");
+                // 何/なん + です(か) must not tag explanatory なんです.
+                // Surfaces vary: 何です, なんです, or particle-split な+ん+です.
+                let nani_desu = (cleaned_core == "なんです" || pat_norm_core == "なんです")
+                    && ((i > 0 && matches!(tokens[i - 1].surface.as_str(), "何" | "なん"))
+                        || matches!(tokens[i].surface.as_str(), "何" | "なん")
+                        || (tokens[i].surface == "な"
+                            && tokens.get(i + 1).is_some_and(|t| t.surface == "ん")));
                 // Possessive の+です after a noun/pronoun (私のです) often tokenizes as ので+す.
-                // Explanatory のです follows a plain predicate (verb / い-adj / …な).
-                let possessive_no_desu = cleaned_core == "のです"
+                // Explanatory のです/んです follows a plain predicate (verb / い-adj / …な).
+                // Guard on pat_norm_core because normalize maps のです→んです.
+                let possessive_no_desu = pat_norm_core == "んです"
                     && i > 0
                     && matches!(tokens[i - 1].pos.as_str(), "noun" | "pronoun" | "suffix")
                     && matches!(
                         tokens[i].surface.as_str(),
-                        "の" | "ので" | "のです"
+                        "の" | "ので" | "のです" | "んです"
                     );
                 if !naide_kudasai && !nandesuka && !nani_desu && !possessive_no_desu {
                     if pattern_wants_comma {
@@ -715,6 +720,16 @@ pub fn match_pattern_against_analysis(
             && !plain_text
                 .match_indices(cleaned)
                 .any(|(idx, _)| !plain_text[..idx].ends_with('な'))
+        {
+            return None;
+        }
+        // Avoid tagging kana なんですか as explanatory なんです via substring.
+        if cleaned == "なんです"
+            && !plain_text.match_indices("なんです").any(|(idx, _)| {
+                let after = &plain_text[idx + "なんです".len()..];
+                let before = &plain_text[..idx];
+                !after.starts_with('か') && !before.ends_with('何')
+            })
         {
             return None;
         }
@@ -815,6 +830,20 @@ pub(crate) fn normalize_grammar_form(s: &str) -> String {
         ("てしまいます", "てしまう"),
         ("でしまいました", "でしまう"),
         ("でしまった", "でしまう"),
+        // Quoting と言う: keep 言います / 言いました distinct (else both → と言いる
+        // via the generic います/いました → いる rows below).
+        ("と言っていました", "と言っていた"),
+        ("と言っていません", "と言っていない"),
+        ("と言いませんでした", "と言わなかった"),
+        ("と言いました", "と言った"),
+        ("と言いません", "と言わない"),
+        ("と言います", "と言う"),
+        ("言っていました", "言っていた"),
+        ("言っていません", "言っていない"),
+        ("言いませんでした", "言わなかった"),
+        ("言いました", "言った"),
+        ("言いません", "言わない"),
+        ("言います", "言う"),
         ("ていませんでした", "ている"),
         ("ていました", "ている"),
         ("ていません", "ている"),
@@ -3181,7 +3210,12 @@ mod tests {
             let res = match_pattern_against_analysis(pattern, text, &analysis);
             assert!(
                 res.is_none(),
-                "expected pattern `{pattern}` NOT to match `{text}`, but matched {res:?}"
+                "expected pattern `{pattern}` NOT to match `{text}`, but matched {res:?} (tokens: {:?})",
+                analysis
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
             );
         };
 
@@ -3294,7 +3328,10 @@ mod tests {
         check_no_match("これは何なんですか。", "んですか"); // なんですか is ka-question's pattern
         check_no_match("これは何ですか。", "なんです"); // 何ですか ≠ explanatory なんです
         check_no_match("何ですか。", "なんです"); // 何 sentence-initial
+        check_no_match("これはなんですか。", "なんです"); // kana なんですか ≠ explanatory
+        check_no_match("なんですか。", "なんです");
         check_no_match("この傘は私のです。", "のです"); // possessive の + です
+        check_no_match("この傘は私のです。", "んです"); // same after のです→んです normalize
         check_no_match("今日は運がいい。", "うん"); // 運 reading うん
         check_no_match("市内のホテルに泊まる。", "しない"); // 市内 reading しない
         check_no_match("学生です。", "だった"); // bare だった must not tag via です→だ
@@ -3302,6 +3339,9 @@ mod tests {
         check_no_match("田中さんだ。", "だった");
         check_no_match("雨だと思います。", "と言いました");
         check_no_match("来ると思います。", "と言っていました");
+        check_no_match("私は田中と言います。", "と言いました"); // self-intro ≠ quoted speech
+        check_no_match("田中と言います。", "と言いました");
+        check_no_match("田中と言いません。", "と言いました");
     }
 
     #[test]

@@ -313,9 +313,6 @@ const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("んです", "んだ"),
     ("のです", "のだ"),
     ("なんです", "なんだ"),
-    // Exact-match only: casual yes/no vs polite
-    ("はい", "うん"),
-    ("いいえ", "ううん"),
     ("ことができます", "ことができる"),
     ("ことができません", "ことができない"),
     ("ことができました", "ことができた"),
@@ -676,6 +673,14 @@ fn try_pair_transform(norm_in: &str, targets: &[String], pairs: &[(&str, &str)])
         let na = normalize_jp(a);
         let nb = normalize_jp(b);
         let block_desu = is_desu_copula_pair(&na, &nb);
+        let short_polite_plain = match (na.as_str(), nb.as_str()) {
+            ("ません", "ない") | ("ない", "ません") => Some(("ません", "ない")),
+            ("ました", "た") | ("た", "ました") => Some(("ました", "た")),
+            ("ませんでした", "なかった") | ("なかった", "ませんでした") => {
+                Some(("ませんでした", "なかった"))
+            }
+            _ => None,
+        };
         if norm_in == na && targets.contains(&nb) {
             return Some(true); // user gave `a`, target wanted `b`
         }
@@ -684,6 +689,9 @@ fn try_pair_transform(norm_in: &str, targets: &[String], pairs: &[(&str, &str)])
         }
         if let Some(prefix) = norm_in.strip_suffix(&na)
             && !(block_desu && desu_copula_swap_blocked(prefix))
+            && !short_polite_plain.is_some_and(|(p, pl)| {
+                short_register_same_stem_blocked(prefix, p, pl)
+            })
         {
             let swapped = format!("{}{}", prefix, nb);
             if matches_any_target(&swapped, targets) {
@@ -692,6 +700,9 @@ fn try_pair_transform(norm_in: &str, targets: &[String], pairs: &[(&str, &str)])
         }
         if let Some(prefix) = norm_in.strip_suffix(&nb)
             && !(block_desu && desu_copula_swap_blocked(prefix))
+            && !short_polite_plain.is_some_and(|(p, pl)| {
+                short_register_same_stem_blocked(prefix, p, pl)
+            })
         {
             let swapped = format!("{}{}", prefix, na);
             if matches_any_target(&swapped, targets) {
@@ -754,6 +765,49 @@ fn push_unique(out: &mut Vec<String>, s: String) {
     if !s.is_empty() && !out.iter().any(|x| x == &s) {
         out.push(s);
     }
+}
+
+fn is_e_row_kana(c: char) -> bool {
+    matches!(
+        c,
+        'え' | 'け' | 'げ' | 'せ' | 'ぜ' | 'て' | 'で' | 'ね' | 'へ' | 'べ' | 'め' | 'れ'
+    )
+}
+
+fn is_kana_char(c: char) -> bool {
+    ('ぁ'..='ゖ').contains(&c) || ('ァ'..='ヺ').contains(&c)
+}
+
+/// Ichidan masu-stem heuristic: e-row kana, kanji-final, or a few high-frequency kana stems.
+fn is_plausible_ichidan_stem(stem: &str) -> bool {
+    let Some(last) = stem.chars().last() else {
+        return false;
+    };
+    if is_e_row_kana(last) {
+        return true;
+    }
+    if !is_kana_char(last) {
+        return true; // 見 / 着 / 寝 …
+    }
+    stem.ends_with("でき")
+        || stem.ends_with("おき")
+        || stem.ends_with("おり")
+        || stem.ends_with("降り")
+        || stem == "み"
+        || stem == "い"
+}
+
+/// Short yes/no register pairs — exact full-answer match only (no suffix swap).
+const EXACT_REGISTER_PAIRS: &[(&str, &str)] = &[("はい", "うん"), ("いいえ", "ううん")];
+
+/// Block generic polite↔plain suffix swaps when the polite form canonically maps to a
+/// *different* plain (e.g. わけにはいきません → わけにはいかない, not ×いきない;
+/// ようになりました → ようになる, not ×ようになりた).
+fn short_register_same_stem_blocked(prefix: &str, polite_end: &str, plain_end: &str) -> bool {
+    let polite = format!("{prefix}{polite_end}");
+    let same_stem_plain = format!("{prefix}{plain_end}");
+    let canon = crate::nlp::normalize_grammar_form(&polite);
+    canon != polite && canon != same_stem_plain
 }
 
 #[derive(Clone, Copy)]
@@ -840,20 +894,34 @@ fn plain_candidates_from_masu_stem(stem: &str, kind: MasuSuffixKind) -> Vec<Stri
 
     match kind {
         MasuSuffixKind::Masu => {
-            // Ichidan: stem + る; godan: i-row → u-row
-            push_unique(&mut out, format!("{stem}る"));
+            if is_plausible_ichidan_stem(stem) {
+                push_unique(&mut out, format!("{stem}る"));
+            }
             if let Some(u) = i_row_to_u(last) {
-                push_unique(&mut out, format!("{prefix}{u}"));
+                // ×てくれります / ×食べります: e-row + り is an ichidan stem insertion, not godan.
+                let ichidan_ri_insertion = last == 'り'
+                    && stem
+                        .chars()
+                        .rev()
+                        .nth(1)
+                        .is_some_and(is_e_row_kana);
+                if !ichidan_ri_insertion {
+                    push_unique(&mut out, format!("{prefix}{u}"));
+                }
             }
         }
         MasuSuffixKind::Masen => {
-            push_unique(&mut out, format!("{stem}ない"));
+            if is_plausible_ichidan_stem(stem) {
+                push_unique(&mut out, format!("{stem}ない"));
+            }
             if let Some(a) = i_row_to_a(last) {
                 push_unique(&mut out, format!("{prefix}{a}ない"));
             }
         }
         MasuSuffixKind::Mashita => {
-            push_unique(&mut out, format!("{stem}た"));
+            if is_plausible_ichidan_stem(stem) {
+                push_unique(&mut out, format!("{stem}た"));
+            }
             match last {
                 'き' => push_unique(&mut out, format!("{prefix}いた")),
                 'ぎ' => push_unique(&mut out, format!("{prefix}いだ")),
@@ -864,7 +932,9 @@ fn plain_candidates_from_masu_stem(stem: &str, kind: MasuSuffixKind) -> Vec<Stri
             }
         }
         MasuSuffixKind::Masendeshita => {
-            push_unique(&mut out, format!("{stem}なかった"));
+            if is_plausible_ichidan_stem(stem) {
+                push_unique(&mut out, format!("{stem}なかった"));
+            }
             if let Some(a) = i_row_to_a(last) {
                 push_unique(&mut out, format!("{prefix}{a}なかった"));
             }
@@ -975,8 +1045,9 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
             if let Some(i) = i_guess {
                 push_unique(&mut out, format!("{prefix}{i}ませんでした"));
             }
-            // Ichidan: stem + なかった where stem already is the masu-stem
-            push_unique(&mut out, format!("{stem}ませんでした"));
+            if is_plausible_ichidan_stem(stem) {
+                push_unique(&mut out, format!("{stem}ませんでした"));
+            }
         }
         if !out.is_empty() {
             return Some(out);
@@ -1003,7 +1074,9 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
             if let Some(i) = i_guess {
                 push_unique(&mut out, format!("{prefix}{i}ません"));
             }
-            push_unique(&mut out, format!("{stem}ません"));
+            if is_plausible_ichidan_stem(stem) {
+                push_unique(&mut out, format!("{stem}ません"));
+            }
         }
         if !out.is_empty() {
             return Some(out);
@@ -1029,8 +1102,9 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
             push_unique(&mut out, "しました".into());
         }
     } else if let Some(stem) = norm_in.strip_suffix('た') {
-        // Ichidan past
-        push_unique(&mut out, format!("{stem}ました"));
+        if is_plausible_ichidan_stem(stem) {
+            push_unique(&mut out, format!("{stem}ました"));
+        }
     }
 
     // Dictionary form → ます
@@ -1038,10 +1112,15 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
     if let Some(&last) = chars.last() {
         let prefix: String = chars[..chars.len() - 1].iter().collect();
         if let Some(i) = u_row_to_i(last) {
-            push_unique(&mut out, format!("{prefix}{i}ます"));
+            // Ichidan …eる → …eます only; do not also emit …eります (×てくれります).
+            let skip_godan_ri = last == 'る'
+                && prefix.chars().last().is_some_and(is_e_row_kana);
+            if !skip_godan_ri {
+                push_unique(&mut out, format!("{prefix}{i}ます"));
+            }
         }
-        if last == 'る' {
-            push_unique(&mut out, format!("{prefix}ます")); // ichidan
+        if last == 'る' && is_plausible_ichidan_stem(&prefix) {
+            push_unique(&mut out, format!("{prefix}ます"));
         }
     }
 
@@ -1960,7 +2039,37 @@ pub fn grade_answer(
         return GradeOutcome::Incorrect;
     }
 
-    // 1. Politeness / Register mismatch
+    // 1. Masu-form / て-form stem/formation errors at the conjugation boundary → hard Incorrect
+    // Must run before verb-register so ×食べります / ×てくれります are not labelled register.
+    // Purpose に+motion dictionary-form leftovers (食べるにいきます vs mixed alt
+    // 食べにいきます) also hard-fail — the edit sits before に, not at the polite tail.
+    if targets.iter().any(|t| {
+        is_masu_stem_boundary_error(&norm_in, t)
+            || is_purpose_ni_dict_form_error(&norm_in, t)
+            || is_te_form_boundary_error(&norm_in, t)
+    }) {
+        return GradeOutcome::Incorrect;
+    }
+
+    // 2. Politeness / Register mismatch (exact short pairs first — no suffix swap)
+    for &(a, b) in EXACT_REGISTER_PAIRS {
+        let na = normalize_jp(a);
+        let nb = normalize_jp(b);
+        if norm_in == na && targets.contains(&nb) {
+            return GradeOutcome::AlmostRight {
+                hint: "Almost! Right grammar, wrong register — try the casual / plain form."
+                    .to_string(),
+                category: "register",
+            };
+        }
+        if norm_in == nb && targets.contains(&na) {
+            return GradeOutcome::AlmostRight {
+                hint: "Almost! Right grammar, wrong register — try the polite (〜ます / 〜です) form."
+                    .to_string(),
+                category: "register",
+            };
+        }
+    }
     if let Some(user_was_polite) = try_pair_transform(&norm_in, &targets, REGISTER_PAIRS) {
         let msg = if user_was_polite {
             "Almost! Right grammar, wrong register — try the casual / plain form."
@@ -1972,7 +2081,7 @@ pub fn grade_answer(
             category: "register",
         };
     }
-    // 1b. Verb conjugation-aware polite↔plain (行きました↔行った, 来ません↔来ない, …)
+    // 2b. Verb conjugation-aware polite↔plain (行きました↔行った, 来ません↔来ない, …)
     if let Some(user_was_polite) = try_verb_register_transform(&norm_in, &targets) {
         let msg = if user_was_polite {
             "Almost! Right grammar, wrong register — try the casual / plain form."
@@ -1985,7 +2094,7 @@ pub fn grade_answer(
         };
     }
 
-    // 2. Tense mismatch (present <-> past)
+    // 3. Tense mismatch (present <-> past)
     if let Some(user_was_present) = try_pair_transform(&norm_in, &targets, TENSE_PAIRS) {
         let msg = if user_was_present {
             "Almost! Check the tense — this sentence needs the past form."
@@ -1998,7 +2107,7 @@ pub fn grade_answer(
         };
     }
 
-    // 3. Polarity mismatch (affirmative <-> negative)
+    // 4. Polarity mismatch (affirmative <-> negative)
     if let Some(user_was_affirmative) = try_pair_transform(&norm_in, &targets, POLARITY_PAIRS) {
         let msg = if user_was_affirmative {
             "Almost! Check polarity — this sentence needs the negative form."
@@ -2011,7 +2120,7 @@ pub fn grade_answer(
         };
     }
 
-    // 4. Close synonym / confusable grammar point
+    // 5. Close synonym / confusable grammar point
     // Bare-particle clozes (target == "から" on kara-made) must not treat a bare
     // "ので" as a free "because" synonym retry. Exact target matches count only for
     // multi-character chunks (≥3); short particles must be embedded in a longer
@@ -2035,18 +2144,6 @@ pub fn grade_answer(
                 category: "synonym",
             };
         }
-    }
-
-    // 5. Masu-form / て-form stem/formation errors at the conjugation boundary → hard Incorrect
-    // (食べります, 帰えます, 読ます, 食べるます, 行きて, 書くて, … must not get typo forgiveness).
-    // Purpose に+motion dictionary-form leftovers (食べるにいきます vs mixed alt
-    // 食べにいきます) also hard-fail — the edit sits before に, not at the polite tail.
-    if targets.iter().any(|t| {
-        is_masu_stem_boundary_error(&norm_in, t)
-            || is_purpose_ni_dict_form_error(&norm_in, t)
-            || is_te_form_boundary_error(&norm_in, t)
-    }) {
-        return GradeOutcome::Incorrect;
     }
 
     // 6. Minor 1-character kana typo on answers of length >= 3
@@ -3452,6 +3549,19 @@ mod tests {
                 ),
                 GradeOutcome::Incorrect | GradeOutcome::Correct { .. } => {}
             }
+        }
+
+        // Malformed stems must stay hard Incorrect (not register).
+        for (input, target) in [
+            ("わけにはいきない", "わけにはいきません"),
+            ("ようになりた", "ようになりました"),
+            ("てくれります", "てくれる"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "unit7 malformed"),
+                GradeOutcome::Incorrect,
+                "{input} vs {target} must be Incorrect, not register"
+            );
         }
     }
 

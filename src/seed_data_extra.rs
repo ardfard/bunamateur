@@ -8448,11 +8448,8 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
             ],
         },
     // =================== Unit 7 N5: plain-nonpast ===================
-    // REGISTER_PAIRS note (srs.rs only — do not edit srs.rs from this seed file):
-    // Unit 7 polite↔casual pairs that may belong in REGISTER_PAIRS later:
-    //   と言いました↔と言った, と言っていました↔と言っていた,
-    //   んです↔んだ, のです↔のだ, なんです↔なんだ.
-    // to-omou pairs (と思います↔と思う, etc.) already exist in REGISTER_PAIRS.
+    // Register pairs for Unit 7 quoting / んです live in srs.rs REGISTER_PAIRS
+    // (と言いました↔と言った, んです↔んだ, …) alongside to-omou.
     SeedGrammar {
             slug: "plain-nonpast",
             title: "Plain nonpast (dictionary / ない)",
@@ -8465,8 +8462,8 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
             caution: "×買いますない → 買わない. ×高いじゃない (as a plain negative) → 高くない. Nouns/な-adj negative: 学生じゃない (not ×学生くない).",
             confusable_with: "Polite ます/です vs plain dictionary/ない. Past plain is a separate point (plain-past).",
             pitch_note: "",
-            // TODO: structural detection (plain verb/adj token immediately followed by a noun) is the real reader fix; this fixed-phrase list is not coverage.
             // Avoid bare くない (たい negative) and bare じゃない (owned by ja-nai).
+            // Fixed phrases only; structural plain+noun detection: bunamateur-bn7.
             match_patterns: &[
                 "買わない",
                 "行かない",
@@ -9015,7 +9012,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
             caution: "×買いました本 → 買った本. ×買ったの本 → 買った本. Affirmative/negative and nonpast/past all use plain forms.",
             confusable_with: "の-possession (私の本) vs relative clause (買った本). Polite ます-form never modifies a noun.",
             pitch_note: "",
-            // TODO: structural detection (plain verb/adj token immediately followed by a noun) is the real reader fix; this fixed-phrase list is not coverage.
+            // Fixed phrases only; structural plain+noun detection: bunamateur-bn7.
             match_patterns: &["買った本", "住んでいる友達", "行かない人", "作ったケーキ"],
             initial_srs: 0,
             initial_due_offset_hours: None,
