@@ -1,0 +1,303 @@
+{
+  "meaning": "そして / それから / でも · sentence-initial connectors",
+  "gist": "Start a new polite sentence with そして (and / and also), それから (and then / after that), or でも (but / however). そして adds related information. それから moves the timeline forward. でも flips to a contrasting point. Each connector stands at the front; the sentence after it still ends in です / ます.",
+  "formation": {
+    "columns": [
+      "Connector",
+      "Job",
+      "Example"
+    ],
+    "rows": [
+      [
+        "そして",
+        "and / and also (additive)",
+        "コーヒーを[飲|の]みます。そして、ケーキを[食|た]べます。"
+      ],
+      [
+        "それから",
+        "and then / after that (sequence)",
+        "[駅|えき]に[行|い]きます。それから、バスに[乗|の]ります。"
+      ],
+      [
+        "でも",
+        "but / however (contrast)",
+        "この[店|みせ]は[安|やす]いです。でも、ちょっと[遠|とお]いです。"
+      ],
+      [
+        "そして + noun sentence",
+        "additive fact",
+        "[田中|たなか]さんは[学生|がくせい]です。そして、[日本人|にほんじん]です。"
+      ],
+      [
+        "それから + plan",
+        "next step in time",
+        "[昼|ひる]ごはんを[食|た]べます。それから、[図書館|としょかん]に[行|い]きます。"
+      ],
+      [
+        "でも + soft contrast",
+        "polite however",
+        "[今日|きょう]は[忙|いそが]しいです。でも、[電話|でんわ]します。"
+      ]
+    ],
+    "note": "そして can add a fact or the next event. それから puts the focus on \"after that\" and is the clearer choice for a step-by-step order. For adding a quality (安いです。そして、おいしいです), use そして, not それから."
+  },
+  "explanation": "Sentence-initial connectors join full polite sentences. そして can add a related fact or the next event: コーヒーを[飲|の]みます。そして、ケーキを[食|た]べます. それから puts the focus on \"after that\" and is the clearer choice when step-by-step order matters: [駅|えき]に[行|い]きます。それから、バスに[乗|の]ります. でも introduces a contrast or soft objection: この[店|みせ]は[安|やす]いです。でも、ちょっと[遠|とお]いです. The connector comes first; the new sentence still needs its own です or ます. Do not glue them mid-verb like ×[飲|の]みますそして. For actions inside one sentence, Verb-て is tighter; these connectors keep each side as its own polite sentence.",
+  "senses": [
+    {
+      "label": "そして (and / and also)",
+      "body": "Adds a related fact or action without stressing \"right after.\"",
+      "example_ruby": "コーヒーを[飲|の]みます。そして、ケーキを[食|た]べます。",
+      "example_en": "I'll drink coffee. And I'll also eat cake."
+    },
+    {
+      "label": "それから (and then)",
+      "body": "Marks the next step in time.",
+      "example_ruby": "[駅|えき]に[行|い]きます。それから、バスに[乗|の]ります。",
+      "example_en": "I'll go to the station. Then I'll take the bus."
+    },
+    {
+      "label": "でも (but / however)",
+      "body": "Contrasts with what came before.",
+      "example_ruby": "この[店|みせ]は[安|やす]いです。でも、ちょっと[遠|とお]いです。",
+      "example_en": "This shop is cheap. But it's a little far."
+    },
+    {
+      "label": "そして with nouns / adjectives",
+      "body": "Works after です sentences too.",
+      "example_ruby": "[山田|やまだ]さんは[先生|せんせい]です。そして、とても[親切|しんせつ]です。",
+      "example_en": "Yamada-san is a teacher. And he's very kind."
+    },
+    {
+      "label": "それから for plans",
+      "body": "Useful when listing today's schedule step by step.",
+      "example_ruby": "[昼|ひる]ごはんを[食|た]べます。それから、[勉強|べんきょう]します。",
+      "example_en": "I'll eat lunch. After that, I'll study."
+    },
+    {
+      "label": "でも for soft pushback",
+      "body": "Keeps the disagreement polite.",
+      "example_ruby": "[今日|きょう]は[雨|あめ]です。でも、[外|そと]に[出|で]ます。",
+      "example_en": "It's raining today. But I'll still go out."
+    }
+  ],
+  "register_context": "そして / それから / でも are everyday polite connectors in speech and writing. Keep the sentences around them in です / ます. In short replies you may hear just でも… with a trailing thought. Classroom practice keeps both sides complete: …です。でも、…です.",
+  "mistakes": [
+    {
+      "wrong_ruby": "コーヒーを[飲|の]みますそして、ケーキを[食|た]べます。",
+      "right_ruby": "コーヒーを[飲|の]みます。そして、ケーキを[食|た]べます。",
+      "why": "そして starts a new sentence. Put a period (or clear break) before it — do not attach it to ます."
+    },
+    {
+      "wrong_ruby": "[駅|えき]に[行|い]きますそれから、バスに[乗|の]ります。",
+      "right_ruby": "[駅|えき]に[行|い]きます。それから、バスに[乗|の]ります。",
+      "why": "それから also starts a new sentence. End the first sentence with a period first."
+    },
+    {
+      "wrong_ruby": "でも[今日|きょう]は[雨|あめ]です、[外|そと]に[出|で]ます。",
+      "right_ruby": "[今日|きょう]は[雨|あめ]です。でも、[外|そと]に[出|で]ます。",
+      "why": "でも opens the second sentence. State the first idea and end it with a period, then start the next sentence with でも."
+    },
+    {
+      "wrong_ruby": "でもこの[店|みせ]は[安|やす]いです、ちょっと[遠|とお]いです。",
+      "right_ruby": "この[店|みせ]は[安|やす]いです。でも、ちょっと[遠|とお]いです。",
+      "why": "でも introduces the contrasting sentence. State the first idea, then start the next sentence with でも."
+    },
+    {
+      "wrong_ruby": "[宿題|しゅくだい]をしますそれから、[寝|ね]ます。",
+      "right_ruby": "[宿題|しゅくだい]をします。それから、[寝|ね]ます。",
+      "why": "それから starts a new sentence. Put a period before it."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "そして vs それから",
+      "summary": "そして can add a fact or the next event. それから puts the focus on \"after that.\"",
+      "ex_a_ruby": "[田中|たなか]さんは[学生|がくせい]です。そして、[日本人|にほんじん]です。",
+      "ex_a_en": "Tanaka-san is a student. And he's Japanese.",
+      "ex_b_ruby": "[宿題|しゅくだい]をします。それから、[寝|ね]ます。",
+      "ex_b_en": "I'll do my homework. Then I'll go to bed."
+    },
+    {
+      "other_slug": null,
+      "label": "それから vs でも",
+      "summary": "それから continues the timeline. でも turns against the previous idea.",
+      "ex_a_ruby": "[買|か]い[物|もの]をします。それから、うちに[帰|かえ]ります。",
+      "ex_a_en": "I'll shop. Then I'll go home.",
+      "ex_b_ruby": "[買|か]い[物|もの]をしたいです。でも、お[金|かね]がありません。",
+      "ex_b_en": "I want to shop. But I don't have money."
+    },
+    {
+      "other_slug": null,
+      "label": "そして vs でも",
+      "summary": "そして keeps adding. でも contrasts.",
+      "ex_a_ruby": "このレストランは[安|やす]いです。そして、おいしいです。",
+      "ex_a_en": "This restaurant is cheap. And it's delicious.",
+      "ex_b_ruby": "このレストランは[安|やす]いです。でも、ちょっと[遠|とお]いです。",
+      "ex_b_en": "This restaurant is cheap. But it's a little far."
+    },
+    {
+      "other_slug": null,
+      "label": "でも (contrast) vs それから (next step)",
+      "summary": "でも turns against the previous sentence. それから just moves to the next step.",
+      "ex_a_ruby": "この[店|みせ]は[安|やす]いです。でも、ちょっと[遠|とお]いです。",
+      "ex_a_en": "This shop is cheap. But it's a little far.",
+      "ex_b_ruby": "[朝|あさ][起|お]きます。それから、[顔|かお]を[洗|あら]います。",
+      "ex_b_en": "I get up. Then I wash my face."
+    },
+    {
+      "other_slug": "adj-te",
+      "label": "そして / でも vs adjective くて",
+      "summary": "くて joins same-direction descriptions in one sentence. でも contrasts across two sentences.",
+      "ex_a_ruby": "この[店|みせ]は[安|やす]くておいしいです。",
+      "ex_a_en": "This shop is cheap and tasty. (same direction → くて)",
+      "ex_b_ruby": "この[店|みせ]は[安|やす]いです。でも、[遠|とお]いです。",
+      "ex_b_en": "This shop is cheap. But it's far. (contrast)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "コーヒーを[飲|の]みます。そして、ケーキを[食|た]べます。",
+      "english": "I'll drink coffee. And I'll also eat cake.",
+      "note": "そして · additive"
+    },
+    {
+      "ruby": "[駅|えき]に[行|い]きます。それから、バスに[乗|の]ります。",
+      "english": "I'll go to the station. Then I'll take the bus.",
+      "note": "それから · sequence"
+    },
+    {
+      "ruby": "この[店|みせ]は[安|やす]いです。でも、ちょっと[遠|とお]いです。",
+      "english": "This shop is cheap. But it's a little far.",
+      "note": "でも · contrast"
+    },
+    {
+      "ruby": "[山田|やまだ]さんは[先生|せんせい]です。そして、とても[親切|しんせつ]です。",
+      "english": "Yamada-san is a teacher. And he's very kind.",
+      "note": "そして · noun / な-adj"
+    },
+    {
+      "ruby": "[昼|ひる]ごはんを[食|た]べます。それから、[図書館|としょかん]に[行|い]きます。",
+      "english": "I'll eat lunch. After that, I'll go to the library.",
+      "note": "それから · plan"
+    },
+    {
+      "ruby": "[今日|きょう]は[雨|あめ]です。でも、[外|そと]に[出|で]ます。",
+      "english": "It's raining today. But I'll still go out.",
+      "note": "でも · soft contrast"
+    },
+    {
+      "ruby": "[朝|あさ][新聞|しんぶん]を[読|よ]みます。そして、コーヒーを[飲|の]みます。",
+      "english": "I read the newspaper in the morning. And I drink coffee.",
+      "note": "そして · routine"
+    },
+    {
+      "ruby": "[手|て]を[洗|あら]います。それから、[食|た]べます。",
+      "english": "I'll wash my hands. Then I'll eat.",
+      "note": "それから · next step"
+    },
+    {
+      "ruby": "[日本語|にほんご]はちょっと[難|むずか]しいです。でも、[面白|おもしろ]いです。",
+      "english": "Japanese is a little difficult. But it's interesting.",
+      "note": "でも · evaluation"
+    },
+    {
+      "ruby": "[買|か]い[物|もの]をします。それから、[映画|えいが]を[見|み]ます。",
+      "english": "I'll shop. Then I'll watch a movie.",
+      "note": "それから · weekend plan"
+    },
+    {
+      "ruby": "[田中|たなか]さんは[学生|がくせい]です。そして、[日本人|にほんじん]です。",
+      "english": "Tanaka-san is a student. And he's Japanese.",
+      "note": "そして · two facts"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[今日|きょう]はなにをしますか。",
+      "english": "What will you do today?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[朝|あさ]、[買|か]い[物|もの]をします。それから、[友達|ともだち]に[会|あ]います。",
+      "english": "In the morning I'll shop. Then I'll meet a friend."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[昼|ひる]ごはんもいっしょですか。",
+      "english": "Will lunch be together too?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。そして、[午後|ごご]は[映画|えいが]を[見|み]ます。",
+      "english": "Yes. And in the afternoon we'll watch a movie."
+    },
+    {
+      "speaker": "A",
+      "ruby": "いいですね。[私|わたし]も[行|い]きたいです。でも、[今日|きょう]は[仕事|しごと]があります。",
+      "english": "Nice. I want to go too. But I have work today."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "駅に行きます。（　）、バスに乗ります。 (and then)",
+      "options": [
+        "それから",
+        "でも",
+        "から"
+      ],
+      "answer_idx": 0,
+      "why": "Next in time → それから."
+    },
+    {
+      "prompt": "この店は安いです。（　）、ちょっと遠いです。 (but)",
+      "options": [
+        "でも",
+        "それから",
+        "そして"
+      ],
+      "answer_idx": 0,
+      "why": "Contrast → でも."
+    },
+    {
+      "prompt": "このレストランは安いです。（　）、おいしいです。 (and also)",
+      "options": [
+        "でも",
+        "それから",
+        "そして"
+      ],
+      "answer_idx": 2,
+      "why": "Additive \"and also\" → そして."
+    },
+    {
+      "prompt": "Fix: 飲みますそして、食べます。",
+      "options": [
+        "飲みます。そして、食べます。",
+        "飲みますそれから、食べます。",
+        "飲みまして、食べますそして。"
+      ],
+      "answer_idx": 0,
+      "why": "そして starts a new sentence after a break."
+    },
+    {
+      "prompt": "宿題をします。（　）、寝ます。 (after that)",
+      "options": [
+        "でも",
+        "それから",
+        "から"
+      ],
+      "answer_idx": 1,
+      "why": "Timeline next step → それから."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-form"
+    ],
+    "next": [
+      "te-kudasai"
+    ]
+  },
+  "lesson_version": 1
+}

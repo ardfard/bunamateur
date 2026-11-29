@@ -92,7 +92,7 @@
       "ex_b_en": "I brush my teeth before sleeping"
     },
     {
-      "other_slug": null,
+      "other_slug": "te-kara",
       "label": "あとで vs てから",
       "summary": "あとで = after (gap okay); てから = finish X and then Y (tighter sequential step).",
       "ex_a_ruby": "[仕事|しごと]が[終|お]わったあとで[会|あ]います。",
@@ -187,25 +187,38 @@
   "checks": [
     {
       "prompt": "仕事が（　）あとで、友達と会います。",
-      "options": ["終わった", "終わる"],
+      "options": [
+        "終わった",
+        "終わる"
+      ],
       "answer_idx": 0,
       "why": "あとで needs た-form 終わった even for a future plan."
     },
     {
       "prompt": "授業（　）、図書館へ行く。",
-      "options": ["のあとで", "あとで", "の前に"],
+      "options": [
+        "のあとで",
+        "あとで",
+        "の前に"
+      ],
       "answer_idx": 0,
       "why": "Nouns need のあとで. Bare あとで is for verbs; 前に would mean before class."
     },
     {
       "prompt": "映画を見た（　）、晩ごはんを食べました。",
-      "options": ["あとで", "前に"],
+      "options": [
+        "あとで",
+        "前に"
+      ],
       "answer_idx": 0,
       "why": "Dinner came after the movie → あとで (た-form host already given)."
     }
   ],
   "related": {
-    "prerequisites": ["た-form (Dojo)", "mae-ni"],
+    "prerequisites": [
+      "た-form (Dojo)",
+      "mae-ni"
+    ],
     "next": []
   },
   "lesson_version": 1

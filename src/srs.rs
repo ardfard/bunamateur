@@ -305,6 +305,8 @@ const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("てはいけませんでした", "てはいけなかった"),
     ("なくてもいいです", "なくてもいい"),
     ("なくてもよかったです", "なくてもよかった"),
+    ("てもいいです", "てもいい"),
+    ("でもいいです", "でもいい"),
     ("ことができます", "ことができる"),
     ("ことができません", "ことができない"),
     ("ことができました", "ことができた"),
@@ -519,6 +521,11 @@ const CONFUSABLE_GRAMMAR: &[(&str, &str, &str)] = &[
         "てはいけない",
         "なくてもいい",
         "Opposite obligation sense: one means must NOT, the other means don't have to.",
+    ),
+    (
+        "そして",
+        "それから",
+        "One adds another fact; the other stresses sequence ('after that').",
     ),
     (
         "ことにする",
@@ -830,6 +837,223 @@ fn strip_polite_ending(s: &str) -> Option<(&str, &str)> {
         }
     }
     None
+}
+
+/// て-form / てください / てから / ている tails checked longest-first (て and で twins).
+const TE_FORM_TAILS: &[&str] = &[
+    "ていませんでした",
+    "でいませんでした",
+    "ていました",
+    "でいました",
+    "ていません",
+    "でいません",
+    "ています",
+    "でいます",
+    "てはいけません",
+    "ではいけません",
+    "でもいいです",
+    "てもいいです",
+    "てください",
+    "でください",
+    "てから",
+    "でから",
+    "て",
+    "で",
+];
+
+fn strip_te_form_tail(s: &str) -> Option<(&str, &str)> {
+    for ending in TE_FORM_TAILS {
+        if let Some(stem) = s.strip_suffix(ending)
+            && !stem.is_empty()
+        {
+            return Some((stem, *ending));
+        }
+    }
+    None
+}
+
+/// Fixed non-verb endings that look like て/で tails but are not verb て-forms.
+/// Matched as whole answers (optionally with a leading の) — never via bare
+/// `ends_with`, so real te-forms like 落として stay guarded.
+const TE_BOUNDARY_NON_VERB_EXPRESSIONS: &[&str] = &[
+    "について",
+    "にとって",
+    "によって",
+    "にたいして",
+    "に対して",
+    "にくらべて",
+    "に比べて",
+    "につれて",
+    "として",
+    "あとで",
+    "おかげで",
+    "せいで",
+    "ので",
+    "なかで",
+    "中で",
+    "そして",
+];
+
+fn is_te_boundary_non_verb_expression(target: &str) -> bool {
+    TE_BOUNDARY_NON_VERB_EXPRESSIONS.iter().any(|s| {
+        let n = normalize_jp(s);
+        target == n || target.strip_prefix('の') == Some(n.as_str())
+    })
+}
+
+/// Voiced/semi-voiced (dakuten/handakuten) kana pairs. Used so fixed-expression typo
+/// grace only covers slips like と↔ど / か↔が, not arbitrary particle swaps (に↔を).
+fn is_dakuten_or_handakuten_pair(a: char, b: char) -> bool {
+    const PAIRS: &[[char; 2]] = &[
+        ['か', 'が'],
+        ['き', 'ぎ'],
+        ['く', 'ぐ'],
+        ['け', 'げ'],
+        ['こ', 'ご'],
+        ['さ', 'ざ'],
+        ['し', 'じ'],
+        ['す', 'ず'],
+        ['せ', 'ぜ'],
+        ['そ', 'ぞ'],
+        ['た', 'だ'],
+        ['ち', 'ぢ'],
+        ['つ', 'づ'],
+        ['て', 'で'],
+        ['と', 'ど'],
+        ['は', 'ば'],
+        ['は', 'ぱ'],
+        ['ば', 'ぱ'],
+        ['ひ', 'び'],
+        ['ひ', 'ぴ'],
+        ['び', 'ぴ'],
+        ['ふ', 'ぶ'],
+        ['ふ', 'ぷ'],
+        ['ぶ', 'ぷ'],
+        ['へ', 'べ'],
+        ['へ', 'ぺ'],
+        ['べ', 'ぺ'],
+        ['ほ', 'ぼ'],
+        ['ほ', 'ぽ'],
+        ['ぼ', 'ぽ'],
+    ];
+    PAIRS
+        .iter()
+        .any(|p| (p[0] == a && p[1] == b) || (p[0] == b && p[1] == a))
+}
+
+/// True when `norm_in` is a dakuten/handakuten slip inside a fixed non-verb て/で
+/// expression that does not change the expression's final て/で (so あどで→あとで
+/// is a typo, but あとに→あとで and をついて→について stay Incorrect).
+fn is_fixed_expression_internal_typo(norm_in: &str, target: &str) -> bool {
+    if !is_te_boundary_non_verb_expression(target) {
+        return false;
+    }
+    let Some(last) = target.chars().last() else {
+        return false;
+    };
+    match distance1_edit_chars(norm_in, target) {
+        Some(chars) if chars.contains(&last) => false,
+        Some(chars) if chars.len() == 2 => is_dakuten_or_handakuten_pair(chars[0], chars[1]),
+        _ => false,
+    }
+}
+
+/// True when `norm_in` looks like a て-form sound-change / stem-boundary mistake against
+/// `target`: shared て-family tail, and either (a) a single edit touching the last 2 kana
+/// of the verb chunk before the tail, or (b) a leftover godan dictionary u-row ending
+/// before て/で (書くて, 飲むて) while the target uses the proper て-form stem.
+fn is_te_form_boundary_error(norm_in: &str, target: &str) -> bool {
+    if is_te_boundary_non_verb_expression(target) {
+        return false;
+    }
+    let Some((stem_t, ending)) = strip_te_form_tail(target) else {
+        return false;
+    };
+    let Some(stem_i) = norm_in.strip_suffix(ending) else {
+        return false;
+    };
+    if stem_i.is_empty() || stem_i == stem_t {
+        return false;
+    }
+
+    let in_chars: Vec<char> = stem_i.chars().collect();
+    let t_chars: Vec<char> = stem_t.chars().collect();
+
+    // Dictionary-form leftover before て/で: 書くて, 飲むて, 待つて, …
+    if (ending.starts_with('て') || ending.starts_with('で'))
+        && let Some(&last_in) = in_chars.last()
+        && DICT_FORM_U_ROW.contains(&last_in)
+    {
+        let target_ends_u = t_chars
+            .last()
+            .map(|c| DICT_FORM_U_ROW.contains(c))
+            .unwrap_or(false);
+        if !target_ends_u {
+            return true;
+        }
+    }
+
+    if levenshtein_chars(stem_i, stem_t) != 1 {
+        return false;
+    }
+
+    // 1-char edit must touch the last 2 kana before the て-tail.
+    if in_chars.len() == t_chars.len() {
+        let n = in_chars.len();
+        if n == 0 {
+            return false;
+        }
+        let mut diff_at = None;
+        for i in 0..n {
+            if in_chars[i] != t_chars[i] {
+                if diff_at.is_some() {
+                    return false;
+                }
+                diff_at = Some(i);
+            }
+        }
+        return diff_at.map(|i| i >= n.saturating_sub(2)).unwrap_or(false);
+    }
+    if in_chars.len() == t_chars.len() + 1 {
+        // Insertion at/near the て boundary (…っ before て, or extra stem kana).
+        if stem_i.starts_with(stem_t) {
+            return true;
+        }
+        // Insertion of the second-to-last stem kana (prefix + inserted + shared last).
+        if t_chars.is_empty() {
+            return false;
+        }
+        let last_t = *t_chars.last().unwrap();
+        let Some(&last_i) = in_chars.last() else {
+            return false;
+        };
+        if last_i != last_t {
+            return false;
+        }
+        let in_prefix: String = in_chars[..in_chars.len() - 1].iter().collect();
+        let t_prefix: String = t_chars[..t_chars.len() - 1].iter().collect();
+        return in_prefix.starts_with(&t_prefix) || t_prefix.starts_with(&in_prefix);
+    }
+    if t_chars.len() == in_chars.len() + 1 {
+        // Deletion at/near the て boundary (待て vs 待って → 待 vs 待っ).
+        if stem_t.starts_with(stem_i) {
+            return true;
+        }
+        if in_chars.is_empty() {
+            return false;
+        }
+        let last_i = *in_chars.last().unwrap();
+        let Some(&last_t) = t_chars.last() else {
+            return false;
+        };
+        if last_i != last_t {
+            return false;
+        }
+        let in_prefix: String = in_chars[..in_chars.len() - 1].iter().collect();
+        let t_prefix: String = t_chars[..t_chars.len() - 1].iter().collect();
+        return t_prefix.starts_with(&in_prefix) || in_prefix.starts_with(&t_prefix);
+    }
+    false
 }
 
 /// True when `norm_in` looks like a masu-form stem/formation mistake against `target`:
@@ -1160,10 +1384,113 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("安いでした", "安いです"),
     ("やすいだ", "やすいです"),
     ("安いだ", "安いです"),
+    // て-form formation mistakes (Unit 6) — classic sound-change near-misses
+    ("行いて", "行って"),
+    ("いいて", "いって"),
+    ("書って", "書いて"),
+    ("かって", "かいて"), // only when target is 書いて (not 買って)
+    ("飲って", "飲んで"),
+    ("のって", "のんで"),
+    ("飲みて", "飲んで"),
+    ("のみて", "のんで"),
+    ("待ちて", "待って"),
+    ("まちて", "まって"),
+    ("待んで", "待って"),
+    ("まんで", "まって"),
+    ("話いて", "話して"),
+    ("はないて", "はなして"),
+    ("話って", "話して"),
+    ("はなって", "はなして"),
+    ("泳いて", "泳いで"),
+    ("およいて", "およいで"),
+    ("死って", "死んで"),
+    ("しって", "しんで"),
+    ("帰て", "帰って"),
+    ("かえて", "かえって"),
+    ("入て", "入って"),
+    ("はいて", "はいって"),
+    ("見って", "見て"),
+    ("みって", "みて"),
+    ("食べって", "食べて"),
+    ("たべって", "たべて"),
+    ("しって", "して"),
+    // てください / てから / ています suffix twins of the same mistakes
+    ("書ってください", "書いてください"),
+    ("かってください", "かいてください"),
+    ("行いてください", "行ってください"),
+    ("いいてください", "いってください"),
+    ("飲ってください", "飲んでください"),
+    ("のってください", "のんでください"),
+    ("待ちてください", "待ってください"),
+    ("まちてください", "まってください"),
+    ("見ってください", "見てください"),
+    ("みってください", "みてください"),
+    ("食べってください", "食べてください"),
+    ("たべってください", "たべてください"),
+    ("しってください", "してください"),
+    ("行いてから", "行ってから"),
+    ("いいてから", "いってから"),
+    ("書ってから", "書いてから"),
+    ("飲ってから", "飲んでから"),
+    ("のってから", "のんでから"),
+    ("帰てから", "帰ってから"),
+    ("かえてから", "かえってから"),
+    ("見ってから", "見てから"),
+    ("みってから", "みてから"),
+    ("食べってから", "食べてから"),
+    ("たべってから", "たべてから"),
+    ("しってから", "してから"),
+    ("行いています", "行っています"),
+    ("いいています", "いっています"),
+    ("書っています", "書いています"),
+    ("かっています", "かいています"),
+    ("飲っています", "飲んでいます"),
+    ("のっています", "のんでいます"),
+    ("食べっています", "食べています"),
+    ("たべっています", "たべています"),
+    ("見っています", "見ています"),
+    ("みっています", "みています"),
+    // い-adj linking mistake on adj-te cards
+    ("安いで", "安くて"),
+    ("やすいで", "やすくて"),
+    ("静かくて", "静かで"),
+    ("しずかくて", "しずかで"),
+    // Additional Unit 6 て-form / てください / adj-te near-misses
+    ("行きて", "行って"),
+    ("いきて", "いって"),
+    ("書きて", "書いて"),
+    ("かきて", "かいて"),
+    ("買いて", "買って"),
+    ("かいて", "かって"), // only when target is 買って (not 書いて)
+    ("帰りて", "帰って"),
+    ("かえりて", "かえって"),
+    ("待て", "待って"),
+    ("まて", "まって"),
+    ("買てください", "買ってください"),
+    ("かてください", "かってください"),
+    ("買てから", "買ってから"),
+    ("かてから", "かってから"),
+    ("来ってください", "来てください"),
+    ("きってください", "きてください"),
+    ("来ってから", "来てから"),
+    ("きってから", "きてから"),
+    ("くてください", "きてください"),
+    ("こてください", "きてください"),
+    ("くてから", "きてから"),
+    ("こてから", "きてから"),
+    ("すてください", "してください"),
+    ("すてから", "してから"),
+    ("いいくて", "よくて"),
+    ("いくて", "よくて"),
+    ("きれくて", "きれいで"),
+    ("きれいくて", "きれいで"),
+    ("学生くて", "学生で"),
+    ("がくせいくて", "がくせいで"),
 ];
 // Note: じっぷん is a valid alternate of じゅっぷん — do not list it as incorrect.
 // Note: ななじ is accepted for 七時 (textbook しちじ remains canonical).
 // Note: たくありません is a valid polite negative of たい — accept via alt_answers, not listed here.
+// Note: きて is the correct reading of 来て — accept via alt_answers, never list as incorrect.
 
 fn is_known_incorrect_form(norm_in: &str, targets: &[String]) -> bool {
     KNOWN_INCORRECT_FORMS.iter().any(|(wrong, correct)| {
@@ -1269,12 +1596,14 @@ pub fn grade_answer(
         }
     }
 
-    // 5. Masu-form stem/formation errors at the polite-ending boundary → hard Incorrect
-    // (食べります, 帰えます, 読ます, 食べるます, … must not get typo forgiveness).
+    // 5. Masu-form / て-form stem/formation errors at the conjugation boundary → hard Incorrect
+    // (食べります, 帰えます, 読ます, 食べるます, 行きて, 書くて, … must not get typo forgiveness).
     // Purpose に+motion dictionary-form leftovers (食べるにいきます vs mixed alt
     // 食べにいきます) also hard-fail — the edit sits before に, not at the polite tail.
     if targets.iter().any(|t| {
-        is_masu_stem_boundary_error(&norm_in, t) || is_purpose_ni_dict_form_error(&norm_in, t)
+        is_masu_stem_boundary_error(&norm_in, t)
+            || is_purpose_ni_dict_form_error(&norm_in, t)
+            || is_te_form_boundary_error(&norm_in, t)
     }) {
         return GradeOutcome::Incorrect;
     }
@@ -1282,11 +1611,16 @@ pub fn grade_answer(
     // 6. Minor 1-character kana typo on answers of length >= 3
     // Skip when the edit touches a particle/morpheme, or when the input is a valid
     // accepted form of a *different* grammar point in the curriculum.
+    // Exception: fixed non-verb て/で expressions (あとで, おかげで, …) are lexical wholes.
+    // A dakuten slip on an internal kana that happens to sit in PARTICLE_MORPHEMES
+    // (e.g. と in あとで → あどで) is still a typo — but swaps of the final て/で
+    // (あとで → あとに) stay hard Incorrect.
     if norm_in.chars().count() >= 3 && !is_other_curriculum_form(&norm_in, &targets) {
         let typo_hit = targets.iter().any(|t| {
             t.chars().count() >= 3
                 && levenshtein_chars(&norm_in, t) == 1
-                && !is_restricted_typo(&norm_in, t)
+                && (is_fixed_expression_internal_typo(&norm_in, t)
+                    || !is_restricted_typo(&norm_in, t))
         });
         if typo_hit {
             return GradeOutcome::AlmostRight {
@@ -2286,6 +2620,225 @@ mod tests {
         assert_eq!(
             grade_seed_card("tai", "たかったです", "たいでした"),
             GradeOutcome::Incorrect
+        );
+    }
+
+    #[test]
+    fn test_unit6_te_form_mistakes_grade_incorrect() {
+        assert!(has_kana_equivalent_path("てください"));
+        for (slug, answer, input) in [
+            ("te-form", "行って、", "行いて、"),
+            ("te-form", "行って、", "いいて"),
+            ("te-form", "書いて、", "書って、"),
+            ("te-form", "書いて、", "かって"),
+            ("te-form", "飲んで、", "飲って、"),
+            ("te-form", "飲んで、", "飲みて"),
+            ("te-form", "食べて、", "食べって、"),
+            ("te-form", "して、", "しって"),
+            ("te-kudasai", "書いてください", "書ってください"),
+            ("te-kudasai", "書いてください", "かってください"),
+            ("te-kudasai", "待ってください", "待ちてください"),
+            ("te-kudasai", "待ってください", "まちてください"),
+            ("te-kudasai", "飲んでください", "飲ってください"),
+            ("te-kudasai", "見てください", "見ってください"),
+            ("te-kudasai", "してください", "しってください"),
+            ("te-kara", "帰ってから", "帰てから"),
+            ("te-kara", "帰ってから", "かえてから"),
+            ("te-kara", "飲んでから", "飲ってから"),
+            ("te-kara", "見てから", "見ってから"),
+            ("te-kara", "してから", "しってから"),
+            ("te-kara", "食べてから", "食べってから"),
+            ("adj-te", "安くて", "安いで"),
+            ("adj-te", "安くて", "やすいで"),
+            ("adj-te", "静かで", "静かくて"),
+            ("adj-te", "静かで", "しずかくて"),
+        ] {
+            assert_eq!(
+                grade_seed_card(slug, answer, input),
+                GradeOutcome::Incorrect,
+                "{slug}: {input} must not be forgiven against {answer}"
+            );
+        }
+
+        for (input, target) in [
+            ("行いて", "行って"),
+            ("いいて", "いって"),
+            ("書って", "書いて"),
+            ("かって", "かいて"),
+            ("飲って", "飲んで"),
+            ("飲みて", "飲んで"),
+            ("待ちて", "待って"),
+            ("待んで", "待って"),
+            ("話いて", "話して"),
+            ("話って", "話して"),
+            ("泳いて", "泳いで"),
+            ("死って", "死んで"),
+            ("帰て", "帰って"),
+            ("入て", "入って"),
+            ("見って", "見て"),
+            ("食べって", "食べて"),
+            ("しって", "して"),
+            ("書ってください", "書いてください"),
+            ("行いてから", "行ってから"),
+            ("食べっています", "食べています"),
+            ("安いで", "安くて"),
+            ("静かくて", "静かで"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "unit6"),
+                GradeOutcome::Incorrect,
+                "{input} must not be forgiven against {target}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_unit6_te_form_correct_answers_stay_correct() {
+        for (slug, answer, input) in [
+            ("te-form", "来て、", "来て、"),
+            ("te-form", "来て、", "きて、"),
+            ("te-form", "行って、", "行って、"),
+            ("te-form", "行って、", "いって、"),
+            ("te-form", "書いて、", "かいて、"),
+            ("te-form", "飲んで、", "のんで、"),
+            ("te-form", "食べて、", "たべて、"),
+            ("te-form", "して、", "して、"),
+            ("te-kudasai", "書いてください", "かいてください"),
+            ("te-kudasai", "来てください", "きてください"),
+            ("te-kudasai", "飲んでください", "のんでください"),
+            ("te-kudasai", "待ってください", "まってください"),
+            ("te-kara", "来てから", "きてから"),
+            ("te-kara", "食べてから", "たべてから"),
+            ("te-kara", "飲んでから", "のんでから"),
+            ("te-kara", "帰ってから", "かえってから"),
+            ("adj-te", "安くて", "やすくて"),
+            ("adj-te", "新しくて", "あたらしくて"),
+            ("adj-te", "静かで", "しずかで"),
+            ("adj-te", "学生で", "がくせいで"),
+            ("te-iru", "結婚しています", "けっこんしています"),
+            ("te-iru", "知っています", "しっています"),
+            ("te-mo-ii", "てもいいです", "てもいいです"),
+            ("te-mo-ii", "てもいいです", "てもよろしいです"),
+            ("te-mo-ii", "てもよろしいです", "てもよろしいです"),
+            ("te-mo-ii", "てもよろしいです", "てもいいです"),
+            ("te-wa-ikenai", "てはいけません", "てはいけません"),
+            ("te-wa-ikenai", "ではいけません", "ではいけません"),
+        ] {
+            assert!(
+                matches!(grade_seed_card(slug, answer, input), GradeOutcome::Correct { .. }),
+                "{slug}: {input} should be Correct against {answer}"
+            );
+        }
+        // Plain てもいい / でもいい keep register AlmostRight (consistent with te-iru / te-wa-ikenai).
+        for (input, target) in [("てもいい", "てもいいです"), ("でもいい", "でもいいです")] {
+            match grade_answer(input, target, &[], "te-mo-ii register") {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+                other => panic!("expected register AlmostRight for {input} vs {target}, got {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn test_unit6_te_form_boundary_incorrect() {
+        for (input, target) in [
+            ("行きて", "行って"),
+            ("かいて", "かって"),
+            ("待て", "待って"),
+            ("くてください", "きてください"),
+            ("帰りて", "帰って"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "unit6 boundary"),
+                GradeOutcome::Incorrect,
+                "{input} must hard-fail against {target}"
+            );
+            assert!(
+                is_te_form_boundary_error(&normalize_jp(input), &normalize_jp(target))
+                    || is_known_incorrect_form(
+                        &normalize_jp(input),
+                        &[normalize_jp(target)]
+                    ),
+                "{input} vs {target} should trip te-boundary or known-incorrect"
+            );
+        }
+    }
+
+    #[test]
+    fn test_unit6_te_form_boundary_correct_no_regression() {
+        // Accepted kana alts must stay Correct (matched before boundary hard-fail).
+        assert!(matches!(
+            grade_answer("かいて", "書いて", &["かいて".into()], "write te"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer("しって", "知って", &["しって".into()], "know te"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer("きて", "来て", &["きて".into()], "come te"),
+            GradeOutcome::Correct { .. }
+        ));
+        // Same-script accepted forms are not boundary errors.
+        assert!(!is_te_form_boundary_error(
+            &normalize_jp("かいて"),
+            &normalize_jp("かいて")
+        ));
+        assert!(!is_te_form_boundary_error(
+            &normalize_jp("しって"),
+            &normalize_jp("しって")
+        ));
+        assert!(!is_te_form_boundary_error(
+            &normalize_jp("きて"),
+            &normalize_jp("きて")
+        ));
+        assert!(!is_te_form_boundary_error(
+            &normalize_jp("いって"),
+            &normalize_jp("いって")
+        ));
+    }
+
+    #[test]
+    fn test_te_boundary_skips_non_verb_fixed_expressions() {
+        for (input, target) in [
+            ("おかけで", "おかげで"),
+            ("にとて", "にとって"),
+            ("あどで", "あとで"),
+            ("によて", "によって"),
+        ] {
+            assert!(
+                !is_te_form_boundary_error(&normalize_jp(input), &normalize_jp(target)),
+                "{target} must not trip te-boundary for typo {input}"
+            );
+            match grade_answer(input, target, &[], "non-verb te-tail") {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(
+                    category, "typo",
+                    "{input} vs {target} should keep typo AlmostRight"
+                ),
+                other => panic!("expected typo AlmostRight for {input} vs {target}, got {other:?}"),
+            }
+        }
+        // Leading の + fixed expression is also exempt from te-boundary hard-fail.
+        assert!(!is_te_form_boundary_error(
+            &normalize_jp("のあどで"),
+            &normalize_jp("のあとで")
+        ));
+        // Dakuten-only exemption: wrong leading particle stays Incorrect (not typo).
+        for (input, target) in [
+            ("をついて", "について"),
+            ("がとって", "にとって"),
+            ("をよって", "によって"),
+            ("あので", "あとで"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "particle swap"),
+                GradeOutcome::Incorrect,
+                "{input} vs {target} must stay Incorrect (not typo)"
+            );
+        }
+        // 落として is a real te-form — exemption must NOT use bare ends_with("として").
+        assert!(
+            !is_te_boundary_non_verb_expression(&normalize_jp("落として")),
+            "落として must not be treated as a non-verb fixed expression"
         );
     }
 

@@ -478,8 +478,14 @@ pub fn match_pattern_against_analysis(
     let pat_norm = normalize_grammar_form(cleaned);
     let tokens = &analysis.tokens;
 
+    // Casual contracted 〜てる / 〜でる must NOT match via reading/lemma of 出る (でる) or 照る (てる).
+    // Only tag real te-iru contractions: verb て/で-form + る (食べてる / 読んでる / 出てる).
+    if cleaned == "てる" || cleaned == "でる" {
+        return match_contracted_te_iru(cleaned, tokens);
+    }
+
     // Strategy 1: Single-token exact surface, lemma, reading (len >= 2), or verb inflectional suffix
-    for tok in tokens {
+    for (idx, tok) in tokens.iter().enumerate() {
         if tok.pos == "punctuation" {
             continue;
         }
@@ -504,10 +510,45 @@ pub fn match_pattern_against_analysis(
         {
             return Some(suffix.to_string());
         }
+
+        // い-adj くて / しくて linking (安くて, 新しくて) — skip negative-te なくて auxiliaries
+        if (cleaned == "くて" || cleaned == "しくて")
+            && tok.pos == "i-adj"
+            && tok.surface.ends_with(cleaned)
+            && !tok.surface.ends_with("なくて")
+        {
+            return Some(cleaned.to_string());
+        }
+
+        // Verb て/で clause linking before 、 (起きて、 / 飲んで、). Requires the comma so
+        // てください / てから are not tagged. Bare して without 、 would false-match those.
+        if (cleaned == "て、" || cleaned == "で、") && tok.pos == "verb" {
+            let te_ok = cleaned == "て、" && tok.surface.ends_with('て');
+            let de_ok = cleaned == "で、"
+                && tok.surface.ends_with('で')
+                && !tok.surface.ends_with("ないで");
+            if (te_ok || de_ok)
+                && tokens
+                    .get(idx + 1)
+                    .is_some_and(|n| n.pos == "punctuation" && n.surface == "、")
+            {
+                return Some(cleaned.to_string());
+            }
+        }
+    }
+
+    // `て、` / `で、` are fully handled above (verb-only + trailing 、). Do not fall
+    // through to Strategy 2: cleaned_core "で"/"て" would false-match particle で/て + 、
+    // (駅で、 / 静かで、 / あとで、).
+    if cleaned == "て、" || cleaned == "で、" {
+        return None;
     }
 
     // Strategy 2: Contiguous multi-token spans (1..=6 tokens)
     let max_span = 6usize;
+    let pattern_wants_comma = cleaned.ends_with('、');
+    let cleaned_core = cleaned.strip_suffix('、').unwrap_or(cleaned);
+    let pat_norm_core = normalize_grammar_form(cleaned_core);
     for i in 0..tokens.len() {
         if tokens[i].pos == "punctuation" {
             continue;
@@ -537,14 +578,30 @@ pub fn match_pattern_against_analysis(
             let span_norm = normalize_grammar_form(&span_surface);
             let lemma_tail_norm = normalize_grammar_form(&span_lemma_tail);
 
-            // Direct span equality
-            if span_surface == cleaned
-                || span_lemma_tail == cleaned
-                || span_norm == pat_norm
-                || lemma_tail_norm == pat_norm
-                || (pat_chars >= 2 && span_reading == cleaned)
-            {
-                return Some(span_surface);
+            // Direct span equality (Option A: patterns ending in 、 may consume one trailing 、)
+            let core_hit = span_surface == cleaned_core
+                || span_lemma_tail == cleaned_core
+                || span_norm == pat_norm_core
+                || lemma_tail_norm == pat_norm_core
+                || (cleaned_core.chars().count() >= 2 && span_reading == cleaned_core);
+            if core_hit {
+                // ない + で/て + ください (particle-split) is "please don't", not てください
+                let naide_kudasai = (cleaned_core == "でください" || cleaned_core == "てください")
+                    && (span_surface == "でください" || span_surface == "てください")
+                    && i > 0
+                    && tokens[i - 1].surface.ends_with("ない");
+                if !naide_kudasai {
+                    if pattern_wants_comma {
+                        if let Some(next) = tokens.get(j + 1)
+                            && next.pos == "punctuation"
+                            && next.surface == "、"
+                        {
+                            return Some(format!("{span_surface}、"));
+                        }
+                    } else {
+                        return Some(span_surface);
+                    }
+                }
             }
 
             // First-token verb inflectional suffix + rest of span
@@ -559,6 +616,13 @@ pub fn match_pattern_against_analysis(
                 && let Some(first_suffix) =
                     extract_verb_inflection_suffix(&tokens[i].surface, &tokens[i].lemma)
             {
+                // ないでください is "please don't" — do not tag as て/でください
+                if (cleaned == "でください" || cleaned == "てください")
+                    && first_suffix.ends_with("ないで")
+                {
+                    continue;
+                }
+
                 let rest_surface = &span_surface[tokens[i].surface.len()..];
                 let rest_lemma_tail = &span_lemma_tail[tokens[i].surface.len()..];
 
@@ -573,6 +637,12 @@ pub fn match_pattern_against_analysis(
                 for &boundary in &["なければ", "て", "で", "た", "だ", "たい", "たく", "たかっ"]
                 {
                     if first_suffix.ends_with(boundary) {
+                        if (cleaned == "でください" || cleaned == "てください")
+                            && boundary == "で"
+                            && first_suffix.ends_with("ないで")
+                        {
+                            continue;
+                        }
                         let b_surface = format!("{boundary}{rest_surface}");
                         let b_lemma = format!("{boundary}{rest_lemma_tail}");
                         if matches_grammar_tail(&b_surface, &b_lemma, cleaned, &pat_norm) {
@@ -588,6 +658,15 @@ pub fn match_pattern_against_analysis(
     // (>= 4 chars, or >= 3 chars containing kanji) so short patterns never false-match.
     let has_kanji = cleaned.chars().any(is_kanji);
     if (pat_chars >= 4 || (pat_chars >= 3 && has_kanji)) && plain_text.contains(cleaned) {
+        // Avoid tagging ないでください as で/てください via bare substring.
+        if (cleaned == "でください" || cleaned == "てください")
+            && plain_text.contains(&format!("ない{cleaned}"))
+            && !plain_text
+                .match_indices(cleaned)
+                .any(|(idx, _)| !plain_text[..idx].ends_with("ない"))
+        {
+            return None;
+        }
         return Some(cleaned.to_string());
     }
 
@@ -685,14 +764,17 @@ fn normalize_grammar_form(s: &str) -> String {
         ("てしまいます", "てしまう"),
         ("でしまいました", "でしまう"),
         ("でしまった", "でしまう"),
+        ("ていませんでした", "ている"),
         ("ていました", "ている"),
         ("ていません", "ている"),
         ("ています", "ている"),
         ("ていた", "ている"),
         ("ていない", "ている"),
+        ("でいませんでした", "でいる"),
         ("でいました", "でいる"),
         ("でいません", "でいる"),
         ("でいます", "でいる"),
+        ("でいない", "でいる"),
         ("でいた", "でいる"),
         ("ておきました", "ておく"),
         ("ておきます", "ておく"),
@@ -705,7 +787,14 @@ fn normalize_grammar_form(s: &str) -> String {
         ("たことがない", "たことがある"),
         ("てもいいです", "てもいい"),
         ("てもいいですか", "てもいい"),
+        ("てもよろしいです", "てもいい"),
         ("てもよろしいですか", "てもいい"),
+        ("でもいいです", "でもいい"),
+        ("でもいいですか", "でもいい"),
+        ("てはいけませんでした", "てはいけない"),
+        ("ではいけませんでした", "ではいけない"),
+        ("てはいけません", "てはいけない"),
+        ("ではいけません", "ではいけない"),
         ("つもりでした", "つもりだ"),
         ("つもりだった", "つもりだ"),
         ("つもりです", "つもりだ"),
@@ -769,6 +858,53 @@ fn is_desiderative_suffix(suffix: &str) -> bool {
         || suffix.ends_with("たくない")
         || suffix.ends_with("たかった")
         || suffix.ends_with("たくなかった")
+}
+
+/// Match casual contracted 〜てる / 〜でる (て-form + いる → てる).
+/// Rejects bare 出る / 照る whose readings are でる / てる.
+fn match_contracted_te_iru(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
+    let want_de = cleaned == "でる";
+    for (i, tok) in tokens.iter().enumerate() {
+        if tok.pos != "verb" {
+            continue;
+        }
+
+        // Split tokenization: [食べて, る] / [読んで, る] / [出て, る]
+        if let Some(next) = tokens.get(i + 1)
+            && next.surface == "る"
+        {
+            let ends_te = tok.surface.ends_with('て');
+            let ends_de = tok.surface.ends_with('で') && !tok.surface.ends_with("ないで");
+            if (want_de && ends_de) || (!want_de && ends_te) {
+                return Some(cleaned.to_string());
+            }
+            continue;
+        }
+
+        // Single-token contraction: 食べてる / 読んでる / 出てる (not dictionary 出る/照る)
+        if tok.surface == tok.lemma || tok.surface == "出る" || tok.surface == "照る" {
+            continue;
+        }
+        let ends_ok = if want_de {
+            tok.surface.ends_with("でる")
+        } else {
+            tok.surface.ends_with("てる")
+        };
+        if !ends_ok {
+            continue;
+        }
+        if let Some(suffix) = extract_verb_inflection_suffix(&tok.surface, &tok.lemma) {
+            let suf_ok = if want_de {
+                suffix == "でる" || suffix.ends_with("でる")
+            } else {
+                suffix == "てる" || suffix.ends_with("てる")
+            };
+            if suf_ok {
+                return Some(cleaned.to_string());
+            }
+        }
+    }
+    None
 }
 
 /// Extract the inflectional kana suffix of an inflected verb relative to its lemma.
@@ -3002,6 +3138,19 @@ mod tests {
         check_match("生活が大変なわけではありません。", "わけではない");
         check_match("遅れるわけにはいきません。", "わけにはいかない");
         check_match("日本へ行きたいです。", "たい");
+        check_match("今日は忙しくて休めません。", "くて");
+        check_match("安くておいしいです。", "くて");
+        check_match("新しくて面白いです。", "しくて");
+        check_match("部屋は静かできれいです。", "静かできれい");
+        check_match("今日は忙しいです。でも、明日は暇です。", "でも、");
+        check_match("宿題をして、遊びます。", "て、");
+        check_match("お茶を飲んで、休みます。", "で、");
+        check_match("ここで写真を撮ってもいいです。", "てもいいです");
+        check_match("ここでお酒を飲んでもいいです。", "でもいいです");
+        check_match("ここで走ってはいけません。", "てはいけない");
+        check_match("ここで食べてはいけない。", "てはいけません");
+        check_match("食べちゃいけないよ。", "ちゃいけない");
+        check_match("水を飲んでください。", "でください");
 
         // False-positive avoidance
         check_no_match("台風が近づいている。", "たい");
@@ -3009,6 +3158,35 @@ mod tests {
         check_no_match("頭が痛いです。", "たい");
         check_no_match("昨日の荷物です。", "のに");
         check_no_match("まだ分からない漢字があります。", "から");
+        check_no_match("行かなくていいです。", "くて");
+        check_no_match("ここに入らないでください。", "でください");
+        // Bare て/で without 、 must not tag てください / てから
+        check_no_match("起きてください。", "て、");
+        check_no_match("してから遊びます。", "て、");
+        // Particle/na-adj で、 must not false-tag te-form's で、
+        check_no_match("駅で、友達に会いました。", "で、");
+        check_no_match("部屋は静かで、きれいです。", "で、");
+        check_no_match("仕事のあとで、会います。", "で、");
+        // Compact 静かで would false-hit 静かでした — keep compound patterns only
+        check_no_match("静かでした。", "静かできれい");
+        // Casual contracted te-iru / formal permission still detectable
+        check_match("今ご飯を食べてる。", "てる");
+        check_match("本を読んでる。", "でる");
+        check_match("写真を撮ってもかまいません。", "てもかまいません");
+        // 出る / 照る must not false-tag via reading でる / てる
+        check_no_match("毎朝七時に家を出ます。", "でる");
+        check_no_match("家を出る。", "でる");
+        check_no_match("日が照る。", "てる");
+        // 出てる (出る → 出て + る) is a real contraction — tags via てる, not bare 出る
+        check_match("もう家を出てる。", "てる");
+        // te-iru negatives / pasts via normalize → ている/でいる (reader detection)
+        check_match("まだ結婚していません。", "ています");
+        check_match("まだ東京に住んでいません。", "でいます");
+        check_match("昨日は雨が降っていませんでした。", "ています");
+        check_match("その時は東京に住んでいませんでした。", "でいます");
+        check_match("まだその本を読んでいない。", "ています");
+        check_match("まだ東京に住んでいない。", "でいます");
+        check_match("先週まで東京に住んでいた。", "でいます");
     }
 
     #[test]

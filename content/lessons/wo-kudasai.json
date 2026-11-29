@@ -93,6 +93,15 @@
   ],
   "contrasts": [
     {
+      "other_slug": "te-kudasai",
+      "label": "をください vs てください",
+      "summary": "Nをください asks for a thing. てください asks for an action.",
+      "ex_a_ruby": "メニューをください。",
+      "ex_a_en": "A menu, please.",
+      "ex_b_ruby": "このメニューを[見|み]てください。",
+      "ex_b_en": "Please look at this menu."
+    },
+    {
       "other_slug": null,
       "label": "を + verb vs を + ください",
       "summary": "コーヒーを飲みます says what you do. コーヒーをください asks someone to give it to you.",

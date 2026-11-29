@@ -1,0 +1,280 @@
+{
+  "meaning": "〜てください · please do (polite request)",
+  "gist": "Attach ください to a verb's て-form to ask someone to do something: [座|すわ]ってください / [読|よ]んでください / [書|か]いてください. After んで forms the sound is でください: [飲|の]んでください. This asks for an action. Nをください asks for a thing instead.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "て + ください",
+        "Vて + ください",
+        "[座|すわ]ってください。"
+      ],
+      [
+        "んで + ください",
+        "Vんで + ください",
+        "[読|よ]んでください。 / [飲|の]んでください。"
+      ],
+      [
+        "いて / いで",
+        "Vいて / Vいで + ください",
+        "[書|か]いてください。 / [泳|およ]いでください。"
+      ],
+      [
+        "して / [来|き]て",
+        "して / [来|き]て + ください",
+        "[宿題|しゅくだい]をしてください。 / [八時|はちじ]に[来|き]てください。"
+      ],
+      [
+        "[行|い]く",
+        "[行|い]って + ください",
+        "[駅|えき]まで[行|い]ってください。"
+      ],
+      [
+        "Softer ask",
+        "Vて + くださいませんか",
+        "[少|すこ]し[待|ま]ってくださいませんか。"
+      ]
+    ],
+    "note": "ください here follows a て-form and asks for an action. Do not put を before ください for verbs (×[読|よ]んでをください). Nをください is a different pattern for things. てくださいませんか softens the request; bare command forms are not classroom targets yet."
+  },
+  "explanation": "てください is the polite \"please do 〜\" request. Take the て-form you already know and add ください: [座|すわ]ってください, [書|か]いてください, [見|み]てください. After んで the request still uses ください, so you hear [読|よ]んでください / [飲|の]んでください. Irregular forms work the same way: してください, [来|き]てください. [行|い]く keeps its special て-form: [行|い]ってください. For a softer ask, add ませんか: [少|すこ]し[待|ま]ってくださいませんか. This lesson is about asking for actions. Asking for an object still uses Nをください: [水|みず]をください.",
+  "senses": [
+    {
+      "label": "Basic request",
+      "body": "Vて + ください asks someone to do the action.",
+      "example_ruby": "[座|すわ]ってください。",
+      "example_en": "Please sit down."
+    },
+    {
+      "label": "んでください",
+      "body": "After んで forms, keep ください: [読|よ]んでください.",
+      "example_ruby": "この[本|ほん]を[読|よ]んでください。",
+      "example_en": "Please read this book."
+    },
+    {
+      "label": "Classroom / service requests",
+      "body": "Common on signs and in class.",
+      "example_ruby": "[名前|なまえ]を[書|か]いてください。",
+      "example_en": "Please write your name."
+    },
+    {
+      "label": "する / 来る",
+      "body": "してください and [来|き]てください.",
+      "example_ruby": "[宿題|しゅくだい]をしてください。",
+      "example_en": "Please do the homework."
+    },
+    {
+      "label": "Softer てくださいませんか",
+      "body": "Same request, gentler and more tentative.",
+      "example_ruby": "[少|すこ]し[待|ま]ってくださいませんか。",
+      "example_en": "Could you wait a little, please?"
+    },
+    {
+      "label": "行く → 行ってください",
+      "body": "Keep the special て-form of [行|い]く.",
+      "example_ruby": "[駅|えき]まで[行|い]ってください。",
+      "example_en": "Please go as far as the station."
+    }
+  ],
+  "register_context": "てください is the default polite request for class, shops, and notices. すみません often comes first: すみません、もう[一度|いちど][言|い]ってください. てくださいませんか sounds softer and more careful. Strong bare commands exist in Japanese but are not taught as learner targets here — stay with てください.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[読|よ]んでをください。",
+      "right_ruby": "[読|よ]んでください。",
+      "why": "Action requests take てください directly. を belongs with nouns in Nをください, not after a て-form."
+    },
+    {
+      "wrong_ruby": "[読|よ]みますください。",
+      "right_ruby": "[読|よ]んでください。",
+      "why": "ください attaches to the て-form, not to ます."
+    },
+    {
+      "wrong_ruby": "[行|い]いてください。",
+      "right_ruby": "[行|い]ってください。",
+      "why": "行く → 行って, then ください. ×行いてください copies the regular く pattern."
+    },
+    {
+      "wrong_ruby": "[水|みず]を[飲|の]んでをください。",
+      "right_ruby": "[水|みず]を[飲|の]んでください。",
+      "why": "を marks the object of 飲む. Do not add another を before ください."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "wo-kudasai",
+      "label": "てください vs をください",
+      "summary": "てください asks for an action. Nをください asks someone to give you a thing.",
+      "ex_a_ruby": "このメニューを[見|み]てください。",
+      "ex_a_en": "Please look at this menu.",
+      "ex_b_ruby": "メニューをください。",
+      "ex_b_en": "A menu, please."
+    },
+    {
+      "other_slug": null,
+      "label": "てください vs てくださいませんか",
+      "summary": "てください is the standard polite request. てくださいませんか softens it.",
+      "ex_a_ruby": "[窓|まど]を[開|あ]けてください。",
+      "ex_a_en": "Please open the window.",
+      "ex_b_ruby": "[窓|まど]を[開|あ]けてくださいませんか。",
+      "ex_b_en": "Could you open the window, please?"
+    },
+    {
+      "other_slug": null,
+      "label": "Request vs stating your own action",
+      "summary": "てください asks someone else to act. A plain ます sentence states what you do. Strong bare command forms exist later — stay with てください for requests now.",
+      "ex_a_ruby": "[座|すわ]ってください。",
+      "ex_a_en": "Please sit down.",
+      "ex_b_ruby": "ここに[座|すわ]ります。",
+      "ex_b_en": "I'll sit here."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[座|すわ]ってください。",
+      "english": "Please sit down.",
+      "note": "basic request"
+    },
+    {
+      "ruby": "この[本|ほん]を[読|よ]んでください。",
+      "english": "Please read this book.",
+      "note": "んでください"
+    },
+    {
+      "ruby": "[名前|なまえ]を[書|か]いてください。",
+      "english": "Please write your name.",
+      "note": "いてください"
+    },
+    {
+      "ruby": "コーヒーを[飲|の]んでください。",
+      "english": "Please drink the coffee.",
+      "note": "object + てください"
+    },
+    {
+      "ruby": "[宿題|しゅくだい]をしてください。",
+      "english": "Please do the homework.",
+      "note": "する → して"
+    },
+    {
+      "ruby": "[八時|はちじ]に[来|き]てください。",
+      "english": "Please come at eight.",
+      "note": "来る → 来て"
+    },
+    {
+      "ruby": "[駅|えき]まで[行|い]ってください。",
+      "english": "Please go as far as the station.",
+      "note": "行く → 行って"
+    },
+    {
+      "ruby": "[少|すこ]し[待|ま]ってくださいませんか。",
+      "english": "Could you wait a little, please?",
+      "note": "softer request"
+    },
+    {
+      "ruby": "もう[一度|いちど][言|い]ってください。",
+      "english": "Please say it one more time.",
+      "note": "classroom phrase"
+    },
+    {
+      "ruby": "[窓|まど]を[開|あ]けてください。",
+      "english": "Please open the window.",
+      "note": "ru-verb request"
+    },
+    {
+      "ruby": "すみません、[写真|しゃしん]を[撮|と]ってください。",
+      "english": "Excuse me, please take a photo.",
+      "note": "すみません + request"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "すみません、もう[一度|いちど][言|い]ってください。",
+      "english": "Excuse me, please say that one more time."
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。「[名前|なまえ]をここに[書|か]いてください。」",
+      "english": "Sure. \"Please write your name here.\""
+    },
+    {
+      "speaker": "A",
+      "ruby": "[漢字|かんじ]も[書|か]きますか。",
+      "english": "Should I write kanji too?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、ローマ[字|じ]で[書|か]いてください。",
+      "english": "No, please write it in romaji."
+    },
+    {
+      "speaker": "A",
+      "ruby": "わかりました。ペンを[貸|か]してください。",
+      "english": "Understood. Please lend me a pen."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "読む → please read.",
+      "options": [
+        "読みますください",
+        "読んでください",
+        "読んでをください"
+      ],
+      "answer_idx": 1,
+      "why": "て-form + ください: 読んでください."
+    },
+    {
+      "prompt": "行く → please go (to the station).",
+      "options": [
+        "行いてください",
+        "行きてください",
+        "行ってください"
+      ],
+      "answer_idx": 2,
+      "why": "行く → 行ってください."
+    },
+    {
+      "prompt": "Water, please. (ask for the thing)",
+      "options": [
+        "水を飲んでください",
+        "水をください",
+        "水くださいて"
+      ],
+      "answer_idx": 1,
+      "why": "Asking for a thing uses Nをください."
+    },
+    {
+      "prompt": "Please drink the water. (ask for the action)",
+      "options": [
+        "水をください",
+        "水を飲んでください",
+        "水を飲みますください"
+      ],
+      "answer_idx": 1,
+      "why": "Action request needs the verb: 飲んでください."
+    },
+    {
+      "prompt": "Fix: 書いてをください。",
+      "options": [
+        "書いてください。",
+        "書きましてください。",
+        "書くください。"
+      ],
+      "answer_idx": 0,
+      "why": "No を between て and ください."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-form"
+    ],
+    "next": [
+      "te-iru"
+    ]
+  },
+  "lesson_version": 1
+}

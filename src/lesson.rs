@@ -478,12 +478,17 @@ mod tests {
             "to-with",
             "contrast-ni-de",
             "contrast-ni-he",
+            "te-form",
+            "soshite-sorekara",
+            "te-kudasai",
+            "te-kara",
+            "adj-te",
         ] {
             assert!(
                 lessons.contains_key(slug),
                 "missing embedded lesson '{slug}'"
             );
         }
-        assert_eq!(lessons.len(), 68);
+        assert_eq!(lessons.len(), 73);
     }
 }

@@ -1,158 +1,191 @@
 {
-  "meaning": "is doing · is in the state of · does regularly",
-  "gist": "て-form + いる (\"to be, to exist\"). いる places the action — or the result of a change — in the present moment. Whether it reads as \"-ing\" or \"is in the state of\" depends on the verb: activity verbs ([食|た]べる, [読|よ]む, [降|ふ]る) give \"-ing\"; change-of-state verbs ([結婚|けっこん]する, [知|し]る, [着|つ]く, [開|あ]く) give \"is in the resulting state\".",
+  "meaning": "〜ています · is doing / is in the state of",
+  "gist": "て-form + います. With activity verbs it means ongoing action: [今|いま]、[食|た]べています. With change-of-state verbs it means the result still holds: [結婚|けっこん]しています, [住|す]んでいます, [知|し]っています. Past continuous is ていました. The negative of [知|し]っています is [知|し]りません — not ×[知|し]っていません.",
   "formation": {
     "columns": [
       "Verb type",
-      "Dictionary → て-form",
-      "Plain",
+      "て-form",
       "Polite",
-      "Negative (polite)",
-      "Past (polite)"
+      "Negative",
+      "Past"
     ],
     "rows": [
       [
         "Godan う・つ・る",
-        "[買|か]う → [買|か]って",
-        "[買|か]っている",
+        "[買|か]って",
         "[買|か]っています",
         "[買|か]っていません",
         "[買|か]っていました"
       ],
       [
         "Godan む・ぶ・ぬ",
-        "[飲|の]む → [飲|の]んで",
-        "[飲|の]んでいる",
+        "[飲|の]んで",
         "[飲|の]んでいます",
         "[飲|の]んでいません",
         "[飲|の]んでいました"
       ],
       [
-        "Godan く (行く → 行って is the exception)",
-        "[書|か]く → [書|か]いて",
-        "[書|か]いている",
+        "Godan く",
+        "[書|か]いて",
         "[書|か]いています",
         "[書|か]いていません",
         "[書|か]いていました"
       ],
       [
         "Godan ぐ",
-        "[泳|およ]ぐ → [泳|およ]いで",
-        "[泳|およ]いでいる",
+        "[泳|およ]いで",
         "[泳|およ]いでいます",
         "[泳|およ]いでいません",
         "[泳|およ]いでいました"
       ],
       [
         "Godan す",
-        "[話|はな]す → [話|はな]して",
-        "[話|はな]している",
+        "[話|はな]して",
         "[話|はな]しています",
         "[話|はな]していません",
         "[話|はな]していました"
       ],
       [
         "Ichidan",
-        "[食|た]べる → [食|た]べて",
-        "[食|た]べている",
+        "[食|た]べて",
         "[食|た]べています",
         "[食|た]べていません",
         "[食|た]べていました"
       ],
       [
         "Irregular",
-        "する → して / [来|く]る → [来|き]て",
-        "している / [来|き]ている",
+        "して / [来|き]て",
         "しています / [来|き]ています",
         "していません / [来|き]ていません",
         "していました / [来|き]ていました"
       ]
     ],
-    "note": "Casual speech drops the い: 食べている → 食べてる, 飲んでいる → 飲んでる, ています → てます, ていない → てない, ていた → てた."
+    "note": "Attach います to the て-form you already know. [知|し]っています is special: its negative is [知|し]りません, not ×[知|し]っていません."
   },
-  "explanation": "ている describes a situation that is currently true. With activities it is the English \"-ing\": 今、雨が降っています (\"it is raining\"). With verbs that mean a change ([結婚|けっこん]する \"get married\", [住|す]む \"take up residence\", [知|し]る \"come to know\") it describes the state after the change: 結婚しています means \"is married\", not \"is getting married\". It also frames a routine you are currently in the middle of — 毎朝走っています \"I've been running every morning (these days)\". If the action is finished and nothing about it still holds now, use the past: 昨日、本を読みました.",
+  "explanation": "ています describes a situation that is true right now. With activities it matches English \"-ing\": [今|いま]、[雨|あめ]が[降|ふ]っています. With verbs that name a change — [結婚|けっこん]する, [住|す]む, [知|し]る — it names the state after the change: [結婚|けっこん]しています means \"is married,\" not \"is getting married.\" [東京|とうきょう]に[住|す]んでいます means \"I live in Tokyo.\" [知|し]っています means \"I know\"; to say you do not know, use [知|し]りません. ています can also frame a current routine: [毎朝|まいあさ][走|はし]っています. If the action is finished and nothing about it still holds, use the past: [昨日|きのう]、[本|ほん]を[読|よ]みました. Past continuous uses ていました: [昨日|きのう]の[夜|よる]、[雨|あめ]が[降|ふ]っていました.",
   "senses": [
     {
       "label": "Action in progress",
-      "body": "",
-      "example_ruby": "[姉|あね]は[今|いま]、[台所|だいどころ]で[料理|りょうり]をしている。",
+      "body": "Activity verbs + ています = happening right now.",
+      "example_ruby": "[姉|あね]は[今|いま]、[台所|だいどころ]で[料理|りょうり]をしています。",
       "example_en": "My older sister is cooking in the kitchen right now."
     },
     {
       "label": "Resulting state",
-      "body": "Also: [電気|でんき]がついていますよ。 \"The light is on.\"",
+      "body": "After a change, ています names the state that remains.",
       "example_ruby": "[田中|たなか]さんは[結婚|けっこん]しています。",
       "example_en": "Tanaka-san is married."
     },
     {
-      "label": "Current routine / ongoing arrangement",
-      "body": "Also: [私|わたし]は[東京|とうきょう]に[住|す]んでいます。 \"I live in Tokyo.\"",
+      "label": "Live / reside",
+      "body": "[住|す]んでいます means where you live now, not the move itself.",
+      "example_ruby": "[私|わたし]は[東京|とうきょう]に[住|す]んでいます。",
+      "example_en": "I live in Tokyo."
+    },
+    {
+      "label": "Know: 知っています / 知りません",
+      "body": "Ask with [知|し]っていますか. Answer \"I don't know\" with [知|し]りません — never ×[知|し]っていません.",
+      "example_ruby": "[先生|せんせい]の[名前|なまえ]を[知|し]っていますか。—いいえ、[知|し]りません。",
+      "example_en": "Do you know the teacher's name? — No, I don't."
+    },
+    {
+      "label": "Current routine",
+      "body": "A habit you are in the middle of these days.",
       "example_ruby": "[毎朝|まいあさ]、[公園|こうえん]を[走|はし]っています。",
-      "example_en": "I run in the park every morning (these days)."
+      "example_en": "I've been running in the park every morning."
+    },
+    {
+      "label": "Past continuous ていました",
+      "body": "Something was in progress at a past time.",
+      "example_ruby": "[昨日|きのう]の[夜|よる]、[雨|あめ]が[降|ふ]っていました。",
+      "example_en": "It was raining last night."
     }
   ],
-  "register_context": "Fully neutral: ています (polite), ている (plain/writing), てる/てます (casual, い dropped). Questions: 〜ていますか / 〜てる？",
+  "register_context": "Default classroom form is ています / ていません / ていました. Questions: 〜ていますか. Soften with よ or ね: [今|いま][雨|あめ]が[降|ふ]っていますよ / [結婚|けっこん]していますね. Plain ている comes later (Unit 7).",
   "mistakes": [
     {
       "wrong_ruby": "[先生|せんせい]の[名前|なまえ]を[知|し]っていません。",
       "right_ruby": "[先生|せんせい]の[名前|なまえ]を[知|し]りません。",
-      "why": "The negative of 知っている is 知らない/知りません, not 知っていない. (\"Do you know?\" → 知っていますか; \"I don't\" → 知りません.)"
+      "why": "The negative of 知っています is 知りません, not ×知っていません. Ask 知っていますか; answer \"I don't\" with 知りません."
     },
     {
-      "wrong_ruby": "[私|わたし]は[結婚|けっこん]します。",
-      "right_ruby": "[私|わたし]は[結婚|けっこん]しています。",
-      "why": "結婚する = the event \"get married\"; the state needs ている. (Wrong form used when meaning \"I'm married\".)"
-    },
-    {
-      "wrong_ruby": "[窓|まど]が[開|あ]けています。",
-      "right_ruby": "[窓|まど]が[開|あ]いています。",
-      "why": "\"Is open\" uses intransitive 開く; 開ける + ている describes someone doing the opening."
+      "wrong_ruby": "[今|いま]、[本|ほん]を[読|よ]みています。",
+      "right_ruby": "[今|いま]、[本|ほん]を[読|よ]んでいます。",
+      "why": "読む → 読んで, then います."
     },
     {
       "wrong_ruby": "[昨日|きのう]、[本|ほん]を[読|よ]んでいます。",
       "right_ruby": "[昨日|きのう]、[本|ほん]を[読|よ]みました。",
-      "why": "A finished past action is not ている."
+      "why": "A finished past action takes ました. Use ています only when the action or its result still holds now."
+    },
+    {
+      "wrong_ruby": "[今|いま]、ご[飯|はん]を[食|た]べいます。",
+      "right_ruby": "[今|いま]、ご[飯|はん]を[食|た]べています。",
+      "why": "います attaches to the て-form. 食べる → 食べて → 食べています."
+    },
+    {
+      "wrong_ruby": "[東京|とうきょう]に[住|す]んています。",
+      "right_ruby": "[東京|とうきょう]に[住|す]んでいます。",
+      "why": "住む → 住んで. After ん the て becomes で."
     }
   ],
   "contrasts": [
     {
       "other_slug": null,
-      "label": "ている vs 〜た",
-      "summary": "Event in the past vs state that still holds now.",
-      "ex_a_ruby": "[彼|かれ]は[去年|きょねん][結婚|けっこん]した。",
-      "ex_a_en": "He got married last year (event)",
-      "ex_b_ruby": "[彼|かれ]は[結婚|けっこん]している。",
-      "ex_b_en": "He is married (state now)"
+      "label": "ました (event) vs ています (state now)",
+      "summary": "ました names a completed event. ています names a state that still holds.",
+      "ex_a_ruby": "[彼|かれ]は[去年|きょねん][結婚|けっこん]しました。",
+      "ex_a_en": "He got married last year (event).",
+      "ex_b_ruby": "[彼|かれ]は[結婚|けっこん]しています。",
+      "ex_b_en": "He is married (state now)."
     },
     {
       "other_slug": null,
-      "label": "ている vs plain ます",
-      "summary": "General habit vs current routine you are in the middle of.",
+      "label": "ます (habit) vs ています (current routine)",
+      "summary": "ます states a general habit. ています frames a routine you are in the middle of these days.",
       "ex_a_ruby": "[毎日|まいにち][走|はし]ります。",
-      "ex_a_en": "I run every day (general habit)",
+      "ex_a_en": "I run every day (general habit).",
       "ex_b_ruby": "[毎朝|まいあさ][走|はし]っています。",
-      "ex_b_en": "I've been running every morning (current routine)"
+      "ex_b_en": "I've been running every morning (current routine)."
     },
     {
       "other_slug": null,
-      "label": "ている vs 〜てある",
-      "summary": "Neutral fact vs intentional state left by someone.",
-      "ex_a_ruby": "[窓|まど]が[開|あ]いている。",
-      "ex_a_en": "The window is open (neutral fact)",
-      "ex_b_ruby": "[窓|まど]が[開|あ]けてある。",
-      "ex_b_en": "The window has been opened (on purpose, e.g. for fresh air)"
+      "label": "ました vs ていました",
+      "summary": "ました finishes the action. ていました says it was in progress at that past time.",
+      "ex_a_ruby": "[昨日|きのう]の[夜|よる]、[雨|あめ]が[降|ふ]りました。",
+      "ex_a_en": "It rained last night (it happened).",
+      "ex_b_ruby": "[昨日|きのう]の[夜|よる]、[雨|あめ]が[降|ふ]っていました。",
+      "ex_b_en": "It was raining last night (in progress then)."
+    },
+    {
+      "other_slug": null,
+      "label": "結婚します (event) vs 結婚しています (state)",
+      "summary": "結婚します is the event \"get married.\" 結婚しています means \"is married.\"",
+      "ex_a_ruby": "[私|わたし]は[来年|らいねん][結婚|けっこん]します。",
+      "ex_a_en": "I will get married next year (event).",
+      "ex_b_ruby": "[私|わたし]は[結婚|けっこん]しています。",
+      "ex_b_en": "I am married (state)."
+    },
+    {
+      "other_slug": null,
+      "label": "かけます vs かけています (wearing)",
+      "summary": "かけます sounds like putting on; かけています means \"is wearing.\"",
+      "ex_a_ruby": "[田中|たなか]さんはめがねをかけます。",
+      "ex_a_en": "Tanaka-san puts on glasses (habit / future).",
+      "ex_b_ruby": "[田中|たなか]さんはめがねをかけています。",
+      "ex_b_en": "Tanaka-san is wearing glasses (state)."
     }
   ],
   "examples": [
     {
       "ruby": "[今|いま]、[雨|あめ]が[降|ふ]っています。",
       "english": "It's raining now.",
-      "note": "polite · ongoing"
+      "note": "ongoing action"
     },
     {
-      "ruby": "[姉|あね]は[今|いま]、[台所|だいどころ]で[料理|りょうり]をしている。",
+      "ruby": "[姉|あね]は[今|いま]、[台所|だいどころ]で[料理|りょうり]をしています。",
       "english": "My older sister is cooking in the kitchen now.",
-      "note": "plain · ongoing"
+      "note": "ongoing · する verb"
     },
     {
       "ruby": "[田中|たなか]さんは[結婚|けっこん]しています。",
@@ -162,27 +195,32 @@
     {
       "ruby": "[私|わたし]は[東京|とうきょう]に[住|す]んでいます。",
       "english": "I live in Tokyo.",
-      "note": "ongoing arrangement"
+      "note": "resulting state · live"
     },
     {
-      "ruby": "[田中|たなか]さんは[眼鏡|めがね]をかけています。",
+      "ruby": "[田中|たなか]さんはめがねをかけています。",
       "english": "Tanaka-san is wearing glasses.",
-      "note": "resulting state"
+      "note": "resulting state · wear"
+    },
+    {
+      "ruby": "[先生|せんせい]の[電話番号|でんわばんごう]を[知|し]っていますか。",
+      "english": "Do you know the teacher's phone number?",
+      "note": "知っています · question"
+    },
+    {
+      "ruby": "いいえ、[知|し]りません。",
+      "english": "No, I don't know.",
+      "note": "知りません · not ×知っていません"
     },
     {
       "ruby": "[毎朝|まいあさ]、[公園|こうえん]を[走|はし]っています。",
-      "english": "I run in the park every morning (these days).",
+      "english": "I've been running in the park every morning.",
       "note": "current routine"
-    },
-    {
-      "ruby": "[傘|かさ]を[持|も]っていますか。",
-      "english": "Do you have an umbrella?",
-      "note": "question"
     },
     {
       "ruby": "[子|こ]どもたちはまだ[寝|ね]ていません。",
       "english": "The children aren't asleep yet.",
-      "note": "negative · resulting state"
+      "note": "negative · state"
     },
     {
       "ruby": "[昨日|きのう]の[夜|よる]、[雨|あめ]が[降|ふ]っていました。",
@@ -190,9 +228,9 @@
       "note": "past continuous"
     },
     {
-      "ruby": "「[何|なに]してるの？」「[本|ほん]、[読|よ]んでる。」",
-      "english": "\"What are you doing?\" \"Reading a book.\" (casual)",
-      "note": "casual · い dropped"
+      "ruby": "かさを[持|も]っていますか。",
+      "english": "Do you have an umbrella?",
+      "note": "持っています · possession"
     }
   ],
   "dialogue": [
@@ -203,37 +241,84 @@
     },
     {
       "speaker": "B",
-      "ruby": "[宿題|しゅくだい]をしています。",
-      "english": "My homework."
+      "ruby": "[宿題|しゅくだい]をしています。[木村|きむら]さんは？",
+      "english": "I'm doing homework. What about you, Kimura-san?"
     },
     {
       "speaker": "A",
-      "ruby": "お[兄|にい]さんも[宿題|しゅくだい]をしていますか。",
-      "english": "Is your brother doing homework too?"
+      "ruby": "[私|わたし]は[本|ほん]を[読|よ]んでいます。お[兄|にい]さんも[宿題|しゅくだい]をしていますか。",
+      "english": "I'm reading a book. Is your older brother doing homework too?"
     },
     {
       "speaker": "B",
       "ruby": "いいえ、[兄|あに]は[友達|ともだち]と[遊|あそ]んでいます。",
       "english": "No, he's playing with friends."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうですか。[今|いま]も[雨|あめ]が[降|ふ]っていますね。",
+      "english": "I see. It's still raining now, isn't it?"
     }
   ],
   "checks": [
     {
       "prompt": "私は先生の電話番号を（　）。",
-      "options": ["知っていません", "知りません"],
+      "options": [
+        "知っていません",
+        "知りません",
+        "知ります"
+      ],
       "answer_idx": 1,
-      "why": "The negative of 知っている is 知りません, not 知っていません."
+      "why": "The negative of 知っています is 知りません, not ×知っていません."
     },
     {
-      "prompt": "窓が（　）います。",
-      "options": ["開いて", "開けて"],
+      "prompt": "田中さんは（　）。 (He is married.)",
+      "options": [
+        "結婚します",
+        "結婚しました",
+        "結婚しています"
+      ],
+      "answer_idx": 2,
+      "why": "The state \"is married\" needs ています: 結婚しています."
+    },
+    {
+      "prompt": "今、雨が（　）。",
+      "options": [
+        "降ります",
+        "降っています",
+        "降りました"
+      ],
+      "answer_idx": 1,
+      "why": "Ongoing weather right now → 降っています."
+    },
+    {
+      "prompt": "Fix: 昨日、本を読んでいます。",
+      "options": [
+        "昨日、本を読みました。",
+        "昨日、本を読みます。",
+        "昨日、本を読んでいません。"
+      ],
       "answer_idx": 0,
-      "why": "\"Is open\" uses intransitive 開く → 開いています."
+      "why": "A finished past action takes ました, not ています."
+    },
+    {
+      "prompt": "昨日の夜、雨が（　）。 (It was raining.)",
+      "options": [
+        "降りました",
+        "降っています",
+        "降っていました"
+      ],
+      "answer_idx": 2,
+      "why": "Past continuous is ていました: 降っていました."
     }
   ],
   "related": {
-    "prerequisites": ["て-form (Dojo)"],
-    "next": ["te-shimau", "to-iu-koto-da"]
+    "prerequisites": [
+      "te-form"
+    ],
+    "next": [
+      "te-mo-ii"
+    ]
   },
   "lesson_version": 1
 }

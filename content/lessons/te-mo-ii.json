@@ -1,170 +1,198 @@
 {
-  "meaning": "may / it's okay to · (asking) may I · (granting) you may",
-  "gist": "て-form + も (\"even\") + いい (\"good/okay\"): \"it's okay even if you do X\" → permission. Asking: 〜てもいいですか / 〜てもよろしいですか. Granting: 〜てもいいですよ / 〜てもいいよ.",
+  "meaning": "〜てもいいです · may / it's okay to",
+  "gist": "て-form + も + いいです: \"it's okay even if you do X\" → permission. Ask with 〜てもいいですか. Grant with 〜てもいいです / 〜てもいいですよ. More formal ask: 〜てもよろしいですか. After で-form verbs: [飲|の]んでもいいですか.",
   "formation": {
-    "columns": ["Verb type", "て-form", "Permission (plain)", "Permission (polite)", "Asking (polite)"],
+    "columns": [
+      "Verb type",
+      "て-form",
+      "Permission",
+      "Asking"
+    ],
     "rows": [
       [
         "Godan う・つ・る",
         "[買|か]って",
-        "[買|か]ってもいい",
         "[買|か]ってもいいです",
         "[買|か]ってもいいですか"
       ],
       [
         "Godan む・ぶ・ぬ (で)",
         "[飲|の]んで",
-        "[飲|の]んでもいい",
         "[飲|の]んでもいいです",
         "[飲|の]んでもいいですか"
       ],
       [
         "Godan く",
         "[書|か]いて",
-        "[書|か]いてもいい",
         "[書|か]いてもいいです",
         "[書|か]いてもいいですか"
       ],
       [
+        "Godan ぐ",
+        "[泳|およ]いで",
+        "[泳|およ]いでもいいです",
+        "[泳|およ]いでもいいですか"
+      ],
+      [
         "Ichidan",
         "[食|た]べて",
-        "[食|た]べてもいい",
         "[食|た]べてもいいです",
         "[食|た]べてもいいですか"
       ],
       [
         "Irregular",
         "して / [来|き]て",
-        "してもいい / [来|き]てもいい",
         "してもいいです / [来|き]てもいいです",
         "してもいいですか / [来|き]てもいいですか"
       ]
     ],
-    "note": "After で-form verbs (飲んで, 読んで, 遊んで), the pattern is でもいい, not てもいい. More formal asking: 〜てもよろしいですか."
+    "note": "After で-form verbs ([飲|の]んで, [読|よ]んで, [遊|あそ]んで), the pattern is でもいいです, not てもいいです. Formal asking: 〜てもよろしいですか."
   },
-  "explanation": "てもいい grants or requests permission. Literally it says the situation is fine even if the action happens. 〜てもいいですか asks politely; 〜てもよろしいですか is more formal (to strangers, superiors, service situations). To grant permission, drop か and often add よ: 撮ってもいいですよ. Casual speech uses plain てもいい / てもいいよ. The particle is も (\"even\"), not は — てはいい is not the standard permission pattern.",
+  "explanation": "てもいいです grants or requests permission. Literally it says the situation is fine even if the action happens. 〜てもいいですか asks politely; 〜てもよろしいですか is more formal (strangers, superiors, service situations). To grant permission, drop か and often add よ: [撮|と]ってもいいですよ. The particle is も (\"even\"), not は — ×てはいいです is not the permission pattern. After verbs whose て-form ends in で, keep で: [飲|の]んでもいいですか.",
   "senses": [
     {
       "label": "Asking permission",
-      "body": "Also formal: [写真|しゃしん]を[撮|と]ってもよろしいですか。",
+      "body": "〜てもいいですか is the everyday polite ask.",
       "example_ruby": "ここで[写真|しゃしん]を[撮|と]ってもいいですか。",
       "example_en": "May I take a photo here?"
     },
     {
+      "label": "Formal asking",
+      "body": "〜てもよろしいですか softens the request further.",
+      "example_ruby": "[写真|しゃしん]を[撮|と]ってもよろしいですか。",
+      "example_en": "Would it be all right if I took a photo?"
+    },
+    {
       "label": "Granting permission",
-      "body": "",
+      "body": "Drop か; よ makes the grant friendly.",
       "example_ruby": "[窓|まど]を[開|あ]けてもいいですよ。",
       "example_en": "You may open the window."
     },
     {
-      "label": "Casual permission",
-      "body": "",
-      "example_ruby": "このお[菓子|かし]、[食|た]べてもいいよ。",
-      "example_en": "You can eat this snack."
+      "label": "で-form verbs",
+      "body": "む・ぶ・ぬ verbs keep で: でもいいです.",
+      "example_ruby": "[水|みず]を[飲|の]んでもいいですか。",
+      "example_en": "May I drink water?"
+    },
+    {
+      "label": "Permission to come / bring",
+      "body": "して / [来|き]て follow the same pattern.",
+      "example_ruby": "[友達|ともだち]を[連|つ]れて[来|き]てもいいですか。",
+      "example_en": "May I bring a friend?"
     }
   ],
-  "register_context": "Neutral-polite: てもいいです / てもいいですか. Formal: てもよろしいですか. Casual: てもいい / てもいいよ. Soft refusal of a request often uses ちょっと… rather than a bare だめです.",
+  "register_context": "Classroom default: てもいいです / てもいいですか / てもいいですよ. Formal ask: てもよろしいですか. Soft refusal of a request often uses ちょっと… rather than a bare だめです. Plain てもいい comes later (Unit 7).",
   "mistakes": [
     {
       "wrong_ruby": "ここで[写真|しゃしん]を[撮|と]ってはいいです。",
       "right_ruby": "ここで[写真|しゃしん]を[撮|と]ってもいいです。",
-      "why": "Permission uses も (\"even\"), not は. てはいい is not the standard \"you may\" pattern."
+      "why": "Permission uses も (\"even\"), not は. ×てはいいです is not the \"you may\" pattern."
     },
     {
-      "wrong_ruby": "[明日|あした][早|はや]く[起|お]きなくてもいいですか。",
-      "right_ruby": "[明日|あした][早|はや]く[起|お]きてもいいですか。",
-      "why": "(You want permission to get up early.) てもいい = \"is it okay if I do?\"; なくてもいい = \"is it okay if I don't?\""
+      "wrong_ruby": "[水|みず]を[飲|の]みてもいいですか。",
+      "right_ruby": "[水|みず]を[飲|の]んでもいいですか。",
+      "why": "飲む is a む-verb: 飲んで, so 飲んでもいいですか."
     },
     {
-      "wrong_ruby": "[酒|さけ]を[飲|の]ってもいいですか。",
-      "right_ruby": "[酒|さけ]を[飲|の]んでもいいですか。",
-      "why": "む・ぶ・ぬ Godan verbs take で-form: 飲んで → 飲んでもいい."
+      "wrong_ruby": "お[酒|さけ]を[飲|の]ってもいいですか。",
+      "right_ruby": "お[酒|さけ]を[飲|の]んでもいいですか。",
+      "why": "む・ぶ・ぬ godan verbs take the で-form: 飲んで → 飲んでもいいですか."
     },
     {
       "wrong_ruby": "[写真|しゃしん]を[撮|と]るもいいですか。",
       "right_ruby": "[写真|しゃしん]を[撮|と]ってもいいですか。",
-      "why": "Attach もいい to the て-form, not the dictionary form."
+      "why": "Attach もいいです to the て-form, not the dictionary form."
+    },
+    {
+      "wrong_ruby": "[窓|まど]を[開|あ]けてもいいですかよ。",
+      "right_ruby": "[窓|まど]を[開|あ]けてもいいですよ。",
+      "why": "よ softens a grant, not a question. Ask with てもいいですか; grant with てもいいですよ."
     }
   ],
   "contrasts": [
     {
       "other_slug": "te-wa-ikenai",
-      "label": "てもいい vs てはいけない",
+      "label": "てもいいです vs てはいけません",
       "summary": "Permission (\"you may\") vs prohibition (\"you must not\").",
       "ex_a_ruby": "ここで[写真|しゃしん]を[撮|と]ってもいいです。",
-      "ex_a_en": "You may take photos here",
+      "ex_a_en": "You may take photos here.",
       "ex_b_ruby": "ここで[写真|しゃしん]を[撮|と]ってはいけません。",
-      "ex_b_en": "You must not take photos here"
+      "ex_b_en": "You must not take photos here."
     },
     {
       "other_slug": "nakute-mo-ii",
-      "label": "てもいい vs なくてもいい",
+      "label": "Preview (Unit 9): てもいいです vs なくてもいいです",
       "summary": "Okay to do vs okay not to do (no obligation).",
       "ex_a_ruby": "[行|い]ってもいいです。",
-      "ex_a_en": "You may go",
+      "ex_a_en": "You may go.",
       "ex_b_ruby": "[行|い]かなくてもいいです。",
-      "ex_b_en": "You don't have to go"
+      "ex_b_en": "You don't have to go."
     },
     {
       "other_slug": "nakereba-naranai",
-      "label": "てもいい vs なければならない",
+      "label": "Preview (Unit 9): てもいいです vs なければなりません",
       "summary": "Optional permission vs strong obligation.",
       "ex_a_ruby": "[宿題|しゅくだい]を[出|だ]してもいいです。",
-      "ex_a_en": "You may submit the homework",
+      "ex_a_en": "You may submit the homework.",
       "ex_b_ruby": "[宿題|しゅくだい]を[出|だ]さなければなりません。",
-      "ex_b_en": "You must submit the homework"
+      "ex_b_en": "You must submit the homework."
     }
   ],
   "examples": [
     {
       "ruby": "ここで[写真|しゃしん]を[撮|と]ってもいいですか。",
       "english": "May I take a photo here?",
-      "note": "polite · asking"
+      "note": "asking · てもいいですか"
     },
     {
       "ruby": "[写真|しゃしん]を[撮|と]ってもよろしいですか。",
       "english": "Would it be all right if I took a photo?",
-      "note": "formal polite · asking"
+      "note": "formal asking"
     },
     {
       "ruby": "[窓|まど]を[開|あ]けてもいいですよ。",
       "english": "You may open the window.",
-      "note": "polite · granting"
+      "note": "granting · てもいいですよ"
     },
     {
       "ruby": "ここに[名前|なまえ]を[書|か]いてもいいですか。",
       "english": "May I write my name here?",
-      "note": "polite · asking"
+      "note": "asking"
     },
     {
-      "ruby": "このお[菓子|かし]、[食|た]べてもいいよ。",
+      "ruby": "このお[菓子|かし]を[食|た]べてもいいですよ。",
       "english": "You may eat this snack.",
-      "note": "casual · granting"
+      "note": "granting"
     },
     {
       "ruby": "[水|みず]を[飲|の]んでもいいですか。",
       "english": "May I drink water?",
-      "note": "polite · で-form"
-    },
-    {
-      "ruby": "[明日|あした]は[早|はや]く[帰|かえ]ってもいいと[言|い]われた。",
-      "english": "I was told I may go home early tomorrow.",
-      "note": "plain before と"
+      "note": "で-form · でもいいですか"
     },
     {
       "ruby": "[少|すこ]し[休|やす]んでもいいですか。",
       "english": "May I rest a little?",
-      "note": "polite · で-form"
+      "note": "で-form"
     },
     {
       "ruby": "[友達|ともだち]を[連|つ]れて[来|き]てもいいですか。",
       "english": "May I bring a friend?",
-      "note": "polite · asking"
+      "note": "来て · asking"
     },
     {
       "ruby": "この[椅子|いす]に[座|すわ]ってもいいですよ。",
       "english": "You may sit in this chair.",
-      "note": "polite · granting"
+      "note": "granting"
+    },
+    {
+      "ruby": "[明日|あした]は[早|はや]く[帰|かえ]ってもいいです。",
+      "english": "You may go home early tomorrow.",
+      "note": "permission statement"
+    },
+    {
+      "ruby": "[英語|えいご]で[話|はな]してもいいですか。",
+      "english": "May I speak in English?",
+      "note": "して · asking"
     }
   ],
   "dialogue": [
@@ -175,8 +203,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "はい、どうぞ。[撮|と]ってもいいですよ。",
-      "english": "Yes, go ahead. You may take one."
+      "ruby": "はい、どうぞ。",
+      "english": "Yes, go ahead."
     },
     {
       "speaker": "A",
@@ -185,33 +213,74 @@
     },
     {
       "speaker": "B",
-      "ruby": "[少|すこ]し[待|ま]ってください。[今|いま]はだめです。",
-      "english": "Please wait a bit. Not right now."
+      "ruby": "すみません、フラッシュはちょっと…。",
+      "english": "Sorry, the flash is a little…"
+    },
+    {
+      "speaker": "A",
+      "ruby": "わかりました。フラッシュなしで[撮|と]ります。",
+      "english": "Understood. I'll take it without flash."
     }
   ],
   "checks": [
     {
-      "prompt": "ここで写真を撮っ（　）か。",
-      "options": ["てもいいです", "てはいけません", "なくてもいいです"],
+      "prompt": "ここで写真を撮っ（　）か。 (asking permission)",
+      "options": [
+        "てもいいです",
+        "てはいけません",
+        "るもいいです"
+      ],
       "answer_idx": 0,
-      "why": "Asking permission → てもいいですか (cloze answer: てもいいです)."
+      "why": "Asking permission → てもいいですか."
     },
     {
-      "prompt": "このお菓子、食べ（　）よ。",
-      "options": ["てはいけない", "てもいい", "なくてもいい"],
+      "prompt": "このお菓子を食べ（　）よ。",
+      "options": [
+        "てはいけません",
+        "てもいいです",
+        "てくださいです"
+      ],
       "answer_idx": 1,
-      "why": "Casual granting of permission → てもいい."
+      "why": "Granting permission → てもいいですよ."
     },
     {
       "prompt": "写真を撮っ（　）か。 (formal)",
-      "options": ["てもよろしいです", "てはいけません", "なければなりません"],
+      "options": [
+        "てもよろしいです",
+        "てはいけません",
+        "てもよろしくです"
+      ],
       "answer_idx": 0,
       "why": "Formal permission ask → てもよろしいですか."
+    },
+    {
+      "prompt": "水を飲ん（　）か。 (asking permission)",
+      "options": [
+        "てもいいです",
+        "でもいいです",
+        "んでもいいです"
+      ],
+      "answer_idx": 1,
+      "why": "飲む → 飲んで → でもいいですか."
+    },
+    {
+      "prompt": "Fix: 写真を撮るもいいですか。",
+      "options": [
+        "写真を撮ってもいいですか。",
+        "写真を撮ってはいいですか。",
+        "写真を撮りてもいいですか。"
+      ],
+      "answer_idx": 0,
+      "why": "Attach もいいです to the て-form: 撮ってもいいですか."
     }
   ],
   "related": {
-    "prerequisites": ["て-form (Dojo)"],
-    "next": ["te-wa-ikenai", "nakute-mo-ii", "nakereba-naranai"]
+    "prerequisites": [
+      "te-form"
+    ],
+    "next": [
+      "te-wa-ikenai"
+    ]
   },
   "lesson_version": 1
 }

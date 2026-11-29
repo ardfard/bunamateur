@@ -1,170 +1,191 @@
 {
-  "meaning": "must not / may not · prohibited",
-  "gist": "て-form + は + いけない: \"doing X won't do\" → prohibition. Polite: てはいけません. Casual contractions: 〜ちゃいけない / 〜ちゃだめ; after で-form, で→じゃ (飲んじゃだめ).",
+  "meaning": "〜てはいけません · must not / prohibited",
+  "gist": "て-form + は + いけません: \"doing X won't do\" → prohibition. Rules and classroom speech use 〜てはいけません. After で-form verbs: [飲|の]んではいけません. The plain form 〜てはいけない is something you'll meet later (Unit 7).",
   "formation": {
-    "columns": ["Verb type", "て-form", "Prohibition (plain)", "Prohibition (polite)", "Casual"],
+    "columns": [
+      "Verb type",
+      "て-form",
+      "Prohibition"
+    ],
     "rows": [
       [
         "Godan う・つ・る",
         "[買|か]って",
-        "[買|か]ってはいけない",
-        "[買|か]ってはいけません",
-        "[買|か]っちゃだめ / [買|か]っちゃいけない"
+        "[買|か]ってはいけません"
       ],
       [
         "Godan む・ぶ・ぬ (で)",
         "[飲|の]んで",
-        "[飲|の]んではいけない",
-        "[飲|の]んではいけません",
-        "[飲|の]んじゃだめ / [飲|の]んじゃいけない"
+        "[飲|の]んではいけません"
       ],
       [
         "Godan く",
         "[書|か]いて",
-        "[書|か]いてはいけない",
-        "[書|か]いてはいけません",
-        "[書|か]いちゃだめ"
+        "[書|か]いてはいけません"
+      ],
+      [
+        "Godan ぐ",
+        "[泳|およ]いで",
+        "[泳|およ]いではいけません"
       ],
       [
         "Ichidan",
         "[食|た]べて",
-        "[食|た]べてはいけない",
-        "[食|た]べてはいけません",
-        "[食|た]べちゃだめ / [食|た]べちゃいけない"
+        "[食|た]べてはいけません"
       ],
       [
         "Irregular",
         "して / [来|き]て",
-        "してはいけない / [来|き]てはいけない",
-        "してはいけません / [来|き]てはいけません",
-        "しちゃだめ / [来|き]ちゃだめ"
+        "してはいけません / [来|き]てはいけません"
       ]
     ],
-    "note": "ては contracts to ちゃ; では contracts to じゃ. Past prohibition: てはいけませんでした / てはいけなかった."
+    "note": "After で-form verbs keep で: [飲|の]んではいけません, [読|よ]んではいけません. Past prohibition: てはいけませんでした."
   },
-  "explanation": "てはいけない states a rule or warning: the action is not allowed. は marks the て-form as the topic of \"won't do\" (いけない). Polite statements use てはいけません; signs and firm speech often use plain てはいけない. In conversation, especially among friends or with children, ちゃだめ / じゃだめ and ちゃいけない / じゃいけない are far more common than the full form. Do not swap は for も — てもいけない is a different, rarer pattern.",
+  "explanation": "てはいけません states a rule or warning: the action is not allowed. は marks the て-form as the topic of \"won't do\" (いけません). Use it for notices, class rules, and careful speech: [美術館|びじゅつかん]で[写真|しゃしん]を[撮|と]ってはいけません. After verbs whose て-form ends in で, keep で: [教室|きょうしつ]でジュースを[飲|の]んではいけません. Do not swap は for も — てもいいです is permission; てはいけません is prohibition. Attach はいけません only to the て-form, never to the dictionary form.",
   "senses": [
     {
-      "label": "Rules and signs (polite)",
-      "body": "",
+      "label": "Rules and signs",
+      "body": "Classroom and public notices use てはいけません.",
       "example_ruby": "[美術館|びじゅつかん]の[中|なか]で[写真|しゃしん]を[撮|と]ってはいけません。",
       "example_en": "You must not take photos inside the art museum."
     },
     {
-      "label": "Plain prohibition",
-      "body": "",
-      "example_ruby": "ここで[大|おお]きい[声|こえ]で[話|はな]してはいけない。",
-      "example_en": "You must not talk loudly here."
+      "label": "School and daily rules",
+      "body": "Everyday \"don't\" rules in polite speech.",
+      "example_ruby": "[教室|きょうしつ]で[走|はし]ってはいけません。",
+      "example_en": "You must not run in the classroom."
     },
     {
-      "label": "Casual warning",
-      "body": "Also: [秘密|ひみつ]だから、[誰|だれ]にも[言|い]っちゃだめよ。",
-      "example_ruby": "[秘密|ひみつ]だから、[誰|だれ]にも[言|い]っちゃいけないよ。",
-      "example_en": "It's a secret, so you mustn't tell anyone."
+      "label": "で-form prohibition",
+      "body": "む・ぶ・ぬ verbs keep で: ではいけません.",
+      "example_ruby": "[教室|きょうしつ]でジュースを[飲|の]んではいけません。",
+      "example_en": "You must not drink juice in the classroom."
+    },
+    {
+      "label": "Time / punctuality rules",
+      "body": "Common with 遅れる and schedules.",
+      "example_ruby": "[試験|しけん]の[時間|じかん]に[遅|おく]れてはいけません。",
+      "example_en": "You must not be late for the exam."
+    },
+    {
+      "label": "Past prohibition",
+      "body": "てはいけませんでした = was not allowed.",
+      "example_ruby": "[昔|むかし]はここに[入|はい]ってはいけませんでした。",
+      "example_en": "In the past, you were not allowed to enter here."
     }
   ],
-  "register_context": "てはいけません is the classroom/polite rule form. てはいけない is plain/written. Casual speech prefers ちゃだめ / ちゃいけない (and じゃ after で). Softening a refusal of permission is often ちょっと… rather than a blunt だめです to strangers.",
+  "register_context": "てはいけません is the classroom and polite rule form. Softening a refusal of permission is often ちょっと… rather than a blunt だめです to strangers.",
   "mistakes": [
     {
       "wrong_ruby": "[美術館|びじゅつかん]で[写真|しゃしん]を[撮|と]ってもいけません。",
       "right_ruby": "[美術館|びじゅつかん]で[写真|しゃしん]を[撮|と]ってはいけません。",
-      "why": "Prohibition uses は, not も. てもいい is permission; てはいけない is prohibition."
+      "why": "Prohibition uses は, not も. てもいいです is permission; てはいけません is prohibition."
     },
     {
-      "wrong_ruby": "[明日|あした][早|はや]く[起|お]きなくてもいい。",
-      "right_ruby": "[明日|あした][早|はや]く[起|お]きてはいけない。",
-      "why": "(House rule: getting up early is forbidden tomorrow.) なくてもいい = \"don't have to\"; てはいけない = \"must not\"."
+      "wrong_ruby": "[教室|きょうしつ]で[走|はし]りてはいけません。",
+      "right_ruby": "[教室|きょうしつ]で[走|はし]ってはいけません。",
+      "why": "走る is a u-verb: 走って, then はいけません."
     },
     {
-      "wrong_ruby": "[運転|うんてん]のとき、[酒|さけ]を[飲|の]ってはいけません。",
-      "right_ruby": "[運転|うんてん]のとき、[酒|さけ]を[飲|の]んではいけません。",
+      "wrong_ruby": "[教室|きょうしつ]でジュースを[飲|の]ってはいけません。",
+      "right_ruby": "[教室|きょうしつ]でジュースを[飲|の]んではいけません。",
       "why": "飲む → 飲んで → 飲んではいけません (で-form + は)."
     },
     {
       "wrong_ruby": "[遅|おく]れるはいけません。",
       "right_ruby": "[遅|おく]れてはいけません。",
-      "why": "Attach はいけない to the て-form, not the dictionary form."
+      "why": "Attach はいけません to the て-form, not the dictionary form."
+    },
+    {
+      "wrong_ruby": "[教室|きょうしつ]で[走|はし]っていけません。",
+      "right_ruby": "[教室|きょうしつ]で[走|はし]ってはいけません。",
+      "why": "Don't drop は. The pattern is て + は + いけません."
     }
   ],
   "contrasts": [
     {
       "other_slug": "te-mo-ii",
-      "label": "てはいけない vs てもいい",
+      "label": "てはいけません vs てもいいです",
       "summary": "Prohibition vs permission.",
       "ex_a_ruby": "[写真|しゃしん]を[撮|と]ってはいけません。",
-      "ex_a_en": "You must not take photos",
+      "ex_a_en": "You must not take photos.",
       "ex_b_ruby": "[写真|しゃしん]を[撮|と]ってもいいです。",
-      "ex_b_en": "You may take photos"
+      "ex_b_en": "You may take photos."
     },
     {
       "other_slug": "nakute-mo-ii",
-      "label": "てはいけない vs なくてもいい",
+      "label": "Preview (Unit 9): てはいけません vs なくてもいいです",
       "summary": "Must not do vs don't have to do.",
-      "ex_a_ruby": "[食|た]べてはいけない。",
-      "ex_a_en": "You must not eat it",
-      "ex_b_ruby": "[食|た]べなくてもいい。",
-      "ex_b_en": "You don't have to eat it"
+      "ex_a_ruby": "[食|た]べてはいけません。",
+      "ex_a_en": "You must not eat it.",
+      "ex_b_ruby": "[食|た]べなくてもいいです。",
+      "ex_b_en": "You don't have to eat it."
     },
     {
       "other_slug": "nakereba-naranai",
-      "label": "てはいけない vs なければならない",
+      "label": "Preview (Unit 9): てはいけません vs なければなりません",
       "summary": "Forbidden action vs required action.",
       "ex_a_ruby": "[遅|おく]れてはいけません。",
-      "ex_a_en": "You must not be late",
+      "ex_a_en": "You must not be late.",
       "ex_b_ruby": "[早|はや]く[来|こ]なければなりません。",
-      "ex_b_en": "You must come early"
+      "ex_b_en": "You must come early."
     }
   ],
   "examples": [
     {
       "ruby": "[美術館|びじゅつかん]の[中|なか]で[写真|しゃしん]を[撮|と]ってはいけません。",
       "english": "You must not take photos inside the art museum.",
-      "note": "polite · rule"
+      "note": "rule · てはいけません"
     },
     {
-      "ruby": "ここで[大|おお]きい[声|こえ]で[話|はな]してはいけない。",
+      "ruby": "ここで[大|おお]きい[声|こえ]で[話|はな]してはいけません。",
       "english": "You must not talk in a loud voice here.",
-      "note": "plain"
+      "note": "rule"
     },
     {
-      "ruby": "[運転|うんてん]するときはお[酒|さけ]を[飲|の]んではいけません。",
-      "english": "You must not drink alcohol when driving.",
-      "note": "polite · で-form"
+      "ruby": "[教室|きょうしつ]でジュースを[飲|の]んではいけません。",
+      "english": "You must not drink juice in the classroom.",
+      "note": "で-form · ではいけません"
     },
     {
       "ruby": "[試験|しけん]の[時間|じかん]に[遅|おく]れてはいけません。",
       "english": "You must not be late for the exam.",
-      "note": "polite"
+      "note": "punctuality"
     },
     {
       "ruby": "[昔|むかし]はここに[入|はい]ってはいけませんでした。",
       "english": "In the past, you were not allowed to enter here.",
-      "note": "polite past"
-    },
-    {
-      "ruby": "[秘密|ひみつ]だから、[誰|だれ]にも[言|い]っちゃいけないよ。",
-      "english": "It's a secret, so you must not tell anyone.",
-      "note": "casual · ちゃいけない"
-    },
-    {
-      "ruby": "[池|いけ]に[入|はい]っちゃだめ！",
-      "english": "Don't go in the pond!",
-      "note": "casual · ちゃだめ"
+      "note": "past · いけませんでした"
     },
     {
       "ruby": "[教室|きょうしつ]で[走|はし]ってはいけません。",
       "english": "You must not run in the classroom.",
-      "note": "polite · school rule"
+      "note": "school rule"
     },
     {
-      "ruby": "[夜|よる][遅|おそ]くまでゲームをしちゃだめだよ。",
-      "english": "You mustn't play games late at night.",
-      "note": "casual"
-    },
-    {
-      "ruby": "[危|あぶ]ないものは[触|さわ]ってはいけません。",
+      "ruby": "[危|あぶ]ないものに[触|さわ]ってはいけません。",
       "english": "You must not touch dangerous things.",
-      "note": "polite · warning"
+      "note": "warning"
+    },
+    {
+      "ruby": "[夜|よる][遅|おそ]くまでゲームをしてはいけません。",
+      "english": "You must not play games late into the night.",
+      "note": "して · rule"
+    },
+    {
+      "ruby": "[図書館|としょかん]で[食事|しょくじ]をしてはいけません。",
+      "english": "You must not eat in the library.",
+      "note": "public rule"
+    },
+    {
+      "ruby": "[池|いけ]に[入|はい]ってはいけません。",
+      "english": "You must not go into the pond.",
+      "note": "warning"
+    },
+    {
+      "ruby": "[秘密|ひみつ]ですから、[誰|だれ]にも[言|い]ってはいけません。",
+      "english": "It's a secret, so you must not tell anyone.",
+      "note": "言って · prohibition"
     }
   ],
   "dialogue": [
@@ -187,37 +208,72 @@
       "speaker": "B",
       "ruby": "はい、[外|そと]では[撮|と]ってもいいですよ。",
       "english": "Yes, you may take them outside."
+    },
+    {
+      "speaker": "A",
+      "ruby": "わかりました。[外|そと]で[撮|と]ります。",
+      "english": "I see. I'll take one outside."
     }
   ],
   "checks": [
     {
-      "prompt": "美術館の中で写真を撮っ（　）。",
-      "options": ["てもいいです", "てはいけません", "なくてもいいです"],
+      "prompt": "美術館の中で写真を撮っ（　）。 (rule: not allowed)",
+      "options": [
+        "てもいいです",
+        "てはいけません",
+        "てくださいです"
+      ],
       "answer_idx": 1,
       "why": "Museum rule → prohibition てはいけません."
     },
     {
-      "prompt": "運転のとき、お酒を飲ん（　）。",
-      "options": ["でもいいです", "ではいけません", "なくてもいいです"],
+      "prompt": "教室でジュースを飲ん（　）。 (classroom rule: not allowed)",
+      "options": [
+        "でもいいです",
+        "ではいけません",
+        "てくださいです"
+      ],
       "answer_idx": 1,
       "why": "飲む → 飲んで → ではいけません."
     },
     {
-      "prompt": "秘密だから、誰にも言っ（　）よ。",
-      "options": ["てもいい", "ちゃいけない", "なくてもいい"],
+      "prompt": "教室で走っ（　）。 (rule: not allowed)",
+      "options": [
+        "てもいいです",
+        "てはいけません",
+        "るはいけません"
+      ],
       "answer_idx": 1,
-      "why": "Casual prohibition → ちゃいけない / ちゃだめ."
+      "why": "School rule → てはいけません."
     },
     {
-      "prompt": "ここで大きい声で話し（　）。",
-      "options": ["てもいい", "てはいけない", "なくてもいい"],
+      "prompt": "Fix: 遅れるはいけません。",
+      "options": [
+        "遅れてはいけません。",
+        "遅れてもいいです。",
+        "遅れるもいけません。"
+      ],
+      "answer_idx": 0,
+      "why": "Attach はいけません to the て-form: 遅れてはいけません."
+    },
+    {
+      "prompt": "秘密ですから、誰にも言っ（　）。",
+      "options": [
+        "てもいいです",
+        "てはいけません",
+        "てくださいです"
+      ],
       "answer_idx": 1,
-      "why": "Plain prohibition → てはいけない."
+      "why": "Forbidden action → てはいけません."
     }
   ],
   "related": {
-    "prerequisites": ["て-form (Dojo)", "te-mo-ii"],
-    "next": ["nakute-mo-ii", "nakereba-naranai"]
+    "prerequisites": [
+      "te-mo-ii"
+    ],
+    "next": [
+      "te-kara"
+    ]
   },
   "lesson_version": 1
 }
