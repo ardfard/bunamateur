@@ -563,10 +563,11 @@ pub fn match_pattern_against_analysis(
                     && tokens[i - 1].surface.ends_with("ない");
                 if !naide_kudasai {
                     if pattern_wants_comma {
-                        if let Some(next) = tokens.get(j + 1) {
-                            if next.pos == "punctuation" && next.surface == "、" {
-                                return Some(format!("{span_surface}、"));
-                            }
+                        if let Some(next) = tokens.get(j + 1)
+                            && next.pos == "punctuation"
+                            && next.surface == "、"
+                        {
+                            return Some(format!("{span_surface}、"));
                         }
                     } else {
                         return Some(span_surface);

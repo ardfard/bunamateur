@@ -861,10 +861,10 @@ const TE_FORM_TAILS: &[&str] = &[
 
 fn strip_te_form_tail(s: &str) -> Option<(&str, &str)> {
     for ending in TE_FORM_TAILS {
-        if let Some(stem) = s.strip_suffix(ending) {
-            if !stem.is_empty() {
-                return Some((stem, *ending));
-            }
+        if let Some(stem) = s.strip_suffix(ending)
+            && !stem.is_empty()
+        {
+            return Some((stem, *ending));
         }
     }
     None
