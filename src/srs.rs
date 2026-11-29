@@ -1924,8 +1924,10 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("いった前に", "行く前に"),
     ("食べた前に", "食べる前に"),
     ("たべたまえに", "たべるまえに"),
+    ("食べたまえに", "食べるまえに"),
     ("来た前に", "来る前に"),
     ("きたまえに", "くるまえに"),
+    ("来たまえに", "来るまえに"),
     ("した前に", "する前に"),
     // あとで / 後で needs た-form (not dictionary)
     ("食べる後で", "食べた後で"),
@@ -2033,17 +2035,47 @@ fn ends_with_koto_ga_aru(s: &str) -> bool {
     s.ends_with("ことがあります") || s.ends_with("ことがある")
 }
 
+fn strip_koto_ga_aru_host(s: &str) -> Option<&str> {
+    s.strip_suffix("ことがあります")
+        .or_else(|| s.strip_suffix("ことがある"))
+}
+
 /// Dictionary-host ことがある ("sometimes") vs experience たことがある.
-/// Both ending in たことがある with different stems must NOT match (wrong verb).
+/// Same-verb only: 食べることがある vs 行ったことがある (different verbs) is Incorrect.
 fn is_ta_koto_ga_aru_near_miss(norm_in: &str, target: &str) -> bool {
     let in_exp = ends_with_ta_koto_ga_aru(norm_in);
     let t_exp = ends_with_ta_koto_ga_aru(target);
-    if in_exp && t_exp {
-        return false; // same pattern, possibly different verb → fall through
+    if in_exp == t_exp {
+        return false; // both experience, both sometimes, or neither
     }
-    let in_bare = ends_with_koto_ga_aru(norm_in) && !in_exp;
-    let t_bare = ends_with_koto_ga_aru(target) && !t_exp;
-    (t_exp && in_bare) || (in_exp && t_bare)
+    if !ends_with_koto_ga_aru(norm_in) || !ends_with_koto_ga_aru(target) {
+        return false;
+    }
+    let Some(in_host) = strip_koto_ga_aru_host(norm_in) else {
+        return false;
+    };
+    let Some(t_host) = strip_koto_ga_aru_host(target) else {
+        return false;
+    };
+    // Bare cloze ことがある / たことがある (host empty or just た/だ) — no verb to compare.
+    if in_host.is_empty()
+        || t_host.is_empty()
+        || matches!(in_host, "た" | "だ")
+        || matches!(t_host, "た" | "だ")
+    {
+        return true;
+    }
+    let key_in = if in_exp {
+        past_verb_stem_key(in_host)
+    } else {
+        dict_verb_stem_key(in_host)
+    };
+    let key_t = if t_exp {
+        past_verb_stem_key(t_host)
+    } else {
+        dict_verb_stem_key(t_host)
+    };
+    matches!((key_in, key_t), (Some(a), Some(b)) if a == b)
 }
 
 /// Generic まだ〜ていません / ていない vs まだ〜ませんでした / なかった.
@@ -2257,13 +2289,19 @@ pub fn grade_answer(
     }
 
     // 4b. Unit 8 stem-aware / generic near-misses (before typo forgiveness)
-    // てから ↔ たあとで (same host stem; card drills the two sequencers)
-    if targets
+    // てから ↔ たあとで (same host stem; learner's form is also correct Japanese)
+    if let Some(target) = targets
         .iter()
-        .any(|t| is_te_kara_ato_de_near_miss(&norm_in, t))
+        .find(|t| is_te_kara_ato_de_near_miss(&norm_in, t))
     {
+        let drills_te_kara = strip_te_kara_stem(target).is_some();
+        let hint = if drills_te_kara {
+            "Almost! That's also correct Japanese — this card drills てから (finish X, then Y). Use the て-form + から."
+        } else {
+            "Almost! That's also correct Japanese — this card drills たあとで (after X). Use the た-form + あとで."
+        };
         return GradeOutcome::AlmostRight {
-            hint: "Almost! This card drills てから (finish X, then Y) vs たあとで (after X) — check which linker this sentence wants.".to_string(),
+            hint: hint.to_string(),
             category: "synonym",
         };
     }
@@ -3750,9 +3788,11 @@ mod tests {
             ("買うたり", "買ったり"),
             // Wrong verb for てから ↔ たあとで (stems differ)
             ("食べたあとで", "洗ってから"),
-            // Wrong verb for experience たことがある
+            // Wrong verb for experience たことがある (including dict-form wrong verb)
             ("食べたことがある", "行ったことがある"),
             ("食べたことがあります", "行ったことがあります"),
+            ("食べることがある", "行ったことがある"),
+            ("食べることがあります", "行ったことがあります"),
         ] {
             assert_eq!(
                 grade_answer(input, target, &[], "unit8"),
@@ -3841,6 +3881,10 @@ mod tests {
                     assert_eq!(
                         category, "synonym",
                         "{input} vs {target} should be synonym AlmostRight"
+                    );
+                    assert!(
+                        hint.contains("also correct"),
+                        "hint should say the learner's form is also correct: {hint}"
                     );
                     assert!(
                         hint.contains("てから") || hint.contains("あとで"),

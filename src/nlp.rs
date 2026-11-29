@@ -1026,13 +1026,21 @@ fn match_mae_ni_time(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> 
 
 /// True if a verb with lemma ある/いる appears before the next punctuation
 /// (covers ある/あり/いる/い and conjugated あります/います, etc.).
+/// Skips ている / てある auxiliaries (previous token ends in て/で).
 fn clause_has_existence_aru_iru(tokens: &[AnalyzedToken], from: usize) -> bool {
-    for t in tokens.iter().skip(from) {
+    for (idx, t) in tokens.iter().enumerate().skip(from) {
         if t.pos == "punctuation" {
             break;
         }
         if t.lemma != "ある" && t.lemma != "いる" {
             continue;
+        }
+        // 洗って + いる / 書いて + ある → progressive/resultative, not existence.
+        if idx > 0 {
+            let prev = &tokens[idx - 1].surface;
+            if prev.ends_with('て') || prev.ends_with('で') {
+                continue;
+            }
         }
         if matches!(t.surface.as_str(), "ある" | "あり" | "いる" | "い") || t.pos == "verb" {
             return true;
@@ -3429,6 +3437,7 @@ mod tests {
         // ながら, たことがある, たとき/るとき, concrete たり, mou-mada phrases).
         check_match("寝る前に歯を磨きます。", "前に");
         check_match("食事の前に手を洗います。", "前に");
+        check_match("会議の前に資料を確認しています。", "前に");
         check_match("出かけるまえに鍵を閉めた。", "まえに");
         check_match("仕事が終わったあとで会います。", "あとで");
         check_match("映画を見た後で食べました。", "後で");
