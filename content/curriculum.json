@@ -1048,10 +1048,10 @@
             "i-adjective",
             "masu-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 71
         },
         {
@@ -1088,10 +1088,10 @@
           "prerequisites": [
             "plain-past"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 74
         },
         {
@@ -1104,10 +1104,10 @@
             "nakereba-naranai",
             "nakute-mo-ii"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 75
         }
       ]
@@ -3261,7 +3261,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 119,
+    "seed_slug_count": 122,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3276,11 +3276,13 @@
       "contrast-mae-ato-tekara",
       "contrast-ni-de",
       "contrast-ni-he",
+      "contrast-permission-obligation",
       "contrast-to-ya",
       "contrast-wa-ga-1",
       "de-means",
       "de-place",
       "demo-suggestion",
+      "deshou",
       "desu-da",
       "ga-subject",
       "hazu-da",
@@ -3341,6 +3343,7 @@
       "shi-listing",
       "soshite-sorekara",
       "sou-da-hearsay",
+      "sugiru",
       "suki-jouzu",
       "ta-koto-ga-aru",
       "tai",
