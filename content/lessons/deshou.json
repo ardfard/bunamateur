@@ -76,8 +76,8 @@
       "why": "な-adjectives also drop だ before でしょう: 静かでしょう."
     },
     {
-      "wrong_ruby": "[明日|あした][行|い]きますでしょう。",
-      "right_ruby": "[明日|あした][行|い]くでしょう。",
+      "wrong_ruby": "[彼|かれ]は[明日|あした][行|い]きますでしょう。",
+      "right_ruby": "[彼|かれ]は[明日|あした][行|い]くでしょう。",
       "why": "Host must be plain form (行く), not ます-form."
     },
     {

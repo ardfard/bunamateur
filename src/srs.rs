@@ -5509,6 +5509,22 @@ mod tests {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "polarity"),
             other => panic!("expected polarity AlmostRight, got {other:?}"),
         }
+        match grade_answer("きたほうがいい", "こないほうがいい", &[], "t") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "polarity"),
+            other => panic!(
+                "expected polarity AlmostRight for きたほうがいい→こないほうがいい, got {other:?}"
+            ),
+        }
+        match grade_answer("ないといけない", "なければなりません", &[], "t") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!(
+                "expected register AlmostRight for ないといけない→なければなりません, got {other:?}"
+            ),
+        }
+        match grade_answer("なきゃ", "なければならない", &[], "t") {
+            GradeOutcome::Correct { .. } => {}
+            other => panic!("expected Correct for なきゃ→なければならない, got {other:?}"),
+        }
 
         // Opposite obligation meanings: hard Incorrect (not confusable synonym)
         assert_eq!(
