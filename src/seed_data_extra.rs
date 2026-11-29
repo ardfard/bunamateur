@@ -283,12 +283,12 @@ pub static EXTRA_SENTENCES_BY_SLUG: &[(&str, &[SeedSentence])] = &[
         "kara-reason",
         &[
             SeedSentence {
-                jp_before: "[雨|あめ]が[降|ふ]ります",
-                jp_after: "、うちに[帰|かえ]ります。",
+                jp_before: "[時間|じかん]がありません",
+                jp_after: "、タクシーで[行|い]きます。",
                 answer: "から",
                 alt_answers: &[],
-                hint: "polite • because it will rain",
-                english: "It's going to rain, so I'll go home.",
+                hint: "polite • because I don't have time",
+                english: "I don't have time, so I'll go by taxi.",
                 nuance_note: "Vます + から, then a polite result.",
             },
             SeedSentence {
