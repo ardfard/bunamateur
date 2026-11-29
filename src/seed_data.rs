@@ -179,8 +179,8 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
         confusable_with: "〜ことがある (with dictionary form = 'sometimes happens') vs 〜たことがある (past experience).",
         pitch_note: "こと＼がある.",
         match_patterns: &["たことがある", "たことがあります", "だことがある", "たことがない"],
-        initial_srs: 5,
-        initial_due_offset_hours: Some(-1),
+        initial_srs: 0,
+        initial_due_offset_hours: None,
         initial_ghost: 0,
         sentences: &[
             SeedSentence {
