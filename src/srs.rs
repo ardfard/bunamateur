@@ -13,6 +13,8 @@ const KANJI_TO_KANA: &[(&str, &str)] = &[
     ("一番", "いちばん"),
     ("面白", "おもしろ"),
     ("美味し", "おいし"),
+    ("欲し", "ほし"),
+    ("綺麗", "きれい"),
     ("下さい", "ください"),
     ("一方", "いっぽう"),
     ("関わ", "かかわ"),
@@ -30,6 +32,7 @@ const KANJI_TO_KANA: &[(&str, &str)] = &[
     ("対", "たい"),
     ("代", "か"),
     ("方", "ほう"),
+    ("良", "よ"),
     ("後ろ", "うしろ"),
     ("後", "あと"),
     ("前", "まえ"),
@@ -852,6 +855,56 @@ fn is_masu_stem_boundary_error(norm_in: &str, target: &str) -> bool {
     false
 }
 
+/// Purpose-motion verbs after に (longest first so いき wins over き, かえり over shorter tails).
+const PURPOSE_MOTIONS: &[&str] = &["帰り", "かえり", "行き", "いき", "来", "き"];
+
+/// If `stem` ends with に + purpose motion, return the purpose verb chunk before に.
+fn purpose_ni_verb_chunk(stem: &str) -> Option<&str> {
+    for &motion in PURPOSE_MOTIONS {
+        if let Some(before_motion) = stem.strip_suffix(motion)
+            && let Some(chunk) = before_motion.strip_suffix("に")
+            && !chunk.is_empty()
+        {
+            return Some(chunk);
+        }
+    }
+    None
+}
+
+/// True when `norm_in` keeps a dictionary-form u-row ending on the purpose verb before
+/// に+motion (×食べるに行きます, ×かうに来ます) while `target` uses the masu stem.
+/// Needed because mixed alts like 食べにいきます make those wrong forms Levenshtein-1
+/// from an accepted target, and the masu stem-boundary guard only watches the polite tail.
+fn is_purpose_ni_dict_form_error(norm_in: &str, target: &str) -> bool {
+    let Some((stem_t, ending)) = strip_polite_ending(target) else {
+        return false;
+    };
+    let Some(stem_i) = norm_in.strip_suffix(ending) else {
+        return false;
+    };
+    let Some(chunk_t) = purpose_ni_verb_chunk(stem_t) else {
+        return false;
+    };
+    let Some(chunk_i) = purpose_ni_verb_chunk(stem_i) else {
+        return false;
+    };
+
+    let in_ends_dict = chunk_i
+        .chars()
+        .last()
+        .map(|c| DICT_FORM_U_ROW.contains(&c))
+        .unwrap_or(false);
+    if !in_ends_dict {
+        return false;
+    }
+    let target_ends_dict = chunk_t
+        .chars()
+        .last()
+        .map(|c| DICT_FORM_U_ROW.contains(&c))
+        .unwrap_or(false);
+    !target_ends_dict
+}
+
 /// Known wrong readings/forms that must grade Incorrect (never typo forgiveness).
 /// Pairs are (wrong_form, correct_form); both compared after `normalize_jp`.
 /// Covers counter sound changes, clock/minute misreadings, masu-form formation
@@ -996,6 +1049,8 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("がくせいくなります", "がくせいになります"),
     ("がくせいくなります", "学生になります"),
     ("学生くなります", "学生になります"),
+    ("よいなります", "よくなります"),
+    ("いいなります", "よくなります"),
     // たい formation / conjugation
     ("たべるたい", "たべたい"),
     ("たべるたいです", "たべたいです"),
@@ -1144,7 +1199,11 @@ pub fn grade_answer(
 
     // 5. Masu-form stem/formation errors at the polite-ending boundary → hard Incorrect
     // (食べります, 帰えます, 読ます, 食べるます, … must not get typo forgiveness).
-    if targets.iter().any(|t| is_masu_stem_boundary_error(&norm_in, t)) {
+    // Purpose に+motion dictionary-form leftovers (食べるにいきます vs mixed alt
+    // 食べにいきます) also hard-fail — the edit sits before に, not at the polite tail.
+    if targets.iter().any(|t| {
+        is_masu_stem_boundary_error(&norm_in, t) || is_purpose_ni_dict_form_error(&norm_in, t)
+    }) {
         return GradeOutcome::Incorrect;
     }
 
@@ -1893,21 +1952,32 @@ mod tests {
             ("naru", "暖かくなりました", "あたたかいなりました"),
             ("ni-iku", "食べに行きます", "食べるに行きます"),
             ("ni-iku", "食べに行きます", "たべるにいきます"),
+            // Mixed spellings: Levenshtein-1 from mixed alts (食べにいきます) without
+            // the purpose に dict-form structural hard-fail.
+            ("ni-iku", "食べに行きます", "食べるにいきます"),
+            ("ni-iku", "食べに行きます", "たべるに行きます"),
             ("ni-iku", "買いに来ます", "買うに来ます"),
+            ("ni-iku", "買いに来ます", "かうに来ます"),
+            ("ni-iku", "買いに来ます", "買うにきます"),
             ("ni-iku", "見に行きます", "見るに行きます"),
             ("ni-iku", "見に行きます", "みるにいきます"),
+            ("ni-iku", "見に行きます", "見るにいきます"),
             ("ni-iku", "会いに行きます", "会うに行きます"),
             ("ni-iku", "会いに行きます", "あうにいきます"),
             ("ni-iku", "遊びに行きます", "遊ぶに行きます"),
             ("ni-iku", "遊びに行きます", "あそぶにいきます"),
+            ("ni-iku", "遊びに行きます", "あそぶに行きます"),
             ("ni-iku", "取りに帰ります", "取るに帰ります"),
             ("ni-iku", "取りに帰ります", "とるにかえります"),
+            ("ni-iku", "取りに帰ります", "とるに帰ります"),
             ("ni-iku", "食べに行きました", "食べるに行きました"),
             ("ni-iku", "食べに行きました", "たべるにいきました"),
             ("ni-iku", "買いに行きません", "買うに行きません"),
             ("ni-iku", "買いに行きません", "かうにいきません"),
             ("tai", "食べたくないです", "食べたいません"),
             ("tai", "食べたくないです", "たべたいません"),
+            ("naru", "よくなります", "よいなります"),
+            ("naru", "よくなります", "いいなります"),
         ] {
             assert_eq!(
                 grade_seed_card(slug, answer, input),
@@ -1928,6 +1998,8 @@ mod tests {
             ("かうにきます", "かいにきます"),
             ("学生くなります", "学生になります"),
             ("がくせいくなります", "がくせいになります"),
+            ("よいなります", "よくなります"),
+            ("いいなります", "よくなります"),
         ] {
             assert_eq!(
                 grade_answer(input, target, &[], "unit5"),
@@ -1988,7 +2060,15 @@ mod tests {
             ("tai", "が", "を"),
             ("ichiban", "一番安いです", "いちばんやすいです"),
             ("ichiban", "いちばん", "一番"),
+            ("ichiban", "一番背が高いです", "一番背がたかいです"),
+            ("ichiban", "一番背が高いです", "一番せが高いです"),
+            ("ichiban", "一番背が高いです", "いちばんせが高いです"),
             ("naru", "有名になります", "ゆうめいになります"),
+            ("naru", "よくなります", "良くなります"),
+            ("naru", "きれいになります", "綺麗になります"),
+            ("hoshii", "ほしいです", "欲しいです"),
+            ("hoshii", "ほしくないです", "欲しくないです"),
+            ("hoshii", "ほしかったです", "欲しかったです"),
             ("yori-hou-ga", "電車のほうが早いです", "電車のほうが速いです"),
             ("yori-hou-ga", "どちらが", "どちらのほうが"),
         ] {

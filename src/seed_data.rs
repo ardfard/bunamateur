@@ -258,7 +258,7 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
         caution: "×学生から → 学生ですから. ×静かから / ×静かなから → 静かですから. ×忙しいだから → 忙しいですから. Stay polite for now; plain から comes later.",
         confusable_with: "から–まで marks a time span (九時から五時まで); this から gives a reason after a full polite clause.",
         pitch_note: "から attaches after the polite clause; ます keeps its drop on ま (ふりま＼すから).",
-        match_patterns: &["ですから", "ますから"],
+        match_patterns: &["ですから", "ますから", "だから", "ないから", "たから"],
         initial_srs: 9,
         initial_due_offset_hours: Some(600),
         initial_ghost: 0,
