@@ -58,8 +58,8 @@
     {
       "label": "Noun + で",
       "body": "Two noun descriptions in one sentence.",
-      "example_ruby": "[山田|やまだ]さんは[学生|がくせい]で[日本人|にほんじん]です。",
-      "example_en": "Yamada-san is a student and Japanese."
+      "example_ruby": "[田中|たなか]さんは[学生|がくせい]で[日本人|にほんじん]です。",
+      "example_en": "Tanaka-san is a student and Japanese."
     },
     {
       "label": "いい → よくて",
@@ -140,8 +140,8 @@
       "other_slug": "soshite-sorekara",
       "label": "くて vs でも (contrast)",
       "summary": "くて joins same-direction descriptions. でも contrasts across two sentences.",
-      "ex_a_ruby": "この[店|みせ]は[安|やす]くて[遠|とお]いです。",
-      "ex_a_en": "This shop is cheap and far.",
+      "ex_a_ruby": "この[店|みせ]は[安|やす]くておいしいです。",
+      "ex_a_en": "This shop is cheap and tasty. (same direction → くて)",
       "ex_b_ruby": "この[店|みせ]は[安|やす]いです。でも、[遠|とお]いです。",
       "ex_b_en": "This shop is cheap. But it's far."
     }
@@ -158,8 +158,8 @@
       "note": "な-adj · で"
     },
     {
-      "ruby": "[山田|やまだ]さんは[学生|がくせい]で[日本人|にほんじん]です。",
-      "english": "Yamada-san is a student and Japanese.",
+      "ruby": "[田中|たなか]さんは[学生|がくせい]で[日本人|にほんじん]です。",
+      "english": "Tanaka-san is a student and Japanese.",
       "note": "noun · で"
     },
     {

@@ -8083,7 +8083,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
             sentences: &[
                 SeedSentence {
                     jp_before: "このレストランは[安|やす]いです。",
-                    jp_after: "、おいしいです。",
+                    jp_after: "おいしいです。",
                     answer: "そして",
                     alt_answers: &[],
                     hint: "connector • and also (adds a quality)",
@@ -8110,7 +8110,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 },
                 SeedSentence {
                     jp_before: "[田中|たなか]さんは[学生|がくせい]です。",
-                    jp_after: "、[日本人|にほんじん]です。",
+                    jp_after: "[日本人|にほんじん]です。",
                     answer: "そして",
                     alt_answers: &[],
                     hint: "connector • and also (another fact)",
@@ -8146,7 +8146,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 },
                 SeedSentence {
                     jp_before: "[山田|やまだ]さんは[先生|せんせい]です。",
-                    jp_after: "、とても[親切|しんせつ]です。",
+                    jp_after: "とても[親切|しんせつ]です。",
                     answer: "そして",
                     alt_answers: &[],
                     hint: "connector • and also",
@@ -8385,12 +8385,12 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                     nuance_note: "静か → 静かで (not ×静かくて).",
                 },
                 SeedSentence {
-                    jp_before: "[山田|やまだ]さんは",
+                    jp_before: "[田中|たなか]さんは",
                     jp_after: "[日本人|にほんじん]です。",
                     answer: "学生で",
                     alt_answers: &["がくせいで"],
                     hint: "noun で • student and…",
-                    english: "Yamada-san is a student and is Japanese.",
+                    english: "Tanaka-san is a student and is Japanese.",
                     nuance_note: "Noun + で links to the next description.",
                 },
                 SeedSentence {

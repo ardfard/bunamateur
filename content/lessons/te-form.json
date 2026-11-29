@@ -199,6 +199,11 @@
       "note": "行く → 行って"
     },
     {
+      "ruby": "[友達|ともだち]がうちに[来|き]て、いっしょに[晩|ばん]ごはんを[食|た]べます。",
+      "english": "My friend comes over and we eat dinner together.",
+      "note": "来る → 来て"
+    },
+    {
       "ruby": "[映画|えいが]を[見|み]て、レストランで[晩|ばん]ごはんを[食|た]べます。",
       "english": "I'll watch a movie, then eat dinner at a restaurant.",
       "note": "ru-verb · two activities"

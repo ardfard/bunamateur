@@ -93,9 +93,9 @@
       "why": "それから also starts a new sentence. End the first sentence with a period first."
     },
     {
-      "wrong_ruby": "この[店|みせ]は[安|やす]いです。それから、ちょっと[遠|とお]いです。",
-      "right_ruby": "この[店|みせ]は[安|やす]いです。でも、ちょっと[遠|とお]いです。",
-      "why": "Meaning: contrast needs でも. それから only moves time forward."
+      "wrong_ruby": "でも[今日|きょう]は[雨|あめ]です、[外|そと]に[出|で]ます。",
+      "right_ruby": "[今日|きょう]は[雨|あめ]です。でも、[外|そと]に[出|で]ます。",
+      "why": "でも opens the second sentence. State the first idea and end it with a period, then start the next sentence with でも."
     },
     {
       "wrong_ruby": "でもこの[店|みせ]は[安|やす]いです、ちょっと[遠|とお]いです。",
@@ -103,9 +103,9 @@
       "why": "でも introduces the contrasting sentence. State the first idea, then start the next sentence with でも."
     },
     {
-      "wrong_ruby": "[朝|あさ][起|お]きます。でも、[顔|かお]を[洗|あら]います。",
-      "right_ruby": "[朝|あさ][起|お]きます。それから、[顔|かお]を[洗|あら]います。",
-      "why": "Meaning: a simple next step is それから (or Verb-て). でも would sound like a contrast."
+      "wrong_ruby": "[宿題|しゅくだい]をしますそれから、[寝|ね]ます。",
+      "right_ruby": "[宿題|しゅくだい]をします。それから、[寝|ね]ます。",
+      "why": "それから starts a new sentence. Put a period before it."
     }
   ],
   "contrasts": [
@@ -137,11 +137,20 @@
       "ex_b_en": "This restaurant is cheap. But it's a little far."
     },
     {
+      "other_slug": null,
+      "label": "でも (contrast) vs それから (next step)",
+      "summary": "でも turns against the previous sentence. それから just moves to the next step.",
+      "ex_a_ruby": "この[店|みせ]は[安|やす]いです。でも、ちょっと[遠|とお]いです。",
+      "ex_a_en": "This shop is cheap. But it's a little far.",
+      "ex_b_ruby": "[朝|あさ][起|お]きます。それから、[顔|かお]を[洗|あら]います。",
+      "ex_b_en": "I get up. Then I wash my face."
+    },
+    {
       "other_slug": "adj-te",
       "label": "そして / でも vs adjective くて",
       "summary": "くて joins same-direction descriptions in one sentence. でも contrasts across two sentences.",
-      "ex_a_ruby": "この[店|みせ]は[安|やす]くて[遠|とお]いです。",
-      "ex_a_en": "This shop is cheap and far. (same-direction link)",
+      "ex_a_ruby": "この[店|みせ]は[安|やす]くておいしいです。",
+      "ex_a_en": "This shop is cheap and tasty. (same direction → くて)",
       "ex_b_ruby": "この[店|みせ]は[安|やす]いです。でも、[遠|とお]いです。",
       "ex_b_en": "This shop is cheap. But it's far. (contrast)"
     }

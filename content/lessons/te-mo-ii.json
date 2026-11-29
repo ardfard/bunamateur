@@ -218,8 +218,8 @@
     },
     {
       "speaker": "A",
-      "ruby": "わかりました。[外|そと]で[撮|と]ってもいいですか。",
-      "english": "I see. May I take one outside?"
+      "ruby": "わかりました。フラッシュなしで[撮|と]ります。",
+      "english": "Understood. I'll take it without flash."
     }
   ],
   "checks": [

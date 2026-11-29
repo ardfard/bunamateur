@@ -870,11 +870,60 @@ fn strip_te_form_tail(s: &str) -> Option<(&str, &str)> {
     None
 }
 
+/// Fixed non-verb endings that look like て/で tails but are not verb て-forms.
+/// Matched as whole answers (optionally with a leading の) — never via bare
+/// `ends_with`, so real te-forms like 落として stay guarded.
+const TE_BOUNDARY_NON_VERB_EXPRESSIONS: &[&str] = &[
+    "について",
+    "にとって",
+    "によって",
+    "にたいして",
+    "に対して",
+    "にくらべて",
+    "に比べて",
+    "につれて",
+    "として",
+    "あとで",
+    "おかげで",
+    "せいで",
+    "ので",
+    "なかで",
+    "中で",
+    "そして",
+];
+
+fn is_te_boundary_non_verb_expression(target: &str) -> bool {
+    TE_BOUNDARY_NON_VERB_EXPRESSIONS.iter().any(|s| {
+        let n = normalize_jp(s);
+        target == n || target.strip_prefix('の') == Some(n.as_str())
+    })
+}
+
+/// True when `norm_in` is a distance-1 slip inside a fixed non-verb て/で expression
+/// that does not change the expression's final て/で (so あどで→あとで is a typo,
+/// but あとに→あとで stays a particle swap).
+fn is_fixed_expression_internal_typo(norm_in: &str, target: &str) -> bool {
+    if !is_te_boundary_non_verb_expression(target) {
+        return false;
+    }
+    let Some(last) = target.chars().last() else {
+        return false;
+    };
+    match distance1_edit_chars(norm_in, target) {
+        Some(chars) if chars.contains(&last) => false,
+        Some(_) => true,
+        None => false,
+    }
+}
+
 /// True when `norm_in` looks like a て-form sound-change / stem-boundary mistake against
 /// `target`: shared て-family tail, and either (a) a single edit touching the last 2 kana
 /// of the verb chunk before the tail, or (b) a leftover godan dictionary u-row ending
 /// before て/で (書くて, 飲むて) while the target uses the proper て-form stem.
 fn is_te_form_boundary_error(norm_in: &str, target: &str) -> bool {
+    if is_te_boundary_non_verb_expression(target) {
+        return false;
+    }
     let Some((stem_t, ending)) = strip_te_form_tail(target) else {
         return false;
     };
@@ -1520,11 +1569,16 @@ pub fn grade_answer(
     // 6. Minor 1-character kana typo on answers of length >= 3
     // Skip when the edit touches a particle/morpheme, or when the input is a valid
     // accepted form of a *different* grammar point in the curriculum.
+    // Exception: fixed non-verb て/で expressions (あとで, おかげで, …) are lexical wholes.
+    // A dakuten slip on an internal kana that happens to sit in PARTICLE_MORPHEMES
+    // (e.g. と in あとで → あどで) is still a typo — but swaps of the final て/で
+    // (あとで → あとに) stay hard Incorrect.
     if norm_in.chars().count() >= 3 && !is_other_curriculum_form(&norm_in, &targets) {
         let typo_hit = targets.iter().any(|t| {
             t.chars().count() >= 3
                 && levenshtein_chars(&norm_in, t) == 1
-                && !is_restricted_typo(&norm_in, t)
+                && (is_fixed_expression_internal_typo(&norm_in, t)
+                    || !is_restricted_typo(&norm_in, t))
         });
         if typo_hit {
             return GradeOutcome::AlmostRight {
@@ -2690,6 +2744,38 @@ mod tests {
             &normalize_jp("いって"),
             &normalize_jp("いって")
         ));
+    }
+
+    #[test]
+    fn test_te_boundary_skips_non_verb_fixed_expressions() {
+        for (input, target) in [
+            ("おかけで", "おかげで"),
+            ("にとて", "にとって"),
+            ("あどで", "あとで"),
+            ("によて", "によって"),
+        ] {
+            assert!(
+                !is_te_form_boundary_error(&normalize_jp(input), &normalize_jp(target)),
+                "{target} must not trip te-boundary for typo {input}"
+            );
+            match grade_answer(input, target, &[], "non-verb te-tail") {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(
+                    category, "typo",
+                    "{input} vs {target} should keep typo AlmostRight"
+                ),
+                other => panic!("expected typo AlmostRight for {input} vs {target}, got {other:?}"),
+            }
+        }
+        // Leading の + fixed expression is also exempt.
+        assert!(!is_te_form_boundary_error(
+            &normalize_jp("のあどで"),
+            &normalize_jp("のあとで")
+        ));
+        // 落として is a real te-form — exemption must NOT use bare ends_with("として").
+        assert!(
+            !is_te_boundary_non_verb_expression(&normalize_jp("落として")),
+            "落として must not be treated as a non-verb fixed expression"
+        );
     }
 
     #[test]
