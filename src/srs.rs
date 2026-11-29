@@ -3656,6 +3656,20 @@ pub fn grade_answer(
             category: "synonym",
         };
     }
+    if targets.iter().any(|t| t.contains("ないつもり"))
+        && (norm_in.ends_with("つもりはない") || norm_in.ends_with("つもりはありません"))
+    {
+        return GradeOutcome::AlmostRight {
+            hint: "Almost! That's the stronger 'no intention' form; this card wants ないつもり.".to_string(),
+            category: "synonym",
+        };
+    }
+    if targets.iter().any(|t| t.contains("ないつもり")) && norm_in.contains("つもりじゃない") {
+        return GradeOutcome::AlmostRight {
+            hint: "Almost! つもりじゃない is grammatical, but for 'intend not to' this card wants ないつもり.".to_string(),
+            category: "synonym",
+        };
+    }
 
     // 4c. Unit 10: けど / が register-style near-miss on the same host clause.
     if let Some(target_style) = targets
