@@ -1,0 +1,303 @@
+{
+  "meaning": "た / なかった · plain past",
+  "gist": "Plain past affirmative is the た-form: make て, then change て→た and で→だ ([行|い]って→[行|い]った, [飲|の]んで→[飲|の]んだ, [書|か]いて→[書|か]いた). Plain past negative is なかった on the ない stem: [食|た]べなかった / [行|い]かなかった. い-adjectives: [高|たか]かった / [高|たか]くなかった (いい→よかった / よくなかった). Nouns and な-adjectives: [学生|がくせい]だった / [学生|がくせい]じゃなかった, [静|しず]かだった / [静|しず]かじゃなかった.",
+  "formation": {
+    "columns": [
+      "Group",
+      "て → た",
+      "なかった",
+      "Example"
+    ],
+    "rows": [
+      [
+        "って → った",
+        "[買|か]って → [買|か]った · [待|ま]って → [待|ま]った · [帰|かえ]って → [帰|かえ]った · [行|い]って → [行|い]った",
+        "[買|か]わなかった · [待|ま]たなかった · [帰|かえ]らなかった · [行|い]かなかった",
+        "かばんを[買|か]った。 / うちに[帰|かえ]らなかった。"
+      ],
+      [
+        "んで → んだ",
+        "[飲|の]んで → [飲|の]んだ · [遊|あそ]んで → [遊|あそ]んだ · [死|し]んで → [死|し]んだ",
+        "[飲|の]まなかった · [遊|あそ]ばなかった · [死|し]ななかった",
+        "コーヒーを[飲|の]んだ。 / [公園|こうえん]で[遊|あそ]ばなかった。"
+      ],
+      [
+        "いて / いで / して",
+        "[書|か]いて → [書|か]いた · [泳|およ]いで → [泳|およ]いだ · [話|はな]して → [話|はな]した",
+        "[書|か]かなかった · [泳|およ]がなかった · [話|はな]さなかった",
+        "[名前|なまえ]を[書|か]いた。 / [日本語|にほんご]を[話|はな]さなかった。"
+      ],
+      [
+        "ru-verbs / irregular",
+        "[食|た]べて → [食|た]べた · [見|み]て → [見|み]た · して → した · [来|き]て → [来|き]た",
+        "[食|た]べなかった · [見|み]なかった · しなかった · [来|こ]なかった",
+        "[昼|ひる]ごはんを[食|た]べた。 / [宿題|しゅくだい]をしなかった。"
+      ],
+      [
+        "い-adjectives",
+        "[高|たか]い → [高|たか]かった · いい → よかった",
+        "[高|たか]くなかった · よくなかった",
+        "[昨日|きのう]は[寒|さむ]かった。 / テストはよくなかった。"
+      ],
+      [
+        "Nouns / な-adjectives",
+        "[学生|がくせい]だ → [学生|がくせい]だった · [静|しず]かだ → [静|しず]かだった",
+        "[学生|がくせい]じゃなかった · [静|しず]かじゃなかった",
+        "[去年|きょねん]は[学生|がくせい]だった。 / この[部屋|へや]は[静|しず]かじゃなかった。"
+      ]
+    ],
+    "note": "Build た from て: て→た, で→だ. Never invent ×行いた or ×書った — follow the て-form you already know ([行|い]って→[行|い]った, [書|か]いて→[書|か]いた). Past negative replaces ない with なかった: [食|た]べない→[食|た]べなかった. いい→よかった / よくなかった. Nouns take だった / じゃなかった, not ×きれいかった."
+  },
+  "explanation": "Plain past affirmative is the た-form. Start from the て-form, then swap て for た and で for だ: [行|い]って→[行|い]った, [飲|の]んで→[飲|の]んだ, [書|か]いて→[書|か]いた, [泳|およ]いで→[泳|およ]いだ, [話|はな]して→[話|はな]した, [食|た]べて→[食|た]べた, して→した, [来|き]て→[来|き]た. [行|い]く keeps its special shape: [行|い]った, never ×[行|い]いた. Plain past negative uses なかった on the ない stem: [食|た]べなかった, [行|い]かなかった, しなかった, [来|こ]なかった. い-adjectives change い→かった / くなかった: [高|たか]かった, [高|たか]くなかった; いい→よかった / よくなかった. Nouns and な-adjectives: [学生|がくせい]だった / [学生|がくせい]じゃなかった, きれいだった (not ×きれいかった). Same facts as ました / ませんでした — plain register.",
+  "senses": [
+    {
+      "label": "た-form from て",
+      "body": "Change て→た and で→だ: [行|い]った, [飲|の]んだ, [書|か]いた.",
+      "example_ruby": "[昨日|きのう][図書館|としょかん]に[行|い]った。",
+      "example_en": "I went to the library yesterday."
+    },
+    {
+      "label": "Past negative なかった",
+      "body": "Replace ない with なかった on the plain negative stem.",
+      "example_ruby": "[朝|あさ]ごはんを[食|た]べなかった。",
+      "example_en": "I didn't eat breakfast."
+    },
+    {
+      "label": "む・ぶ・ぬ → んだ",
+      "body": "んで forms become んだ in the past.",
+      "example_ruby": "[友達|ともだち]とコーヒーを[飲|の]んだ。",
+      "example_en": "I drank coffee with a friend."
+    },
+    {
+      "label": "する / 来る",
+      "body": "した / しなかった and [来|き]た / [来|こ]なかった.",
+      "example_ruby": "[宿題|しゅくだい]をした。",
+      "example_en": "I did the homework."
+    },
+    {
+      "label": "い-adjectives",
+      "body": "[高|たか]かった / [高|たか]くなかった. いい → よかった / よくなかった.",
+      "example_ruby": "[昨日|きのう]は[暑|あつ]かった。",
+      "example_en": "It was hot yesterday."
+    },
+    {
+      "label": "Nouns and な-adjectives",
+      "body": "だった / じゃなかった — not い-adjective endings.",
+      "example_ruby": "[去年|きょねん]は[学生|がくせい]だった。",
+      "example_en": "I was a student last year."
+    }
+  ],
+  "register_context": "た / なかった are the plain past with friends, family, diaries, and later clause patterns. Polite past stays ました / ませんでした / でした. Soften with よ or ね: [行|い]ったよ / [寒|さむ]かったね. Questions: [昨日|きのう]なにをした？",
+  "mistakes": [
+    {
+      "wrong_ruby": "[学校|がっこう]に[行|い]いた。",
+      "right_ruby": "[学校|がっこう]に[行|い]った。",
+      "why": "行く → 行って → 行った. ×行いた copies the regular く → いた pattern and skips the 行く exception."
+    },
+    {
+      "wrong_ruby": "[名前|なまえ]を[書|か]った。",
+      "right_ruby": "[名前|なまえ]を[書|か]いた。",
+      "why": "書く → 書いて → 書いた. ×書った mixes it with the って group."
+    },
+    {
+      "wrong_ruby": "コーヒーを[飲|の]みた。",
+      "right_ruby": "コーヒーを[飲|の]んだ。",
+      "why": "飲む → 飲んで → 飲んだ. ×飲みた keeps the ます stem; ×飲った is also wrong."
+    },
+    {
+      "wrong_ruby": "うちに[帰|かえ]た。",
+      "right_ruby": "うちに[帰|かえ]った。",
+      "why": "帰る is a u-verb: 帰って → 帰った. ×帰た drops a mora."
+    },
+    {
+      "wrong_ruby": "[天気|てんき]がいいかった。",
+      "right_ruby": "[天気|てんき]がよかった。",
+      "why": "いい past is よかった, not ×いいかった."
+    },
+    {
+      "wrong_ruby": "[部屋|へや]がきれいかった。",
+      "right_ruby": "[部屋|へや]がきれいだった。",
+      "why": "きれい is a な-adjective: past is きれいだった, not ×きれいかった."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "plain-nonpast",
+      "label": "Past vs nonpast (plain)",
+      "summary": "た / なかった finish the action. Dictionary / ない leave it present or future.",
+      "ex_a_ruby": "[昨日|きのう][映画|えいが]を[見|み]た。",
+      "ex_a_en": "I watched a movie yesterday.",
+      "ex_b_ruby": "[明日|あした][映画|えいが]を[見|み]る。",
+      "ex_b_en": "I'll watch a movie tomorrow."
+    },
+    {
+      "other_slug": null,
+      "label": "ました vs た",
+      "summary": "Same past meaning; ました is polite, た is plain.",
+      "ex_a_ruby": "[図書館|としょかん]に[行|い]きました。",
+      "ex_a_en": "I went to the library. (polite)",
+      "ex_b_ruby": "[図書館|としょかん]に[行|い]った。",
+      "ex_b_en": "I went to the library. (plain)"
+    },
+    {
+      "other_slug": "te-form",
+      "label": "て sequence vs た finished action",
+      "summary": "て links to the next action. た reports a completed past event on its own.",
+      "ex_a_ruby": "[朝|あさ][起|お]きて、コーヒーを[飲|の]みました。",
+      "ex_a_en": "I got up and drank coffee.",
+      "ex_b_ruby": "コーヒーを[飲|の]んだ。",
+      "ex_b_en": "I drank coffee."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[昨日|きのう][図書館|としょかん]に[行|い]った。",
+      "english": "I went to the library yesterday.",
+      "note": "行く → 行った"
+    },
+    {
+      "ruby": "[朝|あさ]ごはんを[食|た]べなかった。",
+      "english": "I didn't eat breakfast.",
+      "note": "ru-verb なかった"
+    },
+    {
+      "ruby": "コーヒーを[飲|の]んだ。",
+      "english": "I drank coffee.",
+      "note": "んで → んだ"
+    },
+    {
+      "ruby": "[名前|なまえ]を[書|か]いた。",
+      "english": "I wrote my name.",
+      "note": "いて → いた"
+    },
+    {
+      "ruby": "デパートでかばんを[買|か]った。",
+      "english": "I bought a bag at the department store.",
+      "note": "って → った"
+    },
+    {
+      "ruby": "[友達|ともだち]を[待|ま]った。",
+      "english": "I waited for my friend.",
+      "note": "つ → った"
+    },
+    {
+      "ruby": "うちに[帰|かえ]った。",
+      "english": "I went home.",
+      "note": "帰る → 帰った"
+    },
+    {
+      "ruby": "[宿題|しゅくだい]をした。",
+      "english": "I did the homework.",
+      "note": "する → した"
+    },
+    {
+      "ruby": "[昨日|きのう][田中|たなか]さんが[来|き]た。",
+      "english": "Tanaka-san came yesterday.",
+      "note": "来る → 来た"
+    },
+    {
+      "ruby": "[昨日|きのう]は[寒|さむ]かった。",
+      "english": "It was cold yesterday.",
+      "note": "い-adj かった"
+    },
+    {
+      "ruby": "テストはよくなかった。",
+      "english": "The test wasn't good.",
+      "note": "いい → よくなかった"
+    },
+    {
+      "ruby": "[去年|きょねん]は[学生|がくせい]だった。",
+      "english": "I was a student last year.",
+      "note": "noun だった"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[昨日|きのう]、なにをした？",
+      "english": "What did you do yesterday?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[友達|ともだち]と[映画|えいが]を[見|み]た。[君|きみ]は？",
+      "english": "I watched a movie with a friend. How about you?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "[私|わたし]はうちで[勉強|べんきょう]した。[晩|ばん]ごはんは？",
+      "english": "I studied at home. What about dinner?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ラーメンを[食|た]べた。[朝|あさ]ごはんは[食|た]べなかった。",
+      "english": "I ate ramen. I didn't eat breakfast."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうか。[昨日|きのう]は[寒|さむ]かったね。",
+      "english": "I see. It was cold yesterday, wasn't it?"
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "行く → plain past (went).",
+      "options": [
+        "行いた",
+        "行った",
+        "行きった"
+      ],
+      "answer_idx": 1,
+      "why": "行く → 行って → 行った."
+    },
+    {
+      "prompt": "書く → plain past (wrote).",
+      "options": [
+        "書いた",
+        "書った",
+        "書きった"
+      ],
+      "answer_idx": 0,
+      "why": "書く → 書いて → 書いた."
+    },
+    {
+      "prompt": "飲む → plain past (drank).",
+      "options": [
+        "飲みた",
+        "飲った",
+        "飲んだ"
+      ],
+      "answer_idx": 2,
+      "why": "飲む → 飲んで → 飲んだ."
+    },
+    {
+      "prompt": "いい → plain past (was good).",
+      "options": [
+        "いいかった",
+        "よかった",
+        "いいだった"
+      ],
+      "answer_idx": 1,
+      "why": "いい → よかった."
+    },
+    {
+      "prompt": "きれい → plain past (was pretty / clean).",
+      "options": [
+        "きれいかった",
+        "きれいだった",
+        "きれかった"
+      ],
+      "answer_idx": 1,
+      "why": "な-adjective past: きれいだった."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-nonpast",
+      "te-form"
+    ],
+    "next": [
+      "casual-speech"
+    ]
+  },
+  "lesson_version": 1
+}

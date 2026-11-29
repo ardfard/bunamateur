@@ -1,0 +1,293 @@
+{
+  "meaning": "Casual speech · plain forms with friends and family",
+  "gist": "With friends and family, drop です / ます and use plain forms: [行|い]く / [行|い]った / [学生|がくせい]だ. Rising questions often drop だ: [学生|がくせい]？ / [静|しず]か？ (×[学生|がくせい]だ？ with rising tone sounds pushy). Answers use うん / ううん. Soften or press with の？: どうしたの？ End with よ / ね on plain forms ([行|い]くよ / [寒|さむ]いね); after nouns keep だ before them ([学生|がくせい]だよ / [学生|がくせい]だね). Standard Tokyo casual — not dialect.",
+  "formation": {
+    "columns": [
+      "Situation",
+      "Polite",
+      "Casual",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Statement (verb)",
+        "[行|い]きます / [行|い]きました",
+        "[行|い]く / [行|い]った",
+        "[今|いま]うちに[帰|かえ]る。"
+      ],
+      [
+        "Statement (noun / な-adj)",
+        "[学生|がくせい]です / [静|しず]かです",
+        "[学生|がくせい]だ / [静|しず]かだ (or bare [学生|がくせい]。)",
+        "[田中|たなか]さんは[学生|がくせい]だ。"
+      ],
+      [
+        "Yes / no",
+        "はい / いいえ",
+        "うん / ううん",
+        "うん、そうだ。"
+      ],
+      [
+        "Rising question (noun)",
+        "[学生|がくせい]ですか。",
+        "[学生|がくせい]？ (drop だ)",
+        "[君|きみ]、[学生|がくせい]？"
+      ],
+      [
+        "の？ question",
+        "どうしましたか。",
+        "どうしたの？",
+        "[今日|きょう]、[来|こ]ないの？"
+      ],
+      [
+        "よ / ね (plain)",
+        "[安|やす]いですよ / [暑|あつ]いですね",
+        "[安|やす]いよ / [暑|あつ]いね · [学生|がくせい]だよ / [学生|がくせい]だね",
+        "この[店|みせ]、[安|やす]いよ。"
+      ]
+    ],
+    "note": "Casual speech uses the plain conjugations from plain-nonpast and plain-past. After nouns and な-adjectives, falling statements may keep だ or drop to a bare noun; rising questions almost always drop だ ([学生|がくせい]？). だよ / だね stay when よ / ね follow a noun. うん agrees; ううん refuses. の？ softens a why/what-kind-of question between close speakers."
+  },
+  "explanation": "Casual speech is when plain forms become your default with friends and family. Verbs stay in dictionary, ない, た, or なかった: [食|た]べる, [行|い]かない, [見|み]た. い-adjectives need no です: [高|たか]い, [寒|さむ]かった. Nouns and な-adjectives take だ in careful plain statements ([学生|がくせい]だ), but spoken casual often ends on the bare noun with falling tone ([学生|がくせい]。). For a rising yes/no question, drop だ: [学生|がくせい]？ / [静|しず]か？ — ×[学生|がくせい]だ？ with rising intonation sounds like you are insisting, not asking. Yes and no become うん and ううん. の？ turns a plain clause into a warm \"…?\" or \"…, huh?\": どうしたの？ / [行|い]かないの？ Attach よ and ね the same way as in the よ・ね lesson, but on plain hosts: [行|い]くよ, [寒|さむ]いね. After a noun, keep だ before them: [学生|がくせい]だよ, [元気|げんき]だね. This lesson targets everyday Tokyo-style casual, not regional dialect.",
+  "senses": [
+    {
+      "label": "When to go casual",
+      "body": "Friends, family, and peers. Teachers and strangers still get です / ます.",
+      "example_ruby": "[今日|きょう]、うちに[来|こ]る？",
+      "example_en": "Are you coming over today?"
+    },
+    {
+      "label": "Dropping だ in questions",
+      "body": "Rising noun / な-adj questions usually omit だ.",
+      "example_ruby": "[君|きみ]、[学生|がくせい]？",
+      "example_en": "Are you a student?"
+    },
+    {
+      "label": "うん / ううん",
+      "body": "Casual yes and no.",
+      "example_ruby": "うん、そうだ。 / ううん、ちがう。",
+      "example_en": "Yeah, that's right. / Nope, that's wrong."
+    },
+    {
+      "label": "の？ questions",
+      "body": "Soft who/what/why style questions between close speakers.",
+      "example_ruby": "どうしたの？",
+      "example_en": "What happened? / What's wrong?"
+    },
+    {
+      "label": "よ / ね on plain forms",
+      "body": "Same jobs as polite よ / ね, attached to plain endings.",
+      "example_ruby": "このケーキ、おいしいよ。",
+      "example_en": "This cake is good, you know."
+    },
+    {
+      "label": "だよ / だね after nouns",
+      "body": "Keep だ when よ or ね follows a noun or な-adjective.",
+      "example_ruby": "[明日|あした]は[休|やす]みだよ。",
+      "example_en": "Tomorrow's a day off, you know."
+    }
+  ],
+  "register_context": "Stay casual with friends and family; switch back to です / ます for teachers, clerks, and first meetings. Mixing ます mid-chat with close friends can sound stiff. うん / ううん are too soft for formal replies — use はい / いいえ there. の？ is friendly; overusing it with strangers can sound nosy. Standard forms here are common Tokyo casual, not Kansai or other dialect.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[学生|がくせい]だ？",
+      "right_ruby": "[学生|がくせい]？",
+      "why": "A rising だ？ question sounds assertive, like you are pushing a claim. Drop だ: 学生？"
+    },
+    {
+      "wrong_ruby": "[学生|がくせい]よ。",
+      "right_ruby": "[学生|がくせい]だよ。",
+      "why": "After a noun, よ and ね need だ: 学生だよ / 学生だね. Bare 学生よ is not the standard pattern taught here."
+    },
+    {
+      "wrong_ruby": "[今|いま]うちに[帰|かえ]るです。",
+      "right_ruby": "[今|いま]うちに[帰|かえ]る。",
+      "why": "Do not stack です on a plain verb. Use 帰る (casual) or 帰ります (polite) — never ×帰るです."
+    },
+    {
+      "wrong_ruby": "どうしましたの？",
+      "right_ruby": "どうしたの？",
+      "why": "の？ attaches to a plain form: どうしたの？ Do not stack polite ました before の."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "plain-nonpast",
+      "label": "Conjugation vs conversation habits",
+      "summary": "Plain-nonpast teaches dictionary and ない forms. This lesson covers when to use them casually, plus うん/ううん, dropping だ, and の？",
+      "ex_a_ruby": "[学校|がっこう]に[行|い]く。",
+      "ex_a_en": "I'll go to school. (plain form)",
+      "ex_b_ruby": "[学校|がっこう]に[行|い]く？",
+      "ex_b_en": "Are you going to school? (casual rising question)"
+    },
+    {
+      "other_slug": "yo-ne",
+      "label": "よ / ね on です・ます vs on plain forms",
+      "summary": "Same particles; the host changes with register.",
+      "ex_a_ruby": "この[店|みせ]は[安|やす]いですよ。",
+      "ex_a_en": "This shop is cheap, you know. (polite)",
+      "ex_b_ruby": "この[店|みせ]、[安|やす]いよ。",
+      "ex_b_en": "This shop is cheap, you know. (casual)"
+    },
+    {
+      "other_slug": null,
+      "label": "Polite vs casual full reply",
+      "summary": "Same content; register shifts endings, yes/no words, and question shape.",
+      "ex_a_ruby": "はい、[学生|がくせい]です。",
+      "ex_a_en": "Yes, I'm a student. (polite)",
+      "ex_b_ruby": "うん、[学生|がくせい]だ。",
+      "ex_b_en": "Yeah, I'm a student. (casual)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[今日|きょう]、うちに[来|こ]る？",
+      "english": "Are you coming over today?",
+      "note": "casual rising verb question"
+    },
+    {
+      "ruby": "ううん、[行|い]かない。",
+      "english": "Nope, I'm not going.",
+      "note": "ううん + ない"
+    },
+    {
+      "ruby": "うん、そうだ。",
+      "english": "Yeah, that's right.",
+      "note": "うん + だ"
+    },
+    {
+      "ruby": "[君|きみ]、[学生|がくせい]？",
+      "english": "Are you a student?",
+      "note": "drop だ in rising question"
+    },
+    {
+      "ruby": "この[部屋|へや]、[静|しず]か？",
+      "english": "Is this room quiet?",
+      "note": "な-adj rising question"
+    },
+    {
+      "ruby": "どうしたの？",
+      "english": "What happened?",
+      "note": "の？ question"
+    },
+    {
+      "ruby": "[今日|きょう]、[来|こ]ないの？",
+      "english": "You're not coming today?",
+      "note": "plain negative + の？"
+    },
+    {
+      "ruby": "このケーキ、おいしいよ。",
+      "english": "This cake is good, you know.",
+      "note": "い-adj + よ"
+    },
+    {
+      "ruby": "[昨日|きのう]は[寒|さむ]かったね。",
+      "english": "It was cold yesterday, wasn't it?",
+      "note": "past adj + ね"
+    },
+    {
+      "ruby": "[明日|あした]は[休|やす]みだよ。",
+      "english": "Tomorrow's a day off, you know.",
+      "note": "noun + だよ"
+    },
+    {
+      "ruby": "[田中|たなか]さん、[元気|げんき]だね。",
+      "english": "Tanaka-san seems well, huh?",
+      "note": "な-adj + だね"
+    },
+    {
+      "ruby": "[昨日|きのう][映画|えいが]を[見|み]たよ。",
+      "english": "I watched a movie yesterday, you know.",
+      "note": "た + よ"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[今日|きょう]、[学校|がっこう]に[行|い]く？",
+      "english": "Are you going to school today?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ううん、[行|い]かない。[頭|あたま]がいたいの。",
+      "english": "Nope, I'm not. I've got a headache."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうか。だいじょうぶ？",
+      "english": "I see. Are you okay?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん、うちで[寝|ね]る。[明日|あした]は[行|い]くよ。",
+      "english": "Yeah, I'll sleep at home. I'll go tomorrow."
+    },
+    {
+      "speaker": "A",
+      "ruby": "わかった。ゆっくり[寝|ね]てね。また[後|あと]で[連絡|れんらく]するよ。",
+      "english": "Got it. Sleep well. I'll message you later."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "Casual rising question: \"Are you a student?\"",
+      "options": [
+        "学生だ？",
+        "学生？",
+        "学生ですかの？"
+      ],
+      "answer_idx": 1,
+      "why": "Drop だ for a rising casual question: 学生？"
+    },
+    {
+      "prompt": "Casual \"yes\" before a plain verb.",
+      "options": [
+        "はい、行く。",
+        "うん、行く。",
+        "ええ、行きます。"
+      ],
+      "answer_idx": 1,
+      "why": "Fully casual pairs うん with plain 行く."
+    },
+    {
+      "prompt": "Noun + よ (\"I'm a student, you know\").",
+      "options": [
+        "学生よ。",
+        "学生だよ。",
+        "学生ですよの。"
+      ],
+      "answer_idx": 1,
+      "why": "After a noun, use だよ: 学生だよ."
+    },
+    {
+      "prompt": "Casual \"What happened?\"",
+      "options": [
+        "どうしましたの？",
+        "どうするのでした？",
+        "どうしたの？"
+      ],
+      "answer_idx": 2,
+      "why": "の？ follows the plain past: どうしたの？"
+    },
+    {
+      "prompt": "Casual soft question: \"You're not coming?\"",
+      "options": [
+        "来ませんの？",
+        "来ないの？",
+        "来ないだ？"
+      ],
+      "answer_idx": 1,
+      "why": "Plain negative + の？: 来ないの？"
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-past",
+      "yo-ne"
+    ],
+    "next": [
+      "to-omou"
+    ]
+  },
+  "lesson_version": 1
+}
