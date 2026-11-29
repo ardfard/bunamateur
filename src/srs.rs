@@ -619,10 +619,21 @@ fn is_desu_copula_pair(a: &str, b: &str) -> bool {
     )
 }
 
-/// な-adj / auxiliaries that end in い but take でした / だ legitimately.
-const NA_ADJ_OR_AUX_ENDING_I: &[&str] = &[
-    "きれい", "きらい", "ゆうめい", "みたい", "らしい", "嫌い",
-];
+fn prefix_ends_with_i_adj_dict_form(prefix: &str) -> bool {
+    let chars: Vec<char> = prefix.chars().collect();
+    if chars.last() != Some(&'い') {
+        return false;
+    }
+    // Check every suffix ending in い against the embedded JMdict IAdj list
+    // (covers 電車のほうが早い, 一番高い, kana たかい, …).
+    for start in 0..chars.len() {
+        let suffix: String = chars[start..].iter().collect();
+        if crate::nlp::is_i_adjective_dict_form(&suffix) {
+            return true;
+        }
+    }
+    false
+}
 
 fn desu_copula_swap_blocked(prefix: &str) -> bool {
     if prefix.ends_with("くなかった")
@@ -631,17 +642,17 @@ fn desu_copula_swap_blocked(prefix: &str) -> bool {
         || prefix.ends_with("じゃない")
         || prefix.ends_with("ではない")
         || prefix.ends_with("ほしい")
-        || prefix == "たい"
     {
         return true;
     }
-    // Present い-adj + でした/だ is ungrammatical (past is 〜かったです).
-    // Exact `たい` is already blocked; do not use ends_with("たい") so みたいでした stays OK.
-    // な-adj/aux that end in い (きれい, みたい, …) remain valid tense/register near-misses.
-    if prefix.ends_with('い') && !NA_ADJ_OR_AUX_ENDING_I.iter().any(|a| prefix.ends_with(a)) {
+    // Desiderative たい (食べたい / bare たい), but not auxiliary みたい.
+    if (prefix == "たい" || prefix.ends_with("たい")) && !prefix.ends_with("みたい") {
         return true;
     }
-    false
+    // Present い-adj dictionary form + でした/だ is ungrammatical (past is 〜かったです).
+    // Detect via JMdict IAdj — do NOT treat every trailing い as an い-adj
+    // (がくせい / せんせい / とくい / きれい must stay tense/register near-misses).
+    prefix_ends_with_i_adj_dict_form(prefix)
 }
 
 fn try_pair_transform(norm_in: &str, targets: &[String], pairs: &[(&str, &str)]) -> Option<bool> {
@@ -2110,6 +2121,39 @@ mod tests {
         match grade_answer("みたいでした", "みたいです", &[], "unit5") {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
             other => panic!("expected tense AlmostRight for みたいでした, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_noun_and_na_adj_ending_i_keep_desu_near_miss() {
+        // Trailing い alone must not hard-fail noun / な-adj です↔でした/だ near-misses.
+        match grade_answer("がくせいでした", "がくせいです", &[], "noun past") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+            other => panic!("expected tense AlmostRight for がくせいでした, got {other:?}"),
+        }
+        match grade_answer("せんせいだ", "せんせいです", &[], "noun plain") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected register AlmostRight for せんせいだ, got {other:?}"),
+        }
+        match grade_answer("とくいでした", "とくいです", &[], "na-adj past") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+            other => panic!("expected tense AlmostRight for とくいでした, got {other:?}"),
+        }
+        match grade_answer("きれいでした", "きれいです", &[], "na-adj past") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+            other => panic!("expected tense AlmostRight for きれいでした, got {other:?}"),
+        }
+        // Genuine い-adj / たい / ほしい + でした stay hard Incorrect.
+        for (input, target) in [
+            ("安いでした", "安いです"),
+            ("たいでした", "たいです"),
+            ("ほしいでした", "ほしいです"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "unit5"),
+                GradeOutcome::Incorrect,
+                "{input} vs {target} must stay Incorrect"
+            );
         }
     }
 
