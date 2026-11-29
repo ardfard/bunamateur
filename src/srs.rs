@@ -319,6 +319,9 @@ const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("ことができません", "ことができない"),
     ("ことができました", "ことができた"),
     ("ことができませんでした", "ことができなかった"),
+    // Unit 9 でしょう ↔ だろう (probability / soft conjecture)
+    ("でしょう", "だろう"),
+    ("でしょうね", "だろうね"),
     ("と思います", "と思う"),
     ("と思っています", "と思っている"),
     ("と思いました", "と思った"),
@@ -2347,11 +2350,75 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
     ("行くたり", "行ったり"),
     ("買うたり", "買ったり"),
     // Note: ×行ったりする (single たり) is grammatical — do NOT list in KNOWN_INCORRECT.
+    // =================== Unit 9 ability / advice / excess / probability ===================
+    // すぎる: drop い / use masu-stem / いい→よ / ichidan polite (すぎます not ×すぎります).
+    ("高いすぎる", "高すぎる"),
+    ("たかいすぎる", "たかすぎる"),
+    ("高いすぎます", "高すぎます"),
+    ("たかいすぎます", "たかすぎます"),
+    ("食べるすぎる", "食べすぎる"),
+    ("たべるすぎる", "たべすぎる"),
+    ("食べるすぎます", "食べすぎます"),
+    ("たべるすぎます", "たべすぎます"),
+    ("食べすぎります", "食べすぎます"),
+    ("たべすぎります", "たべすぎます"),
+    ("すぎります", "すぎます"),
+    ("いいすぎる", "よすぎる"),
+    ("いいすぎます", "よすぎます"),
+    // でしょう: no だ before noun/な-adj; host is plain (not ます).
+    ("学生だでしょう", "学生でしょう"),
+    ("がくせいだでしょう", "がくせいでしょう"),
+    ("静かだでしょう", "静かでしょう"),
+    ("しずかだでしょう", "しずかでしょう"),
+    ("行きますでしょう", "行くでしょう"),
+    ("いきますでしょう", "いくでしょう"),
+    // ことができる: particle が (not を); dictionary host (not masu-stem).
+    ("行くことをできる", "行くことができる"),
+    ("いくことをできる", "いくことができる"),
+    ("行きことができる", "行くことができる"),
+    ("いきことができる", "いくことができる"),
+    ("行くことをできます", "行くことができます"),
+    ("いくことをできます", "いくことができます"),
+    ("行きことができます", "行くことができます"),
+    ("いきことができます", "いくことができます"),
+    // ほうがいい: negative advice is ないほうがいい (not ×なかったほうがいい).
+    // Note: 行くほうがいい is grammatical preference — AlmostRight synonym, not listed here.
+    ("なかったほうがいい", "ないほうがいい"),
+    ("なかった方がいい", "ない方がいい"),
+    ("なかったほうがいいです", "ないほうがいいです"),
+    ("なかった方がいいです", "ない方がいいです"),
+    ("飲まなかったほうがいい", "飲まないほうがいい"),
+    ("のまなかったほうがいい", "のまないほうがいい"),
+    ("飲まなかったほうがいいです", "飲まないほうがいいです"),
+    ("のまなかったほうがいいです", "のまないほうがいいです"),
+    // なければならない: ない-stem + ければ (no leftover い / くけ / なきゃれ).
+    ("行かないければなりません", "行かなければなりません"),
+    ("行かないければならない", "行かなければならない"),
+    ("いかないければなりません", "いかなければなりません"),
+    ("いかないければならない", "いかなければならない"),
+    ("行かなきゃればならない", "行かなければならない"),
+    ("行かなきゃればなりません", "行かなければなりません"),
+    ("いかなきゃればならない", "いかなければならない"),
+    ("いかなきゃればなりません", "いかなければなりません"),
+    ("食べなくければならない", "食べなければならない"),
+    ("食べなくければなりません", "食べなければなりません"),
+    ("たべなくければならない", "たべなければならない"),
+    ("たべなくければなりません", "たべなければなりません"),
+    ("食べなくていけない", "食べなければいけない"),
+    ("たべなくていけない", "たべなければいけない"),
+    ("食べなくていけません", "食べなければいけません"),
+    ("たべなくていけません", "たべなければいけません"),
+    // なくてもいい: くて + も (not ×ないでもいい).
+    ("食べないでもいい", "食べなくてもいい"),
+    ("たべないでもいい", "たべなくてもいい"),
+    ("食べないでもいいです", "食べなくてもいいです"),
+    ("たべないでもいいです", "たべなくてもいいです"),
 ];
 // Note: じっぷん is a valid alternate of じゅっぷん — do not list it as incorrect.
 // Note: ななじ is accepted for 七時 (textbook しちじ remains canonical).
 // Note: たくありません is a valid polite negative of たい — accept via alt_answers, not listed here.
 // Note: きて is the correct reading of 来て — accept via alt_answers, never list as incorrect.
+// Note: 行くほうがいい is grammatical (preference) — AlmostRight vs advice た-form, not KNOWN_INCORRECT.
 
 fn is_known_incorrect_form(norm_in: &str, targets: &[String]) -> bool {
     KNOWN_INCORRECT_FORMS.iter().any(|(wrong, correct)| {
@@ -2718,6 +2785,31 @@ fn strip_unit8_stem_tail(s: &str) -> Option<(&str, &str)> {
     None
 }
 
+/// Unit 9 advice near-miss: dictionary 行くほうがいい ↔ textbook た-form 行ったほうがいい.
+/// Only this 行く/いく stem pair — other ほうがいい hosts are not forgiven here.
+fn is_iku_hou_ga_ii_dict_vs_ta_near_miss(norm_in: &str, target: &str) -> bool {
+    fn strip_desu(s: &str) -> &str {
+        s.strip_suffix("です").unwrap_or(s)
+    }
+    let a = strip_desu(norm_in);
+    let b = strip_desu(target);
+    // 方 already folds to ほう in normalize_jp.
+    const TAIL: &str = "ほうがいい";
+    let Some(stem_a) = a.strip_suffix(TAIL).filter(|s| !s.is_empty()) else {
+        return false;
+    };
+    let Some(stem_b) = b.strip_suffix(TAIL).filter(|s| !s.is_empty()) else {
+        return false;
+    };
+    matches!(
+        (stem_a, stem_b),
+        ("行く", "行った")
+            | ("行った", "行く")
+            | ("いく", "いった")
+            | ("いった", "いく")
+    )
+}
+
 /// True when `norm_in` shares a Unit 8 tail with `target` but the verb stem before
 /// that tail is a conjugation / sound-change mistake (1-edit at the stem boundary,
 /// leftover dictionary u-row, or missing/extra onbin mora). Must not get typo AlmostRight.
@@ -3014,6 +3106,16 @@ pub fn grade_answer(
         return GradeOutcome::AlmostRight {
             hint: "Almost! Check relative tense inside とき — dictionary form means the とき event is not finished yet; past means it already is.".to_string(),
             category: "tense",
+        };
+    }
+    // Unit 9: dictionary 行くほうがいい (preference) vs textbook advice 行ったほうがいい
+    if targets
+        .iter()
+        .any(|t| is_iku_hou_ga_ii_dict_vs_ta_near_miss(&norm_in, t))
+    {
+        return GradeOutcome::AlmostRight {
+            hint: "For advice, textbooks prefer the た-form (行ったほうがいい); dictionary + ほうがいい is grammatical but not the standard advice form.".to_string(),
+            category: "synonym",
         };
     }
 
@@ -4863,6 +4965,168 @@ mod tests {
                 &[normalize_jp("行ったり来たりする")]
             ),
             "行ったりする must not be hard-coded as KNOWN_INCORRECT vs 行ったり来たりする"
+        );
+    }
+
+    #[test]
+    fn test_unit9_ability_advice_grading() {
+        // Hard Incorrect: each KNOWN_INCORRECT pair against its paired target
+        for (input, target) in [
+            // sugiru
+            ("高いすぎる", "高すぎる"),
+            ("たかいすぎる", "たかすぎる"),
+            ("高いすぎます", "高すぎます"),
+            ("たかいすぎます", "たかすぎます"),
+            ("食べるすぎる", "食べすぎる"),
+            ("たべるすぎる", "たべすぎる"),
+            ("食べすぎります", "食べすぎます"),
+            ("たべすぎります", "たべすぎます"),
+            ("すぎります", "すぎます"),
+            ("いいすぎる", "よすぎる"),
+            ("いいすぎます", "よすぎます"),
+            // deshou
+            ("学生だでしょう", "学生でしょう"),
+            ("がくせいだでしょう", "がくせいでしょう"),
+            ("静かだでしょう", "静かでしょう"),
+            ("しずかだでしょう", "しずかでしょう"),
+            ("行きますでしょう", "行くでしょう"),
+            ("いきますでしょう", "いくでしょう"),
+            // koto-ga-dekiru
+            ("行くことをできる", "行くことができる"),
+            ("いくことをできる", "いくことができる"),
+            ("行きことができる", "行くことができる"),
+            ("いきことができる", "いくことができる"),
+            ("行くことをできます", "行くことができます"),
+            ("行きことができます", "行くことができます"),
+            // hou-ga-ii (なかった vs ない)
+            ("なかったほうがいい", "ないほうがいい"),
+            ("なかった方がいい", "ない方がいい"),
+            ("なかったほうがいいです", "ないほうがいいです"),
+            ("飲まなかったほうがいい", "飲まないほうがいい"),
+            // nakereba
+            ("行かないければなりません", "行かなければなりません"),
+            ("行かないければならない", "行かなければならない"),
+            ("行かなきゃればならない", "行かなければならない"),
+            ("行かなきゃればなりません", "行かなければなりません"),
+            ("食べなくければならない", "食べなければならない"),
+            ("食べなくければなりません", "食べなければなりません"),
+            ("食べなくていけない", "食べなければいけない"),
+            ("食べなくていけません", "食べなければいけません"),
+            // nakute-mo-ii
+            ("食べないでもいい", "食べなくてもいい"),
+            ("たべないでもいい", "たべなくてもいい"),
+            ("食べないでもいいです", "食べなくてもいいです"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "unit9"),
+                GradeOutcome::Incorrect,
+                "{input} must hard-fail against {target}"
+            );
+        }
+
+        // Correct answers stay Correct (including forms similar to incorrect neighbors)
+        for (input, target) in [
+            ("高すぎる", "高すぎる"),
+            ("食べすぎる", "食べすぎる"),
+            ("よすぎる", "よすぎる"),
+            ("高すぎます", "高すぎます"),
+            ("食べすぎます", "食べすぎます"),
+            ("よすぎます", "よすぎます"),
+            ("学生でしょう", "学生でしょう"),
+            ("静かでしょう", "静かでしょう"),
+            ("行くでしょう", "行くでしょう"),
+            ("でしょう", "でしょう"),
+            ("だろう", "だろう"),
+            ("行くことができる", "行くことができる"),
+            ("行くことができます", "行くことができます"),
+            ("ないほうがいい", "ないほうがいい"),
+            ("ないほうがいいです", "ないほうがいいです"),
+            ("行ったほうがいい", "行ったほうがいい"),
+            ("行ったほうがいいです", "行ったほうがいいです"),
+            ("行かなければならない", "行かなければならない"),
+            ("行かなければなりません", "行かなければなりません"),
+            ("食べなければならない", "食べなければならない"),
+            ("食べなければいけない", "食べなければいけない"),
+            ("食べなくてもいい", "食べなくてもいい"),
+            ("食べなくてもいいです", "食べなくてもいいです"),
+        ] {
+            assert!(
+                matches!(
+                    grade_answer(input, target, &[], "unit9 correct"),
+                    GradeOutcome::Correct { .. }
+                ),
+                "{input} should be Correct against {target}"
+            );
+        }
+
+        // Register: なければなりません ↔ なければならない; でしょう ↔ だろう
+        for (input, target) in [
+            ("行かなければなりません", "行かなければならない"),
+            ("行かなければならない", "行かなければなりません"),
+            ("学生でしょう", "学生だろう"),
+            ("学生だろう", "学生でしょう"),
+            ("でしょう", "だろう"),
+            ("だろう", "でしょう"),
+        ] {
+            match grade_answer(input, target, &[], "unit9 register") {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(
+                    category, "register",
+                    "{input} vs {target} should be register AlmostRight"
+                ),
+                other => panic!(
+                    "expected register AlmostRight for {input} vs {target}, got {other:?}"
+                ),
+            }
+        }
+
+        // 行くほうがいい vs 行ったほうがいい → AlmostRight synonym (not Incorrect)
+        for (input, target) in [
+            ("行くほうがいい", "行ったほうがいい"),
+            ("行ったほうがいい", "行くほうがいい"),
+            ("行くほうがいいです", "行ったほうがいいです"),
+            ("いくほうがいい", "いったほうがいい"),
+        ] {
+            match grade_answer(input, target, &[], "unit9 hou-ga-ii") {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(
+                        category, "synonym",
+                        "{input} vs {target} should be synonym AlmostRight"
+                    );
+                    assert!(
+                        hint.contains("た-form")
+                            || hint.contains("行ったほうがいい")
+                            || hint.contains("dictionary"),
+                        "hint should explain advice た-form preference: {hint}"
+                    );
+                }
+                other => panic!(
+                    "expected synonym AlmostRight for {input} vs {target}, got {other:?}"
+                ),
+            }
+        }
+        // Must NOT hard-fail as KNOWN_INCORRECT
+        assert!(
+            !is_known_incorrect_form(
+                &normalize_jp("行くほうがいい"),
+                &[normalize_jp("行ったほうがいい")]
+            ),
+            "行くほうがいい must not be listed as KNOWN_INCORRECT vs 行ったほうがいい"
+        );
+
+        // Wrong pairings don't fire: is_known_incorrect_form requires the paired target.
+        assert!(
+            !is_known_incorrect_form(
+                &normalize_jp("高いすぎる"),
+                &[normalize_jp("食べることができる")]
+            ),
+            "高いすぎる must not hard-fail via KNOWN_INCORRECT against an unrelated target"
+        );
+        assert!(
+            is_known_incorrect_form(
+                &normalize_jp("高いすぎる"),
+                &[normalize_jp("高すぎる")]
+            ),
+            "高いすぎる must hard-fail via KNOWN_INCORRECT against 高すぎる"
         );
     }
 
