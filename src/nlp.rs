@@ -478,6 +478,12 @@ pub fn match_pattern_against_analysis(
     let pat_norm = normalize_grammar_form(cleaned);
     let tokens = &analysis.tokens;
 
+    // Casual contracted 〜てる / 〜でる must NOT match via reading/lemma of 出る (でる) or 照る (てる).
+    // Only tag real te-iru contractions: verb て/で-form + る (食べてる / 読んでる / 出てる).
+    if cleaned == "てる" || cleaned == "でる" {
+        return match_contracted_te_iru(cleaned, tokens);
+    }
+
     // Strategy 1: Single-token exact surface, lemma, reading (len >= 2), or verb inflectional suffix
     for (idx, tok) in tokens.iter().enumerate() {
         if tok.pos == "punctuation" {
@@ -849,6 +855,53 @@ fn is_desiderative_suffix(suffix: &str) -> bool {
         || suffix.ends_with("たくない")
         || suffix.ends_with("たかった")
         || suffix.ends_with("たくなかった")
+}
+
+/// Match casual contracted 〜てる / 〜でる (て-form + いる → てる).
+/// Rejects bare 出る / 照る whose readings are でる / てる.
+fn match_contracted_te_iru(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
+    let want_de = cleaned == "でる";
+    for (i, tok) in tokens.iter().enumerate() {
+        if tok.pos != "verb" {
+            continue;
+        }
+
+        // Split tokenization: [食べて, る] / [読んで, る] / [出て, る]
+        if let Some(next) = tokens.get(i + 1)
+            && next.surface == "る"
+        {
+            let ends_te = tok.surface.ends_with('て');
+            let ends_de = tok.surface.ends_with('で') && !tok.surface.ends_with("ないで");
+            if (want_de && ends_de) || (!want_de && ends_te) {
+                return Some(cleaned.to_string());
+            }
+            continue;
+        }
+
+        // Single-token contraction: 食べてる / 読んでる / 出てる (not dictionary 出る/照る)
+        if tok.surface == tok.lemma || tok.surface == "出る" || tok.surface == "照る" {
+            continue;
+        }
+        let ends_ok = if want_de {
+            tok.surface.ends_with("でる")
+        } else {
+            tok.surface.ends_with("てる")
+        };
+        if !ends_ok {
+            continue;
+        }
+        if let Some(suffix) = extract_verb_inflection_suffix(&tok.surface, &tok.lemma) {
+            let suf_ok = if want_de {
+                suffix == "でる" || suffix.ends_with("でる")
+            } else {
+                suffix == "てる" || suffix.ends_with("てる")
+            };
+            if suf_ok {
+                return Some(cleaned.to_string());
+            }
+        }
+    }
+    None
 }
 
 /// Extract the inflectional kana suffix of an inflected verb relative to its lemma.
@@ -3117,6 +3170,12 @@ mod tests {
         check_match("今ご飯を食べてる。", "てる");
         check_match("本を読んでる。", "でる");
         check_match("写真を撮ってもかまいません。", "てもかまいません");
+        // 出る / 照る must not false-tag via reading でる / てる
+        check_no_match("毎朝七時に家を出ます。", "でる");
+        check_no_match("家を出る。", "でる");
+        check_no_match("日が照る。", "てる");
+        // 出てる (出る → 出て + る) is a real contraction — tags via てる, not bare 出る
+        check_match("もう家を出てる。", "てる");
     }
 
     #[test]
@@ -3155,5 +3214,4 @@ mod tests {
             );
         }
     }
-
 }
