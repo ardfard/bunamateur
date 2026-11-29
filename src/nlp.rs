@@ -703,14 +703,11 @@ pub fn match_pattern_against_analysis(
                 && (tokens[j].surface == "とき" || tokens[j].surface == "時")
                 && matches!(tokens[i].pos.as_str(), "verb" | "i-adj")
                 && tokens[i].surface == tokens[i].lemma
+                && let Some(last) = tokens[i].surface.chars().last()
             {
-                if let Some(last) = tokens[i].surface.chars().last() {
-                    let joined = format!("{last}とき");
-                    if joined == cleaned_core
-                        || normalize_grammar_form(&joined) == pat_norm_core
-                    {
-                        return Some(joined);
-                    }
+                let joined = format!("{last}とき");
+                if joined == cleaned_core || normalize_grammar_form(&joined) == pat_norm_core {
+                    return Some(joined);
                 }
             }
         }
