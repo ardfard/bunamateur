@@ -168,9 +168,9 @@
       "note": "より…のほうが · 好き"
     },
     {
-      "ruby": "このかばんはあのかばんより[大|おお]きくないです。",
-      "english": "This bag isn't bigger than that bag.",
-      "note": "より · negative い-adj"
+      "ruby": "このかばんはあのかばんより[小|ちい]さいです。",
+      "english": "This bag is smaller than that bag.",
+      "note": "AはBより · い-adj"
     },
     {
       "ruby": "[駅|えき]の[近|ちか]くのアパートのほうが[便利|べんり]ですよ。",

@@ -2000,6 +2000,68 @@ mod tests {
     }
 
     #[test]
+    fn test_unit5_mixed_kanji_kana_purpose_spellings_grade_correct() {
+        // Mixed spellings differ from a full-kanji or full-kana target by one stem
+        // character after folding, so without alts the masu stem-boundary guard
+        // would hard-fail a correct answer (e.g. 買いにきます vs かいにきます).
+        for (slug, answer, input) in [
+            ("ni-iku", "買いに来ます", "買いにきます"),
+            ("ni-iku", "買いに来ます", "かいに来ます"),
+            ("ni-iku", "買いに来ます", "かいにきます"),
+            ("ni-iku", "食べに行きます", "食べにいきます"),
+            ("ni-iku", "食べに行きます", "たべに行きます"),
+            ("ni-iku", "会いに行きます", "会いにいきます"),
+            ("ni-iku", "会いに行きます", "あいに行きます"),
+            ("ni-iku", "遊びに行きます", "遊びにいきます"),
+            ("ni-iku", "遊びに行きます", "あそびに行きます"),
+            ("ni-iku", "見に行きます", "見にいきます"),
+            ("ni-iku", "見に行きます", "みに行きます"),
+            ("ni-iku", "食べに行きました", "食べにいきました"),
+            ("ni-iku", "食べに行きました", "たべに行きました"),
+            ("ni-iku", "買いに行きません", "買いにいきません"),
+            ("ni-iku", "買いに行きません", "かいに行きません"),
+            ("ni-iku", "取りに帰ります", "取りにかえります"),
+            ("ni-iku", "取りに帰ります", "とりに帰ります"),
+        ] {
+            assert!(
+                matches!(grade_seed_card(slug, answer, input), GradeOutcome::Correct { .. }),
+                "{slug}: mixed spelling {input} must be Correct against {answer}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_unit5_tai_past_vs_tai_deshita() {
+        // たい conjugates like an い-adjective: past is たかったです, not ×たいでした.
+        // The Unit 4 い-adj + でした hard-fail must not break correct たかったです answers.
+        assert!(matches!(
+            grade_seed_card("tai", "たかったです", "たかったです"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer("たべたかったです", "たべたかったです", &[], "past desire"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_seed_card("tai", "食べたかったです", "食べたかったです"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert_eq!(
+            grade_answer("たべたいでした", "たべたかったです", &["たかったです".into()], "past desire"),
+            GradeOutcome::Incorrect,
+            "×たいでした must hard-fail against たかったです"
+        );
+        assert_eq!(
+            grade_answer("食べたいでした", "食べたかったです", &[], "past desire"),
+            GradeOutcome::Incorrect
+        );
+        assert!(matches!(
+            grade_seed_card("tai", "食べたかったです", "食べたいでした"),
+            GradeOutcome::Incorrect
+        ));
+    }
+
+    #[test]
     fn test_i_adjective_plain_past_is_register_near_miss() {
         match grade_answer("おもしろかった", "おもしろかったです", &[], "polite past") {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
