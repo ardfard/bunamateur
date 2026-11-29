@@ -140,6 +140,15 @@
       "ex_a_en": "Tomorrow's a day off, right?",
       "ex_b_ruby": "[明日|あした]は[休|やす]みですよね。",
       "ex_b_en": "Tomorrow's a day off, isn't it? (asking you to confirm)"
+    },
+    {
+      "other_slug": "casual-speech",
+      "label": "Preview (Unit 7): よ / ね on です・ます vs on plain forms",
+      "summary": "Polite ですよ / ですね sit on です・ます. Casual speech puts the same particles on plain forms: だよ / だね, or bare い-adj + よ / ね.",
+      "ex_a_ruby": "この[店|みせ]は[安|やす]いですよ。",
+      "ex_a_en": "This shop is cheap, you know. (polite)",
+      "ex_b_ruby": "この[店|みせ]、[安|やす]いよ。",
+      "ex_b_en": "This shop is cheap, you know. (casual)"
     }
   ],
   "examples": [
