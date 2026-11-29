@@ -1,6 +1,6 @@
 {
   "meaning": "Casual speech · plain forms with friends and family",
-  "gist": "With friends and family, drop です / ます and use plain forms: [行|い]く / [行|い]った / [学生|がくせい]だ. Rising questions often drop だ: [学生|がくせい]？ / [静|しず]か？ (×[学生|がくせい]だ？ with rising tone sounds pushy). Answers use うん / ううん. Soften or press with の？: どうしたの？ End with よ / ね on plain forms ([行|い]くよ / [寒|さむ]いね); after nouns keep だ before them ([学生|がくせい]だよ / [学生|がくせい]だね). Standard Tokyo casual — not dialect.",
+  "gist": "With friends and family, drop です / ます and use plain forms: [行|い]く / [行|い]った / [学生|がくせい]だ. Rising questions often drop だ: [学生|がくせい]？ / [静|しず]か？ (だ is dropped in a neutral rising question). Answers use うん / ううん. Soften or press with の？: どうしたの？ End with よ / ね on plain forms ([行|い]くよ / [寒|さむ]いね); after nouns keep だ before them ([学生|がくせい]だよ / [学生|がくせい]だね). Standard Tokyo casual — not dialect.",
   "formation": {
     "columns": [
       "Situation",
@@ -19,13 +19,13 @@
         "Statement (noun / な-adj)",
         "[学生|がくせい]です / [静|しず]かです",
         "[学生|がくせい]だ / [静|しず]かだ (or bare [学生|がくせい]。)",
-        "[田中|たなか]さんは[学生|がくせい]だ。"
+        "[田中|たなか]さん、[学生|がくせい]だよ。"
       ],
       [
         "Yes / no",
         "はい / いいえ",
         "うん / ううん",
-        "うん、そうだ。"
+        "うん、そう。"
       ],
       [
         "Rising question (noun)",
@@ -48,7 +48,7 @@
     ],
     "note": "Casual speech uses the plain conjugations from plain-nonpast and plain-past. After nouns and な-adjectives, falling statements may keep だ or drop to a bare noun; rising questions almost always drop だ ([学生|がくせい]？). だよ / だね stay when よ / ね follow a noun. うん agrees; ううん refuses. の？ softens a why/what-kind-of question between close speakers."
   },
-  "explanation": "Casual speech is when plain forms become your default with friends and family. Verbs stay in dictionary, ない, た, or なかった: [食|た]べる, [行|い]かない, [見|み]た. い-adjectives need no です: [高|たか]い, [寒|さむ]かった. Nouns and な-adjectives take だ in careful plain statements ([学生|がくせい]だ), but spoken casual often ends on the bare noun with falling tone ([学生|がくせい]。). For a rising yes/no question, drop だ: [学生|がくせい]？ / [静|しず]か？ — ×[学生|がくせい]だ？ with rising intonation sounds like you are insisting, not asking. Yes and no become うん and ううん. の？ turns a plain clause into a warm \"…?\" or \"…, huh?\": どうしたの？ / [行|い]かないの？ Attach よ and ね the same way as in the よ・ね lesson, but on plain hosts: [行|い]くよ, [寒|さむ]いね. After a noun, keep だ before them: [学生|がくせい]だよ, [元気|げんき]だね. This lesson targets everyday Tokyo-style casual, not regional dialect.",
+  "explanation": "Casual speech is when plain forms become your default with friends and family. Verbs stay in dictionary, ない, た, or なかった: [食|た]べる, [行|い]かない, [見|み]た. い-adjectives need no です: [高|たか]い, [寒|さむ]かった. Nouns and な-adjectives take だ in careful plain statements ([学生|がくせい]だ), but spoken casual often ends on the bare noun with falling tone ([学生|がくせい]。). For a rising yes/no question, drop だ: [学生|がくせい]？ / [静|しず]か？ — keeping だ in a rising question sounds rough or like an echo (\"a student, you say?\"), so learners should drop it. Yes and no become うん and ううん. の？ turns a plain clause into a warm \"…?\" or \"…, huh?\": どうしたの？ / [行|い]かないの？ Attach よ and ね the same way as in the よ・ね lesson, but on plain hosts: [行|い]くよ, [寒|さむ]いね. After a noun, keep だ before them: [学生|がくせい]だよ, [元気|げんき]だね. This lesson targets everyday Tokyo-style casual, not regional dialect.",
   "senses": [
     {
       "label": "When to go casual",
@@ -65,7 +65,7 @@
     {
       "label": "うん / ううん",
       "body": "Casual yes and no.",
-      "example_ruby": "うん、そうだ。 / ううん、ちがう。",
+      "example_ruby": "うん、そう。 / ううん、ちがう。",
       "example_en": "Yeah, that's right. / Nope, that's wrong."
     },
     {
@@ -92,12 +92,12 @@
     {
       "wrong_ruby": "[学生|がくせい]だ？",
       "right_ruby": "[学生|がくせい]？",
-      "why": "A rising だ？ question sounds assertive, like you are pushing a claim. Drop だ: 学生？"
+      "why": "In a neutral casual yes/no question, だ is dropped: 学生？ Keeping だ with rising intonation sounds rough or like an echo question."
     },
     {
-      "wrong_ruby": "[学生|がくせい]よ。",
-      "right_ruby": "[学生|がくせい]だよ。",
-      "why": "After a noun, よ and ね need だ: 学生だよ / 学生だね. Bare 学生よ is not the standard pattern taught here."
+      "wrong_ruby": "[学生|がくせい]じゃないだよ。",
+      "right_ruby": "[学生|がくせい]じゃないよ。",
+      "why": "じゃない ends like an い-adjective, so よ attaches directly: 学生じゃないよ. Do not add だ after ない."
     },
     {
       "wrong_ruby": "[今|いま]うちに[帰|かえ]るです。",
@@ -107,7 +107,7 @@
     {
       "wrong_ruby": "どうしましたの？",
       "right_ruby": "どうしたの？",
-      "why": "の？ attaches to a plain form: どうしたの？ Do not stack polite ました before の."
+      "why": "Casual の？ follows the plain form: どうしたの？ Polite ました + の is not used in everyday speech."
     }
   ],
   "contrasts": [
@@ -135,8 +135,17 @@
       "summary": "Same content; register shifts endings, yes/no words, and question shape.",
       "ex_a_ruby": "はい、[学生|がくせい]です。",
       "ex_a_en": "Yes, I'm a student. (polite)",
-      "ex_b_ruby": "うん、[学生|がくせい]だ。",
+      "ex_b_ruby": "うん、[学生|がくせい]だよ。",
       "ex_b_en": "Yeah, I'm a student. (casual)"
+    },
+    {
+      "other_slug": "n-desu",
+      "label": "Rising question vs の？",
+      "summary": "A rising question (学生？) is a plain yes/no. の？ seeks an explanation or soft reason.",
+      "ex_a_ruby": "[学生|がくせい]？",
+      "ex_a_en": "Are you a student? (rising yes/no)",
+      "ex_b_ruby": "どうしたの？",
+      "ex_b_en": "What happened? (の？ seeking explanation)"
     }
   ],
   "examples": [
@@ -151,9 +160,9 @@
       "note": "ううん + ない"
     },
     {
-      "ruby": "うん、そうだ。",
+      "ruby": "うん、そう。",
       "english": "Yeah, that's right.",
-      "note": "うん + だ"
+      "note": "うん + そう (だ dropped)"
     },
     {
       "ruby": "[君|きみ]、[学生|がくせい]？",
@@ -232,7 +241,7 @@
     {
       "prompt": "Casual rising question: \"Are you a student?\"",
       "options": [
-        "学生だ？",
+        "学生だか？",
         "学生？",
         "学生ですかの？"
       ],
@@ -252,9 +261,9 @@
     {
       "prompt": "Noun + よ (\"I'm a student, you know\").",
       "options": [
-        "学生よ。",
+        "学生のよ。",
         "学生だよ。",
-        "学生ですよの。"
+        "学生ですだよ。"
       ],
       "answer_idx": 1,
       "why": "After a noun, use だよ: 学生だよ."
@@ -262,7 +271,7 @@
     {
       "prompt": "Casual \"What happened?\"",
       "options": [
-        "どうしましたの？",
+        "どうしたですか？",
         "どうするのでした？",
         "どうしたの？"
       ],
@@ -274,7 +283,7 @@
       "options": [
         "来ませんの？",
         "来ないの？",
-        "来ないだ？"
+        "来ないだの？"
       ],
       "answer_idx": 1,
       "why": "Plain negative + の？: 来ないの？"

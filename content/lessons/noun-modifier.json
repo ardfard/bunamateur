@@ -196,8 +196,8 @@
   "dialogue": [
     {
       "speaker": "A",
-      "ruby": "それはなんの[本|ほん]ですか。",
-      "english": "What book is that?"
+      "ruby": "それは[何|なん]ですか。",
+      "english": "What's that?"
     },
     {
       "speaker": "B",
@@ -207,7 +207,7 @@
     {
       "speaker": "A",
       "ruby": "[誰|だれ]が[書|か]いた[本|ほん]ですか。",
-      "english": "Whose book is it? / Who wrote the book?"
+      "english": "Who wrote it?"
     },
     {
       "speaker": "B",
