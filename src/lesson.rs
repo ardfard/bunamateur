@@ -505,4 +505,84 @@ mod tests {
         }
         assert_eq!(lessons.len(), 91);
     }
+
+    /// Plain-text lesson fields rendered without furigana parsing must not
+    /// contain `[漢字|かな]` markup (Unit 10 C9 / LessonContent.tsx).
+    fn plain_field_has_ruby_markup(s: &str) -> bool {
+        // Matches `\[[^\]|]+\|[^\]]+\]`
+        let mut rest = s;
+        while let Some(open) = rest.find('[') {
+            let after_open = &rest[open + 1..];
+            let Some(close) = after_open.find(']') else {
+                break;
+            };
+            let inner = &after_open[..close];
+            if let Some((base, reading)) = inner.split_once('|')
+                && !base.is_empty()
+                && !base.contains('|')
+                && !reading.is_empty()
+            {
+                return true;
+            }
+            rest = &after_open[close + 1..];
+        }
+        false
+    }
+
+    #[test]
+    fn unit10_plain_text_fields_have_no_ruby_markup() {
+        let lessons = load_embedded_lessons().expect("load lessons");
+        for slug in [
+            "tsumori",
+            "node",
+            "kedo-ga",
+            "nanika-nanimo",
+            "contrast-kara-node",
+            "contrast-wa-ga-2",
+        ] {
+            let lesson = lessons
+                .get(slug)
+                .unwrap_or_else(|| panic!("missing embedded lesson '{slug}'"));
+
+            for (i, check) in lesson.checks.iter().enumerate() {
+                for (j, opt) in check.options.iter().enumerate() {
+                    assert!(
+                        !plain_field_has_ruby_markup(opt),
+                        "{slug} checks[{i}].options[{j}] has ruby markup: {opt}"
+                    );
+                }
+                assert!(
+                    !plain_field_has_ruby_markup(&check.why),
+                    "{slug} checks[{i}].why has ruby markup: {}",
+                    check.why
+                );
+            }
+            for (i, mistake) in lesson.mistakes.iter().enumerate() {
+                assert!(
+                    !plain_field_has_ruby_markup(&mistake.why),
+                    "{slug} mistakes[{i}].why has ruby markup: {}",
+                    mistake.why
+                );
+            }
+            for (i, contrast) in lesson.contrasts.iter().enumerate() {
+                assert!(
+                    !plain_field_has_ruby_markup(&contrast.label),
+                    "{slug} contrasts[{i}].label has ruby markup: {}",
+                    contrast.label
+                );
+                assert!(
+                    !plain_field_has_ruby_markup(&contrast.summary),
+                    "{slug} contrasts[{i}].summary has ruby markup: {}",
+                    contrast.summary
+                );
+            }
+            for (i, example) in lesson.examples.iter().enumerate() {
+                assert!(
+                    !plain_field_has_ruby_markup(&example.note),
+                    "{slug} examples[{i}].note has ruby markup: {}",
+                    example.note
+                );
+            }
+        }
+    }
 }

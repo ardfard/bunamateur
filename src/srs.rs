@@ -2789,6 +2789,59 @@ fn strip_tsumori_host(s: &str) -> Option<&str> {
     None
 }
 
+/// つもり clause split for register comparison: host + tail class + tail politeness.
+struct TsumoriRegister<'a> {
+    host: &'a str,
+    denial: bool,
+    polite: bool,
+}
+
+impl TsumoriRegister<'_> {
+    fn is_negative(&self) -> bool {
+        self.denial || self.host.ends_with("ない")
+    }
+}
+
+fn split_tsumori_register(s: &str) -> Option<TsumoriRegister<'_>> {
+    for (end, denial, polite) in [
+        ("つもりはありません", true, true),
+        ("つもりはない", true, false),
+        ("つもりです", false, true),
+        ("つもりだ", false, false),
+        ("つもり", false, false),
+    ] {
+        if let Some(host) = s.strip_suffix(end).filter(|h| !h.is_empty()) {
+            return Some(TsumoriRegister { host, denial, polite });
+        }
+    }
+    None
+}
+
+/// Host before a "no intention" tail; `true` when the tail is つもりじゃない.
+fn strip_tsumori_denial_host(s: &str) -> Option<(&str, bool)> {
+    for (end, ja_nai) in [
+        ("つもりはありません", false),
+        ("つもりじゃない", true),
+        ("つもりはない", false),
+    ] {
+        if let Some(host) = s.strip_suffix(end).filter(|h| !h.is_empty()) {
+            return Some((host, ja_nai));
+        }
+    }
+    None
+}
+
+/// ×行きますつもり / ×行かないのつもり: polite or の residue right before つもり.
+fn has_masu_or_no_before_tsumori(s: &str) -> bool {
+    let Some(idx) = s.rfind("つもり") else {
+        return false;
+    };
+    let before = &s[..idx];
+    ["ませんでした", "ました", "ません", "ます", "の"]
+        .iter()
+        .any(|e| before.ends_with(e))
+}
+
 fn is_past_tsumori_meaning_near_miss(norm_in: &str, target: &str) -> bool {
     let Some(in_host) = strip_tsumori_host(norm_in) else {
         return false;
@@ -2847,14 +2900,37 @@ fn kedo_ga_register_target(norm_in: &str, target: &str) -> Option<ButConnectorSt
     but_hosts_match_for_register(in_host, target_host).then_some(target_style)
 }
 
-/// Bare cloze connectors (empty host) for Unit 10 けど/が cards.
-fn bare_but_connector_style(s: &str) -> Option<ButConnectorStyle> {
+/// Bare cloze connector typed by the learner (empty host) on Unit 10 けど/が cards.
+/// Bare が counts as the formal connector here (高い【けど】 + が).
+fn bare_but_input_style(s: &str) -> Option<ButConnectorStyle> {
+    if s == "が" {
+        return Some(ButConnectorStyle::Formal);
+    }
+    bare_but_target_style(s)
+}
+
+/// Bare cloze connector on the card side. Bare が is excluded: a target of just
+/// が is far more often the subject particle (雨【が】) than a conjunction.
+fn bare_but_target_style(s: &str) -> Option<ButConnectorStyle> {
     match s {
         "けど" | "けれど" | "けれども" | "だけど" | "だけれど" | "だけれども" | "ですけど"
         | "んですけど" => Some(ButConnectorStyle::Casual),
-        "が" | "ですが" | "だが" | "んですが" => Some(ButConnectorStyle::Formal),
+        "ですが" | "だが" | "んですが" => Some(ButConnectorStyle::Formal),
         _ => None,
     }
+}
+
+fn is_copula_but_connector(s: &str) -> bool {
+    matches!(s, "だけど" | "だけれど" | "だけれども" | "ですが" | "だが")
+}
+
+fn is_bare_kedo_family(s: &str) -> bool {
+    matches!(s, "けど" | "けれど" | "けれども")
+}
+
+/// Sequential から (てから / それから) is "after / and then", not a reason.
+fn is_sequential_kara(s: &str) -> bool {
+    s.ends_with("てから") || s.ends_with("でから") || s.ends_with("それから")
 }
 
 /// Na-adj surfaces that end in い — must not hard-fail as false い-adj + だ + けど.
@@ -2907,10 +2983,26 @@ fn is_unit10_connector_form_error(norm_in: &str, targets: &[String]) -> bool {
     if target_has_reason && (norm_in.ends_with("だので") || norm_in.ends_with("なから")) {
         return true;
     }
-    if norm_in.ends_with("ますつもりです") || norm_in.ends_with("ますつもりだ") || norm_in.ends_with("のつもりです") || norm_in.ends_with("のつもりだ") {
-        return targets.iter().any(|t| t.contains("つもり"));
+    // ×食べてので: て-form + ので is neither a reason nor てから.
+    if target_has_reason && (norm_in.ends_with("てので") || norm_in.ends_with("でので")) {
+        return true;
+    }
+    if has_masu_or_no_before_tsumori(norm_in) && targets.iter().any(|t| t.contains("つもり")) {
+        return true;
     }
     if target_has_but {
+        // Short blanks: 学生【だけど】/ 静か【ですが】 need the copula, so bare
+        // けど/が is a form error; 高い【けど】 must not take a copula form.
+        for t in targets {
+            if is_copula_but_connector(t) && (is_bare_kedo_family(norm_in) || norm_in == "が") {
+                return true;
+            }
+            if is_bare_kedo_family(t)
+                && matches!(norm_in, "だけど" | "だけれど" | "だけれども" | "だが")
+            {
+                return true;
+            }
+        }
         // ×高いだけど / ×高くけど — but not きれいだけど (na-adj) or 行くけど (verb).
         if is_false_i_adj_da_but(norm_in) || is_false_i_adj_ku_but(norm_in, targets) {
             return true;
@@ -2992,6 +3084,111 @@ fn reason_hosts_match_or_register(in_host: &str, in_tail: &str, target_host: &st
         || hosts_match_or_register(&in_re, &target_re)
 }
 
+/// ので ↔ から pairs that attach the same way: ので↔から, なので↔だから,
+/// ですので↔ですから, ますので↔ますから, ましたので↔ましたから.
+fn reason_tails_same_attachment(a: &str, b: &str) -> bool {
+    fn class(tail: &str) -> Option<u8> {
+        match tail {
+            "ので" | "から" => Some(0),
+            "なので" | "だから" => Some(1),
+            "ですので" | "ですから" => Some(2),
+            "ますので" | "ますから" => Some(3),
+            "ましたので" | "ましたから" => Some(4),
+            _ => None,
+        }
+    }
+    class(a).is_some() && class(a) == class(b)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Unit10TailGroup {
+    Tsumori,
+    Reason,
+    But,
+}
+
+const UNIT10_TSUMORI_TAILS: &[&str] = &[
+    "つもりはありません",
+    "つもりじゃない",
+    "つもりはない",
+    "つもりでした",
+    "つもりだった",
+    "つもりです",
+    "つもりだ",
+    "つもり",
+];
+
+/// Split a Unit 10 tail (empty host allowed). Bare が only counts as the
+/// conjunction after a polite/progressive predicate (降っています【が】,
+/// すみません【が】) — elsewhere it is usually the subject particle.
+fn strip_unit10_tail(s: &str) -> Option<(&str, &'static str, Unit10TailGroup)> {
+    for &end in UNIT10_TSUMORI_TAILS {
+        if let Some(host) = s.strip_suffix(end) {
+            return Some((host, end, Unit10TailGroup::Tsumori));
+        }
+    }
+    if let Some((host, tail)) = strip_reason_tail(s) {
+        return Some((host, tail, Unit10TailGroup::Reason));
+    }
+    for end in ["だけれども", "だけれど", "けれども", "けれど", "だけど", "けど", "ですが", "だが"] {
+        if let Some(host) = s.strip_suffix(end) {
+            return Some((host, end, Unit10TailGroup::But));
+        }
+    }
+    if let Some(host) = s.strip_suffix('が')
+        && ["ます", "ません", "ました", "ている", "でいる"]
+            .iter()
+            .any(|e| host.ends_with(e))
+    {
+        return Some((host, "が", Unit10TailGroup::But));
+    }
+    None
+}
+
+/// True when `norm_in` uses the same Unit 10 tail family as the card but the host
+/// before it matches no target host (×行きつもりです, ×ありので, ×降るていますが),
+/// and is not a register / tense / meaning near-miss of any of them.
+fn is_unit10_stem_boundary_error(norm_in: &str, targets: &[String]) -> bool {
+    let Some((in_host, in_tail, group)) = strip_unit10_tail(norm_in) else {
+        return false;
+    };
+    if in_host.is_empty() {
+        return false;
+    }
+    let same_group: Vec<(&str, &str)> = targets
+        .iter()
+        .filter_map(|t| strip_unit10_tail(t))
+        .filter(|(h, _, g)| *g == group && !h.is_empty())
+        .map(|(h, tail, _)| (h, tail))
+        .collect();
+    if same_group.is_empty() {
+        return false;
+    }
+    let in_denial = matches!(in_tail, "つもりはありません" | "つもりはない" | "つもりじゃない");
+    let near_miss = |t_host: &str, t_tail: &str| -> bool {
+        if in_host == t_host {
+            return true;
+        }
+        match group {
+            Unit10TailGroup::Tsumori => {
+                hosts_match_or_register(in_host, t_host)
+                    || past_form_matches_dict(in_host, t_host)
+                    || (in_denial
+                        && expected_plain_negative(in_host).as_deref() == Some(t_host))
+            }
+            Unit10TailGroup::Reason => {
+                reason_hosts_match_or_register(in_host, in_tail, t_host, t_tail)
+                    || try_pair_transform(in_host, &[t_host.to_string()], TENSE_PAIRS).is_some()
+            }
+            Unit10TailGroup::But => {
+                but_hosts_match_for_register(in_host, t_host)
+                    || try_pair_transform(in_host, &[t_host.to_string()], TENSE_PAIRS).is_some()
+            }
+        }
+    };
+    !same_group.iter().any(|&(h, tail)| near_miss(h, tail))
+}
+
 fn register_hint_user_polite(user_was_polite: bool) -> String {
     if user_was_polite {
         "Almost! Right grammar, wrong register — try the casual / plain form this card cues."
@@ -3014,13 +3211,23 @@ fn but_register_hint(target_style: ButConnectorStyle) -> String {
     }
 }
 
-fn reason_register_hint(input_polite: bool, target_polite: bool) -> String {
+fn reason_register_hint(input_polite: bool, target_polite: bool, target_is_kara: bool) -> String {
     if target_polite && !input_polite {
-        "Almost! Right grammar, wrong register — this card cues the formal ですので / ます(した)ので."
-            .to_string()
+        if target_is_kara {
+            "Almost! Right grammar, wrong register — this card cues the formal ですから / ます(した)から."
+                .to_string()
+        } else {
+            "Almost! Right grammar, wrong register — this card cues the formal ですので / ます(した)ので."
+                .to_string()
+        }
     } else if input_polite && !target_polite {
-        "Almost! Right grammar, wrong register — this card cues the plain / casual ので (or なので)."
-            .to_string()
+        if target_is_kara {
+            "Almost! Right grammar, wrong register — this card cues the plain / casual だから (or から)."
+                .to_string()
+        } else {
+            "Almost! Right grammar, wrong register — this card cues the plain / casual ので (or なので)."
+                .to_string()
+        }
     } else if target_polite {
         "Almost! Right grammar, wrong register — try the polite (〜ます / 〜です) form this card cues."
             .to_string()
@@ -3032,22 +3239,17 @@ fn reason_register_hint(input_polite: bool, target_polite: bool) -> String {
 
 /// Unit 10 host-aware register near-miss. Returns a directional hint string.
 fn try_unit10_register_transform(norm_in: &str, targets: &[String]) -> Option<String> {
-    if let Some(in_host) = strip_tsumori_host(norm_in) {
+    if let Some(input) = split_tsumori_register(norm_in) {
         for t in targets {
-            if let Some(target_host) = strip_tsumori_host(t)
-                && hosts_match_or_register(in_host, target_host)
-                && (norm_in.ends_with("つもり")
-                    || t.ends_with("つもり")
-                    || norm_in.ends_with("つもりです")
-                    || t.ends_with("つもりです"))
-                && norm_in != *t
+            // Only the tail's politeness may vary: same host, same polarity, and
+            // same tail class (affirmative つもりです/だ vs denial つもりはありません/はない).
+            if let Some(target) = split_tsumori_register(t)
+                && input.host == target.host
+                && input.is_negative() == target.is_negative()
+                && input.denial == target.denial
+                && input.polite != target.polite
             {
-                let tgt = vec![target_host.to_string()];
-                let user_was_polite = try_verb_register_transform(in_host, &tgt) == Some(true)
-                    || try_pair_transform(in_host, &tgt, REGISTER_PAIRS) == Some(true)
-                    || (norm_in.ends_with("つもりです")
-                        && (t.ends_with("つもりだ") || t.ends_with("つもり")));
-                return Some(register_hint_user_polite(user_was_polite));
+                return Some(register_hint_user_polite(input.polite));
             }
         }
     }
@@ -3086,7 +3288,11 @@ fn try_unit10_register_transform(norm_in: &str, targets: &[String]) -> Option<St
                 if hosts_ok {
                     let input_polite = reason_side_is_polite(in_host, in_tail);
                     let target_polite = reason_side_is_polite(target_host, target_tail);
-                    return Some(reason_register_hint(input_polite, target_polite));
+                    return Some(reason_register_hint(
+                        input_polite,
+                        target_polite,
+                        target_tail.ends_with("から"),
+                    ));
                 }
             }
         }
@@ -3097,9 +3303,6 @@ fn try_unit10_register_transform(norm_in: &str, targets: &[String]) -> Option<St
 fn normalize_kedo_variant_to_target(norm_in: &str, target: &str) -> bool {
     if let Some(host) = target.strip_suffix("けど") {
         return norm_in == format!("{host}けれど") || norm_in == format!("{host}けれども");
-    }
-    if let Some(host) = target.strip_suffix("だけど") {
-        return norm_in == format!("{host}だけれど") || norm_in == format!("{host}だけれども");
     }
     false
 }
@@ -3720,8 +3923,9 @@ pub fn grade_answer(
             || is_plain_form_boundary_error(&norm_in, t)
             || is_unit8_stem_boundary_error(&norm_in, t)
             || is_unit9_stem_boundary_error(&norm_in, t)
-            || is_unit10_connector_form_error(&norm_in, &targets)
-    }) {
+    }) || is_unit10_connector_form_error(&norm_in, &targets)
+        || is_unit10_stem_boundary_error(&norm_in, &targets)
+    {
         return GradeOutcome::Incorrect;
     }
 
@@ -3827,17 +4031,21 @@ pub fn grade_answer(
             category: "synonym",
         };
     }
-    if targets.iter().any(|t| t.contains("ないつもり"))
-        && (norm_in.ends_with("つもりはない") || norm_in.ends_with("つもりはありません"))
+    // Same verb only: 食べるつもりはない ↔ 食べないつもりです (dictionary host
+    // must negate to the card's ない host).
+    if let Some((in_host, ja_nai)) = strip_tsumori_denial_host(&norm_in)
+        && let Some(expected) = expected_plain_negative(in_host)
+        && targets.iter().any(|t| {
+            t.contains("ないつもり") && strip_tsumori_host(t) == Some(expected.as_str())
+        })
     {
-        return GradeOutcome::AlmostRight {
-            hint: "Almost! That's the stronger 'no intention' form; this card wants ないつもり.".to_string(),
-            category: "synonym",
+        let hint = if ja_nai {
+            "Almost! つもりじゃない is grammatical, but for 'intend not to' this card wants ないつもり."
+        } else {
+            "Almost! That's the stronger 'no intention' form; this card wants ないつもり."
         };
-    }
-    if targets.iter().any(|t| t.contains("ないつもり")) && norm_in.contains("つもりじゃない") {
         return GradeOutcome::AlmostRight {
-            hint: "Almost! つもりじゃない is grammatical, but for 'intend not to' this card wants ないつもり.".to_string(),
+            hint: hint.to_string(),
             category: "synonym",
         };
     }
@@ -3852,9 +4060,10 @@ pub fn grade_answer(
             category: "register",
         };
     }
-    // Short-blank が / ですが ↔ けど (hosts already outside the cloze).
-    if let Some(in_style) = bare_but_connector_style(&norm_in)
-        && let Some(target_style) = targets.iter().find_map(|t| bare_but_connector_style(t))
+    // Short-blank が / ですが ↔ けど (hosts already outside the cloze). Copula vs
+    // bare mismatches (学生【だけど】+ けど) already hard-failed in step 1.
+    if let Some(in_style) = bare_but_input_style(&norm_in)
+        && let Some(target_style) = targets.iter().find_map(|t| bare_but_target_style(t))
         && in_style != target_style
     {
         return GradeOutcome::AlmostRight {
@@ -3863,9 +4072,23 @@ pub fn grade_answer(
         };
     }
 
-    // 4d. Unit 10: directional から ↔ ので tone hint.
-    let reason_family = |s: &str| s.ends_with("ので") || s.ends_with("なので") || s.ends_with("ですので") || s.ends_with("から") || s.ends_with("だから") || s.ends_with("ですから");
-    if reason_family(&norm_in) && targets.iter().any(|t| reason_family(t)) {
+    // 4d. Unit 10: directional から ↔ ので tone hint. Same host and same
+    // attachment (ので↔から, なので↔だから, ですので↔ですから, …) only.
+    let reason_family = |s: &str| s.ends_with("ので") || s.ends_with("から");
+    let reason_tone_target = if targets.iter().any(|t| is_sequential_kara(t)) {
+        None
+    } else {
+        strip_reason_tail(&norm_in).and_then(|(in_host, in_tail)| {
+            targets.iter().find(|t| {
+                strip_reason_tail(t).is_some_and(|(t_host, t_tail)| {
+                    t_host == in_host
+                        && t_tail.ends_with("ので") != in_tail.ends_with("ので")
+                        && reason_tails_same_attachment(in_tail, t_tail)
+                })
+            })
+        })
+    };
+    if let Some(tone_target) = reason_tone_target {
         // Bare から↔ので (both length 2) are tone near-misses on contrast cards, but
         // not on kara-made "from…to" clozes (hints say from/start/until/end …).
         let bare_kara_or_node = (norm_in == "から" || norm_in == "ので")
@@ -3885,20 +4108,15 @@ pub fn grade_answer(
             || _hint.contains("friend")
             || (bare_kara_or_node && !kara_made_hint);
         if longer {
-            let wants_node = targets.iter().any(|t| t.ends_with("ので") || t.ends_with("なので") || t.ends_with("ですので"));
-            let wants_kara = targets.iter().any(|t| t.ends_with("から") || t.ends_with("だから") || t.ends_with("ですから"));
-            if wants_node && (norm_in.ends_with("から") || norm_in.ends_with("だから") || norm_in.ends_with("ですから")) {
-                return GradeOutcome::AlmostRight {
-                    hint: "Almost! から also means 'because', but this card wants the softer, more explanatory ので.".to_string(),
-                    category: "synonym",
-                };
-            }
-            if wants_kara && (norm_in.ends_with("ので") || norm_in.ends_with("なので") || norm_in.ends_with("ですので")) {
-                return GradeOutcome::AlmostRight {
-                    hint: "Almost! ので also means 'because', but this card wants the more direct から.".to_string(),
-                    category: "synonym",
-                };
-            }
+            let hint = if tone_target.ends_with("ので") {
+                "Almost! から also means 'because', but this card wants the softer, more explanatory ので."
+            } else {
+                "Almost! ので also means 'because', but this card wants the more direct から."
+            };
+            return GradeOutcome::AlmostRight {
+                hint: hint.to_string(),
+                category: "synonym",
+            };
         }
     }
 
@@ -3910,6 +4128,10 @@ pub fn grade_answer(
     for &(g1, g2, note) in CONFUSABLE_GRAMMAR {
         let n1 = normalize_jp(g1);
         let n2 = normalize_jp(g2);
+        // Reason から ↔ ので is fully decided by step 4d (host + attachment aware).
+        if reason_family(&n1) && reason_family(&n2) {
+            continue;
+        }
         let target_form = |hay: &str, needle: &str| {
             if hay == needle {
                 return needle.chars().count() >= 3;
@@ -4948,11 +5170,17 @@ mod tests {
             grade_seed_card("kara-made", "から", "ので"),
             GradeOutcome::Incorrect
         ));
-        // Longer reason-から answers still get the synonym near-miss.
-        match grade_answer("ので", "雨だから", &[], "reason") {
+        // Longer reason-から answers still get the synonym near-miss when host and
+        // attachment match (なので ↔ だから).
+        match grade_answer("雨なので", "雨だから", &[], "reason") {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
-            other => panic!("expected synonym AlmostRight for embedded から, got {other:?}"),
+            other => panic!("expected synonym AlmostRight for 雨なので↔雨だから, got {other:?}"),
         }
+        assert_eq!(
+            grade_answer("ので", "雨だから", &[], "reason"),
+            GradeOutcome::Incorrect,
+            "bare ので cannot replace 雨だから (host and attachment differ)"
+        );
     }
 
     #[test]
@@ -5672,6 +5900,248 @@ mod tests {
                 "{input} should stay Correct against {target}"
             );
         }
+    }
+
+    fn assert_almost(outcome: GradeOutcome, want_category: &str, ctx: &str) -> String {
+        match outcome {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, want_category, "{ctx}: wrong category (hint: {hint})");
+                hint
+            }
+            other => panic!("{ctx}: expected {want_category} AlmostRight, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_unit10_review_round4_kedo_variants_and_tsumori_polarity() {
+        for input in ["だけれど", "だけれども"] {
+            assert!(
+                matches!(grade_seed_card("kedo-ga", "だけど", input), GradeOutcome::Correct { .. }),
+                "{input} should be Correct on 学生【だけど】"
+            );
+        }
+
+        for (answer, input) in [
+            ("行くつもりです", "行くつもりはない"),
+            ("行くつもりです", "行くつもりはありません"),
+            ("辞めるつもりはありません", "辞めるつもりです"),
+            ("辞めるつもりはありません", "やめるつもりです"),
+            ("辞めるつもりはありません", "辞めるつもりだ"),
+            ("買わないつもりです", "買うつもりです"),
+        ] {
+            assert_eq!(
+                grade_seed_card("tsumori", answer, input),
+                GradeOutcome::Incorrect,
+                "tsumori polarity: {input} vs {answer}"
+            );
+        }
+        assert!(matches!(
+            grade_seed_card("tsumori", "行くつもりです", "行くつもりだ"),
+            GradeOutcome::Correct { .. }
+        ));
+        let hint = assert_almost(
+            grade_seed_card("tsumori", "行くつもりです", "行くつもり"),
+            "register",
+            "行くつもり",
+        );
+        assert!(hint.contains("polite"), "行くつもり hint: {hint}");
+        assert!(matches!(
+            grade_seed_card("tsumori", "辞めるつもりはありません", "辞めるつもりはない"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_seed_card("tsumori", "買わないつもりです", "買うつもりはありません"),
+            GradeOutcome::Correct { .. }
+        ));
+    }
+
+    #[test]
+    fn test_unit10_review_round4_bare_but_short_blanks() {
+        for (answer, input) in [
+            ("ですが", "けど"),
+            ("ですが", "が"),
+            ("だけど", "が"),
+            ("だけど", "けど"),
+            ("けど", "だが"),
+            ("けど", "だけど"),
+        ] {
+            assert_eq!(
+                grade_seed_card("kedo-ga", answer, input),
+                GradeOutcome::Incorrect,
+                "kedo-ga short blank: {input} vs {answer}"
+            );
+        }
+        for (answer, input) in [
+            ("ですが", "だけど"),
+            ("だけど", "だが"),
+            ("けど", "が"),
+            ("けど", "ですが"),
+        ] {
+            assert_almost(
+                grade_seed_card("kedo-ga", answer, input),
+                "register",
+                &format!("kedo-ga short blank: {input} vs {answer}"),
+            );
+        }
+        assert_almost(
+            grade_answer("んですけど", "んですが", &[], "word in blank • soft preface"),
+            "register",
+            "んですけど vs んですが",
+        );
+        assert_eq!(
+            grade_answer("けど", "が", &[], "subject • who exists"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_seed_card("contrast-wa-ga-2", "が", "けど"),
+            GradeOutcome::Incorrect,
+            "雨【が】 is the subject particle, not 'but'"
+        );
+        assert!(matches!(
+            grade_seed_card("kedo-ga", "が", "けど"),
+            GradeOutcome::Correct { .. }
+        ));
+    }
+
+    #[test]
+    fn test_unit10_review_round4_sequential_kara_and_reason_hints() {
+        for input in ["食べたので", "食べてので", "食べたから"] {
+            assert_eq!(
+                grade_seed_card("te-kara", "食べてから", input),
+                GradeOutcome::Incorrect,
+                "te-kara: {input}"
+            );
+        }
+        assert_eq!(grade_answer("なので", "それから", &[], ""), GradeOutcome::Incorrect);
+        assert_eq!(grade_answer("ので", "それから", &[], ""), GradeOutcome::Incorrect);
+
+        let hint = assert_almost(grade_answer("雨ですから", "雨だから", &[], ""), "register", "雨ですから");
+        assert!(hint.contains("だから") && !hint.contains("ので"), "雨ですから hint: {hint}");
+        let hint = assert_almost(grade_answer("雨だから", "雨ですから", &[], ""), "register", "雨だから");
+        assert!(hint.contains("ですから") && !hint.contains("ので"), "雨だから hint: {hint}");
+        let hint = assert_almost(grade_answer("雨ですので", "雨なので", &[], ""), "register", "雨ですので");
+        assert!(hint.contains("ので"), "雨ですので hint: {hint}");
+    }
+
+    #[test]
+    fn test_unit10_review_round4_stem_boundary() {
+        for (slug, answer, input) in [
+            ("tsumori", "買わないつもりです", "買いませんつもりです"),
+            ("tsumori", "食べないつもりです", "食べませんつもりです"),
+            ("tsumori", "食べないつもりです", "食べるないつもりです"),
+            ("tsumori", "行くつもりです", "行きますつもり"),
+            ("tsumori", "行くつもりです", "行きつもりです"),
+            ("tsumori", "行くつもりです", "行きましたつもりです"),
+            ("tsumori", "起きるつもりです", "起きますつもり"),
+            ("tsumori", "起きるつもりです", "起きつもりです"),
+            ("tsumori", "辞めるつもりはありません", "辞めつもりはありません"),
+            ("node", "遅れたので", "遅れったので"),
+            ("node", "あるので", "ありので"),
+            ("kedo-ga", "降っていますが", "降るていますが"),
+            ("kedo-ga", "降っていますが", "降りていますが"),
+        ] {
+            assert_eq!(
+                grade_seed_card(slug, answer, input),
+                GradeOutcome::Incorrect,
+                "{slug}: {input} vs {answer} must hard-fail"
+            );
+        }
+
+        for input in ["行ったつもりです", "いったつもりです"] {
+            assert_almost(grade_seed_card("tsumori", "行くつもりです", input), "synonym", input);
+        }
+        assert!(matches!(
+            grade_seed_card("tsumori", "行くつもりです", "いくつもりだ"),
+            GradeOutcome::Correct { .. }
+        ));
+        for input in ["遅れましたので", "おくれましたので"] {
+            assert_almost(grade_seed_card("node", "遅れたので", input), "register", input);
+        }
+        assert_almost(grade_seed_card("node", "遅れたので", "おくれたから"), "synonym", "おくれたから");
+        for input in ["降っているが", "ふっているが"] {
+            assert!(
+                matches!(grade_seed_card("kedo-ga", "降っていますが", input), GradeOutcome::Correct { .. }),
+                "{input} should be Correct"
+            );
+        }
+        for input in ["降っていますけど", "降っているけど", "ふっているけど"] {
+            assert_almost(grade_seed_card("kedo-ga", "降っていますが", input), "register", input);
+        }
+    }
+
+    #[test]
+    fn test_unit10_review_round4_tsumori_denial_host() {
+        for input in [
+            "行くつもりはありません",
+            "走るつもりじゃない",
+            "食べないつもりはありません",
+            "食べないつもりじゃない",
+            "食べますつもりはありません",
+            "食べますつもりじゃない",
+            "つもりはない",
+            "つもりじゃない",
+        ] {
+            assert_eq!(
+                grade_seed_card("tsumori", "食べないつもりです", input),
+                GradeOutcome::Incorrect,
+                "食べないつもりです card: {input}"
+            );
+        }
+        for input in ["食べるつもりはありません", "食べるつもりはない", "たべるつもりはない", "食べるつもりじゃない"] {
+            assert_almost(grade_seed_card("tsumori", "食べないつもりです", input), "synonym", input);
+        }
+    }
+
+    #[test]
+    fn test_unit10_review_round4_reason_host_and_attachment() {
+        for (slug, answer, input) in [
+            ("node", "あるので", "ないから"),
+            ("node", "あるので", "いるから"),
+            ("node", "遅れたので", "食べたから"),
+            ("node", "遅れたので", "から"),
+            ("node", "なので", "から"),
+            ("contrast-kara-node", "なので", "から"),
+            ("contrast-kara-node", "だから", "ので"),
+            ("node", "ので", "だから"),
+            ("contrast-kara-node", "から", "なので"),
+            ("node", "ですので", "から"),
+        ] {
+            assert_eq!(
+                grade_seed_card(slug, answer, input),
+                GradeOutcome::Incorrect,
+                "{slug}: {input} vs {answer}"
+            );
+        }
+        assert_eq!(
+            grade_answer("ので", "雨だから", &[], "word in blank • direct and urgent"),
+            GradeOutcome::Incorrect
+        );
+
+        for (slug, answer, input) in [
+            ("node", "あるので", "あるから"),
+            ("node", "遅れたので", "遅れたから"),
+            ("node", "遅れたので", "おくれたから"),
+            ("contrast-kara-node", "なので", "だから"),
+            ("contrast-kara-node", "だから", "なので"),
+            ("contrast-kara-node", "から", "ので"),
+            ("contrast-kara-node", "ので", "から"),
+        ] {
+            assert_almost(
+                grade_seed_card(slug, answer, input),
+                "synonym",
+                &format!("{slug}: {input} vs {answer}"),
+            );
+        }
+        assert_almost(
+            grade_answer("ですから", "ですので", &[], "word in blank • formal explanation"),
+            "synonym",
+            "ですから vs ですので",
+        );
+        assert_almost(
+            grade_seed_card("node", "ですので", "なので"),
+            "register",
+            "なので vs ですので",
+        );
     }
 
     /// Alt answers must not share a non-empty prefix/suffix overlap with

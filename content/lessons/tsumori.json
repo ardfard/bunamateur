@@ -112,7 +112,7 @@
     {
       "other_slug": null,
       "label": "Future intention vs past + つもり",
-      "summary": "[行|い]くつもり means a plan; [行|い]ったつもり means \"I thought I had gone / done it.\"",
+      "summary": "行くつもり means a plan; 行ったつもり means \"I thought I had gone / done it.\"",
       "ex_a_ruby": "[午後|ごご]、[図書館|としょかん]へ[行|い]くつもりです。",
       "ex_a_en": "I plan to go to the library this afternoon.",
       "ex_b_ruby": "[図書館|としょかん]へ[行|い]ったつもりでした。",
@@ -232,9 +232,9 @@
     {
       "prompt": "Fix the mistake: [来年|らいねん]、[日本|にほん]へ[行|い]きますつもりです。",
       "options": [
-        "[来年|らいねん]、[日本|にほん]へ[行|い]くつもりです。",
-        "[来年|らいねん]、[日本|にほん]へ[行|い]ったつもりです。",
-        "[来年|らいねん]、[日本|にほん]へ[行|い]きたいつもりです。"
+        "来年、日本へ行くつもりです。",
+        "来年、日本へ行ったつもりです。",
+        "来年、日本へ行きたいつもりです。"
       ],
       "answer_idx": 0,
       "why": "つもり takes the plain dictionary form, not the ます-form."
@@ -242,9 +242,9 @@
     {
       "prompt": "Which best means \"I want to go to Japan next year\"?",
       "options": [
-        "[来年|らいねん][日本|にほん]へ[行|い]きたいです。",
-        "[来年|らいねん][日本|にほん]へ[行|い]くつもりです。",
-        "[来年|らいねん][日本|にほん]へ[行|い]ったつもりです。"
+        "来年日本へ行きたいです。",
+        "来年日本へ行くつもりです。",
+        "来年日本へ行ったつもりです。"
       ],
       "answer_idx": 0,
       "why": "たい expresses desire; つもり expresses a plan / intention."
@@ -260,5 +260,5 @@
       "contrast-kara-node"
     ]
   },
-  "lesson_version": 1
+  "lesson_version": 2
 }

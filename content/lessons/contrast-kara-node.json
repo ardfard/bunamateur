@@ -107,7 +107,7 @@
     },
     {
       "other_slug": null,
-      "label": "[学生|がくせい]だから vs [学生|がくせい]なので",
+      "label": "学生だから vs 学生なので",
       "summary": "The tone changes, and the linker changes too.",
       "ex_a_ruby": "[学生|がくせい]だから、[割引|わりびき]があります。",
       "ex_a_en": "There is a discount because I am a student. (direct / casual)",
@@ -248,5 +248,5 @@
     ],
     "next": []
   },
-  "lesson_version": 1
+  "lesson_version": 2
 }

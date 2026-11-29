@@ -68,12 +68,12 @@
     {
       "wrong_ruby": "[魚|さかな]が[食|た]べますが、[肉|にく]が[食|た]べません。",
       "right_ruby": "[魚|さかな]は[食|た]べますが、[肉|にく]は[食|た]べません。",
-      "why": "[魚|さかな]が[食|た]べます would mean \"the fish eats.\" Here the two foods are being contrasted, so は is the natural particle."
+      "why": "魚が食べます would mean \"the fish eats.\" Here the two foods are being contrasted, so は is the natural particle."
     },
     {
       "wrong_ruby": "[雨|あめ]は[降|ふ]ったとき、[家|いえ]にいました。",
       "right_ruby": "[雨|あめ]が[降|ふ]ったとき、[家|いえ]にいました。",
-      "why": "Inside the とき clause, [雨|あめ] is the subject of [降|ふ]った, so が is the normal marker."
+      "why": "Inside the とき clause, 雨 is the subject of 降った, so が is the normal marker."
     },
     {
       "wrong_ruby": "[私|わたし]は[作|つく]った[料理|りょうり]です。",
@@ -83,7 +83,7 @@
     {
       "wrong_ruby": "[誰|だれ]が[作|つく]りましたか。—[山田|やまだ]さんは[作|つく]りました。",
       "right_ruby": "[誰|だれ]が[作|つく]りましたか。—[山田|やまだ]さんが[作|つく]りました。",
-      "why": "The answer to [誰|だれ]が keeps が, because it fills the asked-about slot."
+      "why": "The answer to 誰が keeps が, because it fills the asked-about slot."
     }
   ],
   "contrasts": [
@@ -208,7 +208,7 @@
         "を"
       ],
       "answer_idx": 0,
-      "why": "Inside the とき clause, [雨|あめ] is the subject of [降|ふ]った, so use が."
+      "why": "Inside the とき clause, 雨 is the subject of 降った, so use が."
     },
     {
       "prompt": "A: [肉|にく]も[食|た]べますか。 B: いいえ、[肉|にく]（　）[食|た]べません。",
@@ -238,7 +238,7 @@
         "を"
       ],
       "answer_idx": 0,
-      "why": "The subject inside the とき clause is [先生|せんせい]が."
+      "why": "The subject inside the とき clause is 先生が."
     }
   ],
   "related": {
@@ -249,5 +249,5 @@
     ],
     "next": []
   },
-  "lesson_version": 1
+  "lesson_version": 2
 }

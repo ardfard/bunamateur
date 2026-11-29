@@ -218,9 +218,9 @@
     {
       "prompt": "Which sounds more natural in a polite apology to your teacher?",
       "options": [
-        "[電車|でんしゃ]が[遅|おく]れたので、[遅刻|ちこく]しました。",
-        "[電車|でんしゃ]が[遅|おく]れたから、[遅刻|ちこく]しました。",
-        "[電車|でんしゃ]が[遅|おく]れだので、[遅刻|ちこく]しました。"
+        "電車が遅れたので、遅刻しました。",
+        "電車が遅れたから、遅刻しました。",
+        "電車が遅れだので、遅刻しました。"
       ],
       "answer_idx": 0,
       "why": "In a polite apology, the softer explanatory ので is the most natural choice."
@@ -228,9 +228,9 @@
     {
       "prompt": "Fix the mistake: [忙|いそが]しいなので、[今日|きょう]は[行|い]きません。",
       "options": [
-        "[忙|いそが]しいので、[今日|きょう]は[行|い]きません。",
-        "[忙|いそが]しなで、[今日|きょう]は[行|い]きません。",
-        "[忙|いそが]しかったなので、[今日|きょう]は[行|い]きません。"
+        "忙しいので、今日は行きません。",
+        "忙しなで、今日は行きません。",
+        "忙しかったなので、今日は行きません。"
       ],
       "answer_idx": 0,
       "why": "い-adjectives attach directly to ので: 忙しいので."
@@ -255,5 +255,5 @@
       "contrast-kara-node"
     ]
   },
-  "lesson_version": 1
+  "lesson_version": 2
 }

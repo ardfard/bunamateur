@@ -213,9 +213,9 @@
     {
       "prompt": "Which is the more formal opening?",
       "options": [
-        "すみませんが、[質問|しつもん]があります。",
-        "すみませんけど、[質問|しつもん]があります。",
-        "すみませんだが、[質問|しつもん]があります。"
+        "すみませんが、質問があります。",
+        "すみませんけど、質問があります。",
+        "すみませんだが、質問があります。"
       ],
       "answer_idx": 0,
       "why": "Both are natural, but すみませんが is the more formal softener."
@@ -223,9 +223,9 @@
     {
       "prompt": "[雨|あめ]が（　）、[出|で]かけます。 (formal contrast)",
       "options": [
-        "[降|ふ]っていますが",
-        "[降|ふ]っていますけど",
-        "[降|ふ]るだけど"
+        "降っていますが",
+        "降っていますけど",
+        "降るだけど"
       ],
       "answer_idx": 0,
       "why": "This careful style card cues polite verb + が."
@@ -233,9 +233,9 @@
     {
       "prompt": "Fix the mistake: この[店|みせ]は[高|たか]いだけど、[人気|にんき]です。",
       "options": [
-        "この[店|みせ]は[高|たか]いけど、[人気|にんき]です。",
-        "この[店|みせ]は[高|たか]くけど、[人気|にんき]です。",
-        "この[店|みせ]は[高|たか]いなけど、[人気|にんき]です。"
+        "この店は高いけど、人気です。",
+        "この店は高くけど、人気です。",
+        "この店は高いなけど、人気です。"
       ],
       "answer_idx": 0,
       "why": "An い-adjective takes けど directly: 高いけど. Do not use くけど or なけど."
@@ -250,5 +250,5 @@
       "contrast-wa-ga-2"
     ]
   },
-  "lesson_version": 1
+  "lesson_version": 2
 }

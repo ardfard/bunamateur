@@ -63,12 +63,12 @@
     {
       "wrong_ruby": "[何|なに]もあります。",
       "right_ruby": "[何|なに]かあります。",
-      "why": "[何|なに]も needs a negative verb. For an affirmative meaning like \"there is something,\" use [何|なに]か."
+      "why": "何も needs a negative verb. For an affirmative meaning like \"there is something,\" use 何か."
     },
     {
       "wrong_ruby": "[何|なに]もを[食|た]べませんでした。",
       "right_ruby": "[何|なに]も[食|た]べませんでした。",
-      "why": "も replaces を here; を and も cannot stack: ×[何|なに]もを."
+      "why": "も replaces を here; を and も cannot stack: ×何もを."
     },
     {
       "wrong_ruby": "どこも[行|い]きません。",
@@ -78,14 +78,14 @@
     {
       "wrong_ruby": "[誰|だれ]も[来|き]ました。",
       "right_ruby": "[誰|だれ]か[来|き]ました。",
-      "why": "[誰|だれ]も also needs a negative verb. With an affirmative verb, use [誰|だれ]か."
+      "why": "誰も also needs a negative verb. With an affirmative verb, use 誰か."
     }
   ],
   "contrasts": [
     {
       "other_slug": null,
       "label": "Question word + か vs a real question",
-      "summary": "[何|なに]か means \"something\" inside a statement; [何|なに]を[食|た]べましたか is an actual question asking what.",
+      "summary": "何か means \"something\" inside a statement; 何を食べましたか is an actual question asking what.",
       "ex_a_ruby": "[何|なに]か[食|た]べました。",
       "ex_a_en": "I ate something.",
       "ex_b_ruby": "[何|なに]を[食|た]べましたか。",
@@ -93,8 +93,8 @@
     },
     {
       "other_slug": null,
-      "label": "[何|なに]か vs [何|なに]も",
-      "summary": "[何|なに]か goes with affirmative meaning; [何|なに]も goes with a negative verb.",
+      "label": "何か vs 何も",
+      "summary": "何か goes with affirmative meaning; 何も goes with a negative verb.",
       "ex_a_ruby": "[何|なに]か[飲|の]みますか。",
       "ex_a_en": "Will you drink something?",
       "ex_b_ruby": "いいえ、[何|なに]も[飲|の]みません。",
@@ -159,12 +159,12 @@
     {
       "ruby": "[何|なに]かを[食|た]べました。",
       "english": "I ate something.",
-      "note": "を can appear after [何|なに]か"
+      "note": "を can appear after 何か"
     },
     {
       "ruby": "[誰|だれ]かが[来|き]ました。",
       "english": "Someone came.",
-      "note": "が can appear after [誰|だれ]か"
+      "note": "が can appear after 誰か"
     }
   ],
   "dialogue": [
@@ -193,22 +193,22 @@
     {
       "prompt": "A: [何|なに]か[食|た]べましたか。 B: いいえ、（　）[食|た]べませんでした。",
       "options": [
-        "[何|なに]か",
-        "[何|なに]も",
-        "[何|なに]を"
+        "何か",
+        "何も",
+        "何を"
       ],
       "answer_idx": 1,
-      "why": "[何|なに]も goes with a negative verb: [何|なに]も[食|た]べませんでした."
+      "why": "何も goes with a negative verb: 何も食べませんでした."
     },
     {
       "prompt": "[昨日|きのう]は（　）[会|あ]いませんでした。",
       "options": [
-        "[誰|だれ]かに",
-        "[誰|だれ]にも",
-        "[誰|だれ]に"
+        "誰かに",
+        "誰にも",
+        "誰に"
       ],
       "answer_idx": 1,
-      "why": "With [会|あ]う the person takes に, and に comes before も: [誰|だれ]にも[会|あ]いませんでした."
+      "why": "With 会う the person takes に, and に comes before も: 誰にも会いませんでした."
     },
     {
       "prompt": "[休|やす]みの[日|ひ]は（　）[行|い]きません。",
@@ -223,12 +223,12 @@
     {
       "prompt": "[机|つくえ]の[上|うえ]に（　）あります。",
       "options": [
-        "[何|なに]も",
-        "[何|なに]か",
-        "[何|なに]を"
+        "何も",
+        "何か",
+        "何を"
       ],
       "answer_idx": 1,
-      "why": "Affirmative existence takes [何|なに]か, not [何|なに]も."
+      "why": "Affirmative existence takes 何か, not 何も."
     },
     {
       "prompt": "[週末|しゅうまつ]は（　）へ[行|い]きたいです。",
@@ -250,5 +250,5 @@
       "contrast-wa-ga-2"
     ]
   },
-  "lesson_version": 1
+  "lesson_version": 2
 }
