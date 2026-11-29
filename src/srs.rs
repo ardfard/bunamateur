@@ -11,6 +11,8 @@ const KANJI_TO_KANA: &[(&str, &str)] = &[
     ("下手", "へた"),
     ("有名", "ゆうめい"),
     ("面白", "おもしろ"),
+    ("美味し", "おいし"),
+    ("下さい", "ください"),
     ("一方", "いっぽう"),
     ("関わ", "かかわ"),
     ("お陰", "おかげ"),
@@ -373,6 +375,8 @@ const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("ではなかったです", "ではなかった"),
     ("じゃないです", "じゃない"),
     ("ではないです", "ではない"),
+    ("くなかったです", "くなかった"),
+    ("かったです", "かった"),
     ("ました", "た"),
     ("ませんでした", "なかった"),
     ("ません", "ない"),
@@ -1005,11 +1009,21 @@ pub fn grade_answer(
     }
 
     // 4. Close synonym / confusable grammar point
+    // Bare-particle clozes (target == "から" on kara-made) must not treat a bare
+    // "ので" as a free "because" synonym retry. Exact target matches count only for
+    // multi-character chunks (≥3); short particles must be embedded in a longer
+    // answer. Bare inputs are still fine when the target embeds the other form.
     for &(g1, g2, note) in CONFUSABLE_GRAMMAR {
         let n1 = normalize_jp(g1);
         let n2 = normalize_jp(g2);
-        let target_has_1 = targets.iter().any(|t| *t == n1 || t.ends_with(&n1));
-        let target_has_2 = targets.iter().any(|t| *t == n2 || t.ends_with(&n2));
+        let target_form = |hay: &str, needle: &str| {
+            if hay == needle {
+                return needle.chars().count() >= 3;
+            }
+            hay.ends_with(needle)
+        };
+        let target_has_1 = targets.iter().any(|t| target_form(t, &n1));
+        let target_has_2 = targets.iter().any(|t| target_form(t, &n2));
         if (target_has_1 && (norm_in == n2 || norm_in.ends_with(&n2)))
             || (target_has_2 && (norm_in == n1 || norm_in.ends_with(&n1)))
         {
@@ -1684,12 +1698,57 @@ mod tests {
             ("i-adjective", "おもしろくないです", "面白くないです"),
             ("i-adjective", "おもしろかったです", "面白かったです"),
             ("amari-zenzen", "おもしろくなかったです", "面白くなかったです"),
+            ("i-adjective", "おいしくなかったです", "美味しくなかったです"),
+            ("i-adjective", "よくないです", "良くないです"),
+            ("i-adjective", "よかったです", "良かったです"),
+            ("na-adjective", "ひまじゃないです", "暇じゃないです"),
+            ("wo-kudasai", "をください", "を下さい"),
+            ("wo-kudasai", "ください", "下さい"),
         ] {
             assert!(
                 matches!(grade_seed_card(slug, answer, input), GradeOutcome::Correct { .. }),
                 "{slug}: {input} should be Correct against {answer}"
             );
         }
+    }
+
+    #[test]
+    fn test_kara_made_bare_node_is_not_because_synonym() {
+        // kara-made cloze answers are bare から / まで — ので must not get a free
+        // "Both mean 'because'" synonym retry.
+        assert_eq!(
+            grade_answer("ので", "から", &[], "from • time"),
+            GradeOutcome::Incorrect
+        );
+        assert!(matches!(
+            grade_seed_card("kara-made", "から", "ので"),
+            GradeOutcome::Incorrect
+        ));
+        // Longer reason-から answers still get the synonym near-miss.
+        match grade_answer("ので", "雨だから", &[], "reason") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+            other => panic!("expected synonym AlmostRight for embedded から, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_i_adjective_plain_past_is_register_near_miss() {
+        match grade_answer("おもしろかった", "おもしろかったです", &[], "polite past") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected register AlmostRight, got {other:?}"),
+        }
+        match grade_answer("よかった", "よかったです", &["良かったです".into()], "polite past") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected register AlmostRight, got {other:?}"),
+        }
+        match grade_answer("おいしくなかった", "おいしくなかったです", &[], "polite past negative") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected register AlmostRight, got {other:?}"),
+        }
+        assert!(matches!(
+            grade_seed_card("i-adjective", "おもしろかったです", "おもしろかった"),
+            GradeOutcome::AlmostRight { category, .. } if category == "register"
+        ));
     }
 
     #[test]

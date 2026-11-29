@@ -6561,7 +6561,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                     jp_before: "[駅|えき]のコーヒーは",
                     jp_after: "。",
                     answer: "おいしくなかったです",
-                    alt_answers: &["おいしくありませんでした"],
+                    alt_answers: &["おいしくありませんでした", "美味しくなかったです", "美味しくありませんでした"],
                     hint: "polite past negative • tasty",
                     english: "The coffee at the station wasn't good.",
                     nuance_note: "Past negative: くない → くなかったです (or くありませんでした).",
@@ -6579,7 +6579,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                     jp_before: "この[時計|とけい]は",
                     jp_after: "。",
                     answer: "よくないです",
-                    alt_answers: &["よくありません"],
+                    alt_answers: &["よくありません", "良くないです", "良くありません"],
                     hint: "polite negative • good (いい)",
                     english: "This watch isn't good.",
                     nuance_note: "いい → よくないです, never ×いいくないです.",
@@ -6588,7 +6588,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                     jp_before: "[昨日|きのう]の[天気|てんき]は",
                     jp_after: "。",
                     answer: "よかったです",
-                    alt_answers: &[],
+                    alt_answers: &["良かったです"],
                     hint: "polite past • good (いい)",
                     english: "The weather was good yesterday.",
                     nuance_note: "いい → よかったです, never ×いかったです.",
@@ -6680,7 +6680,15 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                     jp_before: "[今日|きょう]は",
                     jp_after: "。",
                     answer: "ひまじゃないです",
-                    alt_answers: &["ひまじゃありません", "ひまではありません", "ひまではないです"],
+                    alt_answers: &[
+                        "ひまじゃありません",
+                        "ひまではありません",
+                        "ひまではないです",
+                        "暇じゃないです",
+                        "暇じゃありません",
+                        "暇ではありません",
+                        "暇ではないです",
+                    ],
                     hint: "polite negative • free (not busy)",
                     english: "I'm not free today.",
                     nuance_note: "ひま is a な-adjective: ひまじゃないです.",
@@ -6983,7 +6991,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
             nuance: "Name what you want, then をください: コーヒーをください. Put a quantity after を and before ください: りんごを三つください. In a shop, これをください is the simplest way to buy something.",
             caution: "×コーヒーがください → コーヒーをください. ×コーヒーをくださいます → コーヒーをください (no ます). ×三つをりんごください → りんごを三つください.",
             confusable_with: "Nをください (asking for a thing) vs Nを + Verb-ます (doing something to it).",
-            pitch_note: "くだ＼さい drops after だ.",
+            pitch_note: "くださ＼い drops after さ.",
             match_patterns: &["をください", "つください"],
             initial_srs: 0,
             initial_due_offset_hours: None,
@@ -6993,7 +7001,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                     jp_before: "コーヒー",
                     jp_after: "。",
                     answer: "をください",
-                    alt_answers: &[],
+                    alt_answers: &["を下さい"],
                     hint: "ordering • coffee",
                     english: "Coffee, please.",
                     nuance_note: "Noun + をください.",
@@ -7020,7 +7028,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                     jp_before: "その[時計|とけい]",
                     jp_after: "。",
                     answer: "をください",
-                    alt_answers: &[],
+                    alt_answers: &["を下さい"],
                     hint: "in a shop • that watch",
                     english: "I'll take that watch, please.",
                     nuance_note: "その + noun + をください.",
@@ -7029,7 +7037,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                     jp_before: "[水|みず]を",
                     jp_after: "。",
                     answer: "ください",
-                    alt_answers: &[],
+                    alt_answers: &["下さい"],
                     hint: "please give me • water",
                     english: "Water, please.",
                     nuance_note: "ください ends the request; no ます after it.",
@@ -7047,7 +7055,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                     jp_before: "すみません、メニュー",
                     jp_after: "。",
                     answer: "をください",
-                    alt_answers: &[],
+                    alt_answers: &["を下さい"],
                     hint: "at a restaurant • menu",
                     english: "Excuse me, could I have the menu?",
                     nuance_note: "すみません + Nをください is a polite way to order.",
@@ -7494,8 +7502,19 @@ mod tests {
                     s.answer,
                     s.alt_answers
                 );
-                // Kanji alts (e.g. 好きじゃありません) are fine when a kana twin is also listed;
-                // single content kanji often has no KANJI_TO_KANA fold and must not block seeding.
+                // Kanji alts (e.g. 好きじゃありません) are fine when a kana twin is also
+                // listed; single content kanji often has no KANJI_TO_KANA fold.
+                for alt in s.alt_answers {
+                    if has_kana_equivalent_path(alt) {
+                        continue;
+                    }
+                    assert!(
+                        answer_ok || kana_alt.is_some(),
+                        "kanji alt {:?} on {} needs a kana twin among answer/alts",
+                        alt,
+                        g.slug
+                    );
+                }
             }
         }
     }
