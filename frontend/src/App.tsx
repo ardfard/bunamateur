@@ -14,6 +14,7 @@ import { ReadingLabPage } from './pages/ReadingLabPage'
 import { ReviewPage } from './pages/ReviewPage'
 import type { AuthUser, DashboardStats, FuriganaMode, PageTab, ReviewMode } from './types'
 import { buildRoutePath, navigateTo, parseRoute } from './utils/router'
+import { playSfx } from './utils/sfx'
 
 function getInitialRoute() {
   if (typeof window === 'undefined') {
@@ -299,6 +300,11 @@ export const App: React.FC = () => {
     toast.info('Signed out.')
   }, [toast])
 
+  const handleToggleDark = useCallback(() => {
+    playSfx('tap')
+    setDarkMode((d) => !d)
+  }, [])
+
   const knownKanji = useMemo(() => {
     return new Set(stats?.wanikani.known_kanji_list || [])
   }, [stats])
@@ -318,7 +324,7 @@ export const App: React.FC = () => {
     return (
       <AuthPage
         darkMode={darkMode}
-        onToggleDark={() => setDarkMode((d) => !d)}
+        onToggleDark={handleToggleDark}
         onAuthenticated={(u) => {
           setUser(u)
           const route = parseRoute(window.location.pathname, window.location.search)
@@ -342,7 +348,7 @@ export const App: React.FC = () => {
         user={user}
         stats={stats}
         darkMode={darkMode}
-        onToggleDark={() => setDarkMode((d) => !d)}
+        onToggleDark={handleToggleDark}
         onCompleted={handleOnboardingCompleted}
         onWaniKaniConnected={handleRefreshAll}
       />
@@ -361,7 +367,7 @@ export const App: React.FC = () => {
         onOpenAccount={openAccountModal}
         onLogout={handleLogout}
         darkMode={darkMode}
-        onToggleDark={() => setDarkMode((d) => !d)}
+        onToggleDark={handleToggleDark}
       />
 
       <EmailVerificationBanner
@@ -375,45 +381,47 @@ export const App: React.FC = () => {
       />
 
       <main className="flex-1">
-        {activeTab === 'dashboard' && stats && (
-          <DashboardPage
-            stats={stats}
-            onStartSession={handleStartSession}
-            onNavigate={handleNavigate}
-            onSelectGrammar={handleSelectGrammar}
-            onRefresh={handleRefreshAll}
-          />
-        )}
+        <div key={activeTab} className="animate-fade-up">
+          {activeTab === 'dashboard' && stats && (
+            <DashboardPage
+              stats={stats}
+              onStartSession={handleStartSession}
+              onNavigate={handleNavigate}
+              onSelectGrammar={handleSelectGrammar}
+              onRefresh={handleRefreshAll}
+            />
+          )}
 
-        {activeTab === 'reviews' && (
-          <ReviewPage
-            initialMode={reviewMode}
-            onModeChange={handleReviewModeChange}
-            furiganaMode={furiganaMode}
-            onChangeFuriganaMode={setFuriganaMode}
-            knownKanji={knownKanji}
-            highlightKnown={stats?.wanikani.highlight_known_kanji ?? true}
-            onSessionComplete={handleRefreshAll}
-          />
-        )}
+          {activeTab === 'reviews' && (
+            <ReviewPage
+              initialMode={reviewMode}
+              onModeChange={handleReviewModeChange}
+              furiganaMode={furiganaMode}
+              onChangeFuriganaMode={setFuriganaMode}
+              knownKanji={knownKanji}
+              highlightKnown={stats?.wanikani.highlight_known_kanji ?? true}
+              onSessionComplete={handleRefreshAll}
+            />
+          )}
 
-        {activeTab === 'grammar' && (
-          <GrammarPage
-            onSelectGrammar={handleSelectGrammar}
-            refreshKey={refreshKey}
-          />
-        )}
+          {activeTab === 'grammar' && (
+            <GrammarPage
+              onSelectGrammar={handleSelectGrammar}
+              refreshKey={refreshKey}
+            />
+          )}
 
-        {activeTab === 'conjugation' && <ConjugationPage />}
+          {activeTab === 'conjugation' && <ConjugationPage />}
 
-        {activeTab === 'reading' && (
-          <ReadingLabPage
-            furiganaMode={furiganaMode}
-            knownKanji={knownKanji}
-            highlightKnown={stats?.wanikani.highlight_known_kanji ?? true}
-            onSelectGrammar={handleSelectGrammar}
-          />
-        )}
+          {activeTab === 'reading' && (
+            <ReadingLabPage
+              furiganaMode={furiganaMode}
+              knownKanji={knownKanji}
+              highlightKnown={stats?.wanikani.highlight_known_kanji ?? true}
+              onSelectGrammar={handleSelectGrammar}
+            />
+          )}
+        </div>
       </main>
 
       <GrammarDetailModal

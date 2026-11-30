@@ -21,6 +21,8 @@ import {
   STUDY_PATHS,
   inferPlacementJlpt,
 } from '../utils/onboarding'
+import { playSfx } from '../utils/sfx'
+import { ConfettiBurst, HankoStamp } from './DelightEffects'
 import { useToast } from './ToastContext'
 
 interface OnboardingWizardProps {
@@ -88,6 +90,17 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
   // Final submission state
   const [submitting, setSubmitting] = useState<'lesson' | 'dashboard' | 'skip' | null>(null)
+  const [celebrateKey, setCelebrateKey] = useState(0)
+
+  const goToStep = (nextStep: WizardStep) => {
+    setStep(nextStep)
+    if (nextStep === 4) {
+      playSfx('complete')
+      setCelebrateKey((k) => k + 1)
+    } else {
+      playSfx('step')
+    }
+  }
 
   const loadQuestions = async () => {
     setLoadingQuestions(true)
@@ -134,6 +147,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       : null
 
   const toggleKnown = (id: number) => {
+    playSfx('pop')
     setKnownIds((prev) => {
       const next = new Set(prev)
       if (next.has(id)) next.delete(id)
@@ -143,6 +157,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   }
 
   const selectAllInLevel = (items: PlacementQuestion[]) => {
+    playSfx('pop')
     setKnownIds((prev) => {
       const next = new Set(prev)
       for (const item of items) {
@@ -153,6 +168,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   }
 
   const clearLevel = (items: PlacementQuestion[]) => {
+    playSfx('pop')
     setKnownIds((prev) => {
       const next = new Set(prev)
       for (const item of items) {
@@ -173,6 +189,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       setConnectedWk(res)
       setWkToken('')
       onWaniKaniConnected()
+      playSfx('save')
       toast.success(
         `Connected WaniKani as ${res.username || 'learner'} (Level ${res.level})! Background kanji sync started.`
       )
@@ -215,6 +232,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         daily_goal: dailyGoal,
         known_grammar_ids: Array.from(knownIds),
       })
+      playSfx('complete')
+      setCelebrateKey((k) => k + 1)
       toast.success('Study profile ready — がんばって！')
       await onCompleted(nextAction)
     } catch (err) {
@@ -243,7 +262,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         <div className="mx-auto flex h-[64px] max-w-4xl items-center justify-between gap-4 px-4 sm:px-8">
           <div className="flex items-center gap-3">
             <div
-              className="flex h-[34px] w-[34px] items-center justify-center rounded-lg font-jp text-lg font-bold text-white shadow-xs"
+              className="hanko-hover flex h-[34px] w-[34px] items-center justify-center rounded-lg font-jp text-lg font-bold text-white shadow-xs"
               style={{ backgroundColor: 'var(--accent-vermilion)' }}
             >
               文
@@ -276,7 +295,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               type="button"
               disabled={busy}
               onClick={() => void handleSkipSetup()}
-              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-80 disabled:opacity-50 cursor-pointer"
+              className="btn-tactile rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-80 disabled:opacity-50 cursor-pointer"
               style={{ color: 'var(--text-muted)' }}
             >
               {submitting === 'skip' ? 'Skipping...' : 'Skip Setup'}
@@ -284,7 +303,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             <button
               type="button"
               onClick={onToggleDark}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer"
+              className="btn-tactile flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer"
               style={{
                 borderColor: 'var(--border-subtle)',
                 backgroundColor: 'var(--bg-subtle)',
@@ -328,13 +347,15 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       {/* Centered Wizard Surface */}
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-4 py-8 sm:px-8 sm:py-10">
         <div
-          className="flex flex-col gap-6 rounded-2xl border p-6 sm:p-8 shadow-xs"
+          className="relative overflow-hidden rounded-2xl border p-6 sm:p-8 shadow-xs"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',
           }}
         >
-          {/* STEP 1 — WELCOME & STUDY PATH */}
+          <ConfettiBurst burstKey={celebrateKey} variant="celebration" />
+          <div key={step} className="animate-card-enter flex flex-col gap-6">
+            {/* STEP 1 — WELCOME & STUDY PATH */}
           {step === 1 && (
             <>
               <div className="flex flex-col gap-2">
@@ -416,8 +437,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                       <button
                         key={p.id}
                         type="button"
-                        onClick={() => setStudyPath(p.id)}
-                        className="flex flex-col gap-1.5 rounded-xl border p-4 text-left transition-colors cursor-pointer"
+                        onClick={() => {
+                          playSfx('pop')
+                          setStudyPath(p.id)
+                        }}
+                        className="btn-tactile flex flex-col gap-1.5 rounded-xl border p-4 text-left transition-colors cursor-pointer"
                         style={{
                           backgroundColor: active
                             ? 'var(--accent-indigo-soft)'
@@ -466,8 +490,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                       <button
                         key={goal}
                         type="button"
-                        onClick={() => setDailyGoal(goal)}
-                        className="font-mono-code rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer"
+                        onClick={() => {
+                          playSfx('pop')
+                          setDailyGoal(goal)
+                        }}
+                        className="btn-tactile font-mono-code rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer"
                         style={{
                           backgroundColor: active
                             ? 'var(--accent-vermilion)'
@@ -490,8 +517,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               >
                 <button
                   type="button"
-                  onClick={() => setStep(2)}
-                  className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-xs transition-transform active:scale-[0.98] cursor-pointer"
+                  onClick={() => goToStep(2)}
+                  className="btn-tactile inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-xs transition-transform active:scale-[0.98] cursor-pointer"
                   style={{ backgroundColor: 'var(--accent-vermilion)' }}
                 >
                   <span>Continue to Placement Check →</span>
@@ -565,7 +592,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                   <button
                     type="button"
                     onClick={() => void loadQuestions()}
-                    className="rounded-lg px-4 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                    className="btn-tactile rounded-lg px-4 py-1.5 text-xs font-semibold text-white cursor-pointer"
                     style={{ backgroundColor: 'var(--accent-vermilion)' }}
                   >
                     Retry
@@ -616,7 +643,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                               <button
                                 type="button"
                                 onClick={() => selectAllInLevel(items)}
-                                className="rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-opacity hover:opacity-80 cursor-pointer"
+                                className="btn-tactile rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-opacity hover:opacity-80 cursor-pointer"
                                 style={{
                                   backgroundColor: 'var(--bg-canvas)',
                                   borderColor: 'var(--border-subtle)',
@@ -630,7 +657,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                               <button
                                 type="button"
                                 onClick={() => clearLevel(items)}
-                                className="rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-opacity hover:opacity-80 cursor-pointer"
+                                className="btn-tactile rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-opacity hover:opacity-80 cursor-pointer"
                                 style={{
                                   backgroundColor: 'var(--bg-subtle)',
                                   borderColor: 'var(--border-subtle)',
@@ -651,7 +678,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                                 key={q.grammar_id}
                                 type="button"
                                 onClick={() => toggleKnown(q.grammar_id)}
-                                className="flex items-start gap-3 rounded-xl border p-3 text-left transition-colors cursor-pointer"
+                                className="btn-tactile flex items-start gap-3 rounded-xl border p-3 text-left transition-colors cursor-pointer"
                                 style={{
                                   backgroundColor: checked
                                     ? 'var(--accent-matcha-soft)'
@@ -715,8 +742,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               >
                 <button
                   type="button"
-                  onClick={() => setStep(1)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-opacity hover:opacity-85 cursor-pointer"
+                  onClick={() => goToStep(1)}
+                  className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-opacity hover:opacity-85 cursor-pointer"
                   style={{
                     borderColor: 'var(--border-subtle)',
                     backgroundColor: 'var(--bg-subtle)',
@@ -728,8 +755,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setStep(3)}
-                  className="inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
+                  onClick={() => goToStep(3)}
+                  className="btn-tactile inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
                   style={{ backgroundColor: 'var(--accent-vermilion)' }}
                 >
                   <span>Continue →</span>
@@ -835,7 +862,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                       <button
                         type="submit"
                         disabled={connectingWk || !wkToken.trim()}
-                        className="shrink-0 rounded-xl px-5 py-2.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                        className="btn-tactile shrink-0 rounded-xl px-5 py-2.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
                         style={{ backgroundColor: 'var(--wk-pink)' }}
                       >
                         {connectingWk ? 'Connecting...' : 'Connect WaniKani'}
@@ -870,8 +897,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               >
                 <button
                   type="button"
-                  onClick={() => setStep(2)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-opacity hover:opacity-85 cursor-pointer"
+                  onClick={() => goToStep(2)}
+                  className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-opacity hover:opacity-85 cursor-pointer"
                   style={{
                     borderColor: 'var(--border-subtle)',
                     backgroundColor: 'var(--bg-subtle)',
@@ -884,8 +911,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setStep(4)}
-                  className="inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 cursor-pointer"
+                  onClick={() => goToStep(4)}
+                  className="btn-tactile inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 cursor-pointer"
                   style={
                     effectiveWaniKani
                       ? { backgroundColor: 'var(--accent-vermilion)', color: '#ffffff' }
@@ -904,24 +931,29 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
           {/* STEP 4 — READY TO STUDY */}
           {step === 4 && (
             <>
-              <div className="flex flex-col gap-1.5">
-                <span
-                  className="inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-                  style={{
-                    backgroundColor: 'var(--accent-matcha-soft)',
-                    color: 'var(--accent-matcha)',
-                  }}
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Step 4 of 4 · All Set
-                </span>
-                <h1 className="font-jp text-2xl font-bold tracking-tight sm:text-3xl">
-                  準備完了 — Ready to Study!
-                </h1>
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  Here is your personalized BunAmateur study plan. Jump straight into your first
-                  grammar lesson or head to your dashboard to explore.
-                </p>
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <span
+                    className="inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                    style={{
+                      backgroundColor: 'var(--accent-matcha-soft)',
+                      color: 'var(--accent-matcha)',
+                    }}
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Step 4 of 4 · All Set
+                  </span>
+                  <h1 className="font-jp text-2xl font-bold tracking-tight sm:text-3xl">
+                    準備完了 — Ready to Study!
+                  </h1>
+                  <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                    Here is your personalized BunAmateur study plan. Jump straight into your first
+                    grammar lesson or head to your dashboard to explore.
+                  </p>
+                </div>
+                <div className="shrink-0">
+                  <HankoStamp kanji="始" sublabel="READY" tone="vermilion" size="sm" />
+                </div>
               </div>
 
               {/* Summary Card */}
@@ -970,8 +1002,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => setStep(3)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-opacity hover:opacity-85 disabled:opacity-50 cursor-pointer"
+                  onClick={() => goToStep(3)}
+                  className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-opacity hover:opacity-85 disabled:opacity-50 cursor-pointer"
                   style={{
                     borderColor: 'var(--border-subtle)',
                     backgroundColor: 'var(--bg-subtle)',
@@ -987,7 +1019,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                     type="button"
                     disabled={busy}
                     onClick={() => void handleFinish('dashboard')}
-                    className="inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-opacity hover:opacity-85 disabled:opacity-50 cursor-pointer"
+                    className="btn-tactile inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-opacity hover:opacity-85 disabled:opacity-50 cursor-pointer"
                     style={{
                       borderColor: 'var(--border-subtle)',
                       backgroundColor: 'var(--bg-subtle)',
@@ -1002,7 +1034,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                     type="button"
                     disabled={busy}
                     onClick={() => void handleFinish('lesson')}
-                    className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-xs transition-transform active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                    className="btn-tactile inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-xs transition-transform active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                     style={{ backgroundColor: 'var(--accent-vermilion)' }}
                   >
                     <BookOpen className="h-4 w-4" />
@@ -1014,6 +1046,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               </div>
             </>
           )}
+          </div>
         </div>
       </main>
     </div>

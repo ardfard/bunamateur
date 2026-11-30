@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Ghost, Search, AlertCircle } from 'lucide-react'
 import { api } from '../api'
 import type { GrammarPointSummary } from '../types'
+import { playSfx } from '../utils/sfx'
 
 interface GrammarPageProps {
   onSelectGrammar: (id: number, slug?: string) => void
@@ -46,8 +47,11 @@ export const GrammarPage: React.FC<GrammarPageProps> = ({
             return (
               <button
                 key={lvl}
-                onClick={() => setJlpt(lvl)}
-                className="font-mono-code rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+                onClick={() => {
+                  playSfx('tap')
+                  setJlpt(lvl)
+                }}
+                className="btn-tactile font-mono-code rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
                 style={{
                   backgroundColor: active ? 'var(--accent-vermilion)' : 'var(--bg-surface)',
                   borderColor: active ? 'var(--accent-vermilion)' : 'var(--border-subtle)',
@@ -93,8 +97,11 @@ export const GrammarPage: React.FC<GrammarPageProps> = ({
           ).map(([st, lbl]) => (
             <button
               key={st}
-              onClick={() => setStatus(st)}
-              className="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
+              onClick={() => {
+                playSfx('tap')
+                setStatus(st)
+              }}
+              className="btn-tactile rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
               style={{
                 backgroundColor: status === st ? 'var(--bg-subtle)' : 'var(--bg-surface)',
                 borderColor: status === st ? 'var(--text-primary)' : 'var(--border-subtle)',
@@ -128,8 +135,11 @@ export const GrammarPage: React.FC<GrammarPageProps> = ({
           {items.map((g) => (
             <button
               key={g.id}
-              onClick={() => onSelectGrammar(g.id, g.slug)}
-              className="group flex flex-col justify-between gap-3 rounded-2xl border p-5 text-left transition-all hover:-translate-y-0.5 cursor-pointer"
+              onClick={() => {
+                playSfx('pop')
+                onSelectGrammar(g.id, g.slug)
+              }}
+              className="group flex flex-col justify-between gap-3 rounded-2xl border p-5 text-left transition-all hover:-translate-y-0.5 hover:shadow-sm cursor-pointer"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',

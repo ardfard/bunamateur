@@ -13,6 +13,12 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { api } from '../api'
+import {
+  ComboBadge,
+  ConfettiBurst,
+  FloatingReward,
+  HankoStamp,
+} from '../components/DelightEffects'
 import { LessonContent } from '../components/LessonContent'
 import { useToast } from '../components/ToastContext'
 import type {
@@ -29,6 +35,7 @@ import {
   type LessonStep,
 } from '../utils/lessonSteps'
 import { applyImeWithCursor, toKanaLive, type ImeMode } from '../utils/romaji'
+import { playSfx } from '../utils/sfx'
 import { playSentenceAudio } from '../utils/speech'
 
 interface ReviewPageProps {
@@ -43,6 +50,9 @@ interface ReviewPageProps {
 
 const IME_CYCLE: ImeMode[] = ['hiragana', 'katakana', 'off']
 const FURIGANA_CYCLE: FuriganaMode[] = ['smart', 'all', 'none']
+const SRS_TIERS = [1, 5, 8, 10, 12]
+
+type RewardTone = 'matcha' | 'amber' | 'vermilion' | 'indigo' | 'pink'
 
 function getImeLabel(mode: ImeMode): string {
   switch (mode) {
@@ -84,12 +94,28 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   const [sessionStats, setSessionStats] = useState({ correct: 0, total: 0 })
   const [lessonStep, setLessonStep] = useState<LessonStep>('cloze')
   const [checkPicks, setCheckPicks] = useState<Record<number, number>>({})
+  const [combo, setCombo] = useState(0)
+  const [burstState, setBurstState] = useState<{
+    key: number
+    variant: 'celebration' | 'sparkle'
+  }>({ key: 0, variant: 'sparkle' })
+  const [reward, setReward] = useState<{
+    key: number
+    label: string
+    tone: RewardTone
+  }>({ key: 0, label: '', tone: 'matcha' })
+  const [cardFeedbackAnim, setCardFeedbackAnim] = useState<'none' | 'correct' | 'wrong'>('none')
+  const [completeBurstKey, setCompleteBurstKey] = useState(0)
 
   const inputRef = useRef<HTMLInputElement>(null)
   const isComposingRef = useRef(false)
+  const celebratedCompleteRef = useRef(false)
+  const burstSeqRef = useRef(0)
+  const rewardSeqRef = useRef(0)
 
   const selectMode = useCallback(
     (nextMode: ReviewMode) => {
+      playSfx('tap')
       setMode(nextMode)
       onModeChange?.(nextMode)
     },
@@ -107,6 +133,12 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       setInputValue('')
       setShowHint(false)
       setSessionStats({ correct: 0, total: 0 })
+      setCombo(0)
+      setCardFeedbackAnim('none')
+      setBurstState({ key: 0, variant: 'sparkle' })
+      setReward({ key: 0, label: '', tone: 'matcha' })
+      setCompleteBurstKey(0)
+      celebratedCompleteRef.current = false
       try {
         const items = await api.getReviews(m, jlpt, 20)
         setQueue(items)
@@ -142,6 +174,14 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
     checksForStep.length === 0 ||
     checksForStep.every((_, i) => typeof checkPicks[i] === 'number')
 
+  useEffect(() => {
+    if (!loading && !current && sessionStats.total > 0 && !celebratedCompleteRef.current) {
+      celebratedCompleteRef.current = true
+      playSfx('complete')
+      setCompleteBurstKey((k) => k + 1)
+    }
+  }, [loading, current, sessionStats.total])
+
   // Reset Learn New step when the active queue card changes (not on wrap-up slice)
   const activeCardKey = current
     ? `${current.grammar_id}:${current.sentence_id}:${current.mode}:${Boolean(current.lesson)}`
@@ -155,6 +195,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   }, [index, activeCardKey])
 
   const cycleImeMode = () => {
+    playSfx('tap')
     setImeMode((prev) => IME_CYCLE[(IME_CYCLE.indexOf(prev) + 1) % IME_CYCLE.length])
   }
 
@@ -198,6 +239,9 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
     setNearMissAttempts(0)
     setInputValue('')
     setShowHint(false)
+    setCardFeedbackAnim('none')
+    setBurstState((prev) => ({ ...prev, key: 0 }))
+    setReward((prev) => ({ ...prev, key: 0 }))
     setIndex((i) => i + 1)
   }, [])
 
@@ -227,6 +271,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
 
       // Non-penalizing "almost right" nuance hint: shake input and let user retry immediately
       if (res.almost_right) {
+        playSfx('almost')
         setNearMissAttempts((n) => n + 1)
         setNuanceShakeHint(res.nuance_hint || res.feedback)
         setShaking(false)
@@ -243,6 +288,59 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         correct: prev.correct + (res.correct ? 1 : 0),
         total: prev.total + 1,
       }))
+
+      if (res.correct) {
+        const nextCombo = combo + 1
+        setCombo(nextCombo)
+
+        const isBurned = res.new_srs_stage > res.previous_srs_stage && res.new_srs_stage >= 12
+        const isTierUp =
+          res.new_srs_stage > res.previous_srs_stage && SRS_TIERS.includes(res.new_srs_stage)
+        const isGhostCleared = res.previous_ghost_level > 0 && res.new_ghost_level === 0
+        const isComboMilestone = nextCombo >= 5 && nextCombo % 5 === 0
+
+        if (isBurned || isTierUp) {
+          playSfx('levelUp')
+        } else if (isGhostCleared || isComboMilestone) {
+          playSfx('streak')
+        } else {
+          playSfx('correct')
+        }
+
+        let rewardLabel = '良 Correct!'
+        let rewardTone: RewardTone = 'matcha'
+        if (isBurned) {
+          rewardLabel = 'Burned! 🔥'
+          rewardTone = 'amber'
+        } else if (isTierUp) {
+          rewardLabel = 'SRS Up! ↑'
+          rewardTone = 'indigo'
+        } else if (isGhostCleared) {
+          rewardLabel = 'Ghost Cleared!'
+          rewardTone = 'pink'
+        } else if (isComboMilestone) {
+          rewardLabel = `Streak ×${nextCombo}!`
+          rewardTone = 'amber'
+        }
+
+        rewardSeqRef.current += 1
+        setReward({ key: rewardSeqRef.current, label: rewardLabel, tone: rewardTone })
+
+        if (isBurned || isTierUp || isGhostCleared || isComboMilestone) {
+          burstSeqRef.current += 1
+          setBurstState({ key: burstSeqRef.current, variant: 'sparkle' })
+        }
+
+        setCardFeedbackAnim('correct')
+      } else {
+        setCombo(0)
+        playSfx('wrong')
+        setShaking(false)
+        requestAnimationFrame(() => setShaking(true))
+        window.setTimeout(() => setShaking(false), 400)
+        setCardFeedbackAnim('wrong')
+      }
+
       onSessionComplete()
     } catch {
       toast.error('Failed to submit answer. Please try again.')
@@ -253,6 +351,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
 
   const handleWrapUp = () => {
     if (wrappingUp) return
+    playSfx('pop')
     const cap = Math.min(queue.length, index + 5)
     const remaining = Math.max(0, cap - index)
     setQueue((prev) => prev.slice(0, cap))
@@ -269,11 +368,15 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         previous_ghost_level: result.previous_ghost_level,
         review_log_id: result.review_log_id,
       })
+      playSfx('undo')
       setSessionStats((prev) => ({
         correct: Math.max(0, prev.correct - (result.correct ? 1 : 0)),
         total: Math.max(0, prev.total - 1),
       }))
       setResult(null)
+      setCardFeedbackAnim('none')
+      setBurstState((prev) => ({ ...prev, key: 0 }))
+      setReward((prev) => ({ ...prev, key: 0 }))
       setNearMissAttempts(0)
       setInputValue('')
       onSessionComplete()
@@ -318,6 +421,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         const bareA = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !inInput
         if ((altA || bareA) && !result) {
           e.preventDefault()
+          playSfx('pop')
           setShowHint((h) => !h)
           return
         }
@@ -329,6 +433,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         const bareF = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (!inInput || Boolean(result))
         if (altF || bareF) {
           e.preventDefault()
+          playSfx('tap')
           const nextMode =
             FURIGANA_CYCLE[(FURIGANA_CYCLE.indexOf(furiganaMode) + 1) % FURIGANA_CYCLE.length]
           onChangeFuriganaMode(nextMode)
@@ -386,7 +491,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                 key={m}
                 type="button"
                 onClick={() => selectMode(m)}
-                className="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+                className="btn-tactile rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
                 style={{
                   backgroundColor: mode === m ? 'var(--accent-vermilion)' : 'var(--bg-surface)',
                   borderColor: mode === m ? 'var(--accent-vermilion)' : 'var(--border-subtle)',
@@ -436,8 +541,11 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                 <button
                   key={fm}
                   type="button"
-                  onClick={() => onChangeFuriganaMode(fm)}
-                  className="rounded-full px-2.5 py-1 transition-colors cursor-pointer"
+                  onClick={() => {
+                    playSfx('tap')
+                    onChangeFuriganaMode(fm)
+                  }}
+                  className="btn-tactile rounded-full px-2.5 py-1 transition-colors cursor-pointer"
                   style={{
                     backgroundColor:
                       furiganaMode === fm
@@ -463,7 +571,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                 type="button"
                 onClick={handleWrapUp}
                 disabled={wrappingUp || queue.length - index <= 1}
-                className="flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                className="btn-tactile flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60"
                 style={{
                   backgroundColor: wrappingUp ? 'var(--accent-amber-soft)' : 'var(--bg-surface)',
                   borderColor: wrappingUp ? 'var(--accent-amber)' : 'var(--border-subtle)',
@@ -498,13 +606,23 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
           </div>
         ) : !current ? (
           <div
-            className="flex flex-col items-center gap-4 rounded-2xl border px-6 py-16 text-center"
+            className="relative overflow-hidden animate-card-enter flex flex-col items-center gap-4 rounded-2xl border px-6 py-16 text-center"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-subtle)',
             }}
           >
-            <Sparkles className="h-10 w-10" style={{ color: 'var(--accent-matcha)' }} />
+            <ConfettiBurst burstKey={completeBurstKey} variant="celebration" />
+            {sessionStats.total > 0 ? (
+              <HankoStamp
+                kanji={sessionAcc >= 90 ? '優' : '完'}
+                sublabel={sessionAcc >= 90 ? 'EXCELLENT' : 'COMPLETE'}
+                tone={sessionAcc >= 90 ? 'vermilion' : 'matcha'}
+                size="md"
+              />
+            ) : (
+              <Sparkles className="h-10 w-10" style={{ color: 'var(--accent-matcha)' }} />
+            )}
             <h2 className="font-jp text-2xl font-bold">
               お疲れ様でした！ Session Complete
             </h2>
@@ -517,7 +635,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
               <button
                 type="button"
                 onClick={() => selectMode('lesson')}
-                className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
+                className="btn-tactile rounded-xl px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
                 style={{ backgroundColor: 'var(--accent-indigo)' }}
               >
                 Learn New Grammar
@@ -525,7 +643,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
               <button
                 type="button"
                 onClick={() => selectMode('cram')}
-                className="rounded-xl border px-5 py-2.5 text-sm font-semibold cursor-pointer"
+                className="btn-tactile rounded-xl border px-5 py-2.5 text-sm font-semibold cursor-pointer"
                 style={{
                   backgroundColor: 'var(--bg-subtle)',
                   borderColor: 'var(--border-subtle)',
@@ -574,6 +692,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                 >
                   {current.jlpt_level} • {current.srs_label}
                 </span>
+                {combo >= 2 && <ComboBadge combo={combo} />}
               </div>
 
               <div className="flex items-center gap-2">
@@ -586,7 +705,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                       1.0
                     )
                   }
-                  className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer"
+                  className="btn-tactile flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer"
                   style={{
                     backgroundColor: 'var(--bg-surface)',
                     borderColor: 'var(--border-subtle)',
@@ -606,7 +725,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                       0.72
                     )
                   }
-                  className="font-mono-code rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+                  className="btn-tactile font-mono-code rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer"
                   style={{
                     backgroundColor: 'var(--bg-surface)',
                     borderColor: 'var(--border-subtle)',
@@ -622,7 +741,8 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
             {/* Rich lesson pre-cloze steps (Learn New with lesson payload) */}
             {inLessonPreCloze && current.lesson && (
               <div
-                className="flex flex-col gap-6 rounded-2xl border px-5 py-7 sm:px-8"
+                key={`${activeCardKey}:${lessonStep}`}
+                className="animate-card-enter flex flex-col gap-6 rounded-2xl border px-5 py-7 sm:px-8"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
@@ -690,9 +810,12 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                     disabled={lessonStep === 'checks' && !allChecksAnswered}
                     onClick={() => {
                       const next = nextLessonStep(lessonStep)
-                      if (next) setLessonStep(next)
+                      if (next) {
+                        playSfx('step')
+                        setLessonStep(next)
+                      }
                     }}
-                    className="flex items-center gap-1.5 rounded-lg px-5 py-2.5 text-sm font-semibold text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                    className="btn-tactile flex items-center gap-1.5 rounded-lg px-5 py-2.5 text-sm font-semibold text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                     style={{ backgroundColor: 'var(--accent-indigo)' }}
                   >
                     Continue <ArrowRight className="h-4 w-4" />
@@ -704,12 +827,20 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
             {/* Cloze Question Card */}
             {!inLessonPreCloze && (
             <div
-              className="flex flex-col items-center gap-6 rounded-2xl border px-6 py-10 text-center sm:px-12"
+              key={activeCardKey}
+              className="relative overflow-visible animate-card-enter flex flex-col items-center gap-6 rounded-2xl border px-6 py-10 text-center sm:px-12"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',
               }}
             >
+              <ConfettiBurst burstKey={burstState.key} variant={burstState.variant} />
+              <FloatingReward
+                rewardKey={reward.key}
+                label={reward.label}
+                tone={reward.tone}
+              />
+
               {/* Nuance / Tense Hint */}
               <div
                 className="font-mono-code rounded-full px-3.5 py-1 text-xs font-semibold"
@@ -730,7 +861,8 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                   highlightKnown={highlightKnown}
                 />
                 <span
-                  className="mx-1.5 inline-block min-w-[96px] rounded-xl border-2 px-4 py-0.5 align-baseline transition-colors"
+                  key={result ? 'answered' : 'blank'}
+                  className={`mx-1.5 inline-block min-w-[96px] rounded-xl border-2 px-4 py-0.5 align-baseline transition-colors ${result?.correct ? 'animate-pop' : ''}`}
                   style={{
                     borderColor: result
                       ? result.correct
@@ -766,84 +898,92 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
 
               {/* Kana IME Input Form */}
               <form onSubmit={handleSubmit} className="w-full max-w-xl">
-                <div
-                  className={`flex items-center gap-2 rounded-xl border-2 px-4 py-2.5 transition-colors ${shaking ? 'animate-shake' : ''}`}
-                  style={{
-                    backgroundColor: 'var(--bg-canvas)',
-                    borderColor: result
-                      ? result.correct
-                        ? 'var(--accent-matcha)'
-                        : 'var(--accent-vermilion)'
-                      : nuanceShakeHint
-                        ? 'var(--accent-amber)'
-                        : 'var(--border-subtle)',
-                  }}
-                >
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    value={inputValue}
-                    onChange={handleInputChange}
-                    onCompositionStart={handleCompositionStart}
-                    onCompositionEnd={handleCompositionEnd}
-                    disabled={Boolean(result)}
-                    placeholder={
-                      imeMode === 'hiragana'
-                        ? 'Type romaji (e.g. noni -> のに) or kana...'
-                        : imeMode === 'katakana'
-                          ? 'Type romaji -> カタカナ...'
-                          : 'Type Japanese directly (OS IME)...'
-                    }
-                    className="font-jp w-full bg-transparent text-xl font-semibold outline-none"
-                    style={{ color: 'var(--text-primary)' }}
-                    autoComplete="off"
-                    spellCheck={false}
-                  />
-
-                  <button
-                    type="button"
-                    onClick={cycleImeMode}
-                    className="font-mono-code shrink-0 flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer"
+                <div className={shaking ? 'animate-shake' : undefined}>
+                  <div
+                    className={`flex items-center gap-2 rounded-xl border-2 px-4 py-2.5 transition-colors ${
+                      cardFeedbackAnim === 'correct'
+                        ? 'animate-correct-glow'
+                        : cardFeedbackAnim === 'wrong'
+                          ? 'animate-wrong-flash'
+                          : ''
+                    }`}
                     style={{
-                      backgroundColor:
-                        imeMode === 'hiragana'
-                          ? 'var(--accent-matcha-soft)'
-                          : imeMode === 'katakana'
-                            ? 'var(--accent-indigo-soft)'
-                            : 'var(--bg-subtle)',
-                      color:
-                        imeMode === 'hiragana'
-                          ? 'var(--accent-matcha)'
-                          : imeMode === 'katakana'
-                            ? 'var(--accent-indigo)'
-                            : 'var(--text-muted)',
-                    }}
-                    title="Cycle built-in IME mode: Hiragana -> Katakana -> Off"
-                  >
-                    <Keyboard className="h-3.5 w-3.5" />
-                    {getImeLabel(imeMode)}
-                  </button>
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="shrink-0 flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer"
-                    style={{
-                      backgroundColor: result
+                      backgroundColor: 'var(--bg-canvas)',
+                      borderColor: result
                         ? result.correct
                           ? 'var(--accent-matcha)'
                           : 'var(--accent-vermilion)'
-                        : 'var(--accent-vermilion)',
+                        : nuanceShakeHint
+                          ? 'var(--accent-amber)'
+                          : 'var(--border-subtle)',
                     }}
                   >
-                    {result ? (
-                      <>
-                        Next <ArrowRight className="h-3.5 w-3.5" />
-                      </>
-                    ) : (
-                      'Check'
-                    )}
-                  </button>
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      value={inputValue}
+                      onChange={handleInputChange}
+                      onCompositionStart={handleCompositionStart}
+                      onCompositionEnd={handleCompositionEnd}
+                      disabled={Boolean(result)}
+                      placeholder={
+                        imeMode === 'hiragana'
+                          ? 'Type romaji (e.g. noni -> のに) or kana...'
+                          : imeMode === 'katakana'
+                            ? 'Type romaji -> カタカナ...'
+                            : 'Type Japanese directly (OS IME)...'
+                      }
+                      className="font-jp w-full bg-transparent text-xl font-semibold outline-none"
+                      style={{ color: 'var(--text-primary)' }}
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={cycleImeMode}
+                      className="btn-tactile font-mono-code shrink-0 flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer"
+                      style={{
+                        backgroundColor:
+                          imeMode === 'hiragana'
+                            ? 'var(--accent-matcha-soft)'
+                            : imeMode === 'katakana'
+                              ? 'var(--accent-indigo-soft)'
+                              : 'var(--bg-subtle)',
+                        color:
+                          imeMode === 'hiragana'
+                            ? 'var(--accent-matcha)'
+                            : imeMode === 'katakana'
+                              ? 'var(--accent-indigo)'
+                              : 'var(--text-muted)',
+                      }}
+                      title="Cycle built-in IME mode: Hiragana -> Katakana -> Off"
+                    >
+                      <Keyboard className="h-3.5 w-3.5" />
+                      {getImeLabel(imeMode)}
+                    </button>
+
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="btn-tactile shrink-0 flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                      style={{
+                        backgroundColor: result
+                          ? result.correct
+                            ? 'var(--accent-matcha)'
+                            : 'var(--accent-vermilion)'
+                          : 'var(--accent-vermilion)',
+                      }}
+                    >
+                      {result ? (
+                        <>
+                          Next <ArrowRight className="h-3.5 w-3.5" />
+                        </>
+                      ) : (
+                        'Check'
+                      )}
+                    </button>
+                  </div>
                 </div>
 
                 {/* Action Strip under Input */}
@@ -852,8 +992,11 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                     {!result && (
                       <button
                         type="button"
-                        onClick={() => setShowHint((h) => !h)}
-                        className="flex items-center gap-1 font-medium hover:underline cursor-pointer"
+                        onClick={() => {
+                          playSfx('pop')
+                          setShowHint((h) => !h)
+                        }}
+                        className="btn-tactile flex items-center gap-1 font-medium hover:underline cursor-pointer"
                         style={{ color: 'var(--text-secondary)' }}
                       >
                         <Eye className="h-3.5 w-3.5" />
@@ -864,7 +1007,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                       <button
                         type="button"
                         onClick={() => void handleUndo()}
-                        className="flex items-center gap-1 font-semibold hover:underline cursor-pointer"
+                        className="btn-tactile flex items-center gap-1 font-semibold hover:underline cursor-pointer"
                         style={{ color: 'var(--accent-amber)' }}
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
@@ -881,7 +1024,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
               {/* Non-penalizing Almost-Right Nuance Hint Banner */}
               {nuanceShakeHint && !result && (
                 <div
-                  className="flex w-full max-w-xl items-center gap-2.5 rounded-xl border px-4 py-3 text-left text-sm font-medium"
+                  className="animate-fade-up flex w-full max-w-xl items-center gap-2.5 rounded-xl border px-4 py-3 text-left text-sm font-medium"
                   style={{
                     backgroundColor: 'var(--accent-amber-soft)',
                     borderColor: 'var(--accent-amber)',
@@ -896,7 +1039,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
               {/* Result Banner */}
               {result && (
                 <div
-                  className="flex w-full max-w-xl items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm"
+                  className="animate-fade-up flex w-full max-w-xl items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm"
                   style={{
                     backgroundColor: result.correct
                       ? 'var(--accent-matcha-soft)'
@@ -927,7 +1070,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                   current.nuance_note ||
                   (current.mistakes && current.mistakes.length > 0)) && (
                 <div
-                  className="w-full max-w-xl rounded-xl border px-4 py-3 text-left text-sm leading-relaxed"
+                  className="animate-fade-up w-full max-w-xl rounded-xl border px-4 py-3 text-left text-sm leading-relaxed"
                   style={{
                     backgroundColor: 'var(--bg-subtle)',
                     borderColor: 'var(--border-subtle)',
@@ -992,7 +1135,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
               showHint ||
               (current.mode === 'lesson' && (!hasRichLesson || lessonStep === 'cloze'))) && (
               <div
-                className="flex flex-col gap-3 rounded-2xl border p-6"
+                className="animate-fade-up flex flex-col gap-3 rounded-2xl border p-6"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',

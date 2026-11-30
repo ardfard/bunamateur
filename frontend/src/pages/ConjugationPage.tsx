@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { ArrowRight, CheckCircle2, Flame, Keyboard, Swords, Volume2, XCircle } from 'lucide-react'
 import { api } from '../api'
+import { ConfettiBurst, FloatingReward, HankoStamp } from '../components/DelightEffects'
 import type { ConjugationItem } from '../types'
 import { applyImeWithCursor, toKanaLive, type ImeMode } from '../utils/romaji'
+import { playSfx } from '../utils/sfx'
 import { speakJapanese } from '../utils/speech'
 
 const FORM_FILTERS = [
@@ -38,8 +40,24 @@ export const ConjugationPage: React.FC = () => {
   const [checked, setChecked] = useState<null | { correct: boolean }>(null)
   const [streak, setStreak] = useState(0)
   const [bestStreak, setBestStreak] = useState(0)
+  const [shaking, setShaking] = useState(false)
+  const [burstKey, setBurstKey] = useState(0)
+  const [reward, setReward] = useState<{
+    key: number
+    label: string
+    tone: 'matcha' | 'amber' | 'vermilion' | 'indigo' | 'pink'
+  }>({ key: 0, label: '', tone: 'matcha' })
   const inputRef = useRef<HTMLInputElement>(null)
   const isComposingRef = useRef(false)
+  const shakeTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (shakeTimerRef.current !== null) {
+        window.clearTimeout(shakeTimerRef.current)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     api.getConjugations(formFilter).then((list) => {
@@ -49,6 +67,9 @@ export const ConjugationPage: React.FC = () => {
       setIdx(0)
       setInput('')
       setChecked(null)
+      setShaking(false)
+      setBurstKey(0)
+      setReward({ key: 0, label: '', tone: 'matcha' })
     })
   }, [formFilter])
 
@@ -59,6 +80,7 @@ export const ConjugationPage: React.FC = () => {
   const current = items[idx % Math.max(1, items.length)]
 
   const cycleImeMode = () => {
+    playSfx('tap')
     setImeMode((prev) => IME_CYCLE[(IME_CYCLE.indexOf(prev) + 1) % IME_CYCLE.length])
   }
 
@@ -102,6 +124,9 @@ export const ConjugationPage: React.FC = () => {
     if (checked) {
       setChecked(null)
       setInput('')
+      setShaking(false)
+      setBurstKey(0)
+      setReward({ key: 0, label: '', tone: 'matcha' })
       setIdx((i) => i + 1)
       return
     }
@@ -113,13 +138,33 @@ export const ConjugationPage: React.FC = () => {
       finalAns === current.answer_kana || finalAns === current.answer_kanji
     setChecked({ correct })
     if (correct) {
-      setStreak((s) => {
-        const next = s + 1
-        setBestStreak((b) => Math.max(b, next))
-        return next
-      })
+      const nextStreak = streak + 1
+      const isNewBest = nextStreak > bestStreak && nextStreak >= 3
+      const isMilestone = nextStreak >= 5 && nextStreak % 5 === 0
+      setStreak(nextStreak)
+      setBestStreak((b) => Math.max(b, nextStreak))
+      playSfx(isNewBest || isMilestone ? 'streak' : 'correct')
+      setReward((prev) => ({
+        key: prev.key + 1,
+        label: isNewBest
+          ? 'New Best! ★'
+          : isMilestone
+            ? `Combo ×${nextStreak}!`
+            : '良 Spot on!',
+        tone: isNewBest || isMilestone ? 'amber' : 'matcha',
+      }))
+      if (isNewBest || isMilestone) {
+        setBurstKey((k) => k + 1)
+      }
     } else {
       setStreak(0)
+      playSfx('wrong')
+      setShaking(false)
+      requestAnimationFrame(() => setShaking(true))
+      if (shakeTimerRef.current !== null) {
+        window.clearTimeout(shakeTimerRef.current)
+      }
+      shakeTimerRef.current = window.setTimeout(() => setShaking(false), 420)
     }
   }
 
@@ -140,13 +185,14 @@ export const ConjugationPage: React.FC = () => {
 
         <div className="flex items-center gap-2.5">
           <div
-            className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono-code text-xs font-bold"
+            key={streak}
+            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono-code text-xs font-bold ${streak > 0 ? 'animate-pop' : ''}`}
             style={{
               backgroundColor: 'var(--accent-amber-soft)',
               color: 'var(--accent-amber)',
             }}
           >
-            <Flame className="h-3.5 w-3.5" />
+            <Flame className={`h-3.5 w-3.5 ${streak >= 3 ? 'animate-flame' : ''}`} />
             Streak: {streak} (Best: {bestStreak})
           </div>
         </div>
@@ -158,8 +204,11 @@ export const ConjugationPage: React.FC = () => {
           <button
             key={val}
             type="button"
-            onClick={() => setFormFilter(val)}
-            className="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+            onClick={() => {
+              playSfx('tap')
+              setFormFilter(val)
+            }}
+            className="btn-tactile rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
             style={{
               backgroundColor: formFilter === val ? 'var(--accent-vermilion)' : 'var(--bg-surface)',
               borderColor: formFilter === val ? 'var(--accent-vermilion)' : 'var(--border-subtle)',
@@ -174,12 +223,21 @@ export const ConjugationPage: React.FC = () => {
       {/* Drill Card */}
       {current && (
         <div
-          className="flex flex-col items-center gap-6 rounded-2xl border px-6 py-10 text-center sm:px-12"
+          key={`${idx}-${current.id}`}
+          className="relative animate-card-enter flex flex-col items-center gap-6 rounded-2xl border px-6 py-10 text-center sm:px-12"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',
           }}
         >
+          <ConfettiBurst burstKey={burstKey} variant="sparkle" />
+          <FloatingReward rewardKey={reward.key} label={reward.label} tone={reward.tone} />
+          {checked?.correct && (
+            <div className="absolute right-4 top-4 hidden sm:block">
+              <HankoStamp kanji="良" tone="matcha" size="sm" />
+            </div>
+          )}
+
           <div className="flex items-center gap-2">
             <span
               className="font-mono-code rounded-full px-3 py-1 text-xs font-bold uppercase"
@@ -209,84 +267,86 @@ export const ConjugationPage: React.FC = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="w-full max-w-lg">
-            <div
-              className="flex items-center gap-2 rounded-xl border-2 px-4 py-2.5"
-              style={{
-                backgroundColor: 'var(--bg-canvas)',
-                borderColor: checked
-                  ? checked.correct
-                    ? 'var(--accent-matcha)'
-                    : 'var(--accent-vermilion)'
-                  : 'var(--border-subtle)',
-              }}
-            >
-              <input
-                ref={inputRef}
-                type="text"
-                value={input}
-                onChange={handleInputChange}
-                onCompositionStart={handleCompositionStart}
-                onCompositionEnd={handleCompositionEnd}
-                disabled={Boolean(checked)}
-                placeholder={
-                  imeMode === 'hiragana'
-                    ? 'Type conjugated form (romaji -> kana)...'
-                    : imeMode === 'katakana'
-                      ? 'Type romaji -> カタカナ...'
-                      : 'Type Japanese directly (OS IME)...'
-                }
-                className="font-jp w-full bg-transparent text-xl font-semibold outline-none"
-                style={{ color: 'var(--text-primary)' }}
-                autoComplete="off"
-                spellCheck={false}
-              />
-              <button
-                type="button"
-                onClick={cycleImeMode}
-                className="font-mono-code shrink-0 flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer"
+            <div className={shaking ? 'animate-shake' : undefined}>
+              <div
+                className={`flex items-center gap-2 rounded-xl border-2 px-4 py-2.5 transition-colors ${shaking ? 'animate-wrong-flash' : checked?.correct ? 'animate-correct-glow' : ''}`}
                 style={{
-                  backgroundColor:
-                    imeMode === 'hiragana'
-                      ? 'var(--accent-matcha-soft)'
-                      : imeMode === 'katakana'
-                        ? 'var(--accent-indigo-soft)'
-                        : 'var(--bg-subtle)',
-                  color:
-                    imeMode === 'hiragana'
-                      ? 'var(--accent-matcha)'
-                      : imeMode === 'katakana'
-                        ? 'var(--accent-indigo)'
-                        : 'var(--text-muted)',
-                }}
-                title="Cycle built-in IME mode: Hiragana -> Katakana -> Off"
-              >
-                <Keyboard className="h-3.5 w-3.5" />
-                {getImeLabel(imeMode)}
-              </button>
-              <button
-                type="submit"
-                className="flex shrink-0 items-center gap-1 rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer"
-                style={{
-                  backgroundColor: checked
+                  backgroundColor: 'var(--bg-canvas)',
+                  borderColor: checked
                     ? checked.correct
                       ? 'var(--accent-matcha)'
                       : 'var(--accent-vermilion)'
-                    : 'var(--accent-vermilion)',
+                    : 'var(--border-subtle)',
                 }}
               >
-                {checked ? (
-                  <>
-                    Next <ArrowRight className="h-3.5 w-3.5" />
-                  </>
-                ) : (
-                  'Check'
-                )}
-              </button>
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={input}
+                  onChange={handleInputChange}
+                  onCompositionStart={handleCompositionStart}
+                  onCompositionEnd={handleCompositionEnd}
+                  disabled={Boolean(checked)}
+                  placeholder={
+                    imeMode === 'hiragana'
+                      ? 'Type conjugated form (romaji -> kana)...'
+                      : imeMode === 'katakana'
+                        ? 'Type romaji -> カタカナ...'
+                        : 'Type Japanese directly (OS IME)...'
+                  }
+                  className="font-jp w-full bg-transparent text-xl font-semibold outline-none"
+                  style={{ color: 'var(--text-primary)' }}
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+                <button
+                  type="button"
+                  onClick={cycleImeMode}
+                  className="btn-tactile font-mono-code shrink-0 flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer"
+                  style={{
+                    backgroundColor:
+                      imeMode === 'hiragana'
+                        ? 'var(--accent-matcha-soft)'
+                        : imeMode === 'katakana'
+                          ? 'var(--accent-indigo-soft)'
+                          : 'var(--bg-subtle)',
+                    color:
+                      imeMode === 'hiragana'
+                        ? 'var(--accent-matcha)'
+                        : imeMode === 'katakana'
+                          ? 'var(--accent-indigo)'
+                          : 'var(--text-muted)',
+                  }}
+                  title="Cycle built-in IME mode: Hiragana -> Katakana -> Off"
+                >
+                  <Keyboard className="h-3.5 w-3.5" />
+                  {getImeLabel(imeMode)}
+                </button>
+                <button
+                  type="submit"
+                  className="btn-tactile flex shrink-0 items-center gap-1 rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                  style={{
+                    backgroundColor: checked
+                      ? checked.correct
+                        ? 'var(--accent-matcha)'
+                        : 'var(--accent-vermilion)'
+                      : 'var(--accent-vermilion)',
+                  }}
+                >
+                  {checked ? (
+                    <>
+                      Next <ArrowRight className="h-3.5 w-3.5" />
+                    </>
+                  ) : (
+                    'Check'
+                  )}
+                </button>
+              </div>
             </div>
           </form>
 
           {checked && (
-            <div className="flex w-full max-w-xl flex-col gap-3 text-left">
+            <div className="animate-fade-up flex w-full max-w-xl flex-col gap-3 text-left">
               <div
                 className="flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold"
                 style={{
@@ -311,7 +371,7 @@ export const ConjugationPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => speakJapanese(current.answer_kanji)}
-                  className="rounded-lg p-1.5 hover:opacity-75 cursor-pointer"
+                  className="btn-tactile rounded-lg p-1.5 hover:opacity-75 cursor-pointer"
                 >
                   <Volume2 className="h-4 w-4" />
                 </button>
@@ -341,7 +401,7 @@ export const ConjugationPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => speakJapanese(current.example_jp)}
-                    className="rounded-lg p-2 cursor-pointer"
+                    className="btn-tactile rounded-lg p-2 cursor-pointer"
                     style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--accent-indigo)' }}
                   >
                     <Volume2 className="h-4 w-4" />

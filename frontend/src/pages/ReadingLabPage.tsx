@@ -24,6 +24,7 @@ import type {
   VocabBookmark,
 } from '../types'
 import { RubyText } from '../utils/furigana'
+import { playSfx } from '../utils/sfx'
 import { speakJapanese } from '../utils/speech'
 
 interface ReadingLabPageProps {
@@ -67,7 +68,10 @@ const InteractiveTokenStream: React.FC<TokenStreamProps> = ({
           <button
             key={idx}
             type="button"
-            onClick={() => onSelectToken(tok)}
+            onClick={() => {
+              playSfx('pop')
+              onSelectToken(tok)
+            }}
             className="mx-[1px] inline rounded-md px-0.5 transition-colors hover:underline cursor-pointer"
             style={{
               backgroundColor: isSelected
@@ -114,7 +118,7 @@ const DictionaryInspector: React.FC<DictionaryInspectorProps> = ({
   const showLemma = token.lemma && token.lemma !== token.surface
   return (
     <div
-      className="flex flex-col gap-2.5 rounded-xl border p-4 shadow-xs"
+      className="animate-fade-up flex flex-col gap-2.5 rounded-xl border p-4 shadow-xs"
       style={{
         backgroundColor: 'var(--bg-canvas)',
         borderColor: 'var(--accent-indigo)',
@@ -176,7 +180,7 @@ const DictionaryInspector: React.FC<DictionaryInspectorProps> = ({
         <div className="flex items-center gap-1.5">
           {isSaved ? (
             <span
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold"
+              className="animate-pop inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold"
               style={{
                 backgroundColor: 'var(--accent-matcha-soft)',
                 color: 'var(--accent-matcha)',
@@ -190,7 +194,7 @@ const DictionaryInspector: React.FC<DictionaryInspectorProps> = ({
               type="button"
               onClick={() => onSave(token)}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+              className="btn-tactile inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
               style={{ backgroundColor: 'var(--accent-matcha)' }}
               title="Save word to your personal vocabulary deck"
             >
@@ -201,7 +205,7 @@ const DictionaryInspector: React.FC<DictionaryInspectorProps> = ({
           <button
             type="button"
             onClick={() => speakJapanese(token.surface, 0.9)}
-            className="rounded-lg p-1.5 hover:opacity-75 cursor-pointer"
+            className="btn-tactile rounded-lg p-1.5 hover:opacity-75 cursor-pointer"
             style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--accent-indigo)' }}
             title="Pronounce word"
           >
@@ -210,7 +214,7 @@ const DictionaryInspector: React.FC<DictionaryInspectorProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 hover:opacity-75 cursor-pointer"
+            className="btn-tactile rounded-lg p-1.5 hover:opacity-75 cursor-pointer"
             style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-muted)' }}
             title="Close dictionary card"
           >
@@ -329,6 +333,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
         const filtered = prev.filter((b) => b.id !== saved.id && b.lemma !== saved.lemma)
         return [saved, ...filtered]
       })
+      playSfx('save')
       toast.success(`Saved "${saved.surface}" to your Vocab Deck.`)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to save vocabulary word.')
@@ -342,6 +347,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
     try {
       await api.deleteVocabBookmark(bookmark.id)
       setBookmarks((prev) => prev.filter((b) => b.id !== bookmark.id))
+      playSfx('undo')
       toast.info(`Removed "${bookmark.surface}" from your Vocab Deck.`)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to remove vocabulary word.')
@@ -368,6 +374,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
       a.download = filename
       a.click()
       URL.revokeObjectURL(url)
+      playSfx('save')
       toast.success(
         format === 'anki'
           ? `Exported ${bookmarks.length} words to Anki TSV (${filename}).`
@@ -393,6 +400,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
     try {
       const res = await api.analyzeReading(customText)
       setAnalysis(res)
+      playSfx('step')
     } finally {
       setAnalyzing(false)
     }
@@ -422,10 +430,11 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
                 <button
                   key={p.id}
                   onClick={() => {
+                    playSfx('tap')
                     setSelectedId(p.id)
                     setSelectedPassageToken(null)
                   }}
-                  className="flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
+                  className="btn-tactile flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
                   style={{
                     backgroundColor: active ? 'var(--accent-vermilion)' : 'var(--bg-surface)',
                     borderColor: active ? 'var(--accent-vermilion)' : 'var(--border-subtle)',
@@ -474,8 +483,11 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
 
                 <div className="flex flex-wrap items-center gap-2">
                   <button
-                    onClick={() => setInteractivePassage((v) => !v)}
-                    className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                    onClick={() => {
+                      playSfx('tap')
+                      setInteractivePassage((v) => !v)
+                    }}
+                    className="btn-tactile flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
                     style={{
                       backgroundColor: interactivePassage
                         ? 'var(--accent-indigo-soft)'
@@ -494,7 +506,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
                   </button>
                   <button
                     onClick={() => speakJapanese(activePassage.content_ruby, 0.88)}
-                    className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                    className="btn-tactile flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
                     style={{
                       backgroundColor: 'var(--bg-subtle)',
                       borderColor: 'var(--border-subtle)',
@@ -505,8 +517,11 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
                     Read Aloud
                   </button>
                   <button
-                    onClick={() => setShowEnglish((v) => !v)}
-                    className="rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                    onClick={() => {
+                      playSfx('tap')
+                      setShowEnglish((v) => !v)
+                    }}
+                    className="btn-tactile rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
                     style={{
                       borderColor: 'var(--border-subtle)',
                       color: 'var(--text-secondary)',
@@ -545,6 +560,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
 
               {selectedPassageToken && (
                 <DictionaryInspector
+                  key={`${selectedPassageToken.surface}:${selectedPassageToken.lemma}`}
                   token={selectedPassageToken}
                   isSaved={isTokenSaved(selectedPassageToken)}
                   saving={
@@ -574,7 +590,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
                     <button
                       key={dg.grammar_id}
                       onClick={() => onSelectGrammar(dg.grammar_id)}
-                      className="flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors hover:opacity-85 cursor-pointer"
+                      className="btn-tactile flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors hover:opacity-85 cursor-pointer"
                       style={{
                         backgroundColor: 'var(--bg-subtle)',
                         borderColor: 'var(--border-subtle)',
@@ -645,7 +661,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
           <button
             onClick={handleAnalyze}
             disabled={analyzing}
-            className="flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white cursor-pointer"
+            className="btn-tactile flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white cursor-pointer"
             style={{ backgroundColor: 'var(--accent-indigo)' }}
           >
             <Sparkles className="h-4 w-4" />
@@ -653,7 +669,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
           </button>
 
           {analysis && (
-            <div className="flex flex-col gap-4 pt-2">
+            <div className="animate-fade-up flex flex-col gap-4 pt-2">
               <div className="grid grid-cols-3 gap-2.5">
                 <div
                   className="rounded-xl p-3"
@@ -734,6 +750,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
 
               {selectedCustomToken && (
                 <DictionaryInspector
+                  key={`${selectedCustomToken.surface}:${selectedCustomToken.lemma}`}
                   token={selectedCustomToken}
                   isSaved={isTokenSaved(selectedCustomToken)}
                   saving={
@@ -775,7 +792,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
                     <button
                       key={dg.grammar_id}
                       onClick={() => onSelectGrammar(dg.grammar_id)}
-                      className="flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs cursor-pointer"
+                      className="btn-tactile flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs cursor-pointer"
                       style={{
                         backgroundColor: 'var(--bg-canvas)',
                         borderColor: 'var(--border-subtle)',
@@ -857,7 +874,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
               type="button"
               onClick={() => handleExportVocab('anki')}
               disabled={bookmarks.length === 0 || exportingFormat !== null}
-              className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
+              className="btn-tactile inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
               style={{ backgroundColor: 'var(--accent-indigo)' }}
             >
               <Download className="h-3.5 w-3.5" />
@@ -868,7 +885,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
               type="button"
               onClick={() => handleExportVocab('json')}
               disabled={bookmarks.length === 0 || exportingFormat !== null}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-85 disabled:opacity-50 cursor-pointer"
+              className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-85 disabled:opacity-50 cursor-pointer"
               style={{
                 backgroundColor: 'var(--bg-subtle)',
                 borderColor: 'var(--border-subtle)',
@@ -919,7 +936,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
             <button
               type="button"
               onClick={() => setVocabSearch('')}
-              className="rounded-lg border px-3 py-1 text-xs font-semibold hover:opacity-80 cursor-pointer"
+              className="btn-tactile rounded-lg border px-3 py-1 text-xs font-semibold hover:opacity-80 cursor-pointer"
               style={{
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--accent-indigo)',
@@ -968,7 +985,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
                         <button
                           type="button"
                           onClick={() => speakJapanese(b.surface, 0.9)}
-                          className="rounded-lg p-1.5 transition-opacity hover:opacity-75 cursor-pointer"
+                          className="btn-tactile rounded-lg p-1.5 transition-opacity hover:opacity-75 cursor-pointer"
                           style={{
                             backgroundColor: 'var(--bg-surface)',
                             color: 'var(--accent-indigo)',
@@ -982,7 +999,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
                           type="button"
                           onClick={() => handleDeleteBookmark(b)}
                           disabled={deletingId === b.id}
-                          className="rounded-lg p-1.5 transition-opacity hover:opacity-75 disabled:opacity-50 cursor-pointer"
+                          className="btn-tactile rounded-lg p-1.5 transition-opacity hover:opacity-75 disabled:opacity-50 cursor-pointer"
                           style={{
                             backgroundColor: 'var(--bg-surface)',
                             color: 'var(--accent-vermilion)',

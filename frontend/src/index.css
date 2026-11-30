@@ -94,3 +94,304 @@ ruby rt {
 .animate-shake {
   animation: bun-shake 0.36s ease-in-out;
 }
+
+@keyframes bun-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: bun-fade-up 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bun-card-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.975) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-card-enter {
+  animation: bun-card-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bun-pop {
+  0% {
+    transform: scale(0.86);
+  }
+  60% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-pop {
+  animation: bun-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes bun-correct-glow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(46, 125, 91, 0.32);
+  }
+  35% {
+    box-shadow: 0 0 0 7px rgba(46, 125, 91, 0.32);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(46, 125, 91, 0);
+  }
+}
+
+.animate-correct-glow {
+  animation: bun-correct-glow 520ms ease-out;
+}
+
+@keyframes bun-wrong-flash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(217, 68, 54, 0.28);
+  }
+  35% {
+    box-shadow: 0 0 0 6px rgba(217, 68, 54, 0.28);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(217, 68, 54, 0);
+  }
+}
+
+.animate-wrong-flash {
+  animation: bun-wrong-flash 400ms ease-out;
+}
+
+@keyframes bun-hanko-stamp {
+  0% {
+    transform: scale(1.75) rotate(-16deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(0.94) rotate(-5deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-6deg);
+    opacity: 1;
+  }
+}
+
+.animate-hanko-stamp {
+  animation: bun-hanko-stamp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bun-float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.9);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-22px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px) scale(0.96);
+  }
+}
+
+.animate-float-up {
+  animation: bun-float-up 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bun-modal-backdrop {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-modal-backdrop {
+  animation: bun-modal-backdrop 180ms ease-out both;
+}
+
+@keyframes bun-modal-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-pop {
+  animation: bun-modal-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bun-toast-in {
+  0% {
+    opacity: 0;
+    transform: translateX(16px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.animate-toast-in {
+  animation: bun-toast-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bun-flame {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  33% {
+    transform: scale(1.12) rotate(-4deg);
+  }
+  66% {
+    transform: scale(1.06) rotate(4deg);
+  }
+}
+
+.animate-flame {
+  transform-origin: center bottom;
+  animation: bun-flame 1.6s ease-in-out infinite;
+}
+
+@keyframes bun-bar-rise {
+  0% {
+    transform: scaleY(0);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-bar-rise {
+  transform-origin: bottom;
+  animation: bun-bar-rise 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bun-confetti-piece {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.45);
+  }
+  14% {
+    opacity: 1;
+    transform: translate3d(
+        calc(var(--dx, 0px) * 0.48),
+        calc(var(--dy, -40px) * 0.58),
+        0
+      )
+      rotate(calc(var(--rot, 180deg) * 0.35))
+      scale(1.06);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(var(--dx, 0px), var(--dy, -60px), 0)
+      rotate(calc(var(--rot, 180deg) * 0.85))
+      scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(
+        calc(var(--dx, 0px) * 1.12),
+        calc(var(--dy, -60px) + 28px),
+        0
+      )
+      rotate(var(--rot, 180deg))
+      scale(0.75);
+  }
+}
+
+.animate-confetti-piece {
+  animation: bun-confetti-piece var(--duration, 1100ms)
+    cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
+  will-change: transform, opacity;
+}
+
+.btn-tactile {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    opacity 140ms ease;
+}
+
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.hanko-hover {
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hanko-hover:hover {
+  transform: rotate(-6deg) scale(1.06);
+}
+
+.hanko-hover:active {
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shake,
+  .animate-fade-up,
+  .animate-card-enter,
+  .animate-pop,
+  .animate-correct-glow,
+  .animate-wrong-flash,
+  .animate-modal-backdrop,
+  .animate-modal-pop,
+  .animate-toast-in,
+  .animate-flame,
+  .animate-bar-rise {
+    animation: none !important;
+  }
+
+  .animate-hanko-stamp {
+    animation: none !important;
+    transform: rotate(-6deg);
+    opacity: 1;
+  }
+
+  .animate-float-up,
+  .animate-confetti-piece {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+
+  .btn-tactile,
+  .hanko-hover {
+    transition-duration: 1ms !important;
+  }
+
+  .btn-tactile:hover:not(:disabled),
+  .btn-tactile:active:not(:disabled),
+  .hanko-hover:hover,
+  .hanko-hover:active {
+    transform: none !important;
+  }
+}
