@@ -25,6 +25,7 @@ import type {
   WaniKaniStatus,
 } from '../types'
 import { useToast } from './ToastContext'
+import { playSfx } from '../utils/sfx'
 
 export type SettingsTab = 'profile' | 'password' | 'sessions' | 'wanikani'
 
@@ -273,6 +274,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
       setProfile(updated)
       setUsername(updated.user.username)
       onUserUpdated(updated.user)
+      playSfx('save')
       toast.success('Profile updated.')
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to update profile.'
@@ -326,6 +328,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
+      playSfx('save')
       toast.success(
         resp.message ||
           (profile?.has_password ? 'Password updated successfully.' : 'Password set successfully.')
@@ -410,14 +413,14 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      className="animate-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="account-settings-title"
     >
       <div
-        className={`max-h-[90vh] w-full ${tab === 'wanikani' ? 'max-w-3xl' : 'max-w-2xl'} overflow-y-auto rounded-2xl border p-6 sm:p-7 shadow-2xl transition-[max-width] duration-200`}
+        className={`animate-modal-pop max-h-[90vh] w-full ${tab === 'wanikani' ? 'max-w-3xl' : 'max-w-2xl'} overflow-y-auto rounded-2xl border p-6 sm:p-7 shadow-2xl transition-[max-width] duration-200`}
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-subtle)',
@@ -474,7 +477,12 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setTab(item.id)}
+                onClick={() => {
+                  if (tab !== item.id) {
+                    playSfx('tap')
+                    setTab(item.id)
+                  }
+                }}
                 className="flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
                 style={{
                   backgroundColor: active ? 'var(--bg-surface)' : 'transparent',

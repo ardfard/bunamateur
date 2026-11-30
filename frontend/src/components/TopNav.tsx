@@ -1,7 +1,8 @@
-import React from 'react'
-import { Flame, LogOut, Moon, Settings, Sun } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import { Flame, LogOut, Moon, Settings, Sun, Volume2, VolumeX } from 'lucide-react'
 import type { AuthUser, PageTab, WaniKaniStatus } from '../types'
 import { buildRoutePath } from '../utils/router'
+import { isSfxEnabled, playSfx, subscribeSfx, toggleSfx } from '../utils/sfx'
 import type { SettingsTab } from './AccountSettingsModal'
 
 interface TopNavProps {
@@ -37,6 +38,12 @@ export const TopNav: React.FC<TopNavProps> = ({
   onToggleDark,
   onOpenAccount,
 }) => {
+  const [sfxEnabled, setSfxEnabled] = useState<boolean>(() => isSfxEnabled())
+
+  useEffect(() => {
+    return subscribeSfx(setSfxEnabled)
+  }, [])
+
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, tab: PageTab) => {
     if (
       e.defaultPrevented ||
@@ -49,6 +56,9 @@ export const TopNav: React.FC<TopNavProps> = ({
       return
     }
     e.preventDefault()
+    if (tab !== activeTab) {
+      playSfx('tap')
+    }
     onNavigate(tab)
   }
 
@@ -69,7 +79,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           style={{ color: 'inherit' }}
         >
           <div
-            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg font-jp text-lg font-bold text-white shadow-xs"
+            className="hanko-hover flex h-[34px] w-[34px] items-center justify-center rounded-lg font-jp text-lg font-bold text-white shadow-xs"
             style={{ backgroundColor: 'var(--accent-vermilion)' }}
           >
             文
@@ -97,7 +107,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                 href={buildRoutePath({ tab: item.id })}
                 onClick={(e) => handleNavClick(e, item.id)}
                 aria-current={active ? 'page' : undefined}
-                className="relative flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer no-underline"
+                className="btn-tactile relative flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer no-underline"
                 style={{
                   color: active ? 'var(--accent-vermilion)' : 'var(--text-secondary)',
                   backgroundColor: active ? 'var(--accent-vermilion-soft)' : 'transparent',
@@ -123,8 +133,11 @@ export const TopNav: React.FC<TopNavProps> = ({
           {wanikani?.connected && (
             <button
               type="button"
-              onClick={() => onOpenAccount?.('wanikani')}
-              className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-85 cursor-pointer"
+              onClick={() => {
+                playSfx('tap')
+                onOpenAccount?.('wanikani')
+              }}
+              className="btn-tactile flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-85 cursor-pointer"
               style={{
                 backgroundColor: 'var(--wk-pink-soft)',
                 color: 'var(--wk-pink)',
@@ -147,14 +160,35 @@ export const TopNav: React.FC<TopNavProps> = ({
             }}
             title="Daily Study Streak"
           >
-            <Flame className="h-3.5 w-3.5" />
+            <Flame className={`h-3.5 w-3.5${streakDays > 0 ? ' animate-flame' : ''}`} />
             <span>{streakDays}d</span>
           </div>
 
           <button
             type="button"
+            onClick={() => {
+              const next = toggleSfx()
+              if (next) playSfx('tap')
+            }}
+            className={`btn-tactile flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer${
+              sfxEnabled ? '' : ' opacity-60'
+            }`}
+            style={{
+              borderColor: 'var(--border-subtle)',
+              backgroundColor: 'var(--bg-subtle)',
+              color: sfxEnabled ? 'var(--accent-indigo)' : 'var(--text-secondary)',
+            }}
+            title={sfxEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+            aria-label={sfxEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+            aria-pressed={sfxEnabled}
+          >
+            {sfxEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </button>
+
+          <button
+            type="button"
             onClick={onToggleDark}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer"
+            className="btn-tactile flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer"
             style={{
               borderColor: 'var(--border-subtle)',
               backgroundColor: 'var(--bg-subtle)',
@@ -167,8 +201,11 @@ export const TopNav: React.FC<TopNavProps> = ({
 
           <button
             type="button"
-            onClick={() => onOpenAccount?.('profile')}
-            className="hidden lg:flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-opacity hover:opacity-80 cursor-pointer"
+            onClick={() => {
+              playSfx('tap')
+              onOpenAccount?.('profile')
+            }}
+            className="btn-tactile hidden lg:flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-opacity hover:opacity-80 cursor-pointer"
             style={{
               borderColor: 'var(--border-subtle)',
               backgroundColor: 'var(--bg-subtle)',
@@ -192,8 +229,11 @@ export const TopNav: React.FC<TopNavProps> = ({
 
           <button
             type="button"
-            onClick={() => onOpenAccount?.('profile')}
-            className="flex lg:hidden h-9 w-9 items-center justify-center rounded-lg border transition-colors hover:opacity-85 cursor-pointer"
+            onClick={() => {
+              playSfx('tap')
+              onOpenAccount?.('profile')
+            }}
+            className="btn-tactile flex lg:hidden h-9 w-9 items-center justify-center rounded-lg border transition-colors hover:opacity-85 cursor-pointer"
             style={{
               borderColor: 'var(--border-subtle)',
               backgroundColor: 'var(--bg-subtle)',
@@ -208,7 +248,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           <button
             type="button"
             onClick={onLogout}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer"
+            className="btn-tactile flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer"
             style={{
               borderColor: 'var(--border-subtle)',
               backgroundColor: 'var(--bg-subtle)',
@@ -234,7 +274,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               href={buildRoutePath({ tab: item.id })}
               onClick={(e) => handleNavClick(e, item.id)}
               aria-current={active ? 'page' : undefined}
-              className="shrink-0 rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer no-underline"
+              className="btn-tactile shrink-0 rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer no-underline"
               style={{
                 color: active ? 'var(--accent-vermilion)' : 'var(--text-secondary)',
                 backgroundColor: active ? 'var(--accent-vermilion-soft)' : 'transparent',

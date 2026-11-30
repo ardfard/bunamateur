@@ -13,6 +13,7 @@ import {
 import { api } from '../api'
 import { StudyAnalyticsPanel } from '../components/StudyAnalyticsPanel'
 import type { DashboardStats, PageTab, ReviewMode } from '../types'
+import { playSfx } from '../utils/sfx'
 
 interface DashboardPageProps {
   stats: DashboardStats
@@ -54,6 +55,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const goalPct = Math.min(100, Math.round((stats.today_reviews / Math.max(1, stats.daily_goal)) * 100))
 
   const handleToggleVacation = async () => {
+    playSfx('tap')
     setUpdatingSrs(true)
     try {
       await api.updateSrsSettings({ vacation_mode: !stats.srs_settings.vacation_mode })
@@ -64,6 +66,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   }
 
   const handleGhostIntensity = async (intensity: string) => {
+    playSfx('tap')
     setUpdatingSrs(true)
     try {
       await api.updateSrsSettings({ ghost_intensity: intensity })
@@ -74,6 +77,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   }
 
   const handleStudyPathChange = async (path: string) => {
+    playSfx('tap')
     setUpdatingSrs(true)
     try {
       await api.updateSrsSettings({ preferred_study_path: path })
@@ -96,6 +100,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       a.download = `bunamateur-progress.${format}`
       a.click()
       URL.revokeObjectURL(url)
+      playSfx('save')
       setDataMsg(`Exported progress as ${format.toUpperCase()}.`)
     } catch (err) {
       setDataMsg(err instanceof Error ? err.message : 'Export failed')
@@ -110,6 +115,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       const text = await file.text()
       const fmt: 'json' | 'csv' = file.name.toLowerCase().endsWith('.csv') ? 'csv' : 'json'
       const res = await api.importProgress(fmt, text)
+      playSfx('save')
       setDataMsg(`Imported ${res.imported} grammar items (${res.skipped} skipped).`)
       onRefresh()
     } catch (err) {
@@ -141,7 +147,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             type="button"
             disabled={updatingSrs}
             onClick={handleToggleVacation}
-            className="rounded-lg px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+            className="btn-tactile rounded-lg px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
             style={{ backgroundColor: 'var(--accent-amber)' }}
           >
             Resume Reviews
@@ -182,8 +188,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
         <div className="flex flex-wrap items-center gap-3">
           <button
-            onClick={() => onStartSession('review')}
-            className="flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-xs transition-transform active:scale-[0.98] cursor-pointer"
+            onClick={() => {
+              playSfx('tap')
+              onStartSession('review')
+            }}
+            className="btn-tactile flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-xs cursor-pointer"
             style={{ backgroundColor: 'var(--accent-vermilion)' }}
           >
             <Play className="h-4 w-4 fill-current" />
@@ -191,8 +200,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </button>
 
           <button
-            onClick={() => onStartSession('lesson')}
-            className="flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-xs transition-transform active:scale-[0.98] cursor-pointer"
+            onClick={() => {
+              playSfx('tap')
+              onStartSession('lesson')
+            }}
+            className="btn-tactile flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-xs cursor-pointer"
             style={{ backgroundColor: 'var(--accent-indigo)' }}
           >
             <BookOpen className="h-4 w-4" />
@@ -201,8 +213,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
           {stats.ghost_reviews_due > 0 && (
             <button
-              onClick={() => onStartSession('ghost')}
-              className="flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer"
+              onClick={() => {
+                playSfx('tap')
+                onStartSession('ghost')
+              }}
+              className="btn-tactile flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer"
               style={{
                 backgroundColor: 'var(--accent-vermilion-soft)',
                 borderColor: 'var(--accent-vermilion)',
@@ -215,8 +230,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           )}
 
           <button
-            onClick={() => onStartSession('cram')}
-            className="flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer"
+            onClick={() => {
+              playSfx('tap')
+              onStartSession('cram')
+            }}
+            className="btn-tactile flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer"
             style={{
               backgroundColor: 'var(--bg-subtle)',
               borderColor: 'var(--border-subtle)',
@@ -237,6 +255,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           badgeColor={stats.ghost_reviews_due > 0 ? 'var(--accent-vermilion)' : 'var(--accent-matcha)'}
           value={String(stats.reviews_due)}
           sub={`Today: ${stats.today_reviews} / ${stats.daily_goal} daily goal (${goalPct}%)`}
+          delayMs={0}
         />
         <MetricCard
           label="Grammar Learned"
@@ -244,6 +263,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           badgeColor="var(--accent-indigo)"
           value={`${stats.total_learned} / ${stats.total_grammar}`}
           sub="Across JLPT N5 – N1 study decks"
+          delayMs={50}
         />
         <MetricCard
           label="Accuracy (7d)"
@@ -255,6 +275,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               ? `${stats.leech_count} leech item(s) flagged for extra drill`
               : 'Zero leeches — solid retention!'
           }
+          delayMs={100}
         />
         <MetricCard
           label="Study Streak"
@@ -264,8 +285,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               ? 'var(--accent-matcha)'
               : 'var(--accent-amber)'
           }
+          badgePop={stats.today_reviews >= stats.daily_goal}
           value={`${stats.streak_days}d`}
           sub={`Today: ${stats.today_reviews} / ${stats.daily_goal} daily goal`}
+          delayMs={150}
         />
       </section>
 
@@ -284,7 +307,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold">JLPT Grammar Mastery</h2>
               <button
-                onClick={() => onNavigate('grammar')}
+                onClick={() => {
+                  playSfx('tap')
+                  onNavigate('grammar')
+                }}
                 className="text-xs font-semibold hover:underline cursor-pointer"
                 style={{ color: 'var(--accent-indigo)' }}
               >
@@ -347,7 +373,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
 
             <div className="flex h-36 items-end justify-between gap-2 pt-4">
-              {stats.forecast_24h.map((bucket) => {
+              {stats.forecast_24h.map((bucket, i) => {
                 const heightPx = Math.max(6, Math.round((bucket.count / maxForecast) * 96))
                 const isNow = bucket.label === 'Now'
                 return (
@@ -361,9 +387,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       {bucket.count}
                     </span>
                     <div
-                      className="w-full max-w-[44px] rounded-t-md transition-all duration-300"
+                      className="animate-bar-rise w-full max-w-[44px] rounded-t-md transition-all duration-300 hover:brightness-110"
                       style={{
                         height: `${heightPx}px`,
+                        animationDelay: `${i * 35}ms`,
                         backgroundColor:
                           bucket.count === 0
                             ? 'var(--bg-subtle)'
@@ -450,7 +477,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 type="button"
                 disabled={updatingSrs}
                 onClick={handleToggleVacation}
-                className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                className="btn-tactile flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
                 style={{
                   backgroundColor: stats.srs_settings.vacation_mode
                     ? 'var(--accent-amber-soft)'
@@ -482,7 +509,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       type="button"
                       disabled={updatingSrs}
                       onClick={() => handleGhostIntensity(lvl)}
-                      className="rounded-md px-2.5 py-1 text-[11px] font-semibold capitalize cursor-pointer"
+                      className="btn-tactile rounded-md px-2.5 py-1 text-[11px] font-semibold capitalize cursor-pointer"
                       style={{
                         backgroundColor: active ? 'var(--accent-vermilion)' : 'transparent',
                         color: active ? '#ffffff' : 'var(--text-secondary)',
@@ -523,7 +550,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               <button
                 type="button"
                 onClick={() => handleExport('json')}
-                className="flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+                className="btn-tactile flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
                 style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-subtle)' }}
               >
                 <Download className="h-3.5 w-3.5" />
@@ -532,7 +559,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               <button
                 type="button"
                 onClick={() => handleExport('csv')}
-                className="flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+                className="btn-tactile flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
                 style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-subtle)' }}
               >
                 <Download className="h-3.5 w-3.5" />
@@ -541,7 +568,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               <button
                 type="button"
                 onClick={() => importInputRef.current?.click()}
-                className="flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+                className="btn-tactile flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
                 style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-subtle)' }}
               >
                 <Upload className="h-3.5 w-3.5" />
@@ -567,8 +594,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         {/* Quick Bonus Learning Labs */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
           <button
-              onClick={() => onNavigate('conjugation')}
-              className="flex flex-col gap-1 rounded-2xl border p-4 text-left transition-colors hover:opacity-90 cursor-pointer"
+              onClick={() => {
+                playSfx('tap')
+                onNavigate('conjugation')
+              }}
+              className="btn-tactile flex flex-col gap-1 rounded-2xl border p-4 text-left transition-colors hover:opacity-90 cursor-pointer"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',
@@ -583,8 +613,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </span>
             </button>
             <button
-              onClick={() => onNavigate('reading')}
-              className="flex flex-col gap-1 rounded-2xl border p-4 text-left transition-colors hover:opacity-90 cursor-pointer"
+              onClick={() => {
+                playSfx('tap')
+                onNavigate('reading')
+              }}
+              className="btn-tactile flex flex-col gap-1 rounded-2xl border p-4 text-left transition-colors hover:opacity-90 cursor-pointer"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',
@@ -608,21 +641,27 @@ const MetricCard: React.FC<{
   label: string
   badge: string
   badgeColor: string
+  badgePop?: boolean
   value: string
   sub: string
-}> = ({ label, badge, badgeColor, value, sub }) => (
+  delayMs?: number
+}> = ({ label, badge, badgeColor, badgePop, value, sub, delayMs = 0 }) => (
   <div
-    className="flex flex-col gap-1.5 rounded-2xl border p-5"
+    className="animate-fade-up flex flex-col gap-1.5 rounded-2xl border p-5 transition-transform duration-200 hover:-translate-y-0.5"
     style={{
       backgroundColor: 'var(--bg-surface)',
       borderColor: 'var(--border-subtle)',
+      animationDelay: `${delayMs}ms`,
     }}
   >
     <div className="flex items-center justify-between">
       <span className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
         {label}
       </span>
-      <span className="font-mono-code text-[11px] font-semibold" style={{ color: badgeColor }}>
+      <span
+        className={`font-mono-code text-[11px] font-semibold${badgePop ? ' inline-block animate-pop' : ''}`}
+        style={{ color: badgeColor }}
+      >
         {badge}
       </span>
     </div>

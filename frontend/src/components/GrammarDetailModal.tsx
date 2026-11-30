@@ -3,6 +3,7 @@ import { BookOpen, RotateCcw, Save, Volume2, X, AlertTriangle, GitCompare } from
 import { api } from '../api'
 import type { FuriganaMode, GrammarPointDetail } from '../types'
 import { RubyText } from '../utils/furigana'
+import { playSfx } from '../utils/sfx'
 import { playSentenceAudio } from '../utils/speech'
 import { LessonContent } from './LessonContent'
 import { useToast } from './ToastContext'
@@ -53,6 +54,7 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
     setSaving(true)
     try {
       await api.saveGrammarNotes(detail.id, notes)
+      playSfx('save')
       setSavedToast(true)
       toast.success('Personal study notes saved.')
       setTimeout(() => setSavedToast(false), 1800)
@@ -69,6 +71,7 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
       await api.startLesson(detail.id)
       const updated = await api.getGrammarDetail(detail.id)
       setDetail(updated)
+      playSfx('save')
       onChanged()
       toast.success(`Added "${detail.title}" to your review queue.`)
     } catch {
@@ -82,6 +85,7 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
       await api.resetGrammarProgress(detail.id)
       const updated = await api.getGrammarDetail(detail.id)
       setDetail(updated)
+      playSfx('undo')
       onChanged()
       toast.info(`Reset SRS progress for "${detail.title}".`)
     } catch {
@@ -91,11 +95,11 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      className="animate-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border p-6 sm:p-8 shadow-2xl"
+        className="animate-modal-pop max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border p-6 sm:p-8 shadow-2xl"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-subtle)',
@@ -162,8 +166,11 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
               <button
                 type="button"
                 aria-label="Close grammar detail"
-                onClick={onClose}
-                className="rounded-lg p-2 transition-colors hover:opacity-75 cursor-pointer"
+                onClick={() => {
+                  playSfx('tap')
+                  onClose()
+                }}
+                className="btn-tactile rounded-lg p-2 transition-colors hover:opacity-75 cursor-pointer"
                 style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}
               >
                 <X className="h-5 w-5" />
@@ -292,7 +299,7 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
                       <button
                         type="button"
                         onClick={() => void playSentenceAudio(s.id, fullMarkup, 1.0)}
-                        className="shrink-0 rounded-lg p-2 transition-colors hover:opacity-80 cursor-pointer"
+                        className="btn-tactile shrink-0 rounded-lg p-2 transition-colors hover:opacity-80 cursor-pointer"
                         style={{
                           backgroundColor: 'var(--bg-surface)',
                           color: 'var(--accent-indigo)',
@@ -320,7 +327,10 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
                   Personal Study Notes / Mnemonics
                 </label>
                 {savedToast && (
-                  <span className="text-xs font-semibold" style={{ color: 'var(--accent-matcha)' }}>
+                  <span
+                    className="inline-block animate-pop text-xs font-semibold"
+                    style={{ color: 'var(--accent-matcha)' }}
+                  >
                     Saved!
                   </span>
                 )}
@@ -342,7 +352,7 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
                   {detail.srs_stage === 0 ? (
                     <button
                       onClick={handleEnroll}
-                      className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                      className="btn-tactile flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer"
                       style={{ backgroundColor: 'var(--accent-indigo)' }}
                     >
                       <BookOpen className="h-3.5 w-3.5" />
@@ -351,7 +361,7 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
                   ) : (
                     <button
                       onClick={handleReset}
-                      className="flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer"
+                      className="btn-tactile flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer"
                       style={{
                         borderColor: 'var(--border-subtle)',
                         color: 'var(--text-secondary)',
@@ -365,7 +375,7 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
                 <button
                   onClick={handleSaveNotes}
                   disabled={saving}
-                  className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                  className="btn-tactile flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer"
                   style={{ backgroundColor: 'var(--accent-vermilion)' }}
                 >
                   <Save className="h-3.5 w-3.5" />

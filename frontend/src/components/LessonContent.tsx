@@ -1,6 +1,7 @@
 import React from 'react'
 import type { FuriganaMode, GrammarLesson, LessonCheck } from '../types'
 import { RubyText } from '../utils/furigana'
+import { playSfx } from '../utils/sfx'
 
 export type LessonContentMode = 'full' | 'read' | 'examples' | 'checks'
 
@@ -109,15 +110,26 @@ function CheckBlock({
                 } else if (interactive) {
                   bg = 'var(--bg-canvas)'
                 }
+                const feedbackAnim =
+                  answered && isPicked
+                    ? isCorrect
+                      ? 'animate-pop'
+                      : 'animate-shake'
+                    : ''
                 return (
                   <button
                     key={oi}
                     type="button"
                     disabled={!interactive || answered}
-                    onClick={() => onCheckPick?.(i, oi)}
+                    onClick={() => {
+                      playSfx(oi === check.answer_idx ? 'correct' : 'wrong')
+                      onCheckPick?.(i, oi)
+                    }}
                     className={`font-jp rounded-lg border px-3.5 py-2 text-sm font-medium ${
-                      interactive && !answered ? 'cursor-pointer hover:opacity-90' : 'cursor-default'
-                    }`}
+                      interactive && !answered
+                        ? 'btn-tactile cursor-pointer hover:opacity-90'
+                        : 'cursor-default'
+                    } ${feedbackAnim}`}
                     style={{ backgroundColor: bg, color, borderColor: border }}
                   >
                     {opt}
@@ -126,7 +138,7 @@ function CheckBlock({
               })}
             </div>
             {answered && check.why && (
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              <p className="animate-fade-up text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                 {check.why}
               </p>
             )}
