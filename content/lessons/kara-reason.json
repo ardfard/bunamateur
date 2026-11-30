@@ -147,6 +147,15 @@
       "ex_a_en": "It's going to rain, so I'll go home.",
       "ex_b_ruby": "[食|た]べてから、[勉強|べんきょう]します。",
       "ex_b_en": "I'll study after I eat."
+    },
+    {
+      "other_slug": "contrast-kara-node",
+      "label": "Tone contrast: direct から vs softer ので",
+      "summary": "This later contrast lesson focuses on tone and politeness rather than a right-vs-wrong rule.",
+      "ex_a_ruby": "[時間|じかん]がないから、[急|いそ]ぎましょう。",
+      "ex_a_en": "We do not have time, so let us hurry.",
+      "ex_b_ruby": "[電車|でんしゃ]が[遅|おく]れたので、[遅刻|ちこく]しました。",
+      "ex_b_en": "The train was delayed, so I was late."
     }
   ],
   "examples": [

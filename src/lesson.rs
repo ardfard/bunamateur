@@ -186,6 +186,9 @@ fn validate_text_fields(slug: &str, lesson: &GrammarLesson) -> Result<()> {
     for (i, d) in lesson.dialogue.iter().enumerate() {
         validate_furigana(&d.ruby, &format!("lesson '{slug}' dialogue[{i}].ruby"))?;
     }
+    for (i, ch) in lesson.checks.iter().enumerate() {
+        validate_furigana(&ch.prompt, &format!("lesson '{slug}' check[{i}].prompt"))?;
+    }
     Ok(())
 }
 
@@ -497,12 +500,162 @@ mod tests {
             "sugiru",
             "deshou",
             "contrast-permission-obligation",
+            "kedo-ga",
+            "nanika-nanimo",
+            "contrast-kara-node",
+            "contrast-wa-ga-2",
         ] {
             assert!(
                 lessons.contains_key(slug),
                 "missing embedded lesson '{slug}'"
             );
         }
-        assert_eq!(lessons.len(), 87);
+        assert_eq!(lessons.len(), 91);
+    }
+
+    /// Plain-text lesson fields rendered without furigana parsing must not
+    /// contain `[漢字|かな]` markup (Unit 10 C9 / LessonContent.tsx).
+    fn plain_field_has_ruby_markup(s: &str) -> bool {
+        // Matches `\[[^\]|]+\|[^\]]+\]`
+        let mut rest = s;
+        while let Some(open) = rest.find('[') {
+            let after_open = &rest[open + 1..];
+            let Some(close) = after_open.find(']') else {
+                break;
+            };
+            let inner = &after_open[..close];
+            if let Some((base, reading)) = inner.split_once('|')
+                && !base.is_empty()
+                && !base.contains('|')
+                && !reading.is_empty()
+            {
+                return true;
+            }
+            rest = &after_open[close + 1..];
+        }
+        false
+    }
+
+    #[test]
+    fn unit10_plain_text_fields_have_no_ruby_markup() {
+        let lessons = load_embedded_lessons().expect("load lessons");
+        for slug in [
+            "tsumori",
+            "node",
+            "kedo-ga",
+            "nanika-nanimo",
+            "contrast-kara-node",
+            "contrast-wa-ga-2",
+            "contrast-wa-ga-1",
+            "ga-subject",
+            "kara-reason",
+            "wa-topic",
+        ] {
+            let lesson = lessons
+                .get(slug)
+                .unwrap_or_else(|| panic!("missing embedded lesson '{slug}'"));
+
+            assert!(
+                !plain_field_has_ruby_markup(&lesson.meaning),
+                "{slug} meaning has ruby markup: {}",
+                lesson.meaning
+            );
+            for (i, col) in lesson.formation.columns.iter().enumerate() {
+                assert!(
+                    !plain_field_has_ruby_markup(col),
+                    "{slug} formation.columns[{i}] has ruby markup: {col}"
+                );
+            }
+            for (i, sense) in lesson.senses.iter().enumerate() {
+                assert!(
+                    !plain_field_has_ruby_markup(&sense.label),
+                    "{slug} senses[{i}].label has ruby markup: {}",
+                    sense.label
+                );
+                assert!(
+                    !plain_field_has_ruby_markup(&sense.example_en),
+                    "{slug} senses[{i}].example_en has ruby markup: {}",
+                    sense.example_en
+                );
+            }
+            for (i, mistake) in lesson.mistakes.iter().enumerate() {
+                assert!(
+                    !plain_field_has_ruby_markup(&mistake.why),
+                    "{slug} mistakes[{i}].why has ruby markup: {}",
+                    mistake.why
+                );
+            }
+            for (i, contrast) in lesson.contrasts.iter().enumerate() {
+                assert!(
+                    !plain_field_has_ruby_markup(&contrast.label),
+                    "{slug} contrasts[{i}].label has ruby markup: {}",
+                    contrast.label
+                );
+                assert!(
+                    !plain_field_has_ruby_markup(&contrast.summary),
+                    "{slug} contrasts[{i}].summary has ruby markup: {}",
+                    contrast.summary
+                );
+                assert!(
+                    !plain_field_has_ruby_markup(&contrast.ex_a_en),
+                    "{slug} contrasts[{i}].ex_a_en has ruby markup: {}",
+                    contrast.ex_a_en
+                );
+                assert!(
+                    !plain_field_has_ruby_markup(&contrast.ex_b_en),
+                    "{slug} contrasts[{i}].ex_b_en has ruby markup: {}",
+                    contrast.ex_b_en
+                );
+            }
+            for (i, example) in lesson.examples.iter().enumerate() {
+                assert!(
+                    !plain_field_has_ruby_markup(&example.english),
+                    "{slug} examples[{i}].english has ruby markup: {}",
+                    example.english
+                );
+                assert!(
+                    !plain_field_has_ruby_markup(&example.note),
+                    "{slug} examples[{i}].note has ruby markup: {}",
+                    example.note
+                );
+            }
+            for (i, line) in lesson.dialogue.iter().enumerate() {
+                assert!(
+                    !plain_field_has_ruby_markup(&line.speaker),
+                    "{slug} dialogue[{i}].speaker has ruby markup: {}",
+                    line.speaker
+                );
+                assert!(
+                    !plain_field_has_ruby_markup(&line.english),
+                    "{slug} dialogue[{i}].english has ruby markup: {}",
+                    line.english
+                );
+            }
+            for (i, check) in lesson.checks.iter().enumerate() {
+                for (j, opt) in check.options.iter().enumerate() {
+                    assert!(
+                        !plain_field_has_ruby_markup(opt),
+                        "{slug} checks[{i}].options[{j}] has ruby markup: {opt}"
+                    );
+                }
+                assert!(
+                    !plain_field_has_ruby_markup(&check.why),
+                    "{slug} checks[{i}].why has ruby markup: {}",
+                    check.why
+                );
+            }
+            for (i, prereq) in lesson.related.prerequisites.iter().enumerate() {
+                assert!(
+                    !plain_field_has_ruby_markup(prereq),
+                    "{slug} related.prerequisites[{i}] has ruby markup: {prereq}"
+                );
+            }
+            for (i, next) in lesson.related.next.iter().enumerate() {
+                assert!(
+                    !plain_field_has_ruby_markup(next),
+                    "{slug} related.next[{i}] has ruby markup: {next}"
+                );
+            }
+        }
     }
 }

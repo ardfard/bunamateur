@@ -2,7 +2,11 @@
   "meaning": "topic marker は (read わ) · \"as for X…\"",
   "gist": "は marks the topic — what the sentence is about — then the rest comments on it: [私|わたし]は[学生|がくせい]です. Write は, say わ. Builds on Noun + です/だ.",
   "formation": {
-    "columns": ["Pattern", "Reading note", "Example"],
+    "columns": [
+      "Pattern",
+      "Reading note",
+      "Example"
+    ],
     "rows": [
       [
         "Topic + は + Noun + です",
@@ -97,6 +101,15 @@
       "ex_a_en": "Is Tanaka-san here? (Tanaka = known topic)",
       "ex_b_ruby": "だれがいますか。—[田中|たなか]さんがいます。",
       "ex_b_en": "Who is there? — Tanaka-san is there. (が answers だれが)"
+    },
+    {
+      "other_slug": "contrast-wa-ga-2",
+      "label": "Second pass: contrastive は",
+      "summary": "A later lesson shows how は often marks contrast, especially in negatives and paired statements.",
+      "ex_a_ruby": "[猫|ねこ]は[部屋|へや]にいます。",
+      "ex_a_en": "As for the cat, it is in the room.",
+      "ex_b_ruby": "[魚|さかな]は[食|た]べますが、[肉|にく]は[食|た]べません。",
+      "ex_b_en": "I eat fish, but I do not eat meat."
     }
   ],
   "examples": [
@@ -166,32 +179,53 @@
   "checks": [
     {
       "prompt": "私（　）学生です。 (mark the topic \"I\")",
-      "options": ["も", "は", "わ"],
+      "options": [
+        "も",
+        "は",
+        "わ"
+      ],
       "answer_idx": 1,
       "why": "Topic marker is written は (read わ). も means \"also\" (later lesson); spelling the particle as わ is wrong."
     },
     {
       "prompt": "Context: introducing yourself politely — set yourself as the topic. 私（　）会社員です。",
-      "options": ["は", "も"],
+      "options": [
+        "は",
+        "も"
+      ],
       "answer_idx": 0,
       "why": "Framing \"as for me\" → は. も would mean \"I am also an office worker,\" which needs a prior \"also\" context."
     },
     {
       "prompt": "How do you pronounce the topic particle in 私は学生です?",
-      "options": ["は (as in はな)", "ば", "わ"],
+      "options": [
+        "は (as in はな)",
+        "ば",
+        "わ"
+      ],
       "answer_idx": 2,
       "why": "Topic は is always pronounced わ, even though it is written は."
     },
     {
       "prompt": "Context: \"As for Tanaka-san, (he) is a teacher\" — not \"Tanaka too.\"",
-      "options": ["田中さんも先生です。", "田中さんわ先生です。", "田中さんは先生です。"],
+      "options": [
+        "田中さんも先生です。",
+        "田中さんわ先生です。",
+        "田中さんは先生です。"
+      ],
       "answer_idx": 2,
       "why": "Topic frame uses は. も would mean \"Tanaka too\"; わ is the wrong spelling of the particle."
     }
   ],
   "related": {
-    "prerequisites": ["desu-da"],
-    "next": ["ka-question", "no-noun-link", "mo-also"]
+    "prerequisites": [
+      "desu-da"
+    ],
+    "next": [
+      "ka-question",
+      "no-noun-link",
+      "mo-also"
+    ]
   },
   "lesson_version": 1
 }

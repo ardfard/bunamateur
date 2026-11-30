@@ -101,8 +101,8 @@ UNITS: list[dict] = [
   { "n": 10, "level": "N5", "title": "Plans, reasons and linking", "goal": "Wrap up N5: intentions, soft reasons, but-clauses.", "points": [
     ["tsumori", "〜つもり", "Intention", "plain-nonpast", "keep"],
     ["node", "〜ので", "Softer, more explanatory reason", "kara-reason,plain-past", "keep"],
-    ["kedo-ga", "〜けど / 〜が (but)", "Linking contrasting clauses; softening a request", "plain-past", "new"],
-    ["nanika-nanimo", "何か / 何も and family", "Something / nothing, somewhere / nowhere, someone / no one", "ka-question,plain-nonpast", "new"],
+    ["kedo-ga", "〜けど / 〜が (but)", "Linking contrasting clauses; softening a request", "plain-past", "keep"],
+    ["nanika-nanimo", "何か / 何も and family", "Something / nothing, somewhere / nowhere, someone / no one", "ka-question,plain-nonpast", "keep"],
   ], "contrasts": ["contrast-kara-node: から vs ので (tone and politeness, not right vs wrong)", "contrast-wa-ga-2: は vs が, second pass (contrast, exhaustive が, は in negatives)"], "dojo": "Mixed review of every N5 form", "reading": "An email to a teacher" },
   { "n": 11, "level": "N4", "title": "Can, looks like, try", "goal": "Ability with the potential form, appearances, limits.", "points": [
     ["potential", "Potential form", "Can do: 読める, 食べられる; が or を with it", "plain-nonpast,koto-ga-dekiru", "new"],
@@ -259,6 +259,8 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-wa-ga-1": "keep",
     "contrast-mae-ato-tekara": "keep",
     "contrast-permission-obligation": "keep",
+    "contrast-kara-node": "keep",
+    "contrast-wa-ga-2": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

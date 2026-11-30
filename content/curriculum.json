@@ -1156,10 +1156,10 @@
           "prerequisites": [
             "plain-past"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 78
         },
         {
@@ -1170,10 +1170,10 @@
             "ka-question",
             "plain-nonpast"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 79
         },
         {
@@ -1184,10 +1184,10 @@
             "kara-reason",
             "node"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 80
         },
         {
@@ -1198,10 +1198,10 @@
             "wa-topic",
             "ga-subject"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N5",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 81
         }
       ]
@@ -3261,7 +3261,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 122,
+    "seed_slug_count": 126,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3273,12 +3273,14 @@
       "bakari",
       "beki-da",
       "casual-speech",
+      "contrast-kara-node",
       "contrast-mae-ato-tekara",
       "contrast-ni-de",
       "contrast-ni-he",
       "contrast-permission-obligation",
       "contrast-to-ya",
       "contrast-wa-ga-1",
+      "contrast-wa-ga-2",
       "de-means",
       "de-place",
       "demo-suggestion",
@@ -3298,6 +3300,7 @@
       "kara-made",
       "kara-reason",
       "kawari-ni",
+      "kedo-ga",
       "kono-sono-ano",
       "kore-sore-are",
       "koto-ga-aru-sometimes",
@@ -3316,6 +3319,7 @@
       "naide-kudasai",
       "nakereba-naranai",
       "nakute-mo-ii",
+      "nanika-nanimo",
       "nara-conditional",
       "naru",
       "ni-chigainai",
