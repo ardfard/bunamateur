@@ -50,16 +50,29 @@ export const ConjugationPage: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null)
   const isComposingRef = useRef(false)
   const shakeTimerRef = useRef<number | null>(null)
+  const shakeRafRef = useRef<number | null>(null)
+  const celebratedBestInRunRef = useRef(false)
+
+  const cancelShakeAnimation = () => {
+    if (shakeRafRef.current !== null) {
+      window.cancelAnimationFrame(shakeRafRef.current)
+      shakeRafRef.current = null
+    }
+    if (shakeTimerRef.current !== null) {
+      window.clearTimeout(shakeTimerRef.current)
+      shakeTimerRef.current = null
+    }
+  }
 
   useEffect(() => {
     return () => {
-      if (shakeTimerRef.current !== null) {
-        window.clearTimeout(shakeTimerRef.current)
-      }
+      cancelShakeAnimation()
     }
   }, [])
 
   useEffect(() => {
+    cancelShakeAnimation()
+    celebratedBestInRunRef.current = false
     api.getConjugations(formFilter).then((list) => {
       // Shuffle lightly for fresh drilling
       const shuffled = [...list].sort(() => Math.random() - 0.5)
@@ -122,6 +135,7 @@ export const ConjugationPage: React.FC = () => {
     e.preventDefault()
     if (!current || isComposingRef.current) return
     if (checked) {
+      cancelShakeAnimation()
       setChecked(null)
       setInput('')
       setShaking(false)
@@ -139,7 +153,11 @@ export const ConjugationPage: React.FC = () => {
     setChecked({ correct })
     if (correct) {
       const nextStreak = streak + 1
-      const isNewBest = nextStreak > bestStreak && nextStreak >= 3
+      const isNewBest =
+        !celebratedBestInRunRef.current && nextStreak > bestStreak && nextStreak >= 3
+      if (isNewBest) {
+        celebratedBestInRunRef.current = true
+      }
       const isMilestone = nextStreak >= 5 && nextStreak % 5 === 0
       setStreak(nextStreak)
       setBestStreak((b) => Math.max(b, nextStreak))
@@ -158,13 +176,18 @@ export const ConjugationPage: React.FC = () => {
       }
     } else {
       setStreak(0)
+      celebratedBestInRunRef.current = false
       playSfx('wrong')
+      cancelShakeAnimation()
       setShaking(false)
-      requestAnimationFrame(() => setShaking(true))
-      if (shakeTimerRef.current !== null) {
-        window.clearTimeout(shakeTimerRef.current)
-      }
-      shakeTimerRef.current = window.setTimeout(() => setShaking(false), 420)
+      shakeRafRef.current = window.requestAnimationFrame(() => {
+        shakeRafRef.current = null
+        setShaking(true)
+      })
+      shakeTimerRef.current = window.setTimeout(() => {
+        shakeTimerRef.current = null
+        setShaking(false)
+      }, 420)
     }
   }
 

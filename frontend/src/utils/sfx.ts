@@ -16,6 +16,11 @@ export const SFX_STORAGE_KEY = 'bunamateur-sfx'
 const MASTER_GAIN = 0.24
 const MIN_GAIN = 0.0001
 const STOP_TAIL_SECONDS = 0.015
+const GESTURE_UNLOCK_EVENTS = ['pointerdown', 'keydown'] as const
+const GESTURE_LISTENER_OPTIONS: AddEventListenerOptions = {
+  capture: true,
+  passive: true,
+}
 
 // Warm Japanese Yo-scale / pentatonic frequencies (Hz)
 const NOTE = {
@@ -92,9 +97,23 @@ interface GlobalWithWebkitAudio {
   webkitAudioContext?: new () => AudioContextLike
 }
 
+interface GestureTargetLike {
+  addEventListener(
+    type: string,
+    listener: () => void,
+    options?: AddEventListenerOptions
+  ): void
+  removeEventListener(
+    type: string,
+    listener: () => void,
+    options?: AddEventListenerOptions
+  ): void
+}
+
 let cachedEnabled: boolean | null = null
 let audioCtx: AudioContextLike | null = null
 let customAudioContextFactory: AudioContextFactory | null = null
+let attachedGestureTarget: GestureTargetLike | null = null
 const listeners = new Set<SfxListener>()
 
 function readStoredEnabled(): boolean {
@@ -150,6 +169,12 @@ export function setSfxEnabled(enabled: boolean): void {
   if (prev !== enabled) {
     notifyListeners(enabled)
   }
+  if (enabled) {
+    unlockSfxAudio()
+    if (!audioCtx || audioCtx.state === 'suspended') {
+      attachGestureUnlockListeners()
+    }
+  }
 }
 
 export function toggleSfx(): boolean {
@@ -192,6 +217,87 @@ function getAudioContext(): AudioContextLike | null {
     return null
   }
 }
+
+function detachGestureUnlockListeners(): void {
+  const target = attachedGestureTarget
+  if (!target) {
+    return
+  }
+  attachedGestureTarget = null
+  try {
+    if (typeof target.removeEventListener === 'function') {
+      for (const eventName of GESTURE_UNLOCK_EVENTS) {
+        target.removeEventListener(eventName, handleGestureUnlock, GESTURE_LISTENER_OPTIONS)
+      }
+    }
+  } catch {
+    // Ignore cleanup errors in restricted environments
+  }
+}
+
+function attachGestureUnlockListeners(): void {
+  if (attachedGestureTarget) {
+    return
+  }
+  try {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') {
+      return
+    }
+    const target = window as unknown as GestureTargetLike
+    for (const eventName of GESTURE_UNLOCK_EVENTS) {
+      target.addEventListener(eventName, handleGestureUnlock, GESTURE_LISTENER_OPTIONS)
+    }
+    attachedGestureTarget = target
+  } catch {
+    // Ignore listener registration errors in restricted environments
+  }
+}
+
+function resumeAudioContextIfSuspended(ctx: AudioContextLike): void {
+  if (ctx.state !== 'suspended') {
+    return
+  }
+  const maybePromise = ctx.resume()
+  if (maybePromise && typeof maybePromise.then === 'function') {
+    maybePromise
+      .then(() => {
+        if (audioCtx && audioCtx.state !== 'suspended') {
+          detachGestureUnlockListeners()
+        }
+      })
+      .catch(() => {})
+  }
+}
+
+export function unlockSfxAudio(): void {
+  if (!isSfxEnabled()) {
+    return
+  }
+  try {
+    const ctx = getAudioContext()
+    if (!ctx) {
+      return
+    }
+    resumeAudioContextIfSuspended(ctx)
+    if (ctx.state !== 'suspended') {
+      detachGestureUnlockListeners()
+    }
+  } catch {
+    // Never let audio unlock errors disrupt UI interactions
+  }
+}
+
+function handleGestureUnlock(): void {
+  if (!isSfxEnabled()) {
+    return
+  }
+  unlockSfxAudio()
+  if (audioCtx) {
+    detachGestureUnlockListeners()
+  }
+}
+
+attachGestureUnlockListeners()
 
 function scheduleTone(
   ctx: AudioContextLike,
@@ -619,11 +725,9 @@ export function playSfx(name: SfxName): void {
       return
     }
 
-    if (ctx.state === 'suspended') {
-      const maybePromise = ctx.resume()
-      if (maybePromise && typeof maybePromise.catch === 'function') {
-        maybePromise.catch(() => {})
-      }
+    resumeAudioContextIfSuspended(ctx)
+    if (ctx.state !== 'suspended') {
+      detachGestureUnlockListeners()
     }
 
     const now = ctx.currentTime
@@ -643,8 +747,10 @@ export function _setAudioContextFactoryForTest(factory: AudioContextFactory | nu
 }
 
 export function _resetSfxStateForTest(): void {
+  detachGestureUnlockListeners()
   cachedEnabled = null
   audioCtx = null
   customAudioContextFactory = null
   listeners.clear()
+  attachGestureUnlockListeners()
 }

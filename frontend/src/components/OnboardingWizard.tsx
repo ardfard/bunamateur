@@ -232,8 +232,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         daily_goal: dailyGoal,
         known_grammar_ids: Array.from(knownIds),
       })
-      playSfx('complete')
-      setCelebrateKey((k) => k + 1)
+      playSfx('save')
       toast.success('Study profile ready — がんばって！')
       await onCompleted(nextAction)
     } catch (err) {

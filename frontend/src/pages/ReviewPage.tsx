@@ -50,7 +50,7 @@ interface ReviewPageProps {
 
 const IME_CYCLE: ImeMode[] = ['hiragana', 'katakana', 'off']
 const FURIGANA_CYCLE: FuriganaMode[] = ['smart', 'all', 'none']
-const SRS_TIERS = [1, 5, 8, 10, 12]
+const SRS_TIERS = [1, 5, 7, 9, 11, 12]
 
 type RewardTone = 'matcha' | 'amber' | 'vermilion' | 'indigo' | 'pink'
 
@@ -112,6 +112,35 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   const celebratedCompleteRef = useRef(false)
   const burstSeqRef = useRef(0)
   const rewardSeqRef = useRef(0)
+  const comboBeforeResultRef = useRef(0)
+  const shakeTimerRef = useRef<number | null>(null)
+  const shakeRafRef = useRef<number | null>(null)
+
+  const clearShakeTimers = useCallback(() => {
+    if (shakeRafRef.current !== null) {
+      cancelAnimationFrame(shakeRafRef.current)
+      shakeRafRef.current = null
+    }
+    if (shakeTimerRef.current !== null) {
+      window.clearTimeout(shakeTimerRef.current)
+      shakeTimerRef.current = null
+    }
+  }, [])
+
+  const triggerShake = useCallback(() => {
+    clearShakeTimers()
+    setShaking(false)
+    shakeRafRef.current = requestAnimationFrame(() => {
+      shakeRafRef.current = null
+      setShaking(true)
+      shakeTimerRef.current = window.setTimeout(() => {
+        shakeTimerRef.current = null
+        setShaking(false)
+      }, 400)
+    })
+  }, [clearShakeTimers])
+
+  useEffect(() => clearShakeTimers, [clearShakeTimers])
 
   const selectMode = useCallback(
     (nextMode: ReviewMode) => {
@@ -124,6 +153,8 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
 
   const loadQueue = useCallback(
     async (m: ReviewMode, jlpt: string) => {
+      clearShakeTimers()
+      setShaking(false)
       setLoading(true)
       setIndex(0)
       setResult(null)
@@ -134,6 +165,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       setShowHint(false)
       setSessionStats({ correct: 0, total: 0 })
       setCombo(0)
+      comboBeforeResultRef.current = 0
       setCardFeedbackAnim('none')
       setBurstState({ key: 0, variant: 'sparkle' })
       setReward({ key: 0, label: '', tone: 'matcha' })
@@ -149,7 +181,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         setLoading(false)
       }
     },
-    [toast]
+    [clearShakeTimers, toast]
   )
 
   useEffect(() => {
@@ -234,6 +266,8 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   }
 
   const goNext = useCallback(() => {
+    clearShakeTimers()
+    setShaking(false)
     setResult(null)
     setNuanceShakeHint(null)
     setNearMissAttempts(0)
@@ -243,7 +277,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
     setBurstState((prev) => ({ ...prev, key: 0 }))
     setReward((prev) => ({ ...prev, key: 0 }))
     setIndex((i) => i + 1)
-  }, [])
+  }, [clearShakeTimers])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -274,9 +308,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         playSfx('almost')
         setNearMissAttempts((n) => n + 1)
         setNuanceShakeHint(res.nuance_hint || res.feedback)
-        setShaking(false)
-        requestAnimationFrame(() => setShaking(true))
-        window.setTimeout(() => setShaking(false), 400)
+        triggerShake()
         inputRef.current?.focus()
         return
       }
@@ -288,6 +320,8 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         correct: prev.correct + (res.correct ? 1 : 0),
         total: prev.total + 1,
       }))
+
+      comboBeforeResultRef.current = combo
 
       if (res.correct) {
         const nextCombo = combo + 1
@@ -335,9 +369,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       } else {
         setCombo(0)
         playSfx('wrong')
-        setShaking(false)
-        requestAnimationFrame(() => setShaking(true))
-        window.setTimeout(() => setShaking(false), 400)
+        triggerShake()
         setCardFeedbackAnim('wrong')
       }
 
@@ -368,11 +400,14 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         previous_ghost_level: result.previous_ghost_level,
         review_log_id: result.review_log_id,
       })
+      clearShakeTimers()
+      setShaking(false)
       playSfx('undo')
       setSessionStats((prev) => ({
         correct: Math.max(0, prev.correct - (result.correct ? 1 : 0)),
         total: Math.max(0, prev.total - 1),
       }))
+      setCombo(comboBeforeResultRef.current)
       setResult(null)
       setCardFeedbackAnim('none')
       setBurstState((prev) => ({ ...prev, key: 0 }))
@@ -385,7 +420,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
     } catch {
       toast.error('Could not undo the last review.')
     }
-  }, [current, result, onSessionComplete, toast])
+  }, [clearShakeTimers, current, result, onSessionComplete, toast])
 
   // Global keyboard shortcuts for review ergonomics
   useEffect(() => {

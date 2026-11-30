@@ -8,6 +8,7 @@ import {
   setSfxEnabled,
   subscribeSfx,
   toggleSfx,
+  unlockSfxAudio,
   type AudioContextLike,
   type AudioNodeLike,
   type AudioParamLike,
@@ -162,9 +163,62 @@ class MemoryStorage {
   }
 }
 
+class MockWindow {
+  listeners = new Map<
+    string,
+    Array<{ listener: () => void; options?: AddEventListenerOptions }>
+  >()
+
+  addEventListener(
+    type: string,
+    listener: () => void,
+    options?: AddEventListenerOptions
+  ): void {
+    const list = this.listeners.get(type) ?? []
+    list.push({ listener, options })
+    this.listeners.set(type, list)
+  }
+
+  removeEventListener(
+    type: string,
+    listener: () => void,
+    options?: AddEventListenerOptions
+  ): void {
+    const list = this.listeners.get(type)
+    if (!list) {
+      return
+    }
+    const next = list.filter(
+      (entry) =>
+        entry.listener !== listener ||
+        Boolean(entry.options?.capture) !== Boolean(options?.capture)
+    )
+    if (next.length === 0) {
+      this.listeners.delete(type)
+    } else {
+      this.listeners.set(type, next)
+    }
+  }
+
+  dispatch(type: string): void {
+    const list = [...(this.listeners.get(type) ?? [])]
+    for (const entry of list) {
+      entry.listener()
+    }
+  }
+
+  listenerCount(type: string): number {
+    return this.listeners.get(type)?.length ?? 0
+  }
+}
+
 const originalLocalStorageDescriptor = Object.getOwnPropertyDescriptor(
   globalThis,
   'localStorage'
+)
+const originalWindowDescriptor = Object.getOwnPropertyDescriptor(
+  globalThis,
+  'window'
 )
 const originalAudioContextDescriptor = Object.getOwnPropertyDescriptor(
   globalThis,
@@ -180,6 +234,14 @@ function installLocalStorage(storage: unknown) {
     configurable: true,
     writable: true,
     value: storage,
+  })
+}
+
+function installWindow(win: unknown) {
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    writable: true,
+    value: win,
   })
 }
 
@@ -203,6 +265,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  restoreGlobalProperty('window', originalWindowDescriptor)
   _resetSfxStateForTest()
   restoreGlobalProperty('localStorage', originalLocalStorageDescriptor)
   restoreGlobalProperty('AudioContext', originalAudioContextDescriptor)
@@ -510,5 +573,163 @@ describe('synthesized cues for every SfxName', () => {
     expect(completeFreqs).toContain(880)
     expect(completeFreqs).toContain(987.77)
     expect(completeFreqs).toContain(1174.66)
+  })
+})
+
+describe('gesture unlock and unlockSfxAudio', () => {
+  test('pointerdown unlocks and resumes AudioContext when enabled and removes listeners', () => {
+    const mockWin = new MockWindow()
+    installWindow(mockWin)
+    _resetSfxStateForTest()
+
+    expect(mockWin.listenerCount('pointerdown')).toBe(1)
+    expect(mockWin.listenerCount('keydown')).toBe(1)
+    expect(mockWin.listeners.get('pointerdown')?.[0]?.options).toEqual({
+      capture: true,
+      passive: true,
+    })
+    expect(mockWin.listeners.get('keydown')?.[0]?.options).toEqual({
+      capture: true,
+      passive: true,
+    })
+
+    let factoryCalls = 0
+    const mockCtx = new MockAudioContext({ state: 'suspended' })
+    _setAudioContextFactoryForTest(() => {
+      factoryCalls += 1
+      return mockCtx
+    })
+
+    // AudioContext is not created until a gesture occurs
+    expect(factoryCalls).toBe(0)
+
+    mockWin.dispatch('pointerdown')
+
+    expect(factoryCalls).toBe(1)
+    expect(mockCtx.resumeCount).toBe(1)
+    expect(mockCtx.state).toBe('running')
+    expect(mockWin.listenerCount('pointerdown')).toBe(0)
+    expect(mockWin.listenerCount('keydown')).toBe(0)
+
+    // Subsequent gestures have zero overhead
+    mockWin.dispatch('pointerdown')
+    mockWin.dispatch('keydown')
+    expect(factoryCalls).toBe(1)
+    expect(mockCtx.resumeCount).toBe(1)
+  })
+
+  test('keydown unlocks and resumes AudioContext when enabled and removes listeners', () => {
+    const mockWin = new MockWindow()
+    installWindow(mockWin)
+    _resetSfxStateForTest()
+
+    const mockCtx = new MockAudioContext({ state: 'suspended' })
+    _setAudioContextFactoryForTest(() => mockCtx)
+
+    mockWin.dispatch('keydown')
+
+    expect(mockCtx.resumeCount).toBe(1)
+    expect(mockCtx.state).toBe('running')
+    expect(mockWin.listenerCount('pointerdown')).toBe(0)
+    expect(mockWin.listenerCount('keydown')).toBe(0)
+  })
+
+  test('gesture events do not create AudioContext when SFX is muted', () => {
+    const mockWin = new MockWindow()
+    installWindow(mockWin)
+    _resetSfxStateForTest()
+
+    let factoryCalls = 0
+    const mockCtx = new MockAudioContext({ state: 'suspended' })
+    _setAudioContextFactoryForTest(() => {
+      factoryCalls += 1
+      return mockCtx
+    })
+
+    setSfxEnabled(false)
+    mockWin.dispatch('pointerdown')
+    mockWin.dispatch('keydown')
+    unlockSfxAudio()
+
+    expect(factoryCalls).toBe(0)
+    expect(mockCtx.resumeCount).toBe(0)
+    // Listeners remain armed so future re-enable + gesture can unlock
+    expect(mockWin.listenerCount('pointerdown')).toBe(1)
+    expect(mockWin.listenerCount('keydown')).toBe(1)
+  })
+
+  test('enabling SFX via setSfxEnabled(true) unlocks immediately and detaches listeners', () => {
+    const mockWin = new MockWindow()
+    installWindow(mockWin)
+    _resetSfxStateForTest()
+
+    setSfxEnabled(false)
+
+    let factoryCalls = 0
+    const mockCtx = new MockAudioContext({ state: 'suspended' })
+    _setAudioContextFactoryForTest(() => {
+      factoryCalls += 1
+      return mockCtx
+    })
+
+    setSfxEnabled(true)
+
+    expect(factoryCalls).toBe(1)
+    expect(mockCtx.resumeCount).toBe(1)
+    expect(mockCtx.state).toBe('running')
+    expect(mockWin.listenerCount('pointerdown')).toBe(0)
+    expect(mockWin.listenerCount('keydown')).toBe(0)
+  })
+
+  test('setSfxEnabled(true) keeps gesture listeners armed if AudioContext stays suspended', async () => {
+    const mockWin = new MockWindow()
+    installWindow(mockWin)
+    _resetSfxStateForTest()
+
+    setSfxEnabled(false)
+
+    let blockFirstResume = true
+    const mockCtx = new MockAudioContext({ state: 'suspended' })
+    const originalResume = mockCtx.resume.bind(mockCtx)
+    mockCtx.resume = () => {
+      if (blockFirstResume) {
+        blockFirstResume = false
+        mockCtx.resumeCount += 1
+        return Promise.reject(new Error('Not inside user gesture'))
+      }
+      return originalResume()
+    }
+    _setAudioContextFactoryForTest(() => mockCtx)
+
+    setSfxEnabled(true)
+    await Promise.resolve()
+
+    expect(mockCtx.resumeCount).toBe(1)
+    expect(mockCtx.state).toBe('suspended')
+    expect(mockWin.listenerCount('pointerdown')).toBe(1)
+    expect(mockWin.listenerCount('keydown')).toBe(1)
+
+    // Next real gesture unlocks and removes listeners
+    mockWin.dispatch('pointerdown')
+    expect(mockCtx.resumeCount).toBe(2)
+    expect(mockCtx.state).toBe('running')
+    expect(mockWin.listenerCount('pointerdown')).toBe(0)
+    expect(mockWin.listenerCount('keydown')).toBe(0)
+  })
+
+  test('cleans up gesture listeners cleanly on _resetSfxStateForTest without leaking', () => {
+    const mockWin = new MockWindow()
+    installWindow(mockWin)
+    _resetSfxStateForTest()
+
+    expect(mockWin.listenerCount('pointerdown')).toBe(1)
+    expect(mockWin.listenerCount('keydown')).toBe(1)
+
+    // Restoring window and resetting must detach from the previous mock window
+    restoreGlobalProperty('window', originalWindowDescriptor)
+    _resetSfxStateForTest()
+
+    expect(mockWin.listenerCount('pointerdown')).toBe(0)
+    expect(mockWin.listenerCount('keydown')).toBe(0)
   })
 })
