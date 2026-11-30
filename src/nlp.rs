@@ -504,8 +504,12 @@ pub fn match_pattern_against_analysis(
                     | "じゃありません"
                     | "ではありません"
             )
+            || prev.surface.ends_with("ます")
             || prev.surface.ends_with("ません")
             || prev.surface.ends_with("ました")
+    };
+    let allowed_prev_da_host = |prev: &AnalyzedToken| {
+        matches!(prev.pos.as_str(), "noun" | "na-adj" | "pronoun") || prev.surface == "ん"
     };
     if cleaned == "けど" {
         for (idx, tok) in tokens.iter().enumerate() {
@@ -517,13 +521,13 @@ pub fn match_pattern_against_analysis(
             {
                 return Some(tok.surface.clone());
             }
-            let prev_is_noun_or_na = tokens
+            let prev_is_da_host = tokens
                 .get(idx.wrapping_sub(1))
                 .filter(|_| idx > 0)
-                .is_some_and(|prev| prev.pos == "noun" || prev.pos == "na-adj");
+                .is_some_and(allowed_prev_da_host);
             if tok.surface == "だけ"
                 && tokens.get(idx + 1).is_some_and(|next| next.surface == "ど")
-                && prev_is_noun_or_na
+                && prev_is_da_host
             {
                 return Some("だけど".to_string());
             }
@@ -531,7 +535,7 @@ pub fn match_pattern_against_analysis(
             if tok.surface == "だけ"
                 && tokens.get(idx + 1).is_some_and(|next| next.surface == "れ")
                 && tokens.get(idx + 2).is_some_and(|next| next.surface == "ど")
-                && prev_is_noun_or_na
+                && prev_is_da_host
             {
                 let with_mo = tokens.get(idx + 3).is_some_and(|next| next.surface == "も");
                 return Some(if with_mo { "だけれども" } else { "だけれど" }.to_string());
@@ -549,18 +553,18 @@ pub fn match_pattern_against_analysis(
                     .get(idx.wrapping_sub(1))
                     .filter(|_| idx > 0)
                     .is_some_and(allowed_prev_predicate)
-                && tokens.get(idx + 1).is_some_and(clause_boundary)
+                && tokens.get(idx + 1).is_none_or(clause_boundary)
             {
                 return Some("が".to_string());
             }
-            // noun/na-adj + だ + が (written contrastive だが)
+            // noun/na-adj/pronoun/ん + だ + が (written contrastive だが)
             if tok.surface == "だ"
                 && tokens.get(idx + 1).is_some_and(|next| next.surface == "が")
                 && tokens
                     .get(idx.wrapping_sub(1))
                     .filter(|_| idx > 0)
-                    .is_some_and(|prev| prev.pos == "noun" || prev.pos == "na-adj")
-                && tokens.get(idx + 2).is_some_and(clause_boundary)
+                    .is_some_and(allowed_prev_da_host)
+                && tokens.get(idx + 2).is_none_or(clause_boundary)
             {
                 return Some("だが".to_string());
             }
@@ -568,7 +572,7 @@ pub fn match_pattern_against_analysis(
                 && tokens
                     .get(idx.wrapping_sub(1))
                     .filter(|_| idx > 0)
-                    .is_some_and(|prev| prev.pos == "noun" || prev.pos == "na-adj")
+                    .is_some_and(allowed_prev_da_host)
             {
                 return Some("だが".to_string());
             }
@@ -584,10 +588,10 @@ pub fn match_pattern_against_analysis(
             let nano_ok = cleaned == "なので" && (bare_hit || split_nano_de);
             let node_ok = cleaned == "ので" && bare_hit;
             let prev_ok = if nano_ok {
-                // noun/na-adj + なので (な attaches to the noun/na-adj, not a predicate)
+                // noun/na-adj/pronoun + なので (な attaches to the noun/na-adj/pronoun, not a predicate)
                 idx == 0
                     || tokens.get(idx.wrapping_sub(1)).is_some_and(|prev| {
-                        prev.pos == "noun" || prev.pos == "na-adj"
+                        matches!(prev.pos.as_str(), "noun" | "na-adj" | "pronoun")
                     })
             } else if node_ok {
                 tokens
@@ -597,16 +601,20 @@ pub fn match_pattern_against_analysis(
             } else {
                 false
             };
-            if prev_ok
-                && !(tokens.get(idx + 1).is_some_and(|next| next.surface == "も" || next.surface == "す"))
-                && !(split_nano_de && tokens.get(idx + 2).is_some_and(|next| next.surface == "す"))
-            {
+            let after_idx = if split_nano_de { idx + 2 } else { idx + 1 };
+            let is_explanatory_tail = tokens
+                .get(after_idx)
+                .is_some_and(|next| matches!(next.surface.as_str(), "も" | "す" | "した"))
+                || (tokens.get(after_idx).is_some_and(|t| t.surface == "し")
+                    && tokens.get(after_idx + 1).is_some_and(|t| t.surface == "ょ")
+                    && tokens.get(after_idx + 2).is_some_and(|t| t.surface == "う"));
+            if prev_ok && !is_explanatory_tail {
                 return Some(if split_nano_de { "なので" } else { tok.surface.as_str() }.to_string());
             }
         }
         return None;
     }
-    // Unit 10 negative-indefinite family: 誰も can surface as 誰にも / 誰へも / 誰とも / 誰からも / 誰でも.
+    // Unit 10 negative-indefinite family: 誰も can surface as 誰にも / 誰へも / 誰とも / 誰からも (誰でも is excluded).
     if cleaned == "誰も" {
         for i in 0..tokens.len() {
             if tokens[i].surface != "誰" {
@@ -615,24 +623,24 @@ pub fn match_pattern_against_analysis(
             if tokens.get(i + 1).is_some_and(|t| t.surface == "も") {
                 return Some("誰も".to_string());
             }
-            if tokens.get(i + 1).is_some_and(|t| matches!(t.surface.as_str(), "にも" | "へも" | "とも" | "からも" | "でも")) {
-                let surf = tokens[i + 1].surface.as_str();
-                if surf != "でも" {
-                    return Some(format!("誰{}", surf));
-                }
+            if tokens
+                .get(i + 1)
+                .is_some_and(|t| matches!(t.surface.as_str(), "にも" | "へも" | "とも" | "からも"))
+            {
+                return Some(format!("誰{}", tokens[i + 1].surface));
             }
-            if tokens.get(i + 1).is_some_and(|t| matches!(t.surface.as_str(), "に" | "へ" | "と" | "から" | "で"))
+            if tokens
+                .get(i + 1)
+                .is_some_and(|t| matches!(t.surface.as_str(), "に" | "へ" | "と" | "から"))
                 && tokens.get(i + 2).is_some_and(|t| t.surface == "も")
-                && !tokens.get(i + 1).is_some_and(|t| t.surface == "で")
             {
                 return Some(format!("誰{}も", tokens[i + 1].surface));
             }
         }
-        if kana_phrase_at_boundary(plain_text, "だれにも") {
-            return Some("だれにも".to_string());
-        }
-        if kana_phrase_at_boundary(plain_text, "だれも") {
-            return Some("だれも".to_string());
+        for phrase in ["だれにも", "だれとも", "だれからも", "だれへも", "だれも"] {
+            if kana_phrase_at_boundary(plain_text, phrase) {
+                return Some(phrase.to_string());
+            }
         }
         return None;
     }
@@ -640,17 +648,42 @@ pub fn match_pattern_against_analysis(
         return Some("だれか".to_string());
     }
     if cleaned == "何も" {
-        for i in 0..tokens.len().saturating_sub(1) {
-            if tokens[i].surface == "何" && tokens[i + 1].surface == "も" {
-                let is_nanimo_kamo = tokens.get(i + 2).is_some_and(|t| t.surface == "か")
-                    && tokens.get(i + 3).is_some_and(|t| t.surface == "も");
+        for i in 0..tokens.len() {
+            if tokens[i].surface != "何" {
+                continue;
+            }
+            if tokens.get(i + 1).is_some_and(|t| t.surface == "も") {
+                let is_nanimo_kamo = tokens.get(i + 2).is_some_and(|t| t.surface == "かも")
+                    || (tokens.get(i + 2).is_some_and(|t| t.surface == "か")
+                        && tokens.get(i + 3).is_some_and(|t| t.surface == "も"));
                 if !is_nanimo_kamo {
                     return Some("何も".to_string());
                 }
             }
+            if tokens
+                .get(i + 1)
+                .is_some_and(|t| matches!(t.surface.as_str(), "にも" | "とも" | "からも"))
+            {
+                return Some(format!("何{}", tokens[i + 1].surface));
+            }
+            if tokens
+                .get(i + 1)
+                .is_some_and(|t| matches!(t.surface.as_str(), "に" | "と" | "から"))
+                && tokens.get(i + 2).is_some_and(|t| t.surface == "も")
+            {
+                return Some(format!("何{}も", tokens[i + 1].surface));
+            }
+        }
+        if kana_phrase_at_boundary(plain_text, "なんにも") {
+            return Some("なんにも".to_string());
         }
         if kana_nani_phrase_at_boundary(plain_text, "なにも") {
             return Some("なにも".to_string());
+        }
+        for phrase in ["なににも", "なにとも", "なにからも"] {
+            if kana_phrase_at_boundary(plain_text, phrase) {
+                return Some(phrase.to_string());
+            }
         }
         return None;
     }
@@ -1873,30 +1906,34 @@ fn is_jp_punctuation(c: char) -> bool {
         )
 }
 
-/// True when `phrase` occurs at a text/token boundary (sentence start, punctuation,
-/// space, or particle), not mid-word hiragana (e.g. ん+なにか inside みんなにか…).
-fn kana_phrase_at_boundary(text: &str, phrase: &str) -> bool {
+/// True when byte offset `abs` is at a text/token boundary (sentence start,
+/// punctuation, non-hiragana, or hiragana particle), not mid-word hiragana
+/// (e.g. ん+なにか inside みんなにか…).
+fn is_kana_boundary_at(text: &str, abs: usize) -> bool {
+    if abs == 0 {
+        return true;
+    }
+    let before = text[..abs].chars().next_back().unwrap_or('\0');
+    is_jp_punctuation(before)
+        || matches!(
+            before,
+            'は' | 'が' | 'を' | 'も' | 'に' | 'へ' | 'で' | 'と' | 'や' | 'の'
+        )
+        || !is_hiragana(before)
+}
+
+/// True when `phrase` occurs at a text/token boundary and satisfies `accept(abs)`.
+fn kana_phrase_at_boundary_with<F>(text: &str, phrase: &str, mut accept: F) -> bool
+where
+    F: FnMut(usize) -> bool,
+{
     if phrase.is_empty() {
         return false;
     }
-    let is_particle_boundary = |c: char| {
-        matches!(
-            c,
-            'は' | 'が' | 'を' | 'も' | 'に' | 'へ' | 'で' | 'と' | 'や' | 'の'
-        )
-    };
     let mut search_from = 0;
     while let Some(rel) = text[search_from..].find(phrase) {
         let abs = search_from + rel;
-        let at_boundary = if abs == 0 {
-            true
-        } else {
-            let before = text[..abs].chars().next_back().unwrap_or('\0');
-            is_jp_punctuation(before)
-                || is_particle_boundary(before)
-                || !is_hiragana(before)
-        };
-        if at_boundary {
+        if is_kana_boundary_at(text, abs) && accept(abs) {
             return true;
         }
         let step = phrase.chars().next().map(|c| c.len_utf8()).unwrap_or(1);
@@ -1905,10 +1942,16 @@ fn kana_phrase_at_boundary(text: &str, phrase: &str) -> bool {
     false
 }
 
+/// True when `phrase` occurs at a text/token boundary (sentence start, punctuation,
+/// space, or particle), not mid-word hiragana (e.g. ん+なにか inside みんなにか…).
+fn kana_phrase_at_boundary(text: &str, phrase: &str) -> bool {
+    kana_phrase_at_boundary_with(text, phrase, |_| true)
+}
+
 /// Kana nouns ending in な that commonly take に+か/も; a particle-boundary
 /// `なにか`/`なにも` match inside them is 〜に…, not indefinite 何*.
-/// Keep only おとな — do not list はな (breaks topic は + なに*).
-const NANI_KANA_FALSE_STEMS: &[&str] = &["おとな"];
+/// Keep only safe stems — do not list はな (breaks topic は + なに*).
+const NANI_KANA_FALSE_STEMS: &[&str] = &["おとな", "ひらがな"];
 
 /// Char-safe: `abs` is a char boundary from `find`. True when the match is
 /// really `<stem ending in な> + に…` rather than indefinite なに*.
@@ -1924,38 +1967,12 @@ fn kana_nani_false_stem_at(text: &str, abs: usize, phrase: &str) -> bool {
     false
 }
 
-/// Kana-fallback なにか / なにも: boundary match, deny-list stems, not なにもかも.
+/// Kana-fallback なにか / なにも: boundary match, deny-list stems, per-occurrence なにもかも exclusion.
 fn kana_nani_phrase_at_boundary(text: &str, phrase: &str) -> bool {
-    if phrase.is_empty() {
-        return false;
-    }
-    if phrase == "なにも" && text.contains("なにもかも") {
-        return false;
-    }
-    let is_particle_boundary = |c: char| {
-        matches!(
-            c,
-            'は' | 'が' | 'を' | 'も' | 'に' | 'へ' | 'で' | 'と' | 'や' | 'の'
-        )
-    };
-    let mut search_from = 0;
-    while let Some(rel) = text[search_from..].find(phrase) {
-        let abs = search_from + rel;
-        let at_boundary = if abs == 0 {
-            true
-        } else {
-            let before = text[..abs].chars().next_back().unwrap_or('\0');
-            is_jp_punctuation(before)
-                || is_particle_boundary(before)
-                || !is_hiragana(before)
-        };
-        if at_boundary && !kana_nani_false_stem_at(text, abs, phrase) {
-            return true;
-        }
-        let step = phrase.chars().next().map(|c| c.len_utf8()).unwrap_or(1);
-        search_from = abs + step;
-    }
-    false
+    kana_phrase_at_boundary_with(text, phrase, |abs| {
+        let is_nanimo_kamo = phrase == "なにも" && text[abs..].starts_with("なにもかも");
+        !is_nanimo_kamo && !kana_nani_false_stem_at(text, abs, phrase)
+    })
 }
 
 fn kana_char_to_hiragana(c: char) -> char {
@@ -4144,10 +4161,35 @@ mod tests {
         check_no_match("おとなにかいました。", "何か");
         check_match("きょうはなにかたべた？", "何か");
         check_match("だれかいますか。", "誰か");
-        check_match("だれもいません。", "誰も");
         check_no_match("よだれかけを買いました。", "誰か");
         check_no_match("なだれもありました。", "誰も");
-        check_match("だれかいますか。", "誰か");
+        // C20: per-occurrence なにもかも exclusion
+        check_match("なにもかもわすれた。なにもしない。", "何も");
+        check_no_match("なにもかも忘れました。", "何も");
+        // C21: kana fallback parity for 誰も / 何も + kanji particle-inserted 何も
+        check_match("だれとも話しませんでした。", "誰も");
+        check_match("だれからも連絡がありません。", "誰も");
+        check_match("だれへも送りませんでした。", "誰も");
+        check_match("いいえ、なんにも食べませんでした。", "何も");
+        check_match("何にも使いません。", "何も");
+        check_match("何とも思いません。", "何も");
+        check_no_match("何でも食べます。", "何も");
+        // だけど / だけれど(も) / だが / なので after pronoun, explanatory ん, and ます expressions
+        check_match("質問があるんだけど、今いいですか。", "けど");
+        check_match("学生なんだけど、割引はありますか。", "けど");
+        check_match("質問があるんだけれど、今いいですか。", "けど");
+        check_match("これだけど、高いです。", "けど");
+        check_match("質問があるんだが、今いいですか。", "が");
+        check_match("これだが、高い。", "が");
+        check_match("これなので、高いです。", "なので");
+        check_match("私なので、大丈夫です。", "なので");
+        check_match("お願いしますが、いいですか。", "が");
+        // Trailing contrastive が without 。
+        check_match("雨が降っていますが", "が");
+        check_match("高いですが", "が");
+        // どこか vs どこから
+        check_match("週末はどこかへ行きたいです。", "どこか");
+        check_no_match("どこから来ましたか。", "どこか");
         check_match("生活が大変なわけではありません。", "わけではない");
         check_match("遅れるわけにはいきません。", "わけにはいかない");
         check_match("日本へ行きたいです。", "たい");
@@ -4262,6 +4304,7 @@ mod tests {
         check_no_match("市内のホテルに泊まる。", "しない"); // 市内 reading しない
         check_no_match("やけどが痛いです。", "けど");
         check_no_match("田中さんが来ました。", "ですが");
+        check_no_match("田中さんが来ました。", "が");
         check_no_match("本があります。", "が");
         check_no_match("彼が好きです。", "けど");
         check_no_match("家のでんわは古いです。", "ので");
@@ -4269,12 +4312,19 @@ mod tests {
         check_no_match("静かなのです。", "なので");
         check_no_match("歩くので運動になります。", "のです");
         check_no_match("歩くのでも楽しいです。", "ので");
+        check_no_match("静かなのでも大丈夫です。", "なので");
+        check_no_match("行くのでした。", "ので");
+        check_no_match("静かなのでした。", "なので");
+        check_no_match("行くのでしょう。", "ので");
+        check_no_match("雨なのでしょう。", "なので");
         check_no_match("そのつもりではありません。", "つもりだ");
         check_no_match("何回日本へ行きましたか。", "何か");
         check_no_match("何もかも忘れました。", "何も");
         check_no_match("みんなにかさをかしました。", "何か");
         check_no_match("みんなにもはなしました。", "何も");
         check_no_match("おとなにもこどもにも人気です。", "何も");
+        check_no_match("ひらがなにもなれました。", "何も");
+        check_no_match("漢字をひらがなにかえます。", "何か");
         check_no_match("誰が来ましたか。", "誰か");
         check_no_match("誰でもできます。", "誰も");
         check_no_match("どこもきれいです。", "どこにも");

@@ -111,7 +111,7 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert_eq!(passage_count as usize, SEED_PASSAGES.len());
     assert_eq!(conj_count as usize, SEED_CONJUGATIONS.len());
 
-    // Curriculum units + placement contract (116 placed existing, 6 sketch unplaced).
+    // Curriculum units + placement contract (120 placed existing, 6 sketch unplaced).
     let units_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM units")
         .fetch_one(&pool)
         .await

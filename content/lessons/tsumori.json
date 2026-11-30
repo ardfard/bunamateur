@@ -173,7 +173,7 @@
     {
       "ruby": "[夏休|なつやす]みは[国|くに]へ[帰|かえ]らないつもりです。",
       "english": "I intend not to go back to my country for summer vacation.",
-      "note": "polite · simple N5 vocabulary"
+      "note": "polite · negative intention"
     }
   ],
   "dialogue": [
@@ -256,8 +256,7 @@
       "ない-form (Dojo)"
     ],
     "next": [
-      "koto-ni-suru",
-      "contrast-kara-node"
+      "koto-ni-suru"
     ]
   },
   "lesson_version": 2

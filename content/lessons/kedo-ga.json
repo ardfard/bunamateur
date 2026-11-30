@@ -63,7 +63,7 @@
       "example_en": "Teacher, I have a question …"
     }
   ],
-  "register_context": "けど is the everyday conversational choice; が is a little more formal or written. Both can follow polite clauses. すみませんが and 〜んですが are common softeners in natural speech. 〜んですが is often the most natural soft opening; 〜ますけど is fine too, but plainer. A sentence-final けど… can trail off politely, but do not build drills around it yet.",
+  "register_context": "けど is the everyday conversational choice; が is a little more formal or written. Both can follow polite clauses. すみませんが and 〜んですが are common softeners in natural speech. 〜んですが is often the most natural soft opening; 〜ますけど is fine too, but plainer. A sentence-final けど… can also trail off softly in conversation, which you will practice more later.",
   "mistakes": [
     {
       "wrong_ruby": "[私|わたし]は[学生|がくせい]けど、[毎日|まいにち]アルバイトをしています。",
@@ -228,7 +228,7 @@
         "降るだけど"
       ],
       "answer_idx": 0,
-      "why": "This careful style card cues polite verb + が."
+      "why": "In a formal or careful style, polite verb + が (降っていますが) is the natural contrast."
     },
     {
       "prompt": "Fix the mistake: この[店|みせ]は[高|たか]いだけど、[人気|にんき]です。",
