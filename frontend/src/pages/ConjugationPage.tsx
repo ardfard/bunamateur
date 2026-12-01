@@ -1,11 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { ArrowRight, CheckCircle2, Flame, Keyboard, Swords, Volume2, XCircle } from 'lucide-react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { AlertTriangle, ArrowRight, CheckCircle2, Flame, Keyboard, RefreshCw, Swords, Volume2, XCircle } from 'lucide-react'
 import { api } from '../api'
 import { ConfettiBurst, FloatingReward, HankoStamp } from '../components/DelightEffects'
 import type { ConjugationItem } from '../types'
 import { applyImeWithCursor, toKanaLive, type ImeMode } from '../utils/romaji'
 import { playSfx } from '../utils/sfx'
-import { speakJapanese } from '../utils/speech'
+import { speakJapanese, stopJapaneseAudio } from '../utils/speech'
 
 const FORM_FILTERS = [
   ['all', 'All Forms'],
@@ -34,6 +34,9 @@ function getImeLabel(mode: ImeMode): string {
 export const ConjugationPage: React.FC = () => {
   const [formFilter, setFormFilter] = useState('all')
   const [items, setItems] = useState<ConjugationItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const [idx, setIdx] = useState(0)
   const [input, setInput] = useState('')
   const [imeMode, setImeMode] = useState<ImeMode>('hiragana')
@@ -53,7 +56,7 @@ export const ConjugationPage: React.FC = () => {
   const shakeRafRef = useRef<number | null>(null)
   const celebratedBestInRunRef = useRef(false)
 
-  const cancelShakeAnimation = () => {
+  const cancelShakeAnimation = useCallback(() => {
     if (shakeRafRef.current !== null) {
       window.cancelAnimationFrame(shakeRafRef.current)
       shakeRafRef.current = null
@@ -62,33 +65,88 @@ export const ConjugationPage: React.FC = () => {
       window.clearTimeout(shakeTimerRef.current)
       shakeTimerRef.current = null
     }
-  }
+  }, [])
+
+  const handleNext = useCallback(() => {
+    stopJapaneseAudio()
+    cancelShakeAnimation()
+    setChecked(null)
+    setInput('')
+    setShaking(false)
+    setBurstKey(0)
+    setReward({ key: 0, label: '', tone: 'matcha' })
+    setIdx((i) => i + 1)
+  }, [cancelShakeAnimation])
 
   useEffect(() => {
     return () => {
+      stopJapaneseAudio()
       cancelShakeAnimation()
     }
-  }, [])
+  }, [cancelShakeAnimation])
 
   useEffect(() => {
+    let active = true
+    stopJapaneseAudio()
     cancelShakeAnimation()
     celebratedBestInRunRef.current = false
-    api.getConjugations(formFilter).then((list) => {
-      // Shuffle lightly for fresh drilling
-      const shuffled = [...list].sort(() => Math.random() - 0.5)
-      setItems(shuffled)
-      setIdx(0)
-      setInput('')
-      setChecked(null)
-      setShaking(false)
-      setBurstKey(0)
-      setReward({ key: 0, label: '', tone: 'matcha' })
-    })
-  }, [formFilter])
+    setLoading(true)
+    setError(null)
+    api
+      .getConjugations(formFilter)
+      .then((list) => {
+        if (!active) return
+        // Shuffle lightly for fresh drilling
+        const shuffled = [...list].sort(() => Math.random() - 0.5)
+        setItems(shuffled)
+        setIdx(0)
+        setInput('')
+        setChecked(null)
+        setShaking(false)
+        setBurstKey(0)
+        setReward({ key: 0, label: '', tone: 'matcha' })
+      })
+      .catch((err) => {
+        if (!active) return
+        setItems([])
+        setError(err instanceof Error ? err.message : 'Failed to load conjugation drills.')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [formFilter, reloadKey, cancelShakeAnimation])
 
   useEffect(() => {
     if (!checked) inputRef.current?.focus()
   }, [idx, checked])
+
+  useEffect(() => {
+    if (!checked) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.isComposing || isComposingRef.current) return
+      if (document.querySelector('[aria-modal="true"]')) return
+      const activeEl = document.activeElement as HTMLElement | null
+      if (
+        activeEl &&
+        (activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.tagName === 'BUTTON' ||
+          activeEl.tagName === 'A' ||
+          activeEl.isContentEditable)
+      ) {
+        return
+      }
+      e.preventDefault()
+      handleNext()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [checked, handleNext])
 
   const current = items[idx % Math.max(1, items.length)]
 
@@ -135,13 +193,7 @@ export const ConjugationPage: React.FC = () => {
     e.preventDefault()
     if (!current || isComposingRef.current) return
     if (checked) {
-      cancelShakeAnimation()
-      setChecked(null)
-      setInput('')
-      setShaking(false)
-      setBurstKey(0)
-      setReward({ key: 0, label: '', tone: 'matcha' })
-      setIdx((i) => i + 1)
+      handleNext()
       return
     }
     const finalAns = toKanaLive(input, imeMode, true).trim()
@@ -244,7 +296,59 @@ export const ConjugationPage: React.FC = () => {
       </div>
 
       {/* Drill Card */}
-      {current && (
+      {loading ? (
+        <div
+          className="rounded-2xl border px-6 py-14 text-center text-sm"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+            color: 'var(--text-muted)',
+          }}
+        >
+          Loading conjugation drills...
+        </div>
+      ) : error ? (
+        <div
+          className="flex flex-col items-center gap-3 rounded-2xl border px-6 py-12 text-center"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--accent-vermilion)',
+          }}
+        >
+          <div
+            className="flex h-10 w-10 items-center justify-center rounded-xl"
+            style={{
+              backgroundColor: 'var(--accent-vermilion-soft)',
+              color: 'var(--accent-vermilion)',
+            }}
+          >
+            <AlertTriangle className="h-5 w-5" />
+          </div>
+          <div className="text-sm font-semibold" style={{ color: 'var(--accent-vermilion)' }}>
+            {error}
+          </div>
+          <button
+            type="button"
+            onClick={() => setReloadKey((k) => k + 1)}
+            className="btn-tactile inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+            style={{ backgroundColor: 'var(--accent-vermilion)' }}
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Retry
+          </button>
+        </div>
+      ) : !current ? (
+        <div
+          className="rounded-2xl border px-6 py-14 text-center text-sm"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+            color: 'var(--text-secondary)',
+          }}
+        >
+          No conjugation drills available for this form.
+        </div>
+      ) : (
         <div
           key={`${idx}-${current.id}`}
           className="relative animate-card-enter flex flex-col items-center gap-6 rounded-2xl border px-6 py-10 text-center sm:px-12"

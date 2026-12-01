@@ -676,3 +676,162 @@ fn test_lesson_loader_validator_and_api_json_shape() {
     let bad = r#"{"meaning":"x","gist":"","formation":{"columns":["a"],"rows":[["b"]],"note":""},"explanation":"e","senses":[],"register_context":"","mistakes":[],"contrasts":[],"examples":[],"dialogue":[],"checks":[],"related":{}}"#;
     assert!(parse_lesson_json("bad", bad).is_err());
 }
+
+fn build_offline_app_state(rate_limits: RateLimitConfig) -> bunamateur::db::AppState {
+    use bunamateur::{
+        db::AppState,
+        email::{DEFAULT_APP_PUBLIC_URL, DEFAULT_EMAIL_FROM, NoopLogEmailSender},
+        oauth::GoogleOAuthConfig,
+        wanikani::DEFAULT_WK_API_BASE,
+    };
+    use sqlx::postgres::PgPoolOptions;
+    use std::sync::Arc;
+    use std::sync::atomic::AtomicU64;
+
+    let pool = PgPoolOptions::new()
+        .connect_lazy("postgres://offline:unused@127.0.0.1:5432/offline_unused")
+        .expect("lazy PgPool should construct without network I/O");
+    let security = SecurityConfig {
+        allowed_origins: vec!["https://app.bunamateur.test".to_string()],
+        cookie_secure: false,
+        session_ttl_days: 7,
+        trust_proxy: false,
+        rate_limits: rate_limits.clone(),
+    };
+    AppState {
+        pool,
+        cipher: TokenCipher::generate_ephemeral(),
+        security,
+        rate_limiter: RateLimiter::new(rate_limits, false),
+        mailer: Arc::new(NoopLogEmailSender::new(DEFAULT_EMAIL_FROM.to_string())),
+        app_public_url: DEFAULT_APP_PUBLIC_URL.to_string(),
+        google_oauth: GoogleOAuthConfig::default(),
+        wk_api_base_url: DEFAULT_WK_API_BASE.to_string(),
+        wk_sync_inflight: Arc::new(tokio::sync::Mutex::new(HashMap::new())),
+        wk_sync_gen: Arc::new(AtomicU64::new(0)),
+        audio: AudioService::new(AudioConfig::default()),
+        metrics: MetricsRegistry::new(),
+    }
+}
+
+#[tokio::test]
+async fn test_api_router_fallback_returns_json_404_not_spa_html() {
+    let state = build_offline_app_state(RateLimitConfig::default());
+    let api = bunamateur::routes::api_router(&state);
+    let app = Router::new()
+        .nest("/api", api)
+        .fallback(|| async {
+            (
+                StatusCode::OK,
+                [(header::CONTENT_TYPE, "text/html; charset=utf-8")],
+                "<!doctype html><title>SPA</title>",
+            )
+        })
+        .with_state(state);
+
+    // Unknown /api/* path must return 404 JSON, never the HTML SPA fallback
+    let api_404 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/nonexistent")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(api_404.status(), StatusCode::NOT_FOUND);
+    let ct = api_404
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    assert!(
+        ct.contains("application/json"),
+        "expected JSON content-type for /api/nonexistent, got {ct:?}"
+    );
+    let body_bytes = axum::body::to_bytes(api_404.into_body(), 64 * 1024)
+        .await
+        .unwrap();
+    let payload: serde_json::Value = serde_json::from_slice(&body_bytes).unwrap();
+    assert_eq!(payload["error"], "API endpoint not found");
+
+    // Non-API path still hits SPA fallback
+    let spa_resp = app
+        .oneshot(
+            Request::builder()
+                .uri("/grammar/te-iru")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(spa_resp.status(), StatusCode::OK);
+}
+
+#[tokio::test]
+async fn test_account_change_password_uses_auth_rate_limit_and_body_limit() {
+    let rate_limits = RateLimitConfig {
+        auth: RateLimitRule {
+            max_requests: 2,
+            window: Duration::from_secs(60),
+        },
+        wanikani: RateLimitRule {
+            max_requests: 5,
+            window: Duration::from_secs(60),
+        },
+        general: RateLimitRule {
+            max_requests: 50,
+            window: Duration::from_secs(60),
+        },
+    };
+    let state = build_offline_app_state(rate_limits);
+    let api = bunamateur::routes::api_router(&state);
+    let app = Router::new().nest("/api", api).with_state(state);
+
+    // Oversized body (> AUTH_BODY_LIMIT_BYTES) with Content-Length is rejected with 413 Payload Too Large
+    let big_body = "a".repeat(AUTH_BODY_LIMIT_BYTES + 256);
+    let r1 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/account/change-password")
+                .header(header::CONTENT_TYPE, "application/json")
+                .header(header::CONTENT_LENGTH, big_body.len())
+                .body(Body::from(big_body))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(r1.status(), StatusCode::PAYLOAD_TOO_LARGE);
+
+    // Second request in the auth window reaches AuthUser extractor -> 401 Unauthorized (no cookie)
+    let r2 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/account/change-password")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from("{}"))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(r2.status(), StatusCode::UNAUTHORIZED);
+
+    // Third request exceeds the Auth tier limit (max_requests = 2) -> 429 Too Many Requests
+    let r3 = app
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/account/change-password")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from("{}"))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(r3.status(), StatusCode::TOO_MANY_REQUESTS);
+}

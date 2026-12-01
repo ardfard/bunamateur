@@ -133,9 +133,32 @@ impl Curriculum {
 /// 6. Every `status == existing` slug is in `seeded_slugs`.
 /// 7. No `status == planned` slug collides with `seeded_slugs`.
 /// 8. Every seeded slug appears exactly once among Existing teaching-order points or sketch.existing.
+/// 9. Every seeded point's curriculum `level` (or `sketch[].level`) matches its catalog `jlpt_level`.
 pub fn validate_curriculum(
     curriculum: &Curriculum,
     seeded_slugs: &HashSet<&str>,
+) -> Result<(), Vec<String>> {
+    let catalog_levels: HashMap<&str, &str> = crate::seed_data_extra::all_seed_grammar()
+        .into_iter()
+        .map(|g| (g.slug, g.jlpt_level))
+        .collect();
+    validate_curriculum_inner(curriculum, seeded_slugs, &catalog_levels)
+}
+
+/// Validate curriculum structure, coverage, and JLPT level agreement against an explicit
+/// `slug -> jlpt_level` map (useful in tests and fixtures).
+pub fn validate_curriculum_with_levels(
+    curriculum: &Curriculum,
+    seeded_levels: &HashMap<&str, &str>,
+) -> Result<(), Vec<String>> {
+    let seeded_slugs: HashSet<&str> = seeded_levels.keys().copied().collect();
+    validate_curriculum_inner(curriculum, &seeded_slugs, seeded_levels)
+}
+
+fn validate_curriculum_inner(
+    curriculum: &Curriculum,
+    seeded_slugs: &HashSet<&str>,
+    seeded_levels: &HashMap<&str, &str>,
 ) -> Result<(), Vec<String>> {
     let mut errors = Vec::new();
     let order = curriculum.teaching_order();
@@ -227,11 +250,21 @@ pub fn validate_curriculum(
     }
 
     for point in &order {
-        if point.status == PointStatus::Existing && !seeded_slugs.contains(point.slug.as_str()) {
-            errors.push(format!(
-                "existing curriculum slug '{}' is not in seeded_slugs",
-                point.slug
-            ));
+        if point.status == PointStatus::Existing {
+            if !seeded_slugs.contains(point.slug.as_str()) {
+                errors.push(format!(
+                    "existing curriculum slug '{}' is not in seeded_slugs",
+                    point.slug
+                ));
+            }
+            if let Some(&seed_level) = seeded_levels.get(point.slug.as_str())
+                && point.level != seed_level
+            {
+                errors.push(format!(
+                    "JLPT level mismatch for '{}': curriculum has '{}' but seed has '{}'",
+                    point.slug, point.level, seed_level
+                ));
+            }
         }
         if point.status == PointStatus::Planned && seeded_slugs.contains(point.slug.as_str()) {
             errors.push(format!(
@@ -240,11 +273,22 @@ pub fn validate_curriculum(
             ));
         }
     }
-    for slug in curriculum.sketch_existing_slugs() {
-        if !seeded_slugs.contains(slug) {
-            errors.push(format!(
-                "sketch.existing slug '{slug}' is not in seeded_slugs"
-            ));
+    for sketch in &curriculum.sketch {
+        for point in &sketch.existing {
+            let slug = point.slug.as_str();
+            if !seeded_slugs.contains(slug) {
+                errors.push(format!(
+                    "sketch.existing slug '{slug}' is not in seeded_slugs"
+                ));
+            }
+            if let Some(&seed_level) = seeded_levels.get(slug)
+                && sketch.level != seed_level
+            {
+                errors.push(format!(
+                    "JLPT level mismatch for sketch '{}': curriculum has '{}' but seed has '{}'",
+                    slug, sketch.level, seed_level
+                ));
+            }
         }
     }
 
@@ -659,6 +703,34 @@ mod tests {
         assert!(
             errs.iter().any(|e| e.contains("not strictly greater")),
             "expected non-increasing point sort_order, got: {errs:?}"
+        );
+    }
+
+    #[test]
+    fn fails_on_jlpt_level_mismatch() {
+        let curriculum = parse_curriculum(minimal_valid_json()).unwrap();
+        let seeded_levels: HashMap<&str, &str> =
+            [("a", "N4"), ("b", "N5"), ("c", "N1")].into_iter().collect();
+        let errs = validate_curriculum_with_levels(&curriculum, &seeded_levels).unwrap_err();
+        assert!(
+            errs.iter()
+                .any(|e| e.contains("JLPT level mismatch for 'a'") && e.contains("N5") && e.contains("N4")),
+            "expected teaching-order JLPT mismatch error, got: {errs:?}"
+        );
+        assert!(
+            errs.iter()
+                .any(|e| e.contains("JLPT level mismatch for sketch 'c'") && e.contains("N2") && e.contains("N1")),
+            "expected sketch JLPT mismatch error, got: {errs:?}"
+        );
+
+        // Also verify validate_curriculum catches a mutated level against the real catalog.
+        let mut real = load_curriculum().unwrap();
+        let seeded = seeded_from_catalog();
+        real.units[0].points[0].level = "N1".into();
+        let real_errs = validate_curriculum(&real, &seeded).unwrap_err();
+        assert!(
+            real_errs.iter().any(|e| e.contains("JLPT level mismatch")),
+            "expected real curriculum JLPT mismatch error, got: {real_errs:?}"
         );
     }
 }

@@ -41,7 +41,7 @@ ssh "${ssh_opts[@]}" "$host" bash -s -- "$root" "$release" <<'EOF'
 set -euo pipefail
 root=$1 release=$2
 [[ -x $release/bunamateur ]] || { echo "no binary at $release" >&2; exit 1; }
-port=$(grep -E '^PORT=' "$root/.env" | cut -d= -f2-); port=${port:-8040}
+port=$(grep -E '^PORT=' "$root/.env" | cut -d= -f2- || true); port=${port:-8040}
 prev=$(readlink -f "$root/current" 2>/dev/null || true)
 
 activate() { ln -sfn "$1" "$root/current"; sudo systemctl restart bunamateur; }

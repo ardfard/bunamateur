@@ -10,7 +10,7 @@ use axum::{
 use serde_json::json;
 use std::{
     collections::HashMap,
-    net::SocketAddr,
+    net::{IpAddr, Ipv6Addr, SocketAddr},
     sync::{Arc, Mutex},
     time::{Duration, Instant},
 };
@@ -82,10 +82,65 @@ pub fn default_allowed_origins() -> Vec<String> {
     ]
 }
 
+fn is_local_host(host: &str) -> bool {
+    let trimmed = host.trim();
+    let unbracketed = trimmed
+        .strip_prefix('[')
+        .and_then(|s| s.strip_suffix(']'))
+        .unwrap_or(trimmed);
+    unbracketed.eq_ignore_ascii_case("localhost")
+        || unbracketed
+            .parse::<IpAddr>()
+            .is_ok_and(|ip| ip.is_loopback())
+}
+
+fn format_client_ip(ip: IpAddr) -> String {
+    match ip {
+        IpAddr::V4(v4) => v4.to_string(),
+        IpAddr::V6(v6) => {
+            if let Some(v4) = v6.to_ipv4_mapped() {
+                v4.to_string()
+            } else {
+                let s = v6.segments();
+                let prefix = Ipv6Addr::new(s[0], s[1], s[2], s[3], 0, 0, 0, 0);
+                format!("{prefix}/64")
+            }
+        }
+    }
+}
+
+fn resolve_is_production(app_env: Option<&str>, rust_env: Option<&str>) -> bool {
+    let resolved = app_env
+        .map(str::trim)
+        .filter(|v| !v.is_empty())
+        .or_else(|| rust_env.map(str::trim).filter(|v| !v.is_empty()));
+    resolved
+        .map(|v| v.eq_ignore_ascii_case("production"))
+        .unwrap_or(false)
+}
+
+fn resolve_cookie_secure(
+    cookie_secure_env: Option<&str>,
+    is_production: bool,
+    is_local_host: bool,
+) -> bool {
+    match cookie_secure_env.map(str::trim).filter(|v| !v.is_empty()) {
+        Some(v) => matches!(v.to_ascii_lowercase().as_str(), "1" | "true" | "yes"),
+        None => is_production || !is_local_host,
+    }
+}
+
 impl SecurityConfig {
     pub fn from_env(host: &str) -> Result<Self> {
-        let allowed_origins = match std::env::var("ALLOWED_ORIGINS") {
-            Ok(raw) if !raw.trim().is_empty() => {
+        Self::from_env_with(host, |k| std::env::var(k).ok())
+    }
+
+    fn from_env_with<F>(host: &str, get_env: F) -> Result<Self>
+    where
+        F: Fn(&str) -> Option<String>,
+    {
+        let allowed_origins = match get_env("ALLOWED_ORIGINS") {
+            Some(raw) if !raw.trim().is_empty() => {
                 let origins: Vec<String> = raw
                     .split(',')
                     .map(|s| s.trim().trim_end_matches('/').to_string())
@@ -104,24 +159,21 @@ impl SecurityConfig {
             _ => default_allowed_origins(),
         };
 
-        let is_local_host = host == "127.0.0.1" || host == "localhost" || host == "::1";
-        let is_production = std::env::var("APP_ENV")
-            .or_else(|_| std::env::var("RUST_ENV"))
-            .map(|v| v.eq_ignore_ascii_case("production"))
-            .unwrap_or(false);
+        let is_local = is_local_host(host);
+        let app_env = get_env("APP_ENV");
+        let rust_env = get_env("RUST_ENV");
+        let is_production = resolve_is_production(app_env.as_deref(), rust_env.as_deref());
 
-        let cookie_secure = match std::env::var("COOKIE_SECURE") {
-            Ok(v) => matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes"),
-            Err(_) => is_production || !is_local_host,
-        };
+        let cookie_secure_env = get_env("COOKIE_SECURE");
+        let cookie_secure =
+            resolve_cookie_secure(cookie_secure_env.as_deref(), is_production, is_local);
 
-        let session_ttl_days = std::env::var("SESSION_TTL_DAYS")
-            .ok()
+        let session_ttl_days = get_env("SESSION_TTL_DAYS")
             .and_then(|v| v.trim().parse::<i64>().ok())
             .map(|d| d.clamp(1, 365))
             .unwrap_or(30);
 
-        let trust_proxy = std::env::var("TRUST_PROXY")
+        let trust_proxy = get_env("TRUST_PROXY")
             .map(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes"))
             .unwrap_or(false);
 
@@ -173,20 +225,19 @@ pub enum RateLimitTier {
     General,
 }
 
-impl RateLimitTier {
-    fn as_key(self) -> &'static str {
-        match self {
-            Self::Auth => "auth",
-            Self::WaniKani => "wanikani",
-            Self::General => "general",
-        }
-    }
-}
+const RATE_LIMIT_PRUNE_INTERVAL: Duration = Duration::from_secs(15);
+const RATE_LIMIT_PRUNE_THRESHOLD: usize = 10_000;
+const RATE_LIMIT_MAX_BUCKETS: usize = 50_000;
 
 #[derive(Debug, Clone)]
 struct WindowEntry {
     count: u32,
     window_start: Instant,
+}
+
+struct BucketStore {
+    entries: HashMap<(RateLimitTier, String), WindowEntry>,
+    last_pruned: Instant,
 }
 
 #[derive(Debug, Clone)]
@@ -202,15 +253,40 @@ pub struct RateLimitDecision {
 pub struct RateLimiter {
     config: RateLimitConfig,
     trust_proxy: bool,
-    buckets: Arc<Mutex<HashMap<(String, String), WindowEntry>>>,
+    max_buckets: usize,
+    prune_threshold: usize,
+    prune_interval: Duration,
+    buckets: Arc<Mutex<BucketStore>>,
 }
 
 impl RateLimiter {
     pub fn new(config: RateLimitConfig, trust_proxy: bool) -> Self {
+        Self::with_limits(
+            config,
+            trust_proxy,
+            RATE_LIMIT_MAX_BUCKETS,
+            RATE_LIMIT_PRUNE_THRESHOLD,
+            RATE_LIMIT_PRUNE_INTERVAL,
+        )
+    }
+
+    fn with_limits(
+        config: RateLimitConfig,
+        trust_proxy: bool,
+        max_buckets: usize,
+        prune_threshold: usize,
+        prune_interval: Duration,
+    ) -> Self {
         Self {
             config,
             trust_proxy,
-            buckets: Arc::new(Mutex::new(HashMap::new())),
+            max_buckets: max_buckets.max(1),
+            prune_threshold,
+            prune_interval,
+            buckets: Arc::new(Mutex::new(BucketStore {
+                entries: HashMap::new(),
+                last_pruned: Instant::now(),
+            })),
         }
     }
 
@@ -225,24 +301,61 @@ impl RateLimiter {
     pub fn check(&self, tier: RateLimitTier, client_key: &str) -> RateLimitDecision {
         let rule = self.rule_for(tier);
         let now = Instant::now();
+        let max_window = self
+            .config
+            .auth
+            .window
+            .max(self.config.wanikani.window)
+            .max(self.config.general.window);
+
         let mut guard = self
             .buckets
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
 
-        // Opportunistic pruning to keep memory bounded under high cardinality
-        if guard.len() > 10_000 {
-            let max_window = self
-                .config
-                .auth
-                .window
-                .max(self.config.wanikani.window)
-                .max(self.config.general.window);
-            guard.retain(|_, entry| now.duration_since(entry.window_start) < max_window);
+        // Time-throttled opportunistic pruning to avoid O(N^2) lockups under high cardinality
+        if guard.entries.len() > self.prune_threshold
+            && now.duration_since(guard.last_pruned) >= self.prune_interval
+        {
+            guard
+                .entries
+                .retain(|_, entry| now.duration_since(entry.window_start) < max_window);
+            guard.last_pruned = now;
         }
 
-        let key = (tier.as_key().to_string(), client_key.to_string());
-        let entry = guard.entry(key).or_insert(WindowEntry {
+        let key = (tier, client_key.to_string());
+        if !guard.entries.contains_key(&key) && guard.entries.len() >= self.max_buckets {
+            // Reclaim expired entries first
+            guard
+                .entries
+                .retain(|_, entry| now.duration_since(entry.window_start) < max_window);
+            guard.last_pruned = now;
+
+            // If still at/over capacity, batch-evict entries with the lowest request count
+            // (tie-breaking by oldest window_start) so actively throttled abusive IPs are not
+            // evicted before idle single-request entries.
+            if guard.entries.len() >= self.max_buckets {
+                let mut candidates: Vec<((RateLimitTier, String), u32, Instant)> = guard
+                    .entries
+                    .iter()
+                    .map(|(k, v)| (k.clone(), v.count, v.window_start))
+                    .collect();
+                let batch = (self.max_buckets / 10).max(1);
+                let to_evict = (guard.entries.len() + 1)
+                    .saturating_sub(self.max_buckets)
+                    .max(batch)
+                    .min(candidates.len());
+                if to_evict > 0 {
+                    let pivot = to_evict - 1;
+                    candidates.select_nth_unstable_by_key(pivot, |(_, count, ts)| (*count, *ts));
+                    for (evict_key, _, _) in candidates.into_iter().take(to_evict) {
+                        guard.entries.remove(&evict_key);
+                    }
+                }
+            }
+        }
+
+        let entry = guard.entries.entry(key).or_insert(WindowEntry {
             count: 0,
             window_start: now,
         });
@@ -254,7 +367,9 @@ impl RateLimiter {
         }
 
         if entry.count >= rule.max_requests {
-            let remaining_window = rule.window.saturating_sub(now.duration_since(entry.window_start));
+            let remaining_window = rule
+                .window
+                .saturating_sub(now.duration_since(entry.window_start));
             let retry_after_secs = remaining_window.as_secs().max(1);
             return RateLimitDecision {
                 allowed: false,
@@ -275,21 +390,30 @@ impl RateLimiter {
 
     pub fn extract_client_key(&self, headers: &HeaderMap, peer: Option<SocketAddr>) -> String {
         if self.trust_proxy {
-            if let Some(xff) = headers.get("x-forwarded-for").and_then(|v| v.to_str().ok())
-                && let Some(first) = xff.split(',').next().map(str::trim)
-                && !first.is_empty()
+            // Take the rightmost non-empty entry in X-Forwarded-For (appended by our trusted
+            // reverse proxy) and require it to parse as a valid IP address so clients cannot
+            // spoof leftmost entries or inject arbitrary strings.
+            if let Some(rightmost) = headers
+                .get_all("x-forwarded-for")
+                .iter()
+                .rev()
+                .filter_map(|v| v.to_str().ok())
+                .flat_map(|raw| raw.rsplit(','))
+                .map(str::trim)
+                .find(|s| !s.is_empty())
+                && let Ok(ip) = rightmost.parse::<IpAddr>()
             {
-                return first.to_string();
+                return format_client_ip(ip);
             }
-            if let Some(real_ip) = headers.get("x-real-ip").and_then(|v| v.to_str().ok()) {
-                let trimmed = real_ip.trim();
-                if !trimmed.is_empty() {
-                    return trimmed.to_string();
-                }
+
+            if let Some(real_ip) = headers.get("x-real-ip").and_then(|v| v.to_str().ok())
+                && let Ok(ip) = real_ip.trim().parse::<IpAddr>()
+            {
+                return format_client_ip(ip);
             }
         }
 
-        peer.map(|addr| addr.ip().to_string())
+        peer.map(|addr| format_client_ip(addr.ip()))
             .unwrap_or_else(|| "local".to_string())
     }
 }
@@ -493,5 +617,228 @@ mod tests {
             .unwrap();
         assert_eq!(rate_limited.status(), StatusCode::TOO_MANY_REQUESTS);
         assert!(rate_limited.headers().get(header::RETRY_AFTER).is_some());
+    }
+
+    #[test]
+    fn extract_client_key_uses_rightmost_valid_xff_and_rejects_invalid_values() {
+        let peer: SocketAddr = "10.0.0.5:43210".parse().unwrap();
+        let trusted = RateLimiter::new(RateLimitConfig::default(), true);
+        let untrusted = RateLimiter::new(RateLimitConfig::default(), false);
+
+        // Rightmost XFF wins over client-spoofed leftmost IP
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            "x-forwarded-for",
+            HeaderValue::from_static("1.1.1.1, 198.51.100.7, 203.0.113.42"),
+        );
+        assert_eq!(
+            trusted.extract_client_key(&headers, Some(peer)),
+            "203.0.113.42"
+        );
+        // Untrusted proxy ignores XFF completely
+        assert_eq!(
+            untrusted.extract_client_key(&headers, Some(peer)),
+            "10.0.0.5"
+        );
+
+        // Aggregates IPv6 addresses to their /64 prefix
+        let mut ipv6_headers = HeaderMap::new();
+        ipv6_headers.insert(
+            "x-forwarded-for",
+            HeaderValue::from_static("1.2.3.4, 2001:0db8::0001, "),
+        );
+        assert_eq!(
+            trusted.extract_client_key(&ipv6_headers, Some(peer)),
+            "2001:db8::/64"
+        );
+
+        // Invalid rightmost XFF does NOT fall back to spoofed leftmost XFF; falls back to peer
+        let mut bad_xff = HeaderMap::new();
+        bad_xff.insert(
+            "x-forwarded-for",
+            HeaderValue::from_static("1.2.3.4, not-a-valid-ip"),
+        );
+        assert_eq!(trusted.extract_client_key(&bad_xff, Some(peer)), "10.0.0.5");
+
+        // Invalid XFF + valid X-Real-IP uses X-Real-IP
+        bad_xff.insert("x-real-ip", HeaderValue::from_static("192.0.2.99"));
+        assert_eq!(
+            trusted.extract_client_key(&bad_xff, Some(peer)),
+            "192.0.2.99"
+        );
+
+        // Invalid X-Real-IP also falls back to peer
+        let mut bad_real = HeaderMap::new();
+        bad_real.insert("x-real-ip", HeaderValue::from_static("arbitrary-client-str"));
+        assert_eq!(
+            trusted.extract_client_key(&bad_real, Some(peer)),
+            "10.0.0.5"
+        );
+    }
+
+    #[test]
+    fn rate_limiter_enforces_bucket_cap_and_bounded_pruning() {
+        let cfg = RateLimitConfig {
+            auth: RateLimitRule {
+                max_requests: 5,
+                window: Duration::from_secs(60),
+            },
+            wanikani: RateLimitRule {
+                max_requests: 5,
+                window: Duration::from_secs(60),
+            },
+            general: RateLimitRule {
+                max_requests: 5,
+                window: Duration::from_secs(60),
+            },
+        };
+        let max_buckets = 20;
+        let limiter = RateLimiter::with_limits(
+            cfg,
+            false,
+            max_buckets,
+            10,
+            Duration::from_secs(15),
+        );
+
+        for i in 0..100 {
+            let key = format!("198.51.100.{i}");
+            let decision = limiter.check(RateLimitTier::General, &key);
+            assert!(decision.allowed);
+            let len = limiter.buckets.lock().unwrap().entries.len();
+            assert!(
+                len <= max_buckets,
+                "bucket count {len} exceeded hard cap {max_buckets}"
+            );
+        }
+    }
+
+    #[test]
+    fn env_parsing_treats_blank_app_env_and_cookie_secure_as_unset() {
+        let cfg = SecurityConfig::from_env_with("127.0.0.1", |k| match k {
+            "APP_ENV" => Some("".to_string()),
+            "RUST_ENV" => Some("production".to_string()),
+            "COOKIE_SECURE" => Some("   ".to_string()),
+            _ => None,
+        })
+        .unwrap();
+        assert!(
+            cfg.cookie_secure,
+            "blank APP_ENV should fall back to RUST_ENV=production and blank COOKIE_SECURE should stay true"
+        );
+
+        // Explicit non-blank COOKIE_SECURE=false still overrides
+        let explicit_false = SecurityConfig::from_env_with("127.0.0.1", |k| match k {
+            "APP_ENV" => Some("   ".to_string()),
+            "RUST_ENV" => Some("production".to_string()),
+            "COOKIE_SECURE" => Some("false".to_string()),
+            _ => None,
+        })
+        .unwrap();
+        assert!(!explicit_false.cookie_secure);
+
+        // Non-blank APP_ENV=development takes precedence over RUST_ENV=production
+        let dev = SecurityConfig::from_env_with("127.0.0.1", |k| match k {
+            "APP_ENV" => Some("development".to_string()),
+            "RUST_ENV" => Some("production".to_string()),
+            "COOKIE_SECURE" => Some("".to_string()),
+            _ => None,
+        })
+        .unwrap();
+        assert!(!dev.cookie_secure);
+    }
+
+    #[test]
+    fn ipv6_keys_aggregate_to_slash_64_prefix_and_unmap_ipv4() {
+        let trusted = RateLimiter::new(RateLimitConfig::default(), true);
+        let untrusted = RateLimiter::new(RateLimitConfig::default(), false);
+
+        // Two different interface IDs inside the same /64 collide to the same rate-limit key
+        let mut h1 = HeaderMap::new();
+        h1.insert(
+            "x-forwarded-for",
+            HeaderValue::from_static("2001:db8:85a3:0001:1111:2222:3333:4444"),
+        );
+        let mut h2 = HeaderMap::new();
+        h2.insert(
+            "x-forwarded-for",
+            HeaderValue::from_static("2001:db8:85a3:0001:aaaa:bbbb:cccc:dddd"),
+        );
+        let key1 = trusted.extract_client_key(&h1, None);
+        let key2 = trusted.extract_client_key(&h2, None);
+        assert_eq!(key1, "2001:db8:85a3:1::/64");
+        assert_eq!(key1, key2);
+
+        // Distinct /64 stays separate
+        let mut h3 = HeaderMap::new();
+        h3.insert(
+            "x-forwarded-for",
+            HeaderValue::from_static("2001:db8:85a3:0002::1"),
+        );
+        assert_eq!(
+            trusted.extract_client_key(&h3, None),
+            "2001:db8:85a3:2::/64"
+        );
+
+        // Peer IPv6 also aggregates to /64; IPv4-mapped IPv6 unmaps to IPv4
+        let v6_peer: SocketAddr = "[2001:db8:abcd:ef01::99]:54321".parse().unwrap();
+        assert_eq!(
+            untrusted.extract_client_key(&HeaderMap::new(), Some(v6_peer)),
+            "2001:db8:abcd:ef01::/64"
+        );
+        let mapped_peer: SocketAddr = "[::ffff:203.0.113.5]:54321".parse().unwrap();
+        assert_eq!(
+            untrusted.extract_client_key(&HeaderMap::new(), Some(mapped_peer)),
+            "203.0.113.5"
+        );
+    }
+
+    #[test]
+    fn rate_limiter_evicts_low_count_entries_before_actively_throttled_ips() {
+        let cfg = RateLimitConfig {
+            auth: RateLimitRule {
+                max_requests: 3,
+                window: Duration::from_secs(60),
+            },
+            ..RateLimitConfig::default()
+        };
+        let limiter = RateLimiter::with_limits(cfg, false, 10, 5, Duration::from_secs(15));
+
+        // Exhaust the Auth tier for an abusive IP first (oldest window_start, highest count = 3)
+        let abuser = "203.0.113.66";
+        for _ in 0..3 {
+            assert!(limiter.check(RateLimitTier::Auth, abuser).allowed);
+        }
+        assert!(!limiter.check(RateLimitTier::Auth, abuser).allowed);
+
+        // Fill remaining capacity and trigger eviction with idle 1-request IPs
+        for i in 0..15 {
+            let idle_ip = format!("198.51.100.{i}");
+            assert!(limiter.check(RateLimitTier::Auth, &idle_ip).allowed);
+        }
+
+        // The actively throttled abusive IP must still be tracked and blocked
+        assert!(
+            !limiter.check(RateLimitTier::Auth, abuser).allowed,
+            "actively throttled IP must not be evicted before idle 1-request entries"
+        );
+    }
+
+    #[test]
+    fn bracketed_ipv6_loopback_host_is_treated_as_local() {
+        let bracketed = SecurityConfig::from_env_with("[::1]", |_| None).unwrap();
+        assert!(
+            !bracketed.cookie_secure,
+            "HOST=[::1] in dev should be treated as local host so cookie_secure defaults to false"
+        );
+
+        let plain_v6 = SecurityConfig::from_env_with("::1", |_| None).unwrap();
+        assert!(!plain_v6.cookie_secure);
+
+        let public_host = SecurityConfig::from_env_with("0.0.0.0", |_| None).unwrap();
+        assert!(public_host.cookie_secure);
+
+        let bracketed_unspecified = SecurityConfig::from_env_with("[::]", |_| None).unwrap();
+        assert!(bracketed_unspecified.cookie_secure);
     }
 }

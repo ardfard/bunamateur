@@ -36,7 +36,7 @@ import {
 } from '../utils/lessonSteps'
 import { applyImeWithCursor, toKanaLive, type ImeMode } from '../utils/romaji'
 import { playSfx } from '../utils/sfx'
-import { playSentenceAudio } from '../utils/speech'
+import { playSentenceAudio, stopJapaneseAudio } from '../utils/speech'
 
 interface ReviewPageProps {
   initialMode: ReviewMode
@@ -78,6 +78,8 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
 
   const [mode, setMode] = useState<ReviewMode>(initialMode)
   const [jlptFilter, setJlptFilter] = useState('ALL')
+  const [reloadSeq, setReloadSeq] = useState(0)
+  const [queueEpoch, setQueueEpoch] = useState(0)
   const [queue, setQueue] = useState<ReviewQueueItem[]>([])
   const [index, setIndex] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -91,9 +93,16 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   const [shaking, setShaking] = useState(false)
   const [wrappingUp, setWrappingUp] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [undoing, setUndoing] = useState(false)
   const [sessionStats, setSessionStats] = useState({ correct: 0, total: 0 })
-  const [lessonStep, setLessonStep] = useState<LessonStep>('cloze')
-  const [checkPicks, setCheckPicks] = useState<Record<number, number>>({})
+  const [lessonStepState, setLessonStepState] = useState<{
+    cardKey: string
+    step: LessonStep
+  }>({ cardKey: '', step: 'cloze' })
+  const [checkPicksState, setCheckPicksState] = useState<{
+    cardKey: string
+    picks: Record<number, number>
+  }>({ cardKey: '', picks: {} })
   const [combo, setCombo] = useState(0)
   const [burstState, setBurstState] = useState<{
     key: number
@@ -115,6 +124,10 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   const comboBeforeResultRef = useRef(0)
   const shakeTimerRef = useRef<number | null>(null)
   const shakeRafRef = useRef<number | null>(null)
+  const undoFocusTimerRef = useRef<number | null>(null)
+  const mountedRef = useRef(true)
+  const sessionEpochRef = useRef(0)
+  const undoingRef = useRef(false)
 
   const clearShakeTimers = useCallback(() => {
     if (shakeRafRef.current !== null) {
@@ -140,22 +153,51 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
     })
   }, [clearShakeTimers])
 
-  useEffect(() => clearShakeTimers, [clearShakeTimers])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      clearShakeTimers()
+      if (undoFocusTimerRef.current !== null) {
+        window.clearTimeout(undoFocusTimerRef.current)
+        undoFocusTimerRef.current = null
+      }
+      stopJapaneseAudio()
+    }
+  }, [clearShakeTimers])
 
   const selectMode = useCallback(
     (nextMode: ReviewMode) => {
       playSfx('tap')
-      setMode(nextMode)
+      if (nextMode === mode) {
+        setReloadSeq((s) => s + 1)
+      } else {
+        setMode(nextMode)
+      }
       onModeChange?.(nextMode)
     },
-    [onModeChange]
+    [mode, onModeChange]
   )
 
   const loadQueue = useCallback(
-    async (m: ReviewMode, jlpt: string) => {
+    async (targetMode: ReviewMode, jlpt: string) => {
+      sessionEpochRef.current += 1
+      const epoch = sessionEpochRef.current
+      const effectiveJlpt =
+        targetMode === 'cram' || targetMode === 'lesson' ? jlpt : 'ALL'
+
+      stopJapaneseAudio()
       clearShakeTimers()
+      if (undoFocusTimerRef.current !== null) {
+        window.clearTimeout(undoFocusTimerRef.current)
+        undoFocusTimerRef.current = null
+      }
+      undoingRef.current = false
+      setUndoing(false)
+      setSubmitting(false)
       setShaking(false)
       setLoading(true)
+      setQueueEpoch(epoch)
       setIndex(0)
       setResult(null)
       setNuanceShakeHint(null)
@@ -172,13 +214,17 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       setCompleteBurstKey(0)
       celebratedCompleteRef.current = false
       try {
-        const items = await api.getReviews(m, jlpt, 20)
+        const items = await api.getReviews(targetMode, effectiveJlpt, 20)
+        if (!mountedRef.current || epoch !== sessionEpochRef.current) return
         setQueue(items)
       } catch {
+        if (!mountedRef.current || epoch !== sessionEpochRef.current) return
         toast.error('Failed to load review queue.')
         setQueue([])
       } finally {
-        setLoading(false)
+        if (mountedRef.current && epoch === sessionEpochRef.current) {
+          setLoading(false)
+        }
       }
     },
     [clearShakeTimers, toast]
@@ -188,23 +234,41 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
     setMode(initialMode)
   }, [initialMode])
 
-  useEffect(() => {
-    void loadQueue(mode, jlptFilter)
-  }, [mode, jlptFilter, loadQueue])
+  const effectiveJlpt = mode === 'cram' || mode === 'lesson' ? jlptFilter : 'ALL'
 
   useEffect(() => {
-    if (!result && !loading && lessonStep === 'cloze') {
-      inputRef.current?.focus()
-    }
-  }, [index, result, loading, lessonStep])
+    void loadQueue(mode, effectiveJlpt)
+  }, [mode, effectiveJlpt, reloadSeq, loadQueue])
 
   const current = queue[index]
   const hasRichLesson = Boolean(current?.mode === 'lesson' && current.lesson)
+  const activeCardKey = current
+    ? `${current.grammar_id}:${current.sentence_id}:${current.mode}:${Boolean(current.lesson)}`
+    : ''
+  const cardInstanceKey = current ? `${queueEpoch}:${index}:${activeCardKey}` : ''
+  const lessonStep: LessonStep =
+    lessonStepState.cardKey === cardInstanceKey
+      ? lessonStepState.step
+      : initialLessonStep(hasRichLesson)
+  const checkPicks: Record<number, number> =
+    checkPicksState.cardKey === cardInstanceKey ? checkPicksState.picks : {}
   const inLessonPreCloze = hasRichLesson && lessonStep !== 'cloze'
   const checksForStep = current?.lesson?.checks.slice(0, 5) ?? []
   const allChecksAnswered =
     checksForStep.length === 0 ||
     checksForStep.every((_, i) => typeof checkPicks[i] === 'number')
+
+  useEffect(() => {
+    if (!result && !loading && current && lessonStep === 'cloze') {
+      inputRef.current?.focus()
+    }
+  }, [index, result, loading, current, lessonStep])
+
+  useEffect(() => {
+    return () => {
+      stopJapaneseAudio()
+    }
+  }, [cardInstanceKey])
 
   useEffect(() => {
     if (!loading && !current && sessionStats.total > 0 && !celebratedCompleteRef.current) {
@@ -213,18 +277,6 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       setCompleteBurstKey((k) => k + 1)
     }
   }, [loading, current, sessionStats.total])
-
-  // Reset Learn New step when the active queue card changes (not on wrap-up slice)
-  const activeCardKey = current
-    ? `${current.grammar_id}:${current.sentence_id}:${current.mode}:${Boolean(current.lesson)}`
-    : ''
-  useEffect(() => {
-    if (!current) return
-    setLessonStep(initialLessonStep(current.mode === 'lesson' && Boolean(current.lesson)))
-    setCheckPicks({})
-    // activeCardKey encodes the card identity we care about
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, activeCardKey])
 
   const cycleImeMode = () => {
     playSfx('tap')
@@ -266,7 +318,13 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   }
 
   const goNext = useCallback(() => {
+    if (undoingRef.current) return
+    stopJapaneseAudio()
     clearShakeTimers()
+    if (undoFocusTimerRef.current !== null) {
+      window.clearTimeout(undoFocusTimerRef.current)
+      undoFocusTimerRef.current = null
+    }
     setShaking(false)
     setResult(null)
     setNuanceShakeHint(null)
@@ -291,6 +349,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
     const finalInput = toKanaLive(inputValue, imeMode, true)
     if (!finalInput.trim()) return
 
+    const epoch = sessionEpochRef.current
     setInputValue(finalInput)
     setSubmitting(true)
     try {
@@ -302,6 +361,8 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         is_ghost: current.is_ghost,
         near_miss_attempts: nearMissAttempts,
       })
+
+      if (!mountedRef.current || epoch !== sessionEpochRef.current) return
 
       // Non-penalizing "almost right" nuance hint: shake input and let user retry immediately
       if (res.almost_right) {
@@ -375,9 +436,12 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
 
       onSessionComplete()
     } catch {
+      if (!mountedRef.current || epoch !== sessionEpochRef.current) return
       toast.error('Failed to submit answer. Please try again.')
     } finally {
-      setSubmitting(false)
+      if (mountedRef.current && epoch === sessionEpochRef.current) {
+        setSubmitting(false)
+      }
     }
   }
 
@@ -392,7 +456,10 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   }
 
   const handleUndo = useCallback(async () => {
-    if (!current || !result) return
+    if (!current || !result || undoingRef.current) return
+    const epoch = sessionEpochRef.current
+    undoingRef.current = true
+    setUndoing(true)
     try {
       await api.undoReview({
         grammar_id: current.grammar_id,
@@ -400,6 +467,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         previous_ghost_level: result.previous_ghost_level,
         review_log_id: result.review_log_id,
       })
+      if (!mountedRef.current || epoch !== sessionEpochRef.current) return
       clearShakeTimers()
       setShaking(false)
       playSfx('undo')
@@ -416,9 +484,23 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       setInputValue('')
       onSessionComplete()
       toast.info('Review undone — give it another try.')
-      setTimeout(() => inputRef.current?.focus(), 30)
+      if (undoFocusTimerRef.current !== null) {
+        window.clearTimeout(undoFocusTimerRef.current)
+      }
+      undoFocusTimerRef.current = window.setTimeout(() => {
+        undoFocusTimerRef.current = null
+        if (mountedRef.current && epoch === sessionEpochRef.current) {
+          inputRef.current?.focus()
+        }
+      }, 30)
     } catch {
+      if (!mountedRef.current || epoch !== sessionEpochRef.current) return
       toast.error('Could not undo the last review.')
+    } finally {
+      if (mountedRef.current && epoch === sessionEpochRef.current) {
+        undoingRef.current = false
+        setUndoing(false)
+      }
     }
   }, [clearShakeTimers, current, result, onSessionComplete, toast])
 
@@ -428,6 +510,9 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing || isComposingRef.current) return
+      if (typeof document !== 'undefined' && Boolean(document.querySelector('[aria-modal="true"]'))) {
+        return
+      }
 
       const target = e.target as HTMLElement | null
       const tag = target?.tagName
@@ -436,36 +521,17 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         tag === 'TEXTAREA' ||
         tag === 'SELECT' ||
         Boolean(target?.isContentEditable)
+      const isReviewInputAfterResult = Boolean(result) && target === inputRef.current
+      const canUseNonTypingShortcut = !inInput || isReviewInputAfterResult
+      const canUseModShortcut = !inInput || target === inputRef.current
 
       const fullSentence = `${current.jp_before}${current.answer}${current.jp_after}`
 
-      // Audio: Ctrl+Space / Alt+Space anywhere, or bare Space when result is shown or input not focused
-      if (e.code === 'Space' || e.key === ' ') {
-        const modAudio = (e.ctrlKey || e.altKey) && !e.metaKey
-        const bareAudio = !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && (!inInput || Boolean(result))
-        if (modAudio || bareAudio) {
-          e.preventDefault()
-          void playSentenceAudio(current.sentence_id, fullSentence, 1.0)
-          return
-        }
-      }
-
-      // Hint toggle: Alt+A anywhere, or bare A when not typing in input and before result
-      if (e.code === 'KeyA' || e.key.toLowerCase() === 'a') {
-        const altA = e.altKey && !e.ctrlKey && !e.metaKey
-        const bareA = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !inInput
-        if ((altA || bareA) && !result) {
-          e.preventDefault()
-          playSfx('pop')
-          setShowHint((h) => !h)
-          return
-        }
-      }
-
-      // Furigana cycle: Alt+F anywhere, or bare F when not typing in input or result is shown
+      // Furigana cycle: Alt+F in review input or outside inputs, or bare F when not typing or on disabled review input after result
       if (e.code === 'KeyF' || e.key.toLowerCase() === 'f') {
-        const altF = e.altKey && !e.ctrlKey && !e.metaKey
-        const bareF = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (!inInput || Boolean(result))
+        const altF = e.altKey && !e.ctrlKey && !e.metaKey && canUseModShortcut
+        const bareF =
+          !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && canUseNonTypingShortcut
         if (altF || bareF) {
           e.preventDefault()
           playSfx('tap')
@@ -476,25 +542,63 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         }
       }
 
+      // Skip cloze-only shortcuts while reading a rich lesson pre-cloze step
+      if (inLessonPreCloze) return
+
+      // Audio: Ctrl+Space / Alt+Space in review input or outside inputs, or bare Space when not typing or on disabled review input after result
+      if (e.code === 'Space' || e.key === ' ') {
+        const modAudio = (e.ctrlKey || e.altKey) && !e.metaKey && canUseModShortcut
+        const bareAudio =
+          !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && canUseNonTypingShortcut
+        if (modAudio || bareAudio) {
+          e.preventDefault()
+          void playSentenceAudio(current.sentence_id, fullSentence, 1.0)
+          return
+        }
+      }
+
+      // Hint toggle: Alt+A in review input or outside inputs, or bare A when not typing in input and before result
+      if (e.code === 'KeyA' || e.key.toLowerCase() === 'a') {
+        const altA = e.altKey && !e.ctrlKey && !e.metaKey && canUseModShortcut
+        const bareA = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !inInput
+        if ((altA || bareA) && !result) {
+          e.preventDefault()
+          playSfx('pop')
+          setShowHint((h) => !h)
+          return
+        }
+      }
+
       // Backspace: Undo & Retry when an incorrect non-cram result is shown
       if (e.key === 'Backspace' && result && !result.correct && current.mode !== 'cram') {
-        if (!inInput || (target as HTMLInputElement).disabled) {
+        if (canUseNonTypingShortcut) {
           e.preventDefault()
           void handleUndo()
           return
         }
       }
 
-      // Enter: Advance to next card when result is shown (even when input is disabled/blurred)
+      // Enter: Advance to next card when result is shown (never when focus is in another input/textarea/select)
       if (e.key === 'Enter' && result && !e.metaKey && !e.ctrlKey && !e.altKey) {
-        e.preventDefault()
-        goNext()
+        if (canUseNonTypingShortcut) {
+          e.preventDefault()
+          goNext()
+        }
       }
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [current, loading, result, furiganaMode, onChangeFuriganaMode, handleUndo, goNext])
+  }, [
+    current,
+    loading,
+    result,
+    inLessonPreCloze,
+    furiganaMode,
+    onChangeFuriganaMode,
+    handleUndo,
+    goNext,
+  ])
 
   const progressPct = queue.length > 0 ? Math.min(100, Math.round((index / queue.length) * 100)) : 0
   const sessionAcc =
@@ -776,7 +880,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
             {/* Rich lesson pre-cloze steps (Learn New with lesson payload) */}
             {inLessonPreCloze && current.lesson && (
               <div
-                key={`${activeCardKey}:${lessonStep}`}
+                key={`${cardInstanceKey}:${lessonStep}`}
                 className="animate-card-enter flex flex-col gap-6 rounded-2xl border px-5 py-7 sm:px-8"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
@@ -827,11 +931,14 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                     checkLimit={5}
                     checkPicks={checkPicks}
                     onCheckPick={(checkIndex, optionIndex) =>
-                      setCheckPicks((prev) =>
-                        typeof prev[checkIndex] === 'number'
-                          ? prev
-                          : { ...prev, [checkIndex]: optionIndex }
-                      )
+                      setCheckPicksState((prev) => {
+                        const base = prev.cardKey === cardInstanceKey ? prev.picks : {}
+                        if (typeof base[checkIndex] === 'number') return prev
+                        return {
+                          cardKey: cardInstanceKey,
+                          picks: { ...base, [checkIndex]: optionIndex },
+                        }
+                      })
                     }
                     furiganaMode={furiganaMode}
                     knownKanji={knownKanji}
@@ -847,7 +954,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                       const next = nextLessonStep(lessonStep)
                       if (next) {
                         playSfx('step')
-                        setLessonStep(next)
+                        setLessonStepState({ cardKey: cardInstanceKey, step: next })
                       }
                     }}
                     className="btn-tactile flex items-center gap-1.5 rounded-lg px-5 py-2.5 text-sm font-semibold text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
@@ -862,7 +969,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
             {/* Cloze Question Card */}
             {!inLessonPreCloze && (
             <div
-              key={activeCardKey}
+              key={cardInstanceKey}
               className="relative overflow-visible animate-card-enter flex flex-col items-center gap-6 rounded-2xl border px-6 py-10 text-center sm:px-12"
               style={{
                 backgroundColor: 'var(--bg-surface)',
@@ -1041,12 +1148,13 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                     {result && !result.correct && current.mode !== 'cram' && (
                       <button
                         type="button"
+                        disabled={undoing}
                         onClick={() => void handleUndo()}
-                        className="btn-tactile flex items-center gap-1 font-semibold hover:underline cursor-pointer"
+                        className="btn-tactile flex items-center gap-1 font-semibold hover:underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         style={{ color: 'var(--accent-amber)' }}
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
-                        Oops / Typo — Undo & Retry
+                        {undoing ? 'Undoing...' : 'Oops / Typo — Undo & Retry'}
                       </button>
                     )}
                   </div>

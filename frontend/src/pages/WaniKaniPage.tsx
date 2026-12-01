@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { CheckCircle2, Clock, KeyRound, RefreshCw, Unlink } from 'lucide-react'
 import { api } from '../api'
-import type { WaniKaniStatus } from '../types'
+import type { WaniKaniStatus, WaniKaniSyncStatus } from '../types'
 import { RubyText } from '../utils/furigana'
 
 interface WaniKaniPageProps {
@@ -19,26 +19,58 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
 }) => {
   const [token, setToken] = useState('')
   const [busy, setBusy] = useState(false)
+  const [savingSetting, setSavingSetting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  const [liveSync, setLiveSync] = useState<WaniKaniSyncStatus | null>(null)
+
+  const effectiveSyncStatus = liveSync?.sync_status ?? status.sync_status
+  const effectiveSyncMessage = liveSync?.sync_message ?? status.sync_message
+  const effectiveSyncPages = liveSync?.sync_progress_pages ?? status.sync_progress_pages
+  const effectiveSyncItems = liveSync?.sync_progress_items ?? status.sync_progress_items
+  const effectiveSyncError = liveSync ? liveSync.sync_error : status.sync_error
+  const isSyncRunning = effectiveSyncStatus === 'running'
 
   // Poll sync progress while a background WaniKani job is running
   useEffect(() => {
-    if (status.sync_status !== 'running') return
-    const timer = window.setInterval(async () => {
+    if (status.sync_status !== 'running') {
+      setLiveSync(null)
+      return
+    }
+
+    let cancelled = false
+    let timerId: number | null = null
+
+    const poll = async () => {
       try {
         const prog = await api.getWaniKaniSyncStatus()
-        onUpdated()
-        if (prog.sync_status === 'completed') {
-          setSuccessMsg(prog.sync_message || 'WaniKani sync complete!')
-        } else if (prog.sync_status === 'failed') {
-          setError(prog.sync_error || 'Background WaniKani sync failed')
+        if (cancelled) return
+        setLiveSync(prog)
+        if (prog.sync_status !== 'running') {
+          if (prog.sync_status === 'completed') {
+            setSuccessMsg(prog.sync_message || 'WaniKani sync complete!')
+          } else if (prog.sync_status === 'failed') {
+            setError(prog.sync_error || 'Background WaniKani sync failed')
+          }
+          onUpdated()
+          return
         }
       } catch {
-        // Ignore transient poll hiccup
+        // Ignore transient poll hiccup and retry
       }
-    }, 1500)
-    return () => window.clearInterval(timer)
+      if (!cancelled) {
+        timerId = window.setTimeout(poll, 1500)
+      }
+    }
+
+    timerId = window.setTimeout(poll, 1500)
+
+    return () => {
+      cancelled = true
+      if (timerId !== null) {
+        window.clearTimeout(timerId)
+      }
+    }
   }, [status.sync_status, onUpdated])
 
   const handleConnect = async (e: React.FormEvent) => {
@@ -77,35 +109,57 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
 
   const handleDisconnect = async () => {
     setBusy(true)
+    setError(null)
+    setSuccessMsg(null)
     try {
       await api.disconnectWaniKani()
       setSuccessMsg('WaniKani disconnected.')
       onUpdated()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to disconnect WaniKani')
     } finally {
       setBusy(false)
     }
   }
 
   const toggleSetting = async (field: 'smart_furigana' | 'highlight_known_kanji' | 'auto_sync_enabled') => {
-    const nextSmart = field === 'smart_furigana' ? !status.smart_furigana : status.smart_furigana
-    const nextHigh =
-      field === 'highlight_known_kanji'
-        ? !status.highlight_known_kanji
-        : status.highlight_known_kanji
-    const nextAuto =
-      field === 'auto_sync_enabled' ? !status.auto_sync_enabled : status.auto_sync_enabled
-    await api.updateWaniKaniSettings(nextSmart, nextHigh, nextAuto, status.auto_sync_interval_mins)
-    onUpdated()
+    if (savingSetting) return
+    setSavingSetting(true)
+    setError(null)
+    try {
+      const nextSmart = field === 'smart_furigana' ? !status.smart_furigana : status.smart_furigana
+      const nextHigh =
+        field === 'highlight_known_kanji'
+          ? !status.highlight_known_kanji
+          : status.highlight_known_kanji
+      const nextAuto =
+        field === 'auto_sync_enabled' ? !status.auto_sync_enabled : status.auto_sync_enabled
+      await api.updateWaniKaniSettings(nextSmart, nextHigh, nextAuto, status.auto_sync_interval_mins)
+      onUpdated()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update WaniKani setting')
+    } finally {
+      setSavingSetting(false)
+    }
   }
 
   const changeAutoSyncInterval = async (mins: number) => {
-    await api.updateWaniKaniSettings(
-      status.smart_furigana,
-      status.highlight_known_kanji,
-      status.auto_sync_enabled,
-      mins
-    )
-    onUpdated()
+    if (savingSetting) return
+    setSavingSetting(true)
+    setError(null)
+    try {
+      await api.updateWaniKaniSettings(
+        status.smart_furigana,
+        status.highlight_known_kanji,
+        status.auto_sync_enabled,
+        mins
+      )
+      onUpdated()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update auto-sync interval')
+    } finally {
+      setSavingSetting(false)
+    }
   }
 
   return (
@@ -186,18 +240,18 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => handleResync(false)}
-                disabled={busy || status.sync_status === 'running'}
+                disabled={busy || isSyncRunning}
                 className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
                 style={{ backgroundColor: 'var(--wk-pink)' }}
               >
                 <RefreshCw
-                  className={`h-3.5 w-3.5 ${busy || status.sync_status === 'running' ? 'animate-spin' : ''}`}
+                  className={`h-3.5 w-3.5 ${busy || isSyncRunning ? 'animate-spin' : ''}`}
                 />
-                {status.sync_status === 'running' ? 'Syncing...' : 'Sync Now'}
+                {isSyncRunning ? 'Syncing...' : 'Sync Now'}
               </button>
               <button
                 onClick={() => handleResync(true)}
-                disabled={busy || status.sync_status === 'running'}
+                disabled={busy || isSyncRunning}
                 className="rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60"
                 style={{
                   borderColor: 'var(--border-subtle)',
@@ -223,7 +277,7 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
         </div>
 
         {/* Live Background Sync Progress / Error Banner */}
-        {status.sync_status === 'running' && (
+        {isSyncRunning && (
           <div
             className="flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs"
             style={{
@@ -234,15 +288,15 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
           >
             <div className="flex items-center gap-2 font-semibold">
               <RefreshCw className="h-3.5 w-3.5 animate-spin shrink-0" />
-              <span>{status.sync_message || 'Syncing WaniKani progress in background...'}</span>
+              <span>{effectiveSyncMessage || 'Syncing WaniKani progress in background...'}</span>
             </div>
             <span className="font-mono-code shrink-0">
-              {status.sync_progress_pages} pages • {status.sync_progress_items} items
+              {effectiveSyncPages} pages • {effectiveSyncItems} items
             </span>
           </div>
         )}
 
-        {status.sync_status === 'failed' && status.sync_error && (
+        {effectiveSyncStatus === 'failed' && effectiveSyncError && (
           <div
             className="rounded-xl border px-4 py-3 text-xs font-medium"
             style={{
@@ -251,7 +305,7 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
               color: 'var(--accent-vermilion)',
             }}
           >
-            Last background sync failed: {status.sync_error}
+            Last background sync failed: {effectiveSyncError}
           </div>
         )}
 
@@ -310,8 +364,9 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
             <input
               type="checkbox"
               checked={status.smart_furigana}
+              disabled={savingSetting}
               onChange={() => toggleSetting('smart_furigana')}
-              className="h-5 w-5 accent-pink-600 cursor-pointer"
+              className="h-5 w-5 accent-pink-600 cursor-pointer disabled:opacity-50"
             />
           </label>
 
@@ -325,8 +380,9 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
             <input
               type="checkbox"
               checked={status.highlight_known_kanji}
+              disabled={savingSetting}
               onChange={() => toggleSetting('highlight_known_kanji')}
-              className="h-5 w-5 accent-pink-600 cursor-pointer"
+              className="h-5 w-5 accent-pink-600 cursor-pointer disabled:opacity-50"
             />
           </label>
 
@@ -344,8 +400,9 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
               <input
                 type="checkbox"
                 checked={status.auto_sync_enabled}
+                disabled={savingSetting}
                 onChange={() => toggleSetting('auto_sync_enabled')}
-                className="h-5 w-5 accent-pink-600 cursor-pointer"
+                className="h-5 w-5 accent-pink-600 cursor-pointer disabled:opacity-50"
               />
             </label>
 
@@ -354,8 +411,9 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
                 <span style={{ color: 'var(--text-secondary)' }}>Auto-sync cadence</span>
                 <select
                   value={status.auto_sync_interval_mins}
+                  disabled={savingSetting}
                   onChange={(e) => changeAutoSyncInterval(Number(e.target.value))}
-                  className="font-mono-code rounded-lg border px-2.5 py-1.5 text-xs outline-none"
+                  className="font-mono-code rounded-lg border px-2.5 py-1.5 text-xs outline-none disabled:opacity-50"
                   style={{
                     backgroundColor: 'var(--bg-canvas)',
                     borderColor: 'var(--border-subtle)',

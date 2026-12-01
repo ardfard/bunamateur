@@ -6,7 +6,8 @@ use crate::auth::{
     verify_password,
 };
 use crate::db::{
-    AppState, CreateUserError, analyze_reading_text, build_review_queue,
+    AppState, CreateUserError, GoogleUpsertError, GrammarMutationError, ImportProgressError,
+    analyze_reading_text, build_review_queue, cancel_wanikani_sync_job,
     complete_onboarding as db_complete_onboarding, compute_dashboard, compute_study_analytics,
     consume_email_verification_token, consume_password_reset_token,
     create_email_verification_token, create_password_reset_token, create_session, create_user,
@@ -17,11 +18,11 @@ use crate::db::{
     get_user_progress_stages, get_user_srs_settings, get_wanikani_credentials,
     import_user_progress, list_conjugations, list_grammar_summaries, list_reading_passages,
     list_user_sessions, list_vocab_bookmarks, load_wanikani_status, load_wanikani_sync_status,
-    ping_database, progress_export_to_csv, record_review_submission,
-    reset_grammar_progress as db_reset_grammar_progress,
-    reset_onboarding as db_reset_onboarding, revoke_other_user_sessions,
-    revoke_user_session, save_wanikani_token_and_start_sync,
-    spawn_wanikani_sync_job, start_lesson as db_start_lesson, undo_review as db_undo_review,
+    mark_wanikani_sync_progress, ping_database, progress_export_to_csv,
+    reset_grammar_progress as db_reset_grammar_progress, reset_onboarding as db_reset_onboarding,
+    revoke_other_user_sessions, revoke_user_session, save_wanikani_token_and_start_sync,
+    spawn_wanikani_sync_job, spawn_wanikani_sync_job_replacing, start_lesson as db_start_lesson,
+    submit_review_transaction, undo_review as db_undo_review,
     update_grammar_notes as db_update_grammar_notes, update_srs_settings as db_update_srs_settings,
     update_user_password_hash, update_user_username,
     update_wanikani_settings as db_update_wanikani_settings, upsert_google_user,
@@ -48,10 +49,7 @@ use crate::security::{
     AUTH_BODY_LIMIT_BYTES, DEFAULT_BODY_LIMIT_BYTES, READING_ANALYZE_BODY_LIMIT_BYTES,
     RateLimitTier, rate_limit_middleware,
 };
-use crate::srs::{
-    GhostIntensity, GradeOutcome, MAX_NEAR_MISS_RETRIES, compute_srs_transition_with_intensity,
-    grade_answer, srs_interval_hours, srs_stage_label,
-};
+use crate::srs::{GradeOutcome, MAX_NEAR_MISS_RETRIES, grade_answer, srs_interval_hours, srs_stage_label};
 use crate::wanikani::WaniKaniClient;
 use axum::{
     Json, Router,
@@ -142,7 +140,7 @@ async fn metrics_handler(State(state): State<AppState>, headers: HeaderMap) -> R
 
 pub fn api_router(state: &AppState) -> Router<AppState> {
     let auth_limiter = state.rate_limiter.clone();
-    let auth_public_routes = Router::new()
+    let auth_rate_limited_routes = Router::new()
         .route("/auth/register", post(register))
         .route("/auth/login", post(login))
         .route("/auth/verify-email", post(verify_email))
@@ -151,6 +149,7 @@ pub fn api_router(state: &AppState) -> Router<AppState> {
         .route("/auth/reset-password", post(reset_password))
         .route("/auth/google/start", get(google_oauth_start))
         .route("/auth/google/callback", get(google_oauth_callback))
+        .route("/account/change-password", post(change_account_password))
         .layer(DefaultBodyLimit::max(AUTH_BODY_LIMIT_BYTES))
         .layer(RequestBodyLimitLayer::new(AUTH_BODY_LIMIT_BYTES))
         .layer(middleware::from_fn(move |req, next| {
@@ -183,7 +182,6 @@ pub fn api_router(state: &AppState) -> Router<AppState> {
         .route("/auth/me", get(auth_me))
         .route("/auth/logout", post(logout))
         .route("/account/profile", get(get_account_profile).put(update_account_profile))
-        .route("/account/change-password", post(change_account_password))
         .route("/account/sessions", get(get_account_sessions))
         .route("/account/sessions/revoke-others", post(revoke_other_sessions))
         .route("/account/sessions/{id}", delete(revoke_single_session))
@@ -221,14 +219,23 @@ pub fn api_router(state: &AppState) -> Router<AppState> {
         }));
 
     Router::new()
-        .merge(auth_public_routes)
+        .merge(auth_rate_limited_routes)
         .merge(wk_sync_routes)
         .merge(large_body_routes)
         .merge(general_routes)
+        .fallback(|| async { err_response(StatusCode::NOT_FOUND, "API endpoint not found") })
 }
 
 fn err_response(status: StatusCode, msg: impl Into<String>) -> (StatusCode, Json<serde_json::Value>) {
     (status, Json(json!({ "error": msg.into() })))
+}
+
+fn internal_err(
+    context: &str,
+    err: impl std::fmt::Display,
+) -> (StatusCode, Json<serde_json::Value>) {
+    tracing::error!(context, error = %err, "internal server error");
+    err_response(StatusCode::INTERNAL_SERVER_ERROR, "Internal server error")
 }
 
 // ---------------------------------------------------------------------------
@@ -255,7 +262,7 @@ async fn register(
 
     let password_hash = match hash_password(req.password).await {
         Ok(h) => h,
-        Err(e) => return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        Err(e) => return internal_err("register.hash_password", e).into_response(),
     };
 
     let user = match create_user(&state.pool, &email, &username, &password_hash).await {
@@ -269,7 +276,7 @@ async fn register(
                 .into_response();
         }
         Err(CreateUserError::Other(e)) => {
-            return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
+            return internal_err("register.create_user", e).into_response();
         }
     };
 
@@ -326,7 +333,7 @@ async fn login(
     let found = match find_user_by_email(&state.pool, &email).await {
         Ok(v) => v,
         Err(e) => {
-            return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
+            return internal_err("login.find_user_by_email", e).into_response();
         }
     };
 
@@ -375,7 +382,7 @@ async fn issue_session_response(
     )
     .await
     {
-        return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
+        return internal_err("issue_session.create_session", e).into_response();
     }
 
     let cookies = match build_session_cookies(
@@ -386,7 +393,7 @@ async fn issue_session_response(
     ) {
         Ok(c) => c,
         Err(e) => {
-            return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
+            return internal_err("issue_session.build_cookies", e).into_response();
         }
     };
 
@@ -493,7 +500,17 @@ async fn google_oauth_callback(
 
     let (user, is_new_user) = match upsert_google_user(&state.pool, &profile).await {
         Ok(v) => v,
-        Err(e) => {
+        Err(GoogleUpsertError::IdentityConflict) => {
+            tracing::warn!(
+                email = %profile.email,
+                "Google OAuth identity conflict: account already linked to a different Google sub"
+            );
+            return redirect_with_cleared_oauth_cookie(
+                "/?auth_error=google_account_conflict",
+                secure,
+            );
+        }
+        Err(GoogleUpsertError::Other(e)) => {
             tracing::error!("Failed to upsert Google OAuth user: {}", e);
             return redirect_with_cleared_oauth_cookie("/?auth_error=google_failed", secure);
         }
@@ -569,13 +586,13 @@ async fn logout(State(state): State<AppState>, auth: AuthUser, headers: HeaderMa
     }
 
     if let Err(e) = delete_session(&state.pool, &auth.session_id_hash).await {
-        return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
+        return internal_err("logout.delete_session", e).into_response();
     }
 
     let cookies = match build_clear_session_cookies(state.security.cookie_secure) {
         Ok(c) => c,
         Err(e) => {
-            return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
+            return internal_err("logout.build_clear_cookies", e).into_response();
         }
     };
 
@@ -594,7 +611,7 @@ async fn logout(State(state): State<AppState>, auth: AuthUser, headers: HeaderMa
 async fn get_dashboard(State(state): State<AppState>, auth: AuthUser) -> impl IntoResponse {
     match compute_dashboard(&state.pool, auth.user_id()).await {
         Ok(stats) => (StatusCode::OK, Json(json!(stats))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_dashboard", e),
     }
 }
 
@@ -614,7 +631,7 @@ async fn get_reviews(
     let limit = q.limit.unwrap_or(20).clamp(1, 50);
     match build_review_queue(&state.pool, auth.user_id(), mode, q.jlpt.as_deref(), limit).await {
         Ok(items) => (StatusCode::OK, Json(json!(items))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_reviews", e),
     }
 }
 
@@ -628,17 +645,18 @@ async fn submit_review(
         return err;
     }
 
-    let (primary, alts, sentence_hint) = match get_sentence_answers(&state.pool, req.sentence_id).await {
-        Ok(Some(v)) => v,
-        Ok(None) => return err_response(StatusCode::NOT_FOUND, "Sentence not found"),
-        Err(e) => return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
-    };
+    if !matches!(req.mode.as_str(), "review" | "lesson" | "cram") {
+        return err_response(
+            StatusCode::BAD_REQUEST,
+            "Invalid review mode; expected 'review', 'lesson', or 'cram'",
+        );
+    }
 
-    let (prev_srs, prev_ghost) =
-        match get_user_progress_stages(&state.pool, auth.user_id(), req.grammar_id).await {
+    let (primary, alts, sentence_hint) =
+        match get_sentence_answers(&state.pool, req.sentence_id, req.grammar_id).await {
             Ok(Some(v)) => v,
-            Ok(None) => return err_response(StatusCode::NOT_FOUND, "Grammar point not found"),
-            Err(e) => return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+            Ok(None) => return err_response(StatusCode::NOT_FOUND, "Sentence not found"),
+            Err(e) => return internal_err("submit_review.get_sentence_answers", e),
         };
 
     let grade = grade_answer(&req.user_input, &primary, &alts, &sentence_hint);
@@ -649,6 +667,12 @@ async fn submit_review(
     if let GradeOutcome::AlmostRight { hint, category } = &grade
         && req.near_miss_attempts < MAX_NEAR_MISS_RETRIES
     {
+        let (prev_srs, prev_ghost) =
+            match get_user_progress_stages(&state.pool, auth.user_id(), req.grammar_id).await {
+                Ok(Some(v)) => v,
+                Ok(None) => return err_response(StatusCode::NOT_FOUND, "Grammar point not found"),
+                Err(e) => return internal_err("submit_review.get_progress_stages", e),
+            };
         let resp = SubmitAnswerResponse {
             correct: false,
             almost_right: true,
@@ -675,6 +699,12 @@ async fn submit_review(
     };
 
     if req.mode == "cram" {
+        let (prev_srs, prev_ghost) =
+            match get_user_progress_stages(&state.pool, auth.user_id(), req.grammar_id).await {
+                Ok(Some(v)) => v,
+                Ok(None) => return err_response(StatusCode::NOT_FOUND, "Grammar point not found"),
+                Err(e) => return internal_err("submit_review.get_progress_stages_cram", e),
+            };
         let feedback = if correct {
             "Correct! (Cram mode does not alter SRS schedules)".to_string()
         } else {
@@ -700,37 +730,23 @@ async fn submit_review(
         return (StatusCode::OK, Json(json!(resp)));
     }
 
-    let ghost_intensity = match get_user_srs_settings(&state.pool, auth.user_id()).await {
-        Ok(s) => GhostIntensity::parse(&s.ghost_intensity),
-        Err(_) => GhostIntensity::Standard,
-    };
-
-    let transition = compute_srs_transition_with_intensity(
-        prev_srs,
-        prev_ghost,
-        req.is_ghost,
-        correct,
-        ghost_intensity,
-        now,
-    );
-    let next_review_str = transition.next_review_at.map(|d| d.to_rfc3339());
-
-    let log_id = match record_review_submission(
+    let (prev_srs, prev_ghost, transition, log_id) = match submit_review_transaction(
         &state.pool,
         auth.user_id(),
         req.grammar_id,
         &req.mode,
         req.is_ghost,
         correct,
-        &transition,
         now,
     )
     .await
     {
-        Ok(id) => Some(id),
-        Err(e) => return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Ok(Some(v)) => v,
+        Ok(None) => return err_response(StatusCode::NOT_FOUND, "Grammar point not found"),
+        Err(e) => return internal_err("submit_review.transaction", e),
     };
 
+    let next_review_str = transition.next_review_at.map(|d| d.to_rfc3339());
     let feedback = if req.is_ghost {
         if correct {
             if transition.new_ghost_level == 0 {
@@ -768,7 +784,7 @@ async fn submit_review(
         previous_ghost_level: prev_ghost,
         new_ghost_level: transition.new_ghost_level,
         feedback,
-        review_log_id: log_id,
+        review_log_id: Some(log_id),
     };
 
     (StatusCode::OK, Json(json!(resp)))
@@ -784,6 +800,19 @@ async fn undo_review(
         return err;
     }
 
+    if !(0..=12).contains(&req.previous_srs_stage) {
+        return err_response(
+            StatusCode::BAD_REQUEST,
+            "previous_srs_stage must be between 0 and 12",
+        );
+    }
+    if !(0..=4).contains(&req.previous_ghost_level) {
+        return err_response(
+            StatusCode::BAD_REQUEST,
+            "previous_ghost_level must be between 0 and 4",
+        );
+    }
+
     let now = Utc::now();
     match db_undo_review(
         &state.pool,
@@ -797,7 +826,13 @@ async fn undo_review(
     .await
     {
         Ok(()) => (StatusCode::OK, Json(json!({ "ok": true }))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(GrammarMutationError::NotFound) => {
+            err_response(StatusCode::NOT_FOUND, "Review log or grammar point not found")
+        }
+        Err(GrammarMutationError::InvalidInput(msg)) => {
+            err_response(StatusCode::BAD_REQUEST, msg)
+        }
+        Err(GrammarMutationError::Other(e)) => internal_err("undo_review", e),
     }
 }
 
@@ -817,7 +852,13 @@ async fn start_lesson(
             StatusCode::OK,
             Json(json!({ "ok": true, "next_review_at": next_due.to_rfc3339() })),
         ),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(GrammarMutationError::NotFound) => {
+            err_response(StatusCode::NOT_FOUND, "Grammar point not found")
+        }
+        Err(GrammarMutationError::InvalidInput(msg)) => {
+            err_response(StatusCode::BAD_REQUEST, msg)
+        }
+        Err(GrammarMutationError::Other(e)) => internal_err("start_lesson", e),
     }
 }
 
@@ -845,7 +886,7 @@ async fn get_grammar_list(
     .await
     {
         Ok(items) => (StatusCode::OK, Json(json!(items))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_grammar_list", e),
     }
 }
 
@@ -856,7 +897,7 @@ async fn get_curriculum_version(
     match get_content_version(&state.pool).await {
         Ok(Some(v)) => (StatusCode::OK, Json(json!(v))),
         Ok(None) => err_response(StatusCode::NOT_FOUND, "Content version metadata not found"),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_curriculum_version", e),
     }
 }
 
@@ -866,7 +907,7 @@ async fn get_onboarding_placement(
 ) -> impl IntoResponse {
     match get_placement_questions(&state.pool).await {
         Ok(items) => (StatusCode::OK, Json(json!(items))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_onboarding_placement", e),
     }
 }
 
@@ -882,7 +923,7 @@ async fn complete_onboarding(
 
     match db_complete_onboarding(&state.pool, auth.user_id(), &req).await {
         Ok(onboarding) => (StatusCode::OK, Json(json!(onboarding))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("complete_onboarding", e),
     }
 }
 
@@ -897,14 +938,14 @@ async fn reset_onboarding(
 
     match db_reset_onboarding(&state.pool, auth.user_id()).await {
         Ok(onboarding) => (StatusCode::OK, Json(json!(onboarding))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("reset_onboarding", e),
     }
 }
 
 async fn get_srs_settings(State(state): State<AppState>, auth: AuthUser) -> impl IntoResponse {
     match get_user_srs_settings(&state.pool, auth.user_id()).await {
         Ok(s) => (StatusCode::OK, Json(json!(s))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_srs_settings", e),
     }
 }
 
@@ -920,7 +961,7 @@ async fn update_srs_settings(
 
     match db_update_srs_settings(&state.pool, auth.user_id(), &req).await {
         Ok(s) => (StatusCode::OK, Json(json!(s))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("update_srs_settings", e),
     }
 }
 
@@ -937,7 +978,7 @@ async fn export_progress(
     let payload = match export_user_progress(&state.pool, auth.user_id()).await {
         Ok(p) => p,
         Err(e) => {
-            return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
+            return internal_err("export_progress", e).into_response();
         }
     };
 
@@ -985,7 +1026,8 @@ async fn import_progress(
 
     match import_user_progress(&state.pool, auth.user_id(), &req.format, &req.data).await {
         Ok(summary) => (StatusCode::OK, Json(json!(summary))),
-        Err(e) => err_response(StatusCode::BAD_REQUEST, e.to_string()),
+        Err(ImportProgressError::Validation(msg)) => err_response(StatusCode::BAD_REQUEST, msg),
+        Err(ImportProgressError::Internal(e)) => internal_err("import_progress", e),
     }
 }
 
@@ -997,7 +1039,7 @@ async fn get_grammar_item(
     match get_grammar_detail(&state.pool, auth.user_id(), id).await {
         Ok(Some(detail)) => (StatusCode::OK, Json(json!(detail))),
         Ok(None) => err_response(StatusCode::NOT_FOUND, "Grammar point not found"),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_grammar_item", e),
     }
 }
 
@@ -1014,7 +1056,13 @@ async fn update_grammar_notes(
 
     match db_update_grammar_notes(&state.pool, auth.user_id(), id, &req.notes).await {
         Ok(()) => (StatusCode::OK, Json(json!({ "ok": true }))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(GrammarMutationError::NotFound) => {
+            err_response(StatusCode::NOT_FOUND, "Grammar point not found")
+        }
+        Err(GrammarMutationError::InvalidInput(msg)) => {
+            err_response(StatusCode::BAD_REQUEST, msg)
+        }
+        Err(GrammarMutationError::Other(e)) => internal_err("update_grammar_notes", e),
     }
 }
 
@@ -1030,7 +1078,7 @@ async fn reset_grammar_progress(
 
     match db_reset_grammar_progress(&state.pool, auth.user_id(), id).await {
         Ok(()) => (StatusCode::OK, Json(json!({ "ok": true }))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("reset_grammar_progress", e),
     }
 }
 
@@ -1040,7 +1088,7 @@ async fn get_reading_passages(
 ) -> impl IntoResponse {
     match list_reading_passages(&state.pool, auth.user_id()).await {
         Ok(items) => (StatusCode::OK, Json(json!(items))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_reading_passages", e),
     }
 }
 
@@ -1057,7 +1105,7 @@ async fn analyze_reading(
     state.metrics.inc_nlp_analyses();
     match analyze_reading_text(&state.pool, auth.user_id(), &req.text).await {
         Ok(resp) => (StatusCode::OK, Json(json!(resp))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("analyze_reading", e),
     }
 }
 
@@ -1076,7 +1124,7 @@ async fn get_sentence_audio(
     let info = match get_sentence_audio_info(&state.pool, sentence_id).await {
         Ok(v) => v,
         Err(e) => {
-            return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
+            return internal_err("get_sentence_audio", e).into_response();
         }
     };
     let Some((explicit_url, plain_text)) = info else {
@@ -1150,14 +1198,14 @@ async fn get_conjugation_items(
 ) -> impl IntoResponse {
     match list_conjugations(&state.pool, q.form.as_deref()).await {
         Ok(items) => (StatusCode::OK, Json(json!(items))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_conjugation_items", e),
     }
 }
 
 async fn get_wanikani_status(State(state): State<AppState>, auth: AuthUser) -> impl IntoResponse {
     match load_wanikani_status(&state.pool, auth.user_id()).await {
         Ok(status) => (StatusCode::OK, Json(json!(status))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_wanikani_status", e),
     }
 }
 
@@ -1167,7 +1215,7 @@ async fn get_wanikani_sync_status(
 ) -> impl IntoResponse {
     match load_wanikani_sync_status(&state.pool, auth.user_id()).await {
         Ok(status) => (StatusCode::OK, Json(json!(status))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_wanikani_sync_status", e),
     }
 }
 
@@ -1188,13 +1236,16 @@ async fn connect_wanikani(
 
     let client = match WaniKaniClient::new(state.wk_api_base_url.clone(), 500) {
         Ok(c) => c,
-        Err(e) => return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => return internal_err("connect_wanikani.client", e),
     };
 
     let (username, level, user_etag) = match client.verify_token(&token).await {
         Ok(v) => v,
         Err(e) => return err_response(StatusCode::BAD_GATEWAY, e.to_string()),
     };
+
+    // Cancel any older in-flight sync so it cannot overwrite the newly saved token or subjects.
+    cancel_wanikani_sync_job(&state, auth.user_id()).await;
 
     let status = match save_wanikani_token_and_start_sync(
         &state.pool,
@@ -1208,11 +1259,33 @@ async fn connect_wanikani(
     .await
     {
         Ok(s) => s,
-        Err(e) => return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => {
+            let _ = mark_wanikani_sync_progress(
+                &state.pool,
+                auth.user_id(),
+                "failed",
+                0,
+                0,
+                "Failed to save WaniKani credentials",
+                Some("Could not persist WaniKani credentials"),
+            )
+            .await;
+            return internal_err("connect_wanikani.save_token", e);
+        }
     };
 
-    if let Err(e) = spawn_wanikani_sync_job(state.clone(), auth.user_id(), true).await {
-        return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string());
+    if let Err(e) = spawn_wanikani_sync_job_replacing(state.clone(), auth.user_id(), true).await {
+        let _ = mark_wanikani_sync_progress(
+            &state.pool,
+            auth.user_id(),
+            "failed",
+            0,
+            0,
+            "Failed to start WaniKani sync",
+            Some("Background WaniKani sync could not be started"),
+        )
+        .await;
+        return internal_err("connect_wanikani.spawn_sync", e);
     }
 
     (StatusCode::OK, Json(json!(status)))
@@ -1235,7 +1308,7 @@ async fn resync_wanikani(
 
     let token = match get_wanikani_credentials(&state.pool, &state.cipher, auth.user_id()).await {
         Ok(v) => v,
-        Err(e) => return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => return internal_err("resync_wanikani.credentials", e),
     };
 
     if token.is_none() {
@@ -1243,13 +1316,25 @@ async fn resync_wanikani(
     }
 
     let force_full = q.full.unwrap_or(false);
+    // `spawn_wanikani_sync_job` checks in-memory `wk_sync_inflight`, so if no active worker
+    // owns this user (even if a stale DB row says 'running'), it cleanly starts a new sync.
     if let Err(e) = spawn_wanikani_sync_job(state.clone(), auth.user_id(), force_full).await {
-        return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string());
+        let _ = mark_wanikani_sync_progress(
+            &state.pool,
+            auth.user_id(),
+            "failed",
+            0,
+            0,
+            "Failed to start WaniKani sync",
+            Some("Background WaniKani sync could not be started"),
+        )
+        .await;
+        return internal_err("resync_wanikani.spawn_sync", e);
     }
 
     match load_wanikani_status(&state.pool, auth.user_id()).await {
         Ok(status) => (StatusCode::OK, Json(json!(status))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("resync_wanikani.load_status", e),
     }
 }
 
@@ -1262,9 +1347,12 @@ async fn disconnect_wanikani(
         return err;
     }
 
+    // Cancel any in-flight sync first so a finishing job cannot resurrect the deleted token.
+    cancel_wanikani_sync_job(&state, auth.user_id()).await;
+
     match db_disconnect_wanikani(&state.pool, auth.user_id()).await {
         Ok(status) => (StatusCode::OK, Json(json!(status))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("disconnect_wanikani", e),
     }
 }
 
@@ -1289,7 +1377,7 @@ async fn update_wanikani_settings(
     .await
     {
         Ok(status) => (StatusCode::OK, Json(json!(status))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("update_wanikani_settings", e),
     }
 }
 
@@ -1319,7 +1407,7 @@ async fn verify_email(
             StatusCode::BAD_REQUEST,
             "This verification link is invalid or has expired",
         ),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("verify_email", e),
     }
 }
 
@@ -1350,7 +1438,7 @@ async fn resend_verification(
     if let Err(e) =
         create_email_verification_token(&state.pool, auth.user_id(), &token_hash, expires_at).await
     {
-        return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string());
+        return internal_err("resend_verification.create_token", e);
     }
 
     let verify_url = format!(
@@ -1447,7 +1535,7 @@ async fn reset_password(
 
     let new_hash = match hash_password(req.new_password).await {
         Ok(h) => h,
-        Err(e) => return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => return internal_err("reset_password.hash_password", e),
     };
     let token_hash = hash_session_token(raw_token);
 
@@ -1463,7 +1551,7 @@ async fn reset_password(
             StatusCode::BAD_REQUEST,
             "This password reset link is invalid or has expired",
         ),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("reset_password.consume_token", e),
     }
 }
 
@@ -1471,7 +1559,7 @@ async fn get_account_profile(State(state): State<AppState>, auth: AuthUser) -> i
     match db_get_account_profile(&state.pool, auth.user_id()).await {
         Ok(Some(profile)) => (StatusCode::OK, Json(json!(profile))),
         Ok(None) => err_response(StatusCode::NOT_FOUND, "Account not found"),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_account_profile", e),
     }
 }
 
@@ -1498,9 +1586,7 @@ async fn update_account_profile(
         Err(CreateUserError::EmailTaken) => {
             err_response(StatusCode::CONFLICT, "Email conflict")
         }
-        Err(CreateUserError::Other(e)) => {
-            err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string())
-        }
+        Err(CreateUserError::Other(e)) => internal_err("update_account_profile", e),
     }
 }
 
@@ -1521,7 +1607,7 @@ async fn change_account_password(
     let existing_hash = match get_user_password_hash(&state.pool, auth.user_id()).await {
         Ok(Some(h)) => h,
         Ok(None) => return err_response(StatusCode::NOT_FOUND, "Account not found"),
-        Err(e) => return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => return internal_err("change_account_password.get_hash", e),
     };
 
     let has_password = !existing_hash.starts_with('!');
@@ -1536,7 +1622,7 @@ async fn change_account_password(
 
     let new_hash = match hash_password(req.new_password).await {
         Ok(h) => h,
-        Err(e) => return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => return internal_err("change_account_password.hash_password", e),
     };
 
     let keep_session = if req.revoke_other_sessions.unwrap_or(true) {
@@ -1553,14 +1639,14 @@ async fn change_account_password(
                 "message": "Password updated successfully."
             })),
         ),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("change_account_password.update_hash", e),
     }
 }
 
 async fn get_account_sessions(State(state): State<AppState>, auth: AuthUser) -> impl IntoResponse {
     match list_user_sessions(&state.pool, auth.user_id(), &auth.session_id_hash).await {
         Ok(list) => (StatusCode::OK, Json(json!(list))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_account_sessions", e),
     }
 }
 
@@ -1584,7 +1670,7 @@ async fn revoke_single_session(
     match revoke_user_session(&state.pool, auth.user_id(), &session_id).await {
         Ok(true) => (StatusCode::OK, Json(json!({ "ok": true }))),
         Ok(false) => err_response(StatusCode::NOT_FOUND, "Session not found"),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("revoke_single_session", e),
     }
 }
 
@@ -1599,7 +1685,7 @@ async fn revoke_other_sessions(
 
     match revoke_other_user_sessions(&state.pool, auth.user_id(), &auth.session_id_hash).await {
         Ok(revoked) => (StatusCode::OK, Json(json!({ "ok": true, "revoked": revoked }))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("revoke_other_sessions", e),
     }
 }
 
@@ -1620,14 +1706,14 @@ async fn get_study_analytics(
     let days = q.days.unwrap_or(91);
     match compute_study_analytics(&state.pool, auth.user_id(), days).await {
         Ok(analytics) => (StatusCode::OK, Json(json!(analytics))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_study_analytics", e),
     }
 }
 
 async fn get_vocab_bookmarks(State(state): State<AppState>, auth: AuthUser) -> impl IntoResponse {
     match list_vocab_bookmarks(&state.pool, auth.user_id()).await {
         Ok(items) => (StatusCode::OK, Json(json!(items))),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("get_vocab_bookmarks", e),
     }
 }
 
@@ -1641,9 +1727,16 @@ async fn save_vocab_bookmark(
         return err;
     }
 
+    if req.surface.trim().is_empty() {
+        return err_response(
+            StatusCode::BAD_REQUEST,
+            "Vocabulary word surface and lemma cannot be empty",
+        );
+    }
+
     match upsert_vocab_bookmark(&state.pool, auth.user_id(), &req).await {
         Ok(item) => (StatusCode::OK, Json(json!(item))),
-        Err(e) => err_response(StatusCode::BAD_REQUEST, e.to_string()),
+        Err(e) => internal_err("save_vocab_bookmark", e),
     }
 }
 
@@ -1660,7 +1753,7 @@ async fn delete_vocab_bookmark(
     match db_delete_vocab_bookmark(&state.pool, auth.user_id(), id).await {
         Ok(true) => (StatusCode::OK, Json(json!({ "ok": true }))),
         Ok(false) => err_response(StatusCode::NOT_FOUND, "Bookmark not found"),
-        Err(e) => err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+        Err(e) => internal_err("delete_vocab_bookmark", e),
     }
 }
 
@@ -1677,7 +1770,7 @@ async fn export_vocab_bookmarks(
     let items = match list_vocab_bookmarks(&state.pool, auth.user_id()).await {
         Ok(v) => v,
         Err(e) => {
-            return err_response(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
+            return internal_err("export_vocab_bookmarks", e).into_response();
         }
     };
 

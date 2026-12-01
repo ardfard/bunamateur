@@ -51,7 +51,7 @@ function readCookie(name: string): string | null {
 }
 
 function getCsrfToken(): string | null {
-  return inMemoryCsrfToken || readCookie('bunamateur_csrf')
+  return readCookie('bunamateur_csrf') || inMemoryCsrfToken
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

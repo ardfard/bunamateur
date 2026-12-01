@@ -90,7 +90,7 @@
     {
       "other_slug": "ni-location",
       "label": "に (existence) vs で (action)",
-      "summary": "[部屋|へや]に[猫|ねこ]がいます locates existence. [部屋|へや]で[勉強|べんきょう]します locates an action.",
+      "summary": "部屋に猫がいます locates existence. 部屋で勉強します locates an action.",
       "ex_a_ruby": "[部屋|へや]に[猫|ねこ]がいます。",
       "ex_a_en": "There is a cat in the room.",
       "ex_b_ruby": "[部屋|へや]で[勉強|べんきょう]します。",
@@ -108,7 +108,7 @@
     {
       "other_slug": null,
       "label": "Bare action vs action in a place",
-      "summary": "[勉強|べんきょう]します names the action. [図書館|としょかん]で[勉強|べんきょう]します adds where.",
+      "summary": "勉強します names the action. 図書館で勉強します adds where.",
       "ex_a_ruby": "[勉強|べんきょう]します。",
       "ex_a_en": "I study.",
       "ex_b_ruby": "[図書館|としょかん]で[勉強|べんきょう]します。",

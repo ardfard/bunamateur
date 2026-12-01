@@ -25,10 +25,13 @@ use crate::observability::MetricsRegistry;
 use crate::security::{RateLimiter, SecurityConfig};
 use crate::seed_data::{SEED_CONJUGATIONS, SEED_PASSAGES};
 use crate::seed_data_extra::{CONTENT_SCHEMA_VERSION, all_seed_grammar, sentences_for_grammar};
-use crate::srs::{GhostIntensity, SrsTransition, srs_interval_hours, srs_stage_label};
+use crate::srs::{
+    GhostIntensity, SrsTransition, compute_srs_transition_with_intensity, srs_interval_hours,
+    srs_stage_label,
+};
 use crate::wanikani::{
-    DEFAULT_WK_API_BASE, WaniKaniClient, WaniKaniSyncCursor, WaniKaniSyncResult,
-    compute_kanji_readiness, strip_ruby_markup,
+    DEFAULT_WK_API_BASE, WaniKaniClient, WaniKaniSyncCursor, WaniKaniSyncProgress,
+    WaniKaniSyncResult, compute_kanji_readiness, strip_ruby_markup,
 };
 use anyhow::{Context, Result};
 use chrono::{DateTime, Duration, NaiveDate, Utc};
@@ -36,9 +39,12 @@ use sha2::{Digest, Sha256};
 use sqlx::{FromRow, PgPool, postgres::PgPoolOptions};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration as StdDuration;
 
 pub const DEFAULT_DATABASE_URL: &str = "postgres://ardfard@127.0.0.1:5432/bunamateur_dev";
+
+pub type WkSyncInflightMap = Arc<tokio::sync::Mutex<HashMap<i64, (u64, Arc<AtomicBool>)>>>;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -50,7 +56,8 @@ pub struct AppState {
     pub app_public_url: String,
     pub google_oauth: GoogleOAuthConfig,
     pub wk_api_base_url: String,
-    pub wk_sync_inflight: Arc<tokio::sync::Mutex<HashSet<i64>>>,
+    pub wk_sync_inflight: WkSyncInflightMap,
+    pub wk_sync_gen: Arc<AtomicU64>,
     pub audio: AudioService,
     pub metrics: MetricsRegistry,
 }
@@ -98,6 +105,9 @@ impl AppState {
     ) -> Result<Self> {
         run_migrations(&pool).await?;
         seed_content(&pool).await?;
+        if let Err(e) = reset_stale_wk_running_jobs(&pool).await {
+            tracing::warn!(error = %e, "Failed to reset stale running WaniKani sync jobs on startup");
+        }
         let rate_limiter = RateLimiter::new(security.rate_limits.clone(), security.trust_proxy);
         let mailer: DynEmailSender =
             Arc::new(NoopLogEmailSender::new(DEFAULT_EMAIL_FROM.to_string()));
@@ -114,7 +124,8 @@ impl AppState {
             app_public_url: DEFAULT_APP_PUBLIC_URL.to_string(),
             google_oauth: GoogleOAuthConfig::default(),
             wk_api_base_url,
-            wk_sync_inflight: Arc::new(tokio::sync::Mutex::new(HashSet::new())),
+            wk_sync_inflight: Arc::new(tokio::sync::Mutex::new(HashMap::new())),
+            wk_sync_gen: Arc::new(AtomicU64::new(0)),
             audio: AudioService::new(AudioConfig::from_env()),
             metrics: MetricsRegistry::new(),
         })
@@ -152,18 +163,139 @@ pub async fn ping_database(pool: &PgPool) -> Result<()> {
     Ok(())
 }
 
-/// Redacts any password embedded in a PostgreSQL connection URL before logging.
+/// Redacts `password=...` and `sslpassword=...` tokens from a libpq key=value DSN string
+/// (supporting both unquoted and single-quoted values).
+fn sanitize_libpq_kv_dsn(dsn: &str) -> String {
+    let bytes = dsn.as_bytes();
+    let len = bytes.len();
+    let mut out = String::with_capacity(len);
+    let mut i = 0;
+
+    while i < len {
+        // Copy leading whitespace verbatim.
+        let ws_start = i;
+        while i < len && bytes[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        out.push_str(&dsn[ws_start..i]);
+        if i >= len {
+            break;
+        }
+
+        // Read key up to '=' or whitespace.
+        let token_start = i;
+        while i < len && !bytes[i].is_ascii_whitespace() && bytes[i] != b'=' {
+            i += 1;
+        }
+        let key_end = i;
+
+        // Skip optional whitespace before '='.
+        let mut eq_scan = i;
+        while eq_scan < len && bytes[eq_scan].is_ascii_whitespace() {
+            eq_scan += 1;
+        }
+        if eq_scan >= len || bytes[eq_scan] != b'=' {
+            // Bare token without '='; copy verbatim.
+            out.push_str(&dsn[token_start..i]);
+            continue;
+        }
+
+        // Advance past '=' and optional whitespace before value.
+        let key = &dsn[token_start..key_end];
+        i = eq_scan + 1;
+        while i < len && bytes[i].is_ascii_whitespace() {
+            i += 1;
+        }
+
+        // Parse single-quoted or unquoted value.
+        if i < len && bytes[i] == b'\'' {
+            i += 1; // opening quote
+            while i < len {
+                if bytes[i] == b'\\' && i + 1 < len {
+                    i += 2;
+                } else if bytes[i] == b'\'' {
+                    i += 1;
+                    if i < len && bytes[i] == b'\'' {
+                        // Doubled single-quote escape
+                        i += 1;
+                    } else {
+                        break;
+                    }
+                } else {
+                    i += 1;
+                }
+            }
+        } else {
+            while i < len && !bytes[i].is_ascii_whitespace() {
+                i += 1;
+            }
+        }
+
+        if key.eq_ignore_ascii_case("password") || key.eq_ignore_ascii_case("sslpassword") {
+            out.push_str(key);
+            out.push_str("=[REDACTED]");
+        } else {
+            out.push_str(&dsn[token_start..i]);
+        }
+    }
+
+    out
+}
+
+/// Redacts any password embedded in a PostgreSQL connection URL (userinfo, query string
+/// `password`/`sslpassword`) or libpq key=value DSN before logging.
 pub fn sanitize_database_url(url: &str) -> String {
-    if let Some((scheme, rest)) = url.split_once("://")
-        && let Some((userinfo, host_and_path)) = rest.split_once('@')
-    {
+    let Some((scheme, rest)) = url.split_once("://") else {
+        return sanitize_libpq_kv_dsn(url);
+    };
+
+    // Split remainder on first '/' or '?' to isolate authority from path/query.
+    let split_idx = rest.find(['/', '?']).unwrap_or(rest.len());
+    let (authority, suffix) = rest.split_at(split_idx);
+
+    // Use the LAST '@' in authority so passwords containing '@' do not leak.
+    let sanitized_authority = if let Some((userinfo, host)) = authority.rsplit_once('@') {
         let safe_user = userinfo.split(':').next().unwrap_or("");
         if safe_user.is_empty() {
-            return format!("{}://{}", scheme, host_and_path);
+            host.to_string()
+        } else {
+            format!("{}@{}", safe_user, host)
         }
-        return format!("{}://{}@{}", scheme, safe_user, host_and_path);
-    }
-    url.to_string()
+    } else {
+        authority.to_string()
+    };
+
+    // Redact any `password=...` or `sslpassword=...` query parameter (case-insensitively).
+    let sanitized_suffix = if let Some(q_pos) = suffix.find('?') {
+        let (path_part, query_with_q) = suffix.split_at(q_pos);
+        let query = &query_with_q[1..];
+        let (query_body, fragment) = match query.find('#') {
+            Some(f_pos) => (&query[..f_pos], Some(&query[f_pos..])),
+            None => (query, None),
+        };
+        let sanitized_params: Vec<String> = query_body
+            .split('&')
+            .map(|pair| {
+                if let Some((k, _v)) = pair.split_once('=')
+                    && (k.eq_ignore_ascii_case("password")
+                        || k.eq_ignore_ascii_case("sslpassword"))
+                {
+                    format!("{}=[REDACTED]", k)
+                } else {
+                    pair.to_string()
+                }
+            })
+            .collect();
+        let mut out = format!("{}?{}", path_part, sanitized_params.join("&"));
+        if let Some(frag) = fragment {
+            out.push_str(frag);
+        }
+        out
+    } else {
+        suffix.to_string()
+    };
+
+    format!("{}://{}{}", scheme, sanitized_authority, sanitized_suffix)
 }
 
 pub async fn run_migrations(pool: &PgPool) -> Result<()> {
@@ -342,13 +474,14 @@ pub async fn seed_content(pool: &PgPool) -> Result<()> {
             };
             let updated = sqlx::query(
                 "UPDATE grammar_points
-                 SET unit_id = $1, sort_order = $2, prerequisites = $3, kind = $4
-                 WHERE slug = $5",
+                 SET unit_id = $1, sort_order = $2, prerequisites = $3, kind = $4, jlpt_level = $5
+                 WHERE slug = $6",
             )
             .bind(&unit.id)
             .bind(point.sort_order)
             .bind(&point.prerequisites)
             .bind(kind)
+            .bind(&point.level)
             .bind(&point.slug)
             .execute(&mut *tx)
             .await?;
@@ -383,6 +516,22 @@ pub async fn seed_content(pool: &PgPool) -> Result<()> {
         .bind(&unplaced_seeded)
         .execute(&mut *tx)
         .await?;
+    }
+
+    // Also sync `jlpt_level` for sketch.existing points so every grammar_points row stays aligned
+    // with `content/curriculum.json` even before full units exist for N2/N1.
+    for sketch_level in &curriculum.sketch {
+        for point in &sketch_level.existing {
+            sqlx::query(
+                "UPDATE grammar_points
+                 SET jlpt_level = $1
+                 WHERE slug = $2",
+            )
+            .bind(&sketch_level.level)
+            .bind(&point.slug)
+            .execute(&mut *tx)
+            .await?;
+        }
     }
 
     for p in SEED_PASSAGES {
@@ -605,13 +754,35 @@ pub async fn find_user_by_email(
     }))
 }
 
+#[derive(Debug)]
+pub enum GoogleUpsertError {
+    IdentityConflict,
+    Other(anyhow::Error),
+}
+
+impl std::fmt::Display for GoogleUpsertError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::IdentityConflict => {
+                write!(f, "This email is already linked to a different Google account")
+            }
+            Self::Other(err) => write!(f, "{err}"),
+        }
+    }
+}
+
+impl std::error::Error for GoogleUpsertError {}
+
 /// Finds, links, or creates a user from a verified Google OIDC profile.
 /// Returns `(user, is_new_user)`.
 pub async fn upsert_google_user(
     pool: &PgPool,
     profile: &GoogleProfile,
-) -> Result<(AuthUserInfo, bool)> {
-    let mut tx = pool.begin().await?;
+) -> std::result::Result<(AuthUserInfo, bool), GoogleUpsertError> {
+    let mut tx = pool
+        .begin()
+        .await
+        .map_err(|e| GoogleUpsertError::Other(e.into()))?;
 
     // 1. Existing linked Google identity
     let existing_linked: Option<UserRow> = sqlx::query_as(
@@ -622,7 +793,8 @@ pub async fn upsert_google_user(
     )
     .bind(&profile.sub)
     .fetch_optional(&mut *tx)
-    .await?;
+    .await
+    .map_err(|e| GoogleUpsertError::Other(e.into()))?;
 
     if let Some(user) = existing_linked {
         sqlx::query(
@@ -634,7 +806,8 @@ pub async fn upsert_google_user(
         .bind(&profile.email)
         .bind(profile.picture.as_deref())
         .execute(&mut *tx)
-        .await?;
+        .await
+        .map_err(|e| GoogleUpsertError::Other(e.into()))?;
 
         let updated: UserRow = sqlx::query_as(
             "UPDATE users
@@ -647,53 +820,157 @@ pub async fn upsert_google_user(
         .bind(user.id)
         .bind(profile.picture.as_deref())
         .fetch_one(&mut *tx)
-        .await?;
+        .await
+        .map_err(|e| GoogleUpsertError::Other(e.into()))?;
 
-        tx.commit().await?;
+        tx.commit()
+            .await
+            .map_err(|e| GoogleUpsertError::Other(e.into()))?;
         return Ok((updated.into(), false));
     }
 
-    // 2. Existing user with matching verified email -> link Google identity seamlessly
+    // 2. Existing user with matching email (locked FOR UPDATE to prevent linking races)
     let existing_by_email: Option<UserRow> = sqlx::query_as(
         "SELECT id, email, username, avatar_url, email_verified_at, created_at
          FROM users
-         WHERE LOWER(email) = LOWER($1)",
+         WHERE LOWER(email) = LOWER($1)
+         FOR UPDATE",
     )
     .bind(&profile.email)
     .fetch_optional(&mut *tx)
-    .await?;
+    .await
+    .map_err(|e| GoogleUpsertError::Other(e.into()))?;
 
     if let Some(user) = existing_by_email {
-        sqlx::query(
+        // Refuse to overwrite an existing linked Google identity with a different `sub`.
+        let existing_google_sub: Option<String> = sqlx::query_scalar(
+            "SELECT provider_user_id
+             FROM oauth_identities
+             WHERE user_id = $1 AND provider = 'google'",
+        )
+        .bind(user.id)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(|e| GoogleUpsertError::Other(e.into()))?;
+
+        if let Some(linked_sub) = existing_google_sub
+            && linked_sub != profile.sub
+        {
+            let _ = tx.rollback().await;
+            return Err(GoogleUpsertError::IdentityConflict);
+        }
+
+        // Pre-account takeover defense: if the existing local account's email was never verified,
+        // neutralize any attacker-controlled credentials, active sessions, and pending tokens
+        // atomically before treating Google's verified email as authoritative.
+        let updated: UserRow = if user.email_verified_at.is_none() {
+            sqlx::query("DELETE FROM sessions WHERE user_id = $1")
+                .bind(user.id)
+                .execute(&mut *tx)
+                .await
+                .map_err(|e| GoogleUpsertError::Other(e.into()))?;
+
+            sqlx::query("DELETE FROM password_reset_tokens WHERE user_id = $1")
+                .bind(user.id)
+                .execute(&mut *tx)
+                .await
+                .map_err(|e| GoogleUpsertError::Other(e.into()))?;
+
+            sqlx::query("DELETE FROM email_verification_tokens WHERE user_id = $1")
+                .bind(user.id)
+                .execute(&mut *tx)
+                .await
+                .map_err(|e| GoogleUpsertError::Other(e.into()))?;
+
+            // Clear any attacker-planted WaniKani credentials/subjects on the unverified account.
+            sqlx::query(
+                "UPDATE wk_profile
+                 SET api_token = NULL,
+                     is_demo = FALSE,
+                     username = NULL,
+                     level = 0,
+                     lessons_available = 0,
+                     reviews_available = 0,
+                     last_synced_at = NULL,
+                     sync_status = 'idle',
+                     sync_progress_pages = 0,
+                     sync_progress_items = 0,
+                     sync_message = '',
+                     sync_error = NULL,
+                     sync_started_at = NULL,
+                     user_etag = NULL,
+                     summary_etag = NULL,
+                     assignments_updated_after = NULL,
+                     assignments_etag = NULL,
+                     subjects_updated_after = NULL,
+                     subjects_etag = NULL
+                 WHERE user_id = $1",
+            )
+            .bind(user.id)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| GoogleUpsertError::Other(e.into()))?;
+
+            sqlx::query("DELETE FROM wk_subjects WHERE user_id = $1")
+                .bind(user.id)
+                .execute(&mut *tx)
+                .await
+                .map_err(|e| GoogleUpsertError::Other(e.into()))?;
+
+            sqlx::query_as(
+                "UPDATE users
+                 SET password_hash = '!oauth-google',
+                     avatar_url = COALESCE(avatar_url, $2),
+                     email_verified_at = NOW(),
+                     updated_at = NOW()
+                 WHERE id = $1
+                 RETURNING id, email, username, avatar_url, email_verified_at, created_at",
+            )
+            .bind(user.id)
+            .bind(profile.picture.as_deref())
+            .fetch_one(&mut *tx)
+            .await
+            .map_err(|e| GoogleUpsertError::Other(e.into()))?
+        } else {
+            sqlx::query_as(
+                "UPDATE users
+                 SET avatar_url = COALESCE(avatar_url, $2),
+                     updated_at = NOW()
+                 WHERE id = $1
+                 RETURNING id, email, username, avatar_url, email_verified_at, created_at",
+            )
+            .bind(user.id)
+            .bind(profile.picture.as_deref())
+            .fetch_one(&mut *tx)
+            .await
+            .map_err(|e| GoogleUpsertError::Other(e.into()))?
+        };
+
+        // Insert without ON CONFLICT DO UPDATE so a linked Google sub can never be overwritten.
+        let insert_res = sqlx::query(
             "INSERT INTO oauth_identities (user_id, provider, provider_user_id, email, avatar_url)
-             VALUES ($1, 'google', $2, $3, $4)
-             ON CONFLICT (user_id, provider) DO UPDATE SET
-                 provider_user_id = EXCLUDED.provider_user_id,
-                 email = EXCLUDED.email,
-                 avatar_url = EXCLUDED.avatar_url,
-                 updated_at = NOW()",
+             VALUES ($1, 'google', $2, $3, $4)",
         )
         .bind(user.id)
         .bind(&profile.sub)
         .bind(&profile.email)
         .bind(profile.picture.as_deref())
         .execute(&mut *tx)
-        .await?;
+        .await;
 
-        let updated: UserRow = sqlx::query_as(
-            "UPDATE users
-             SET avatar_url = COALESCE(avatar_url, $2),
-                 email_verified_at = COALESCE(email_verified_at, NOW()),
-                 updated_at = NOW()
-             WHERE id = $1
-             RETURNING id, email, username, avatar_url, email_verified_at, created_at",
-        )
-        .bind(user.id)
-        .bind(profile.picture.as_deref())
-        .fetch_one(&mut *tx)
-        .await?;
+        if let Err(err) = insert_res {
+            if let Some(db_err) = err.as_database_error()
+                && db_err.code().as_deref() == Some("23505")
+            {
+                let _ = tx.rollback().await;
+                return Err(GoogleUpsertError::IdentityConflict);
+            }
+            return Err(GoogleUpsertError::Other(err.into()));
+        }
 
-        tx.commit().await?;
+        tx.commit()
+            .await
+            .map_err(|e| GoogleUpsertError::Other(e.into()))?;
         return Ok((updated.into(), false));
     }
 
@@ -706,7 +983,8 @@ pub async fn upsert_google_user(
         )
         .bind(&chosen_username)
         .fetch_one(&mut *tx)
-        .await?;
+        .await
+        .map_err(|e| GoogleUpsertError::Other(e.into()))?;
         if !taken {
             break;
         }
@@ -725,7 +1003,8 @@ pub async fn upsert_google_user(
     .bind(&chosen_username)
     .bind(profile.picture.as_deref())
     .fetch_one(&mut *tx)
-    .await?;
+    .await
+    .map_err(|e| GoogleUpsertError::Other(e.into()))?;
 
     sqlx::query(
         "INSERT INTO wk_profile (user_id, smart_furigana, highlight_known_kanji)
@@ -734,7 +1013,8 @@ pub async fn upsert_google_user(
     )
     .bind(created.id)
     .execute(&mut *tx)
-    .await?;
+    .await
+    .map_err(|e| GoogleUpsertError::Other(e.into()))?;
 
     sqlx::query(
         "INSERT INTO oauth_identities (user_id, provider, provider_user_id, email, avatar_url)
@@ -745,9 +1025,12 @@ pub async fn upsert_google_user(
     .bind(&profile.email)
     .bind(profile.picture.as_deref())
     .execute(&mut *tx)
-    .await?;
+    .await
+    .map_err(|e| GoogleUpsertError::Other(e.into()))?;
 
-    tx.commit().await?;
+    tx.commit()
+        .await
+        .map_err(|e| GoogleUpsertError::Other(e.into()))?;
     Ok((created.into(), true))
 }
 
@@ -1072,6 +1355,47 @@ pub async fn save_wanikani_token_and_start_sync(
     load_wanikani_status(pool, user_id).await
 }
 
+/// Resets all `'running'` WaniKani sync rows back to `'idle'`.
+/// Called on startup because `wk_sync_inflight` is process-local, so any row still marked
+/// `'running'` at process startup has no active worker owning it.
+pub async fn reset_stale_wk_running_jobs(pool: &PgPool) -> Result<u64> {
+    let res = sqlx::query(
+        "UPDATE wk_profile
+         SET sync_status = 'idle',
+             sync_message = '',
+             sync_started_at = NULL
+         WHERE sync_status = 'running'",
+    )
+    .execute(pool)
+    .await?;
+    Ok(res.rows_affected())
+}
+
+/// Cancels any active background WaniKani sync job for `user_id` so it cannot write stale progress
+/// or resurrect a disconnected/replaced token.
+pub async fn cancel_wanikani_sync_job(state: &AppState, user_id: i64) {
+    let mut inflight = state.wk_sync_inflight.lock().await;
+    if let Some((_, cancelled)) = inflight.remove(&user_id) {
+        cancelled.store(true, Ordering::SeqCst);
+    }
+}
+
+async fn is_wk_sync_active(
+    state: &AppState,
+    user_id: i64,
+    gen_id: u64,
+    cancelled: &AtomicBool,
+) -> bool {
+    if cancelled.load(Ordering::SeqCst) {
+        return false;
+    }
+    let inflight = state.wk_sync_inflight.lock().await;
+    matches!(
+        inflight.get(&user_id),
+        Some((active_gen, flag)) if *active_gen == gen_id && !flag.load(Ordering::SeqCst)
+    )
+}
+
 pub async fn mark_wanikani_sync_progress(
     pool: &PgPool,
     user_id: i64,
@@ -1088,8 +1412,11 @@ pub async fn mark_wanikani_sync_progress(
              sync_progress_items = $4,
              sync_message = $5,
              sync_error = $6,
-             sync_started_at = CASE WHEN $2 = 'running' AND sync_started_at IS NULL THEN NOW() ELSE sync_started_at END
-         WHERE user_id = $1",
+             sync_started_at = CASE
+                 WHEN $2 = 'running' THEN COALESCE(sync_started_at, NOW())
+                 ELSE NULL
+             END
+         WHERE user_id = $1 AND api_token IS NOT NULL",
     )
     .bind(user_id)
     .bind(status)
@@ -1109,7 +1436,11 @@ pub async fn list_users_due_for_wk_auto_sync(pool: &PgPool) -> Result<Vec<i64>> 
          WHERE api_token IS NOT NULL
            AND is_demo = FALSE
            AND auto_sync_enabled = TRUE
-           AND sync_status <> 'running'
+           AND (
+               sync_status <> 'running'
+               OR sync_started_at IS NULL
+               OR sync_started_at < NOW() - INTERVAL '30 minutes'
+           )
            AND (
                last_synced_at IS NULL
                OR last_synced_at <= NOW() - make_interval(mins => GREATEST(auto_sync_interval_mins, 15))
@@ -1124,92 +1455,179 @@ pub async fn list_users_due_for_wk_auto_sync(pool: &PgPool) -> Result<Vec<i64>> 
 
 /// Spawns an asynchronous background WaniKani sync task for `user_id` with per-user deduplication.
 pub async fn spawn_wanikani_sync_job(state: AppState, user_id: i64, force_full: bool) -> Result<bool> {
-    {
+    spawn_wanikani_sync_job_inner(state, user_id, force_full, false).await
+}
+
+/// Cancels any in-flight WaniKani sync for `user_id` and spawns a fresh sync job with a new
+/// generation ID (used when connecting a new API token).
+pub async fn spawn_wanikani_sync_job_replacing(
+    state: AppState,
+    user_id: i64,
+    force_full: bool,
+) -> Result<bool> {
+    spawn_wanikani_sync_job_inner(state, user_id, force_full, true).await
+}
+
+async fn spawn_wanikani_sync_job_inner(
+    state: AppState,
+    user_id: i64,
+    force_full: bool,
+    replace_existing: bool,
+) -> Result<bool> {
+    let (gen_id, cancelled) = {
         let mut inflight = state.wk_sync_inflight.lock().await;
-        if !inflight.insert(user_id) {
+        if replace_existing {
+            if let Some((_, prev_cancelled)) = inflight.remove(&user_id) {
+                prev_cancelled.store(true, Ordering::SeqCst);
+            }
+        } else if inflight.contains_key(&user_id) {
             return Ok(false);
         }
-    }
+        let gen_id = state.wk_sync_gen.fetch_add(1, Ordering::SeqCst) + 1;
+        let cancelled = Arc::new(AtomicBool::new(false));
+        inflight.insert(user_id, (gen_id, cancelled.clone()));
+        (gen_id, cancelled)
+    };
+
+    let release_slot = |state: &AppState, user_id: i64, gen_id: u64| {
+        let inflight_arc = state.wk_sync_inflight.clone();
+        async move {
+            let mut inflight = inflight_arc.lock().await;
+            if matches!(inflight.get(&user_id), Some((active_gen, _)) if *active_gen == gen_id) {
+                inflight.remove(&user_id);
+            }
+        }
+    };
 
     let token_opt = match get_wanikani_credentials(&state.pool, &state.cipher, user_id).await {
         Ok(v) => v,
         Err(e) => {
-            state.wk_sync_inflight.lock().await.remove(&user_id);
+            release_slot(&state, user_id, gen_id).await;
             return Err(e);
         }
     };
 
     let Some(api_token) = token_opt else {
-        state.wk_sync_inflight.lock().await.remove(&user_id);
+        release_slot(&state, user_id, gen_id).await;
         return Ok(false);
     };
 
-    let _ = mark_wanikani_sync_progress(
-        &state.pool,
-        user_id,
-        "running",
-        0,
-        0,
-        if force_full {
-            "Starting full WaniKani sync..."
-        } else {
-            "Starting incremental WaniKani sync..."
-        },
-        None,
+    if !is_wk_sync_active(&state, user_id, gen_id, &cancelled).await {
+        release_slot(&state, user_id, gen_id).await;
+        return Ok(false);
+    }
+
+    // Explicitly stamp sync_started_at = NOW() for this new sync generation.
+    let _ = sqlx::query(
+        "UPDATE wk_profile
+         SET sync_status = 'running',
+             sync_progress_pages = 0,
+             sync_progress_items = 0,
+             sync_message = $2,
+             sync_error = NULL,
+             sync_started_at = NOW()
+         WHERE user_id = $1 AND api_token IS NOT NULL",
     )
+    .bind(user_id)
+    .bind(if force_full {
+        "Starting full WaniKani sync..."
+    } else {
+        "Starting incremental WaniKani sync..."
+    })
+    .execute(&state.pool)
     .await;
 
     tokio::spawn(async move {
         let result: Result<()> = async {
             let cursor = load_wanikani_sync_cursor(&state.pool, user_id).await?;
             let client = WaniKaniClient::new(state.wk_api_base_url.clone(), 500)?;
-            let pool_for_progress = state.pool.clone();
 
-            let sync_result = client
-                .sync_with_progress(&api_token, &cursor, force_full, move |prog| {
-                    let p = pool_for_progress.clone();
-                    tokio::spawn(async move {
-                        let _ = mark_wanikani_sync_progress(
-                            &p,
-                            user_id,
-                            "running",
-                            prog.pages_fetched,
-                            prog.items_fetched,
-                            &prog.message,
-                            None,
-                        )
-                        .await;
-                    });
-                })
+            // Consume progress updates sequentially over a bounded channel and await completion
+            // before writing final results, so late progress writes can never clobber terminal states.
+            let (prog_tx, mut prog_rx) = tokio::sync::mpsc::channel::<WaniKaniSyncProgress>(32);
+            let prog_state = state.clone();
+            let prog_cancelled = cancelled.clone();
+            let progress_task = tokio::spawn(async move {
+                while let Some(prog) = prog_rx.recv().await {
+                    if !is_wk_sync_active(&prog_state, user_id, gen_id, &prog_cancelled).await {
+                        break;
+                    }
+                    let _ = mark_wanikani_sync_progress(
+                        &prog_state.pool,
+                        user_id,
+                        "running",
+                        prog.pages_fetched,
+                        prog.items_fetched,
+                        &prog.message,
+                        None,
+                    )
+                    .await;
+                }
+            });
+
+            let cb_cancelled = Arc::clone(&cancelled);
+            let sync_outcome = client
+                .sync_with_progress_cancellable(
+                    &api_token,
+                    &cursor,
+                    force_full,
+                    Arc::clone(&cancelled),
+                    move |prog| {
+                        if !cb_cancelled.load(Ordering::SeqCst) {
+                            let _ = prog_tx.try_send(prog);
+                        }
+                    },
+                )
+                .await;
+
+            // `prog_tx` was dropped when `sync_with_progress_cancellable` returned; wait for all
+            // queued progress writes to finish before recording completion or failure.
+            let _ = progress_task.await;
+
+            if !is_wk_sync_active(&state, user_id, gen_id, &cancelled).await {
+                tracing::info!(
+                    user_id,
+                    gen_id,
+                    "Exiting cancelled WaniKani background sync cleanly"
+                );
+                return Ok(());
+            }
+
+            let sync_result = sync_outcome?;
+
+            save_wanikani_background_sync(&state, user_id, gen_id, &cancelled, &sync_result)
                 .await?;
-
-            save_wanikani_sync(
-                &state.pool,
-                &state.cipher,
-                user_id,
-                Some(&api_token),
-                &sync_result,
-            )
-            .await?;
             Ok(())
         }
         .await;
 
         if let Err(err) = result {
-            tracing::warn!(user_id, error = %err, "Background WaniKani sync failed");
-            let _ = mark_wanikani_sync_progress(
-                &state.pool,
-                user_id,
-                "failed",
-                0,
-                0,
-                "WaniKani sync failed",
-                Some(&err.to_string()),
-            )
-            .await;
+            if is_wk_sync_active(&state, user_id, gen_id, &cancelled).await {
+                tracing::warn!(user_id, error = %err, "Background WaniKani sync failed");
+                let _ = mark_wanikani_sync_progress(
+                    &state.pool,
+                    user_id,
+                    "failed",
+                    0,
+                    0,
+                    "WaniKani sync failed",
+                    Some(&err.to_string()),
+                )
+                .await;
+            } else {
+                tracing::info!(
+                    user_id,
+                    gen_id,
+                    error = %err,
+                    "Ignoring error from cancelled WaniKani background sync"
+                );
+            }
         }
 
-        state.wk_sync_inflight.lock().await.remove(&user_id);
+        let mut inflight = state.wk_sync_inflight.lock().await;
+        if matches!(inflight.get(&user_id), Some((active_gen, _)) if *active_gen == gen_id) {
+            inflight.remove(&user_id);
+        }
     });
 
     Ok(true)
@@ -1262,86 +1680,21 @@ pub async fn get_wanikani_credentials(
     Ok(Some(cipher.decrypt_for_user(user_id, &enc)?))
 }
 
-pub async fn save_wanikani_sync(
-    pool: &PgPool,
-    cipher: &TokenCipher,
+async fn apply_wk_subjects_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     user_id: i64,
-    api_token: Option<&str>,
     sync: &WaniKaniSyncResult,
-) -> Result<WaniKaniStatus> {
-    let encrypted_token = match api_token {
-        Some(tok) => Some(cipher.encrypt_for_user(user_id, tok)?),
-        None => None,
-    };
-
-    let now = Utc::now();
-    let summary_msg = if sync.is_incremental {
-        format!(
-            "Incremental sync complete ({} updated, {} removed)",
-            sync.subjects.len(),
-            sync.removed_subject_ids.len()
-        )
-    } else {
-        format!("Full sync complete ({} subjects)", sync.subjects.len())
-    };
-    let mut tx = pool.begin().await?;
-
-    sqlx::query(
-        "INSERT INTO wk_profile
-             (user_id, api_token, is_demo, username, level, lessons_available, reviews_available,
-              smart_furigana, highlight_known_kanji, last_synced_at,
-              sync_status, sync_progress_items, sync_message, sync_error,
-              user_etag, summary_etag, assignments_updated_after, assignments_etag,
-              subjects_updated_after, subjects_etag)
-         VALUES ($1, $2, FALSE, $3, $4, $5, $6, TRUE, TRUE, $7,
-                 'completed', $8, $9, NULL, $10, $11, $12, $13, $14, $15)
-         ON CONFLICT (user_id) DO UPDATE SET
-             api_token = EXCLUDED.api_token,
-             is_demo = FALSE,
-             username = EXCLUDED.username,
-             level = EXCLUDED.level,
-             lessons_available = EXCLUDED.lessons_available,
-             reviews_available = EXCLUDED.reviews_available,
-             last_synced_at = EXCLUDED.last_synced_at,
-             sync_status = 'completed',
-             sync_progress_items = EXCLUDED.sync_progress_items,
-             sync_message = EXCLUDED.sync_message,
-             sync_error = NULL,
-             user_etag = COALESCE(EXCLUDED.user_etag, wk_profile.user_etag),
-             summary_etag = COALESCE(EXCLUDED.summary_etag, wk_profile.summary_etag),
-             assignments_updated_after = COALESCE(EXCLUDED.assignments_updated_after, wk_profile.assignments_updated_after),
-             assignments_etag = COALESCE(EXCLUDED.assignments_etag, wk_profile.assignments_etag),
-             subjects_updated_after = COALESCE(EXCLUDED.subjects_updated_after, wk_profile.subjects_updated_after),
-             subjects_etag = COALESCE(EXCLUDED.subjects_etag, wk_profile.subjects_etag)",
-    )
-    .bind(user_id)
-    .bind(encrypted_token.as_deref())
-    .bind(&sync.username)
-    .bind(sync.level)
-    .bind(sync.lessons_available)
-    .bind(sync.reviews_available)
-    .bind(now)
-    .bind(sync.subjects.len() as i32)
-    .bind(&summary_msg)
-    .bind(sync.user_etag.as_deref())
-    .bind(sync.summary_etag.as_deref())
-    .bind(sync.assignments_updated_after)
-    .bind(sync.assignments_etag.as_deref())
-    .bind(sync.subjects_updated_after)
-    .bind(sync.subjects_etag.as_deref())
-    .execute(&mut *tx)
-    .await?;
-
+) -> Result<()> {
     if !sync.is_incremental {
         sqlx::query("DELETE FROM wk_subjects WHERE user_id = $1")
             .bind(user_id)
-            .execute(&mut *tx)
+            .execute(&mut **tx)
             .await?;
     } else if !sync.removed_subject_ids.is_empty() {
         sqlx::query("DELETE FROM wk_subjects WHERE user_id = $1 AND subject_id = ANY($2)")
             .bind(user_id)
             .bind(&sync.removed_subject_ids)
-            .execute(&mut *tx)
+            .execute(&mut **tx)
             .await?;
     }
 
@@ -1377,9 +1730,196 @@ pub async fn save_wanikani_sync(
         .bind(&chars)
         .bind(&levels)
         .bind(&stages)
-        .execute(&mut *tx)
+        .execute(&mut **tx)
         .await?;
     }
+    Ok(())
+}
+
+fn wk_sync_summary_message(sync: &WaniKaniSyncResult) -> String {
+    if sync.is_incremental {
+        format!(
+            "Incremental sync complete ({} updated, {} removed)",
+            sync.subjects.len(),
+            sync.removed_subject_ids.len()
+        )
+    } else {
+        format!("Full sync complete ({} subjects)", sync.subjects.len())
+    }
+}
+
+/// Persists background WaniKani sync results only if the job's generation is still active
+/// and `wk_profile.api_token` is still connected (never resurrects a disconnected or replaced token).
+async fn save_wanikani_background_sync(
+    state: &AppState,
+    user_id: i64,
+    gen_id: u64,
+    cancelled: &AtomicBool,
+    sync: &WaniKaniSyncResult,
+) -> Result<()> {
+    let now = Utc::now();
+    let summary_msg = wk_sync_summary_message(sync);
+    let mut tx = state.pool.begin().await?;
+
+    let updated = sqlx::query(
+        "UPDATE wk_profile
+         SET is_demo = FALSE,
+             username = $2,
+             level = $3,
+             lessons_available = $4,
+             reviews_available = $5,
+             last_synced_at = $6,
+             sync_status = 'completed',
+             sync_progress_items = $7,
+             sync_message = $8,
+             sync_error = NULL,
+             sync_started_at = NULL,
+             user_etag = COALESCE($9, user_etag),
+             summary_etag = COALESCE($10, summary_etag),
+             assignments_updated_after = COALESCE($11, assignments_updated_after),
+             assignments_etag = COALESCE($12, assignments_etag),
+             subjects_updated_after = COALESCE($13, subjects_updated_after),
+             subjects_etag = COALESCE($14, subjects_etag)
+         WHERE user_id = $1 AND api_token IS NOT NULL",
+    )
+    .bind(user_id)
+    .bind(&sync.username)
+    .bind(sync.level)
+    .bind(sync.lessons_available)
+    .bind(sync.reviews_available)
+    .bind(now)
+    .bind(sync.subjects.len() as i32)
+    .bind(&summary_msg)
+    .bind(sync.user_etag.as_deref())
+    .bind(sync.summary_etag.as_deref())
+    .bind(sync.assignments_updated_after)
+    .bind(sync.assignments_etag.as_deref())
+    .bind(sync.subjects_updated_after)
+    .bind(sync.subjects_etag.as_deref())
+    .execute(&mut *tx)
+    .await?;
+
+    if updated.rows_affected() == 0 || !is_wk_sync_active(state, user_id, gen_id, cancelled).await {
+        let _ = tx.rollback().await;
+        return Ok(());
+    }
+
+    apply_wk_subjects_tx(&mut tx, user_id, sync).await?;
+
+    if !is_wk_sync_active(state, user_id, gen_id, cancelled).await {
+        let _ = tx.rollback().await;
+        return Ok(());
+    }
+
+    tx.commit().await?;
+    Ok(())
+}
+
+pub async fn save_wanikani_sync(
+    pool: &PgPool,
+    cipher: &TokenCipher,
+    user_id: i64,
+    api_token: Option<&str>,
+    sync: &WaniKaniSyncResult,
+) -> Result<WaniKaniStatus> {
+    let now = Utc::now();
+    let summary_msg = wk_sync_summary_message(sync);
+    let mut tx = pool.begin().await?;
+
+    if let Some(tok) = api_token {
+        let encrypted_token = cipher.encrypt_for_user(user_id, tok)?;
+        sqlx::query(
+            "INSERT INTO wk_profile
+                 (user_id, api_token, is_demo, username, level, lessons_available, reviews_available,
+                  smart_furigana, highlight_known_kanji, last_synced_at,
+                  sync_status, sync_progress_items, sync_message, sync_error, sync_started_at,
+                  user_etag, summary_etag, assignments_updated_after, assignments_etag,
+                  subjects_updated_after, subjects_etag)
+             VALUES ($1, $2, FALSE, $3, $4, $5, $6, TRUE, TRUE, $7,
+                     'completed', $8, $9, NULL, NULL, $10, $11, $12, $13, $14, $15)
+             ON CONFLICT (user_id) DO UPDATE SET
+                 api_token = EXCLUDED.api_token,
+                 is_demo = FALSE,
+                 username = EXCLUDED.username,
+                 level = EXCLUDED.level,
+                 lessons_available = EXCLUDED.lessons_available,
+                 reviews_available = EXCLUDED.reviews_available,
+                 last_synced_at = EXCLUDED.last_synced_at,
+                 sync_status = 'completed',
+                 sync_progress_items = EXCLUDED.sync_progress_items,
+                 sync_message = EXCLUDED.sync_message,
+                 sync_error = NULL,
+                 sync_started_at = NULL,
+                 user_etag = COALESCE(EXCLUDED.user_etag, wk_profile.user_etag),
+                 summary_etag = COALESCE(EXCLUDED.summary_etag, wk_profile.summary_etag),
+                 assignments_updated_after = COALESCE(EXCLUDED.assignments_updated_after, wk_profile.assignments_updated_after),
+                 assignments_etag = COALESCE(EXCLUDED.assignments_etag, wk_profile.assignments_etag),
+                 subjects_updated_after = COALESCE(EXCLUDED.subjects_updated_after, wk_profile.subjects_updated_after),
+                 subjects_etag = COALESCE(EXCLUDED.subjects_etag, wk_profile.subjects_etag)",
+        )
+        .bind(user_id)
+        .bind(&encrypted_token)
+        .bind(&sync.username)
+        .bind(sync.level)
+        .bind(sync.lessons_available)
+        .bind(sync.reviews_available)
+        .bind(now)
+        .bind(sync.subjects.len() as i32)
+        .bind(&summary_msg)
+        .bind(sync.user_etag.as_deref())
+        .bind(sync.summary_etag.as_deref())
+        .bind(sync.assignments_updated_after)
+        .bind(sync.assignments_etag.as_deref())
+        .bind(sync.subjects_updated_after)
+        .bind(sync.subjects_etag.as_deref())
+        .execute(&mut *tx)
+        .await?;
+    } else {
+        let updated = sqlx::query(
+            "UPDATE wk_profile
+             SET is_demo = FALSE,
+                 username = $2,
+                 level = $3,
+                 lessons_available = $4,
+                 reviews_available = $5,
+                 last_synced_at = $6,
+                 sync_status = 'completed',
+                 sync_progress_items = $7,
+                 sync_message = $8,
+                 sync_error = NULL,
+                 sync_started_at = NULL,
+                 user_etag = COALESCE($9, user_etag),
+                 summary_etag = COALESCE($10, summary_etag),
+                 assignments_updated_after = COALESCE($11, assignments_updated_after),
+                 assignments_etag = COALESCE($12, assignments_etag),
+                 subjects_updated_after = COALESCE($13, subjects_updated_after),
+                 subjects_etag = COALESCE($14, subjects_etag)
+             WHERE user_id = $1 AND api_token IS NOT NULL",
+        )
+        .bind(user_id)
+        .bind(&sync.username)
+        .bind(sync.level)
+        .bind(sync.lessons_available)
+        .bind(sync.reviews_available)
+        .bind(now)
+        .bind(sync.subjects.len() as i32)
+        .bind(&summary_msg)
+        .bind(sync.user_etag.as_deref())
+        .bind(sync.summary_etag.as_deref())
+        .bind(sync.assignments_updated_after)
+        .bind(sync.assignments_etag.as_deref())
+        .bind(sync.subjects_updated_after)
+        .bind(sync.subjects_etag.as_deref())
+        .execute(&mut *tx)
+        .await?;
+
+        if updated.rows_affected() == 0 {
+            let _ = tx.rollback().await;
+            return load_wanikani_status(pool, user_id).await;
+        }
+    }
+
+    apply_wk_subjects_tx(&mut tx, user_id, sync).await?;
 
     tx.commit().await?;
     load_wanikani_status(pool, user_id).await
@@ -1403,6 +1943,7 @@ pub async fn disconnect_wanikani(pool: &PgPool, user_id: i64) -> Result<WaniKani
              sync_progress_items = 0,
              sync_message = '',
              sync_error = NULL,
+             sync_started_at = NULL,
              user_etag = NULL,
              summary_etag = NULL,
              assignments_updated_after = NULL,
@@ -1714,13 +2255,39 @@ pub async fn get_grammar_detail(
     }))
 }
 
+#[derive(Debug)]
+pub enum GrammarMutationError {
+    NotFound,
+    InvalidInput(String),
+    Other(anyhow::Error),
+}
+
+impl std::fmt::Display for GrammarMutationError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::NotFound => write!(f, "Grammar point not found"),
+            Self::InvalidInput(msg) => write!(f, "{msg}"),
+            Self::Other(err) => write!(f, "{err}"),
+        }
+    }
+}
+
+impl std::error::Error for GrammarMutationError {}
+
+fn is_pg_fk_violation(err: &sqlx::Error) -> bool {
+    matches!(
+        err.as_database_error().and_then(|db_err| db_err.code()),
+        Some(code) if code == "23503"
+    )
+}
+
 pub async fn update_grammar_notes(
     pool: &PgPool,
     user_id: i64,
     grammar_id: i64,
     notes: &str,
-) -> Result<()> {
-    sqlx::query(
+) -> std::result::Result<(), GrammarMutationError> {
+    let res = sqlx::query(
         "INSERT INTO user_progress (user_id, grammar_id, user_notes)
          VALUES ($1, $2, $3)
          ON CONFLICT (user_id, grammar_id) DO UPDATE SET
@@ -1730,8 +2297,13 @@ pub async fn update_grammar_notes(
     .bind(grammar_id)
     .bind(notes)
     .execute(pool)
-    .await?;
-    Ok(())
+    .await;
+
+    match res {
+        Ok(_) => Ok(()),
+        Err(e) if is_pg_fk_violation(&e) => Err(GrammarMutationError::NotFound),
+        Err(e) => Err(GrammarMutationError::Other(e.into())),
+    }
 }
 
 pub async fn reset_grammar_progress(
@@ -1760,8 +2332,8 @@ pub async fn start_lesson(
     user_id: i64,
     grammar_id: i64,
     next_due: DateTime<Utc>,
-) -> Result<()> {
-    sqlx::query(
+) -> std::result::Result<(), GrammarMutationError> {
+    let res = sqlx::query(
         "INSERT INTO user_progress (user_id, grammar_id, srs_stage, next_review_at)
          VALUES ($1, $2, 1, $3)
          ON CONFLICT (user_id, grammar_id) DO UPDATE SET
@@ -1772,19 +2344,29 @@ pub async fn start_lesson(
     .bind(grammar_id)
     .bind(next_due)
     .execute(pool)
-    .await?;
-    Ok(())
+    .await;
+
+    match res {
+        Ok(_) => Ok(()),
+        Err(e) if is_pg_fk_violation(&e) => Err(GrammarMutationError::NotFound),
+        Err(e) => Err(GrammarMutationError::Other(e.into())),
+    }
 }
 
 pub async fn get_sentence_answers(
     pool: &PgPool,
     sentence_id: i64,
+    grammar_id: i64,
 ) -> Result<Option<(String, Vec<String>, String)>> {
-    let row: Option<(String, Vec<String>, String)> =
-        sqlx::query_as("SELECT answer, alt_answers, hint FROM grammar_sentences WHERE id = $1")
-            .bind(sentence_id)
-            .fetch_optional(pool)
-            .await?;
+    let row: Option<(String, Vec<String>, String)> = sqlx::query_as(
+        "SELECT answer, alt_answers, hint
+         FROM grammar_sentences
+         WHERE id = $1 AND grammar_id = $2",
+    )
+    .bind(sentence_id)
+    .bind(grammar_id)
+    .fetch_optional(pool)
+    .await?;
     Ok(row)
 }
 
@@ -1804,6 +2386,136 @@ pub async fn get_user_progress_stages(
     .fetch_optional(pool)
     .await?;
     Ok(row)
+}
+
+/// Serializes concurrent updates on `(user_id, grammar_id)` via `SELECT ... FOR UPDATE` inside a
+/// single SQL transaction so overlapping review submissions cannot cause lost SRS updates.
+/// Note: this prevents concurrent lost updates rather than providing idempotency against
+/// duplicate client POST retries.
+#[allow(clippy::too_many_arguments)]
+pub async fn submit_review_transaction(
+    pool: &PgPool,
+    user_id: i64,
+    grammar_id: i64,
+    mode: &str,
+    is_ghost: bool,
+    correct: bool,
+    now: DateTime<Utc>,
+) -> Result<Option<(i32, i32, SrsTransition, i64)>> {
+    let mut tx = pool.begin().await?;
+
+    let grammar_exists: bool =
+        sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM grammar_points WHERE id = $1)")
+            .bind(grammar_id)
+            .fetch_one(&mut *tx)
+            .await?;
+    if !grammar_exists {
+        let _ = tx.rollback().await;
+        return Ok(None);
+    }
+
+    // Ensure the row exists before locking so concurrent first-time submits serialize cleanly.
+    sqlx::query(
+        "INSERT INTO user_progress (user_id, grammar_id)
+         VALUES ($1, $2)
+         ON CONFLICT (user_id, grammar_id) DO NOTHING",
+    )
+    .bind(user_id)
+    .bind(grammar_id)
+    .execute(&mut *tx)
+    .await?;
+
+    let (prev_srs, prev_ghost): (i32, i32) = sqlx::query_as(
+        "SELECT srs_stage, ghost_level
+         FROM user_progress
+         WHERE user_id = $1 AND grammar_id = $2
+         FOR UPDATE",
+    )
+    .bind(user_id)
+    .bind(grammar_id)
+    .fetch_one(&mut *tx)
+    .await?;
+
+    let raw_intensity: Option<String> =
+        sqlx::query_scalar("SELECT ghost_intensity FROM users WHERE id = $1")
+            .bind(user_id)
+            .fetch_optional(&mut *tx)
+            .await?;
+    let ghost_intensity = raw_intensity
+        .as_deref()
+        .map(GhostIntensity::parse)
+        .unwrap_or(GhostIntensity::Standard);
+
+    let transition = compute_srs_transition_with_intensity(
+        prev_srs,
+        prev_ghost,
+        is_ghost,
+        correct,
+        ghost_intensity,
+        now,
+    );
+
+    let correct_delta: i32 = if correct { 1 } else { 0 };
+    let incorrect_delta: i32 = if correct { 0 } else { 1 };
+
+    if is_ghost {
+        sqlx::query(
+            "UPDATE user_progress
+             SET ghost_level = $3,
+                 ghost_due_at = $4,
+                 correct_count = correct_count + $5,
+                 incorrect_count = incorrect_count + $6
+             WHERE user_id = $1 AND grammar_id = $2",
+        )
+        .bind(user_id)
+        .bind(grammar_id)
+        .bind(transition.new_ghost_level)
+        .bind(transition.ghost_due_at)
+        .bind(correct_delta)
+        .bind(incorrect_delta)
+        .execute(&mut *tx)
+        .await?;
+    } else {
+        sqlx::query(
+            "UPDATE user_progress
+             SET srs_stage = $3,
+                 next_review_at = $4,
+                 ghost_level = $5,
+                 ghost_due_at = COALESCE($6, ghost_due_at),
+                 correct_count = correct_count + $7,
+                 incorrect_count = incorrect_count + $8,
+                 streak = CASE WHEN $9 THEN streak + 1 ELSE 0 END
+             WHERE user_id = $1 AND grammar_id = $2",
+        )
+        .bind(user_id)
+        .bind(grammar_id)
+        .bind(transition.new_stage)
+        .bind(transition.next_review_at)
+        .bind(transition.new_ghost_level)
+        .bind(transition.ghost_due_at)
+        .bind(correct_delta)
+        .bind(incorrect_delta)
+        .bind(correct)
+        .execute(&mut *tx)
+        .await?;
+    }
+
+    let log_id: i64 = sqlx::query_scalar(
+        "INSERT INTO review_logs (user_id, grammar_id, correct, mode, is_ghost, reviewed_at)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING id",
+    )
+    .bind(user_id)
+    .bind(grammar_id)
+    .bind(correct)
+    .bind(mode)
+    .bind(is_ghost)
+    .bind(now)
+    .fetch_one(&mut *tx)
+    .await?;
+
+    tx.commit().await?;
+    Ok(Some((prev_srs, prev_ghost, transition, log_id)))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1896,8 +2608,19 @@ pub async fn undo_review(
     previous_ghost_level: i32,
     review_log_id: Option<i64>,
     now: DateTime<Utc>,
-) -> Result<()> {
-    let restore_due = if previous_srs_stage > 0 {
+) -> std::result::Result<(), GrammarMutationError> {
+    if !(0..=12).contains(&previous_srs_stage) {
+        return Err(GrammarMutationError::InvalidInput(
+            "previous_srs_stage must be between 0 and 12".to_string(),
+        ));
+    }
+    if !(0..=4).contains(&previous_ghost_level) {
+        return Err(GrammarMutationError::InvalidInput(
+            "previous_ghost_level must be between 0 and 4".to_string(),
+        ));
+    }
+
+    let restore_due = if (1..=11).contains(&previous_srs_stage) {
         Some(now - Duration::minutes(1))
     } else {
         None
@@ -1908,34 +2631,102 @@ pub async fn undo_review(
         None
     };
 
-    let mut tx = pool.begin().await?;
-    sqlx::query(
-        "INSERT INTO user_progress (user_id, grammar_id, srs_stage, next_review_at, ghost_level, ghost_due_at)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         ON CONFLICT (user_id, grammar_id) DO UPDATE SET
-             srs_stage = EXCLUDED.srs_stage,
-             next_review_at = EXCLUDED.next_review_at,
-             ghost_level = EXCLUDED.ghost_level,
-             ghost_due_at = EXCLUDED.ghost_due_at",
-    )
-    .bind(user_id)
-    .bind(grammar_id)
-    .bind(previous_srs_stage)
-    .bind(restore_due)
-    .bind(previous_ghost_level)
-    .bind(restore_ghost_due)
-    .execute(&mut *tx)
-    .await?;
+    let mut tx = pool
+        .begin()
+        .await
+        .map_err(|e| GrammarMutationError::Other(e.into()))?;
 
-    if let Some(lid) = review_log_id {
-        sqlx::query("DELETE FROM review_logs WHERE id = $1 AND user_id = $2")
-            .bind(lid)
+    let deleted_log: Option<(bool, bool)> = if let Some(lid) = review_log_id {
+        let row: Option<(bool, bool)> = sqlx::query_as(
+            "DELETE FROM review_logs
+             WHERE id = $1 AND user_id = $2 AND grammar_id = $3
+             RETURNING correct, is_ghost",
+        )
+        .bind(lid)
+        .bind(user_id)
+        .bind(grammar_id)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(|e| GrammarMutationError::Other(e.into()))?;
+
+        // Refuse to mutate user_progress when a review_log_id was supplied but matched 0 rows
+        // (nonexistent, belongs to another user/grammar, or already undone).
+        let Some(found) = row else {
+            let _ = tx.rollback().await;
+            return Err(GrammarMutationError::NotFound);
+        };
+        Some(found)
+    } else {
+        None
+    };
+
+    let upsert_res = match deleted_log {
+        Some((was_correct, true)) => {
+            // Ghost review undo: preserve srs_stage, next_review_at, and streak; only restore
+            // ghost state and reverse correct/incorrect counters.
+            let correct_dec: i32 = if was_correct { 1 } else { 0 };
+            let incorrect_dec: i32 = if was_correct { 0 } else { 1 };
+            sqlx::query(
+                "INSERT INTO user_progress (user_id, grammar_id, ghost_level, ghost_due_at)
+                 VALUES ($1, $2, $3, $4)
+                 ON CONFLICT (user_id, grammar_id) DO UPDATE SET
+                     ghost_level = EXCLUDED.ghost_level,
+                     ghost_due_at = EXCLUDED.ghost_due_at,
+                     correct_count = GREATEST(user_progress.correct_count - $5, 0),
+                     incorrect_count = GREATEST(user_progress.incorrect_count - $6, 0)",
+            )
             .bind(user_id)
+            .bind(grammar_id)
+            .bind(previous_ghost_level)
+            .bind(restore_ghost_due)
+            .bind(correct_dec)
+            .bind(incorrect_dec)
             .execute(&mut *tx)
-            .await?;
+            .await
+        }
+        other => {
+            let was_correct = matches!(other, Some((true, false)));
+            let was_incorrect = matches!(other, Some((false, false)));
+            let correct_dec: i32 = if was_correct { 1 } else { 0 };
+            let incorrect_dec: i32 = if was_incorrect { 1 } else { 0 };
+            let streak_dec: i32 = if was_correct { 1 } else { 0 };
+            sqlx::query(
+                "INSERT INTO user_progress (user_id, grammar_id, srs_stage, next_review_at, ghost_level, ghost_due_at)
+                 VALUES ($1, $2, $3, $4, $5, $6)
+                 ON CONFLICT (user_id, grammar_id) DO UPDATE SET
+                     srs_stage = EXCLUDED.srs_stage,
+                     next_review_at = EXCLUDED.next_review_at,
+                     ghost_level = EXCLUDED.ghost_level,
+                     ghost_due_at = EXCLUDED.ghost_due_at,
+                     correct_count = GREATEST(user_progress.correct_count - $7, 0),
+                     incorrect_count = GREATEST(user_progress.incorrect_count - $8, 0),
+                     streak = GREATEST(user_progress.streak - $9, 0)",
+            )
+            .bind(user_id)
+            .bind(grammar_id)
+            .bind(previous_srs_stage)
+            .bind(restore_due)
+            .bind(previous_ghost_level)
+            .bind(restore_ghost_due)
+            .bind(correct_dec)
+            .bind(incorrect_dec)
+            .bind(streak_dec)
+            .execute(&mut *tx)
+            .await
+        }
+    };
+
+    if let Err(e) = upsert_res {
+        let _ = tx.rollback().await;
+        if is_pg_fk_violation(&e) {
+            return Err(GrammarMutationError::NotFound);
+        }
+        return Err(GrammarMutationError::Other(e.into()));
     }
 
-    tx.commit().await?;
+    tx.commit()
+        .await
+        .map_err(|e| GrammarMutationError::Other(e.into()))?;
     Ok(())
 }
 
@@ -2448,7 +3239,9 @@ struct PlacementRow {
     english: String,
 }
 
-/// Returns a curated 12-question diagnostic placement check spanning N5 to N1.
+/// Returns a curated 12-question diagnostic placement check spanning N5 to N1:
+/// 3 N5, 3 N4, 3 N3, 2 N2, and 1 N1 (`ni-taeru`, the sole seeded N1 point in
+/// `content/curriculum.json`).
 pub async fn get_placement_questions(pool: &PgPool) -> Result<Vec<PlacementQuestion>> {
     let slugs = [
         "te-iru",
@@ -2462,7 +3255,7 @@ pub async fn get_placement_questions(pool: &PgPool) -> Result<Vec<PlacementQuest
         "ni-mo-kakawarazu",
         "wake-niwa-ikanai",
         "zaru-o-enai",
-        "ni-kagirazu",
+        "ni-taeru",
     ];
 
     let rows: Vec<PlacementRow> = sqlx::query_as(
@@ -2541,16 +3334,27 @@ pub async fn complete_onboarding(
     .await?;
 
     // Mark self-assessed placement items at Guru I (stage 5) without fabricating review logs
-    for &gid in &req.known_grammar_ids {
+    let mut seen_known = HashSet::new();
+    let known_ids: Vec<i64> = req
+        .known_grammar_ids
+        .iter()
+        .copied()
+        .filter(|id| seen_known.insert(*id))
+        .take(500)
+        .collect();
+
+    if !known_ids.is_empty() {
         sqlx::query(
             "INSERT INTO user_progress (user_id, grammar_id, srs_stage, next_review_at)
-             SELECT $1, id, 5, $3 FROM grammar_points WHERE id = $2
+             SELECT $1, g.id, 5, $3
+             FROM grammar_points g
+             WHERE g.id = ANY($2)
              ON CONFLICT (user_id, grammar_id) DO UPDATE SET
                  srs_stage = CASE WHEN user_progress.srs_stage = 0 THEN 5 ELSE user_progress.srs_stage END,
                  next_review_at = COALESCE(user_progress.next_review_at, EXCLUDED.next_review_at)",
         )
         .bind(user_id)
-        .bind(gid)
+        .bind(&known_ids)
         .bind(next_due)
         .execute(&mut *tx)
         .await?;
@@ -2758,34 +3562,69 @@ pub fn progress_export_to_csv(payload: &ProgressExportPayload) -> String {
     out
 }
 
-fn parse_csv_line(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    let mut current = String::new();
-    let mut chars = line.chars().peekable();
+/// RFC 4180 quote-aware CSV parser supporting `\r\n`, `\n`, doubled `""` quotes,
+/// and embedded newlines inside quoted fields.
+fn parse_csv_records(data: &str) -> Result<Vec<Vec<String>>> {
+    let input = data.strip_prefix('\u{feff}').unwrap_or(data);
+    let mut records: Vec<Vec<String>> = Vec::new();
+    let mut row: Vec<String> = Vec::new();
+    let mut field = String::new();
+    let mut chars = input.chars().peekable();
     let mut in_quotes = false;
+    let mut at_field_start = true;
 
     while let Some(c) = chars.next() {
         if in_quotes {
             if c == '"' {
                 if chars.peek() == Some(&'"') {
                     chars.next();
-                    current.push('"');
+                    field.push('"');
                 } else {
                     in_quotes = false;
                 }
+            } else if c == '\r' {
+                if chars.peek() == Some(&'\n') {
+                    chars.next();
+                }
+                field.push('\n');
             } else {
-                current.push(c);
+                field.push(c);
             }
-        } else if c == '"' {
+        } else if c == '"' && at_field_start {
             in_quotes = true;
+            at_field_start = false;
         } else if c == ',' {
-            fields.push(std::mem::take(&mut current));
+            row.push(std::mem::take(&mut field));
+            at_field_start = true;
+        } else if c == '\r' || c == '\n' {
+            if c == '\r' && chars.peek() == Some(&'\n') {
+                chars.next();
+            }
+            row.push(std::mem::take(&mut field));
+            if !(row.len() == 1 && row[0].trim().is_empty()) {
+                records.push(std::mem::take(&mut row));
+            } else {
+                row.clear();
+            }
+            at_field_start = true;
         } else {
-            current.push(c);
+            field.push(c);
+            at_field_start = false;
         }
     }
-    fields.push(current);
-    fields
+
+    if in_quotes {
+        anyhow::bail!("Malformed CSV: unclosed quoted field");
+    }
+
+    if !row.is_empty() || !field.is_empty() {
+        row.push(field);
+        if !(row.len() == 1 && row[0].trim().is_empty()) {
+            records.push(row);
+        }
+    }
+
+    Ok(records)
 }
 
 #[derive(serde::Deserialize)]
@@ -2814,12 +3653,31 @@ struct ImportJsonEnvelope {
     items: Vec<ImportRowInput>,
 }
 
+const MAX_IMPORT_PROGRESS_ROWS: usize = 2000;
+
+#[derive(Debug)]
+pub enum ImportProgressError {
+    Validation(String),
+    Internal(anyhow::Error),
+}
+
+impl std::fmt::Display for ImportProgressError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Validation(msg) => write!(f, "{msg}"),
+            Self::Internal(err) => write!(f, "{err}"),
+        }
+    }
+}
+
+impl std::error::Error for ImportProgressError {}
+
 pub async fn import_user_progress(
     pool: &PgPool,
     user_id: i64,
     format: &str,
     data: &str,
-) -> Result<ImportProgressResponse> {
+) -> std::result::Result<ImportProgressResponse, ImportProgressError> {
     let mut rows_to_import: Vec<ImportRowInput> = Vec::new();
     let mut errors: Vec<String> = Vec::new();
 
@@ -2830,32 +3688,43 @@ pub async fn import_user_progress(
             } else if let Ok(list) = serde_json::from_str::<Vec<ImportRowInput>>(data) {
                 rows_to_import = list;
             } else {
-                anyhow::bail!("Invalid JSON progress payload (expected {{ items: [...] }} or array)");
+                return Err(ImportProgressError::Validation(
+                    "Invalid JSON progress payload (expected { items: [...] } or array)".to_string(),
+                ));
             }
         }
         "csv" => {
-            let mut lines = data.lines().filter(|l| !l.trim().is_empty());
-            let Some(header_line) = lines.next() else {
+            let records = parse_csv_records(data)
+                .map_err(|e| ImportProgressError::Validation(e.to_string()))?;
+            let mut records_iter = records.into_iter();
+            let Some(header_row) = records_iter.next() else {
                 return Ok(ImportProgressResponse {
                     imported: 0,
                     skipped: 0,
                     errors: vec!["Empty CSV file".to_string()],
                 });
             };
-            let headers: Vec<String> = parse_csv_line(header_line)
+            let headers: Vec<String> = header_row
                 .into_iter()
                 .map(|h| h.trim().to_ascii_lowercase())
                 .collect();
             let col = |name: &str| headers.iter().position(|h| h == name);
             let Some(slug_idx) = col("slug") else {
-                anyhow::bail!("CSV header must include a 'slug' column");
+                return Err(ImportProgressError::Validation(
+                    "CSV header must include a 'slug' column".to_string(),
+                ));
             };
-            for (idx, line) in lines.enumerate() {
-                let cols = parse_csv_line(line);
+            for (idx, cols) in records_iter.enumerate() {
                 let get = |name: &str| -> String {
                     col(name)
                         .and_then(|i| cols.get(i))
                         .map(|s| s.trim().to_string())
+                        .unwrap_or_default()
+                };
+                let get_raw = |name: &str| -> String {
+                    col(name)
+                        .and_then(|i| cols.get(i))
+                        .cloned()
                         .unwrap_or_default()
                 };
                 let slug = cols
@@ -2863,7 +3732,9 @@ pub async fn import_user_progress(
                     .map(|s| s.trim().to_string())
                     .unwrap_or_default();
                 if slug.is_empty() {
-                    errors.push(format!("Row {}: missing slug", idx + 2));
+                    if errors.len() < 20 {
+                        errors.push(format!("Row {}: missing slug", idx + 2));
+                    }
                     continue;
                 }
                 rows_to_import.push(ImportRowInput {
@@ -2881,23 +3752,54 @@ pub async fn import_user_progress(
                         let s = get("ghost_due_at");
                         if s.is_empty() { None } else { Some(s) }
                     },
-                    user_notes: get("user_notes"),
+                    user_notes: get_raw("user_notes"),
                 });
             }
         }
-        other => anyhow::bail!("Unsupported import format '{}'. Use 'json' or 'csv'.", other),
+        other => {
+            return Err(ImportProgressError::Validation(format!(
+                "Unsupported import format '{}'. Use 'json' or 'csv'.",
+                other
+            )));
+        }
+    }
+
+    let mut skipped = 0usize;
+    if rows_to_import.len() > MAX_IMPORT_PROGRESS_ROWS {
+        let excess = rows_to_import.len() - MAX_IMPORT_PROGRESS_ROWS;
+        rows_to_import.truncate(MAX_IMPORT_PROGRESS_ROWS);
+        skipped += excess;
+        if errors.len() < 20 {
+            errors.push(format!(
+                "Import capped at {} rows ({} excess rows skipped)",
+                MAX_IMPORT_PROGRESS_ROWS, excess
+            ));
+        }
     }
 
     let slug_rows: Vec<(String, i64)> =
         sqlx::query_as("SELECT slug, id FROM grammar_points")
             .fetch_all(pool)
-            .await?;
+            .await
+            .map_err(|e| ImportProgressError::Internal(e.into()))?;
     let slug_map: HashMap<String, i64> = slug_rows.into_iter().collect();
 
+    struct NormalizedImportRow {
+        grammar_id: i64,
+        srs_stage: i32,
+        next_review_at: Option<DateTime<Utc>>,
+        ghost_level: i32,
+        ghost_due_at: Option<DateTime<Utc>>,
+        correct_count: i32,
+        incorrect_count: i32,
+        streak: i32,
+        user_notes: String,
+    }
+
     let now = Utc::now();
-    let mut tx = pool.begin().await?;
-    let mut imported = 0usize;
-    let mut skipped = 0usize;
+    // Deduplicate by grammar_id (last row wins) so bulk UNNEST ON CONFLICT never collides.
+    let mut dedup_index: HashMap<i64, usize> = HashMap::new();
+    let mut normalized: Vec<NormalizedImportRow> = Vec::with_capacity(rows_to_import.len());
 
     for row in rows_to_import {
         let Some(&grammar_id) = slug_map.get(row.slug.trim()) else {
@@ -2914,36 +3816,93 @@ pub async fn import_user_progress(
         let incorrect_count = row.incorrect_count.max(0);
         let streak = row.streak.max(0);
 
-        let next_review_at = row
-            .next_review_at
-            .as_deref()
-            .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
-            .map(|d| d.with_timezone(&Utc))
-            .or_else(|| {
-                if srs_stage > 0 && srs_stage < 12 {
-                    srs_interval_hours(srs_stage).map(|h| now + Duration::hours(h))
-                } else {
-                    None
-                }
-            });
+        let next_review_at = if srs_stage == 0 || srs_stage == 12 {
+            None
+        } else {
+            row.next_review_at
+                .as_deref()
+                .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
+                .map(|d| d.with_timezone(&Utc))
+                .or_else(|| srs_interval_hours(srs_stage).map(|h| now + Duration::hours(h)))
+        };
 
-        let ghost_due_at = row
-            .ghost_due_at
-            .as_deref()
-            .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
-            .map(|d| d.with_timezone(&Utc))
-            .or_else(|| {
-                if ghost_level > 0 {
-                    Some(now + Duration::hours(4))
-                } else {
-                    None
-                }
-            });
+        let ghost_due_at = if ghost_level == 0 {
+            None
+        } else {
+            row.ghost_due_at
+                .as_deref()
+                .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
+                .map(|d| d.with_timezone(&Utc))
+                .or_else(|| Some(now + Duration::hours(4)))
+        };
 
+        let entry = NormalizedImportRow {
+            grammar_id,
+            srs_stage,
+            next_review_at,
+            ghost_level,
+            ghost_due_at,
+            correct_count,
+            incorrect_count,
+            streak,
+            user_notes: row.user_notes,
+        };
+
+        if let Some(&pos) = dedup_index.get(&grammar_id) {
+            normalized[pos] = entry;
+        } else {
+            let pos = normalized.len();
+            dedup_index.insert(grammar_id, pos);
+            normalized.push(entry);
+        }
+    }
+
+    let imported = normalized.len();
+    if !normalized.is_empty() {
+        let mut grammar_ids = Vec::with_capacity(imported);
+        let mut srs_stages = Vec::with_capacity(imported);
+        let mut next_reviews = Vec::with_capacity(imported);
+        let mut ghost_levels = Vec::with_capacity(imported);
+        let mut ghost_dues = Vec::with_capacity(imported);
+        let mut correct_counts = Vec::with_capacity(imported);
+        let mut incorrect_counts = Vec::with_capacity(imported);
+        let mut streaks = Vec::with_capacity(imported);
+        let mut user_notes = Vec::with_capacity(imported);
+
+        for item in normalized {
+            grammar_ids.push(item.grammar_id);
+            srs_stages.push(item.srs_stage);
+            next_reviews.push(item.next_review_at);
+            ghost_levels.push(item.ghost_level);
+            ghost_dues.push(item.ghost_due_at);
+            correct_counts.push(item.correct_count);
+            incorrect_counts.push(item.incorrect_count);
+            streaks.push(item.streak);
+            user_notes.push(item.user_notes);
+        }
+
+        let mut tx = pool
+            .begin()
+            .await
+            .map_err(|e| ImportProgressError::Internal(e.into()))?;
         sqlx::query(
             "INSERT INTO user_progress
-                 (user_id, grammar_id, srs_stage, next_review_at, ghost_level, ghost_due_at, correct_count, incorrect_count, streak, user_notes)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+                 (user_id, grammar_id, srs_stage, next_review_at, ghost_level, ghost_due_at,
+                  correct_count, incorrect_count, streak, user_notes)
+             SELECT $1, u.grammar_id, u.srs_stage, u.next_review_at, u.ghost_level, u.ghost_due_at,
+                    u.correct_count, u.incorrect_count, u.streak, u.user_notes
+             FROM UNNEST(
+                 $2::BIGINT[],
+                 $3::INTEGER[],
+                 $4::TIMESTAMPTZ[],
+                 $5::INTEGER[],
+                 $6::TIMESTAMPTZ[],
+                 $7::INTEGER[],
+                 $8::INTEGER[],
+                 $9::INTEGER[],
+                 $10::TEXT[]
+             ) AS u(grammar_id, srs_stage, next_review_at, ghost_level, ghost_due_at,
+                    correct_count, incorrect_count, streak, user_notes)
              ON CONFLICT (user_id, grammar_id) DO UPDATE SET
                  srs_stage = EXCLUDED.srs_stage,
                  next_review_at = EXCLUDED.next_review_at,
@@ -2955,22 +3914,22 @@ pub async fn import_user_progress(
                  user_notes = EXCLUDED.user_notes",
         )
         .bind(user_id)
-        .bind(grammar_id)
-        .bind(srs_stage)
-        .bind(next_review_at)
-        .bind(ghost_level)
-        .bind(ghost_due_at)
-        .bind(correct_count)
-        .bind(incorrect_count)
-        .bind(streak)
-        .bind(&row.user_notes)
+        .bind(&grammar_ids)
+        .bind(&srs_stages)
+        .bind(&next_reviews)
+        .bind(&ghost_levels)
+        .bind(&ghost_dues)
+        .bind(&correct_counts)
+        .bind(&incorrect_counts)
+        .bind(&streaks)
+        .bind(&user_notes)
         .execute(&mut *tx)
-        .await?;
-
-        imported += 1;
+        .await
+        .map_err(|e| ImportProgressError::Internal(e.into()))?;
+        tx.commit()
+            .await
+            .map_err(|e| ImportProgressError::Internal(e.into()))?;
     }
-
-    tx.commit().await?;
 
     Ok(ImportProgressResponse {
         imported,
@@ -3139,6 +4098,8 @@ pub async fn compute_dashboard(pool: &PgPool, user_id: i64) -> Result<DashboardS
     // 24h forecast buckets
     #[derive(FromRow)]
     struct DueTimesRow {
+        srs_stage: i32,
+        ghost_level: i32,
         next_review_at: Option<DateTime<Utc>>,
         ghost_due_at: Option<DateTime<Utc>>,
     }
@@ -3147,9 +4108,9 @@ pub async fn compute_dashboard(pool: &PgPool, user_id: i64) -> Result<DashboardS
         Vec::new()
     } else {
         sqlx::query_as(
-            "SELECT next_review_at, ghost_due_at
+            "SELECT srs_stage, ghost_level, next_review_at, ghost_due_at
              FROM user_progress
-             WHERE user_id = $1 AND srs_stage > 0 AND srs_stage < 12",
+             WHERE user_id = $1 AND ((srs_stage > 0 AND srs_stage < 12) OR ghost_level > 0)",
         )
         .bind(user_id)
         .fetch_all(pool)
@@ -3158,10 +4119,15 @@ pub async fn compute_dashboard(pool: &PgPool, user_id: i64) -> Result<DashboardS
 
     let mut due_times: Vec<DateTime<Utc>> = Vec::new();
     for row in due_rows {
-        if let Some(dt) = row.next_review_at {
+        if row.srs_stage > 0
+            && row.srs_stage < 12
+            && let Some(dt) = row.next_review_at
+        {
             due_times.push(dt);
         }
-        if let Some(dt) = row.ghost_due_at {
+        if row.ghost_level > 0
+            && let Some(dt) = row.ghost_due_at
+        {
             due_times.push(dt);
         }
     }
@@ -3276,13 +4242,13 @@ pub async fn create_password_reset_token(
     token_hash: &str,
     expires_at: DateTime<Utc>,
 ) -> Result<()> {
-    sqlx::query(
-        "DELETE FROM password_reset_tokens
-         WHERE user_id = $1 AND (used_at IS NOT NULL OR expires_at < NOW())",
-    )
-    .bind(user_id)
-    .execute(pool)
-    .await?;
+    let mut tx = pool.begin().await?;
+
+    // Invalidate any prior unused or expired reset tokens for this user before issuing a new one.
+    sqlx::query("DELETE FROM password_reset_tokens WHERE user_id = $1")
+        .bind(user_id)
+        .execute(&mut *tx)
+        .await?;
 
     sqlx::query(
         "INSERT INTO password_reset_tokens (token_hash, user_id, expires_at)
@@ -3291,13 +4257,15 @@ pub async fn create_password_reset_token(
     .bind(token_hash)
     .bind(user_id)
     .bind(expires_at)
-    .execute(pool)
+    .execute(&mut *tx)
     .await?;
+
+    tx.commit().await?;
     Ok(())
 }
 
 /// Validates and consumes a single-use password reset token, updates the user's password hash,
-/// and invalidates all existing sessions for that user.
+/// invalidates all unused reset tokens for that user, and invalidates all existing sessions.
 pub async fn consume_password_reset_token(
     pool: &PgPool,
     token_hash: &str,
@@ -3319,10 +4287,14 @@ pub async fn consume_password_reset_token(
         return Ok(None);
     };
 
-    sqlx::query("UPDATE password_reset_tokens SET used_at = NOW() WHERE token_hash = $1")
-        .bind(token_hash)
-        .execute(&mut *tx)
-        .await?;
+    sqlx::query(
+        "UPDATE password_reset_tokens
+         SET used_at = NOW()
+         WHERE user_id = $1 AND used_at IS NULL",
+    )
+    .bind(uid)
+    .execute(&mut *tx)
+    .await?;
 
     sqlx::query("UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2")
         .bind(new_password_hash)
@@ -3511,19 +4483,32 @@ pub async fn update_user_password_hash(
     new_hash: &str,
     keep_session_id: Option<&str>,
 ) -> Result<()> {
+    let mut tx = pool.begin().await?;
+
     sqlx::query("UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2")
         .bind(new_hash)
         .bind(user_id)
-        .execute(pool)
+        .execute(&mut *tx)
         .await?;
 
     if let Some(current_sid) = keep_session_id {
         sqlx::query("DELETE FROM sessions WHERE user_id = $1 AND id <> $2")
             .bind(user_id)
             .bind(current_sid)
-            .execute(pool)
+            .execute(&mut *tx)
             .await?;
     }
+
+    sqlx::query(
+        "UPDATE password_reset_tokens
+         SET used_at = NOW()
+         WHERE user_id = $1 AND used_at IS NULL",
+    )
+    .bind(user_id)
+    .execute(&mut *tx)
+    .await?;
+
+    tx.commit().await?;
     Ok(())
 }
 
@@ -3945,4 +4930,142 @@ pub fn vocab_bookmarks_to_anki_tsv(items: &[VocabBookmark]) -> String {
         ));
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sanitize_database_url_handles_at_colon_and_query_password() {
+        // Basic password redaction
+        assert_eq!(
+            sanitize_database_url("postgres://ardfard:s3cr3t@127.0.0.1:5432/bunamateur_dev"),
+            "postgres://ardfard@127.0.0.1:5432/bunamateur_dev"
+        );
+        // Password containing '@' and ':'
+        assert_eq!(
+            sanitize_database_url("postgres://alice:p@ss:w@rd!@db.internal:5432/prod"),
+            "postgres://alice@db.internal:5432/prod"
+        );
+        // Query-string password redaction (case-insensitive)
+        assert_eq!(
+            sanitize_database_url(
+                "postgres://alice@db.internal:5432/prod?sslmode=require&password=topsecret&connect_timeout=5"
+            ),
+            "postgres://alice@db.internal:5432/prod?sslmode=require&password=[REDACTED]&connect_timeout=5"
+        );
+        assert_eq!(
+            sanitize_database_url(
+                "postgres://alice:p@ss@db.internal:5432/prod?PASSWORD=supersecret&application_name=foo@bar"
+            ),
+            "postgres://alice@db.internal:5432/prod?PASSWORD=[REDACTED]&application_name=foo@bar"
+        );
+        // Query string directly after host (no database path)
+        assert_eq!(
+            sanitize_database_url("postgres://alice@127.0.0.1:5432?password=hidden"),
+            "postgres://alice@127.0.0.1:5432?password=[REDACTED]"
+        );
+        // URL without password or without userinfo
+        assert_eq!(
+            sanitize_database_url("postgres://ardfard@127.0.0.1:5432/bunamateur_dev"),
+            "postgres://ardfard@127.0.0.1:5432/bunamateur_dev"
+        );
+        assert_eq!(
+            sanitize_database_url("postgres://127.0.0.1:5432/bunamateur_dev?sslmode=disable"),
+            "postgres://127.0.0.1:5432/bunamateur_dev?sslmode=disable"
+        );
+        // sslpassword query parameter (case-insensitive)
+        assert_eq!(
+            sanitize_database_url(
+                "postgres://alice@db.internal:5432/prod?sslmode=verify-full&sslpassword=keysecret&SSLPassword=other"
+            ),
+            "postgres://alice@db.internal:5432/prod?sslmode=verify-full&sslpassword=[REDACTED]&SSLPassword=[REDACTED]"
+        );
+        // libpq key=value DSN with unquoted and single-quoted password / sslpassword
+        assert_eq!(
+            sanitize_database_url(
+                "host=127.0.0.1 port=5432 user=alice password=s3cr3t dbname=prod sslpassword=keypass"
+            ),
+            "host=127.0.0.1 port=5432 user=alice password=[REDACTED] dbname=prod sslpassword=[REDACTED]"
+        );
+        assert_eq!(
+            sanitize_database_url(
+                "host=db.internal user=alice password='my \\'quoted\\' secret pass' dbname=prod SSLPASSWORD='ssl secret'"
+            ),
+            "host=db.internal user=alice password=[REDACTED] dbname=prod SSLPASSWORD=[REDACTED]"
+        );
+        assert_eq!(
+            sanitize_database_url("host=127.0.0.1 user=alice dbname=prod"),
+            "host=127.0.0.1 user=alice dbname=prod"
+        );
+    }
+
+    #[test]
+    fn csv_export_and_rfc4180_parser_round_trip_multiline_quotes_and_commas() {
+        let payload = ProgressExportPayload {
+            exported_at: "2026-12-01T00:00:00Z".to_string(),
+            version: CONTENT_SCHEMA_VERSION,
+            settings: SrsSettings {
+                vacation_mode: false,
+                vacation_started_at: None,
+                ghost_intensity: "standard".to_string(),
+                daily_goal: 20,
+                preferred_study_path: "JLPT Core".to_string(),
+            },
+            items: vec![
+                ProgressExportRow {
+                    slug: "te-iru".to_string(),
+                    title: "〜ている".to_string(),
+                    jlpt_level: "N5".to_string(),
+                    srs_stage: 4,
+                    ghost_level: 1,
+                    correct_count: 10,
+                    incorrect_count: 2,
+                    streak: 3,
+                    next_review_at: Some("2026-12-02T12:00:00Z".to_string()),
+                    ghost_due_at: Some("2026-12-01T16:00:00Z".to_string()),
+                    user_notes: "Line 1: ongoing action, state\nLine 2: remember \"て-form\" + いる\nLine 3: 食べて, 飲んで".to_string(),
+                },
+                ProgressExportRow {
+                    slug: "noni".to_string(),
+                    title: "〜のに".to_string(),
+                    jlpt_level: "N4".to_string(),
+                    srs_stage: 12,
+                    ghost_level: 0,
+                    correct_count: 25,
+                    incorrect_count: 0,
+                    streak: 12,
+                    next_review_at: None,
+                    ghost_due_at: None,
+                    user_notes: "Simple note".to_string(),
+                },
+            ],
+        };
+
+        let csv = progress_export_to_csv(&payload);
+        let records = parse_csv_records(&csv).expect("exported CSV should parse cleanly");
+        assert_eq!(records.len(), 3, "header + 2 data rows");
+        assert_eq!(records[0][0], "slug");
+        assert_eq!(records[0][10], "user_notes");
+
+        assert_eq!(records[1][0], "te-iru");
+        assert_eq!(records[1][3], "4");
+        assert_eq!(records[1][10], payload.items[0].user_notes);
+
+        assert_eq!(records[2][0], "noni");
+        assert_eq!(records[2][3], "12");
+        assert_eq!(records[2][10], "Simple note");
+
+        // Also verify CRLF line endings + UTF-8 BOM + quoted CRLF normalization
+        let crlf_csv = format!("\u{feff}{}", csv.replace('\n', "\r\n"));
+        let crlf_records = parse_csv_records(&crlf_csv).expect("CRLF + BOM CSV should parse");
+        assert_eq!(crlf_records.len(), 3);
+        assert_eq!(crlf_records[1][0], "te-iru");
+        assert_eq!(crlf_records[1][10], payload.items[0].user_notes);
+        assert_eq!(crlf_records[2][0], "noni");
+
+        // Unclosed quote returns an error
+        assert!(parse_csv_records("slug,user_notes\nte-iru,\"unclosed\n").is_err());
+    }
 }

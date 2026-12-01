@@ -90,7 +90,7 @@
     {
       "other_slug": null,
       "label": "Bare verb vs object + を",
-      "summary": "[読|よ]みます names the action. [本|ほん]を[読|よ]みます names what you read.",
+      "summary": "読みます names the action. 本を読みます names what you read.",
       "ex_a_ruby": "[読|よ]みます。",
       "ex_a_en": "I read.",
       "ex_b_ruby": "[本|ほん]を[読|よ]みます。",

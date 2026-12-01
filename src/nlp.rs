@@ -1198,6 +1198,21 @@ pub(crate) fn normalize_grammar_form(s: &str) -> String {
         ("てもいいですか", "てもいい"),
         ("てもよろしいです", "てもいい"),
         ("てもよろしいですか", "てもいい"),
+        ("なくてもかまいません", "なくてもかまわない"),
+        ("なくても構いません", "なくてもかまわない"),
+        ("なくても構わない", "なくてもかまわない"),
+        ("てもかまいません", "てもかまわない"),
+        ("ても構いません", "てもかまわない"),
+        ("ても構わない", "てもかまわない"),
+        ("でもかまいません", "でもかまわない"),
+        ("でも構いません", "でもかまわない"),
+        ("でも構わない", "でもかまわない"),
+        ("と思いました", "と思う"),
+        ("と思いません", "と思う"),
+        ("と思います", "と思う"),
+        ("とおもいました", "とおもう"),
+        ("とおもいません", "とおもう"),
+        ("とおもいます", "とおもう"),
         ("でもいいです", "でもいい"),
         ("でもいいですか", "でもいい"),
         ("てはいけませんでした", "てはいけない"),
@@ -1264,8 +1279,17 @@ pub(crate) fn normalize_grammar_form(s: &str) -> String {
 
     for &(from, to) in REPLACEMENTS {
         if let Some(prefix) = s.strip_suffix(from) {
-            // した→する must not fire inside ました / でした (else 食べました→食べまする).
-            if from == "した" && (prefix.ends_with('ま') || prefix.ends_with('で')) {
+            // した/します/しました → する must not fire inside ました/でした or godan -す stems (話した ≠ 話する).
+            if matches!(from, "した" | "します" | "しました")
+                && ((from == "した" && (prefix.ends_with('ま') || prefix.ends_with('で')))
+                    || ends_with_godan_su_stem(prefix))
+            {
+                continue;
+            }
+            // います/いました/いません/いませんでした → いる must not corrupt godan -う verbs (買います, 違います, かまいません).
+            if matches!(from, "いませんでした" | "いません" | "いました" | "います")
+                && should_skip_iru_replacement(prefix)
+            {
                 continue;
             }
             // Do not rewrite the whole string 時 → とき (ni-time clocks / bare 時).
@@ -1277,6 +1301,69 @@ pub(crate) fn normalize_grammar_form(s: &str) -> String {
         }
     }
     s.to_string()
+}
+
+fn ends_with_godan_su_stem(prefix: &str) -> bool {
+    if prefix.is_empty() {
+        return false;
+    }
+    let chars: Vec<char> = prefix.chars().collect();
+    for start in 0..chars.len() {
+        let sub: String = chars[start..].iter().collect();
+        if lexicon_has_kind(&sub, WordKind::SuruNoun) {
+            return false;
+        }
+        if is_godan_verb_dict(&format!("{sub}す")) {
+            return true;
+        }
+    }
+    false
+}
+
+fn should_skip_iru_replacement(prefix: &str) -> bool {
+    if prefix.is_empty() || prefix.ends_with('て') || prefix.ends_with('で') {
+        return false;
+    }
+    // Common godan -う verb stems not necessarily present in EMBEDDED_LEXICON.
+    const EXTRA_GODAN_U_STEMS: &[&str] = &[
+        "かま", "構", "会", "あ", "歌", "うた", "迷", "まよ", "拾", "ひろ", "吸", "す",
+        "合", "向", "むか", "戦", "たたか", "願", "ねが", "疑", "うたが",
+        "似合", "にあ", "付き合", "つきあ", "間に合", "まにあ",
+        "誘", "さそ", "奪", "うば", "祝", "いわ", "酔", "よ", "狙", "ねら", "揃", "そろ",
+        "救", "すく", "補", "おぎな", "養", "やしな", "従", "したが", "伴", "ともな",
+    ];
+    let chars: Vec<char> = prefix.chars().collect();
+    for start in 0..chars.len() {
+        let sub: String = chars[start..].iter().collect();
+        let is_single_kana = chars.len() - start == 1
+            && ('\u{3041}'..='\u{3096}').contains(&chars[start]);
+        // Single-char kana stems (か/あ/い/す/よ) only represent a godan -う verb
+        // when standing alone or right after a particle boundary (本をかいます),
+        // never when split off a multi-char particle/noun/adverb (しか, だれか, まだ).
+        if is_single_kana {
+            let at_boundary = start == 0
+                || matches!(
+                    chars[start - 1],
+                    'を' | 'に' | 'が' | 'は' | 'も' | 'と' | 'で'
+                );
+            if at_boundary
+                && (is_godan_verb_dict(&format!("{sub}う"))
+                    || EXTRA_GODAN_U_STEMS.contains(&sub.as_str()))
+            {
+                return true;
+            }
+            return false;
+        }
+        if is_non_i_adj_word(&sub) {
+            return false;
+        }
+        if is_godan_verb_dict(&format!("{sub}う"))
+            || EXTRA_GODAN_U_STEMS.contains(&sub.as_str())
+        {
+            return true;
+        }
+    }
+    false
 }
 
 fn is_desiderative_suffix(suffix: &str) -> bool {
@@ -1760,8 +1847,15 @@ fn match_contracted_te_iru(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<St
             continue;
         }
 
-        // Single-token contraction: 食べてる / 読んでる / 出てる (not dictionary 出る/照る)
+        // Single-token contraction: 食べてる / 読んでる / 出てる (not dictionary 出る/照る,
+        // and not potential forms like 勝てる/持てる/待てる — godan -つ contracts to ってる, never てる).
         if tok.surface == tok.lemma || tok.surface == "出る" || tok.surface == "照る" {
+            continue;
+        }
+        if tok.glosses.iter().any(|g| g.contains("(potential")) {
+            continue;
+        }
+        if !want_de && tok.lemma.ends_with('つ') && !tok.surface.ends_with("ってる") {
             continue;
         }
         let ends_ok = if want_de {
@@ -2367,6 +2461,37 @@ pub fn is_ichidan_verb_dict(surface: &str) -> bool {
 /// True when `surface` is a godan verb dictionary form (kanji or kana reading).
 pub fn is_godan_verb_dict(surface: &str) -> bool {
     lexicon_has_kind(surface, WordKind::Godan)
+}
+
+/// True when `surface` (kanji surface or kana reading) appears in the embedded
+/// lexicon as a nominal, adverbial, particle, pronoun, or な-adjective word
+/// (used by SRS grading to avoid treating words like くらい/あんない/だいたい as い-adj).
+pub fn is_non_i_adj_word(surface: &str) -> bool {
+    if surface.is_empty() {
+        return false;
+    }
+    let is_non_iadj = |kind: WordKind| {
+        matches!(
+            kind,
+            WordKind::Noun
+                | WordKind::SuruNoun
+                | WordKind::NaAdj
+                | WordKind::Adverb
+                | WordKind::Particle
+                | WordKind::Pronoun
+        )
+    };
+    let lex = lexicon();
+    if lex
+        .by_surface
+        .get(surface)
+        .is_some_and(|entries| entries.iter().any(|e| is_non_iadj(e.kind)))
+    {
+        return true;
+    }
+    EMBEDDED_LEXICON
+        .iter()
+        .any(|e| is_non_iadj(e.kind) && e.reading == surface)
 }
 
 fn is_in_lexicon_with_class(lemma: &str, cls: TargetClass, lex: &LexiconIndex) -> bool {
@@ -4487,6 +4612,63 @@ mod tests {
         // Longer explicit rows still win.
         assert_eq!(normalize_grammar_form("ようになりました"), "ようになる");
         assert_eq!(normalize_grammar_form("わけにはいきません"), "わけにはいかない");
+        // Explicit かまいません / と思います rules.
+        assert_eq!(normalize_grammar_form("てもかまいません"), "てもかまわない");
+        assert_eq!(
+            normalize_grammar_form("なくてもかまいません"),
+            "なくてもかまわない"
+        );
+        assert_eq!(normalize_grammar_form("と思います"), "と思う");
+        assert_eq!(normalize_grammar_form("と思いました"), "と思う");
+        assert_eq!(normalize_grammar_form("と思いません"), "と思う");
+        // Godan -す / -う stems must not be corrupted into する / いる.
+        assert_eq!(normalize_grammar_form("話した"), "話した");
+        assert_eq!(normalize_grammar_form("出しました"), "出しました");
+        assert_eq!(normalize_grammar_form("買います"), "買います");
+        assert_eq!(normalize_grammar_form("かいます"), "かいます");
+        assert_eq!(normalize_grammar_form("ちがいます"), "ちがいます");
+        assert_eq!(normalize_grammar_form("かまいません"), "かまいません");
+        assert_eq!(normalize_grammar_form("電話した"), "電話する");
+        // Legitimate いる after particles / adverbs / nouns still normalizes.
+        assert_eq!(normalize_grammar_form("猫がいます"), "猫がいる");
+        assert_eq!(normalize_grammar_form("ずっといます"), "ずっといる");
+        assert_eq!(normalize_grammar_form("犬といます"), "犬といる");
+        assert_eq!(normalize_grammar_form("まだいません"), "まだいる");
+        assert_eq!(normalize_grammar_form("一人しかいません"), "一人しかいる");
+    }
+
+    #[test]
+    fn contracted_te_iru_rejects_godan_tsu_potential_forms() {
+        let analyzer = EmbeddedJapaneseAnalyzer;
+        let wk = WkSubjectLookup::default();
+        for text in ["試合に勝てる。", "重い荷物が持てる。", "ここで待てる。"] {
+            let analysis = analyzer.analyze(text, &wk);
+            assert_eq!(
+                match_pattern_against_analysis("てる", text, &analysis),
+                None,
+                "potential form in '{text}' must not match contracted 〜てる"
+            );
+        }
+        // Real contracted te-iru forms still match.
+        for text in ["今ご飯を食べてる。", "駅で待ってる。", "傘を持ってる。"] {
+            let analysis = analyzer.analyze(text, &wk);
+            assert!(
+                match_pattern_against_analysis("てる", text, &analysis).is_some(),
+                "real contracted te-iru in '{text}' should match 〜てる"
+            );
+        }
+    }
+
+    #[test]
+    fn pattern_te_mo_kamawanai_matches_plain_from_polite_pattern() {
+        let analyzer = EmbeddedJapaneseAnalyzer;
+        let wk = WkSubjectLookup::default();
+        let text = "写真を撮ってもかまわない。";
+        let analysis = analyzer.analyze(text, &wk);
+        assert!(
+            match_pattern_against_analysis("てもかまいません", text, &analysis).is_some(),
+            "polite pattern てもかまいません should match plain 写真を撮ってもかまわない。"
+        );
     }
 
     #[test]

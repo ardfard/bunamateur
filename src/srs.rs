@@ -27,8 +27,8 @@ const KANJI_TO_KANA: &[(&str, &str)] = &[
     ("思", "おも"),
     ("得", "え"),
     ("比", "くら"),
-    ("堪", "たえ"),
-    ("耐", "たえ"),
+    ("堪え", "たえ"),
+    ("耐え", "たえ"),
     ("問", "と"),
     ("限", "かぎ"),
     ("対", "たい"),
@@ -638,15 +638,32 @@ fn is_desu_copula_pair(a: &str, b: &str) -> bool {
     )
 }
 
+/// Trailing non-い-adj words ending in い (particles, nouns, adverbs, な-adj) that
+/// must not be mistaken for an い-adjective dictionary form directly (くらい vs 暗い)
+/// or via a mid-kana suffix split (あんない → ない, けいたい → いたい, だいたい → いたい).
+const NON_I_ADJ_ENDING_IN_I: &[&str] = &[
+    "くらい", "ぐらい", "あんない", "けいたい", "だいたい", "みたい",
+    "きれい", "綺麗", "きらい", "嫌い", "ゆうめい", "有名", "とくい", "得意",
+];
+
 fn prefix_ends_with_i_adj_dict_form(prefix: &str) -> bool {
     let chars: Vec<char> = prefix.chars().collect();
     if chars.last() != Some(&'い') {
         return false;
     }
-    // Check every suffix ending in い against the embedded JMdict IAdj list
-    // (covers 電車のほうが早い, 一番高い, kana たかい, …).
+    // Check longest suffix first:
+    // 1. If a suffix is a known non-い-adj word (particle/noun/adverb/な-adj), stop
+    //    immediately so we neither match ambiguous kana (くらい) nor split mid-kana
+    //    inside a non-い-adj word (あんない → ない, だいたい → いたい, けいたい → いたい).
+    // 2. Otherwise match embedded JMdict IAdj (電車のほうが早い, 一番高い, kana たかい,
+    //    いちばんたかい, まだいい, verb-negative 〜ない, …).
     for start in 0..chars.len() {
         let suffix: String = chars[start..].iter().collect();
+        if NON_I_ADJ_ENDING_IN_I.contains(&suffix.as_str())
+            || crate::nlp::is_non_i_adj_word(&suffix)
+        {
+            return false;
+        }
         if crate::nlp::is_i_adjective_dict_form(&suffix) {
             return true;
         }
@@ -664,13 +681,19 @@ fn desu_copula_swap_blocked(prefix: &str) -> bool {
     {
         return true;
     }
-    // Desiderative たい (食べたい / bare たい), but not auxiliary みたい.
-    if (prefix == "たい" || prefix.ends_with("たい")) && !prefix.ends_with("みたい") {
+    // Desiderative たい (食べたい / bare たい), but not auxiliary みたい or
+    // non-adjective words ending in たい (けいたい, だいたい, ぜったい).
+    let non_desiderative_tai = NON_I_ADJ_ENDING_IN_I.iter().any(|w| prefix.ends_with(w))
+        || (0..prefix.chars().count()).any(|start| {
+            let suffix: String = prefix.chars().skip(start).collect();
+            suffix.ends_with("たい") && crate::nlp::is_non_i_adj_word(&suffix)
+        });
+    if (prefix == "たい" || prefix.ends_with("たい")) && !non_desiderative_tai {
         return true;
     }
     // Present い-adj dictionary form + でした/だ is ungrammatical (past is 〜かったです).
     // Detect via JMdict IAdj — do NOT treat every trailing い as an い-adj
-    // (がくせい / せんせい / とくい / きれい must stay tense/register near-misses).
+    // (がくせい / せんせい / とくい / きれい / くらい / あんない must stay tense/register near-misses).
     prefix_ends_with_i_adj_dict_form(prefix)
 }
 
@@ -885,14 +908,33 @@ fn mashita_plain_from_stem(stem: &str) -> Vec<String> {
     let ichidan = is_ichidan_ru_verb(&dict_ru);
 
     match last {
-        // き/ぎ/し: godan onbin and ichidan stem+た are ambiguous (書く vs 起きる).
+        // き/ぎ: distinguish ichidan (起きる/過ぎる) vs godan (書く/泳ぐ) via lexicon/allowlist;
+        // emit both only when genuinely ambiguous (e.g. pure kana おき: 起きる vs 置く).
         'き' => {
-            push_unique(&mut out, format!("{prefix}いた"));
-            push_unique(&mut out, format!("{stem}た"));
+            let lex_ichidan =
+                crate::nlp::is_ichidan_verb_dict(&dict_ru) || is_plausible_ichidan_stem(stem);
+            let lex_godan = crate::nlp::is_godan_verb_dict(&format!("{prefix}く"));
+            if lex_ichidan && !lex_godan {
+                push_unique(&mut out, format!("{stem}た"));
+            } else if lex_godan && !lex_ichidan {
+                push_unique(&mut out, format!("{prefix}いた"));
+            } else {
+                push_unique(&mut out, format!("{prefix}いた"));
+                push_unique(&mut out, format!("{stem}た"));
+            }
         }
         'ぎ' => {
-            push_unique(&mut out, format!("{prefix}いだ"));
-            push_unique(&mut out, format!("{stem}た"));
+            let lex_ichidan =
+                crate::nlp::is_ichidan_verb_dict(&dict_ru) || is_plausible_ichidan_stem(stem);
+            let lex_godan = crate::nlp::is_godan_verb_dict(&format!("{prefix}ぐ"));
+            if lex_ichidan && !lex_godan {
+                push_unique(&mut out, format!("{stem}た"));
+            } else if lex_godan && !lex_ichidan {
+                push_unique(&mut out, format!("{prefix}いだ"));
+            } else {
+                push_unique(&mut out, format!("{prefix}いだ"));
+                push_unique(&mut out, format!("{stem}た"));
+            }
         }
         'し' => {
             push_unique(&mut out, format!("{prefix}した"));
@@ -911,8 +953,23 @@ fn mashita_plain_from_stem(stem: &str) -> Vec<String> {
             }
         }
         'み' | 'び' | 'に' => {
-            push_unique(&mut out, format!("{prefix}んだ"));
-            push_unique(&mut out, format!("{stem}た"));
+            let godan_u = match last {
+                'み' => 'む',
+                'び' => 'ぶ',
+                'に' => 'ぬ',
+                _ => unreachable!(),
+            };
+            let lex_ichidan =
+                crate::nlp::is_ichidan_verb_dict(&dict_ru) || is_plausible_ichidan_stem(stem);
+            let lex_godan = crate::nlp::is_godan_verb_dict(&format!("{prefix}{godan_u}"));
+            if lex_ichidan && !lex_godan {
+                push_unique(&mut out, format!("{stem}た"));
+            } else if lex_godan && !lex_ichidan {
+                push_unique(&mut out, format!("{prefix}んだ"));
+            } else {
+                push_unique(&mut out, format!("{prefix}んだ"));
+                push_unique(&mut out, format!("{stem}た"));
+            }
         }
         _ => {
             // 食べ/見/出/… ichidan (or non-i-row stem)
@@ -2571,6 +2628,20 @@ fn expected_plain_past(dict: &str) -> Option<String> {
     if let Some(stem) = dict.strip_suffix("する") {
         return Some(format!("{stem}した"));
     }
+    // Compound て/で + 行く/いく/来る/くる (持って行く → 持って行った, 持ってくる → 持ってきた).
+    let is_te_compound = |p: &str| (p.ends_with('て') || p.ends_with('で')) && p.chars().count() > 1;
+    if let Some(p) = dict.strip_suffix("行く").filter(|p| is_te_compound(p)) {
+        return Some(format!("{p}行った"));
+    }
+    if let Some(p) = dict.strip_suffix("いく").filter(|p| is_te_compound(p)) {
+        return Some(format!("{p}いった"));
+    }
+    if let Some(p) = dict.strip_suffix("来る").filter(|p| is_te_compound(p)) {
+        return Some(format!("{p}来た"));
+    }
+    if let Some(p) = dict.strip_suffix("くる").filter(|p| is_te_compound(p)) {
+        return Some(format!("{p}きた"));
+    }
     let last = dict.chars().last()?;
     let stem: String = dict.chars().take(dict.chars().count() - 1).collect();
     if stem.is_empty() {
@@ -4027,6 +4098,16 @@ fn dict_candidates_from_plain_past(past: &str) -> Vec<String> {
         "来た" => push_unique(&mut out, "来る".into()),
         _ => {}
     }
+    let is_te_compound = |p: &str| (p.ends_with('て') || p.ends_with('で')) && p.chars().count() > 1;
+    if let Some(p) = past.strip_suffix("行った").filter(|p| is_te_compound(p)) {
+        push_unique(&mut out, format!("{p}行く"));
+    } else if let Some(p) = past.strip_suffix("いった").filter(|p| is_te_compound(p)) {
+        push_unique(&mut out, format!("{p}いく"));
+    } else if let Some(p) = past.strip_suffix("来た").filter(|p| is_te_compound(p)) {
+        push_unique(&mut out, format!("{p}来る"));
+    } else if let Some(p) = past.strip_suffix("きた").filter(|p| is_te_compound(p)) {
+        push_unique(&mut out, format!("{p}くる"));
+    }
     if let Some(stem) = past.strip_suffix("んだ").filter(|s| !s.is_empty()) {
         push_unique(&mut out, format!("{stem}む"));
         push_unique(&mut out, format!("{stem}ぶ"));
@@ -4073,6 +4154,9 @@ fn expected_plain_negative(dict: &str) -> Option<String> {
     if dict.is_empty() {
         return None;
     }
+    if dict == "ある" {
+        return Some("ない".into());
+    }
     if dict == "する" {
         return Some("しない".into());
     }
@@ -4090,6 +4174,19 @@ fn expected_plain_negative(dict: &str) -> Option<String> {
     }
     if let Some(stem) = dict.strip_suffix("する") {
         return Some(format!("{stem}しない"));
+    }
+    let is_te_compound = |p: &str| (p.ends_with('て') || p.ends_with('で')) && p.chars().count() > 1;
+    if let Some(p) = dict.strip_suffix("行く").filter(|p| is_te_compound(p)) {
+        return Some(format!("{p}行かない"));
+    }
+    if let Some(p) = dict.strip_suffix("いく").filter(|p| is_te_compound(p)) {
+        return Some(format!("{p}いかない"));
+    }
+    if let Some(p) = dict.strip_suffix("来る").filter(|p| is_te_compound(p)) {
+        return Some(format!("{p}来ない"));
+    }
+    if let Some(p) = dict.strip_suffix("くる").filter(|p| is_te_compound(p)) {
+        return Some(format!("{p}こない"));
     }
     let last = dict.chars().last()?;
     let stem: String = dict.chars().take(dict.chars().count() - 1).collect();
@@ -7796,6 +7893,146 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn kanji_to_kana_taeru_does_not_double_e() {
+        assert_eq!(normalize_jp("に堪える"), "にたえる");
+        assert_eq!(normalize_jp("に耐える"), "にたえる");
+        assert!(matches!(
+            grade_answer("にたえる", "に堪える", &[], ""),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(!matches!(
+            grade_answer("にたええる", "に堪える", &[], ""),
+            GradeOutcome::Correct { .. }
+        ));
+    }
+
+    #[test]
+    fn mashita_register_distinguishes_ichidan_vs_godan() {
+        // Ichidan 起きる/過ぎる/浴びる must reject godan-style onbin forms.
+        assert_eq!(
+            grade_answer("起いた", "起きました", &[], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("過いだ", "過ぎました", &[], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("浴んだ", "浴びました", &[], ""),
+            GradeOutcome::Incorrect
+        );
+        // Godan 書く/飲む must reject ichidan-style stem+た forms.
+        assert_eq!(
+            grade_answer("書きた", "書きました", &[], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("飲みた", "飲みました", &[], ""),
+            GradeOutcome::Incorrect
+        );
+        // Legitimate register swaps still grade AlmostRight { category: "register" }.
+        for (input, target) in [
+            ("起きた", "起きました"),
+            ("過ぎた", "過ぎました"),
+            ("浴びた", "浴びました"),
+            ("書いた", "書きました"),
+            ("飲んだ", "飲みました"),
+            ("泳いだ", "泳ぎました"),
+            ("おきた", "おきました"),
+            ("おいた", "おきました"),
+        ] {
+            match grade_answer(input, target, &[], "") {
+                GradeOutcome::AlmostRight { category, .. } => {
+                    assert_eq!(category, "register", "{input} vs {target}");
+                }
+                other => panic!("expected register AlmostRight for {input} vs {target}, got {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn expected_plain_past_and_negative_handle_aru_and_te_compounds() {
+        assert_eq!(expected_plain_negative("ある").as_deref(), Some("ない"));
+        assert_eq!(expected_plain_past("ある").as_deref(), Some("あった"));
+
+        assert_eq!(
+            expected_plain_past("持って行く").as_deref(),
+            Some("持って行った")
+        );
+        assert_eq!(
+            expected_plain_negative("持って行く").as_deref(),
+            Some("持って行かない")
+        );
+        assert_eq!(
+            expected_plain_past("持っていく").as_deref(),
+            Some("持っていった")
+        );
+        assert_eq!(
+            expected_plain_negative("持っていく").as_deref(),
+            Some("持っていかない")
+        );
+
+        assert_eq!(
+            expected_plain_past("持ってくる").as_deref(),
+            Some("持ってきた")
+        );
+        assert_eq!(
+            expected_plain_negative("持ってくる").as_deref(),
+            Some("持ってこない")
+        );
+        assert_eq!(
+            expected_plain_past("持って来る").as_deref(),
+            Some("持って来た")
+        );
+        assert_eq!(
+            expected_plain_negative("持って来る").as_deref(),
+            Some("持って来ない")
+        );
+    }
+
+    #[test]
+    fn non_i_adj_kana_words_allow_copula_register_swaps() {
+        for (input, target) in [
+            ("一時間くらいだ", "一時間くらいです"),
+            ("あんないなので", "あんないですので"),
+            ("あんないだ", "あんないです"),
+            ("けいたいだ", "けいたいです"),
+            ("だいたいだ", "だいたいです"),
+        ] {
+            match grade_answer(input, target, &[], "") {
+                GradeOutcome::AlmostRight { category, .. } => {
+                    assert_eq!(category, "register", "{input} vs {target}");
+                }
+                other => panic!("expected register AlmostRight for {input} vs {target}, got {other:?}"),
+            }
+        }
+        match grade_answer("一時間くらいでした", "一時間くらいです", &[], "") {
+            GradeOutcome::AlmostRight { category, .. } => {
+                assert_eq!(category, "tense");
+            }
+            other => panic!("expected tense AlmostRight for 一時間くらいでした, got {other:?}"),
+        }
+
+        // Real i-adjective and verb-negative mistakes must stay hard Incorrect.
+        for (input, target) in [
+            ("高いだ", "高いです"),
+            ("高いでした", "高いです"),
+            ("高いなので", "高いですので"),
+            ("行かないだ", "行かないです"),
+            ("食べないでした", "食べないです"),
+            ("しないだ", "しないです"),
+            ("いちばんたかいでした", "いちばんたかいです"),
+            ("まだいいだ", "まだいいです"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], ""),
+                GradeOutcome::Incorrect,
+                "{input} vs {target} must stay Incorrect"
+            );
         }
     }
 }

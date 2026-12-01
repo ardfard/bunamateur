@@ -30,6 +30,15 @@ pub const DEFAULT_LOG_FILTER: &str = "bunamateur=info,tower_http=info";
 /// Standard Prometheus text exposition format 0.0.4 media type.
 pub const PROMETHEUS_CONTENT_TYPE: &str = "text/plain; version=0.0.4; charset=utf-8";
 
+/// Hard cap on distinct `(method, route, status)` counter series tracked in `http_requests_total`.
+pub const MAX_METRIC_SERIES: usize = 2048;
+
+/// Fixed route label used for requests that do not match a registered Axum route (e.g. fallback/404).
+pub const FALLBACK_ROUTE_LABEL: &str = "/<fallback>";
+
+/// Fixed overflow route label used when `http_requests_total` reaches `MAX_METRIC_SERIES`.
+pub const OVERFLOW_ROUTE_LABEL: &str = "/<other>";
+
 /// Histogram upper bounds (in seconds) for HTTP request latency tracking.
 pub const HTTP_DURATION_BUCKETS: [f64; 10] = [
     0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0,
@@ -179,6 +188,7 @@ struct MetricsInner {
     http_requests_in_flight: AtomicI64,
     http_requests_total: RwLock<BTreeMap<(String, String, u16), u64>>,
     http_request_duration_seconds: RwLock<DurationHistogram>,
+    max_series: usize,
     reviews_submitted_total: AtomicU64,
     auth_logins_total: AtomicU64,
     nlp_analyses_total: AtomicU64,
@@ -201,12 +211,17 @@ impl Default for MetricsRegistry {
 impl MetricsRegistry {
     /// Creates a new registry initialized with the current Unix timestamp as start time.
     pub fn new() -> Self {
+        Self::with_max_series(MAX_METRIC_SERIES)
+    }
+
+    fn with_max_series(max_series: usize) -> Self {
         let start_unix = u64::try_from(Utc::now().timestamp()).unwrap_or(0);
         Self {
             inner: Arc::new(MetricsInner {
                 http_requests_in_flight: AtomicI64::new(0),
                 http_requests_total: RwLock::new(BTreeMap::new()),
                 http_request_duration_seconds: RwLock::new(DurationHistogram::default()),
+                max_series: max_series.max(1),
                 reviews_submitted_total: AtomicU64::new(0),
                 auth_logins_total: AtomicU64::new(0),
                 nlp_analyses_total: AtomicU64::new(0),
@@ -244,11 +259,23 @@ impl MetricsRegistry {
 
     /// Records a completed HTTP request's counter and latency histogram observation.
     pub fn record_http_request(&self, method: &str, route: &str, status: u16, duration_secs: f64) {
-        let normalized_route = normalize_route_label(route);
-        let key = (method.to_uppercase(), normalized_route, status);
+        let normalized_route = if route == FALLBACK_ROUTE_LABEL || route == OVERFLOW_ROUTE_LABEL {
+            route.to_string()
+        } else {
+            normalize_route_label(route)
+        };
+        let normalized_method = normalize_http_method(method).to_string();
+        let key = (normalized_method, normalized_route, status);
 
         if let Ok(mut map) = self.inner.http_requests_total.write() {
-            *map.entry(key).or_insert(0) += 1;
+            if let Some(count) = map.get_mut(&key) {
+                *count += 1;
+            } else if map.len() < self.inner.max_series {
+                map.insert(key, 1);
+            } else {
+                let overflow_key = (key.0, OVERFLOW_ROUTE_LABEL.to_string(), key.2);
+                *map.entry(overflow_key).or_insert(0) += 1;
+            }
         }
         if let Ok(mut hist) = self.inner.http_request_duration_seconds.write() {
             hist.observe(duration_secs);
@@ -399,6 +426,27 @@ impl Drop for InFlightGuard {
     }
 }
 
+fn normalize_http_method(method: &str) -> &'static str {
+    let trimmed = method.trim();
+    if trimmed.eq_ignore_ascii_case("GET") {
+        "GET"
+    } else if trimmed.eq_ignore_ascii_case("HEAD") {
+        "HEAD"
+    } else if trimmed.eq_ignore_ascii_case("POST") {
+        "POST"
+    } else if trimmed.eq_ignore_ascii_case("PUT") {
+        "PUT"
+    } else if trimmed.eq_ignore_ascii_case("PATCH") {
+        "PATCH"
+    } else if trimmed.eq_ignore_ascii_case("DELETE") {
+        "DELETE"
+    } else if trimmed.eq_ignore_ascii_case("OPTIONS") {
+        "OPTIONS"
+    } else {
+        "OTHER"
+    }
+}
+
 /// Axum middleware that tracks in-flight requests, request counts, and latency histograms.
 ///
 /// Uses an RAII guard so `http_requests_in_flight` is decremented even if a downstream
@@ -410,7 +458,19 @@ pub async fn metrics_middleware(
 ) -> Response {
     let _in_flight = InFlightGuard::new(&metrics);
     let method = req.method().as_str().to_string();
-    let route = normalize_route_label(req.uri().path());
+    let route = match req
+        .extensions()
+        .get::<axum::extract::MatchedPath>()
+        .map(|m| m.as_str())
+    {
+        Some(matched) if !matched.contains("__private__axum") && !matched.contains('*') => {
+            normalize_route_label(matched)
+        }
+        Some(matched) if matched.trim_start_matches('/').starts_with("assets/") => {
+            normalize_route_label(matched)
+        }
+        _ => FALLBACK_ROUTE_LABEL.to_string(),
+    };
     let start = Instant::now();
 
     let response = next.run(req).await;
@@ -475,7 +535,14 @@ pub fn normalize_route_label(path: &str) -> String {
             continue;
         }
         normalized.push('/');
-        if is_dynamic_id_segment(segment) {
+        if let Some(param) = segment
+            .strip_prefix('{')
+            .and_then(|s| s.strip_suffix('}'))
+            .filter(|s| !s.is_empty())
+        {
+            normalized.push(':');
+            normalized.push_str(param);
+        } else if is_dynamic_id_segment(segment) {
             normalized.push_str(":id");
         } else {
             normalized.push_str(segment);
@@ -911,9 +978,166 @@ mod tests {
             "http_requests_total{method=\"GET\",route=\"/api/grammar/:id/notes\",status=\"200\"} 2"
         ));
         assert!(rendered.contains(
-            "http_requests_total{method=\"GET\",route=\"/missing/endpoint\",status=\"404\"} 1"
+            "http_requests_total{method=\"GET\",route=\"/<fallback>\",status=\"404\"} 1"
         ));
+        assert!(!rendered.contains("/missing/endpoint"));
         assert!(rendered.contains("http_request_duration_seconds_count 3"));
+    }
+
+    #[tokio::test]
+    async fn metrics_middleware_uses_matched_path_and_collapses_unmatched_urls() {
+        let metrics = MetricsRegistry::new();
+        let metrics_for_layer = metrics.clone();
+
+        let api = Router::new()
+            .route("/grammar/{id}", get(|| async { StatusCode::OK }));
+        let app = Router::new()
+            .nest("/api", api)
+            .fallback(|| async { StatusCode::NOT_FOUND })
+            .layer(middleware::from_fn(move |req, next| {
+                metrics_middleware(metrics_for_layer.clone(), req, next)
+            }));
+
+        // Matched nested route uses MatchedPath template
+        let matched_resp = app
+            .clone()
+            .oneshot(
+                HttpRequest::builder()
+                    .uri("/api/grammar/arbitrary-non-numeric-slug")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(matched_resp.status(), StatusCode::OK);
+
+        // High-cardinality unmatched/fallback URLs all collapse to /<fallback>
+        for i in 0..25 {
+            let resp = app
+                .clone()
+                .oneshot(
+                    HttpRequest::builder()
+                        .uri(format!("/random-unmatched-path-alpha-{i}/probe-{i}"))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+        }
+
+        let rendered = metrics.render_prometheus();
+        assert!(rendered.contains(
+            "http_requests_total{method=\"GET\",route=\"/api/grammar/:id\",status=\"200\"} 1"
+        ));
+        assert!(rendered.contains(
+            "http_requests_total{method=\"GET\",route=\"/<fallback>\",status=\"404\"} 25"
+        ));
+        assert!(!rendered.contains("random-unmatched-path"));
+        assert!(!rendered.contains("arbitrary-non-numeric-slug"));
+    }
+
+    #[test]
+    fn record_http_request_enforces_series_cardinality_cap() {
+        let registry = MetricsRegistry::with_max_series(5);
+
+        for i in 0..5 {
+            registry.record_http_request("GET", &format!("/route-{i}"), 200, 0.01);
+        }
+        // Existing route still increments in-place
+        registry.record_http_request("GET", "/route-0", 200, 0.01);
+
+        // Unseen routes past the cap overflow into (method, "/<other>", status)
+        for i in 5..20 {
+            registry.record_http_request("GET", &format!("/route-{i}"), 200, 0.01);
+        }
+
+        let rendered = registry.render_prometheus();
+        assert!(rendered.contains(
+            "http_requests_total{method=\"GET\",route=\"/route-0\",status=\"200\"} 2"
+        ));
+        assert!(rendered.contains(
+            "http_requests_total{method=\"GET\",route=\"/<other>\",status=\"200\"} 15"
+        ));
+        assert!(!rendered.contains("/route-5"));
+        assert!(!rendered.contains("/route-19"));
+
+        let series_count = registry.inner.http_requests_total.read().unwrap().len();
+        assert_eq!(series_count, 6); // 5 capped routes + 1 overflow series
+    }
+
+    #[test]
+    fn record_http_request_collapses_custom_methods_before_series_cap() {
+        let registry = MetricsRegistry::with_max_series(5);
+
+        for i in 0..50 {
+            registry.record_http_request(&format!("FOO{i}"), "/healthz", 405, 0.001);
+        }
+
+        let series_count = registry.inner.http_requests_total.read().unwrap().len();
+        assert_eq!(series_count, 1);
+
+        let rendered = registry.render_prometheus();
+        assert!(rendered.contains(
+            "http_requests_total{method=\"OTHER\",route=\"/healthz\",status=\"405\"} 50"
+        ));
+        assert!(!rendered.contains("FOO0"));
+        assert!(!rendered.contains("FOO49"));
+
+        // Standard route slots remain available because custom methods didn't exhaust the cap
+        registry.record_http_request("GET", "/healthz", 200, 0.001);
+        let rendered_after = registry.render_prometheus();
+        assert!(rendered_after.contains(
+            "http_requests_total{method=\"GET\",route=\"/healthz\",status=\"200\"} 1"
+        ));
+    }
+
+    #[tokio::test]
+    async fn metrics_middleware_collapses_nested_api_fallback_to_fallback_label() {
+        let metrics = MetricsRegistry::new();
+        let metrics_for_layer = metrics.clone();
+
+        let api = Router::new()
+            .route("/health", get(|| async { StatusCode::OK }))
+            .fallback(|| async { StatusCode::NOT_FOUND });
+        let app = Router::new()
+            .nest("/api", api)
+            .layer(middleware::from_fn(move |req, next| {
+                metrics_middleware(metrics_for_layer.clone(), req, next)
+            }));
+
+        let ok_resp = app
+            .clone()
+            .oneshot(
+                HttpRequest::builder()
+                    .uri("/api/health")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(ok_resp.status(), StatusCode::OK);
+
+        let nope_resp = app
+            .oneshot(
+                HttpRequest::builder()
+                    .uri("/api/nope")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(nope_resp.status(), StatusCode::NOT_FOUND);
+
+        let rendered = metrics.render_prometheus();
+        assert!(rendered.contains(
+            "http_requests_total{method=\"GET\",route=\"/api/health\",status=\"200\"} 1"
+        ));
+        assert!(rendered.contains(
+            "http_requests_total{method=\"GET\",route=\"/<fallback>\",status=\"404\"} 1"
+        ));
+        assert!(!rendered.contains("__private__axum"));
+        assert!(!rendered.contains("/api/nope"));
     }
 
     #[test]
