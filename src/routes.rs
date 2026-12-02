@@ -7,8 +7,7 @@ use crate::auth::{
 };
 use crate::db::{
     AppState, CreateUserError, GoogleUpsertError, GrammarMutationError, ImportProgressError,
-    SubmitOutcome,
-    analyze_reading_text, build_review_queue, cancel_wanikani_sync_job,
+    SubmitOutcome, analyze_reading_text, build_review_queue, cancel_wanikani_sync_job,
     complete_onboarding as db_complete_onboarding, compute_dashboard, compute_study_analytics,
     consume_email_verification_token, consume_password_reset_token,
     create_email_verification_token, create_password_reset_token, create_session, create_user,

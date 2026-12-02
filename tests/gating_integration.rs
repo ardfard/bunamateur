@@ -155,7 +155,10 @@ async fn test_curriculum_gating_end_to_end() {
     .fetch_optional(&pool)
     .await
     .unwrap();
-    assert!(stage.is_none(), "locked start must not create a progress row");
+    assert!(
+        stage.is_none(),
+        "locked start must not create a progress row"
+    );
 
     match submit_review_transaction(&pool, user, dep_id, "lesson", false, true, Utc::now())
         .await

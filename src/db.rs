@@ -2327,7 +2327,10 @@ impl std::fmt::Display for GrammarMutationError {
             Self::NotFound => write!(f, "Grammar point not found"),
             Self::InvalidInput(msg) => write!(f, "{msg}"),
             Self::Locked(_) => {
-                write!(f, "Grammar point is locked until its prerequisites reach Guru")
+                write!(
+                    f,
+                    "Grammar point is locked until its prerequisites reach Guru"
+                )
             }
             Self::Other(err) => write!(f, "{err}"),
         }
