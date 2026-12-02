@@ -4,6 +4,7 @@ pub mod crypto;
 pub mod curriculum;
 pub mod db;
 pub mod email;
+pub mod gating;
 pub mod lesson;
 pub mod models;
 pub mod nlp;
