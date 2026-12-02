@@ -247,6 +247,9 @@ export const GrammarPage: React.FC<GrammarPageProps> = ({
               >
                 <span
                   title={g.locked ? lockedMessage(g.missing_prereqs) : undefined}
+                  aria-label={
+                    g.locked ? `Locked. ${lockedMessage(g.missing_prereqs)}` : undefined
+                  }
                   style={{
                     color: g.srs_stage > 0 ? 'var(--accent-matcha)' : 'var(--text-muted)',
                     fontWeight: 600,

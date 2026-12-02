@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { BookOpen, RotateCcw, Save, Volume2, X, AlertTriangle, GitCompare, Lock } from 'lucide-react'
-import { api, ApiError } from '../api'
-import type { FuriganaMode, GrammarPointDetail, MissingPrereq } from '../types'
-import { lockedMessage } from '../utils/gating'
+import { api } from '../api'
+import type { FuriganaMode, GrammarPointDetail } from '../types'
+import { extractMissingPrereqs, lockedMessage } from '../utils/gating'
 import { RubyText } from '../utils/furigana'
 import { playSfx } from '../utils/sfx'
 import { playSentenceAudio, stopJapaneseAudio } from '../utils/speech'
@@ -151,8 +151,11 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
       toast.success(`Added "${targetTitle}" to your review queue.`)
     } catch (err) {
       if (activeGrammarIdRef.current !== targetId) return
-      if (err instanceof ApiError && err.status === 409) {
-        const missing = (err.data as { missing_prereqs?: MissingPrereq[] } | undefined)?.missing_prereqs ?? []
+      const missing = extractMissingPrereqs(err)
+      if (missing) {
+        setDetail((prev) =>
+          prev && prev.id === targetId ? { ...prev, locked: true, missing_prereqs: missing } : prev
+        )
         toast.error(lockedMessage(missing))
         return
       }
@@ -508,6 +511,7 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
                       <button
                         onClick={handleEnroll}
                         disabled={detail.locked}
+                        aria-describedby={detail.locked ? `locked-reason-${detail.id}` : undefined}
                         className="btn-tactile flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                         style={{ backgroundColor: 'var(--accent-indigo)' }}
                       >
@@ -515,7 +519,11 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
                         {detail.locked ? 'Locked' : 'Add to Review Queue'}
                       </button>
                       {detail.locked && (
-                        <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                        <span
+                          id={`locked-reason-${detail.id}`}
+                          className="text-xs"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
                           {lockedMessage(detail.missing_prereqs)}
                         </span>
                       )}

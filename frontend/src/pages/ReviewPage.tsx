@@ -36,6 +36,7 @@ import {
 } from '../utils/lessonSteps'
 import { applyImeWithCursor, toKanaLive, type ImeMode } from '../utils/romaji'
 import { playSfx } from '../utils/sfx'
+import { extractMissingPrereqs, lockedMessage } from '../utils/gating'
 import { playSentenceAudio, stopJapaneseAudio } from '../utils/speech'
 
 interface ReviewPageProps {
@@ -437,8 +438,15 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       }
 
       onSessionComplete()
-    } catch {
+    } catch (err) {
       if (!mountedRef.current || epoch !== sessionEpochRef.current) return
+      const missing = extractMissingPrereqs(err)
+      if (missing) {
+        // Stale queue: the point became locked. Skip the card without counting it as answered.
+        toast.error(lockedMessage(missing))
+        goNext()
+        return
+      }
       toast.error('Failed to submit answer. Please try again.')
     } finally {
       if (mountedRef.current && epoch === sessionEpochRef.current) {
@@ -771,7 +779,9 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
               {sessionStats.total > 0
                 ? `You completed ${sessionStats.total} items with ${sessionAcc}% accuracy.`
                 : mode === 'lesson' && lockedLessons > 0
-                  ? `${lockedLessons} points are waiting on prerequisites — keep reviewing to unlock them.`
+                  ? lockedLessons === 1
+                    ? '1 point is waiting on prerequisites — keep reviewing to unlock it.'
+                    : `${lockedLessons} points are waiting on prerequisites — keep reviewing to unlock them.`
                   : `No items currently queued in ${mode} mode.`}
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
