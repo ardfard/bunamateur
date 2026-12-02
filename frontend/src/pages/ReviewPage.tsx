@@ -36,7 +36,7 @@ import {
 } from '../utils/lessonSteps'
 import { applyImeWithCursor, toKanaLive, type ImeMode } from '../utils/romaji'
 import { playSfx } from '../utils/sfx'
-import { extractMissingPrereqs, lockedMessage } from '../utils/gating'
+import { dropRemainingForGrammar, extractMissingPrereqs, lockedMessage } from '../utils/gating'
 import { playSentenceAudio, stopJapaneseAudio } from '../utils/speech'
 
 interface ReviewPageProps {
@@ -444,6 +444,10 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       if (missing) {
         // Stale queue: the point became locked. Skip the card without counting it as answered.
         toast.error(lockedMessage(missing))
+        // Drop the point's other pending cards so one lock yields one toast, not one per card.
+        const lockedId = current.grammar_id
+        const lockedIndex = index
+        setQueue((prev) => dropRemainingForGrammar(prev, lockedIndex, lockedId))
         goNext()
         return
       }
@@ -778,7 +782,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
             <p className="max-w-md text-sm" style={{ color: 'var(--text-secondary)' }}>
               {sessionStats.total > 0
                 ? `You completed ${sessionStats.total} items with ${sessionAcc}% accuracy.`
-                : mode === 'lesson' && lockedLessons > 0
+                : mode === 'lesson' && effectiveJlpt === 'ALL' && lockedLessons > 0
                   ? lockedLessons === 1
                     ? '1 point is waiting on prerequisites — keep reviewing to unlock it.'
                     : `${lockedLessons} points are waiting on prerequisites — keep reviewing to unlock them.`
