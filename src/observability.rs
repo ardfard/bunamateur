@@ -40,9 +40,8 @@ pub const FALLBACK_ROUTE_LABEL: &str = "/<fallback>";
 pub const OVERFLOW_ROUTE_LABEL: &str = "/<other>";
 
 /// Histogram upper bounds (in seconds) for HTTP request latency tracking.
-pub const HTTP_DURATION_BUCKETS: [f64; 10] = [
-    0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0,
-];
+pub const HTTP_DURATION_BUCKETS: [f64; 10] =
+    [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0];
 
 /// Structured single-line JSON formatter for `tracing_subscriber`.
 ///
@@ -451,11 +450,7 @@ fn normalize_http_method(method: &str) -> &'static str {
 ///
 /// Uses an RAII guard so `http_requests_in_flight` is decremented even if a downstream
 /// handler panics or the request future is cancelled.
-pub async fn metrics_middleware(
-    metrics: MetricsRegistry,
-    req: Request,
-    next: Next,
-) -> Response {
+pub async fn metrics_middleware(metrics: MetricsRegistry, req: Request, next: Next) -> Response {
     let _in_flight = InFlightGuard::new(&metrics);
     let method = req.method().as_str().to_string();
     let route = match req
@@ -760,7 +755,10 @@ mod tests {
             normalize_route_label("/assets/index-D9f2a1b3.js"),
             "/assets/:asset"
         );
-        assert_eq!(normalize_route_label("/api/reviews/submit"), "/api/reviews/submit");
+        assert_eq!(
+            normalize_route_label("/api/reviews/submit"),
+            "/api/reviews/submit"
+        );
         assert_eq!(normalize_route_label("/healthz"), "/healthz");
     }
 
@@ -837,10 +835,19 @@ mod tests {
             static_cache_control("manifest.webmanifest"),
             "public, max-age=86400"
         );
-        assert_eq!(static_cache_control("icons/logo.svg"), "public, max-age=86400");
-        assert_eq!(static_cache_control("icons/icon-192.png"), "public, max-age=86400");
+        assert_eq!(
+            static_cache_control("icons/logo.svg"),
+            "public, max-age=86400"
+        );
+        assert_eq!(
+            static_cache_control("icons/icon-192.png"),
+            "public, max-age=86400"
+        );
         assert_eq!(static_cache_control("favicon.ico"), "public, max-age=86400");
-        assert_eq!(static_cache_control("fonts/noto.woff2"), "public, max-age=86400");
+        assert_eq!(
+            static_cache_control("fonts/noto.woff2"),
+            "public, max-age=86400"
+        );
         assert_eq!(static_cache_control("robots.txt"), "public, max-age=3600");
 
         let etag = compute_weak_etag(b"hello bunamateur");
@@ -871,7 +878,10 @@ mod tests {
         assert!(matches_if_none_match(&headers, &etag));
 
         // Non-matching tag
-        headers.insert(header::IF_NONE_MATCH, "W/\"ffffffffffffffff\"".parse().unwrap());
+        headers.insert(
+            header::IF_NONE_MATCH,
+            "W/\"ffffffffffffffff\"".parse().unwrap(),
+        );
         assert!(!matches_if_none_match(&headers, &etag));
     }
 
@@ -989,8 +999,7 @@ mod tests {
         let metrics = MetricsRegistry::new();
         let metrics_for_layer = metrics.clone();
 
-        let api = Router::new()
-            .route("/grammar/{id}", get(|| async { StatusCode::OK }));
+        let api = Router::new().route("/grammar/{id}", get(|| async { StatusCode::OK }));
         let app = Router::new()
             .nest("/api", api)
             .fallback(|| async { StatusCode::NOT_FOUND })
@@ -1053,12 +1062,16 @@ mod tests {
         }
 
         let rendered = registry.render_prometheus();
-        assert!(rendered.contains(
-            "http_requests_total{method=\"GET\",route=\"/route-0\",status=\"200\"} 2"
-        ));
-        assert!(rendered.contains(
-            "http_requests_total{method=\"GET\",route=\"/<other>\",status=\"200\"} 15"
-        ));
+        assert!(
+            rendered.contains(
+                "http_requests_total{method=\"GET\",route=\"/route-0\",status=\"200\"} 2"
+            )
+        );
+        assert!(
+            rendered.contains(
+                "http_requests_total{method=\"GET\",route=\"/<other>\",status=\"200\"} 15"
+            )
+        );
         assert!(!rendered.contains("/route-5"));
         assert!(!rendered.contains("/route-19"));
 
@@ -1087,9 +1100,11 @@ mod tests {
         // Standard route slots remain available because custom methods didn't exhaust the cap
         registry.record_http_request("GET", "/healthz", 200, 0.001);
         let rendered_after = registry.render_prometheus();
-        assert!(rendered_after.contains(
-            "http_requests_total{method=\"GET\",route=\"/healthz\",status=\"200\"} 1"
-        ));
+        assert!(
+            rendered_after.contains(
+                "http_requests_total{method=\"GET\",route=\"/healthz\",status=\"200\"} 1"
+            )
+        );
     }
 
     #[tokio::test]

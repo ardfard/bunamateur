@@ -84,7 +84,8 @@ pub struct Curriculum {
 
 /// Parse the embedded curriculum JSON.
 pub fn load_curriculum() -> Result<Curriculum> {
-    serde_json::from_str(CURRICULUM_JSON).context("Failed to parse embedded content/curriculum.json")
+    serde_json::from_str(CURRICULUM_JSON)
+        .context("Failed to parse embedded content/curriculum.json")
 }
 
 /// Parse curriculum JSON from an arbitrary string (tests / fixtures).
@@ -190,7 +191,10 @@ fn validate_curriculum_inner(
 
     for (idx, point) in order.iter().enumerate() {
         if !seen.insert(point.slug.as_str()) {
-            errors.push(format!("duplicate slug in curriculum units: {}", point.slug));
+            errors.push(format!(
+                "duplicate slug in curriculum units: {}",
+                point.slug
+            ));
         }
         position.insert(point.slug.as_str(), idx);
 
@@ -222,10 +226,7 @@ fn validate_curriculum_inner(
     for point in &order {
         for pre in &point.prerequisites {
             match position.get(pre.as_str()) {
-                None => errors.push(format!(
-                    "missing prerequisite '{pre}' for '{}'",
-                    point.slug
-                )),
+                None => errors.push(format!("missing prerequisite '{pre}' for '{}'", point.slug)),
                 Some(&pre_idx) => {
                     let dep_idx = position[point.slug.as_str()];
                     if pre_idx >= dep_idx {
@@ -416,13 +417,19 @@ mod tests {
         assert_eq!(seeded.len(), 126);
 
         validate_curriculum(&curriculum, &seeded).unwrap_or_else(|errs| {
-            panic!("real curriculum should pass validation:\n{}", errs.join("\n"));
+            panic!(
+                "real curriculum should pass validation:\n{}",
+                errs.join("\n")
+            );
         });
 
         let existing = curriculum.existing_points();
         assert_eq!(existing.len(), 120);
         assert_eq!(curriculum.sketch_existing_slugs().len(), 6);
-        assert_eq!(existing.len() + curriculum.sketch_existing_slugs().len(), 126);
+        assert_eq!(
+            existing.len() + curriculum.sketch_existing_slugs().len(),
+            126
+        );
     }
 
     #[test]
@@ -607,7 +614,10 @@ mod tests {
         let curriculum = parse_curriculum(minimal_valid_json()).unwrap();
         let seeded: HashSet<&str> = ["a", "b", "c", "orphan"].into_iter().collect();
         let errs = validate_curriculum(&curriculum, &seeded).unwrap_err();
-        assert!(errs.iter().any(|e| e.contains("orphan") && e.contains("missing")));
+        assert!(
+            errs.iter()
+                .any(|e| e.contains("orphan") && e.contains("missing"))
+        );
     }
 
     #[test]
@@ -627,7 +637,8 @@ mod tests {
         let seeded: HashSet<&str> = ["a"].into_iter().collect();
         let errs = validate_curriculum(&curriculum, &seeded).unwrap_err();
         assert!(
-            errs.iter().any(|e| e.contains("collides with seeded_slugs")),
+            errs.iter()
+                .any(|e| e.contains("collides with seeded_slugs")),
             "expected planned/seed collision, got: {errs:?}"
         );
         assert!(
@@ -681,7 +692,8 @@ mod tests {
         let seeded: HashSet<&str> = ["a", "b"].into_iter().collect();
         let errs = validate_curriculum(&curriculum, &seeded).unwrap_err();
         assert!(
-            errs.iter().any(|e| e.contains("duplicate point sort_order")),
+            errs.iter()
+                .any(|e| e.contains("duplicate point sort_order")),
             "expected duplicate point sort_order, got: {errs:?}"
         );
 
@@ -714,17 +726,22 @@ mod tests {
     #[test]
     fn fails_on_jlpt_level_mismatch() {
         let curriculum = parse_curriculum(minimal_valid_json()).unwrap();
-        let seeded_levels: HashMap<&str, &str> =
-            [("a", "N4"), ("b", "N5"), ("c", "N1")].into_iter().collect();
+        let seeded_levels: HashMap<&str, &str> = [("a", "N4"), ("b", "N5"), ("c", "N1")]
+            .into_iter()
+            .collect();
         let errs = validate_curriculum_with_levels(&curriculum, &seeded_levels).unwrap_err();
         assert!(
             errs.iter()
-                .any(|e| e.contains("JLPT level mismatch for 'a'") && e.contains("N5") && e.contains("N4")),
+                .any(|e| e.contains("JLPT level mismatch for 'a'")
+                    && e.contains("N5")
+                    && e.contains("N4")),
             "expected teaching-order JLPT mismatch error, got: {errs:?}"
         );
         assert!(
             errs.iter()
-                .any(|e| e.contains("JLPT level mismatch for sketch 'c'") && e.contains("N2") && e.contains("N1")),
+                .any(|e| e.contains("JLPT level mismatch for sketch 'c'")
+                    && e.contains("N2")
+                    && e.contains("N1")),
             "expected sketch JLPT mismatch error, got: {errs:?}"
         );
 

@@ -115,10 +115,7 @@ pub struct WaniKaniSyncResult {
 
 enum FetchOutcome {
     NotModified,
-    Ok {
-        body: String,
-        etag: Option<String>,
-    },
+    Ok { body: String, etag: Option<String> },
 }
 
 /// Hardened WaniKani API v2 client supporting unbounded pagination, conditional ETag /
@@ -157,7 +154,9 @@ impl WaniKaniClient {
             return Some(Duration::from_secs(secs.min(MAX_BACKOFF_SECS)));
         }
         if let Ok(target) = DateTime::parse_from_rfc2822(raw) {
-            let delta = (target.with_timezone(&Utc) - Utc::now()).num_seconds().max(0) as u64;
+            let delta = (target.with_timezone(&Utc) - Utc::now())
+                .num_seconds()
+                .max(0) as u64;
             return Some(Duration::from_secs(delta.min(MAX_BACKOFF_SECS)));
         }
         None
@@ -270,13 +269,13 @@ impl WaniKaniClient {
         let url = format!("{}/user", self.api_base_url);
         match self.get_with_retry(&url, &auth, None, None).await? {
             FetchOutcome::Ok { body, etag } => {
-                let user: WkUserEnvelope =
-                    serde_json::from_str(&body).context("Failed to parse WaniKani /user payload")?;
+                let user: WkUserEnvelope = serde_json::from_str(&body)
+                    .context("Failed to parse WaniKani /user payload")?;
                 Ok((user.data.username, user.data.level, etag))
             }
-            FetchOutcome::NotModified => {
-                Err(anyhow!("Unexpected 304 Not Modified during token verification"))
-            }
+            FetchOutcome::NotModified => Err(anyhow!(
+                "Unexpected 304 Not Modified during token verification"
+            )),
         }
     }
 
@@ -340,7 +339,11 @@ impl WaniKaniClient {
             .get_with_retry(
                 &user_url,
                 &auth,
-                if force_full { None } else { cursor.user_etag.as_deref() },
+                if force_full {
+                    None
+                } else {
+                    cursor.user_etag.as_deref()
+                },
                 None,
             )
             .await?
@@ -367,7 +370,11 @@ impl WaniKaniClient {
             .get_with_retry(
                 &summary_url,
                 &auth,
-                if force_full { None } else { cursor.summary_etag.as_deref() },
+                if force_full {
+                    None
+                } else {
+                    cursor.summary_etag.as_deref()
+                },
                 None,
             )
             .await
@@ -395,7 +402,11 @@ impl WaniKaniClient {
             }
             Err(e) => {
                 tracing::warn!("WaniKani /summary fetch skipped due to error: {}", e);
-                (cursor.cached_lessons, cursor.cached_reviews, cursor.summary_etag.clone())
+                (
+                    cursor.cached_lessons,
+                    cursor.cached_reviews,
+                    cursor.summary_etag.clone(),
+                )
             }
         };
         pages_fetched += 1;
@@ -851,7 +862,9 @@ mod tests {
             .route(
                 "/user",
                 get(|headers: HeaderMap| async move {
-                    if headers.get(header::IF_NONE_MATCH).and_then(|v| v.to_str().ok())
+                    if headers
+                        .get(header::IF_NONE_MATCH)
+                        .and_then(|v| v.to_str().ok())
                         == Some("\"user-etag-1\"")
                     {
                         return StatusCode::NOT_MODIFIED.into_response();
@@ -868,7 +881,9 @@ mod tests {
             .route(
                 "/summary",
                 get(|headers: HeaderMap| async move {
-                    if headers.get(header::IF_NONE_MATCH).and_then(|v| v.to_str().ok())
+                    if headers
+                        .get(header::IF_NONE_MATCH)
+                        .and_then(|v| v.to_str().ok())
                         == Some("\"summary-etag-1\"")
                     {
                         return StatusCode::NOT_MODIFIED.into_response();
@@ -880,100 +895,101 @@ mod tests {
                         }
                     }))
                     .into_response();
-                    resp.headers_mut().insert(
-                        header::ETAG,
-                        HeaderValue::from_static("\"summary-etag-1\""),
-                    );
+                    resp.headers_mut()
+                        .insert(header::ETAG, HeaderValue::from_static("\"summary-etag-1\""));
                     resp
                 }),
             )
             .route(
                 "/assignments",
-                get(move |headers: HeaderMap, Query(params): Query<HashMap<String, String>>| {
-                    let base = base_for_assign.clone();
-                    let rl = rl_counter.clone();
-                    let ua = ua_counter.clone();
-                    async move {
-                        // Simulate HTTP 429 twice on page 2 to verify Retry-After backoff
-                        let page_num: usize = params
-                            .get("page")
-                            .and_then(|p| p.parse().ok())
-                            .unwrap_or(1);
+                get(
+                    move |headers: HeaderMap, Query(params): Query<HashMap<String, String>>| {
+                        let base = base_for_assign.clone();
+                        let rl = rl_counter.clone();
+                        let ua = ua_counter.clone();
+                        async move {
+                            // Simulate HTTP 429 twice on page 2 to verify Retry-After backoff
+                            let page_num: usize =
+                                params.get("page").and_then(|p| p.parse().ok()).unwrap_or(1);
 
-                        if params.contains_key("updated_after") {
-                            ua.fetch_add(1, Ordering::SeqCst);
-                            if headers.get(header::IF_NONE_MATCH).and_then(|v| v.to_str().ok())
-                                == Some("\"assign-etag-304\"")
-                            {
-                                return StatusCode::NOT_MODIFIED.into_response();
+                            if params.contains_key("updated_after") {
+                                ua.fetch_add(1, Ordering::SeqCst);
+                                if headers
+                                    .get(header::IF_NONE_MATCH)
+                                    .and_then(|v| v.to_str().ok())
+                                    == Some("\"assign-etag-304\"")
+                                {
+                                    return StatusCode::NOT_MODIFIED.into_response();
+                                }
+                                let mut resp = Json(json!({
+                                    "data_updated_at": "2026-11-25T00:10:00Z",
+                                    "pages": { "next_url": null },
+                                    "data": [
+                                        {
+                                            "id": 999,
+                                            "data": {
+                                                "subject_id": 100,
+                                                "subject_type": "kanji",
+                                                "srs_stage": 6,
+                                                "passed_at": "2026-11-25T00:05:00Z"
+                                            }
+                                        },
+                                        {
+                                            "id": 998,
+                                            "data": {
+                                                "subject_id": 2,
+                                                "subject_type": "kanji",
+                                                "srs_stage": 1,
+                                                "passed_at": null
+                                            }
+                                        }
+                                    ]
+                                }))
+                                .into_response();
+                                resp.headers_mut().insert(
+                                    header::ETAG,
+                                    HeaderValue::from_static("\"assign-etag-304\""),
+                                );
+                                return resp;
                             }
+
+                            if page_num == 2 && rl.fetch_add(1, Ordering::SeqCst) < 2 {
+                                let mut resp: Response =
+                                    StatusCode::TOO_MANY_REQUESTS.into_response();
+                                resp.headers_mut()
+                                    .insert(header::RETRY_AFTER, HeaderValue::from_static("0"));
+                                return resp;
+                            }
+
+                            // 23 pages total -> proves the old 20-page cap is removed
+                            let total_pages = 23usize;
+                            let next_url = if page_num < total_pages {
+                                Some(format!("{}/assignments?page={}", base, page_num + 1))
+                            } else {
+                                None
+                            };
                             let mut resp = Json(json!({
-                                "data_updated_at": "2026-11-25T00:10:00Z",
-                                "pages": { "next_url": null },
-                                "data": [
-                                    {
-                                        "id": 999,
-                                        "data": {
-                                            "subject_id": 100,
-                                            "subject_type": "kanji",
-                                            "srs_stage": 6,
-                                            "passed_at": "2026-11-25T00:05:00Z"
-                                        }
-                                    },
-                                    {
-                                        "id": 998,
-                                        "data": {
-                                            "subject_id": 2,
-                                            "subject_type": "kanji",
-                                            "srs_stage": 1,
-                                            "passed_at": null
-                                        }
+                                "data_updated_at": "2026-11-25T00:00:00Z",
+                                "pages": { "next_url": next_url },
+                                "data": [{
+                                    "id": page_num as i64,
+                                    "data": {
+                                        "subject_id": page_num as i64,
+                                        "subject_type": "kanji",
+                                        "srs_stage": 5,
+                                        "passed_at": "2026-11-01T00:00:00Z"
                                     }
-                                ]
+                                }]
                             }))
                             .into_response();
                             resp.headers_mut().insert(
                                 header::ETAG,
-                                HeaderValue::from_static("\"assign-etag-304\""),
+                                HeaderValue::from_static("\"assign-etag-1\""),
                             );
-                            return resp;
+                            resp
                         }
-
-                        if page_num == 2 && rl.fetch_add(1, Ordering::SeqCst) < 2 {
-                            let mut resp: Response = StatusCode::TOO_MANY_REQUESTS.into_response();
-                            resp.headers_mut()
-                                .insert(header::RETRY_AFTER, HeaderValue::from_static("0"));
-                            return resp;
-                        }
-
-                        // 23 pages total -> proves the old 20-page cap is removed
-                        let total_pages = 23usize;
-                        let next_url = if page_num < total_pages {
-                            Some(format!("{}/assignments?page={}", base, page_num + 1))
-                        } else {
-                            None
-                        };
-                        let mut resp = Json(json!({
-                            "data_updated_at": "2026-11-25T00:00:00Z",
-                            "pages": { "next_url": next_url },
-                            "data": [{
-                                "id": page_num as i64,
-                                "data": {
-                                    "subject_id": page_num as i64,
-                                    "subject_type": "kanji",
-                                    "srs_stage": 5,
-                                    "passed_at": "2026-11-01T00:00:00Z"
-                                }
-                            }]
-                        }))
-                        .into_response();
-                        resp.headers_mut().insert(
-                            header::ETAG,
-                            HeaderValue::from_static("\"assign-etag-1\""),
-                        );
-                        resp
-                    }
-                }),
+                    },
+                ),
             )
             .route(
                 "/subjects",
@@ -998,10 +1014,8 @@ mod tests {
                             }));
                         }
 
-                        let page_num: usize = params
-                            .get("page")
-                            .and_then(|p| p.parse().ok())
-                            .unwrap_or(1);
+                        let page_num: usize =
+                            params.get("page").and_then(|p| p.parse().ok()).unwrap_or(1);
                         let total_pages = 23usize;
                         let next_url = if page_num < total_pages {
                             Some(format!("{}/subjects?page={}", base, page_num + 1))
@@ -1009,9 +1023,8 @@ mod tests {
                             None
                         };
                         let kanji_pool = [
-                            "一","二","三","四","五","六","七","八","九","十",
-                            "日","月","火","水","木","金","土","山","川","田",
-                            "人","口","目",
+                            "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "日", "月",
+                            "火", "水", "木", "金", "土", "山", "川", "田", "人", "口", "目",
                         ];
                         Json(json!({
                             "data_updated_at": "2026-11-25T00:00:00Z",
@@ -1127,7 +1140,10 @@ mod tests {
             err.to_string().contains("cancelled"),
             "expected cancellation error, got: {err}"
         );
-        assert!(!progress_called, "pre-cancelled sync must abort immediately");
+        assert!(
+            !progress_called,
+            "pre-cancelled sync must abort immediately"
+        );
     }
 
     #[tokio::test]
@@ -1216,7 +1232,11 @@ mod tests {
             .unwrap();
 
         assert_eq!(res.subjects.len(), 2);
-        assert!(res.subjects.iter().any(|s| s.0 == 10 && s.2 == "日" && s.3 == 3));
+        assert!(
+            res.subjects
+                .iter()
+                .any(|s| s.0 == 10 && s.2 == "日" && s.3 == 3)
+        );
         assert!(
             res.subjects
                 .iter()

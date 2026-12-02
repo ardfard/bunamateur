@@ -236,7 +236,11 @@ pub async fn exchange_code_for_google_profile(
         let status = token_resp.status().as_u16();
         let body = token_resp.text().await.unwrap_or_default();
         let snippet: String = body.chars().take(240).collect();
-        bail!("Google token exchange failed (HTTP {}): {}", status, snippet);
+        bail!(
+            "Google token exchange failed (HTTP {}): {}",
+            status,
+            snippet
+        );
     }
 
     let token_data: TokenResponse = token_resp
@@ -272,7 +276,10 @@ pub async fn exchange_code_for_google_profile(
         sub: info.sub.trim().to_string(),
         email: info.email.trim().to_lowercase(),
         email_verified: info.email_verified,
-        name: info.name.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()),
+        name: info
+            .name
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
         picture: info
             .picture
             .map(|s| s.trim().to_string())
@@ -315,7 +322,11 @@ pub fn derive_username_base(name: Option<&str>, email: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use axum::{Form, Json, Router, http::StatusCode, routing::{get, post}};
+    use axum::{
+        Form, Json, Router,
+        http::StatusCode,
+        routing::{get, post},
+    };
     use serde_json::json;
     use std::collections::HashMap;
     use tokio::net::TcpListener;
@@ -348,9 +359,18 @@ mod tests {
 
     #[test]
     fn username_derivation_sanitizes_input() {
-        assert_eq!(derive_username_base(Some("Ardin Fardiansyah"), "a@b.com"), "ardin_fardiansyah");
-        assert_eq!(derive_username_base(Some("さくら"), "sakura.jp@example.com"), "learner");
-        assert_eq!(derive_username_base(None, "Kenji.Tanaka@example.com"), "kenji_tanaka");
+        assert_eq!(
+            derive_username_base(Some("Ardin Fardiansyah"), "a@b.com"),
+            "ardin_fardiansyah"
+        );
+        assert_eq!(
+            derive_username_base(Some("さくら"), "sakura.jp@example.com"),
+            "learner"
+        );
+        assert_eq!(
+            derive_username_base(None, "Kenji.Tanaka@example.com"),
+            "kenji_tanaka"
+        );
     }
 
     #[tokio::test]
@@ -373,7 +393,10 @@ mod tests {
                             Json(json!({ "access_token": "tok_unverified" })),
                         );
                     }
-                    (StatusCode::BAD_REQUEST, Json(json!({ "error": "invalid_grant" })))
+                    (
+                        StatusCode::BAD_REQUEST,
+                        Json(json!({ "error": "invalid_grant" })),
+                    )
                 }),
             )
             .route(

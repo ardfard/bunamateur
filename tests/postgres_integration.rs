@@ -1,3 +1,4 @@
+use axum::http::{StatusCode, header};
 use bunamateur::{
     crypto::TokenCipher,
     db::{
@@ -12,7 +13,6 @@ use bunamateur::{
     seed_data_extra::{CONTENT_SCHEMA_VERSION, all_seed_grammar, sentences_for_grammar},
     wanikani::WaniKaniSyncResult,
 };
-use axum::http::{StatusCode, header};
 use serde_json::{Value, json};
 use sqlx::{PgPool, postgres::PgPoolOptions};
 use std::net::SocketAddr;
@@ -79,8 +79,12 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     let pool = reset_and_connect_test_db().await;
 
     // 1. Run embedded migrations and idempotent curriculum seeding
-    run_migrations(&pool).await.expect("migrations should succeed");
-    seed_content(&pool).await.expect("initial seed should succeed");
+    run_migrations(&pool)
+        .await
+        .expect("migrations should succeed");
+    seed_content(&pool)
+        .await
+        .expect("initial seed should succeed");
 
     let expected_grammar = all_seed_grammar();
     let expected_sentences: usize = expected_grammar
@@ -105,9 +109,15 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap();
 
     assert_eq!(grammar_count as usize, expected_grammar.len());
-    assert!(grammar_count >= 50, "expanded curriculum must have 50+ grammar points");
+    assert!(
+        grammar_count >= 50,
+        "expanded curriculum must have 50+ grammar points"
+    );
     assert_eq!(sentence_count as usize, expected_sentences);
-    assert!(sentence_count >= 300, "expanded curriculum must have 6+ sentences per point");
+    assert!(
+        sentence_count >= 300,
+        "expanded curriculum must have 6+ sentences per point"
+    );
     assert_eq!(passage_count as usize, SEED_PASSAGES.len());
     assert_eq!(conj_count as usize, SEED_CONJUGATIONS.len());
 
@@ -163,8 +173,14 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     .fetch_one(&pool)
     .await
     .unwrap();
-    assert_eq!(cleared.0, None, "re-seed must clear unit_id for sketch slug");
-    assert_eq!(cleared.1, None, "re-seed must clear sort_order for sketch slug");
+    assert_eq!(
+        cleared.0, None,
+        "re-seed must clear unit_id for sketch slug"
+    );
+    assert_eq!(
+        cleared.1, None,
+        "re-seed must clear sort_order for sketch slug"
+    );
     assert!(
         cleared.2.is_empty(),
         "re-seed must clear prerequisites for sketch slug"
@@ -178,17 +194,13 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
             .await
             .unwrap();
     assert_eq!(lesson_count, 91);
-    let te_iru_gist: Option<String> = sqlx::query_scalar(
-        "SELECT lesson->>'gist' FROM grammar_points WHERE slug = 'te-iru'",
-    )
-    .fetch_one(&pool)
-    .await
-    .unwrap();
+    let te_iru_gist: Option<String> =
+        sqlx::query_scalar("SELECT lesson->>'gist' FROM grammar_points WHERE slug = 'te-iru'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     assert!(
-        te_iru_gist
-            .as_deref()
-            .unwrap_or("")
-            .contains("て-form"),
+        te_iru_gist.as_deref().unwrap_or("").contains("て-form"),
         "te-iru lesson gist should be seeded: {te_iru_gist:?}"
     );
     let koto_mistakes: Option<i32> = sqlx::query_scalar(
@@ -203,12 +215,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     );
 
     // Points without a lesson file stay on the short-field fallback.
-    let null_lesson: Option<bool> = sqlx::query_scalar(
-        "SELECT lesson IS NULL FROM grammar_points WHERE slug = 'te-miru'",
-    )
-    .fetch_one(&pool)
-    .await
-    .unwrap();
+    let null_lesson: Option<bool> =
+        sqlx::query_scalar("SELECT lesson IS NULL FROM grammar_points WHERE slug = 'te-miru'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     assert_eq!(null_lesson, Some(true));
 
     // 2. Start HTTP server with strict CORS, body limits, and deterministic rate limits
@@ -253,7 +264,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     let anon = reqwest::Client::new();
 
     // Unauthenticated requests must be rejected with 401
-    let unauth_dash = anon.get(format!("{}/dashboard", base)).send().await.unwrap();
+    let unauth_dash = anon
+        .get(format!("{}/dashboard", base))
+        .send()
+        .await
+        .unwrap();
     assert_eq!(unauth_dash.status(), StatusCode::UNAUTHORIZED);
 
     // CORS hardening: allowed origin receives ACAO + ACAC; disallowed origin does not
@@ -295,7 +310,10 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     );
 
     // 3. Register User A & inspect cookie flags
-    let client_a = reqwest::Client::builder().cookie_store(true).build().unwrap();
+    let client_a = reqwest::Client::builder()
+        .cookie_store(true)
+        .build()
+        .unwrap();
     let reg_a_raw = client_a
         .post(format!("{}/auth/register", base))
         .json(&json!({
@@ -316,7 +334,9 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert!(
         set_cookies
             .iter()
-            .any(|c| c.starts_with("bunamateur_session=") && c.contains("HttpOnly") && c.contains("SameSite=Lax")),
+            .any(|c| c.starts_with("bunamateur_session=")
+                && c.contains("HttpOnly")
+                && c.contains("SameSite=Lax")),
         "session cookie must set HttpOnly and SameSite=Lax: {:?}",
         set_cookies
     );
@@ -339,7 +359,10 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert_eq!(dup.status(), StatusCode::CONFLICT);
 
     // Register User B
-    let client_b = reqwest::Client::builder().cookie_store(true).build().unwrap();
+    let client_b = reqwest::Client::builder()
+        .cookie_store(true)
+        .build()
+        .unwrap();
     let reg_b: Value = client_b
         .post(format!("{}/auth/register", base))
         .json(&json!({
@@ -397,7 +420,10 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert_eq!(valid_settings.status(), StatusCode::OK);
     let wk_settings_json: Value = valid_settings.json().await.unwrap();
     assert_eq!(wk_settings_json["smart_furigana"], Value::Bool(true));
-    assert_eq!(wk_settings_json["highlight_known_kanji"], Value::Bool(false));
+    assert_eq!(
+        wk_settings_json["highlight_known_kanji"],
+        Value::Bool(false)
+    );
 
     let removed_demo = client_a
         .post(format!("{}/wanikani/demo", base))
@@ -480,7 +506,10 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     .await
     .unwrap();
     let reset_rows = reset_stale_wk_running_jobs(&pool).await.unwrap();
-    assert_eq!(reset_rows, 1, "startup reset must immediately clear running WK sync rows");
+    assert_eq!(
+        reset_rows, 1,
+        "startup reset must immediately clear running WK sync rows"
+    );
     let wk_after_reset = load_wanikani_status(&pool, user_a_id).await.unwrap();
     assert_eq!(wk_after_reset.sync_status, "idle");
 
@@ -580,7 +609,10 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
             .fetch_one(&pool)
             .await
             .unwrap();
-    assert_eq!(log_still_exists, 1, "User B must not delete User A's review log");
+    assert_eq!(
+        log_still_exists, 1,
+        "User B must not delete User A's review log"
+    );
 
     // User A undoes own review -> log deleted & stage/counters restored
     client_a
@@ -689,13 +721,22 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .await
         .unwrap()
         .unwrap();
-    assert_eq!(after_ghost_undo.srs_stage, before_ghost.srs_stage, "ghost undo must preserve srs_stage");
+    assert_eq!(
+        after_ghost_undo.srs_stage, before_ghost.srs_stage,
+        "ghost undo must preserve srs_stage"
+    );
     assert_eq!(
         after_ghost_undo.next_review_at, before_ghost.next_review_at,
         "ghost undo must preserve next_review_at"
     );
-    assert_eq!(after_ghost_undo.streak, 2, "ghost undo must preserve streak");
-    assert_eq!(after_ghost_undo.ghost_level, 2, "ghost undo must restore previous ghost_level");
+    assert_eq!(
+        after_ghost_undo.streak, 2,
+        "ghost undo must preserve streak"
+    );
+    assert_eq!(
+        after_ghost_undo.ghost_level, 2,
+        "ghost undo must restore previous ghost_level"
+    );
     assert_eq!(
         after_ghost_undo.correct_count, before_ghost.correct_count,
         "ghost undo must decrement correct_count"
@@ -743,8 +784,14 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .json()
         .await
         .unwrap();
-    assert_eq!(content_ver["version"].as_i64(), Some(CONTENT_SCHEMA_VERSION as i64));
-    assert_eq!(content_ver["item_count"].as_i64(), Some(expected_grammar.len() as i64));
+    assert_eq!(
+        content_ver["version"].as_i64(),
+        Some(CONTENT_SCHEMA_VERSION as i64)
+    );
+    assert_eq!(
+        content_ver["item_count"].as_i64(),
+        Some(expected_grammar.len() as i64)
+    );
 
     let placement: Value = client_b
         .get(format!("{}/onboarding/placement", base))
@@ -762,7 +809,8 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .iter()
         .map(|item| item["jlpt_level"].as_str().unwrap())
         .collect();
-    for (required_level, expected_count) in [("N5", 3), ("N4", 3), ("N3", 3), ("N2", 2), ("N1", 1)] {
+    for (required_level, expected_count) in [("N5", 3), ("N4", 3), ("N3", 3), ("N2", 2), ("N1", 1)]
+    {
         let actual_count = placement_levels
             .iter()
             .filter(|&&lvl| lvl == required_level)
@@ -793,7 +841,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert_eq!(onboarding_done["completed"], Value::Bool(true));
     assert_eq!(onboarding_done["preferred_study_path"], "Tobira");
     assert_eq!(
-        get_grammar_detail(&pool, user_b_id, first_gid).await.unwrap().unwrap().srs_stage,
+        get_grammar_detail(&pool, user_b_id, first_gid)
+            .await
+            .unwrap()
+            .unwrap()
+            .srs_stage,
         5
     );
 
@@ -803,7 +855,10 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .send()
         .await
         .unwrap();
-    assert_eq!(onboarding_reset_missing_csrf.status(), StatusCode::FORBIDDEN);
+    assert_eq!(
+        onboarding_reset_missing_csrf.status(),
+        StatusCode::FORBIDDEN
+    );
 
     let onboarding_reset: Value = client_b
         .post(format!("{}/onboarding/reset", base))
@@ -865,7 +920,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert_eq!(almost_resp["nuance_category"], "tense");
     assert!(almost_resp["review_log_id"].is_null());
     assert_eq!(
-        get_grammar_detail(&pool, user_a_id, first_gid).await.unwrap().unwrap().ghost_level,
+        get_grammar_detail(&pool, user_a_id, first_gid)
+            .await
+            .unwrap()
+            .unwrap()
+            .ghost_level,
         0,
         "almost_right must not spawn a ghost or penalize SRS"
     );
@@ -944,7 +1003,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap();
     assert!(import_res["imported"].as_u64().unwrap() >= 1);
     assert_eq!(
-        get_grammar_detail(&pool, user_b_id, first_gid).await.unwrap().unwrap().user_notes,
+        get_grammar_detail(&pool, user_b_id, first_gid)
+            .await
+            .unwrap()
+            .unwrap()
+            .user_notes,
         "Alice private note"
     );
 
@@ -966,7 +1029,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap();
     assert_eq!(ml_import["imported"].as_u64(), Some(1));
     assert_eq!(
-        get_grammar_detail(&pool, user_b_id, first_gid).await.unwrap().unwrap().user_notes,
+        get_grammar_detail(&pool, user_b_id, first_gid)
+            .await
+            .unwrap()
+            .unwrap()
+            .user_notes,
         multiline_note
     );
     let lesson_q = build_review_queue(&pool, user_b_id, "lesson", None, 20)
@@ -1022,9 +1089,13 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     );
     let passages = list_reading_passages(&pool, user_a_id).await.unwrap();
     assert_eq!(passages.len(), SEED_PASSAGES.len());
-    let detected = detect_grammar_in_text(&pool, user_a_id, "雨が降っているのに、彼はピクニックに行った。")
-        .await
-        .unwrap();
+    let detected = detect_grammar_in_text(
+        &pool,
+        user_a_id,
+        "雨が降っているのに、彼はピクニックに行った。",
+    )
+    .await
+    .unwrap();
     assert!(detected.iter().any(|d| d.title == "〜のに"));
     let te_conjs = list_conjugations(&pool, Some("te")).await.unwrap();
     assert!(!te_conjs.is_empty());
@@ -1060,7 +1131,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap()
         .error_for_status()
         .unwrap();
-    let after_logout = client_a.get(format!("{}/auth/me", base)).send().await.unwrap();
+    let after_logout = client_a
+        .get(format!("{}/auth/me", base))
+        .send()
+        .await
+        .unwrap();
     assert_eq!(after_logout.status(), StatusCode::UNAUTHORIZED);
 
     // 10. Per-route Auth rate limiting (max_requests = 6; we already made 3 auth calls above)
@@ -1078,23 +1153,41 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
             break;
         }
     }
-    assert!(got_429, "auth route must enforce rate limit with 429 Too Many Requests");
+    assert!(
+        got_429,
+        "auth route must enforce rate limit with 429 Too Many Requests"
+    );
 
     // General tier remains available even after Auth tier is exhausted
-    let still_ok = client_b.get(format!("{}/auth/me", base)).send().await.unwrap();
+    let still_ok = client_b
+        .get(format!("{}/auth/me", base))
+        .send()
+        .await
+        .unwrap();
     assert_eq!(still_ok.status(), StatusCode::OK);
 
     // 11. Google OAuth 2.0 + PKCE S256 login & account linking end-to-end against mock Google server
-    use axum::{Form, Json, Router, routing::{get, post}};
-    use std::collections::HashMap;
+    use axum::{
+        Form, Json, Router,
+        routing::{get, post},
+    };
     use bunamateur::oauth::GoogleOAuthConfig;
+    use std::collections::HashMap;
 
     let mock_google = Router::new()
         .route(
             "/token",
             post(|Form(params): Form<HashMap<String, String>>| async move {
-                assert_eq!(params.get("grant_type").map(String::as_str), Some("authorization_code"));
-                assert!(params.get("code_verifier").map(|v| v.len() >= 43).unwrap_or(false));
+                assert_eq!(
+                    params.get("grant_type").map(String::as_str),
+                    Some("authorization_code")
+                );
+                assert!(
+                    params
+                        .get("code_verifier")
+                        .map(|v| v.len() >= 43)
+                        .unwrap_or(false)
+                );
                 let tok = match params.get("code").map(String::as_str) {
                     Some("code-new-user") => "access-new-user",
                     Some("code-existing-bob") => "access-bob",
@@ -1245,7 +1338,12 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap();
     assert!(bad_cb.status().is_redirection());
     assert_eq!(
-        bad_cb.headers().get(header::LOCATION).unwrap().to_str().unwrap(),
+        bad_cb
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
         "/?auth_error=invalid_state"
     );
 
@@ -1279,7 +1377,12 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap();
     assert!(ok_cb.status().is_redirection());
     assert_eq!(
-        ok_cb.headers().get(header::LOCATION).unwrap().to_str().unwrap(),
+        ok_cb
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
         "/"
     );
 
@@ -1321,7 +1424,12 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .await
         .unwrap();
     let bob_state = reqwest::Url::parse(
-        bob_start.headers().get(header::LOCATION).unwrap().to_str().unwrap(),
+        bob_start
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
     )
     .unwrap()
     .query_pairs()
@@ -1337,7 +1445,12 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .await
         .unwrap();
     assert_eq!(
-        bob_cb.headers().get(header::LOCATION).unwrap().to_str().unwrap(),
+        bob_cb
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
         "/"
     );
     let bob_me: Value = bob_oauth_client
@@ -1373,7 +1486,12 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .await
         .unwrap();
     let conflict_state = reqwest::Url::parse(
-        conflict_start.headers().get(header::LOCATION).unwrap().to_str().unwrap(),
+        conflict_start
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
     )
     .unwrap()
     .query_pairs()
@@ -1389,12 +1507,20 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .await
         .unwrap();
     assert_eq!(
-        conflict_cb.headers().get(header::LOCATION).unwrap().to_str().unwrap(),
+        conflict_cb
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
         "/?auth_error=google_account_conflict"
     );
 
     // Pre-account takeover defense: an unverified pre-registered account is neutralized on Google login
-    let attacker_client = reqwest::Client::builder().cookie_store(true).build().unwrap();
+    let attacker_client = reqwest::Client::builder()
+        .cookie_store(true)
+        .build()
+        .unwrap();
     let attacker_reg = attacker_client
         .post(format!("{}/auth/register", oauth_base))
         .json(&json!({
@@ -1418,7 +1544,12 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .await
         .unwrap();
     let victim_state = reqwest::Url::parse(
-        victim_start.headers().get(header::LOCATION).unwrap().to_str().unwrap(),
+        victim_start
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
     )
     .unwrap()
     .query_pairs()
@@ -1434,7 +1565,12 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .await
         .unwrap();
     assert_eq!(
-        victim_cb.headers().get(header::LOCATION).unwrap().to_str().unwrap(),
+        victim_cb
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
         "/"
     );
     // Attacker's pre-existing session must be invalidated and attacker's password must no longer work
@@ -1510,10 +1646,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert!(!nlp_resp["detected_grammar"].as_array().unwrap().is_empty());
 
     // Sentence audio returns 404 when no cached/generated asset is present (triggering client fallback)
-    let first_sentence_id: i64 = sqlx::query_scalar("SELECT id FROM grammar_sentences ORDER BY id LIMIT 1")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let first_sentence_id: i64 =
+        sqlx::query_scalar("SELECT id FROM grammar_sentences ORDER BY id LIMIT 1")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     let audio_miss = client_b
         .get(format!("{}/audio/sentence/{}", base, first_sentence_id))
         .send()

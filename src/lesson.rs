@@ -204,7 +204,10 @@ fn validate_plain_fields(slug: &str, lesson: &GrammarLesson) -> Result<()> {
             &example.english,
             &format!("lesson '{slug}' examples[{i}].english"),
         )?;
-        reject_ruby_markup(&example.note, &format!("lesson '{slug}' examples[{i}].note"))?;
+        reject_ruby_markup(
+            &example.note,
+            &format!("lesson '{slug}' examples[{i}].note"),
+        )?;
     }
     for (i, line) in lesson.dialogue.iter().enumerate() {
         reject_ruby_markup(
@@ -431,11 +434,7 @@ mod tests {
             gist: "gist text".into(),
             formation: FormationTable {
                 columns: vec!["Host".into(), "Form".into(), "Example".into()],
-                rows: vec![vec![
-                    "V".into(),
-                    "ている".into(),
-                    "[食|た]べている".into(),
-                ]],
+                rows: vec![vec!["V".into(), "ている".into(), "[食|た]べている".into()]],
                 note: String::new(),
             },
             explanation: "explanation paragraph".into(),
@@ -626,8 +625,9 @@ mod tests {
         let lessons = load_embedded_lessons().expect("load lessons");
         assert_eq!(lessons.len(), 91);
         for (slug, lesson) in &lessons {
-            validate_plain_fields(slug, lesson)
-                .unwrap_or_else(|e| panic!("embedded lesson '{slug}' failed plain-text check: {e}"));
+            validate_plain_fields(slug, lesson).unwrap_or_else(|e| {
+                panic!("embedded lesson '{slug}' failed plain-text check: {e}")
+            });
         }
     }
 }

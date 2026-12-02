@@ -80,7 +80,12 @@ async fn test_tower_oneshot_metrics_middleware_and_prometheus_export() {
     // 1. Hit /healthz
     let health_resp = app
         .clone()
-        .oneshot(Request::builder().uri("/healthz").body(Body::empty()).unwrap())
+        .oneshot(
+            Request::builder()
+                .uri("/healthz")
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(health_resp.status(), StatusCode::OK);
@@ -104,7 +109,12 @@ async fn test_tower_oneshot_metrics_middleware_and_prometheus_export() {
 
     // 3. Scrape /metrics
     let metrics_resp = app
-        .oneshot(Request::builder().uri("/metrics").body(Body::empty()).unwrap())
+        .oneshot(
+            Request::builder()
+                .uri("/metrics")
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(metrics_resp.status(), StatusCode::OK);
@@ -198,7 +208,12 @@ async fn test_tower_oneshot_static_asset_cache_headers_and_304() {
     // index.html and sw.js are never immutably cached
     let r3 = app
         .clone()
-        .oneshot(Request::builder().uri("/index.html").body(Body::empty()).unwrap())
+        .oneshot(
+            Request::builder()
+                .uri("/index.html")
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(
@@ -207,7 +222,12 @@ async fn test_tower_oneshot_static_asset_cache_headers_and_304() {
     );
 
     let r4 = app
-        .oneshot(Request::builder().uri("/sw.js").body(Body::empty()).unwrap())
+        .oneshot(
+            Request::builder()
+                .uri("/sw.js")
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(
@@ -217,9 +237,14 @@ async fn test_tower_oneshot_static_asset_cache_headers_and_304() {
 
     // Gzip transport compression helper checks
     let mut hdrs = HeaderMap::new();
-    hdrs.insert(header::ACCEPT_ENCODING, HeaderValue::from_static("br, gzip"));
+    hdrs.insert(
+        header::ACCEPT_ENCODING,
+        HeaderValue::from_static("br, gzip"),
+    );
     assert!(accepts_gzip(&hdrs));
-    assert!(is_compressible_mime("application/javascript; charset=utf-8"));
+    assert!(is_compressible_mime(
+        "application/javascript; charset=utf-8"
+    ));
     assert!(!is_compressible_mime("audio/mpeg"));
     let big_js = "export const bunamateur = '日本語文法SRS';\n".repeat(40);
     let gz = gzip_compress(big_js.as_bytes()).expect("compressible payload must gzip smaller");
@@ -419,7 +444,10 @@ fn test_crypto_and_srs_nuance_grading_end_to_end() {
     )
     .unwrap();
     let enc = cipher.encrypt_for_user(101, "wk-secret-token").unwrap();
-    assert_eq!(cipher.decrypt_for_user(101, &enc).unwrap(), "wk-secret-token");
+    assert_eq!(
+        cipher.decrypt_for_user(101, &enc).unwrap(),
+        "wk-secret-token"
+    );
     assert!(cipher.decrypt_for_user(102, &enc).is_err());
 
     // Register nuance produces non-penalizing AlmostRight shake hint
@@ -448,7 +476,10 @@ fn test_v02_password_reset_email_analytics_and_anki_tsv_export() {
     );
     assert_eq!(msg.to, "learner@example.com");
     assert!(msg.subject.to_lowercase().contains("reset"));
-    assert!(msg.text.contains("https://bunamateur.app/reset-password?token=abc123&src=mail"));
+    assert!(
+        msg.text
+            .contains("https://bunamateur.app/reset-password?token=abc123&src=mail")
+    );
     let html = msg.html.expect("HTML body should be populated");
     assert!(html.contains("Hana &lt;N3&gt;"));
     assert!(html.contains("token=abc123&amp;src=mail"));

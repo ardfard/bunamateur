@@ -1,7 +1,7 @@
 use crate::audio::{AudioConfig, AudioService};
 use crate::crypto::TokenCipher;
-use crate::curriculum::{PointKind, PointStatus, validate_lesson_related_order};
 use crate::curriculum::Curriculum;
+use crate::curriculum::{PointKind, PointStatus, validate_lesson_related_order};
 use crate::email::{
     DEFAULT_APP_PUBLIC_URL, DEFAULT_EMAIL_FROM, DynEmailSender, NoopLogEmailSender,
 };
@@ -277,8 +277,7 @@ pub fn sanitize_database_url(url: &str) -> String {
             .split('&')
             .map(|pair| {
                 if let Some((k, _v)) = pair.split_once('=')
-                    && (k.eq_ignore_ascii_case("password")
-                        || k.eq_ignore_ascii_case("sslpassword"))
+                    && (k.eq_ignore_ascii_case("password") || k.eq_ignore_ascii_case("sslpassword"))
                 {
                     format!("{}=[REDACTED]", k)
                 } else {
@@ -347,7 +346,11 @@ pub fn compute_curriculum_checksum_with(curriculum_json: &str) -> (String, i32, 
         hasher.update(c.target_form.as_bytes());
     }
 
-    (hex::encode(hasher.finalize()), all.len() as i32, total_sentences)
+    (
+        hex::encode(hasher.finalize()),
+        all.len() as i32,
+        total_sentences,
+    )
 }
 
 const SEED_ADVISORY_LOCK_KEY: i64 = 0x6275_6e61_6d61_7465; // "bunamate"
@@ -389,10 +392,7 @@ pub async fn seed_content_with_curriculum(pool: &PgPool, curriculum: &Curriculum
 
     for g in &all_grammar {
         let patterns: Vec<String> = g.match_patterns.iter().map(|s| (*s).to_string()).collect();
-        let lesson_json = lessons
-            .get(g.slug)
-            .cloned()
-            .map(sqlx::types::Json);
+        let lesson_json = lessons.get(g.slug).cloned().map(sqlx::types::Json);
 
         let grammar_id: i64 = sqlx::query_scalar(
             "INSERT INTO grammar_points
@@ -704,7 +704,10 @@ pub async fn create_user(
     username: &str,
     password_hash: &str,
 ) -> std::result::Result<AuthUserInfo, CreateUserError> {
-    let mut tx = pool.begin().await.map_err(|e| CreateUserError::Other(e.into()))?;
+    let mut tx = pool
+        .begin()
+        .await
+        .map_err(|e| CreateUserError::Other(e.into()))?;
 
     let row: UserRow = match sqlx::query_as(
         "INSERT INTO users (email, username, password_hash)
@@ -794,7 +797,10 @@ impl std::fmt::Display for GoogleUpsertError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::IdentityConflict => {
-                write!(f, "This email is already linked to a different Google account")
+                write!(
+                    f,
+                    "This email is already linked to a different Google account"
+                )
             }
             Self::Other(err) => write!(f, "{err}"),
         }
@@ -1021,7 +1027,11 @@ pub async fn upsert_google_user(
         let mut suffix_bytes = [0u8; 3];
         rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, &mut suffix_bytes);
         let suffix = hex::encode(suffix_bytes);
-        chosen_username = format!("{}_{}", base_username, &suffix[..4 + (attempt > 3) as usize]);
+        chosen_username = format!(
+            "{}_{}",
+            base_username,
+            &suffix[..4 + (attempt > 3) as usize]
+        );
     }
 
     let created: UserRow = sqlx::query_as(
@@ -1484,7 +1494,11 @@ pub async fn list_users_due_for_wk_auto_sync(pool: &PgPool) -> Result<Vec<i64>> 
 }
 
 /// Spawns an asynchronous background WaniKani sync task for `user_id` with per-user deduplication.
-pub async fn spawn_wanikani_sync_job(state: AppState, user_id: i64, force_full: bool) -> Result<bool> {
+pub async fn spawn_wanikani_sync_job(
+    state: AppState,
+    user_id: i64,
+    force_full: bool,
+) -> Result<bool> {
     spawn_wanikani_sync_job_inner(state, user_id, force_full, false).await
 }
 
@@ -2085,10 +2099,7 @@ pub async fn list_grammar_summaries(
     let q_lower = query.unwrap_or("").trim().to_lowercase();
     let jlpt = jlpt_filter.unwrap_or("ALL").to_uppercase();
     let status = status_filter.unwrap_or("all").to_lowercase();
-    let path_filter = study_path_filter
-        .unwrap_or("ALL")
-        .trim()
-        .to_lowercase();
+    let path_filter = study_path_filter.unwrap_or("ALL").trim().to_lowercase();
 
     let mut items = Vec::new();
     for row in rows {
@@ -2336,11 +2347,7 @@ pub async fn update_grammar_notes(
     }
 }
 
-pub async fn reset_grammar_progress(
-    pool: &PgPool,
-    user_id: i64,
-    grammar_id: i64,
-) -> Result<()> {
+pub async fn reset_grammar_progress(pool: &PgPool, user_id: i64, grammar_id: i64) -> Result<()> {
     sqlx::query(
         "UPDATE user_progress
          SET srs_stage = 0,
@@ -2795,23 +2802,25 @@ pub async fn build_review_queue(
     let mut candidates: Vec<(QueueGrammarRow, bool, &'static str)> = Vec::new();
     let mut seen_grammar: HashSet<i64> = HashSet::new();
 
-    let mut accept =
-        |rows: Vec<QueueGrammarRow>, is_ghost_fn: fn(i32) -> bool, item_mode: &'static str| -> bool {
-            for row in rows {
-                if candidates.len() >= limit {
-                    break;
-                }
-                if jlpt != "ALL" && row.jlpt_level != jlpt {
-                    continue;
-                }
-                if !seen_grammar.insert(row.id) {
-                    continue;
-                }
-                let is_ghost = is_ghost_fn(row.ghost_level);
-                candidates.push((row, is_ghost, item_mode));
+    let mut accept = |rows: Vec<QueueGrammarRow>,
+                      is_ghost_fn: fn(i32) -> bool,
+                      item_mode: &'static str|
+     -> bool {
+        for row in rows {
+            if candidates.len() >= limit {
+                break;
             }
-            candidates.len() < limit
-        };
+            if jlpt != "ALL" && row.jlpt_level != jlpt {
+                continue;
+            }
+            if !seen_grammar.insert(row.id) {
+                continue;
+            }
+            let is_ghost = is_ghost_fn(row.ghost_level);
+            candidates.push((row, is_ghost, item_mode));
+        }
+        candidates.len() < limit
+    };
 
     match mode {
         "ghost" => {
@@ -3164,10 +3173,7 @@ struct ConjugationRow {
     example_en: String,
 }
 
-pub async fn list_conjugations(
-    pool: &PgPool,
-    form: Option<&str>,
-) -> Result<Vec<ConjugationItem>> {
+pub async fn list_conjugations(pool: &PgPool, form: Option<&str>) -> Result<Vec<ConjugationItem>> {
     let form_filter = form.unwrap_or("all").to_lowercase();
 
     let rows: Vec<ConjugationRow> = if form_filter == "all" {
@@ -3467,7 +3473,11 @@ pub async fn update_srs_settings(
         .ghost_intensity
         .as_deref()
         .map(|s| GhostIntensity::parse(s).as_str().to_string())
-        .unwrap_or_else(|| GhostIntensity::parse(&current.ghost_intensity).as_str().to_string());
+        .unwrap_or_else(|| {
+            GhostIntensity::parse(&current.ghost_intensity)
+                .as_str()
+                .to_string()
+        });
     let new_goal = req.daily_goal.unwrap_or(current.daily_goal).clamp(5, 200);
     let new_path = req
         .preferred_study_path
@@ -3719,7 +3729,8 @@ pub async fn import_user_progress(
                 rows_to_import = list;
             } else {
                 return Err(ImportProgressError::Validation(
-                    "Invalid JSON progress payload (expected { items: [...] } or array)".to_string(),
+                    "Invalid JSON progress payload (expected { items: [...] } or array)"
+                        .to_string(),
                 ));
             }
         }
@@ -3807,11 +3818,10 @@ pub async fn import_user_progress(
         }
     }
 
-    let slug_rows: Vec<(String, i64)> =
-        sqlx::query_as("SELECT slug, id FROM grammar_points")
-            .fetch_all(pool)
-            .await
-            .map_err(|e| ImportProgressError::Internal(e.into()))?;
+    let slug_rows: Vec<(String, i64)> = sqlx::query_as("SELECT slug, id FROM grammar_points")
+        .fetch_all(pool)
+        .await
+        .map_err(|e| ImportProgressError::Internal(e.into()))?;
     let slug_map: HashMap<String, i64> = slug_rows.into_iter().collect();
 
     struct NormalizedImportRow {
@@ -4005,11 +4015,12 @@ pub async fn compute_dashboard(pool: &PgPool, user_id: i64) -> Result<DashboardS
     .fetch_one(pool)
     .await?;
 
-    let total_learned: i64 =
-        sqlx::query_scalar("SELECT COUNT(*) FROM user_progress WHERE user_id = $1 AND srs_stage > 0")
-            .bind(user_id)
-            .fetch_one(pool)
-            .await?;
+    let total_learned: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM user_progress WHERE user_id = $1 AND srs_stage > 0",
+    )
+    .bind(user_id)
+    .fetch_one(pool)
+    .await?;
 
     let total_grammar: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM grammar_points")
         .fetch_one(pool)
@@ -4045,11 +4056,7 @@ pub async fn compute_dashboard(pool: &PgPool, user_id: i64) -> Result<DashboardS
         100
     };
 
-    let today_start = now
-        .date_naive()
-        .and_hms_opt(0, 0, 0)
-        .unwrap()
-        .and_utc();
+    let today_start = now.date_naive().and_hms_opt(0, 0, 0).unwrap().and_utc();
     let today_reviews: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM review_logs WHERE user_id = $1 AND reviewed_at >= $2",
     )
@@ -4922,11 +4929,7 @@ pub async fn upsert_vocab_bookmark(
     Ok(VocabBookmark::from(row))
 }
 
-pub async fn delete_vocab_bookmark(
-    pool: &PgPool,
-    user_id: i64,
-    bookmark_id: i64,
-) -> Result<bool> {
+pub async fn delete_vocab_bookmark(pool: &PgPool, user_id: i64, bookmark_id: i64) -> Result<bool> {
     let res = sqlx::query("DELETE FROM user_vocab_bookmarks WHERE user_id = $1 AND id = $2")
         .bind(user_id)
         .bind(bookmark_id)
@@ -4949,7 +4952,11 @@ pub fn vocab_bookmarks_to_anki_tsv(items: &[VocabBookmark]) -> String {
         let reading = sanitize_tsv_cell(&item.reading);
         let meaning = sanitize_tsv_cell(&item.glosses.join("; "));
         let pos = sanitize_tsv_cell(&item.pos);
-        let jlpt = item.jlpt.as_deref().map(sanitize_tsv_cell).unwrap_or_default();
+        let jlpt = item
+            .jlpt
+            .as_deref()
+            .map(sanitize_tsv_cell)
+            .unwrap_or_default();
         let wk = item
             .wk_level
             .map(|l| format!("WK Lv.{}", l))

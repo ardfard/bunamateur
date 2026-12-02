@@ -291,8 +291,13 @@ pub fn check_answer(user_input: &str, primary: &str, alts: &[String]) -> Option<
 /// Rich grading outcome supporting Bunpro-style non-penalizing "almost right" shake hints.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GradeOutcome {
-    Correct { matched: String },
-    AlmostRight { hint: String, category: &'static str },
+    Correct {
+        matched: String,
+    },
+    AlmostRight {
+        hint: String,
+        category: &'static str,
+    },
     Incorrect,
 }
 
@@ -642,8 +647,20 @@ fn is_desu_copula_pair(a: &str, b: &str) -> bool {
 /// must not be mistaken for an い-adjective dictionary form directly (くらい vs 暗い)
 /// or via a mid-kana suffix split (あんない → ない, けいたい → いたい, だいたい → いたい).
 const NON_I_ADJ_ENDING_IN_I: &[&str] = &[
-    "くらい", "ぐらい", "あんない", "けいたい", "だいたい", "みたい",
-    "きれい", "綺麗", "きらい", "嫌い", "ゆうめい", "有名", "とくい", "得意",
+    "くらい",
+    "ぐらい",
+    "あんない",
+    "けいたい",
+    "だいたい",
+    "みたい",
+    "きれい",
+    "綺麗",
+    "きらい",
+    "嫌い",
+    "ゆうめい",
+    "有名",
+    "とくい",
+    "得意",
 ];
 
 fn prefix_ends_with_i_adj_dict_form(prefix: &str) -> bool {
@@ -718,9 +735,8 @@ fn try_pair_transform(norm_in: &str, targets: &[String], pairs: &[(&str, &str)])
         }
         if let Some(prefix) = norm_in.strip_suffix(&na)
             && !(block_desu && desu_copula_swap_blocked(prefix))
-            && !short_polite_plain.is_some_and(|(p, pl)| {
-                short_register_same_stem_blocked(prefix, p, pl)
-            })
+            && !short_polite_plain
+                .is_some_and(|(p, pl)| short_register_same_stem_blocked(prefix, p, pl))
         {
             let swapped = format!("{}{}", prefix, nb);
             if matches_any_target(&swapped, targets) {
@@ -729,9 +745,8 @@ fn try_pair_transform(norm_in: &str, targets: &[String], pairs: &[(&str, &str)])
         }
         if let Some(prefix) = norm_in.strip_suffix(&nb)
             && !(block_desu && desu_copula_swap_blocked(prefix))
-            && !short_polite_plain.is_some_and(|(p, pl)| {
-                short_register_same_stem_blocked(prefix, p, pl)
-            })
+            && !short_polite_plain
+                .is_some_and(|(p, pl)| short_register_same_stem_blocked(prefix, p, pl))
         {
             let swapped = format!("{}{}", prefix, na);
             if matches_any_target(&swapped, targets) {
@@ -807,8 +822,8 @@ fn is_e_row_kana(c: char) -> bool {
 /// 1-char kana `"み"` / `"い"` are matched exactly (or after て/で) — never via
 /// unrestricted `ends_with`, or godan 飲み/買い would look ichidan.
 const ICHIDAN_I_ROW_STEMS: &[&str] = &[
-    "起き", "借り", "浴び", "信じ", "生き", "足り", "落ち", "過ぎ", "閉じ", "降り", "おり",
-    "でき", "おき", "かり", "あび", "着", "見", "寝",
+    "起き", "借り", "浴び", "信じ", "生き", "足り", "落ち", "過ぎ", "閉じ", "降り", "おり", "でき",
+    "おき", "かり", "あび", "着", "見", "寝",
 ];
 
 /// Ichidan masu-stem: e-row, JMdict ichidan (stem+る), or a small i-row allowlist.
@@ -1078,11 +1093,7 @@ fn plain_candidates_from_masu_stem(stem: &str, kind: MasuSuffixKind) -> Vec<Stri
                 // ×てくれります / ×食べります: e-row + り is an ichidan stem insertion, not godan.
                 // Keep godan for e-row godan verbs (かえる→かえります).
                 let ichidan_ri_insertion = last == 'り'
-                    && stem
-                        .chars()
-                        .rev()
-                        .nth(1)
-                        .is_some_and(is_e_row_kana)
+                    && stem.chars().rev().nth(1).is_some_and(is_e_row_kana)
                     && !is_e_row_godan_dict(&format!("{prefix}{u}"));
                 if !ichidan_ri_insertion {
                     push_unique(&mut out, format!("{prefix}{u}"));
@@ -1138,7 +1149,8 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
 
     // Irregulars / fixed (bare and compound する / 来る).
     // Godan す (話す): ×話しなかった / ×話しない are formation errors, not する compounds.
-    let godan_su_prefix = |p: &str| !p.is_empty() && crate::nlp::is_godan_verb_dict(&format!("{p}す"));
+    let godan_su_prefix =
+        |p: &str| !p.is_empty() && crate::nlp::is_godan_verb_dict(&format!("{p}す"));
     if let Some(p) = norm_in.strip_suffix("しなかった")
         && !godan_su_prefix(p)
     {
@@ -1166,8 +1178,7 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
     }
     // て/で-form + 来る (持ってくる); bare で is not a te-form (できる ≠ で+来る).
     let te_kuru = |p: &str| {
-        p.is_empty()
-            || ((p.ends_with('て') || p.ends_with('で')) && p.chars().count() > 1)
+        p.is_empty() || ((p.ends_with('て') || p.ends_with('で')) && p.chars().count() > 1)
     };
     if let Some(p) = norm_in
         .strip_suffix("こなかった")
@@ -1349,11 +1360,7 @@ fn plain_verb_polite_candidates(norm_in: &str) -> Option<Vec<String>> {
         }
     }
 
-    if out.is_empty() {
-        None
-    } else {
-        Some(out)
-    }
+    if out.is_empty() { None } else { Some(out) }
 }
 
 /// True when polite `ました` form `polite` and plain past `plain` are the same verb
@@ -1990,13 +1997,24 @@ fn parse_known_incorrect(json: &str) -> anyhow::Result<Vec<(String, String)>> {
             let w = normalize_jp(&p.wrong);
             let c = normalize_jp(&p.correct);
             if w.is_empty() || c.is_empty() {
-                anyhow::bail!("known_incorrect.json: empty form in pair ({:?}, {:?})", p.wrong, p.correct);
+                anyhow::bail!(
+                    "known_incorrect.json: empty form in pair ({:?}, {:?})",
+                    p.wrong,
+                    p.correct
+                );
             }
             if w == c {
-                anyhow::bail!("known_incorrect.json: wrong == correct after normalization: {:?}", p.wrong);
+                anyhow::bail!(
+                    "known_incorrect.json: wrong == correct after normalization: {:?}",
+                    p.wrong
+                );
             }
             if !seen.insert((w.clone(), c.clone())) {
-                anyhow::bail!("known_incorrect.json: duplicate pair ({:?}, {:?})", p.wrong, p.correct);
+                anyhow::bail!(
+                    "known_incorrect.json: duplicate pair ({:?}, {:?})",
+                    p.wrong,
+                    p.correct
+                );
             }
             out.push((w, c));
         }
@@ -2098,13 +2116,27 @@ fn is_ichidan_ru_verb(dict: &str) -> bool {
     // Common godan -eru/-iru that look ichidan by ending (帰る/入る/走る/…).
     // Omit ambiguous きる (着る vs 切る) and いる (いる vs 要る).
     const GODAN_RU_EXCEPTIONS: &[&str] = &[
-        "かえる", "はいる", "はしる", "しる", "しゃべる", "すべる",
-        "帰る", "入る", "走る", "知る", "喋る", "滑る", "要る",
+        "かえる",
+        "はいる",
+        "はしる",
+        "しる",
+        "しゃべる",
+        "すべる",
+        "帰る",
+        "入る",
+        "走る",
+        "知る",
+        "喋る",
+        "滑る",
+        "要る",
     ];
     if GODAN_RU_EXCEPTIONS.contains(&dict) {
         return false;
     }
-    let stem: String = dict.chars().take(dict.chars().count().saturating_sub(1)).collect();
+    let stem: String = dict
+        .chars()
+        .take(dict.chars().count().saturating_sub(1))
+        .collect();
     if stem.is_empty() {
         return false;
     }
@@ -2114,8 +2146,8 @@ fn is_ichidan_ru_verb(dict: &str) -> bool {
         return true;
     }
     const IE_ROW: &[char] = &[
-        'い', 'き', 'ぎ', 'し', 'じ', 'ち', 'に', 'ひ', 'び', 'み', 'り',
-        'え', 'け', 'げ', 'せ', 'ぜ', 'て', 'で', 'ね', 'へ', 'べ', 'め', 'れ',
+        'い', 'き', 'ぎ', 'し', 'じ', 'ち', 'に', 'ひ', 'び', 'み', 'り', 'え', 'け', 'げ', 'せ',
+        'ぜ', 'て', 'で', 'ね', 'へ', 'べ', 'め', 'れ',
     ];
     stem.chars().last().is_some_and(|c| IE_ROW.contains(&c))
 }
@@ -2147,7 +2179,8 @@ fn expected_plain_past(dict: &str) -> Option<String> {
         return Some(format!("{stem}した"));
     }
     // Compound て/で + 行く/いく/来る/くる (持って行く → 持って行った, 持ってくる → 持ってきた).
-    let is_te_compound = |p: &str| (p.ends_with('て') || p.ends_with('で')) && p.chars().count() > 1;
+    let is_te_compound =
+        |p: &str| (p.ends_with('て') || p.ends_with('で')) && p.chars().count() > 1;
     if let Some(p) = dict.strip_suffix("行く").filter(|p| is_te_compound(p)) {
         return Some(format!("{p}行った"));
     }
@@ -2305,8 +2338,7 @@ fn is_mada_not_yet_near_miss(norm_in: &str, target: &str) -> bool {
         } else {
             // ます-stem: drop i-row for godan (行き→行), but keep unstripped for ichidan
             // (起き/借り match te-stem 起き/借り directly via `out` above).
-            const I_ROW: &[char] =
-                &['い', 'き', 'ぎ', 'し', 'ち', 'に', 'ひ', 'び', 'み', 'り'];
+            const I_ROW: &[char] = &['い', 'き', 'ぎ', 'し', 'ち', 'に', 'ひ', 'び', 'み', 'り'];
             if I_ROW.contains(&last) && chars.len() >= 2 {
                 out.push(chars[..chars.len() - 1].iter().collect());
             }
@@ -2341,7 +2373,17 @@ fn looks_like_plain_past_host(host: &str) -> bool {
     if matches!(host, "した" | "きた" | "来た" | "行った" | "いった") {
         return true;
     }
-    for end in ["っていた", "でいた", "った", "んだ", "いた", "いだ", "した", "た", "だ"] {
+    for end in [
+        "っていた",
+        "でいた",
+        "った",
+        "んだ",
+        "いた",
+        "いだ",
+        "した",
+        "た",
+        "だ",
+    ] {
         if let Some(stem) = host.strip_suffix(end)
             && !stem.is_empty()
         {
@@ -2370,7 +2412,13 @@ fn is_toki_relative_tense_near_miss(a: &str, b: &str) -> bool {
 }
 
 fn strip_tsumori_host(s: &str) -> Option<&str> {
-    for end in ["つもりはありません", "つもりはない", "つもりです", "つもりだ", "つもり"] {
+    for end in [
+        "つもりはありません",
+        "つもりはない",
+        "つもりです",
+        "つもりだ",
+        "つもり",
+    ] {
         if let Some(host) = s.strip_suffix(end).filter(|h| !h.is_empty()) {
             return Some(host);
         }
@@ -2400,7 +2448,11 @@ fn split_tsumori_register(s: &str) -> Option<TsumoriRegister<'_>> {
         ("つもり", false, false),
     ] {
         if let Some(host) = s.strip_suffix(end).filter(|h| !h.is_empty()) {
-            return Some(TsumoriRegister { host, denial, polite });
+            return Some(TsumoriRegister {
+                host,
+                denial,
+                polite,
+            });
         }
     }
     None
@@ -2614,23 +2666,62 @@ fn is_i_adj_but_host(host: &str) -> bool {
 
 fn strip_but_connector(s: &str) -> Option<ButConnectorSplit<'_>> {
     // Bare explanatory forms belong strictly to the short-blank path, never host "ん" + "ですが".
-    if matches!(s, "んですが" | "んですけど" | "んですけれど" | "んですけれども") {
+    if matches!(
+        s,
+        "んですが" | "んですけど" | "んですけれど" | "んですけれども"
+    ) {
         return None;
     }
     // Longest endings first. When a connector suffix matches with an empty host,
     // immediately return None instead of falling through to a shorter suffix.
     for (end, style, kind) in [
-        ("ですけれども", ButConnectorStyle::Casual, ButConnectorKind::Copula { polite: true }),
-        ("だけれども", ButConnectorStyle::Casual, ButConnectorKind::Copula { polite: false }),
-        ("ですけれど", ButConnectorStyle::Casual, ButConnectorKind::Copula { polite: true }),
-        ("だけれど", ButConnectorStyle::Casual, ButConnectorKind::Copula { polite: false }),
-        ("けれども", ButConnectorStyle::Casual, ButConnectorKind::Bare),
-        ("ですけど", ButConnectorStyle::Casual, ButConnectorKind::Copula { polite: true }),
+        (
+            "ですけれども",
+            ButConnectorStyle::Casual,
+            ButConnectorKind::Copula { polite: true },
+        ),
+        (
+            "だけれども",
+            ButConnectorStyle::Casual,
+            ButConnectorKind::Copula { polite: false },
+        ),
+        (
+            "ですけれど",
+            ButConnectorStyle::Casual,
+            ButConnectorKind::Copula { polite: true },
+        ),
+        (
+            "だけれど",
+            ButConnectorStyle::Casual,
+            ButConnectorKind::Copula { polite: false },
+        ),
+        (
+            "けれども",
+            ButConnectorStyle::Casual,
+            ButConnectorKind::Bare,
+        ),
+        (
+            "ですけど",
+            ButConnectorStyle::Casual,
+            ButConnectorKind::Copula { polite: true },
+        ),
         ("けれど", ButConnectorStyle::Casual, ButConnectorKind::Bare),
-        ("だけど", ButConnectorStyle::Casual, ButConnectorKind::Copula { polite: false }),
-        ("ですが", ButConnectorStyle::Formal, ButConnectorKind::Copula { polite: true }),
+        (
+            "だけど",
+            ButConnectorStyle::Casual,
+            ButConnectorKind::Copula { polite: false },
+        ),
+        (
+            "ですが",
+            ButConnectorStyle::Formal,
+            ButConnectorKind::Copula { polite: true },
+        ),
         ("けど", ButConnectorStyle::Casual, ButConnectorKind::Bare),
-        ("だが", ButConnectorStyle::Formal, ButConnectorKind::Copula { polite: false }),
+        (
+            "だが",
+            ButConnectorStyle::Formal,
+            ButConnectorKind::Copula { polite: false },
+        ),
     ] {
         if let Some(host) = s.strip_suffix(end) {
             if host.is_empty() {
@@ -2652,7 +2743,10 @@ fn strip_but_connector(s: &str) -> Option<ButConnectorSplit<'_>> {
     None
 }
 
-fn but_connector_kinds_compatible(in_split: ButConnectorSplit<'_>, target_split: ButConnectorSplit<'_>) -> bool {
+fn but_connector_kinds_compatible(
+    in_split: ButConnectorSplit<'_>,
+    target_split: ButConnectorSplit<'_>,
+) -> bool {
     match (in_split.kind, target_split.kind) {
         (ButConnectorKind::Bare, ButConnectorKind::Bare) => true,
         (ButConnectorKind::Copula { .. }, ButConnectorKind::Copula { .. }) => true,
@@ -2780,7 +2874,16 @@ fn is_sequential_kara(s: &str) -> bool {
 
 /// Na-adj surfaces that end in い — must not hard-fail as false い-adj + だ + けど.
 const NA_ADJ_ENDING_IN_I: &[&str] = &[
-    "きれい", "綺麗", "きらい", "嫌い", "ゆうめい", "有名", "だいすき", "大好き", "すき", "好き",
+    "きれい",
+    "綺麗",
+    "きらい",
+    "嫌い",
+    "ゆうめい",
+    "有名",
+    "だいすき",
+    "大好き",
+    "すき",
+    "好き",
 ];
 
 fn is_false_i_adj_da_but(norm_in: &str) -> bool {
@@ -2819,10 +2922,20 @@ fn is_false_i_adj_ku_but(norm_in: &str, targets: &[String]) -> bool {
 
 fn is_unit10_connector_form_error(norm_in: &str, targets: &[String]) -> bool {
     let target_has_reason = targets.iter().any(|t| {
-        t.ends_with("ので") || t.ends_with("なので") || t.ends_with("ですので") || t.ends_with("から") || t.ends_with("だから") || t.ends_with("ですから")
+        t.ends_with("ので")
+            || t.ends_with("なので")
+            || t.ends_with("ですので")
+            || t.ends_with("から")
+            || t.ends_with("だから")
+            || t.ends_with("ですから")
     });
     let target_has_but = targets.iter().any(|t| {
-        t.ends_with("けど") || t.ends_with("だけど") || t.ends_with("が") || t.ends_with("ですが") || t.ends_with("けれど") || t.ends_with("けれども")
+        t.ends_with("けど")
+            || t.ends_with("だけど")
+            || t.ends_with("が")
+            || t.ends_with("ですが")
+            || t.ends_with("けれど")
+            || t.ends_with("けれども")
     });
     if target_has_reason && (norm_in.ends_with("だので") || norm_in.ends_with("なから")) {
         return true;
@@ -2844,8 +2957,7 @@ fn is_unit10_connector_form_error(norm_in: &str, targets: &[String]) -> bool {
                 BareButClass::Bare if primary == "が" => {
                     // Conjunction が card (has alt けど): hard-fail copula and explanatory.
                     // Subject-particle が card (no alt けど): skip.
-                    if targets.iter().any(|t| t == "けど")
-                        && in_info.class != BareButClass::Bare
+                    if targets.iter().any(|t| t == "けど") && in_info.class != BareButClass::Bare
                     {
                         return true;
                     }
@@ -2912,11 +3024,23 @@ fn hosts_match_or_register(a: &str, b: &str) -> bool {
         return true;
     }
     let target = vec![b.to_string()];
-    try_pair_transform(a, &target, REGISTER_PAIRS).is_some() || try_verb_register_transform(a, &target).is_some()
+    try_pair_transform(a, &target, REGISTER_PAIRS).is_some()
+        || try_verb_register_transform(a, &target).is_some()
 }
 
 fn strip_reason_tail(s: &str) -> Option<(&str, &'static str)> {
-    for end in ["ですので", "ましたので", "ますので", "なので", "ので", "ですから", "ましたから", "ますから", "だから", "から"] {
+    for end in [
+        "ですので",
+        "ましたので",
+        "ますので",
+        "なので",
+        "ので",
+        "ですから",
+        "ましたから",
+        "ますから",
+        "だから",
+        "から",
+    ] {
         if let Some(host) = s.strip_suffix(end) {
             return Some((host, end));
         }
@@ -2991,10 +3115,7 @@ fn reason_register_pair_compatible(
     }
     if matches!(
         (in_tail, target_tail),
-        ("ですので", "ので")
-            | ("ので", "ですので")
-            | ("ですから", "から")
-            | ("から", "ですから")
+        ("ですので", "ので") | ("ので", "ですので") | ("ですから", "から") | ("から", "ですから")
     ) {
         return in_host == target_host
             && in_host.ends_with('い')
@@ -3102,9 +3223,9 @@ fn is_unit10_stem_boundary_error(norm_in: &str, targets: &[String]) -> bool {
         // When a card drills a host-in-blank `But` clause (e.g. 降っていますが / 降っているが),
         // also catch malformed stem + bare が (×降っていが) so it hard-fails in step 1 instead
         // of leaking to step 6 typo forgiveness.
-        let has_but_target = targets.iter().any(|t| {
-            matches!(strip_unit10_tail(t), Some((h, _, Unit10TailGroup::But)) if !h.is_empty())
-        });
+        let has_but_target = targets.iter().any(
+            |t| matches!(strip_unit10_tail(t), Some((h, _, Unit10TailGroup::But)) if !h.is_empty()),
+        );
         if has_but_target {
             norm_in
                 .strip_suffix('が')
@@ -3129,15 +3250,17 @@ fn is_unit10_stem_boundary_error(norm_in: &str, targets: &[String]) -> bool {
     if same_group.is_empty() {
         return false;
     }
-    let in_denial = matches!(in_tail, "つもりはありません" | "つもりはない" | "つもりじゃない");
+    let in_denial = matches!(
+        in_tail,
+        "つもりはありません" | "つもりはない" | "つもりじゃない"
+    );
     let near_miss = |t_host: &str, t_tail: &str| -> bool {
         match group {
             Unit10TailGroup::Tsumori => {
                 in_host == t_host
                     || hosts_match_or_register(in_host, t_host)
                     || past_form_matches_dict(in_host, t_host)
-                    || (in_denial
-                        && expected_plain_negative(in_host).as_deref() == Some(t_host))
+                    || (in_denial && expected_plain_negative(in_host).as_deref() == Some(t_host))
             }
             Unit10TailGroup::Reason => {
                 let same_attachment = reason_tails_same_attachment(in_tail, t_tail);
@@ -3385,8 +3508,7 @@ fn nakute_mo_ii_tail_is_polite(tail: &str) -> bool {
 fn try_unit9_obligation_synonym(norm_in: &str, targets: &[String]) -> Option<GradeOutcome> {
     // でしょ → でしょう / でしょうね (exact casual confirmation → soft conjecture)
     for t in targets {
-        if (norm_in == "でしょ"
-            && (t.as_str() == "でしょう" || t.as_str() == "でしょうね"))
+        if (norm_in == "でしょ" && (t.as_str() == "でしょう" || t.as_str() == "でしょうね"))
             || (norm_in.ends_with("でしょ")
                 && t.ends_with("でしょう")
                 && norm_in.strip_suffix("でしょ") == t.strip_suffix("でしょう"))
@@ -3394,9 +3516,7 @@ fn try_unit9_obligation_synonym(norm_in: &str, targets: &[String]) -> Option<Gra
                 && t.ends_with("でしょうね")
                 && norm_in.strip_suffix("でしょね") == t.strip_suffix("でしょうね"))
         {
-            return Some(GradeOutcome::Correct {
-                matched: t.clone(),
-            });
+            return Some(GradeOutcome::Correct { matched: t.clone() });
         }
     }
 
@@ -3409,9 +3529,7 @@ fn try_unit9_obligation_synonym(norm_in: &str, targets: &[String]) -> Option<Gra
                 let in_polite = obligation_tail_is_polite(in_tail);
                 let t_polite = obligation_tail_is_polite(t_tail);
                 if in_polite == t_polite {
-                    return Some(GradeOutcome::Correct {
-                        matched: t.clone(),
-                    });
+                    return Some(GradeOutcome::Correct { matched: t.clone() });
                 }
                 let hint = if in_polite {
                     "Almost! Right grammar, wrong register — try the casual / plain form."
@@ -3438,9 +3556,7 @@ fn try_unit9_obligation_synonym(norm_in: &str, targets: &[String]) -> Option<Gra
                 let in_polite = nakute_mo_ii_tail_is_polite(in_tail);
                 let t_polite = nakute_mo_ii_tail_is_polite(t_tail);
                 if in_polite == t_polite {
-                    return Some(GradeOutcome::Correct {
-                        matched: t.clone(),
-                    });
+                    return Some(GradeOutcome::Correct { matched: t.clone() });
                 }
                 let hint = if in_polite {
                     "Almost! Right grammar, wrong register — try the casual / plain form."
@@ -3576,8 +3692,7 @@ fn is_unit9_nakute_mo_ii_boundary_error(norm_in: &str, target: &str) -> bool {
     {
         return true;
     }
-    if matches!(stem_t, "こ" | "来")
-        && matches!(stem_i, "き" | "く" | "こない" | "来ない")
+    if matches!(stem_t, "こ" | "来") && matches!(stem_i, "き" | "く" | "こない" | "来ない")
     {
         return true;
     }
@@ -3616,7 +3731,8 @@ fn dict_candidates_from_plain_past(past: &str) -> Vec<String> {
         "来た" => push_unique(&mut out, "来る".into()),
         _ => {}
     }
-    let is_te_compound = |p: &str| (p.ends_with('て') || p.ends_with('で')) && p.chars().count() > 1;
+    let is_te_compound =
+        |p: &str| (p.ends_with('て') || p.ends_with('で')) && p.chars().count() > 1;
     if let Some(p) = past.strip_suffix("行った").filter(|p| is_te_compound(p)) {
         push_unique(&mut out, format!("{p}行く"));
     } else if let Some(p) = past.strip_suffix("いった").filter(|p| is_te_compound(p)) {
@@ -3693,7 +3809,8 @@ fn expected_plain_negative(dict: &str) -> Option<String> {
     if let Some(stem) = dict.strip_suffix("する") {
         return Some(format!("{stem}しない"));
     }
-    let is_te_compound = |p: &str| (p.ends_with('て') || p.ends_with('で')) && p.chars().count() > 1;
+    let is_te_compound =
+        |p: &str| (p.ends_with('て') || p.ends_with('で')) && p.chars().count() > 1;
     if let Some(p) = dict.strip_suffix("行く").filter(|p| is_te_compound(p)) {
         return Some(format!("{p}行かない"));
     }
@@ -3739,9 +3856,7 @@ fn is_hou_ga_ii_polarity_near_miss(norm_in: &str, target: &str) -> bool {
         && !hb.ends_with("なかった")
     {
         (ha, hb)
-    } else if looks_like_plain_past_host(hb)
-        && ha.ends_with("ない")
-        && !ha.ends_with("なかった")
+    } else if looks_like_plain_past_host(hb) && ha.ends_with("ない") && !ha.ends_with("なかった")
     {
         (hb, ha)
     } else {
@@ -3865,12 +3980,7 @@ fn is_unit8_stem_boundary_error(norm_in: &str, target: &str) -> bool {
 
 /// Grades a learner's answer with contextual nuance detection (politeness/register, tense,
 /// polarity, confusable grammar synonyms, and 1-character kana typos).
-pub fn grade_answer(
-    user_input: &str,
-    primary: &str,
-    alts: &[String],
-    _hint: &str,
-) -> GradeOutcome {
+pub fn grade_answer(user_input: &str, primary: &str, alts: &[String], _hint: &str) -> GradeOutcome {
     if let Some(matched) = check_answer(user_input, primary, alts) {
         return GradeOutcome::Correct { matched };
     }
@@ -3912,7 +4022,10 @@ pub fn grade_answer(
         return outcome;
     }
     // ないでもいい ↔ なくてもいい (heard near-miss, not hard-fail)
-    if targets.iter().any(|t| is_naide_mo_ii_near_miss(&norm_in, t)) {
+    if targets
+        .iter()
+        .any(|t| is_naide_mo_ii_near_miss(&norm_in, t))
+    {
         return GradeOutcome::AlmostRight {
             hint: "ないでもいい is heard, but the standard form is なくてもいい.".to_string(),
             category: "synonym",
@@ -3949,8 +4062,9 @@ pub fn grade_answer(
         }
         if norm_in == nb && targets.contains(&na) {
             return GradeOutcome::AlmostRight {
-                hint: "Almost! Right grammar, wrong register — try the polite (〜ます / 〜です) form."
-                    .to_string(),
+                hint:
+                    "Almost! Right grammar, wrong register — try the polite (〜ます / 〜です) form."
+                        .to_string(),
                 category: "register",
             };
         }
@@ -4015,8 +4129,8 @@ pub fn grade_answer(
         .iter()
         .any(|t| is_hou_ga_ii_polarity_near_miss(&norm_in, t))
     {
-        let user_was_affirmative = strip_hou_ga_ii_tail(&norm_in)
-            .is_some_and(looks_like_plain_past_host);
+        let user_was_affirmative =
+            strip_hou_ga_ii_tail(&norm_in).is_some_and(looks_like_plain_past_host);
         let msg = if user_was_affirmative {
             "Almost! Check polarity — this sentence needs the negative form."
         } else {
@@ -4042,9 +4156,9 @@ pub fn grade_answer(
     // must negate to the card's ない host).
     if let Some((in_host, ja_nai)) = strip_tsumori_denial_host(&norm_in)
         && let Some(expected) = expected_plain_negative(in_host)
-        && targets.iter().any(|t| {
-            t.contains("ないつもり") && strip_tsumori_host(t) == Some(expected.as_str())
-        })
+        && targets
+            .iter()
+            .any(|t| t.contains("ないつもり") && strip_tsumori_host(t) == Some(expected.as_str()))
     {
         let hint = if ja_nai {
             "Almost! つもりじゃない is grammatical, but for 'intend not to' this card wants ないつもり."
@@ -4251,8 +4365,18 @@ mod tests {
 
     #[test]
     fn known_incorrect_rejects_bad_pairs() {
-        assert!(parse_known_incorrect(r#"{"groups":[{"label":"x","pairs":[{"wrong":"","correct":"a"}]}]}"#).is_err());
-        assert!(parse_known_incorrect(r#"{"groups":[{"label":"x","pairs":[{"wrong":"あ","correct":"あ"}]}]}"#).is_err());
+        assert!(
+            parse_known_incorrect(
+                r#"{"groups":[{"label":"x","pairs":[{"wrong":"","correct":"a"}]}]}"#
+            )
+            .is_err()
+        );
+        assert!(
+            parse_known_incorrect(
+                r#"{"groups":[{"label":"x","pairs":[{"wrong":"あ","correct":"あ"}]}]}"#
+            )
+            .is_err()
+        );
         assert!(parse_known_incorrect(r#"{"groups":[{"label":"x","pairs":[{"wrong":"い","correct":"あ"},{"wrong":"い","correct":"あ"}]}]}"#).is_err());
     }
 
@@ -4274,12 +4398,13 @@ mod tests {
             .map(|(_, c)| c.clone())
             .filter(|c| !targets.contains(c))
             .collect();
-        let baseline: BTreeSet<String> = include_str!("../tests/fixtures/known_incorrect_orphan_baseline.txt")
-            .lines()
-            .map(str::trim)
-            .filter(|l| !l.is_empty() && !l.starts_with('#'))
-            .map(String::from)
-            .collect();
+        let baseline: BTreeSet<String> =
+            include_str!("../tests/fixtures/known_incorrect_orphan_baseline.txt")
+                .lines()
+                .map(str::trim)
+                .filter(|l| !l.is_empty() && !l.starts_with('#'))
+                .map(String::from)
+                .collect();
         let new: Vec<&String> = current.difference(&baseline).collect();
         let stale: Vec<&String> = baseline.difference(&current).collect();
         assert!(
@@ -4356,7 +4481,8 @@ mod tests {
         }
 
         // Polarity mismatch: affirmative typed when negative expected
-        match grade_answer("ことができます", "ことができません", &[], "polite negative") {
+        match grade_answer("ことができます", "ことができません", &[], "polite negative")
+        {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "polarity"),
             other => panic!("expected polarity AlmostRight, got {:?}", other),
         }
@@ -4404,7 +4530,10 @@ mod tests {
             }
             // Still not Correct — target register is polite
             assert!(
-                !matches!(grade_answer(plain, polite, &[], ""), GradeOutcome::Correct { .. }),
+                !matches!(
+                    grade_answer(plain, polite, &[], ""),
+                    GradeOutcome::Correct { .. }
+                ),
                 "{} must not grade Correct against {}",
                 plain,
                 polite
@@ -4424,7 +4553,6 @@ mod tests {
 
     #[test]
     fn test_verb_register_rejects_lossy_onbin_cross_verb() {
-
         // かいました (買う) must not register-match かいた (書く past kana alt).
         assert_eq!(
             grade_answer("かいました", "書いた", &["かいた".into()], "plain-past"),
@@ -4451,9 +4579,9 @@ mod tests {
                     category, "register",
                     "{input} vs {target} should stay register AlmostRight"
                 ),
-                other => panic!(
-                    "expected register AlmostRight for {input} vs {target}, got {other:?}"
-                ),
+                other => {
+                    panic!("expected register AlmostRight for {input} vs {target}, got {other:?}")
+                }
             }
         }
     }
@@ -4572,7 +4700,12 @@ mod tests {
             GradeOutcome::Incorrect
         );
         assert_eq!(
-            grade_answer("じゅうぷん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
+            grade_answer(
+                "じゅうぷん",
+                "十分",
+                &["じゅっぷん".into(), "じっぷん".into()],
+                ""
+            ),
             GradeOutcome::Incorrect
         );
         assert_eq!(
@@ -4584,11 +4717,21 @@ mod tests {
             GradeOutcome::Incorrect
         );
         assert_eq!(
-            grade_answer("じゅっふん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
+            grade_answer(
+                "じゅっふん",
+                "十分",
+                &["じゅっぷん".into(), "じっぷん".into()],
+                ""
+            ),
             GradeOutcome::Incorrect
         );
         assert_eq!(
-            grade_answer("じっふん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
+            grade_answer(
+                "じっふん",
+                "十分",
+                &["じゅっぷん".into(), "じっぷん".into()],
+                ""
+            ),
             GradeOutcome::Incorrect
         );
         assert_eq!(
@@ -4621,7 +4764,12 @@ mod tests {
             GradeOutcome::Incorrect
         );
         assert_eq!(
-            grade_answer("じゅぷん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
+            grade_answer(
+                "じゅぷん",
+                "十分",
+                &["じゅっぷん".into(), "じっぷん".into()],
+                ""
+            ),
             GradeOutcome::Incorrect
         );
         assert_eq!(
@@ -4629,7 +4777,12 @@ mod tests {
             GradeOutcome::Incorrect
         );
         assert_eq!(
-            grade_answer("じぷん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
+            grade_answer(
+                "じぷん",
+                "十分",
+                &["じゅっぷん".into(), "じっぷん".into()],
+                ""
+            ),
             GradeOutcome::Incorrect
         );
         assert_eq!(
@@ -4638,7 +4791,12 @@ mod tests {
         );
         // じっぷん is a valid alternate reading, not a known-incorrect form
         assert!(matches!(
-            grade_answer("じっぷん", "十分", &["じゅっぷん".into(), "じっぷん".into()], ""),
+            grade_answer(
+                "じっぷん",
+                "十分",
+                &["じゅっぷん".into(), "じっぷん".into()],
+                ""
+            ),
             GradeOutcome::Correct { .. }
         ));
         // ななじ is accepted for 七時 (textbook しちじ remains canonical)
@@ -4686,7 +4844,12 @@ mod tests {
             GradeOutcome::Incorrect
         );
         assert_eq!(
-            grade_answer("帰えませんでした", "帰りませんでした", &["かえりませんでした".into()], ""),
+            grade_answer(
+                "帰えませんでした",
+                "帰りませんでした",
+                &["かえりませんでした".into()],
+                ""
+            ),
             GradeOutcome::Incorrect
         );
         assert_eq!(
@@ -4718,11 +4881,21 @@ mod tests {
             GradeOutcome::Incorrect
         );
         assert_eq!(
-            grade_answer("かえませんでした", "帰りませんでした", &["かえりませんでした".into()], ""),
+            grade_answer(
+                "かえませんでした",
+                "帰りませんでした",
+                &["かえりませんでした".into()],
+                ""
+            ),
             GradeOutcome::Incorrect
         );
         assert_eq!(
-            grade_answer("帰ませんでした", "帰りませんでした", &["かえりませんでした".into()], ""),
+            grade_answer(
+                "帰ませんでした",
+                "帰りませんでした",
+                &["かえりませんでした".into()],
+                ""
+            ),
             GradeOutcome::Incorrect
         );
 
@@ -4751,7 +4924,10 @@ mod tests {
         // Non-boundary one-char slip still gets normal typo treatment
         match grade_answer("かあります", "帰ります", &["かえります".into()], "") {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "typo"),
-            other => panic!("expected typo AlmostRight for mid-stem slip, got {:?}", other),
+            other => panic!(
+                "expected typo AlmostRight for mid-stem slip, got {:?}",
+                other
+            ),
         }
 
         // に / へ movement destination cards accept either particle
@@ -4829,7 +5005,8 @@ mod tests {
             other => panic!("expected register AlmostRight, got {:?}", other),
         }
 
-        match grade_answer("じゃないです", "じゃない", &["ではない".into()], "plain") {
+        match grade_answer("じゃないです", "じゃない", &["ではない".into()], "plain")
+        {
             GradeOutcome::AlmostRight { category, hint } => {
                 assert_eq!(category, "register");
                 assert!(
@@ -4949,7 +5126,11 @@ mod tests {
         for (slug, answer, input) in [
             ("i-adjective", "よくないです", "よくありません"),
             ("i-adjective", "おもしろくないです", "おもしろくありません"),
-            ("i-adjective", "おいしくなかったです", "おいしくありませんでした"),
+            (
+                "i-adjective",
+                "おいしくなかったです",
+                "おいしくありませんでした",
+            ),
             ("na-adjective", "きれいじゃないです", "きれいじゃありません"),
             ("na-adjective", "きれいじゃないです", "きれいではありません"),
             ("na-adjective", "有名じゃないです", "有名じゃありません"),
@@ -4960,8 +5141,16 @@ mod tests {
             ("suki-jouzu", "好きじゃないです", "好きではありません"),
             ("i-adjective", "おもしろくないです", "面白くないです"),
             ("i-adjective", "おもしろかったです", "面白かったです"),
-            ("amari-zenzen", "おもしろくなかったです", "面白くなかったです"),
-            ("i-adjective", "おいしくなかったです", "美味しくなかったです"),
+            (
+                "amari-zenzen",
+                "おもしろくなかったです",
+                "面白くなかったです",
+            ),
+            (
+                "i-adjective",
+                "おいしくなかったです",
+                "美味しくなかったです",
+            ),
             ("i-adjective", "よくないです", "良くないです"),
             ("i-adjective", "よかったです", "良かったです"),
             ("na-adjective", "ひまじゃないです", "暇じゃないです"),
@@ -4969,7 +5158,10 @@ mod tests {
             ("wo-kudasai", "ください", "下さい"),
         ] {
             assert!(
-                matches!(grade_seed_card(slug, answer, input), GradeOutcome::Correct { .. }),
+                matches!(
+                    grade_seed_card(slug, answer, input),
+                    GradeOutcome::Correct { .. }
+                ),
                 "{slug}: {input} should be Correct against {answer}"
             );
         }
@@ -5083,7 +5275,11 @@ mod tests {
             ("yori-hou-ga", "安いです", "安いだ"),
             ("yori-hou-ga", "安いです", "やすいでした"),
             ("yori-hou-ga", "安いです", "やすいだ"),
-            ("yori-hou-ga", "電車のほうが早いです", "電車のほうが早いでした"),
+            (
+                "yori-hou-ga",
+                "電車のほうが早いです",
+                "電車のほうが早いでした",
+            ),
             ("yori-hou-ga", "電車のほうが早いです", "電車のほうが早いだ"),
             ("ichiban", "一番安いです", "一番安いでした"),
             ("ichiban", "一番安いです", "一番安いだ"),
@@ -5247,11 +5443,18 @@ mod tests {
             ("hoshii", "ほしいです", "欲しいです"),
             ("hoshii", "ほしくないです", "欲しくないです"),
             ("hoshii", "ほしかったです", "欲しかったです"),
-            ("yori-hou-ga", "電車のほうが早いです", "電車のほうが速いです"),
+            (
+                "yori-hou-ga",
+                "電車のほうが早いです",
+                "電車のほうが速いです",
+            ),
             ("yori-hou-ga", "どちらが", "どちらのほうが"),
         ] {
             assert!(
-                matches!(grade_seed_card(slug, answer, input), GradeOutcome::Correct { .. }),
+                matches!(
+                    grade_seed_card(slug, answer, input),
+                    GradeOutcome::Correct { .. }
+                ),
                 "{slug}: {input} should be Correct against {answer}"
             );
         }
@@ -5282,7 +5485,10 @@ mod tests {
             ("ni-iku", "取りに帰ります", "とりに帰ります"),
         ] {
             assert!(
-                matches!(grade_seed_card(slug, answer, input), GradeOutcome::Correct { .. }),
+                matches!(
+                    grade_seed_card(slug, answer, input),
+                    GradeOutcome::Correct { .. }
+                ),
                 "{slug}: mixed spelling {input} must be Correct against {answer}"
             );
         }
@@ -5305,7 +5511,12 @@ mod tests {
             GradeOutcome::Correct { .. }
         ));
         assert_eq!(
-            grade_answer("たべたいでした", "たべたかったです", &["たかったです".into()], "past desire"),
+            grade_answer(
+                "たべたいでした",
+                "たべたかったです",
+                &["たかったです".into()],
+                "past desire"
+            ),
             GradeOutcome::Incorrect,
             "×たいでした must hard-fail against たかったです"
         );
@@ -5421,15 +5632,21 @@ mod tests {
             ("te-wa-ikenai", "ではいけません", "ではいけません"),
         ] {
             assert!(
-                matches!(grade_seed_card(slug, answer, input), GradeOutcome::Correct { .. }),
+                matches!(
+                    grade_seed_card(slug, answer, input),
+                    GradeOutcome::Correct { .. }
+                ),
                 "{slug}: {input} should be Correct against {answer}"
             );
         }
         // Plain てもいい / でもいい keep register AlmostRight (consistent with te-iru / te-wa-ikenai).
-        for (input, target) in [("てもいい", "てもいいです"), ("でもいい", "でもいいです")] {
+        for (input, target) in [("てもいい", "てもいいです"), ("でもいい", "でもいいです")]
+        {
             match grade_answer(input, target, &[], "te-mo-ii register") {
                 GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
-                other => panic!("expected register AlmostRight for {input} vs {target}, got {other:?}"),
+                other => {
+                    panic!("expected register AlmostRight for {input} vs {target}, got {other:?}")
+                }
             }
         }
     }
@@ -5450,10 +5667,7 @@ mod tests {
             );
             assert!(
                 is_te_form_boundary_error(&normalize_jp(input), &normalize_jp(target))
-                    || is_known_incorrect_form(
-                        &normalize_jp(input),
-                        &[normalize_jp(target)]
-                    ),
+                    || is_known_incorrect_form(&normalize_jp(input), &[normalize_jp(target)]),
                 "{input} vs {target} should trip te-boundary or known-incorrect"
             );
         }
@@ -5540,15 +5754,26 @@ mod tests {
 
     #[test]
     fn test_i_adjective_plain_past_is_register_near_miss() {
-        match grade_answer("おもしろかった", "おもしろかったです", &[], "polite past") {
+        match grade_answer("おもしろかった", "おもしろかったです", &[], "polite past")
+        {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
             other => panic!("expected register AlmostRight, got {other:?}"),
         }
-        match grade_answer("よかった", "よかったです", &["良かったです".into()], "polite past") {
+        match grade_answer(
+            "よかった",
+            "よかったです",
+            &["良かったです".into()],
+            "polite past",
+        ) {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
             other => panic!("expected register AlmostRight, got {other:?}"),
         }
-        match grade_answer("おいしくなかった", "おいしくなかったです", &[], "polite past negative") {
+        match grade_answer(
+            "おいしくなかった",
+            "おいしくなかったです",
+            &[],
+            "polite past negative",
+        ) {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
             other => panic!("expected register AlmostRight, got {other:?}"),
         }
@@ -5645,7 +5870,10 @@ mod tests {
             ("casual-speech", "うん", "うん"),
         ] {
             assert!(
-                matches!(grade_seed_card(slug, answer, input), GradeOutcome::Correct { .. }),
+                matches!(
+                    grade_seed_card(slug, answer, input),
+                    GradeOutcome::Correct { .. }
+                ),
                 "{slug}: {input} should be Correct against {answer}"
             );
         }
@@ -5718,9 +5946,9 @@ mod tests {
                     category, "register",
                     "{input} vs {target} should be register AlmostRight"
                 ),
-                other => panic!(
-                    "expected register AlmostRight for {input} vs {target}, got {other:?}"
-                ),
+                other => {
+                    panic!("expected register AlmostRight for {input} vs {target}, got {other:?}")
+                }
             }
         }
 
@@ -5732,9 +5960,9 @@ mod tests {
             ("食べていた", "食べてた"),
         ] {
             match grade_answer(input, target, &[], "unit7 tei contraction") {
-                GradeOutcome::Incorrect => panic!(
-                    "{input} vs {target} must not be hard Incorrect (てい contraction)"
-                ),
+                GradeOutcome::Incorrect => {
+                    panic!("{input} vs {target} must not be hard Incorrect (てい contraction)")
+                }
                 GradeOutcome::AlmostRight { .. } | GradeOutcome::Correct { .. } => {}
             }
         }
@@ -5845,7 +6073,9 @@ mod tests {
 
         match grade_answer("いったつもりです", "いくつもりです", &[], "intention") {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
-            other => panic!("expected synonym AlmostRight for past+tsumori near-miss, got {other:?}"),
+            other => {
+                panic!("expected synonym AlmostRight for past+tsumori near-miss, got {other:?}")
+            }
         }
 
         match grade_answer("高いですが", "高いけど", &[], "casual contrast") {
@@ -5882,7 +6112,9 @@ mod tests {
         // R4: bare から↔ので on contrast card → synonym; kara-made "from" → Incorrect.
         match grade_answer("ので", "から", &[], "word in blank • direct, to a friend") {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
-            other => panic!("expected synonym AlmostRight for bare ので↔から (friend), got {other:?}"),
+            other => {
+                panic!("expected synonym AlmostRight for bare ので↔から (friend), got {other:?}")
+            }
         }
         assert_eq!(
             grade_answer("ので", "から", &[], "from • time"),
@@ -5891,19 +6123,41 @@ mod tests {
         );
 
         // R5: register near-misses that previously hard-failed.
-        match grade_answer("遅れましたので", "遅れたので", &[], "verb in blank • past reason") {
+        match grade_answer(
+            "遅れましたので",
+            "遅れたので",
+            &[],
+            "verb in blank • past reason",
+        ) {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
             other => panic!("expected register AlmostRight for ましたので↔ので, got {other:?}"),
         }
-        match grade_answer("降っているが", "降っていますが", &[], "verb in blank • formal contrast") {
+        match grade_answer(
+            "降っているが",
+            "降っていますが",
+            &[],
+            "verb in blank • formal contrast",
+        ) {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
             other => panic!("expected register AlmostRight for ているが↔ていますが, got {other:?}"),
         }
-        match grade_answer("降っているけど", "降っていますが", &[], "verb in blank • formal contrast") {
+        match grade_answer(
+            "降っているけど",
+            "降っていますが",
+            &[],
+            "verb in blank • formal contrast",
+        ) {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
-            other => panic!("expected register AlmostRight for ているけど↔ていますが, got {other:?}"),
+            other => {
+                panic!("expected register AlmostRight for ているけど↔ていますが, got {other:?}")
+            }
         }
-        match grade_answer("なので", "ですので", &[], "word in blank • formal explanation") {
+        match grade_answer(
+            "なので",
+            "ですので",
+            &[],
+            "word in blank • formal explanation",
+        ) {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
             other => panic!("expected register AlmostRight for なので↔ですので, got {other:?}"),
         }
@@ -5932,14 +6186,37 @@ mod tests {
             ("学生なので", "学生なので", Vec::<String>::new()),
             ("静かなので", "静かなので", Vec::<String>::new()),
             ("高いですが", "高いですが", Vec::<String>::new()),
-            ("行くつもりです", "行くつもりです", vec!["いくつもりです".into()]),
-            ("行かないつもりです", "行かないつもりです", vec!["いかないつもりです".into()]),
-            ("どこにも行きません", "どこにも行きません", vec!["どこにもいきません".into()]),
-            ("誰にも会いませんでした", "誰にも会いませんでした", vec!["だれにもあいませんでした".into()]),
-            ("日本へ行くつもりです", "日本へ行くつもりです", vec!["にほんへいくつもりです".into()]),
+            (
+                "行くつもりです",
+                "行くつもりです",
+                vec!["いくつもりです".into()],
+            ),
+            (
+                "行かないつもりです",
+                "行かないつもりです",
+                vec!["いかないつもりです".into()],
+            ),
+            (
+                "どこにも行きません",
+                "どこにも行きません",
+                vec!["どこにもいきません".into()],
+            ),
+            (
+                "誰にも会いませんでした",
+                "誰にも会いませんでした",
+                vec!["だれにもあいませんでした".into()],
+            ),
+            (
+                "日本へ行くつもりです",
+                "日本へ行くつもりです",
+                vec!["にほんへいくつもりです".into()],
+            ),
         ] {
             assert!(
-                matches!(grade_answer(input, target, &alts, "unit10 correct"), GradeOutcome::Correct { .. }),
+                matches!(
+                    grade_answer(input, target, &alts, "unit10 correct"),
+                    GradeOutcome::Correct { .. }
+                ),
                 "{input} should stay Correct against {target}"
             );
         }
@@ -5948,7 +6225,10 @@ mod tests {
     fn assert_almost(outcome: GradeOutcome, want_category: &str, ctx: &str) -> String {
         match outcome {
             GradeOutcome::AlmostRight { category, hint } => {
-                assert_eq!(category, want_category, "{ctx}: wrong category (hint: {hint})");
+                assert_eq!(
+                    category, want_category,
+                    "{ctx}: wrong category (hint: {hint})"
+                );
                 hint
             }
             other => panic!("{ctx}: expected {want_category} AlmostRight, got {other:?}"),
@@ -5959,7 +6239,10 @@ mod tests {
     fn test_unit10_review_round4_kedo_variants_and_tsumori_polarity() {
         for input in ["だけれど", "だけれども"] {
             assert!(
-                matches!(grade_seed_card("kedo-ga", "だけど", input), GradeOutcome::Correct { .. }),
+                matches!(
+                    grade_seed_card("kedo-ga", "だけど", input),
+                    GradeOutcome::Correct { .. }
+                ),
                 "{input} should be Correct on 学生【だけど】"
             );
         }
@@ -6027,7 +6310,12 @@ mod tests {
             );
         }
         assert_almost(
-            grade_answer("んですけど", "んですが", &[], "word in blank • soft preface"),
+            grade_answer(
+                "んですけど",
+                "んですが",
+                &[],
+                "word in blank • soft preface",
+            ),
             "register",
             "んですけど vs んですが",
         );
@@ -6055,14 +6343,38 @@ mod tests {
                 "te-kara: {input}"
             );
         }
-        assert_eq!(grade_answer("なので", "それから", &[], ""), GradeOutcome::Incorrect);
-        assert_eq!(grade_answer("ので", "それから", &[], ""), GradeOutcome::Incorrect);
+        assert_eq!(
+            grade_answer("なので", "それから", &[], ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("ので", "それから", &[], ""),
+            GradeOutcome::Incorrect
+        );
 
-        let hint = assert_almost(grade_answer("雨ですから", "雨だから", &[], ""), "register", "雨ですから");
-        assert!(hint.contains("だから") && !hint.contains("ので"), "雨ですから hint: {hint}");
-        let hint = assert_almost(grade_answer("雨だから", "雨ですから", &[], ""), "register", "雨だから");
-        assert!(hint.contains("ですから") && !hint.contains("ので"), "雨だから hint: {hint}");
-        let hint = assert_almost(grade_answer("雨ですので", "雨なので", &[], ""), "register", "雨ですので");
+        let hint = assert_almost(
+            grade_answer("雨ですから", "雨だから", &[], ""),
+            "register",
+            "雨ですから",
+        );
+        assert!(
+            hint.contains("だから") && !hint.contains("ので"),
+            "雨ですから hint: {hint}"
+        );
+        let hint = assert_almost(
+            grade_answer("雨だから", "雨ですから", &[], ""),
+            "register",
+            "雨だから",
+        );
+        assert!(
+            hint.contains("ですから") && !hint.contains("ので"),
+            "雨だから hint: {hint}"
+        );
+        let hint = assert_almost(
+            grade_answer("雨ですので", "雨なので", &[], ""),
+            "register",
+            "雨ですので",
+        );
         assert!(hint.contains("ので"), "雨ですので hint: {hint}");
     }
 
@@ -6077,7 +6389,11 @@ mod tests {
             ("tsumori", "行くつもりです", "行きましたつもりです"),
             ("tsumori", "起きるつもりです", "起きますつもり"),
             ("tsumori", "起きるつもりです", "起きつもりです"),
-            ("tsumori", "辞めるつもりはありません", "辞めつもりはありません"),
+            (
+                "tsumori",
+                "辞めるつもりはありません",
+                "辞めつもりはありません",
+            ),
             ("node", "遅れたので", "遅れったので"),
             ("node", "あるので", "ありので"),
             ("kedo-ga", "降っていますが", "降るていますが"),
@@ -6091,24 +6407,44 @@ mod tests {
         }
 
         for input in ["行ったつもりです", "いったつもりです"] {
-            assert_almost(grade_seed_card("tsumori", "行くつもりです", input), "synonym", input);
+            assert_almost(
+                grade_seed_card("tsumori", "行くつもりです", input),
+                "synonym",
+                input,
+            );
         }
         assert!(matches!(
             grade_seed_card("tsumori", "行くつもりです", "いくつもりだ"),
             GradeOutcome::Correct { .. }
         ));
         for input in ["遅れましたので", "おくれましたので"] {
-            assert_almost(grade_seed_card("node", "遅れたので", input), "register", input);
+            assert_almost(
+                grade_seed_card("node", "遅れたので", input),
+                "register",
+                input,
+            );
         }
-        assert_almost(grade_seed_card("node", "遅れたので", "おくれたから"), "synonym", "おくれたから");
+        assert_almost(
+            grade_seed_card("node", "遅れたので", "おくれたから"),
+            "synonym",
+            "おくれたから",
+        );
         for input in ["降っているが", "ふっているが"] {
             assert!(
-                matches!(grade_seed_card("kedo-ga", "降っていますが", input), GradeOutcome::Correct { .. }),
+                matches!(
+                    grade_seed_card("kedo-ga", "降っていますが", input),
+                    GradeOutcome::Correct { .. }
+                ),
                 "{input} should be Correct"
             );
         }
-        for input in ["降っていますけど", "降っているけど", "ふっているけど"] {
-            assert_almost(grade_seed_card("kedo-ga", "降っていますが", input), "register", input);
+        for input in ["降っていますけど", "降っているけど", "ふっているけど"]
+        {
+            assert_almost(
+                grade_seed_card("kedo-ga", "降っていますが", input),
+                "register",
+                input,
+            );
         }
     }
 
@@ -6130,8 +6466,17 @@ mod tests {
                 "食べないつもりです card: {input}"
             );
         }
-        for input in ["食べるつもりはありません", "食べるつもりはない", "たべるつもりはない", "食べるつもりじゃない"] {
-            assert_almost(grade_seed_card("tsumori", "食べないつもりです", input), "synonym", input);
+        for input in [
+            "食べるつもりはありません",
+            "食べるつもりはない",
+            "たべるつもりはない",
+            "食べるつもりじゃない",
+        ] {
+            assert_almost(
+                grade_seed_card("tsumori", "食べないつもりです", input),
+                "synonym",
+                input,
+            );
         }
     }
 
@@ -6176,7 +6521,12 @@ mod tests {
             );
         }
         assert_almost(
-            grade_answer("ですから", "ですので", &[], "word in blank • formal explanation"),
+            grade_answer(
+                "ですから",
+                "ですので",
+                &[],
+                "word in blank • formal explanation",
+            ),
             "synonym",
             "ですから vs ですので",
         );
@@ -6455,13 +6805,17 @@ mod tests {
         }
         for ok in ["けど", "けれど", "けれども"] {
             assert!(
-                matches!(grade_seed_card("kedo-ga", "が", ok), GradeOutcome::Correct { .. }),
+                matches!(
+                    grade_seed_card("kedo-ga", "が", ok),
+                    GradeOutcome::Correct { .. }
+                ),
                 "すみません【が】 should accept {ok}"
             );
         }
 
         // Primary けど (高い【けど】): が and polite です* -> register (casual hint); だ* & ん* -> Incorrect.
-        for ok_reg in ["が", "ですが", "ですけど", "ですけれど", "ですけれども"] {
+        for ok_reg in ["が", "ですが", "ですけど", "ですけれど", "ですけれども"]
+        {
             let hint = assert_almost(
                 grade_seed_card("kedo-ga", "けど", ok_reg),
                 "register",
@@ -6518,7 +6872,10 @@ mod tests {
             "register",
             "ですが vs だが",
         );
-        assert!(hint.contains("plain") || hint.contains("casual"), "hint: {hint}");
+        assert!(
+            hint.contains("plain") || hint.contains("casual"),
+            "hint: {hint}"
+        );
         let hint = assert_almost(
             grade_answer("だが", "ですが", &[], ""),
             "register",
@@ -6530,7 +6887,10 @@ mod tests {
             "register",
             "ですけど vs だけど",
         );
-        assert!(hint.contains("plain") || hint.contains("casual"), "hint: {hint}");
+        assert!(
+            hint.contains("plain") || hint.contains("casual"),
+            "hint: {hint}"
+        );
         let hint = assert_almost(
             grade_answer("だけど", "ですけど", &[], ""),
             "register",
@@ -6745,7 +7105,8 @@ mod tests {
                     let alt_chars: Vec<char> = alt_plain.chars().collect();
                     let max = before_chars.len().min(alt_chars.len());
                     for len in 1..=max {
-                        let suffix: String = before_chars[before_chars.len() - len..].iter().collect();
+                        let suffix: String =
+                            before_chars[before_chars.len() - len..].iter().collect();
                         let prefix: String = alt_chars[..len].iter().collect();
                         assert_ne!(
                             suffix, prefix,
@@ -6863,9 +7224,9 @@ mod tests {
                         "hint should mention experience vs sometimes: {hint}"
                     );
                 }
-                other => panic!(
-                    "expected synonym AlmostRight for {input} vs {target}, got {other:?}"
-                ),
+                other => {
+                    panic!("expected synonym AlmostRight for {input} vs {target}, got {other:?}")
+                }
             }
         }
 
@@ -6891,9 +7252,9 @@ mod tests {
                         "hint should explain not-yet te-iru negative: {hint}"
                     );
                 }
-                other => panic!(
-                    "expected synonym AlmostRight for {input} vs {target}, got {other:?}"
-                ),
+                other => {
+                    panic!("expected synonym AlmostRight for {input} vs {target}, got {other:?}")
+                }
             }
         }
         // いる trap: まだいませんでした must NOT forgive against まだいっていません
@@ -6933,9 +7294,9 @@ mod tests {
                     category, "synonym",
                     "{input} vs {target} should be synonym AlmostRight"
                 ),
-                other => panic!(
-                    "expected synonym AlmostRight for {input} vs {target}, got {other:?}"
-                ),
+                other => {
+                    panic!("expected synonym AlmostRight for {input} vs {target}, got {other:?}")
+                }
             }
         }
 
@@ -6964,9 +7325,9 @@ mod tests {
                         "hint should mention てから vs たあとで: {hint}"
                     );
                 }
-                other => panic!(
-                    "expected synonym AlmostRight for {input} vs {target}, got {other:?}"
-                ),
+                other => {
+                    panic!("expected synonym AlmostRight for {input} vs {target}, got {other:?}")
+                }
             }
         }
         // Voicing mismatch must stay Incorrect (飲んた / 洗っで)
@@ -7002,13 +7363,15 @@ mod tests {
                         "{input} vs {target} should be tense AlmostRight"
                     );
                     assert!(
-                        hint.contains("とき") || hint.contains("tense") || hint.contains("relative"),
+                        hint.contains("とき")
+                            || hint.contains("tense")
+                            || hint.contains("relative"),
                         "hint should mention relative tense / とき: {hint}"
                     );
                 }
-                other => panic!(
-                    "expected tense AlmostRight for {input} vs {target}, got {other:?}"
-                ),
+                other => {
+                    panic!("expected tense AlmostRight for {input} vs {target}, got {other:?}")
+                }
             }
         }
 
@@ -7189,9 +7552,9 @@ mod tests {
                     category, "register",
                     "{input} vs {target} should be register AlmostRight"
                 ),
-                other => panic!(
-                    "expected register AlmostRight for {input} vs {target}, got {other:?}"
-                ),
+                other => {
+                    panic!("expected register AlmostRight for {input} vs {target}, got {other:?}")
+                }
             }
         }
 
@@ -7217,13 +7580,17 @@ mod tests {
                         "hint should explain advice た-form preference: {hint}"
                     );
                 }
-                other => panic!(
-                    "expected synonym AlmostRight for {input} vs {target}, got {other:?}"
-                ),
+                other => {
+                    panic!("expected synonym AlmostRight for {input} vs {target}, got {other:?}")
+                }
             }
         }
-        match grade_answer("行くほうがいいです", "行ったほうがいい", &[], "unit9 hou-ga-ii register")
-        {
+        match grade_answer(
+            "行くほうがいいです",
+            "行ったほうがいい",
+            &[],
+            "unit9 hou-ga-ii register",
+        ) {
             GradeOutcome::AlmostRight { category, hint } => {
                 assert_eq!(category, "register");
                 assert!(
@@ -7296,7 +7663,10 @@ mod tests {
                 grade_answer(
                     "行かなくちゃいけない",
                     "行かなければなりません",
-                    &["行かなければならない".to_string(), "行かないといけない".to_string()],
+                    &[
+                        "行かなければならない".to_string(),
+                        "行かないといけない".to_string()
+                    ],
                     "unit9 obligation accepted alt"
                 ),
                 GradeOutcome::Correct { .. }
@@ -7308,7 +7678,10 @@ mod tests {
                 grade_answer(
                     "こなくていい",
                     "こなくてもいいです",
-                    &["こなくてもいい".to_string(), "こなくてもかまわない".to_string()],
+                    &[
+                        "こなくてもいい".to_string(),
+                        "こなくてもかまわない".to_string()
+                    ],
                     "unit9 nakute accepted alt"
                 ),
                 GradeOutcome::Correct { .. }
@@ -7317,7 +7690,8 @@ mod tests {
         );
 
         // ないでもいい → AlmostRight synonym (not Incorrect)
-        match grade_answer("食べないでもいい", "食べなくてもいい", &[], "unit9 naide") {
+        match grade_answer("食べないでもいい", "食べなくてもいい", &[], "unit9 naide")
+        {
             GradeOutcome::AlmostRight { category, hint } => {
                 assert_eq!(category, "synonym");
                 assert!(
@@ -7327,11 +7701,17 @@ mod tests {
             }
             other => panic!("食べないでもいい should be synonym AlmostRight, got {other:?}"),
         }
-        match grade_answer("行かないでもいい", "行かなくてもいい", &[], "unit9 naide") {
+        match grade_answer("行かないでもいい", "行かなくてもいい", &[], "unit9 naide")
+        {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
             other => panic!("行かないでもいい should be synonym AlmostRight, got {other:?}"),
         }
-        match grade_answer("ないでもいいです", "なくてもいいです", &[], "unit9 naide bare") {
+        match grade_answer(
+            "ないでもいいです",
+            "なくてもいいです",
+            &[],
+            "unit9 naide bare",
+        ) {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
             other => panic!("ないでもいいです should be synonym AlmostRight, got {other:?}"),
         }
@@ -7342,7 +7722,12 @@ mod tests {
         );
 
         // Polarity: 飲んだほうがいい ↔ 飲まないほうがいい
-        match grade_answer("飲んだほうがいい", "飲まないほうがいい", &[], "unit9 polarity") {
+        match grade_answer(
+            "飲んだほうがいい",
+            "飲まないほうがいい",
+            &[],
+            "unit9 polarity",
+        ) {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "polarity"),
             other => panic!("expected polarity AlmostRight, got {other:?}"),
         }
@@ -7409,10 +7794,7 @@ mod tests {
             "高いすぎる must not hard-fail via KNOWN_INCORRECT against an unrelated target"
         );
         assert!(
-            is_known_incorrect_form(
-                &normalize_jp("高いすぎる"),
-                &[normalize_jp("高すぎる")]
-            ),
+            is_known_incorrect_form(&normalize_jp("高いすぎる"), &[normalize_jp("高すぎる")]),
             "高いすぎる must hard-fail via KNOWN_INCORRECT against 高すぎる"
         );
     }
@@ -7516,7 +7898,9 @@ mod tests {
                 GradeOutcome::AlmostRight { category, .. } => {
                     assert_eq!(category, "register", "{input} vs {target}");
                 }
-                other => panic!("expected register AlmostRight for {input} vs {target}, got {other:?}"),
+                other => {
+                    panic!("expected register AlmostRight for {input} vs {target}, got {other:?}")
+                }
             }
         }
     }
@@ -7574,7 +7958,9 @@ mod tests {
                 GradeOutcome::AlmostRight { category, .. } => {
                     assert_eq!(category, "register", "{input} vs {target}");
                 }
-                other => panic!("expected register AlmostRight for {input} vs {target}, got {other:?}"),
+                other => {
+                    panic!("expected register AlmostRight for {input} vs {target}, got {other:?}")
+                }
             }
         }
         match grade_answer("一時間くらいでした", "一時間くらいです", &[], "") {

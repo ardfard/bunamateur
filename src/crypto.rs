@@ -181,7 +181,10 @@ mod tests {
 
         assert!(enc1.starts_with("enc:v1:"));
         assert!(!enc1.contains(token));
-        assert_ne!(enc1, enc2, "fresh random nonces must yield distinct ciphertexts");
+        assert_ne!(
+            enc1, enc2,
+            "fresh random nonces must yield distinct ciphertexts"
+        );
 
         let dec = cipher.decrypt_for_user(42, &enc1).unwrap();
         assert_eq!(dec, token);

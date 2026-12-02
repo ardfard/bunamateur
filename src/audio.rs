@@ -345,7 +345,10 @@ impl AudioService {
         let normalized = stripped.trim();
         let text_hash = compute_audio_hash(normalized);
 
-        if let Some(cached) = self.lookup_local_cache(sentence_id, &text_hash, !normalized.is_empty()).await {
+        if let Some(cached) = self
+            .lookup_local_cache(sentence_id, &text_hash, !normalized.is_empty())
+            .await
+        {
             return Ok(cached);
         }
 
@@ -358,13 +361,17 @@ impl AudioService {
         {
             let ext = sanitize_cdn_ext(&self.config.cdn_ext)
                 .unwrap_or_else(|| DEFAULT_AUDIO_CDN_EXT.to_string());
-            return Ok(AudioResolution::Redirect(format!("{base}/{text_hash}.{ext}")));
+            return Ok(AudioResolution::Redirect(format!(
+                "{base}/{text_hash}.{ext}"
+            )));
         }
 
         if self.config.provider != AudioProviderKind::None {
             let synthesized = self.synthesize(normalized).await?;
             let filename = format!("{text_hash}.{}", synthesized.extension);
-            if let Err(err) = write_cache_atomic(&self.config.cache_dir, &filename, &synthesized.bytes).await {
+            if let Err(err) =
+                write_cache_atomic(&self.config.cache_dir, &filename, &synthesized.bytes).await
+            {
                 tracing::warn!(
                     cache_dir = %self.config.cache_dir.display(),
                     filename = %filename,
@@ -621,7 +628,10 @@ async fn write_cache_atomic(dir: &Path, filename: &str, bytes: &[u8]) -> Result<
     if let Err(err) = tokio::fs::write(&tmp_path, bytes).await {
         let _ = tokio::fs::remove_file(&tmp_path).await;
         return Err(err).with_context(|| {
-            format!("failed to write temporary audio file {}", tmp_path.display())
+            format!(
+                "failed to write temporary audio file {}",
+                tmp_path.display()
+            )
         });
     }
 
@@ -662,7 +672,8 @@ mod tests {
 
     #[test]
     fn strip_ruby_and_hash_are_deterministic() {
-        let ruby = "  [今|いま]、[図書館|としょかん]で[日本語|にほんご]を[勉強|べんきょう]しています。 ";
+        let ruby =
+            "  [今|いま]、[図書館|としょかん]で[日本語|にほんご]を[勉強|べんきょう]しています。 ";
         let plain = "今、図書館で日本語を勉強しています。";
 
         assert_eq!(strip_ruby_for_audio(ruby).trim(), plain);
@@ -693,9 +704,18 @@ mod tests {
 
     #[test]
     fn provider_kind_parsing_and_display() {
-        assert_eq!("none".parse::<AudioProviderKind>().unwrap(), AudioProviderKind::None);
-        assert_eq!("voicevox".parse::<AudioProviderKind>().unwrap(), AudioProviderKind::Voicevox);
-        assert_eq!("AZURE".parse::<AudioProviderKind>().unwrap(), AudioProviderKind::Azure);
+        assert_eq!(
+            "none".parse::<AudioProviderKind>().unwrap(),
+            AudioProviderKind::None
+        );
+        assert_eq!(
+            "voicevox".parse::<AudioProviderKind>().unwrap(),
+            AudioProviderKind::Voicevox
+        );
+        assert_eq!(
+            "AZURE".parse::<AudioProviderKind>().unwrap(),
+            AudioProviderKind::Azure
+        );
         assert!("unknown".parse::<AudioProviderKind>().is_err());
         assert_eq!(AudioProviderKind::Voicevox.to_string(), "voicevox");
     }

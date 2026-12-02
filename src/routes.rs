@@ -49,7 +49,9 @@ use crate::security::{
     AUTH_BODY_LIMIT_BYTES, DEFAULT_BODY_LIMIT_BYTES, READING_ANALYZE_BODY_LIMIT_BYTES,
     RateLimitTier, rate_limit_middleware,
 };
-use crate::srs::{GradeOutcome, MAX_NEAR_MISS_RETRIES, grade_answer, srs_interval_hours, srs_stage_label};
+use crate::srs::{
+    GradeOutcome, MAX_NEAR_MISS_RETRIES, grade_answer, srs_interval_hours, srs_stage_label,
+};
 use crate::wanikani::WaniKaniClient;
 use axum::{
     Json, Router,
@@ -181,20 +183,32 @@ pub fn api_router(state: &AppState) -> Router<AppState> {
         .route("/auth/providers", get(auth_providers))
         .route("/auth/me", get(auth_me))
         .route("/auth/logout", post(logout))
-        .route("/account/profile", get(get_account_profile).put(update_account_profile))
+        .route(
+            "/account/profile",
+            get(get_account_profile).put(update_account_profile),
+        )
         .route("/account/sessions", get(get_account_sessions))
-        .route("/account/sessions/revoke-others", post(revoke_other_sessions))
+        .route(
+            "/account/sessions/revoke-others",
+            post(revoke_other_sessions),
+        )
         .route("/account/sessions/{id}", delete(revoke_single_session))
         .route("/dashboard", get(get_dashboard))
         .route("/analytics/study", get(get_study_analytics))
-        .route("/vocab/bookmarks", get(get_vocab_bookmarks).post(save_vocab_bookmark))
+        .route(
+            "/vocab/bookmarks",
+            get(get_vocab_bookmarks).post(save_vocab_bookmark),
+        )
         .route("/vocab/bookmarks/export", get(export_vocab_bookmarks))
         .route("/vocab/bookmarks/{id}", delete(delete_vocab_bookmark))
         .route("/content/version", get(get_curriculum_version))
         .route("/onboarding/placement", get(get_onboarding_placement))
         .route("/onboarding/complete", post(complete_onboarding))
         .route("/onboarding/reset", post(reset_onboarding))
-        .route("/settings/srs", get(get_srs_settings).put(update_srs_settings))
+        .route(
+            "/settings/srs",
+            get(get_srs_settings).put(update_srs_settings),
+        )
         .route("/export/progress", get(export_progress))
         .route("/reviews", get(get_reviews))
         .route("/reviews/submit", post(submit_review))
@@ -226,7 +240,10 @@ pub fn api_router(state: &AppState) -> Router<AppState> {
         .fallback(|| async { err_response(StatusCode::NOT_FOUND, "API endpoint not found") })
 }
 
-fn err_response(status: StatusCode, msg: impl Into<String>) -> (StatusCode, Json<serde_json::Value>) {
+fn err_response(
+    status: StatusCode,
+    msg: impl Into<String>,
+) -> (StatusCode, Json<serde_json::Value>) {
     (status, Json(json!({ "error": msg.into() })))
 }
 
@@ -268,8 +285,11 @@ async fn register(
     let user = match create_user(&state.pool, &email, &username, &password_hash).await {
         Ok(u) => u,
         Err(CreateUserError::EmailTaken) => {
-            return err_response(StatusCode::CONFLICT, "An account with that email already exists")
-                .into_response();
+            return err_response(
+                StatusCode::CONFLICT,
+                "An account with that email already exists",
+            )
+            .into_response();
         }
         Err(CreateUserError::UsernameTaken) => {
             return err_response(StatusCode::CONFLICT, "That username is already taken")
@@ -561,7 +581,8 @@ async fn google_oauth_callback(
     if let Ok(clear) = build_clear_oauth_state_cookie(secure) {
         resp_headers.append(header::SET_COOKIE, clear);
     }
-    if let Ok(cookies) = build_session_cookies(&raw_session_token, &csrf_token, max_age_secs, secure)
+    if let Ok(cookies) =
+        build_session_cookies(&raw_session_token, &csrf_token, max_age_secs, secure)
     {
         for cookie in cookies {
             resp_headers.append(header::SET_COOKIE, cookie);
@@ -826,12 +847,11 @@ async fn undo_review(
     .await
     {
         Ok(()) => (StatusCode::OK, Json(json!({ "ok": true }))),
-        Err(GrammarMutationError::NotFound) => {
-            err_response(StatusCode::NOT_FOUND, "Review log or grammar point not found")
-        }
-        Err(GrammarMutationError::InvalidInput(msg)) => {
-            err_response(StatusCode::BAD_REQUEST, msg)
-        }
+        Err(GrammarMutationError::NotFound) => err_response(
+            StatusCode::NOT_FOUND,
+            "Review log or grammar point not found",
+        ),
+        Err(GrammarMutationError::InvalidInput(msg)) => err_response(StatusCode::BAD_REQUEST, msg),
         Err(GrammarMutationError::Other(e)) => internal_err("undo_review", e),
     }
 }
@@ -855,9 +875,7 @@ async fn start_lesson(
         Err(GrammarMutationError::NotFound) => {
             err_response(StatusCode::NOT_FOUND, "Grammar point not found")
         }
-        Err(GrammarMutationError::InvalidInput(msg)) => {
-            err_response(StatusCode::BAD_REQUEST, msg)
-        }
+        Err(GrammarMutationError::InvalidInput(msg)) => err_response(StatusCode::BAD_REQUEST, msg),
         Err(GrammarMutationError::Other(e)) => internal_err("start_lesson", e),
     }
 }
@@ -1059,9 +1077,7 @@ async fn update_grammar_notes(
         Err(GrammarMutationError::NotFound) => {
             err_response(StatusCode::NOT_FOUND, "Grammar point not found")
         }
-        Err(GrammarMutationError::InvalidInput(msg)) => {
-            err_response(StatusCode::BAD_REQUEST, msg)
-        }
+        Err(GrammarMutationError::InvalidInput(msg)) => err_response(StatusCode::BAD_REQUEST, msg),
         Err(GrammarMutationError::Other(e)) => internal_err("update_grammar_notes", e),
     }
 }
@@ -1082,10 +1098,7 @@ async fn reset_grammar_progress(
     }
 }
 
-async fn get_reading_passages(
-    State(state): State<AppState>,
-    auth: AuthUser,
-) -> impl IntoResponse {
+async fn get_reading_passages(State(state): State<AppState>, auth: AuthUser) -> impl IntoResponse {
     match list_reading_passages(&state.pool, auth.user_id()).await {
         Ok(items) => (StatusCode::OK, Json(json!(items))),
         Err(e) => internal_err("get_reading_passages", e),
@@ -1391,7 +1404,10 @@ async fn verify_email(
 ) -> impl IntoResponse {
     let raw_token = req.token.trim();
     if raw_token.len() < 16 {
-        return err_response(StatusCode::BAD_REQUEST, "Invalid or expired verification token");
+        return err_response(
+            StatusCode::BAD_REQUEST,
+            "Invalid or expired verification token",
+        );
     }
 
     let token_hash = hash_session_token(raw_token);
@@ -1481,7 +1497,10 @@ async fn forgot_password(
         "If an account matches that email, we have sent password reset instructions.";
 
     let Ok(email) = normalize_and_validate_email(&req.email) else {
-        return (StatusCode::OK, Json(json!({ "ok": true, "message": GENERIC_MSG })));
+        return (
+            StatusCode::OK,
+            Json(json!({ "ok": true, "message": GENERIC_MSG })),
+        );
     };
 
     if let Ok(Some((user, _))) = find_user_by_email(&state.pool, &email).await {
@@ -1518,7 +1537,10 @@ async fn forgot_password(
         }
     }
 
-    (StatusCode::OK, Json(json!({ "ok": true, "message": GENERIC_MSG })))
+    (
+        StatusCode::OK,
+        Json(json!({ "ok": true, "message": GENERIC_MSG })),
+    )
 }
 
 async fn reset_password(
@@ -1527,7 +1549,10 @@ async fn reset_password(
 ) -> impl IntoResponse {
     let raw_token = req.token.trim();
     if raw_token.len() < 16 {
-        return err_response(StatusCode::BAD_REQUEST, "Invalid or expired password reset token");
+        return err_response(
+            StatusCode::BAD_REQUEST,
+            "Invalid or expired password reset token",
+        );
     }
     if let Err(e) = validate_password(&req.new_password) {
         return err_response(StatusCode::BAD_REQUEST, e.to_string());
@@ -1583,9 +1608,7 @@ async fn update_account_profile(
         Err(CreateUserError::UsernameTaken) => {
             err_response(StatusCode::CONFLICT, "That username is already taken")
         }
-        Err(CreateUserError::EmailTaken) => {
-            err_response(StatusCode::CONFLICT, "Email conflict")
-        }
+        Err(CreateUserError::EmailTaken) => err_response(StatusCode::CONFLICT, "Email conflict"),
         Err(CreateUserError::Other(e)) => internal_err("update_account_profile", e),
     }
 }
@@ -1684,7 +1707,10 @@ async fn revoke_other_sessions(
     }
 
     match revoke_other_user_sessions(&state.pool, auth.user_id(), &auth.session_id_hash).await {
-        Ok(revoked) => (StatusCode::OK, Json(json!({ "ok": true, "revoked": revoked }))),
+        Ok(revoked) => (
+            StatusCode::OK,
+            Json(json!({ "ok": true, "revoked": revoked })),
+        ),
         Err(e) => internal_err("revoke_other_sessions", e),
     }
 }
@@ -1795,7 +1821,10 @@ async fn export_vocab_bookmarks(
     (
         StatusCode::OK,
         [
-            (header::CONTENT_TYPE, "text/tab-separated-values; charset=utf-8"),
+            (
+                header::CONTENT_TYPE,
+                "text/tab-separated-values; charset=utf-8",
+            ),
             (
                 header::CONTENT_DISPOSITION,
                 "attachment; filename=\"bunamateur-vocab-anki.tsv\"",

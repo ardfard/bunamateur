@@ -165,9 +165,7 @@ pub fn build_email_sender(config: &EmailConfig) -> Result<DynEmailSender> {
                 .resend_api_key
                 .as_deref()
                 .filter(|k| !k.trim().is_empty())
-                .ok_or_else(|| {
-                    anyhow!("RESEND_API_KEY is required when EMAIL_PROVIDER=resend")
-                })?;
+                .ok_or_else(|| anyhow!("RESEND_API_KEY is required when EMAIL_PROVIDER=resend"))?;
             let sender = ResendApiEmailSender::new(
                 api_key.to_string(),
                 config.from.clone(),
@@ -516,7 +514,12 @@ mod tests {
         assert_eq!(payload["from"], "BunAmateur <hello@bunamateur.test>");
         assert_eq!(payload["to"], json!(["learner@example.com"]));
         assert_eq!(payload["reply_to"], "support@bunamateur.test");
-        assert!(payload["html"].as_str().unwrap().contains("sakura&lt;jp&gt;"));
+        assert!(
+            payload["html"]
+                .as_str()
+                .unwrap()
+                .contains("sakura&lt;jp&gt;")
+        );
 
         // Verify non-2xx Resend API error surfaces cleanly
         let bad_sender = ResendApiEmailSender::new(

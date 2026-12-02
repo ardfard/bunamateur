@@ -45,7 +45,9 @@ pub fn normalize_and_validate_email(raw: &str) -> Result<String> {
         || domain.len() > 253
         || domain.contains('@')
         || !domain.contains('.')
-        || domain.split('.').any(|label| label.is_empty() || label.len() > 63)
+        || domain
+            .split('.')
+            .any(|label| label.is_empty() || label.len() > 63)
     {
         bail!("Please provide a valid email address");
     }
@@ -256,7 +258,10 @@ impl FromRequestParts<AppState> for AuthUser {
 }
 
 /// Constant-time verification of the `X-CSRF-Token` request header against the session's CSRF secret.
-pub fn verify_csrf(headers: &HeaderMap, auth: &AuthUser) -> Result<(), (StatusCode, Json<serde_json::Value>)> {
+pub fn verify_csrf(
+    headers: &HeaderMap,
+    auth: &AuthUser,
+) -> Result<(), (StatusCode, Json<serde_json::Value>)> {
     let provided = headers
         .get(CSRF_HEADER_NAME)
         .and_then(|v| v.to_str().ok())
@@ -266,7 +271,8 @@ pub fn verify_csrf(headers: &HeaderMap, auth: &AuthUser) -> Result<(), (StatusCo
     let expected = auth.csrf_token.as_bytes();
     let given = provided.as_bytes();
 
-    let valid = !given.is_empty() && given.len() == expected.len() && bool::from(given.ct_eq(expected));
+    let valid =
+        !given.is_empty() && given.len() == expected.len() && bool::from(given.ct_eq(expected));
     if !valid {
         return Err((
             StatusCode::FORBIDDEN,
@@ -295,7 +301,9 @@ mod tests {
         let mut headers = HeaderMap::new();
         headers.insert(
             header::COOKIE,
-            HeaderValue::from_static("theme=dark; bunamateur_session=tok123; bunamateur_csrf=csrf456"),
+            HeaderValue::from_static(
+                "theme=dark; bunamateur_session=tok123; bunamateur_csrf=csrf456",
+            ),
         );
         assert_eq!(
             extract_cookie(&headers, SESSION_COOKIE_NAME).as_deref(),

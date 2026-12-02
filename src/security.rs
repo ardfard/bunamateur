@@ -194,8 +194,9 @@ pub fn build_cors_layer(config: &SecurityConfig) -> Result<CorsLayer> {
         if origin == "*" {
             bail!("Wildcard '*' origin is not permitted with credentials");
         }
-        let hv = HeaderValue::from_str(origin)
-            .map_err(|e| anyhow::anyhow!("Invalid origin '{}' in ALLOWED_ORIGINS: {}", origin, e))?;
+        let hv = HeaderValue::from_str(origin).map_err(|e| {
+            anyhow::anyhow!("Invalid origin '{}' in ALLOWED_ORIGINS: {}", origin, e)
+        })?;
         origins.push(hv);
     }
 
@@ -425,7 +426,10 @@ pub async fn rate_limit_middleware(
     req: Request<Body>,
     next: Next,
 ) -> Response {
-    let peer = req.extensions().get::<ConnectInfo<SocketAddr>>().map(|ci| ci.0);
+    let peer = req
+        .extensions()
+        .get::<ConnectInfo<SocketAddr>>()
+        .map(|ci| ci.0);
     let client_key = limiter.extract_client_key(req.headers(), peer);
     let decision = limiter.check(tier, &client_key);
 
@@ -669,7 +673,10 @@ mod tests {
 
         // Invalid X-Real-IP also falls back to peer
         let mut bad_real = HeaderMap::new();
-        bad_real.insert("x-real-ip", HeaderValue::from_static("arbitrary-client-str"));
+        bad_real.insert(
+            "x-real-ip",
+            HeaderValue::from_static("arbitrary-client-str"),
+        );
         assert_eq!(
             trusted.extract_client_key(&bad_real, Some(peer)),
             "10.0.0.5"
@@ -693,13 +700,8 @@ mod tests {
             },
         };
         let max_buckets = 20;
-        let limiter = RateLimiter::with_limits(
-            cfg,
-            false,
-            max_buckets,
-            10,
-            Duration::from_secs(15),
-        );
+        let limiter =
+            RateLimiter::with_limits(cfg, false, max_buckets, 10, Duration::from_secs(15));
 
         for i in 0..100 {
             let key = format!("198.51.100.{i}");

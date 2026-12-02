@@ -8,9 +8,7 @@ use axum::{
 use bunamateur::{
     audio::{AudioConfig, AudioService},
     crypto::TokenCipher,
-    db::{
-        AppState, DEFAULT_DATABASE_URL, sanitize_database_url, spawn_wanikani_auto_sync_worker,
-    },
+    db::{AppState, DEFAULT_DATABASE_URL, sanitize_database_url, spawn_wanikani_auto_sync_worker},
     email::{EmailConfig, build_email_sender},
     oauth::GoogleOAuthConfig,
     observability::{
@@ -44,11 +42,7 @@ fn parse_bind_addr(host: &str, port: u16) -> anyhow::Result<SocketAddr> {
     Ok(SocketAddr::new(ip, port))
 }
 
-async fn security_headers_middleware(
-    cookie_secure: bool,
-    req: Request,
-    next: Next,
-) -> Response {
+async fn security_headers_middleware(cookie_secure: bool, req: Request, next: Next) -> Response {
     let mut resp = next.run(req).await;
     let headers = resp.headers_mut();
     headers.insert(
@@ -85,7 +79,10 @@ fn build_asset_response(
         if let Ok(val) = HeaderValue::from_str(&etag) {
             headers.insert(header::ETAG, val);
         }
-        headers.insert(header::CACHE_CONTROL, HeaderValue::from_static(cache_control));
+        headers.insert(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static(cache_control),
+        );
         headers.insert(header::VARY, HeaderValue::from_static("Accept-Encoding"));
         return resp;
     }
@@ -119,7 +116,10 @@ fn build_asset_response(
     if let Ok(val) = HeaderValue::from_str(&etag) {
         headers.insert(header::ETAG, val);
     }
-    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static(cache_control));
+    headers.insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static(cache_control),
+    );
     headers.insert(header::VARY, HeaderValue::from_static("Accept-Encoding"));
     resp
 }
@@ -291,10 +291,20 @@ mod tests {
             .oneshot(Request::builder().uri("/ping").body(Body::empty()).unwrap())
             .await
             .unwrap();
-        assert_eq!(resp.headers().get(header::X_CONTENT_TYPE_OPTIONS).unwrap(), "nosniff");
+        assert_eq!(
+            resp.headers().get(header::X_CONTENT_TYPE_OPTIONS).unwrap(),
+            "nosniff"
+        );
         assert_eq!(resp.headers().get(header::X_FRAME_OPTIONS).unwrap(), "DENY");
-        assert_eq!(resp.headers().get(header::REFERRER_POLICY).unwrap(), "no-referrer");
-        assert!(resp.headers().get(header::STRICT_TRANSPORT_SECURITY).is_none());
+        assert_eq!(
+            resp.headers().get(header::REFERRER_POLICY).unwrap(),
+            "no-referrer"
+        );
+        assert!(
+            resp.headers()
+                .get(header::STRICT_TRANSPORT_SECURITY)
+                .is_none()
+        );
 
         let app_secure = Router::new()
             .route("/ping", get(|| async { StatusCode::OK }))
@@ -307,7 +317,9 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(
-            resp.headers().get(header::STRICT_TRANSPORT_SECURITY).unwrap(),
+            resp.headers()
+                .get(header::STRICT_TRANSPORT_SECURITY)
+                .unwrap(),
             "max-age=31536000; includeSubDomains"
         );
     }
