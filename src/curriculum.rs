@@ -8,6 +8,11 @@ use std::collections::{HashMap, HashSet};
 
 const CURRICULUM_JSON: &str = include_str!("../content/curriculum.json");
 
+/// Raw embedded `content/curriculum.json` (hashed into the content checksum).
+pub fn curriculum_json() -> &'static str {
+    CURRICULUM_JSON
+}
+
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum PointStatus {

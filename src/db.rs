@@ -308,11 +308,18 @@ pub async fn run_migrations(pool: &PgPool) -> Result<()> {
 
 /// Computes a deterministic SHA-256 checksum for the embedded curriculum catalog.
 pub fn compute_curriculum_checksum() -> (String, i32, i32) {
+    compute_curriculum_checksum_with(crate::curriculum::curriculum_json())
+}
+
+/// Checksum over seed content plus the given curriculum JSON bytes.
+pub fn compute_curriculum_checksum_with(curriculum_json: &str) -> (String, i32, i32) {
     let mut hasher = Sha256::new();
     let all = all_seed_grammar();
     let mut total_sentences: i32 = 0;
 
     hasher.update(CONTENT_SCHEMA_VERSION.to_le_bytes());
+    hasher.update(b"curriculum.json|");
+    hasher.update(curriculum_json.as_bytes());
     for g in &all {
         hasher.update(g.slug.as_bytes());
         hasher.update(b"|");
@@ -5067,5 +5074,17 @@ mod tests {
 
         // Unclosed quote returns an error
         assert!(parse_csv_records("slug,user_notes\nte-iru,\"unclosed\n").is_err());
+    }
+
+    #[test]
+    fn checksum_changes_when_curriculum_json_changes() {
+        let base = crate::curriculum::curriculum_json();
+        let (a, _, _) = compute_curriculum_checksum_with(base);
+        let (b, _, _) = compute_curriculum_checksum_with(base);
+        assert_eq!(a, b, "checksum must be deterministic");
+        let modified = format!("{base} ");
+        let (c, _, _) = compute_curriculum_checksum_with(&modified);
+        assert_ne!(a, c, "curriculum.json changes must change the checksum");
+        assert_eq!(compute_curriculum_checksum().0, a);
     }
 }
