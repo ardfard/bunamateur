@@ -90,7 +90,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       await api.updateSrsSettings({ preferred_study_path: path })
       onRefresh()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update study path priority.')
+      toast.error(err instanceof Error ? err.message : 'Failed to update extra-topic priority.')
     } finally {
       setUpdatingSrs(false)
     }
@@ -543,7 +543,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
 
             <div className="flex items-center justify-between gap-3 text-xs">
-              <span className="font-semibold">Study Path Priority</span>
+              <div className="flex flex-col">
+                <span className="font-semibold">Extra-topic priority</span>
+                <span style={{ color: 'var(--text-muted)' }}>
+                  Orders grammar outside the core curriculum units. Core units always follow the curriculum order.
+                </span>
+              </div>
               <select
                 value={stats.srs_settings.preferred_study_path}
                 disabled={updatingSrs}
