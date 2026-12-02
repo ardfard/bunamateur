@@ -1952,554 +1952,74 @@ fn is_purpose_ni_dict_form_error(norm_in: &str, target: &str) -> bool {
     false
 }
 
+const KNOWN_INCORRECT_JSON: &str = include_str!("../content/known_incorrect.json");
+
+#[derive(serde::Deserialize)]
+struct KnownIncorrectFile {
+    groups: Vec<KnownIncorrectGroup>,
+}
+#[derive(serde::Deserialize)]
+struct KnownIncorrectGroup {
+    #[allow(dead_code)]
+    label: String,
+    #[allow(dead_code)]
+    #[serde(default)]
+    note: Option<String>,
+    pairs: Vec<KnownIncorrectPair>,
+}
+#[derive(serde::Deserialize)]
+struct KnownIncorrectPair {
+    wrong: String,
+    correct: String,
+    #[allow(dead_code)]
+    #[serde(default)]
+    note: Option<String>,
+}
+
 /// Known wrong readings/forms that must grade Incorrect (never typo forgiveness).
-/// Pairs are (wrong_form, correct_form); both compared after `normalize_jp`.
-/// Covers counter sound changes, clock/minute misreadings, masu-form formation
-/// mistakes (Unit 3), adjective conjugation mistakes (Unit 4), and wanting /
-/// becoming / purpose-movement mistakes (Unit 5); none may get Levenshtein-1
-/// typo retry.
-const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
-    ("さんほん", "さんぼん"),
-    ("さんほん", "三本"),
-    ("ににん", "ふたり"),
-    ("ににん", "二人"),
-    ("よんにん", "よにん"),
-    ("よんにん", "四人"),
-    ("しにん", "よにん"),
-    ("しにん", "四人"),
-    ("きゅうぼん", "きゅうほん"),
-    ("きゅうぼん", "九本"),
-    ("みつ", "みっつ"),
-    ("みつ", "三つ"),
-    // Clock hours (ni-time). ななじ is accepted for 七時 — not listed here.
-    ("よんじ", "よじ"),
-    ("よんじ", "四時"),
-    ("きゅうじ", "くじ"),
-    ("きゅうじ", "九時"),
-    // Minutes (ni-time) — include one-edit near-misses that would otherwise get typo retry
-    ("いちぷん", "いっぷん"),
-    ("いちぷん", "一分"),
-    ("いっふん", "いっぷん"),
-    ("いっふん", "一分"),
-    ("さんふん", "さんぷん"),
-    ("さんふん", "三分"),
-    ("ろくふん", "ろっぷん"),
-    ("ろくふん", "六分"),
-    ("ろくぷん", "ろっぷん"),
-    ("ろくぷん", "六分"),
-    ("ろっふん", "ろっぷん"),
-    ("ろっふん", "六分"),
-    ("じゅうふん", "じゅっぷん"),
-    ("じゅうふん", "十分"),
-    ("じゅうふん", "じっぷん"),
-    ("じゅうぷん", "じゅっぷん"),
-    ("じゅうぷん", "十分"),
-    ("じゅうぷん", "じっぷん"),
-    ("じっふん", "じゅっぷん"),
-    ("じっふん", "十分"),
-    ("じっふん", "じっぷん"),
-    ("じゅっふん", "じゅっぷん"),
-    ("じゅっふん", "十分"),
-    ("じゅっふん", "じっぷん"),
-    // Classic minute misreadings (distance-1 from accepted ぷん forms)
-    ("さんぶん", "さんぷん"),
-    ("さんぶん", "三分"),
-    ("いぷん", "いっぷん"),
-    ("いぷん", "一分"),
-    ("ろぷん", "ろっぷん"),
-    ("ろぷん", "六分"),
-    ("じゅぷん", "じゅっぷん"),
-    ("じゅぷん", "十分"),
-    ("じゅぷん", "じっぷん"),
-    ("じぷん", "じゅっぷん"),
-    ("じぷん", "十分"),
-    ("じぷん", "じっぷん"),
-    // masu-form formation mistakes (Unit 3) — belt-and-suspenders; structural
-    // stem-boundary guard also blocks these and many more verb × ending pairs.
-    ("くます", "きます"),
-    ("くます", "来ます"),
-    ("こます", "きます"),
-    ("こます", "来ます"),
-    ("くました", "きました"),
-    ("くました", "来ました"),
-    ("こました", "きました"),
-    ("こました", "来ました"),
-    ("くません", "きません"),
-    ("くません", "来ません"),
-    ("こません", "きません"),
-    ("こません", "来ません"),
-    ("くませんでした", "きませんでした"),
-    ("くませんでした", "来ませんでした"),
-    ("こませんでした", "きませんでした"),
-    ("こませんでした", "来ませんでした"),
-    ("すます", "します"),
-    ("するます", "します"),
-    ("かえます", "かえります"),
-    ("かえます", "帰ります"),
-    ("帰ます", "帰ります"),
-    ("かえませんでした", "かえりませんでした"),
-    ("かえませんでした", "帰りませんでした"),
-    ("帰ませんでした", "帰りませんでした"),
-    // Adjective conjugation mistakes (Unit 4)
-    ("きれいくない", "きれいじゃない"),
-    ("きれいくないです", "きれいじゃないです"),
-    ("きれいかった", "きれいだった"),
-    ("きれいかったです", "きれいでした"),
-    ("いいくない", "よくない"),
-    ("いいくないです", "よくないです"),
-    ("いかった", "よかった"),
-    ("いかったです", "よかったです"),
-    ("いいかった", "よかった"),
-    ("いいかったです", "よかったです"),
-    ("おおきいでした", "おおきかったです"),
-    ("おおきいでした", "大きかったです"),
-    ("大きいでした", "大きかったです"),
-    // い-adj + でした / だ (ungrammatical; bare です↔でした / です↔だ would otherwise forgive)
-    ("たかいでした", "たかいです"),
-    ("高いでした", "高いです"),
-    ("たかいだ", "たかいです"),
-    ("高いだ", "高いです"),
-    ("おもしろいでした", "おもしろいです"),
-    ("面白いでした", "おもしろいです"),
-    ("おもしろいだ", "おもしろいです"),
-    ("面白いだ", "おもしろいです"),
-    ("おおきいだ", "おおきかったです"),
-    ("大きいだ", "大きかったです"),
-    ("あたらしいでした", "あたらしい"),
-    ("新しいでした", "新しい"),
-    // な-adj look-alike: ×静かいです (extra い) must not get typo retry
-    ("静かいです", "静かです"),
-    ("しずかいです", "しずかです"),
-    // 二本 counter sound-change near-misses (3-mora; otherwise typo retry)
-    ("にぼん", "にほん"),
-    ("にぼん", "二本"),
-    ("にぽん", "にほん"),
-    ("にぽん", "二本"),
-    ("すきくない", "すきじゃない"),
-    ("すきくない", "好きじゃない"),
-    ("すきくないです", "すきじゃないです"),
-    ("すきくないです", "好きじゃないです"),
-    ("好きくない", "好きじゃない"),
-    ("好きくないです", "好きじゃないです"),
-    ("ゆうめいくない", "ゆうめいじゃない"),
-    ("ゆうめいくないです", "ゆうめいじゃないです"),
-    // Wanting / becoming / purpose-movement mistakes (Unit 5)
-    // Adjective → なる
-    ("たかいなります", "たかくなります"),
-    ("たかいなります", "高くなります"),
-    ("高いなります", "高くなります"),
-    ("たかいになります", "たかくなります"),
-    ("たかいになります", "高くなります"),
-    ("高いになります", "高くなります"),
-    ("きれくなります", "きれいになります"),
-    ("きれいくなります", "きれいになります"),
-    ("がくせいくなります", "がくせいになります"),
-    ("がくせいくなります", "学生になります"),
-    ("学生くなります", "学生になります"),
-    ("よいなります", "よくなります"),
-    ("いいなります", "よくなります"),
-    // たい formation / conjugation
-    // Suffix pairs match real cloze targets (たいです / たかったです).
-    ("たいます", "たいです"),
-    ("たいでした", "たかったです"),
-    ("たいでした", "たいです"),
-    ("たいだ", "たいです"),
-    // Full-phrase pairs for handmade targets / longer answers.
-    ("たべるたい", "たべたい"),
-    ("たべるたいです", "たべたいです"),
-    ("食べるたい", "食べたい"),
-    ("食べるたいです", "食べたいです"),
-    ("たべたいます", "たべたいです"),
-    ("食べたいます", "食べたいです"),
-    ("たべたいでした", "たべたかったです"),
-    ("食べたいでした", "食べたかったです"),
-    ("たべたいません", "たべたくないです"),
-    ("食べたいません", "食べたくないです"),
-    ("いきたいません", "いきたくないです"),
-    ("行きたいません", "行きたくないです"),
-    // Purpose に行きます stem errors on real Unit 5 cards (Levenshtein-1 near-misses)
-    ("たべるにいきます", "たべにいきます"),
-    ("たべるにいきます", "食べに行きます"),
-    ("食べるに行きます", "食べに行きます"),
-    ("かうにきます", "かいにきます"),
-    ("かうにきます", "買いに来ます"),
-    ("買うに来ます", "買いに来ます"),
-    ("みるにいきます", "みにいきます"),
-    ("見るに行きます", "見に行きます"),
-    ("あうにいきます", "あいにいきます"),
-    ("会うに行きます", "会いに行きます"),
-    ("あそぶにいきます", "あそびにいきます"),
-    ("遊ぶに行きます", "遊びに行きます"),
-    ("とるにかえります", "とりにかえります"),
-    ("取るに帰ります", "取りに帰ります"),
-    ("たべるにいきました", "たべにいきました"),
-    ("食べるに行きました", "食べに行きました"),
-    ("かうにいきません", "かいにいきません"),
-    ("買うに行きません", "買いに行きません"),
-    // なる adjective stem errors on real Unit 5 cards
-    ("やすいなりません", "やすくなりません"),
-    ("安いなりません", "安くなりません"),
-    ("あたたかいなりました", "あたたかくなりました"),
-    ("暖かいなりました", "暖かくなりました"),
-    // Dropped く before なる (たかなります / やすなりません / あたたかなりました)
-    ("たかなります", "たかくなります"),
-    ("たかなります", "高くなります"),
-    ("高なります", "高くなります"),
-    ("やすなりません", "やすくなりません"),
-    ("安なりません", "安くなりません"),
-    ("あたたかなりました", "あたたかくなりました"),
-    ("暖かなりました", "暖かくなりました"),
-    // Unit 5 present い-adj + でした/だ (belt-and-suspenders with desu_copula_swap_blocked)
-    ("やすいでした", "やすいです"),
-    ("安いでした", "安いです"),
-    ("やすいだ", "やすいです"),
-    ("安いだ", "安いです"),
-    // て-form formation mistakes (Unit 6) — classic sound-change near-misses
-    ("行いて", "行って"),
-    ("いいて", "いって"),
-    ("書って", "書いて"),
-    ("かって", "かいて"), // only when target is 書いて (not 買って)
-    ("飲って", "飲んで"),
-    ("のって", "のんで"),
-    ("飲みて", "飲んで"),
-    ("のみて", "のんで"),
-    ("待ちて", "待って"),
-    ("まちて", "まって"),
-    ("待んで", "待って"),
-    ("まんで", "まって"),
-    ("話いて", "話して"),
-    ("はないて", "はなして"),
-    ("話って", "話して"),
-    ("はなって", "はなして"),
-    ("泳いて", "泳いで"),
-    ("およいて", "およいで"),
-    ("死って", "死んで"),
-    ("しって", "しんで"),
-    ("帰て", "帰って"),
-    ("かえて", "かえって"),
-    ("入て", "入って"),
-    ("はいて", "はいって"),
-    ("見って", "見て"),
-    ("みって", "みて"),
-    ("食べって", "食べて"),
-    ("たべって", "たべて"),
-    ("しって", "して"),
-    // てください / てから / ています suffix twins of the same mistakes
-    ("書ってください", "書いてください"),
-    ("かってください", "かいてください"),
-    ("行いてください", "行ってください"),
-    ("いいてください", "いってください"),
-    ("飲ってください", "飲んでください"),
-    ("のってください", "のんでください"),
-    ("待ちてください", "待ってください"),
-    ("まちてください", "まってください"),
-    ("見ってください", "見てください"),
-    ("みってください", "みてください"),
-    ("食べってください", "食べてください"),
-    ("たべってください", "たべてください"),
-    ("しってください", "してください"),
-    ("行いてから", "行ってから"),
-    ("いいてから", "いってから"),
-    ("書ってから", "書いてから"),
-    ("飲ってから", "飲んでから"),
-    ("のってから", "のんでから"),
-    ("帰てから", "帰ってから"),
-    ("かえてから", "かえってから"),
-    ("見ってから", "見てから"),
-    ("みってから", "みてから"),
-    ("食べってから", "食べてから"),
-    ("たべってから", "たべてから"),
-    ("しってから", "してから"),
-    ("行いています", "行っています"),
-    ("いいています", "いっています"),
-    ("書っています", "書いています"),
-    ("かっています", "かいています"),
-    ("飲っています", "飲んでいます"),
-    ("のっています", "のんでいます"),
-    ("食べっています", "食べています"),
-    ("たべっています", "たべています"),
-    ("見っています", "見ています"),
-    ("みっています", "みています"),
-    // い-adj linking mistake on adj-te cards
-    ("安いで", "安くて"),
-    ("やすいで", "やすくて"),
-    ("静かくて", "静かで"),
-    ("しずかくて", "しずかで"),
-    // Additional Unit 6 て-form / てください / adj-te near-misses
-    ("行きて", "行って"),
-    ("いきて", "いって"),
-    ("書きて", "書いて"),
-    ("かきて", "かいて"),
-    ("買いて", "買って"),
-    ("かいて", "かって"), // only when target is 買って (not 書いて)
-    ("帰りて", "帰って"),
-    ("かえりて", "かえって"),
-    ("待て", "待って"),
-    ("まて", "まって"),
-    ("買てください", "買ってください"),
-    ("かてください", "かってください"),
-    ("買てから", "買ってから"),
-    ("かてから", "かってから"),
-    ("来ってください", "来てください"),
-    ("きってください", "きてください"),
-    ("来ってから", "来てから"),
-    ("きってから", "きてから"),
-    ("くてください", "きてください"),
-    ("こてください", "きてください"),
-    ("くてから", "きてから"),
-    ("こてから", "きてから"),
-    ("すてください", "してください"),
-    ("すてから", "してから"),
-    ("いいくて", "よくて"),
-    ("いくて", "よくて"),
-    ("きれくて", "きれいで"),
-    ("きれいくて", "きれいで"),
-    ("学生くて", "学生で"),
-    ("がくせいくて", "がくせいで"),
-    // =================== Unit 7 plain forms / ないでください / んです ===================
-    // Plain past sound-change near-misses (paired only with the correct target)
-    ("行いた", "行った"),
-    ("いいた", "いった"),
-    ("行いた", "行きました"),
-    ("いいた", "いきました"),
-    ("書った", "書いた"),
-    ("かった", "かいた"), // only when target is 書いた (not 買った)
-    ("書きた", "書いた"),
-    ("かきた", "かいた"),
-    ("行きった", "行った"),
-    ("いきった", "いった"),
-    ("食べった", "食べた"),
-    ("たべった", "たべた"),
-    ("飲みた", "飲んだ"),
-    ("のみた", "のんだ"),
-    ("飲った", "飲んだ"),
-    ("のった", "のんだ"),
-    ("帰た", "帰った"),
-    ("かえた", "かえった"),
-    ("買いた", "買った"),
-    ("かいた", "かった"), // only when target is 買った (not 書いた)
-    ("食べたない", "食べなかった"),
-    ("たべたない", "たべなかった"),
-    // Plain negative / irregular near-misses
-    ("あらない", "ない"),
-    ("あらない", "ありません"), // beginner ×あらない vs polite ありません
-    ("あらなかった", "なかった"),
-    ("あらなかった", "ありませんでした"),
-    ("すない", "しない"),
-    ("しらない", "しない"), // beginner misspelling of しない — not 知らない
-    ("きない", "こない"),
-    ("くない", "こない"), // only when target is こない (来ない)
-    ("来ないない", "来ない"),
-    ("来なった", "来なかった"),
-    ("きなった", "こなかった"),
-    ("こなった", "こなかった"),
-    ("食べらない", "食べない"),
-    ("たべらない", "たべない"),
-    ("高いない", "高くない"),
-    ("たかいない", "たかくない"),
-    ("分かりない", "分からない"),
-    ("わかりない", "わからない"),
-    // ないでください stem mistakes (masu-stem / wrong 来 stem)
-    ("きないでください", "来ないでください"),
-    ("きないでください", "こないでください"),
-    ("撮りないでください", "撮らないでください"),
-    ("とりないでください", "とらないでください"),
-    ("飲みないでください", "飲まないでください"),
-    ("のみないでください", "のまないでください"),
-    ("入りないでください", "入らないでください"),
-    ("はいりないでください", "はいらないでください"),
-    ("話しないでください", "話さないでください"),
-    ("はなしないでください", "はなさないでください"),
-    // Relative-clause phrase mistakes
-    ("買いた本", "買った本"),
-    ("かいたほん", "かったほん"),
-    ("作たケーキ", "作ったケーキ"),
-    ("作りたケーキ", "作ったケーキ"),
-    // い-adj / な-adj plain mistakes
-    ("いいかった", "よかった"),
-    ("いかった", "よかった"),
-    ("おもしろいかった", "おもしろかった"),
-    ("いくなかった", "よくなかった"),
-    ("いいくなかった", "よくなかった"),
-    ("きれいかった", "きれいだった"),
-    ("きれいくない", "きれいじゃない"),
-    ("静かかった", "静かだった"),
-    ("しずかかった", "しずかだった"),
-    ("静かくない", "静かじゃない"),
-    ("しずかくない", "しずかじゃない"),
-    ("学生かった", "学生だった"),
-    ("がくせいかった", "がくせいだった"),
-    // んです formation
-    ("学生んです", "学生なんです"),
-    ("がくせいんです", "がくせいなんです"),
-    ("静かんです", "静かなんです"),
-    ("しずかんです", "しずかなんです"),
-    // ないでください formation
-    ("食べなくでください", "食べないでください"),
-    ("たべなくでください", "たべないでください"),
-    ("食べないてください", "食べないでください"),
-    ("たべないてください", "たべないでください"),
-    ("来なくでください", "来ないでください"),
-    ("こなくでください", "こないでください"),
-    ("来ないてください", "来ないでください"),
-    ("こないてください", "こないでください"),
-    ("しなくでください", "しないでください"),
-    ("しないてください", "しないでください"),
-    // =================== Unit 8 time / experience / simultaneous ===================
-    // 前に needs dictionary form (not た-form). Cover kanji/kana/mixed targets.
-    ("行った前に", "行く前に"),
-    ("いったまえに", "いくまえに"),
-    ("行ったまえに", "行くまえに"),
-    ("いったまえに", "行くまえに"),
-    ("行った前に", "いくまえに"),
-    ("いった前に", "行く前に"),
-    ("食べた前に", "食べる前に"),
-    ("たべたまえに", "たべるまえに"),
-    ("食べたまえに", "食べるまえに"),
-    ("来た前に", "来る前に"),
-    ("きたまえに", "くるまえに"),
-    ("来たまえに", "来るまえに"),
-    ("した前に", "する前に"),
-    // あとで / 後で needs た-form (not dictionary)
-    ("食べる後で", "食べた後で"),
-    ("食べるあとで", "食べたあとで"),
-    ("たべるあとで", "たべたあとで"),
-    ("行く後で", "行った後で"),
-    ("行くあとで", "行ったあとで"),
-    ("いくあとで", "いったあとで"),
-    ("する後で", "した後で"),
-    ("するあとで", "したあとで"),
-    ("終わる後で", "終わった後で"),
-    ("終わるあとで", "終わったあとで"),
-    ("おわるあとで", "おわったあとで"),
-    // ながら needs ます-stem (not dictionary / て-form / polite). しながら is correct — do not list.
-    ("食べるながら", "食べながら"),
-    ("たべるながら", "たべながら"),
-    ("食べてながら", "食べながら"),
-    ("たべてながら", "たべながら"),
-    ("行くながら", "行きながら"),
-    ("いくながら", "いきながら"),
-    ("行ってながら", "行きながら"),
-    ("いってながら", "いきながら"),
-    ("聞くながら", "聞きながら"),
-    ("きくながら", "ききながら"),
-    ("聞いてながら", "聞きながら"),
-    ("きいてながら", "ききながら"),
-    ("見るながら", "見ながら"),
-    ("みてながら", "みながら"),
-    ("みるながら", "みながら"),
-    ("見ますながら", "見ながら"),
-    ("飲むながら", "飲みながら"),
-    ("飲むながら", "のみながら"),
-    ("のんでながら", "飲みながら"),
-    ("のんでながら", "のみながら"),
-    ("のむながら", "のみながら"),
-    ("のむながら", "飲みながら"),
-    // たり needs た-form host (not dictionary / ます-stem). Targets from tari seeds.
-    ("読むたり", "読んだり"),
-    ("よむたり", "よんだり"),
-    ("読みたり", "読んだり"),
-    ("見るたり", "見たり"),
-    ("行くたり", "行ったり"),
-    ("買うたり", "買ったり"),
-    // Note: ×行ったりする (single たり) is grammatical — do NOT list in KNOWN_INCORRECT.
-    // =================== Unit 9 ability / advice / excess / probability ===================
-    // すぎる: drop い / use masu-stem / いい→よ / ichidan polite (すぎます not ×すぎります).
-    ("高いすぎる", "高すぎる"),
-    ("たかいすぎる", "たかすぎる"),
-    ("高いすぎます", "高すぎます"),
-    ("たかいすぎます", "たかすぎます"),
-    ("食べるすぎる", "食べすぎる"),
-    ("たべるすぎる", "たべすぎる"),
-    ("食べるすぎます", "食べすぎます"),
-    ("たべるすぎます", "たべすぎます"),
-    ("食べすぎります", "食べすぎます"),
-    ("たべすぎります", "たべすぎます"),
-    ("すぎります", "すぎます"),
-    // also surface of 言いすぎる "say too much"; only fires when target is よすぎる
-    ("いいすぎる", "よすぎる"),
-    ("いいすぎます", "よすぎます"),
-    // でしょう: no だ before noun/な-adj; host is plain (not ます).
-    ("学生だでしょう", "学生でしょう"),
-    ("がくせいだでしょう", "がくせいでしょう"),
-    ("静かだでしょう", "静かでしょう"),
-    ("しずかだでしょう", "しずかでしょう"),
-    ("行きますでしょう", "行くでしょう"),
-    ("いきますでしょう", "いくでしょう"),
-    // ことができる: particle が (not を); dictionary host (not masu-stem).
-    ("行くことをできる", "行くことができる"),
-    ("いくことをできる", "いくことができる"),
-    ("行きことができる", "行くことができる"),
-    ("いきことができる", "いくことができる"),
-    ("行くことをできます", "行くことができます"),
-    ("いくことをできます", "いくことができます"),
-    ("行きことができます", "行くことができます"),
-    ("いきことができます", "いくことができます"),
-    ("話しことができる", "話すことができる"),
-    ("はなしことができる", "はなすことができる"),
-    ("話すことをできる", "話すことができる"),
-    ("はなすことをできる", "はなすことができる"),
-    ("話しことができます", "話すことができます"),
-    ("はなしことができます", "はなすことができます"),
-    ("話すことをできます", "話すことができます"),
-    ("はなすことをできます", "はなすことができます"),
-    // ほうがいい: negative advice is ないほうがいい (not ×なかったほうがいい).
-    // Note: 行くほうがいい is grammatical preference — AlmostRight synonym, not listed here.
-    ("なかったほうがいい", "ないほうがいい"),
-    ("なかった方がいい", "ない方がいい"),
-    ("なかったほうがいいです", "ないほうがいいです"),
-    ("なかった方がいいです", "ない方がいいです"),
-    ("飲まなかったほうがいい", "飲まないほうがいい"),
-    ("のまなかったほうがいい", "のまないほうがいい"),
-    ("飲まなかったほうがいいです", "飲まないほうがいいです"),
-    ("のまなかったほうがいいです", "のまないほうがいいです"),
-    // なければならない: ない-stem + ければ (no leftover い / くけ / なきゃれ).
-    ("行かないければなりません", "行かなければなりません"),
-    ("行かないければならない", "行かなければならない"),
-    ("いかないければなりません", "いかなければなりません"),
-    ("いかないければならない", "いかなければならない"),
-    ("行かなきゃればならない", "行かなければならない"),
-    ("行かなきゃればなりません", "行かなければなりません"),
-    ("いかなきゃればならない", "いかなければならない"),
-    ("いかなきゃればなりません", "いかなければなりません"),
-    ("行きなければなりません", "行かなければなりません"),
-    ("いきなければなりません", "いかなければなりません"),
-    ("食べなくければならない", "食べなければならない"),
-    ("食べなくければなりません", "食べなければなりません"),
-    ("たべなくければならない", "たべなければならない"),
-    ("たべなくければなりません", "たべなければなりません"),
-    ("食べなくていけない", "食べなければいけない"),
-    ("たべなくていけない", "たべなければいけない"),
-    ("食べなくていけません", "食べなければいけません"),
-    ("たべなくていけません", "たべなければいけません"),
-    ("食べないければいけない", "食べなければいけない"),
-    ("たべないければいけない", "たべなければいけない"),
-    ("食べないければなりません", "食べなければなりません"),
-    ("たべないければなりません", "たべなければなりません"),
-    // なくてもいい: dictionary leftover / くて malformation (ないでもいい → AlmostRight synonym, not here).
-    ("行くなくてもいい", "行かなくてもいい"),
-    ("いくなくてもいい", "いかなくてもいい"),
-    ("行かないくてもいい", "行かなくてもいい"),
-    ("いかないくてもいい", "いかなくてもいい"),
-    ("食べないくてもいい", "食べなくてもいい"),
-    ("たべないくてもいい", "たべなくてもいい"),
-    ("食べるなくてもいいです", "食べなくてもいいです"),
-    ("たべるなくてもいいです", "たべなくてもいいです"),
-    ("食べるなくてもいい", "食べなくてもいい"),
-    ("たべるなくてもいい", "たべなくてもいい"),
-    // すぎる: dictionary leftover before すぎ (飲むすぎた / 働くすぎます).
-    ("飲むすぎた", "飲みすぎた"),
-    ("のむすぎた", "のみすぎた"),
-    ("働くすぎます", "働きすぎます"),
-    ("はたらくすぎます", "はたらきすぎます"),
-    // のが上手 / のが好き: dictionary host (not ます); particle が (not を).
-    ("作りますのが上手", "作るのが上手"),
-    ("つくりますのがじょうず", "つくるのがじょうず"),
-    ("作るのを上手", "作るのが上手"),
-    ("つくるのをじょうず", "つくるのがじょうず"),
-    ("泳ぐのを好き", "泳ぐのが好き"),
-    ("およぐのをすき", "およぐのがすき"),
-];
+/// Source of truth: `content/known_incorrect.json`. Stored pre-normalized via `normalize_jp`.
+static KNOWN_INCORRECT: OnceLock<Vec<(String, String)>> = OnceLock::new();
+
+fn parse_known_incorrect(json: &str) -> anyhow::Result<Vec<(String, String)>> {
+    let file: KnownIncorrectFile =
+        serde_json::from_str(json).map_err(|e| anyhow::anyhow!("known_incorrect.json: {e}"))?;
+    let mut seen = HashSet::new();
+    let mut out = Vec::new();
+    for group in file.groups {
+        for p in group.pairs {
+            let w = normalize_jp(&p.wrong);
+            let c = normalize_jp(&p.correct);
+            if w.is_empty() || c.is_empty() {
+                anyhow::bail!("known_incorrect.json: empty form in pair ({:?}, {:?})", p.wrong, p.correct);
+            }
+            if w == c {
+                anyhow::bail!("known_incorrect.json: wrong == correct after normalization: {:?}", p.wrong);
+            }
+            if !seen.insert((w.clone(), c.clone())) {
+                anyhow::bail!("known_incorrect.json: duplicate pair ({:?}, {:?})", p.wrong, p.correct);
+            }
+            out.push((w, c));
+        }
+    }
+    Ok(out)
+}
+
+/// Parse + validate at startup so a bad file fails boot, not a review.
+pub fn init_known_incorrect() -> anyhow::Result<()> {
+    if KNOWN_INCORRECT.get().is_none() {
+        let pairs = parse_known_incorrect(KNOWN_INCORRECT_JSON)?;
+        let _ = KNOWN_INCORRECT.set(pairs);
+    }
+    Ok(())
+}
+
+fn known_incorrect_pairs() -> &'static [(String, String)] {
+    KNOWN_INCORRECT.get_or_init(|| {
+        parse_known_incorrect(KNOWN_INCORRECT_JSON)
+            .expect("known_incorrect.json validated at startup via init_known_incorrect")
+    })
+}
+
 // Note: じっぷん is a valid alternate of じゅっぷん — do not list it as incorrect.
 // Note: ななじ is accepted for 七時 (textbook しちじ remains canonical).
 // Note: たくありません is a valid polite negative of たい — accept via alt_answers, not listed here.
@@ -2507,11 +2027,9 @@ const KNOWN_INCORRECT_FORMS: &[(&str, &str)] = &[
 // Note: 行くほうがいい is grammatical (preference) — AlmostRight vs advice た-form, not KNOWN_INCORRECT.
 
 fn is_known_incorrect_form(norm_in: &str, targets: &[String]) -> bool {
-    KNOWN_INCORRECT_FORMS.iter().any(|(wrong, correct)| {
-        let w = normalize_jp(wrong);
-        let c = normalize_jp(correct);
-        norm_in == w && targets.contains(&c)
-    })
+    known_incorrect_pairs()
+        .iter()
+        .any(|(wrong, correct)| norm_in == wrong && targets.contains(correct))
 }
 
 /// Strip てから / でから → (stem, voiced). でから is voiced.
@@ -4724,6 +4242,55 @@ pub fn grade_answer(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn known_incorrect_json_parses_with_expected_count() {
+        init_known_incorrect().expect("known_incorrect.json must parse and validate");
+        assert_eq!(known_incorrect_pairs().len(), 477);
+    }
+
+    #[test]
+    fn known_incorrect_rejects_bad_pairs() {
+        assert!(parse_known_incorrect(r#"{"groups":[{"label":"x","pairs":[{"wrong":"","correct":"a"}]}]}"#).is_err());
+        assert!(parse_known_incorrect(r#"{"groups":[{"label":"x","pairs":[{"wrong":"あ","correct":"あ"}]}]}"#).is_err());
+        assert!(parse_known_incorrect(r#"{"groups":[{"label":"x","pairs":[{"wrong":"い","correct":"あ"},{"wrong":"い","correct":"あ"}]}]}"#).is_err());
+    }
+
+    #[test]
+    fn known_incorrect_orphans_match_baseline() {
+        use crate::seed_data_extra::{all_seed_grammar, sentences_for_grammar};
+        use std::collections::BTreeSet;
+        let mut targets = std::collections::HashSet::new();
+        for g in all_seed_grammar() {
+            for s in sentences_for_grammar(g) {
+                targets.insert(normalize_jp(s.answer));
+                for alt in s.alt_answers {
+                    targets.insert(normalize_jp(alt));
+                }
+            }
+        }
+        let current: BTreeSet<String> = known_incorrect_pairs()
+            .iter()
+            .map(|(_, c)| c.clone())
+            .filter(|c| !targets.contains(c))
+            .collect();
+        let baseline: BTreeSet<String> = include_str!("../tests/fixtures/known_incorrect_orphan_baseline.txt")
+            .lines()
+            .map(str::trim)
+            .filter(|l| !l.is_empty() && !l.starts_with('#'))
+            .map(String::from)
+            .collect();
+        let new: Vec<&String> = current.difference(&baseline).collect();
+        let stale: Vec<&String> = baseline.difference(&current).collect();
+        assert!(
+            new.is_empty(),
+            "new known_incorrect orphans (correct form matches no seed sentence answer/alt); add a seed sentence/alt or fix the pair: {new:?}"
+        );
+        assert!(
+            stale.is_empty(),
+            "stale entries in tests/fixtures/known_incorrect_orphan_baseline.txt; remove them from the baseline: {stale:?}"
+        );
+    }
 
     #[test]
     fn test_srs_promotion_and_burn() {

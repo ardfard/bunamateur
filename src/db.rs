@@ -102,6 +102,7 @@ impl AppState {
         cipher: TokenCipher,
         security: SecurityConfig,
     ) -> Result<Self> {
+        crate::srs::init_known_incorrect()?;
         run_migrations(&pool).await?;
         seed_content(&pool).await?;
         if let Err(e) = reset_stale_wk_running_jobs(&pool).await {
