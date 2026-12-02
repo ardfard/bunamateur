@@ -7,6 +7,7 @@ use crate::auth::{
 };
 use crate::db::{
     AppState, CreateUserError, GoogleUpsertError, GrammarMutationError, ImportProgressError,
+    SubmitOutcome,
     analyze_reading_text, build_review_queue, cancel_wanikani_sync_job,
     complete_onboarding as db_complete_onboarding, compute_dashboard, compute_study_analytics,
     consume_email_verification_token, consume_password_reset_token,
@@ -245,6 +246,19 @@ fn err_response(
     msg: impl Into<String>,
 ) -> (StatusCode, Json<serde_json::Value>) {
     (status, Json(json!({ "error": msg.into() })))
+}
+
+/// 409 for starting a point whose curriculum prerequisites are not yet at Guru I.
+fn locked_response(
+    missing: Vec<crate::gating::MissingPrereq>,
+) -> (StatusCode, Json<serde_json::Value>) {
+    (
+        StatusCode::CONFLICT,
+        Json(json!({
+            "error": "This grammar point unlocks when its prerequisites reach Guru.",
+            "missing_prereqs": missing,
+        })),
+    )
 }
 
 fn internal_err(
@@ -762,8 +776,16 @@ async fn submit_review(
     )
     .await
     {
-        Ok(Some(v)) => v,
-        Ok(None) => return err_response(StatusCode::NOT_FOUND, "Grammar point not found"),
+        Ok(SubmitOutcome::Applied {
+            prev_srs,
+            prev_ghost,
+            transition,
+            log_id,
+        }) => (prev_srs, prev_ghost, transition, log_id),
+        Ok(SubmitOutcome::NotFound) => {
+            return err_response(StatusCode::NOT_FOUND, "Grammar point not found");
+        }
+        Ok(SubmitOutcome::Locked(missing)) => return locked_response(missing),
         Err(e) => return internal_err("submit_review.transaction", e),
     };
 
@@ -852,6 +874,7 @@ async fn undo_review(
             "Review log or grammar point not found",
         ),
         Err(GrammarMutationError::InvalidInput(msg)) => err_response(StatusCode::BAD_REQUEST, msg),
+        Err(GrammarMutationError::Locked(missing)) => locked_response(missing),
         Err(GrammarMutationError::Other(e)) => internal_err("undo_review", e),
     }
 }
@@ -876,6 +899,7 @@ async fn start_lesson(
             err_response(StatusCode::NOT_FOUND, "Grammar point not found")
         }
         Err(GrammarMutationError::InvalidInput(msg)) => err_response(StatusCode::BAD_REQUEST, msg),
+        Err(GrammarMutationError::Locked(missing)) => locked_response(missing),
         Err(GrammarMutationError::Other(e)) => internal_err("start_lesson", e),
     }
 }
@@ -1078,6 +1102,7 @@ async fn update_grammar_notes(
             err_response(StatusCode::NOT_FOUND, "Grammar point not found")
         }
         Err(GrammarMutationError::InvalidInput(msg)) => err_response(StatusCode::BAD_REQUEST, msg),
+        Err(GrammarMutationError::Locked(missing)) => locked_response(missing),
         Err(GrammarMutationError::Other(e)) => internal_err("update_grammar_notes", e),
     }
 }

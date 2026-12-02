@@ -530,6 +530,22 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .error_for_status()
         .unwrap();
 
+    // Gating: te-iru has curriculum prerequisites. Mark them as having reached Guru for user A
+    // (sticky max_srs_stage only, so srs_stage / total_learned stay untouched).
+    sqlx::query(
+        "INSERT INTO user_progress (user_id, grammar_id, srs_stage, max_srs_stage)
+         SELECT $1, p.id, 0, 5
+         FROM grammar_points g
+         JOIN grammar_points p ON p.slug = ANY(g.prerequisites)
+         WHERE g.id = $2
+         ON CONFLICT (user_id, grammar_id) DO UPDATE SET max_srs_stage = 5",
+    )
+    .bind(user_a_id)
+    .bind(first_gid)
+    .execute(&pool)
+    .await
+    .unwrap();
+
     client_a
         .post(format!("{}/lessons/start", base))
         .header("X-CSRF-Token", &csrf_a)
@@ -758,7 +774,12 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     let dash_b = compute_dashboard(&pool, user_b_id).await.unwrap();
     assert_eq!(dash_a.total_learned, 1);
     assert_eq!(dash_b.total_learned, 0);
-    assert_eq!(dash_b.lessons_available as usize, expected_grammar.len());
+    // Gating: fresh user sees only unlocked new points; locked ones are counted separately.
+    assert_eq!(
+        (dash_b.lessons_available + dash_b.locked_lessons) as usize,
+        expected_grammar.len()
+    );
+    assert!(dash_b.lessons_available > 0);
     assert!(!dash_b.onboarding.completed);
 
     let n4_grammar = list_grammar_summaries(&pool, user_a_id, Some("N4"), None, None, None)

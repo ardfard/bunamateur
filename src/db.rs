@@ -2072,6 +2072,7 @@ pub async fn list_grammar_summaries(
     study_path_filter: Option<&str>,
 ) -> Result<Vec<GrammarPointSummary>> {
     let known_kanji = load_known_kanji(pool, user_id).await?;
+    let gating = load_gating_context(pool, user_id).await?;
 
     let rows: Vec<GrammarSummaryRow> = sqlx::query_as(
         "SELECT g.id, g.slug, g.title, g.reading, g.meaning, g.jlpt_level, g.study_path, g.structure,
@@ -2141,6 +2142,11 @@ pub async fn list_grammar_summaries(
 
         let (wk_known, wk_total, wk_pct, _) =
             compute_kanji_readiness(&row.combined_sentences, &known_kanji);
+        let gate = if row.srs_stage == 0 {
+            gating.status_for(row.id)
+        } else {
+            crate::gating::UnlockStatus::Unlocked
+        };
 
         items.push(GrammarPointSummary {
             id: row.id,
@@ -2162,6 +2168,8 @@ pub async fn list_grammar_summaries(
             unit_id: row.unit_id,
             unit_title: row.unit_title,
             sort_order: row.sort_order,
+            locked: gate.is_locked(),
+            missing_prereqs: gate.missing().to_vec(),
         });
     }
 
@@ -2267,6 +2275,11 @@ pub async fn get_grammar_detail(
         .collect::<Vec<_>>()
         .join(" ");
     let (wk_known, wk_total, wk_pct, _) = compute_kanji_readiness(&combined, &known_kanji);
+    let gate = if row.srs_stage == 0 {
+        load_gating_context(pool, user_id).await?.status_for(row.id)
+    } else {
+        crate::gating::UnlockStatus::Unlocked
+    };
 
     Ok(Some(GrammarPointDetail {
         id: row.id,
@@ -2294,6 +2307,8 @@ pub async fn get_grammar_detail(
         wk_known_kanji: wk_known,
         wk_total_kanji: wk_total,
         lesson: row.lesson.map(|j| j.0),
+        locked: gate.is_locked(),
+        missing_prereqs: gate.missing().to_vec(),
     }))
 }
 
@@ -2301,6 +2316,8 @@ pub async fn get_grammar_detail(
 pub enum GrammarMutationError {
     NotFound,
     InvalidInput(String),
+    /// Unstarted point whose curriculum prerequisites are not yet at Guru I.
+    Locked(Vec<crate::gating::MissingPrereq>),
     Other(anyhow::Error),
 }
 
@@ -2309,6 +2326,9 @@ impl std::fmt::Display for GrammarMutationError {
         match self {
             Self::NotFound => write!(f, "Grammar point not found"),
             Self::InvalidInput(msg) => write!(f, "{msg}"),
+            Self::Locked(_) => {
+                write!(f, "Grammar point is locked until its prerequisites reach Guru")
+            }
             Self::Other(err) => write!(f, "{err}"),
         }
     }
@@ -2411,6 +2431,24 @@ pub async fn start_lesson(
     grammar_id: i64,
     next_due: DateTime<Utc>,
 ) -> std::result::Result<(), GrammarMutationError> {
+    // Gating applies only to starting an unstarted (stage 0) point.
+    let current: Option<i32> = sqlx::query_scalar(
+        "SELECT srs_stage FROM user_progress WHERE user_id = $1 AND grammar_id = $2",
+    )
+    .bind(user_id)
+    .bind(grammar_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(|e| GrammarMutationError::Other(e.into()))?;
+    if current.unwrap_or(0) == 0 {
+        let ctx = load_gating_context(pool, user_id)
+            .await
+            .map_err(GrammarMutationError::Other)?;
+        if let crate::gating::UnlockStatus::Locked { missing } = ctx.status_for(grammar_id) {
+            return Err(GrammarMutationError::Locked(missing));
+        }
+    }
+
     let res = sqlx::query(
         "INSERT INTO user_progress (user_id, grammar_id, srs_stage, next_review_at)
          VALUES ($1, $2, 1, $3)
@@ -2466,6 +2504,20 @@ pub async fn get_user_progress_stages(
     Ok(row)
 }
 
+/// Result of [`submit_review_transaction`].
+pub enum SubmitOutcome {
+    /// The grammar point does not exist.
+    NotFound,
+    /// An unstarted point whose prerequisites are not yet at Guru I; nothing was written.
+    Locked(Vec<crate::gating::MissingPrereq>),
+    Applied {
+        prev_srs: i32,
+        prev_ghost: i32,
+        transition: SrsTransition,
+        log_id: i64,
+    },
+}
+
 /// Serializes concurrent updates on `(user_id, grammar_id)` via `SELECT ... FOR UPDATE` inside a
 /// single SQL transaction so overlapping review submissions cannot cause lost SRS updates.
 /// Note: this prevents concurrent lost updates rather than providing idempotency against
@@ -2479,7 +2531,7 @@ pub async fn submit_review_transaction(
     is_ghost: bool,
     correct: bool,
     now: DateTime<Utc>,
-) -> Result<Option<(i32, i32, SrsTransition, i64)>> {
+) -> Result<SubmitOutcome> {
     let mut tx = pool.begin().await?;
 
     let grammar_exists: bool =
@@ -2489,7 +2541,7 @@ pub async fn submit_review_transaction(
             .await?;
     if !grammar_exists {
         let _ = tx.rollback().await;
-        return Ok(None);
+        return Ok(SubmitOutcome::NotFound);
     }
 
     // Ensure the row exists before locking so concurrent first-time submits serialize cleanly.
@@ -2513,6 +2565,16 @@ pub async fn submit_review_transaction(
     .bind(grammar_id)
     .fetch_one(&mut *tx)
     .await?;
+
+    // Gating: a lesson/review answer on an unstarted point would start it (stage 0 -> 1).
+    if prev_srs == 0 && !is_ghost && (mode == "lesson" || mode == "review") {
+        let ctx = load_gating_context(&mut *tx, user_id).await?;
+        if let crate::gating::UnlockStatus::Locked { missing } = ctx.status_for(grammar_id) {
+            // Rolling back also discards the placeholder progress row inserted above.
+            let _ = tx.rollback().await;
+            return Ok(SubmitOutcome::Locked(missing));
+        }
+    }
 
     let raw_intensity: Option<String> =
         sqlx::query_scalar("SELECT ghost_intensity FROM users WHERE id = $1")
@@ -2593,7 +2655,12 @@ pub async fn submit_review_transaction(
     .await?;
 
     tx.commit().await?;
-    Ok(Some((prev_srs, prev_ghost, transition, log_id)))
+    Ok(SubmitOutcome::Applied {
+        prev_srs,
+        prev_ghost,
+        transition,
+        log_id,
+    })
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -2895,6 +2962,11 @@ pub async fn build_review_queue(
             .bind(&settings.preferred_study_path)
             .fetch_all(pool)
             .await?;
+            let ctx = load_gating_context(pool, user_id).await?;
+            let rows: Vec<QueueGrammarRow> = rows
+                .into_iter()
+                .filter(|r| !ctx.status_for(r.id).is_locked())
+                .collect();
             accept(rows, |_| false, "lesson");
         }
         "cram" => {
@@ -4046,15 +4118,21 @@ pub async fn compute_dashboard(pool: &PgPool, user_id: i64) -> Result<DashboardS
         (regular, ghost)
     };
 
-    let lessons_available: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*)
+    let new_ids: Vec<i64> = sqlx::query_scalar(
+        "SELECT g.id
          FROM grammar_points g
          LEFT JOIN user_progress p ON p.grammar_id = g.id AND p.user_id = $1
          WHERE COALESCE(p.srs_stage, 0) = 0",
     )
     .bind(user_id)
-    .fetch_one(pool)
+    .fetch_all(pool)
     .await?;
+    let gating = load_gating_context(pool, user_id).await?;
+    let locked_lessons = new_ids
+        .iter()
+        .filter(|id| gating.status_for(**id).is_locked())
+        .count() as i64;
+    let lessons_available = new_ids.len() as i64 - locked_lessons;
 
     let total_learned: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM user_progress WHERE user_id = $1 AND srs_stage > 0",
@@ -4293,6 +4371,7 @@ pub async fn compute_dashboard(pool: &PgPool, user_id: i64) -> Result<DashboardS
         reviews_due: (regular_due + ghost_due) as i32,
         ghost_reviews_due: ghost_due as i32,
         lessons_available: lessons_available as i32,
+        locked_lessons: locked_lessons as i32,
         total_learned: total_learned as i32,
         total_grammar: total_grammar as i32,
         accuracy_7d,

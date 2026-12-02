@@ -660,6 +660,8 @@ fn test_lesson_loader_validator_and_api_json_shape() {
         wk_known_kanji: 0,
         wk_total_kanji: 0,
         lesson: Some(te.clone()),
+        locked: false,
+        missing_prereqs: vec![],
     };
     let detail_json = serde_json::to_value(&detail).unwrap();
     assert!(detail_json.get("lesson").is_some());
