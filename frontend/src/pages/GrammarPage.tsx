@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Ghost, Search, AlertCircle, RefreshCw } from 'lucide-react'
 import { api } from '../api'
 import type { GrammarPointSummary } from '../types'
+import { lockedMessage } from '../utils/gating'
 import { playSfx } from '../utils/sfx'
 
 interface GrammarPageProps {
@@ -245,12 +246,13 @@ export const GrammarPage: React.FC<GrammarPageProps> = ({
                 style={{ borderColor: 'var(--border-subtle)' }}
               >
                 <span
+                  title={g.locked ? lockedMessage(g.missing_prereqs) : undefined}
                   style={{
                     color: g.srs_stage > 0 ? 'var(--accent-matcha)' : 'var(--text-muted)',
                     fontWeight: 600,
                   }}
                 >
-                  {g.srs_label}
+                  {g.locked ? '🔒 Locked' : g.srs_label}
                 </span>
                 <span style={{ color: 'var(--wk-pink)', fontWeight: 600 }}>
                   {g.wk_total_kanji > 0 ? `${g.wk_readiness_pct}% WK Kanji` : g.study_path}

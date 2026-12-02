@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { BookOpen, RotateCcw, Save, Volume2, X, AlertTriangle, GitCompare } from 'lucide-react'
-import { api } from '../api'
-import type { FuriganaMode, GrammarPointDetail } from '../types'
+import { BookOpen, RotateCcw, Save, Volume2, X, AlertTriangle, GitCompare, Lock } from 'lucide-react'
+import { api, ApiError } from '../api'
+import type { FuriganaMode, GrammarPointDetail, MissingPrereq } from '../types'
+import { lockedMessage } from '../utils/gating'
 import { RubyText } from '../utils/furigana'
 import { playSfx } from '../utils/sfx'
 import { playSentenceAudio, stopJapaneseAudio } from '../utils/speech'
@@ -148,8 +149,13 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
       playSfx('save')
       onChanged()
       toast.success(`Added "${targetTitle}" to your review queue.`)
-    } catch {
+    } catch (err) {
       if (activeGrammarIdRef.current !== targetId) return
+      if (err instanceof ApiError && err.status === 409) {
+        const missing = (err.data as { missing_prereqs?: MissingPrereq[] } | undefined)?.missing_prereqs ?? []
+        toast.error(lockedMessage(missing))
+        return
+      }
       toast.error('Could not add grammar point to review queue.')
     }
   }
@@ -498,14 +504,22 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <div className="flex items-center gap-2">
                   {detail.srs_stage === 0 ? (
-                    <button
-                      onClick={handleEnroll}
-                      className="btn-tactile flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer"
-                      style={{ backgroundColor: 'var(--accent-indigo)' }}
-                    >
-                      <BookOpen className="h-3.5 w-3.5" />
-                      Add to Review Queue
-                    </button>
+                    <div className="flex flex-col gap-1">
+                      <button
+                        onClick={handleEnroll}
+                        disabled={detail.locked}
+                        className="btn-tactile flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                        style={{ backgroundColor: 'var(--accent-indigo)' }}
+                      >
+                        {detail.locked ? <Lock className="h-3.5 w-3.5" /> : <BookOpen className="h-3.5 w-3.5" />}
+                        {detail.locked ? 'Locked' : 'Add to Review Queue'}
+                      </button>
+                      {detail.locked && (
+                        <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                          {lockedMessage(detail.missing_prereqs)}
+                        </span>
+                      )}
+                    </div>
                   ) : (
                     <button
                       onClick={handleReset}

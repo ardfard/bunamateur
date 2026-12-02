@@ -621,6 +621,7 @@ export const App: React.FC = () => {
               knownKanji={knownKanji}
               highlightKnown={stats?.wanikani.highlight_known_kanji ?? true}
               onSessionComplete={handleRefreshAll}
+              lockedLessons={stats?.locked_lessons ?? 0}
             />
           )}
 

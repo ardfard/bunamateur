@@ -223,7 +223,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             style={{ backgroundColor: 'var(--accent-indigo)' }}
           >
             <BookOpen className="h-4 w-4" />
-            <span>Learn New ({stats.lessons_available})</span>
+            <span>
+              Learn New ({stats.lessons_available})
+              {stats.locked_lessons > 0 && (
+                <span className="ml-1 text-xs opacity-75">· {stats.locked_lessons} waiting on prerequisites</span>
+              )}
+            </span>
           </button>
 
           {stats.ghost_reviews_due > 0 && (

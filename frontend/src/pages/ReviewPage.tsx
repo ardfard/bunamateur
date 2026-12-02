@@ -46,6 +46,7 @@ interface ReviewPageProps {
   knownKanji: Set<string>
   highlightKnown: boolean
   onSessionComplete: () => void
+  lockedLessons: number
 }
 
 const IME_CYCLE: ImeMode[] = ['hiragana', 'katakana', 'off']
@@ -73,6 +74,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   knownKanji,
   highlightKnown,
   onSessionComplete,
+  lockedLessons,
 }) => {
   const { toast } = useToast()
 
@@ -768,7 +770,9 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
             <p className="max-w-md text-sm" style={{ color: 'var(--text-secondary)' }}>
               {sessionStats.total > 0
                 ? `You completed ${sessionStats.total} items with ${sessionAcc}% accuracy.`
-                : `No items currently queued in ${mode} mode.`}
+                : mode === 'lesson' && lockedLessons > 0
+                  ? `${lockedLessons} points are waiting on prerequisites — keep reviewing to unlock them.`
+                  : `No items currently queued in ${mode} mode.`}
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <button
