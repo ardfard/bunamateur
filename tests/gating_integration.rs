@@ -1,8 +1,9 @@
 use bunamateur::db::{
-    GrammarMutationError, SubmitOutcome, build_review_queue, compute_dashboard,
-    load_gating_context, reset_grammar_progress, run_migrations, seed_content, start_lesson,
-    submit_review_transaction,
+    GrammarMutationError, SubmitOutcome, build_review_queue, complete_onboarding,
+    compute_dashboard, load_gating_context, reset_grammar_progress, run_migrations, seed_content,
+    start_lesson, submit_review_transaction,
 };
+use bunamateur::models::CompleteOnboardingRequest;
 use chrono::Utc;
 use sqlx::{PgPool, postgres::PgPoolOptions};
 
@@ -228,4 +229,131 @@ async fn test_curriculum_gating_end_to_end() {
         .await
         .unwrap();
     assert!(queue.iter().all(|q| q.grammar_id != other_dep));
+
+    // --- Placement: self-assessed known prerequisites unlock their dependents ---
+    let placed = insert_user(&pool, "placed").await;
+    let (p_dep, _p_slug, p_prereq) = pick_gated_pair(&pool).await;
+    assert!(
+        load_gating_context(&pool, placed)
+            .await
+            .unwrap()
+            .status_for(p_dep)
+            .is_locked(),
+        "before placement the dependent is locked"
+    );
+    complete_onboarding(
+        &pool,
+        placed,
+        &CompleteOnboardingRequest {
+            study_path: "JLPT Core".to_string(),
+            placement_jlpt: "N5".to_string(),
+            daily_goal: Some(20),
+            known_grammar_ids: vec![p_prereq],
+        },
+    )
+    .await
+    .unwrap();
+    let placed_max: i32 = sqlx::query_scalar(
+        "SELECT max_srs_stage FROM user_progress WHERE user_id=$1 AND grammar_id=$2",
+    )
+    .bind(placed)
+    .bind(p_prereq)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(placed_max, 5, "placement marks known points at Guru I");
+    assert!(
+        !load_gating_context(&pool, placed)
+            .await
+            .unwrap()
+            .status_for(p_dep)
+            .is_locked(),
+        "placement-known prerequisite unlocks the dependent"
+    );
+    let p_dep_has_sentences: bool =
+        sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM grammar_sentences WHERE grammar_id = $1)")
+            .bind(p_dep)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    if p_dep_has_sentences {
+        let queue = build_review_queue(&pool, placed, "lesson", None, 10_000)
+            .await
+            .unwrap();
+        assert!(
+            queue.iter().any(|q| q.grammar_id == p_dep),
+            "unlocked dependent is offered in Learn New"
+        );
+    } else {
+        eprintln!("placement: dependent {p_dep} has no sentences; asserted unlock only");
+    }
+
+    // --- Content check: no point is permanently locked ---
+    // Simulate a learner who gurus everything Learn New offers until nothing is left.
+    let learner = insert_user(&pool, "learner").await;
+    let mut rounds = 0;
+    loop {
+        let queue = build_review_queue(&pool, learner, "lesson", None, 10_000)
+            .await
+            .unwrap();
+        if queue.is_empty() {
+            break;
+        }
+        rounds += 1;
+        assert!(
+            rounds <= 200,
+            "learner simulation did not converge within 200 rounds"
+        );
+        let ids: std::collections::BTreeSet<i64> = queue.iter().map(|q| q.grammar_id).collect();
+        for gid in ids {
+            set_stage(&pool, learner, gid, 5).await;
+        }
+    }
+    let dash = compute_dashboard(&pool, learner).await.unwrap();
+    assert_eq!(
+        dash.locked_lessons, 0,
+        "every point must eventually unlock (no unsatisfiable prerequisite chains)"
+    );
+    if dash.lessons_available > 0 {
+        eprintln!(
+            "learner: {} unlocked stage-0 point(s) never queued (no sentences) after {rounds} rounds",
+            dash.lessons_available
+        );
+    }
+
+    // --- Migration 0013 backfill: max_srs_stage = GREATEST(max_srs_stage, srs_stage) ---
+    let bf_user = insert_user(&pool, "backfill").await;
+    set_stage(&pool, bf_user, prereq_id, 1).await;
+    sqlx::query("ALTER TABLE user_progress DISABLE TRIGGER trg_user_progress_max_srs_stage")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let simulate = sqlx::query(
+        "UPDATE user_progress SET srs_stage = 7, max_srs_stage = 0
+         WHERE user_id = $1 AND grammar_id = $2",
+    )
+    .bind(bf_user)
+    .bind(prereq_id)
+    .execute(&pool)
+    .await;
+    let backfill =
+        sqlx::query("UPDATE user_progress SET max_srs_stage = GREATEST(max_srs_stage, srs_stage)")
+            .execute(&pool)
+            .await;
+    // Re-enable before any assertion can fail.
+    sqlx::query("ALTER TABLE user_progress ENABLE TRIGGER trg_user_progress_max_srs_stage")
+        .execute(&pool)
+        .await
+        .unwrap();
+    simulate.unwrap();
+    backfill.unwrap();
+    let bf_max: i32 = sqlx::query_scalar(
+        "SELECT max_srs_stage FROM user_progress WHERE user_id=$1 AND grammar_id=$2",
+    )
+    .bind(bf_user)
+    .bind(prereq_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(bf_max, 7, "backfill raises max_srs_stage to srs_stage");
 }
