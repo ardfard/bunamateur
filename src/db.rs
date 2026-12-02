@@ -5,6 +5,7 @@ use crate::curriculum::{PointKind, PointStatus, validate_lesson_related_order};
 use crate::email::{
     DEFAULT_APP_PUBLIC_URL, DEFAULT_EMAIL_FROM, DynEmailSender, NoopLogEmailSender,
 };
+use crate::gating::{GatingContext, PrereqState};
 use crate::lesson::{GrammarLesson, load_embedded_lessons};
 use crate::models::{
     AccountProfileResponse, AccountSessionInfo, AuthUserInfo, CompleteOnboardingRequest,
@@ -2351,6 +2352,7 @@ pub async fn reset_grammar_progress(pool: &PgPool, user_id: i64, grammar_id: i64
     sqlx::query(
         "UPDATE user_progress
          SET srs_stage = 0,
+             max_srs_stage = 0,
              next_review_at = NULL,
              ghost_level = 0,
              ghost_due_at = NULL,
@@ -2362,6 +2364,45 @@ pub async fn reset_grammar_progress(pool: &PgPool, user_id: i64, grammar_id: i64
     .execute(pool)
     .await?;
     Ok(())
+}
+
+#[derive(FromRow)]
+struct GatingRow {
+    id: i64,
+    slug: String,
+    title: String,
+    prerequisites: Vec<String>,
+    max_srs_stage: i32,
+}
+
+/// Loads every grammar point's prerequisites plus the user's highest-ever stage per slug.
+pub async fn load_gating_context<'e, E>(executor: E, user_id: i64) -> Result<GatingContext>
+where
+    E: sqlx::PgExecutor<'e>,
+{
+    let rows: Vec<GatingRow> = sqlx::query_as(
+        "SELECT g.id, g.slug, g.title, g.prerequisites,
+                COALESCE(p.max_srs_stage, 0) AS max_srs_stage
+         FROM grammar_points g
+         LEFT JOIN user_progress p ON p.grammar_id = g.id AND p.user_id = $1",
+    )
+    .bind(user_id)
+    .fetch_all(executor)
+    .await?;
+    let mut ctx = GatingContext::default();
+    for r in rows {
+        if !r.prerequisites.is_empty() {
+            ctx.prereqs_by_id.insert(r.id, r.prerequisites);
+        }
+        ctx.states.insert(
+            r.slug,
+            PrereqState {
+                title: r.title,
+                max_srs_stage: r.max_srs_stage,
+            },
+        );
+    }
+    Ok(ctx)
 }
 
 pub async fn start_lesson(
