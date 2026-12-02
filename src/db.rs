@@ -1,8 +1,7 @@
 use crate::audio::{AudioConfig, AudioService};
 use crate::crypto::TokenCipher;
-use crate::curriculum::{
-    PointKind, PointStatus, load_and_validate_curriculum, validate_lesson_related_order,
-};
+use crate::curriculum::{PointKind, PointStatus, validate_lesson_related_order};
+use crate::curriculum::Curriculum;
 use crate::email::{
     DEFAULT_APP_PUBLIC_URL, DEFAULT_EMAIL_FROM, DynEmailSender, NoopLogEmailSender,
 };
@@ -350,17 +349,30 @@ pub fn compute_curriculum_checksum_with(curriculum_json: &str) -> (String, i32, 
     (hex::encode(hasher.finalize()), all.len() as i32, total_sentences)
 }
 
+const SEED_ADVISORY_LOCK_KEY: i64 = 0x6275_6e61_6d61_7465; // "bunamate"
+
 /// Idempotently upserts shared static curriculum content (grammar points, sentences,
 /// reading passages, conjugation drills) with version & checksum tracking, without
 /// touching any user-scoped tables.
 pub async fn seed_content(pool: &PgPool) -> Result<()> {
+    let curriculum = crate::curriculum::load_curriculum()?;
+    seed_content_with_curriculum(pool, &curriculum).await
+}
+
+/// Seeds shared content using the given curriculum (validated first). Tests inject modified curricula.
+pub async fn seed_content_with_curriculum(pool: &PgPool, curriculum: &Curriculum) -> Result<()> {
     let all_grammar = all_seed_grammar();
     let seeded_slugs: HashSet<&str> = all_grammar.iter().map(|g| g.slug).collect();
-    let curriculum = load_and_validate_curriculum(&seeded_slugs)
-        .context("Curriculum validation failed during seed_content")?;
+    if let Err(errors) = crate::curriculum::validate_curriculum(curriculum, &seeded_slugs) {
+        anyhow::bail!(
+            "Curriculum validation failed during seed_content ({} error(s)):\n{}",
+            errors.len(),
+            errors.join("\n")
+        );
+    }
     let (checksum, item_count, sentence_count) = compute_curriculum_checksum();
     let lessons = load_embedded_lessons().context("Failed to load embedded grammar lessons")?;
-    if let Err(errors) = validate_lesson_related_order(&curriculum, &lessons) {
+    if let Err(errors) = validate_lesson_related_order(curriculum, &lessons) {
         anyhow::bail!(
             "Lesson related-order validation failed ({} error(s)):\n{}",
             errors.len(),
@@ -369,6 +381,10 @@ pub async fn seed_content(pool: &PgPool) -> Result<()> {
     }
 
     let mut tx = pool.begin().await?;
+    sqlx::query("SELECT pg_advisory_xact_lock($1)")
+        .bind(SEED_ADVISORY_LOCK_KEY)
+        .execute(&mut *tx)
+        .await?;
 
     for g in &all_grammar {
         let patterns: Vec<String> = g.match_patterns.iter().map(|s| (*s).to_string()).collect();
@@ -448,8 +464,7 @@ pub async fn seed_content(pool: &PgPool) -> Result<()> {
 
     // Second pass: upsert curriculum units and attach metadata to existing grammar rows.
     //
-    // When gating lands, a prerequisite slug with no grammar_points row (planned)
-    // counts as met; once that slug's row is seeded, it gates normally.
+    // Gating: a prerequisite slug with no grammar_points row (planned) counts as met; see src/gating.rs.
     for unit in &curriculum.units {
         sqlx::query(
             "INSERT INTO units (id, n, level, title, goal, sort_order)
@@ -524,6 +539,13 @@ pub async fn seed_content(pool: &PgPool) -> Result<()> {
         .execute(&mut *tx)
         .await?;
     }
+
+    // Remove units no longer present in the curriculum (after placement/unplacing so no FK refs remain).
+    let unit_ids: Vec<&str> = curriculum.units.iter().map(|u| u.id.as_str()).collect();
+    sqlx::query("DELETE FROM units WHERE NOT (id = ANY($1))")
+        .bind(&unit_ids)
+        .execute(&mut *tx)
+        .await?;
 
     // Also sync `jlpt_level` for sketch.existing points so every grammar_points row stays aligned
     // with `content/curriculum.json` even before full units exist for N2/N1.
