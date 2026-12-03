@@ -1,6 +1,5 @@
 use crate::audio::{AudioConfig, AudioService};
 use crate::crypto::TokenCipher;
-use crate::curriculum::Curriculum;
 use crate::curriculum::{PointKind, PointStatus, validate_lesson_related_order};
 use crate::email::{
     DEFAULT_APP_PUBLIC_URL, DEFAULT_EMAIL_FROM, DynEmailSender, NoopLogEmailSender,
@@ -360,12 +359,13 @@ const SEED_ADVISORY_LOCK_KEY: i64 = 0x6275_6e61_6d61_7465; // "bunamate"
 /// reading passages, conjugation drills) with version & checksum tracking, without
 /// touching any user-scoped tables.
 pub async fn seed_content(pool: &PgPool) -> Result<()> {
-    let curriculum = crate::curriculum::load_curriculum()?;
-    seed_content_with_curriculum(pool, &curriculum).await
+    seed_content_with_curriculum_json(pool, crate::curriculum::curriculum_json()).await
 }
 
-/// Seeds shared content using the given curriculum (validated first). Tests inject modified curricula.
-pub async fn seed_content_with_curriculum(pool: &PgPool, curriculum: &Curriculum) -> Result<()> {
+/// Seeds shared content from the given curriculum JSON (parsed and validated first). The recorded
+/// checksum covers these exact bytes, so injected curricula (tests) get their own checksum.
+pub async fn seed_content_with_curriculum_json(pool: &PgPool, curriculum_json: &str) -> Result<()> {
+    let curriculum = &crate::curriculum::parse_curriculum(curriculum_json)?;
     let all_grammar = all_seed_grammar();
     let seeded_slugs: HashSet<&str> = all_grammar.iter().map(|g| g.slug).collect();
     if let Err(errors) = crate::curriculum::validate_curriculum(curriculum, &seeded_slugs) {
@@ -375,7 +375,7 @@ pub async fn seed_content_with_curriculum(pool: &PgPool, curriculum: &Curriculum
             errors.join("\n")
         );
     }
-    let (checksum, item_count, sentence_count) = compute_curriculum_checksum();
+    let (checksum, item_count, sentence_count) = compute_curriculum_checksum_with(curriculum_json);
     let lessons = load_embedded_lessons().context("Failed to load embedded grammar lessons")?;
     if let Err(errors) = validate_lesson_related_order(curriculum, &lessons) {
         anyhow::bail!(
@@ -542,8 +542,18 @@ pub async fn seed_content_with_curriculum(pool: &PgPool, curriculum: &Curriculum
         .await?;
     }
 
-    // Remove units no longer present in the curriculum (after placement/unplacing so no FK refs remain).
+    // Remove units no longer present in the curriculum. First unplace any remaining row that still
+    // points at a removed unit (e.g. a retired grammar point no longer in the seed set), so the
+    // DELETE cannot hit the grammar_points.unit_id foreign key.
     let unit_ids: Vec<&str> = curriculum.units.iter().map(|u| u.id.as_str()).collect();
+    sqlx::query(
+        "UPDATE grammar_points
+         SET unit_id = NULL, sort_order = NULL, prerequisites = '{}', kind = 'point'
+         WHERE unit_id IS NOT NULL AND NOT (unit_id = ANY($1))",
+    )
+    .bind(&unit_ids)
+    .execute(&mut *tx)
+    .await?;
     sqlx::query("DELETE FROM units WHERE NOT (id = ANY($1))")
         .bind(&unit_ids)
         .execute(&mut *tx)
@@ -890,11 +900,32 @@ pub async fn upsert_google_user(
         .await
         .map_err(|e| GoogleUpsertError::Other(e.into()))?;
 
-        if let Some(linked_sub) = existing_google_sub
-            && linked_sub != profile.sub
-        {
-            let _ = tx.rollback().await;
-            return Err(GoogleUpsertError::IdentityConflict);
+        match existing_google_sub.as_deref() {
+            Some(linked_sub) if linked_sub != profile.sub => {
+                let _ = tx.rollback().await;
+                return Err(GoogleUpsertError::IdentityConflict);
+            }
+            Some(_) => {
+                // Already linked to this same Google account: a concurrent callback committed the
+                // link while we waited on the row lock. Refresh it like step 1 and stop, skipping
+                // the link/neutralize path (which would otherwise fail or drop fresh sessions).
+                sqlx::query(
+                    "UPDATE oauth_identities
+                     SET email = $2, avatar_url = $3, updated_at = NOW()
+                     WHERE provider = 'google' AND provider_user_id = $1",
+                )
+                .bind(&profile.sub)
+                .bind(&profile.email)
+                .bind(profile.picture.as_deref())
+                .execute(&mut *tx)
+                .await
+                .map_err(|e| GoogleUpsertError::Other(e.into()))?;
+                tx.commit()
+                    .await
+                    .map_err(|e| GoogleUpsertError::Other(e.into()))?;
+                return Ok((user.into(), false));
+            }
+            None => {}
         }
 
         // Pre-account takeover defense: if the existing local account's email was never verified,
@@ -1583,6 +1614,15 @@ async fn spawn_wanikani_sync_job_inner(
     .await;
 
     tokio::spawn(async move {
+        // Releases the in-flight slot even if this task panics, and marks such a run failed, so a
+        // panic cannot block all future syncs for the user or leave the UI polling forever.
+        let mut slot_guard = WkSyncSlotGuard {
+            inflight: state.wk_sync_inflight.clone(),
+            pool: state.pool.clone(),
+            user_id,
+            gen_id,
+            finished: false,
+        };
         let result: Result<()> = async {
             let cursor = load_wanikani_sync_cursor(&state.pool, user_id).await?;
             let client = WaniKaniClient::new(state.wk_api_base_url.clone(), 500)?;
@@ -1673,9 +1713,56 @@ async fn spawn_wanikani_sync_job_inner(
         if matches!(inflight.get(&user_id), Some((active_gen, _)) if *active_gen == gen_id) {
             inflight.remove(&user_id);
         }
+        slot_guard.finished = true;
     });
 
     Ok(true)
+}
+
+/// Drop guard for a background WaniKani sync task. On normal completion (`finished`) it does
+/// nothing. If the task unwinds before finishing, it frees the user's in-flight slot (only if it
+/// still belongs to this generation) and records the run as failed.
+struct WkSyncSlotGuard {
+    inflight: WkSyncInflightMap,
+    pool: PgPool,
+    user_id: i64,
+    gen_id: u64,
+    finished: bool,
+}
+
+impl Drop for WkSyncSlotGuard {
+    fn drop(&mut self) {
+        if self.finished {
+            return;
+        }
+        let inflight = self.inflight.clone();
+        let pool = self.pool.clone();
+        let (user_id, gen_id) = (self.user_id, self.gen_id);
+        tokio::spawn(async move {
+            let owned = {
+                let mut map = inflight.lock().await;
+                if matches!(map.get(&user_id), Some((active_gen, _)) if *active_gen == gen_id) {
+                    map.remove(&user_id);
+                    true
+                } else {
+                    false
+                }
+            };
+            if owned {
+                tracing::error!(user_id, gen_id, "WaniKani background sync task aborted");
+                let _ = mark_wanikani_sync_progress(
+                    &pool,
+                    user_id,
+                    "failed",
+                    0,
+                    0,
+                    "WaniKani sync failed",
+                    Some("The sync stopped unexpectedly. Please try again."),
+                )
+                .await;
+            }
+        });
+    }
 }
 
 /// Spawns the periodic background worker that auto-syncs connected WaniKani users.
@@ -2434,42 +2521,71 @@ pub async fn start_lesson(
     grammar_id: i64,
     next_due: DateTime<Utc>,
 ) -> std::result::Result<(), GrammarMutationError> {
-    // Gating applies only to starting an unstarted (stage 0) point.
-    let current: Option<i32> = sqlx::query_scalar(
-        "SELECT srs_stage FROM user_progress WHERE user_id = $1 AND grammar_id = $2",
+    let other = |e: sqlx::Error| GrammarMutationError::Other(e.into());
+    // One transaction with the progress row locked, so a concurrent reset cannot slip between the
+    // stage check, the gating check, and the write.
+    let mut tx = pool.begin().await.map_err(other)?;
+
+    let grammar_exists: bool =
+        sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM grammar_points WHERE id = $1)")
+            .bind(grammar_id)
+            .fetch_one(&mut *tx)
+            .await
+            .map_err(other)?;
+    if !grammar_exists {
+        let _ = tx.rollback().await;
+        return Err(GrammarMutationError::NotFound);
+    }
+
+    sqlx::query(
+        "INSERT INTO user_progress (user_id, grammar_id)
+         VALUES ($1, $2)
+         ON CONFLICT (user_id, grammar_id) DO NOTHING",
     )
     .bind(user_id)
     .bind(grammar_id)
-    .fetch_optional(pool)
+    .execute(&mut *tx)
     .await
-    .map_err(|e| GrammarMutationError::Other(e.into()))?;
-    if current.unwrap_or(0) == 0 {
-        let ctx = load_gating_context(pool, user_id)
+    .map_err(other)?;
+
+    let current: i32 = sqlx::query_scalar(
+        "SELECT srs_stage FROM user_progress
+         WHERE user_id = $1 AND grammar_id = $2
+         FOR UPDATE",
+    )
+    .bind(user_id)
+    .bind(grammar_id)
+    .fetch_one(&mut *tx)
+    .await
+    .map_err(other)?;
+
+    // Gating applies only to starting an unstarted (stage 0) point.
+    if current == 0 {
+        let ctx = load_gating_context(&mut *tx, user_id)
             .await
             .map_err(GrammarMutationError::Other)?;
         if let crate::gating::UnlockStatus::Locked { missing } = ctx.status_for(grammar_id) {
+            // Rolling back also discards the placeholder progress row inserted above.
+            let _ = tx.rollback().await;
             return Err(GrammarMutationError::Locked(missing));
         }
     }
 
-    let res = sqlx::query(
-        "INSERT INTO user_progress (user_id, grammar_id, srs_stage, next_review_at)
-         VALUES ($1, $2, 1, $3)
-         ON CONFLICT (user_id, grammar_id) DO UPDATE SET
-             srs_stage = CASE WHEN user_progress.srs_stage = 0 THEN 1 ELSE user_progress.srs_stage END,
-             next_review_at = COALESCE(user_progress.next_review_at, EXCLUDED.next_review_at)",
+    sqlx::query(
+        "UPDATE user_progress SET
+             srs_stage = CASE WHEN srs_stage = 0 THEN 1 ELSE srs_stage END,
+             next_review_at = COALESCE(next_review_at, $3)
+         WHERE user_id = $1 AND grammar_id = $2",
     )
     .bind(user_id)
     .bind(grammar_id)
     .bind(next_due)
-    .execute(pool)
-    .await;
+    .execute(&mut *tx)
+    .await
+    .map_err(other)?;
 
-    match res {
-        Ok(_) => Ok(()),
-        Err(e) if is_pg_fk_violation(&e) => Err(GrammarMutationError::NotFound),
-        Err(e) => Err(GrammarMutationError::Other(e.into())),
-    }
+    tx.commit().await.map_err(other)?;
+    Ok(())
 }
 
 pub async fn get_sentence_answers(
@@ -2570,7 +2686,8 @@ pub async fn submit_review_transaction(
     .await?;
 
     // Gating: a lesson/review answer on an unstarted point would start it (stage 0 -> 1).
-    if prev_srs == 0 && !is_ghost && (mode == "lesson" || mode == "review") {
+    // Ghost submissions are gated too: an unstarted point has no legitimate ghost review.
+    if prev_srs == 0 && (mode == "lesson" || mode == "review") {
         let ctx = load_gating_context(&mut *tx, user_id).await?;
         if let crate::gating::UnlockStatus::Locked { missing } = ctx.status_for(grammar_id) {
             // Rolling back also discards the placeholder progress row inserted above.
@@ -2644,8 +2761,9 @@ pub async fn submit_review_transaction(
     }
 
     let log_id: i64 = sqlx::query_scalar(
-        "INSERT INTO review_logs (user_id, grammar_id, correct, mode, is_ghost, reviewed_at)
-         VALUES ($1, $2, $3, $4, $5, $6)
+        "INSERT INTO review_logs
+             (user_id, grammar_id, correct, mode, is_ghost, reviewed_at, previous_srs_stage, previous_ghost_level)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          RETURNING id",
     )
     .bind(user_id)
@@ -2654,6 +2772,8 @@ pub async fn submit_review_transaction(
     .bind(mode)
     .bind(is_ghost)
     .bind(now)
+    .bind(prev_srs)
+    .bind(prev_ghost)
     .fetch_one(&mut *tx)
     .await?;
 
@@ -2748,6 +2868,9 @@ pub async fn record_review_submission(
     Ok(log_id)
 }
 
+/// Undo one SRS-affecting review. The review log is single-use and must belong to the user and
+/// grammar point. The restored stages come from the log row, which the server wrote at review time.
+/// Client-supplied stages are only range-checked, so a client cannot write an arbitrary stage.
 pub async fn undo_review(
     pool: &PgPool,
     user_id: i64,
@@ -2767,6 +2890,43 @@ pub async fn undo_review(
             "previous_ghost_level must be between 0 and 4".to_string(),
         ));
     }
+    let Some(lid) = review_log_id else {
+        return Err(GrammarMutationError::InvalidInput(
+            "review_log_id is required".to_string(),
+        ));
+    };
+
+    let mut tx = pool
+        .begin()
+        .await
+        .map_err(|e| GrammarMutationError::Other(e.into()))?;
+
+    let row: Option<(bool, bool, Option<i32>, Option<i32>)> = sqlx::query_as(
+        "DELETE FROM review_logs
+         WHERE id = $1 AND user_id = $2 AND grammar_id = $3
+         RETURNING correct, is_ghost, previous_srs_stage, previous_ghost_level",
+    )
+    .bind(lid)
+    .bind(user_id)
+    .bind(grammar_id)
+    .fetch_optional(&mut *tx)
+    .await
+    .map_err(|e| GrammarMutationError::Other(e.into()))?;
+
+    // Refuse to mutate user_progress when the log matched 0 rows (nonexistent, belongs to another
+    // user/grammar, or already undone).
+    let Some((was_correct_log, was_ghost_log, stored_srs, stored_ghost)) = row else {
+        let _ = tx.rollback().await;
+        return Err(GrammarMutationError::NotFound);
+    };
+    // Logs written before previous state was recorded cannot be undone safely.
+    let (Some(previous_srs_stage), Some(previous_ghost_level)) = (stored_srs, stored_ghost) else {
+        let _ = tx.rollback().await;
+        return Err(GrammarMutationError::InvalidInput(
+            "This review can no longer be undone".to_string(),
+        ));
+    };
+    let deleted_log = Some((was_correct_log, was_ghost_log));
 
     let restore_due = if (1..=11).contains(&previous_srs_stage) {
         Some(now - Duration::minutes(1))
@@ -2775,35 +2935,6 @@ pub async fn undo_review(
     };
     let restore_ghost_due = if previous_ghost_level > 0 {
         Some(now - Duration::minutes(1))
-    } else {
-        None
-    };
-
-    let mut tx = pool
-        .begin()
-        .await
-        .map_err(|e| GrammarMutationError::Other(e.into()))?;
-
-    let deleted_log: Option<(bool, bool)> = if let Some(lid) = review_log_id {
-        let row: Option<(bool, bool)> = sqlx::query_as(
-            "DELETE FROM review_logs
-             WHERE id = $1 AND user_id = $2 AND grammar_id = $3
-             RETURNING correct, is_ghost",
-        )
-        .bind(lid)
-        .bind(user_id)
-        .bind(grammar_id)
-        .fetch_optional(&mut *tx)
-        .await
-        .map_err(|e| GrammarMutationError::Other(e.into()))?;
-
-        // Refuse to mutate user_progress when a review_log_id was supplied but matched 0 rows
-        // (nonexistent, belongs to another user/grammar, or already undone).
-        let Some(found) = row else {
-            let _ = tx.rollback().await;
-            return Err(GrammarMutationError::NotFound);
-        };
-        Some(found)
     } else {
         None
     };

@@ -436,6 +436,7 @@ export const App: React.FC = () => {
   if (user && resetFlow.active) {
     return (
       <AuthPage
+        key="auth-reset"
         darkMode={darkMode}
         onToggleDark={handleToggleDark}
         onAuthenticated={(u) => {
@@ -451,8 +452,10 @@ export const App: React.FC = () => {
           setActiveTab('dashboard')
           navigateTo('/', true)
         }}
-        onResetCompleted={(msg) => {
-          void api.logout().catch(() => {})
+        onResetCompleted={async (msg) => {
+          // Finish logging out before showing the sign-in form, so a late logout response
+          // cannot clear the cookies of an immediate re-login.
+          await api.logout().catch(() => {})
           statsRequestIdRef.current += 1
           setCsrfToken(null)
           lastSmartFuriganaRef.current = null
@@ -477,6 +480,7 @@ export const App: React.FC = () => {
   if (!user) {
     return (
       <AuthPage
+        key="auth-guest"
         darkMode={darkMode}
         onToggleDark={handleToggleDark}
         initialResetMode={resetFlow.active}

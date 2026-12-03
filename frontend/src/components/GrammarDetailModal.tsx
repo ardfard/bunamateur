@@ -37,6 +37,10 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
   const [checkPicks, setCheckPicks] = useState<Record<number, number>>({})
 
   const activeGrammarIdRef = useRef<number | null>(grammarId)
+
+  // Bumped on every save and on grammar switch; only the latest save may clear `saving`.
+
+  const saveSeqRef = useRef(0)
   const savedTimerRef = useRef<number | null>(null)
   activeGrammarIdRef.current = grammarId
 
@@ -66,6 +70,8 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
     setDetail(null)
     setNotes('')
     setError(null)
+    saveSeqRef.current += 1
+    setSaving(false)
     stopJapaneseAudio()
 
     if (!grammarId) {
@@ -115,6 +121,7 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
   const handleSaveNotes = async () => {
     if (!detail) return
     const targetId = detail.id
+    const seq = ++saveSeqRef.current
     setSaving(true)
     try {
       await api.saveGrammarNotes(targetId, notes)
@@ -131,7 +138,7 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
       if (activeGrammarIdRef.current !== targetId) return
       toast.error('Failed to save study notes.')
     } finally {
-      if (activeGrammarIdRef.current === targetId) {
+      if (saveSeqRef.current === seq) {
         setSaving(false)
       }
     }
@@ -156,6 +163,8 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
         setDetail((prev) =>
           prev && prev.id === targetId ? { ...prev, locked: true, missing_prereqs: missing } : prev
         )
+        // Let the parent list pick up the lock too.
+        onChanged()
         toast.error(lockedMessage(missing))
         return
       }

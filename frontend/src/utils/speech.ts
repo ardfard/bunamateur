@@ -173,15 +173,22 @@ export async function playSentenceAudio(
   }
 
   let createdObjectUrl: string | null = null
+  // Set once the server has answered. A network failure before then is transient and is not
+  // cached, so the next attempt retries the server.
+  let responded = false
   try {
     const res = await fetch(`/api/audio/sentence/${sentenceId}`, {
       credentials: 'include',
     })
+    responded = true
     if (seq !== playbackSeq) {
       return 'aborted'
     }
     if (!res.ok) {
-      setCachedSentenceAudio(sentenceId, 'missing')
+      // Only a 404 means the sentence has no audio; 429/5xx are transient.
+      if (res.status === 404) {
+        setCachedSentenceAudio(sentenceId, 'missing')
+      }
       speakJapanese(fallbackText, rate)
       return 'speech'
     }
@@ -217,7 +224,10 @@ export async function playSentenceAudio(
     if (seq !== playbackSeq || isAbortError(err) || isNotAllowedError(err)) {
       return 'aborted'
     }
-    setCachedSentenceAudio(sentenceId, 'missing')
+    if (responded) {
+      // Decode/playback failure of a delivered file: remember it as unusable.
+      setCachedSentenceAudio(sentenceId, 'missing')
+    }
     speakJapanese(fallbackText, rate)
     return 'speech'
   }

@@ -348,6 +348,31 @@ describe('speech playback concurrency, AbortError handling, and blob cache', () 
     expect(spokenTexts).toEqual(['壊れた音声', '壊れた音声'])
   })
 
+  test('transient HTTP and network errors fall back to TTS without caching missing', async () => {
+    let fetchCalls = 0
+    const responses: Array<() => Promise<Response>> = [
+      () => Promise.resolve({ ok: false, status: 502 } as unknown as Response),
+      () => Promise.reject(new TypeError('Failed to fetch')),
+      () => Promise.resolve({ ok: false, status: 404 } as unknown as Response),
+    ]
+    Object.defineProperty(globalThis, 'fetch', {
+      configurable: true,
+      writable: true,
+      value: () => {
+        const next = responses[fetchCalls] ?? responses[responses.length - 1]
+        fetchCalls += 1
+        return next()
+      },
+    })
+
+    expect(await playSentenceAudio(501, '一時', 1.0)).toBe('speech')
+    expect(await playSentenceAudio(501, '一時', 1.0)).toBe('speech')
+    expect(await playSentenceAudio(501, '一時', 1.0)).toBe('speech')
+    // 502 and the network error were retried; the 404 is cached, so no fourth fetch.
+    expect(await playSentenceAudio(501, '一時', 1.0)).toBe('speech')
+    expect(fetchCalls).toBe(3)
+  })
+
   test('bounds cache size and revokes evicted blob URLs', async () => {
     Object.defineProperty(globalThis, 'fetch', {
       configurable: true,

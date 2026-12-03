@@ -23,6 +23,8 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   google_cancelled: 'Google Sign-In was cancelled.',
   invalid_state: 'Google Sign-In session expired or state mismatch. Please try again.',
   google_failed: 'Google Sign-In failed. Please try again or use email login.',
+  google_account_conflict:
+    'This email is already linked to a different Google account. Sign in with that Google account or use email login.',
 }
 
 export const AuthPage: React.FC<AuthPageProps> = ({
@@ -63,6 +65,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({
         setResetToken(initialResetToken.trim())
         setTokenAutoFilled(true)
       }
+    } else {
+      // Leaving the reset route (Back button or a completed reset) returns to sign-in.
+      setMode((m) => (m === 'reset' ? 'login' : m))
     }
   }, [initialResetMode, initialResetToken])
 

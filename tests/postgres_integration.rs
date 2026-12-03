@@ -530,6 +530,67 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .error_for_status()
         .unwrap();
 
+    // Gating over HTTP: before its prerequisites reach Guru, te-iru is locked. Start returns 409
+    // with the missing prerequisites, the list and detail endpoints report it locked, and the
+    // point stays at stage 0.
+    let locked_start = client_a
+        .post(format!("{}/lessons/start", base))
+        .header("X-CSRF-Token", &csrf_a)
+        .json(&json!({ "grammar_id": first_gid }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(locked_start.status(), StatusCode::CONFLICT);
+    let locked_body: Value = locked_start.json().await.unwrap();
+    assert!(locked_body["error"].is_string());
+    let missing = locked_body["missing_prereqs"].as_array().expect("missing_prereqs array");
+    assert!(!missing.is_empty());
+    assert!(missing.iter().all(|m| m["slug"].is_string() && m["title"].is_string()));
+    let locked_detail: Value = client_a
+        .get(format!("{}/grammar/{}", base, first_gid))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(locked_detail["locked"], Value::Bool(true));
+    assert_eq!(
+        locked_detail["missing_prereqs"].as_array().map(|a| a.len()),
+        Some(missing.len())
+    );
+    let locked_list: Value = client_a
+        .get(format!("{}/grammar", base))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let list_items = locked_list
+        .as_array()
+        .or_else(|| locked_list["items"].as_array())
+        .expect("grammar list array");
+    let te_iru_summary = list_items
+        .iter()
+        .find(|g| g["id"].as_i64() == Some(first_gid))
+        .expect("te-iru in grammar list");
+    assert_eq!(te_iru_summary["locked"], Value::Bool(true));
+    let leftover_stage: Option<i32> = sqlx::query_scalar(
+        "SELECT srs_stage FROM user_progress WHERE user_id = $1 AND grammar_id = $2",
+    )
+    .bind(user_a_id)
+    .bind(first_gid)
+    .fetch_optional(&pool)
+    .await
+    .unwrap();
+    // The row may exist (notes were saved above) but the locked start must not advance it.
+    assert_eq!(leftover_stage.unwrap_or(0), 0, "a locked start must not start the point");
+
     // Gating: te-iru has curriculum prerequisites. Mark them as having reached Guru for user A
     // (sticky max_srs_stage only, so srs_stage / total_learned stay untouched).
     sqlx::query(
@@ -630,13 +691,29 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         "User B must not delete User A's review log"
     );
 
-    // User A undoes own review -> log deleted & stage/counters restored
+    // Undo without a review_log_id is rejected and changes nothing.
+    let no_log_undo = client_a
+        .post(format!("{}/reviews/undo", base))
+        .header("X-CSRF-Token", &csrf_a)
+        .json(&json!({
+            "grammar_id": first_gid,
+            "previous_srs_stage": 12,
+            "previous_ghost_level": 0
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(no_log_undo.status(), StatusCode::BAD_REQUEST);
+
+    // User A undoes own review -> log deleted & stage/counters restored from the server-side log.
+    // The client-sent stage (12) is forged and must be ignored.
+    assert_eq!(submit_a["previous_srs_stage"].as_i64(), Some(1));
     client_a
         .post(format!("{}/reviews/undo", base))
         .header("X-CSRF-Token", &csrf_a)
         .json(&json!({
             "grammar_id": first_gid,
-            "previous_srs_stage": submit_a["previous_srs_stage"],
+            "previous_srs_stage": 12,
             "previous_ghost_level": submit_a["previous_ghost_level"],
             "review_log_id": log_a_id
         }))
@@ -668,14 +745,15 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap();
     assert_eq!(repeat_undo.status(), StatusCode::NOT_FOUND);
 
-    // Undo on an unknown grammar_id returns 404 (FK violation mapped cleanly)
+    // Undo on an unknown grammar_id returns 404 (no matching review log)
     let unknown_grammar_undo = client_a
         .post(format!("{}/reviews/undo", base))
         .header("X-CSRF-Token", &csrf_a)
         .json(&json!({
             "grammar_id": 999_999_999_i64,
             "previous_srs_stage": 1,
-            "previous_ghost_level": 0
+            "previous_ghost_level": 0,
+            "review_log_id": log_a_id
         }))
         .send()
         .await

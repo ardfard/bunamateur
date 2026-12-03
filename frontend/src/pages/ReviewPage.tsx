@@ -448,6 +448,8 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         const lockedId = current.grammar_id
         const lockedIndex = index
         setQueue((prev) => dropRemainingForGrammar(prev, lockedIndex, lockedId))
+        // Refresh parent stats so the empty state reflects the newly locked point.
+        onSessionComplete()
         goNext()
         return
       }
@@ -470,7 +472,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   }
 
   const handleUndo = useCallback(async () => {
-    if (!current || !result || undoingRef.current) return
+    if (!current || !result || result.review_log_id == null || undoingRef.current) return
     const epoch = sessionEpochRef.current
     undoingRef.current = true
     setUndoing(true)
@@ -535,8 +537,10 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         tag === 'TEXTAREA' ||
         tag === 'SELECT' ||
         Boolean(target?.isContentEditable)
+      // Focused buttons/links keep their native Enter/Space activation.
+      const onControl = Boolean(target?.closest('button, a, [role="button"]'))
       const isReviewInputAfterResult = Boolean(result) && target === inputRef.current
-      const canUseNonTypingShortcut = !inInput || isReviewInputAfterResult
+      const canUseNonTypingShortcut = (!inInput && !onControl) || isReviewInputAfterResult
       const canUseModShortcut = !inInput || target === inputRef.current
 
       const fullSentence = `${current.jp_before}${current.answer}${current.jp_after}`
@@ -584,8 +588,14 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       }
 
       // Backspace: Undo & Retry when an incorrect non-cram result is shown
-      if (e.key === 'Backspace' && result && !result.correct && current.mode !== 'cram') {
-        if (canUseNonTypingShortcut) {
+      if (
+        e.key === 'Backspace' &&
+        result &&
+        !result.correct &&
+        result.review_log_id != null &&
+        current.mode !== 'cram'
+      ) {
+        if (canUseNonTypingShortcut && !e.repeat) {
           e.preventDefault()
           void handleUndo()
           return
@@ -594,7 +604,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
 
       // Enter: Advance to next card when result is shown (never when focus is in another input/textarea/select)
       if (e.key === 'Enter' && result && !e.metaKey && !e.ctrlKey && !e.altKey) {
-        if (canUseNonTypingShortcut) {
+        if (canUseNonTypingShortcut && !e.repeat) {
           e.preventDefault()
           goNext()
         }
@@ -1163,7 +1173,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                         {showHint ? 'Hide Grammar Hint' : 'Show Grammar Hint'}
                       </button>
                     )}
-                    {result && !result.correct && current.mode !== 'cram' && (
+                    {result && !result.correct && result.review_log_id != null && current.mode !== 'cram' && (
                       <button
                         type="button"
                         disabled={undoing}

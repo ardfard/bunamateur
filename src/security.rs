@@ -52,6 +52,8 @@ impl Default for RateLimitConfig {
     }
 }
 
+type BucketKey = (RateLimitTier, String);
+
 #[derive(Debug, Clone)]
 pub struct SecurityConfig {
     pub allowed_origins: Vec<String>,
@@ -332,14 +334,21 @@ impl RateLimiter {
                 .retain(|_, entry| now.duration_since(entry.window_start) < max_window);
             guard.last_pruned = now;
 
-            // If still at/over capacity, batch-evict entries with the lowest request count
-            // (tie-breaking by oldest window_start) so actively throttled abusive IPs are not
-            // evicted before idle single-request entries.
+            // If still at/over capacity, batch-evict the least-used entries first. Usage is
+            // measured against each tier's own limit, and throttled entries in any tier go last,
+            // so a throttled Auth brute-forcer (count 10) is never evicted before a busy but
+            // unthrottled General client (count 100). Ties go to the oldest window_start.
             if guard.entries.len() >= self.max_buckets {
-                let mut candidates: Vec<((RateLimitTier, String), u32, Instant)> = guard
+                // (bucket key, (throttled, utilization in basis points), window_start)
+                let mut candidates: Vec<(BucketKey, (bool, u64), Instant)> = guard
                     .entries
                     .iter()
-                    .map(|(k, v)| (k.clone(), v.count, v.window_start))
+                    .map(|(k, v)| {
+                        let max = self.rule_for(k.0).max_requests.max(1);
+                        let throttled = v.count >= max;
+                        let utilization_bps = u64::from(v.count) * 10_000 / u64::from(max);
+                        (k.clone(), (throttled, utilization_bps), v.window_start)
+                    })
                     .collect();
                 let batch = (self.max_buckets / 10).max(1);
                 let to_evict = (guard.entries.len() + 1)
@@ -348,7 +357,7 @@ impl RateLimiter {
                     .min(candidates.len());
                 if to_evict > 0 {
                     let pivot = to_evict - 1;
-                    candidates.select_nth_unstable_by_key(pivot, |(_, count, ts)| (*count, *ts));
+                    candidates.select_nth_unstable_by_key(pivot, |(_, usage, ts)| (*usage, *ts));
                     for (evict_key, _, _) in candidates.into_iter().take(to_evict) {
                         guard.entries.remove(&evict_key);
                     }
@@ -823,6 +832,32 @@ mod tests {
         assert!(
             !limiter.check(RateLimitTier::Auth, abuser).allowed,
             "actively throttled IP must not be evicted before idle 1-request entries"
+        );
+    }
+
+    #[test]
+    fn rate_limiter_evicts_busy_general_entries_before_throttled_auth_entries() {
+        let limiter =
+            RateLimiter::with_limits(RateLimitConfig::default(), false, 10, 5, Duration::from_secs(15));
+
+        // Throttle an Auth client at its limit of 10 (a raw count below the General clients below).
+        let abuser = "203.0.113.77";
+        for _ in 0..10 {
+            assert!(limiter.check(RateLimitTier::Auth, abuser).allowed);
+        }
+        assert!(!limiter.check(RateLimitTier::Auth, abuser).allowed);
+
+        // Busy but unthrottled General clients with higher raw counts fill the remaining capacity.
+        for i in 0..20 {
+            let ip = format!("198.51.100.{i}");
+            for _ in 0..50 {
+                assert!(limiter.check(RateLimitTier::General, &ip).allowed);
+            }
+        }
+
+        assert!(
+            !limiter.check(RateLimitTier::Auth, abuser).allowed,
+            "a throttled Auth entry must outlive unthrottled General entries under eviction"
         );
     }
 

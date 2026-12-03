@@ -1,6 +1,6 @@
 use bunamateur::{
-    curriculum::{curriculum_json, parse_curriculum},
-    db::{run_migrations, seed_content, seed_content_with_curriculum},
+    curriculum::curriculum_json,
+    db::{compute_curriculum_checksum, run_migrations, seed_content, seed_content_with_curriculum_json},
 };
 use serde_json::{Value, json};
 use sqlx::{PgPool, postgres::PgPoolOptions};
@@ -46,10 +46,19 @@ async fn test_unit_reseed_handles_n_swap_and_removed_units() {
     );
     units[0]["n"] = n1.clone();
     units[1]["n"] = n0.clone();
-    let swapped = parse_curriculum(&v.to_string()).unwrap();
-    seed_content_with_curriculum(&pool, &swapped)
+    seed_content_with_curriculum_json(&pool, &v.to_string())
         .await
         .expect("n swap reseed must succeed");
+    let recorded: String =
+        sqlx::query_scalar("SELECT checksum FROM content_versions WHERE content_key = 'curriculum'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_ne!(
+        recorded,
+        compute_curriculum_checksum().0,
+        "an injected curriculum must record its own checksum, not the embedded one"
+    );
     let got0: i32 = sqlx::query_scalar("SELECT n FROM units WHERE id = $1")
         .bind(&id0)
         .fetch_one(&pool)
@@ -69,10 +78,20 @@ async fn test_unit_reseed_handles_n_swap_and_removed_units() {
         "id": "u-test-extra", "n": 999, "level": "N5", "title": "Extra", "goal": "Extra",
         "sort_order": 999, "points": []
     }));
-    let with_extra = parse_curriculum(&v.to_string()).unwrap();
-    seed_content_with_curriculum(&pool, &with_extra)
+    seed_content_with_curriculum_json(&pool, &v.to_string())
         .await
         .expect("seed with extra unit");
+    // A retired grammar point (not in the seed set) still placed in the unit about to be removed.
+    sqlx::query(
+        "INSERT INTO grammar_points
+             (slug, title, reading, meaning, jlpt_level, study_path, structure, nuance, caution,
+              confusable_with, pitch_note, unit_id, sort_order)
+         VALUES ('retired-test-point', 'Retired', '', '', 'N5', 'core', '', '', '', '', '',
+                 'u-test-extra', 1)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
     let present: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM units WHERE id = 'u-test-extra'")
         .fetch_one(&pool)
         .await
@@ -86,6 +105,12 @@ async fn test_unit_reseed_handles_n_swap_and_removed_units() {
         .await
         .unwrap();
     assert_eq!(present, 0, "removed unit must be deleted on reseed");
+    let retired_unit: Option<String> =
+        sqlx::query_scalar("SELECT unit_id FROM grammar_points WHERE slug = 'retired-test-point'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(retired_unit, None, "rows in a removed unit must be unplaced");
     let total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM units")
         .fetch_one(&pool)
         .await

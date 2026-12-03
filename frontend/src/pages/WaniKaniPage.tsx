@@ -4,6 +4,18 @@ import { api } from '../api'
 import type { WaniKaniStatus, WaniKaniSyncStatus } from '../types'
 import { RubyText } from '../utils/furigana'
 
+type WaniKaniSettings = Pick<
+  WaniKaniStatus,
+  'smart_furigana' | 'highlight_known_kanji' | 'auto_sync_enabled' | 'auto_sync_interval_mins'
+>
+
+const pickSettings = (s: WaniKaniStatus): WaniKaniSettings => ({
+  smart_furigana: s.smart_furigana,
+  highlight_known_kanji: s.highlight_known_kanji,
+  auto_sync_enabled: s.auto_sync_enabled,
+  auto_sync_interval_mins: s.auto_sync_interval_mins,
+})
+
 interface WaniKaniPageProps {
   status: WaniKaniStatus
   knownKanji: Set<string>
@@ -23,6 +35,20 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
   const [error, setError] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
   const [liveSync, setLiveSync] = useState<WaniKaniSyncStatus | null>(null)
+  // Bumped when the user starts a sync, so polling restarts even if status.sync_status is unchanged.
+  const [pollEpoch, setPollEpoch] = useState(0)
+  // Settings returned by the last save. They apply until the parent passes a fresh `status`, so a
+  // quick second toggle builds on the first one instead of on stale props.
+  const [savedSettings, setSavedSettings] = useState<WaniKaniSettings | null>(null)
+  useEffect(() => {
+    setSavedSettings(null)
+  }, [status])
+  const settings: WaniKaniSettings = savedSettings ?? {
+    smart_furigana: status.smart_furigana,
+    highlight_known_kanji: status.highlight_known_kanji,
+    auto_sync_enabled: status.auto_sync_enabled,
+    auto_sync_interval_mins: status.auto_sync_interval_mins,
+  }
 
   const effectiveSyncStatus = liveSync?.sync_status ?? status.sync_status
   const effectiveSyncMessage = liveSync?.sync_message ?? status.sync_message
@@ -71,7 +97,7 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
         window.clearTimeout(timerId)
       }
     }
-  }, [status.sync_status, onUpdated])
+  }, [status.sync_status, onUpdated, pollEpoch])
 
   const handleConnect = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -81,6 +107,8 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
     setSuccessMsg(null)
     try {
       const res = await api.connectWaniKani(token.trim())
+      setLiveSync(null)
+      setPollEpoch((n) => n + 1)
       setToken('')
       setSuccessMsg(
         `Connected as ${res.username} (Level ${res.level}) — background sync started!`
@@ -98,6 +126,8 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
     setError(null)
     try {
       await api.syncWaniKani(full)
+      setLiveSync(null)
+      setPollEpoch((n) => n + 1)
       setSuccessMsg(full ? 'Full WaniKani resync started...' : 'Incremental WaniKani sync started...')
       onUpdated()
     } catch (err) {
@@ -113,6 +143,7 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
     setSuccessMsg(null)
     try {
       await api.disconnectWaniKani()
+      setLiveSync(null)
       setSuccessMsg('WaniKani disconnected.')
       onUpdated()
     } catch (err) {
@@ -127,14 +158,20 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
     setSavingSetting(true)
     setError(null)
     try {
-      const nextSmart = field === 'smart_furigana' ? !status.smart_furigana : status.smart_furigana
+      const nextSmart = field === 'smart_furigana' ? !settings.smart_furigana : settings.smart_furigana
       const nextHigh =
         field === 'highlight_known_kanji'
-          ? !status.highlight_known_kanji
-          : status.highlight_known_kanji
+          ? !settings.highlight_known_kanji
+          : settings.highlight_known_kanji
       const nextAuto =
-        field === 'auto_sync_enabled' ? !status.auto_sync_enabled : status.auto_sync_enabled
-      await api.updateWaniKaniSettings(nextSmart, nextHigh, nextAuto, status.auto_sync_interval_mins)
+        field === 'auto_sync_enabled' ? !settings.auto_sync_enabled : settings.auto_sync_enabled
+      const updated = await api.updateWaniKaniSettings(
+        nextSmart,
+        nextHigh,
+        nextAuto,
+        settings.auto_sync_interval_mins
+      )
+      setSavedSettings(pickSettings(updated))
       onUpdated()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update WaniKani setting')
@@ -148,12 +185,13 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
     setSavingSetting(true)
     setError(null)
     try {
-      await api.updateWaniKaniSettings(
-        status.smart_furigana,
-        status.highlight_known_kanji,
-        status.auto_sync_enabled,
+      const updated = await api.updateWaniKaniSettings(
+        settings.smart_furigana,
+        settings.highlight_known_kanji,
+        settings.auto_sync_enabled,
         mins
       )
+      setSavedSettings(pickSettings(updated))
       onUpdated()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update auto-sync interval')
@@ -363,7 +401,7 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
             </div>
             <input
               type="checkbox"
-              checked={status.smart_furigana}
+              checked={settings.smart_furigana}
               disabled={savingSetting}
               onChange={() => toggleSetting('smart_furigana')}
               className="h-5 w-5 accent-pink-600 cursor-pointer disabled:opacity-50"
@@ -379,7 +417,7 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
             </div>
             <input
               type="checkbox"
-              checked={status.highlight_known_kanji}
+              checked={settings.highlight_known_kanji}
               disabled={savingSetting}
               onChange={() => toggleSetting('highlight_known_kanji')}
               className="h-5 w-5 accent-pink-600 cursor-pointer disabled:opacity-50"
@@ -399,18 +437,18 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
               </div>
               <input
                 type="checkbox"
-                checked={status.auto_sync_enabled}
+                checked={settings.auto_sync_enabled}
                 disabled={savingSetting}
                 onChange={() => toggleSetting('auto_sync_enabled')}
                 className="h-5 w-5 accent-pink-600 cursor-pointer disabled:opacity-50"
               />
             </label>
 
-            {status.auto_sync_enabled && (
+            {settings.auto_sync_enabled && (
               <div className="flex items-center justify-between gap-3 text-xs">
                 <span style={{ color: 'var(--text-secondary)' }}>Auto-sync cadence</span>
                 <select
-                  value={status.auto_sync_interval_mins}
+                  value={settings.auto_sync_interval_mins}
                   disabled={savingSetting}
                   onChange={(e) => changeAutoSyncInterval(Number(e.target.value))}
                   className="font-mono-code rounded-lg border px-2.5 py-1.5 text-xs outline-none disabled:opacity-50"
@@ -451,9 +489,9 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
           >
             <RubyText
               text="[毎日|まいにち][日本語|にほんご]を[勉強|べんきょう]しているおかげで、[納豆|なっとう]や[富士山|ふじさん]の[新聞|しんぶん]も[読|よ]めます。"
-              furiganaMode={status.smart_furigana ? 'smart' : 'all'}
+              furiganaMode={settings.smart_furigana ? 'smart' : 'all'}
               knownKanji={knownKanji}
-              highlightKnown={status.highlight_known_kanji}
+              highlightKnown={settings.highlight_known_kanji}
             />
           </div>
         </div>
