@@ -61,13 +61,25 @@ impl TokenCipher {
     /// is a fatal startup error. In local development, an ephemeral random key is generated with
     /// a prominent warning so no hardcoded key is ever embedded in source code.
     pub fn from_env() -> Result<Self> {
-        let is_production = std::env::var("APP_ENV")
-            .or_else(|_| std::env::var("RUST_ENV"))
+        Self::from_env_with(|k| std::env::var(k).ok())
+    }
+
+    fn from_env_with<F>(get_env: F) -> Result<Self>
+    where
+        F: Fn(&str) -> Option<String>,
+    {
+        let app_env = get_env("APP_ENV");
+        let rust_env = get_env("RUST_ENV");
+        let is_production = app_env
+            .as_deref()
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+            .or_else(|| rust_env.as_deref().map(str::trim).filter(|v| !v.is_empty()))
             .map(|v| v.eq_ignore_ascii_case("production"))
             .unwrap_or(false);
 
-        match std::env::var("ENCRYPTION_KEY") {
-            Ok(raw) if !raw.trim().is_empty() => Self::from_key_str(&raw),
+        match get_env("ENCRYPTION_KEY") {
+            Some(raw) if !raw.trim().is_empty() => Self::from_key_str(&raw),
             _ if is_production => {
                 bail!(
                     "ENCRYPTION_KEY is required in production (provide 64 hex chars or 32-byte base64)"
@@ -169,7 +181,10 @@ mod tests {
 
         assert!(enc1.starts_with("enc:v1:"));
         assert!(!enc1.contains(token));
-        assert_ne!(enc1, enc2, "fresh random nonces must yield distinct ciphertexts");
+        assert_ne!(
+            enc1, enc2,
+            "fresh random nonces must yield distinct ciphertexts"
+        );
 
         let dec = cipher.decrypt_for_user(42, &enc1).unwrap();
         assert_eq!(dec, token);
@@ -209,5 +224,26 @@ mod tests {
         assert!(TokenCipher::from_key_str("").is_err());
         assert!(TokenCipher::from_key_str("short").is_err());
         assert!(TokenCipher::from_key_str("0123456789abcdef").is_err());
+    }
+
+    #[test]
+    fn blank_app_env_falls_back_to_rust_env_production() {
+        let res = TokenCipher::from_env_with(|k| match k {
+            "APP_ENV" => Some("".to_string()),
+            "RUST_ENV" => Some("production".to_string()),
+            "ENCRYPTION_KEY" => Some("   ".to_string()),
+            _ => None,
+        });
+        assert!(
+            res.is_err(),
+            "blank APP_ENV must fall back to RUST_ENV=production and require ENCRYPTION_KEY"
+        );
+
+        let dev_res = TokenCipher::from_env_with(|k| match k {
+            "APP_ENV" => Some("development".to_string()),
+            "RUST_ENV" => Some("production".to_string()),
+            _ => None,
+        });
+        assert!(dev_res.is_ok());
     }
 }

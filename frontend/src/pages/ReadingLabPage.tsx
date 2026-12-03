@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import {
+  AlertCircle,
   Bookmark,
   BookmarkPlus,
   BookMarked,
@@ -7,6 +8,7 @@ import {
   Check,
   Download,
   FileJson,
+  RefreshCw,
   Search,
   Sparkles,
   Trash2,
@@ -25,7 +27,7 @@ import type {
 } from '../types'
 import { RubyText } from '../utils/furigana'
 import { playSfx } from '../utils/sfx'
-import { speakJapanese } from '../utils/speech'
+import { speakJapanese, stopJapaneseAudio } from '../utils/speech'
 
 interface ReadingLabPageProps {
   furiganaMode: FuriganaMode
@@ -257,6 +259,9 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
 }) => {
   const { toast } = useToast()
   const [passages, setPassages] = useState<ReadingPassage[]>([])
+  const [passagesLoading, setPassagesLoading] = useState(true)
+  const [passagesError, setPassagesError] = useState<string | null>(null)
+  const [passagesRetryKey, setPassagesRetryKey] = useState(0)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [showEnglish, setShowEnglish] = useState(true)
   const [interactivePassage, setInteractivePassage] = useState(true)
@@ -268,6 +273,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
   const [analysis, setAnalysis] = useState<ReadingAnalyzeResponse | null>(null)
   const [selectedCustomToken, setSelectedCustomToken] = useState<AnalyzedToken | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
+  const [analyzeError, setAnalyzeError] = useState<string | null>(null)
 
   const [bookmarks, setBookmarks] = useState<VocabBookmark[]>([])
   const [loadingBookmarks, setLoadingBookmarks] = useState(true)
@@ -277,15 +283,52 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
   const [vocabSearch, setVocabSearch] = useState('')
 
   useEffect(() => {
-    api.getReadingPassages().then((list) => {
-      setPassages(list)
-      if (list.length > 0) setSelectedId(list[0].id)
-    })
+    return () => {
+      stopJapaneseAudio()
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    setPassagesLoading(true)
+    setPassagesError(null)
+    api
+      .getReadingPassages()
+      .then((list) => {
+        if (!active) return
+        setPassages(list)
+        if (list.length > 0) {
+          setSelectedId((prev) => prev ?? list[0].id)
+        }
+      })
+      .catch((err) => {
+        if (!active) return
+        const msg = err instanceof Error ? err.message : 'Failed to load reading passages.'
+        setPassagesError(msg)
+        toast.error(msg)
+      })
+      .finally(() => {
+        if (active) setPassagesLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [passagesRetryKey, toast])
+
+  useEffect(() => {
+    let active = true
     api
       .getVocabBookmarks()
-      .then((list) => setBookmarks(list))
+      .then((list) => {
+        if (active) setBookmarks(list)
+      })
       .catch(() => {})
-      .finally(() => setLoadingBookmarks(false))
+      .finally(() => {
+        if (active) setLoadingBookmarks(false)
+      })
+    return () => {
+      active = false
+    }
   }, [])
 
   const activePassage = passages.find((p) => p.id === selectedId) || passages[0]
@@ -372,8 +415,10 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
       const a = document.createElement('a')
       a.href = url
       a.download = filename
+      document.body.appendChild(a)
       a.click()
-      URL.revokeObjectURL(url)
+      document.body.removeChild(a)
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
       playSfx('save')
       toast.success(
         format === 'anki'
@@ -396,11 +441,16 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
   const handleAnalyze = async () => {
     if (!customText.trim()) return
     setAnalyzing(true)
+    setAnalyzeError(null)
     setSelectedCustomToken(null)
     try {
       const res = await api.analyzeReading(customText)
       setAnalysis(res)
       playSfx('step')
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to analyze Japanese text.'
+      setAnalyzeError(msg)
+      toast.error(msg)
     } finally {
       setAnalyzing(false)
     }
@@ -423,6 +473,45 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Curated Graded Passages */}
         <div className="flex flex-col gap-4 lg:col-span-7">
+          {passagesError ? (
+            <div
+              className="flex flex-col items-center gap-3 rounded-2xl border px-6 py-10 text-center"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--accent-vermilion)',
+              }}
+              role="alert"
+            >
+              <div
+                className="flex items-center gap-2 text-sm font-semibold"
+                style={{ color: 'var(--accent-vermilion)' }}
+              >
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{passagesError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPassagesRetryKey((k) => k + 1)}
+                className="btn-tactile inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                style={{ backgroundColor: 'var(--accent-vermilion)' }}
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Retry
+              </button>
+            </div>
+          ) : passagesLoading && passages.length === 0 ? (
+            <div
+              className="rounded-2xl border px-6 py-12 text-center text-sm"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-muted)',
+              }}
+            >
+              Loading curated reading passages...
+            </div>
+          ) : null}
+
           <div className="flex flex-wrap gap-2">
             {passages.map((p) => {
               const active = activePassage?.id === p.id
@@ -667,6 +756,21 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
             <Sparkles className="h-4 w-4" />
             {analyzing ? 'Tokenizing & Analyzing...' : 'Analyze Auto-Furigana, Grammar & JMdict'}
           </button>
+
+          {analyzeError && (
+            <div
+              className="flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium"
+              role="alert"
+              style={{
+                backgroundColor: 'var(--accent-vermilion-soft)',
+                borderColor: 'var(--accent-vermilion)',
+                color: 'var(--accent-vermilion)',
+              }}
+            >
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{analyzeError}</span>
+            </div>
+          )}
 
           {analysis && (
             <div className="animate-fade-up flex flex-col gap-4 pt-2">

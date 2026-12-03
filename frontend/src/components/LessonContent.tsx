@@ -330,7 +330,8 @@ export const LessonContent: React.FC<LessonContentProps> = ({
           )}
 
           {/* Related */}
-          {(lesson.related.prerequisites?.length || lesson.related.next?.length) && (
+          {((lesson.related.prerequisites?.length ?? 0) > 0 ||
+            (lesson.related.next?.length ?? 0) > 0) && (
             <section>
               <SectionLabel>Related</SectionLabel>
               <div className="flex flex-col gap-1 text-sm" style={{ color: 'var(--text-secondary)' }}>

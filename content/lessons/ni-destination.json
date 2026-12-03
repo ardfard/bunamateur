@@ -69,7 +69,7 @@
     {
       "wrong_ruby": "[学校|がっこう]を[行|い]きます。",
       "right_ruby": "[学校|がっこう]に[行|い]きます。",
-      "why": "[行|い]きます takes destination に, not object を."
+      "why": "行きます takes destination に, not object を."
     },
     {
       "wrong_ruby": "[行|い]きますに[学校|がっこう]。",

@@ -11,11 +11,16 @@ set -euo pipefail
 
 host="${1:-ardfard@dalang}"
 here="$(cd "$(dirname "$0")" && pwd)"
+root=/opt/bunamateur
+ssh_opts=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new)
 
-scp -q "$here/bunamateur.service" "$host:/tmp/bunamateur.service"
+svc_tmp=$(ssh "${ssh_opts[@]}" "$host" "sudo install -d -o ardfard -g ardfard -m 755 '$root' '$root/releases' '$root/data' '$root/data/audio' && mktemp '$root/bunamateur.service.XXXXXX'")
+trap 'ssh "${ssh_opts[@]}" "$host" "rm -f -- '\''$svc_tmp'\''" >/dev/null 2>&1 || true' EXIT
+scp "${ssh_opts[@]}" -q "$here/bunamateur.service" "$host:$svc_tmp"
 
-ssh -o BatchMode=yes "$host" bash -s <<'EOF'
+ssh "${ssh_opts[@]}" "$host" bash -s -- "$svc_tmp" <<'EOF'
 set -euo pipefail
+svc_tmp=$1
 root=/opt/bunamateur
 port=8040
 hostname=xn--7dv.ngublag.com   # 文.ngublag.com (IDNA / punycode): primary, used in email links
@@ -24,7 +29,7 @@ hostnames=("$hostname" "${aliases[@]}")
 origins=$(printf 'https://%s,' "${hostnames[@]}"); origins=${origins%,}
 ingress=/etc/cloudflared/config.yml
 
-sudo install -d -o ardfard -g ardfard -m 755 "$root" "$root/releases"
+sudo install -d -o ardfard -g ardfard -m 755 "$root" "$root/releases" "$root/data" "$root/data/audio"
 
 # --- PostgreSQL -------------------------------------------------------------
 if [[ ! -f $root/.env ]]; then
@@ -65,31 +70,47 @@ fi
 # Keys added after the first bootstrap: append only if missing.
 ensure() { grep -q "^$1=" "$root/.env" || { echo "$1=$2" >> "$root/.env"; echo "added $1 to .env"; }; }
 ensure LOG_FORMAT json
+ensure AUDIO_CACHE_DIR "$root/data/audio"
 # /metrics is public behind the tunnel unless this is set.
 ensure METRICS_BEARER_TOKEN "$(openssl rand -hex 24)"
 # Every served hostname must be an allowed origin, or CORS/CSRF rejects it.
 for h in "${hostnames[@]}"; do
-  if ! grep -qE "^ALLOWED_ORIGINS=(.*,)?https://$h(,|$)" "$root/.env"; then
-    sed -i "s|^ALLOWED_ORIGINS=\\(.*\\)|ALLOWED_ORIGINS=\\1,https://$h|" "$root/.env"
-    echo "added https://$h to ALLOWED_ORIGINS"
+  origin="https://$h"
+  current=$(grep -E '^ALLOWED_ORIGINS=' "$root/.env" | tail -n 1 | cut -d= -f2- || true)
+  if [[ ,"$current", == *,"$origin",* ]]; then
+    continue
   fi
+  if ! grep -q '^ALLOWED_ORIGINS=' "$root/.env"; then
+    printf 'ALLOWED_ORIGINS=%s\n' "$origin" >> "$root/.env"
+  elif [[ -z $current ]]; then
+    sed -i "s|^ALLOWED_ORIGINS=.*|ALLOWED_ORIGINS=$origin|" "$root/.env"
+  else
+    sed -i "s|^ALLOWED_ORIGINS=.*|ALLOWED_ORIGINS=$current,$origin|" "$root/.env"
+  fi
+  echo "added $origin to ALLOWED_ORIGINS"
 done
 
 # --- systemd ----------------------------------------------------------------
-sudo install -m 644 /tmp/bunamateur.service /etc/systemd/system/bunamateur.service
-rm -f /tmp/bunamateur.service
+sudo install -m 644 "$svc_tmp" /etc/systemd/system/bunamateur.service
+rm -f -- "$svc_tmp"
 sudo systemctl daemon-reload
 sudo systemctl enable bunamateur >/dev/null
 
 # --- cloudflared ingress ----------------------------------------------------
 changed=false
 for h in "${hostnames[@]}"; do
-  if ! sudo grep -q "hostname: $h$" "$ingress"; then
-    $changed || sudo cp "$ingress" "$ingress.bak.$(date +%Y%m%d%H%M%S)"
+  h_re="^[[:space:]]*-?[[:space:]]*hostname:[[:space:]]*${h//./\\.}[[:space:]]*$"
+  if ! sudo grep -Eq "$h_re" "$ingress"; then
+    $changed || sudo cp -f "$ingress" "$ingress.bak.$(date +%Y%m%d%H%M%S)"
     # Insert before the catch-all 404 rule (must stay last).
     sudo sed -i "s|^  - service: http_status:404|  - hostname: $h\n    service: http://127.0.0.1:$port\n  - service: http_status:404|" "$ingress"
-    echo "added $h -> 127.0.0.1:$port to cloudflared ingress"
-    changed=true
+    if sudo grep -Eq "$h_re" "$ingress"; then
+      echo "added $h -> 127.0.0.1:$port to cloudflared ingress"
+      changed=true
+    else
+      echo "error: failed to insert $h into $ingress (expected '  - service: http_status:404' catch-all rule)" >&2
+      exit 1
+    fi
   else
     echo "cloudflared ingress for $h already present"
   fi

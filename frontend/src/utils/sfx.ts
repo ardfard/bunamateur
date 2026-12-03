@@ -292,9 +292,6 @@ function handleGestureUnlock(): void {
     return
   }
   unlockSfxAudio()
-  if (audioCtx) {
-    detachGestureUnlockListeners()
-  }
 }
 
 attachGestureUnlockListeners()

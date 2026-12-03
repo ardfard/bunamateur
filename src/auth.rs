@@ -26,19 +26,28 @@ const DUMMY_ARGON2_HASH: &str = "$argon2id$v=19$m=19456,t=2,p=1$c29tZXNhbHRmb3J0
 
 /// Validates and normalizes an email address.
 pub fn normalize_and_validate_email(raw: &str) -> Result<String> {
+    if raw.chars().any(char::is_control) {
+        bail!("Please provide a valid email address");
+    }
     let email = raw.trim().to_lowercase();
     if email.len() < 5 || email.len() > 254 {
+        bail!("Please provide a valid email address");
+    }
+    if email.chars().any(|c| c.is_control() || c.is_whitespace()) {
         bail!("Please provide a valid email address");
     }
     let Some((local, domain)) = email.split_once('@') else {
         bail!("Please provide a valid email address");
     };
     if local.is_empty()
+        || local.len() > 64
         || domain.is_empty()
+        || domain.len() > 253
+        || domain.contains('@')
         || !domain.contains('.')
-        || domain.starts_with('.')
-        || domain.ends_with('.')
-        || email.chars().any(char::is_whitespace)
+        || domain
+            .split('.')
+            .any(|label| label.is_empty() || label.len() > 63)
     {
         bail!("Please provide a valid email address");
     }
@@ -249,7 +258,10 @@ impl FromRequestParts<AppState> for AuthUser {
 }
 
 /// Constant-time verification of the `X-CSRF-Token` request header against the session's CSRF secret.
-pub fn verify_csrf(headers: &HeaderMap, auth: &AuthUser) -> Result<(), (StatusCode, Json<serde_json::Value>)> {
+pub fn verify_csrf(
+    headers: &HeaderMap,
+    auth: &AuthUser,
+) -> Result<(), (StatusCode, Json<serde_json::Value>)> {
     let provided = headers
         .get(CSRF_HEADER_NAME)
         .and_then(|v| v.to_str().ok())
@@ -259,7 +271,8 @@ pub fn verify_csrf(headers: &HeaderMap, auth: &AuthUser) -> Result<(), (StatusCo
     let expected = auth.csrf_token.as_bytes();
     let given = provided.as_bytes();
 
-    let valid = !given.is_empty() && given.len() == expected.len() && bool::from(given.ct_eq(expected));
+    let valid =
+        !given.is_empty() && given.len() == expected.len() && bool::from(given.ct_eq(expected));
     if !valid {
         return Err((
             StatusCode::FORBIDDEN,
@@ -288,7 +301,9 @@ mod tests {
         let mut headers = HeaderMap::new();
         headers.insert(
             header::COOKIE,
-            HeaderValue::from_static("theme=dark; bunamateur_session=tok123; bunamateur_csrf=csrf456"),
+            HeaderValue::from_static(
+                "theme=dark; bunamateur_session=tok123; bunamateur_csrf=csrf456",
+            ),
         );
         assert_eq!(
             extract_cookie(&headers, SESSION_COOKIE_NAME).as_deref(),
@@ -314,7 +329,25 @@ mod tests {
             normalize_and_validate_email("  Alice@Example.COM ").unwrap(),
             "alice@example.com"
         );
+        assert_eq!(
+            normalize_and_validate_email("user.name+tag@sub.example.co.jp").unwrap(),
+            "user.name+tag@sub.example.co.jp"
+        );
         assert!(normalize_and_validate_email("not-an-email").is_err());
+        assert!(normalize_and_validate_email("alice\0@example.com").is_err());
+        assert!(normalize_and_validate_email("alice@example.com\0").is_err());
+        assert!(normalize_and_validate_email("alice@example.com\r\n").is_err());
+        assert!(normalize_and_validate_email("alice\nbob@example.com").is_err());
+        assert!(normalize_and_validate_email("alice bob@example.com").is_err());
+        assert!(normalize_and_validate_email("a@b@example.com").is_err());
+        assert!(normalize_and_validate_email("a@..com").is_err());
+        assert!(normalize_and_validate_email("a@.example.com").is_err());
+        assert!(normalize_and_validate_email("a@example.com.").is_err());
+        assert!(normalize_and_validate_email("a@example..com").is_err());
+        assert!(normalize_and_validate_email("@example.com").is_err());
+        assert!(normalize_and_validate_email(&format!("{}@example.com", "a".repeat(65))).is_err());
+        assert!(normalize_and_validate_email(&format!("{}@example.com", "a".repeat(64))).is_ok());
+        assert!(normalize_and_validate_email(&format!("a@{}.com", "b".repeat(250))).is_err());
         assert!(validate_username("akira_01").is_ok());
         assert!(validate_username("a").is_err());
         assert!(validate_username("bad name!").is_err());

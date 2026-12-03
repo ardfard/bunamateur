@@ -717,6 +717,58 @@ describe('gesture unlock and unlockSfxAudio', () => {
     expect(mockWin.listenerCount('keydown')).toBe(0)
   })
 
+  test('keeps gesture listeners attached when a gesture leaves AudioContext suspended', async () => {
+    const mockWin = new MockWindow()
+    installWindow(mockWin)
+    _resetSfxStateForTest()
+
+    let attempt = 0
+    let resolvePendingResume: (() => void) | null = null
+    const mockCtx = new MockAudioContext({ state: 'suspended' })
+    const originalResume = mockCtx.resume.bind(mockCtx)
+    mockCtx.resume = () => {
+      attempt += 1
+      mockCtx.resumeCount += 1
+      if (attempt === 1) {
+        return Promise.reject(new Error('Autoplay still blocked'))
+      }
+      if (attempt === 2) {
+        return new Promise<void>((resolve) => {
+          resolvePendingResume = () => {
+            mockCtx.state = 'running'
+            resolve()
+          }
+        })
+      }
+      return originalResume()
+    }
+    _setAudioContextFactoryForTest(() => mockCtx)
+
+    // First gesture rejects resume() and leaves AudioContext suspended
+    mockWin.dispatch('keydown')
+    await Promise.resolve()
+
+    expect(mockCtx.resumeCount).toBe(1)
+    expect(mockCtx.state).toBe('suspended')
+    expect(mockWin.listenerCount('pointerdown')).toBe(1)
+    expect(mockWin.listenerCount('keydown')).toBe(1)
+
+    // Second gesture leaves resume() pending and AudioContext still suspended
+    mockWin.dispatch('pointerdown')
+    expect(mockCtx.resumeCount).toBe(2)
+    expect(mockCtx.state).toBe('suspended')
+    expect(mockWin.listenerCount('pointerdown')).toBe(1)
+    expect(mockWin.listenerCount('keydown')).toBe(1)
+
+    // Once resume() resolves and transitions state to running, listeners detach
+    resolvePendingResume?.()
+    await Promise.resolve()
+
+    expect(mockCtx.state).toBe('running')
+    expect(mockWin.listenerCount('pointerdown')).toBe(0)
+    expect(mockWin.listenerCount('keydown')).toBe(0)
+  })
+
   test('cleans up gesture listeners cleanly on _resetSfxStateForTest without leaking', () => {
     const mockWin = new MockWindow()
     installWindow(mockWin)

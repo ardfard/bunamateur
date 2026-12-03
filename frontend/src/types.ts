@@ -28,6 +28,11 @@ export interface GrammarSentence {
   nuance_note: string
 }
 
+export interface MissingPrereq {
+  slug: string
+  title: string
+}
+
 export interface GrammarPointSummary {
   id: number
   slug: string
@@ -48,6 +53,8 @@ export interface GrammarPointSummary {
   unit_id?: string | null
   unit_title?: string | null
   sort_order?: number | null
+  locked: boolean
+  missing_prereqs: MissingPrereq[]
 }
 
 export interface FormationTable {
@@ -135,6 +142,8 @@ export interface GrammarPointDetail {
   user_notes: string
   srs_stage: number
   srs_label: string
+  locked: boolean
+  missing_prereqs: MissingPrereq[]
   correct_count: number
   incorrect_count: number
   streak: number
@@ -293,6 +302,7 @@ export interface DashboardStats {
   reviews_due: number
   ghost_reviews_due: number
   lessons_available: number
+  locked_lessons: number
   total_learned: number
   total_grammar: number
   accuracy_7d: number

@@ -74,6 +74,12 @@ pub struct GrammarPointSummary {
     pub unit_title: Option<String>,
     /// Teaching sort order within the curriculum; `None` when unplaced.
     pub sort_order: Option<i32>,
+    /// True when this unstarted point's curriculum prerequisites are not yet at Guru I.
+    #[serde(default)]
+    pub locked: bool,
+    /// Prerequisites still below Guru I (empty when unlocked or already started).
+    #[serde(default)]
+    pub missing_prereqs: Vec<crate::gating::MissingPrereq>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -105,6 +111,12 @@ pub struct GrammarPointDetail {
     /// Rich lesson when seeded; `None` falls back to short nuance/caution fields.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lesson: Option<GrammarLesson>,
+    /// True when this unstarted point's curriculum prerequisites are not yet at Guru I.
+    #[serde(default)]
+    pub locked: bool,
+    /// Prerequisites still below Guru I (empty when unlocked or already started).
+    #[serde(default)]
+    pub missing_prereqs: Vec<crate::gating::MissingPrereq>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -298,6 +310,8 @@ pub struct DashboardStats {
     pub reviews_due: i32,
     pub ghost_reviews_due: i32,
     pub lessons_available: i32,
+    /// Unstarted points waiting on prerequisites (not counted in `lessons_available`).
+    pub locked_lessons: i32,
     pub total_learned: i32,
     pub total_grammar: i32,
     pub accuracy_7d: u8,

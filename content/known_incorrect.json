@@ -1,0 +1,2126 @@
+{
+  "groups": [
+    {
+      "label": "Counter sound changes",
+      "pairs": [
+        {
+          "wrong": "さんほん",
+          "correct": "さんぼん"
+        },
+        {
+          "wrong": "さんほん",
+          "correct": "三本"
+        },
+        {
+          "wrong": "ににん",
+          "correct": "ふたり"
+        },
+        {
+          "wrong": "ににん",
+          "correct": "二人"
+        },
+        {
+          "wrong": "よんにん",
+          "correct": "よにん"
+        },
+        {
+          "wrong": "よんにん",
+          "correct": "四人"
+        },
+        {
+          "wrong": "しにん",
+          "correct": "よにん"
+        },
+        {
+          "wrong": "しにん",
+          "correct": "四人"
+        },
+        {
+          "wrong": "きゅうぼん",
+          "correct": "きゅうほん"
+        },
+        {
+          "wrong": "きゅうぼん",
+          "correct": "九本"
+        },
+        {
+          "wrong": "みつ",
+          "correct": "みっつ"
+        },
+        {
+          "wrong": "みつ",
+          "correct": "三つ"
+        }
+      ]
+    },
+    {
+      "label": "Clock hours (ni-time). ななじ is accepted for 七時 — not listed here.",
+      "pairs": [
+        {
+          "wrong": "よんじ",
+          "correct": "よじ"
+        },
+        {
+          "wrong": "よんじ",
+          "correct": "四時"
+        },
+        {
+          "wrong": "きゅうじ",
+          "correct": "くじ"
+        },
+        {
+          "wrong": "きゅうじ",
+          "correct": "九時"
+        }
+      ]
+    },
+    {
+      "label": "Minutes (ni-time) — include one-edit near-misses that would otherwise get typo retry",
+      "pairs": [
+        {
+          "wrong": "いちぷん",
+          "correct": "いっぷん"
+        },
+        {
+          "wrong": "いちぷん",
+          "correct": "一分"
+        },
+        {
+          "wrong": "いっふん",
+          "correct": "いっぷん"
+        },
+        {
+          "wrong": "いっふん",
+          "correct": "一分"
+        },
+        {
+          "wrong": "さんふん",
+          "correct": "さんぷん"
+        },
+        {
+          "wrong": "さんふん",
+          "correct": "三分"
+        },
+        {
+          "wrong": "ろくふん",
+          "correct": "ろっぷん"
+        },
+        {
+          "wrong": "ろくふん",
+          "correct": "六分"
+        },
+        {
+          "wrong": "ろくぷん",
+          "correct": "ろっぷん"
+        },
+        {
+          "wrong": "ろくぷん",
+          "correct": "六分"
+        },
+        {
+          "wrong": "ろっふん",
+          "correct": "ろっぷん"
+        },
+        {
+          "wrong": "ろっふん",
+          "correct": "六分"
+        },
+        {
+          "wrong": "じゅうふん",
+          "correct": "じゅっぷん"
+        },
+        {
+          "wrong": "じゅうふん",
+          "correct": "十分"
+        },
+        {
+          "wrong": "じゅうふん",
+          "correct": "じっぷん"
+        },
+        {
+          "wrong": "じゅうぷん",
+          "correct": "じゅっぷん"
+        },
+        {
+          "wrong": "じゅうぷん",
+          "correct": "十分"
+        },
+        {
+          "wrong": "じゅうぷん",
+          "correct": "じっぷん"
+        },
+        {
+          "wrong": "じっふん",
+          "correct": "じゅっぷん"
+        },
+        {
+          "wrong": "じっふん",
+          "correct": "十分"
+        },
+        {
+          "wrong": "じっふん",
+          "correct": "じっぷん"
+        },
+        {
+          "wrong": "じゅっふん",
+          "correct": "じゅっぷん"
+        },
+        {
+          "wrong": "じゅっふん",
+          "correct": "十分"
+        },
+        {
+          "wrong": "じゅっふん",
+          "correct": "じっぷん"
+        }
+      ]
+    },
+    {
+      "label": "Classic minute misreadings (distance-1 from accepted ぷん forms)",
+      "pairs": [
+        {
+          "wrong": "さんぶん",
+          "correct": "さんぷん"
+        },
+        {
+          "wrong": "さんぶん",
+          "correct": "三分"
+        },
+        {
+          "wrong": "いぷん",
+          "correct": "いっぷん"
+        },
+        {
+          "wrong": "いぷん",
+          "correct": "一分"
+        },
+        {
+          "wrong": "ろぷん",
+          "correct": "ろっぷん"
+        },
+        {
+          "wrong": "ろぷん",
+          "correct": "六分"
+        },
+        {
+          "wrong": "じゅぷん",
+          "correct": "じゅっぷん"
+        },
+        {
+          "wrong": "じゅぷん",
+          "correct": "十分"
+        },
+        {
+          "wrong": "じゅぷん",
+          "correct": "じっぷん"
+        },
+        {
+          "wrong": "じぷん",
+          "correct": "じゅっぷん"
+        },
+        {
+          "wrong": "じぷん",
+          "correct": "十分"
+        },
+        {
+          "wrong": "じぷん",
+          "correct": "じっぷん"
+        }
+      ]
+    },
+    {
+      "label": "masu-form formation mistakes (Unit 3) — belt-and-suspenders; structural",
+      "pairs": [
+        {
+          "wrong": "くます",
+          "correct": "きます"
+        },
+        {
+          "wrong": "くます",
+          "correct": "来ます"
+        },
+        {
+          "wrong": "こます",
+          "correct": "きます"
+        },
+        {
+          "wrong": "こます",
+          "correct": "来ます"
+        },
+        {
+          "wrong": "くました",
+          "correct": "きました"
+        },
+        {
+          "wrong": "くました",
+          "correct": "来ました"
+        },
+        {
+          "wrong": "こました",
+          "correct": "きました"
+        },
+        {
+          "wrong": "こました",
+          "correct": "来ました"
+        },
+        {
+          "wrong": "くません",
+          "correct": "きません"
+        },
+        {
+          "wrong": "くません",
+          "correct": "来ません"
+        },
+        {
+          "wrong": "こません",
+          "correct": "きません"
+        },
+        {
+          "wrong": "こません",
+          "correct": "来ません"
+        },
+        {
+          "wrong": "くませんでした",
+          "correct": "きませんでした"
+        },
+        {
+          "wrong": "くませんでした",
+          "correct": "来ませんでした"
+        },
+        {
+          "wrong": "こませんでした",
+          "correct": "きませんでした"
+        },
+        {
+          "wrong": "こませんでした",
+          "correct": "来ませんでした"
+        },
+        {
+          "wrong": "すます",
+          "correct": "します"
+        },
+        {
+          "wrong": "するます",
+          "correct": "します"
+        },
+        {
+          "wrong": "かえます",
+          "correct": "かえります"
+        },
+        {
+          "wrong": "かえます",
+          "correct": "帰ります"
+        },
+        {
+          "wrong": "帰ます",
+          "correct": "帰ります"
+        },
+        {
+          "wrong": "かえませんでした",
+          "correct": "かえりませんでした"
+        },
+        {
+          "wrong": "かえませんでした",
+          "correct": "帰りませんでした"
+        },
+        {
+          "wrong": "帰ませんでした",
+          "correct": "帰りませんでした"
+        }
+      ],
+      "note": "stem-boundary guard also blocks these and many more verb × ending pairs."
+    },
+    {
+      "label": "Adjective conjugation mistakes (Unit 4)",
+      "pairs": [
+        {
+          "wrong": "きれいくない",
+          "correct": "きれいじゃない"
+        },
+        {
+          "wrong": "きれいくないです",
+          "correct": "きれいじゃないです"
+        },
+        {
+          "wrong": "きれいかった",
+          "correct": "きれいだった"
+        },
+        {
+          "wrong": "きれいかったです",
+          "correct": "きれいでした"
+        },
+        {
+          "wrong": "いいくない",
+          "correct": "よくない"
+        },
+        {
+          "wrong": "いいくないです",
+          "correct": "よくないです"
+        },
+        {
+          "wrong": "いかった",
+          "correct": "よかった"
+        },
+        {
+          "wrong": "いかったです",
+          "correct": "よかったです"
+        },
+        {
+          "wrong": "いいかった",
+          "correct": "よかった"
+        },
+        {
+          "wrong": "いいかったです",
+          "correct": "よかったです"
+        },
+        {
+          "wrong": "おおきいでした",
+          "correct": "おおきかったです"
+        },
+        {
+          "wrong": "おおきいでした",
+          "correct": "大きかったです"
+        },
+        {
+          "wrong": "大きいでした",
+          "correct": "大きかったです"
+        }
+      ]
+    },
+    {
+      "label": "い-adj + でした / だ (ungrammatical; bare です↔でした / です↔だ would otherwise forgive)",
+      "pairs": [
+        {
+          "wrong": "たかいでした",
+          "correct": "たかいです"
+        },
+        {
+          "wrong": "高いでした",
+          "correct": "高いです"
+        },
+        {
+          "wrong": "たかいだ",
+          "correct": "たかいです"
+        },
+        {
+          "wrong": "高いだ",
+          "correct": "高いです"
+        },
+        {
+          "wrong": "おもしろいでした",
+          "correct": "おもしろいです"
+        },
+        {
+          "wrong": "おもしろいだ",
+          "correct": "おもしろいです"
+        },
+        {
+          "wrong": "おおきいだ",
+          "correct": "おおきかったです"
+        },
+        {
+          "wrong": "大きいだ",
+          "correct": "大きかったです"
+        },
+        {
+          "wrong": "あたらしいでした",
+          "correct": "あたらしい"
+        },
+        {
+          "wrong": "新しいでした",
+          "correct": "新しい"
+        }
+      ]
+    },
+    {
+      "label": "な-adj look-alike: ×静かいです (extra い) must not get typo retry",
+      "pairs": [
+        {
+          "wrong": "静かいです",
+          "correct": "静かです"
+        },
+        {
+          "wrong": "しずかいです",
+          "correct": "しずかです"
+        }
+      ]
+    },
+    {
+      "label": "二本 counter sound-change near-misses (3-mora; otherwise typo retry)",
+      "pairs": [
+        {
+          "wrong": "にぼん",
+          "correct": "にほん"
+        },
+        {
+          "wrong": "にぼん",
+          "correct": "二本"
+        },
+        {
+          "wrong": "にぽん",
+          "correct": "にほん"
+        },
+        {
+          "wrong": "にぽん",
+          "correct": "二本"
+        },
+        {
+          "wrong": "すきくない",
+          "correct": "すきじゃない"
+        },
+        {
+          "wrong": "すきくない",
+          "correct": "好きじゃない"
+        },
+        {
+          "wrong": "すきくないです",
+          "correct": "すきじゃないです"
+        },
+        {
+          "wrong": "すきくないです",
+          "correct": "好きじゃないです"
+        },
+        {
+          "wrong": "好きくない",
+          "correct": "好きじゃない"
+        },
+        {
+          "wrong": "好きくないです",
+          "correct": "好きじゃないです"
+        },
+        {
+          "wrong": "ゆうめいくない",
+          "correct": "ゆうめいじゃない"
+        },
+        {
+          "wrong": "ゆうめいくないです",
+          "correct": "ゆうめいじゃないです"
+        }
+      ]
+    },
+    {
+      "label": "Wanting / becoming / purpose-movement mistakes (Unit 5)",
+      "pairs": [
+        {
+          "wrong": "たかいなります",
+          "correct": "たかくなります"
+        },
+        {
+          "wrong": "たかいなります",
+          "correct": "高くなります"
+        },
+        {
+          "wrong": "高いなります",
+          "correct": "高くなります"
+        },
+        {
+          "wrong": "たかいになります",
+          "correct": "たかくなります"
+        },
+        {
+          "wrong": "たかいになります",
+          "correct": "高くなります"
+        },
+        {
+          "wrong": "高いになります",
+          "correct": "高くなります"
+        },
+        {
+          "wrong": "きれくなります",
+          "correct": "きれいになります"
+        },
+        {
+          "wrong": "きれいくなります",
+          "correct": "きれいになります"
+        },
+        {
+          "wrong": "がくせいくなります",
+          "correct": "がくせいになります"
+        },
+        {
+          "wrong": "がくせいくなります",
+          "correct": "学生になります"
+        },
+        {
+          "wrong": "学生くなります",
+          "correct": "学生になります"
+        },
+        {
+          "wrong": "よいなります",
+          "correct": "よくなります"
+        },
+        {
+          "wrong": "いいなります",
+          "correct": "よくなります"
+        }
+      ],
+      "note": "Adjective → なる"
+    },
+    {
+      "label": "たい formation / conjugation",
+      "pairs": [
+        {
+          "wrong": "たいます",
+          "correct": "たいです"
+        },
+        {
+          "wrong": "たいでした",
+          "correct": "たかったです"
+        },
+        {
+          "wrong": "たいでした",
+          "correct": "たいです"
+        },
+        {
+          "wrong": "たいだ",
+          "correct": "たいです"
+        }
+      ],
+      "note": "Suffix pairs match real cloze targets (たいです / たかったです)."
+    },
+    {
+      "label": "Full-phrase pairs for handmade targets / longer answers.",
+      "pairs": [
+        {
+          "wrong": "たべるたい",
+          "correct": "たべたい"
+        },
+        {
+          "wrong": "たべるたいです",
+          "correct": "たべたいです"
+        },
+        {
+          "wrong": "食べるたい",
+          "correct": "食べたい"
+        },
+        {
+          "wrong": "食べるたいです",
+          "correct": "食べたいです"
+        },
+        {
+          "wrong": "たべたいます",
+          "correct": "たべたいです"
+        },
+        {
+          "wrong": "食べたいます",
+          "correct": "食べたいです"
+        },
+        {
+          "wrong": "たべたいでした",
+          "correct": "たべたかったです"
+        },
+        {
+          "wrong": "食べたいでした",
+          "correct": "食べたかったです"
+        },
+        {
+          "wrong": "たべたいません",
+          "correct": "たべたくないです"
+        },
+        {
+          "wrong": "食べたいません",
+          "correct": "食べたくないです"
+        },
+        {
+          "wrong": "いきたいません",
+          "correct": "いきたくないです"
+        },
+        {
+          "wrong": "行きたいません",
+          "correct": "行きたくないです"
+        }
+      ]
+    },
+    {
+      "label": "Purpose に行きます stem errors on real Unit 5 cards (Levenshtein-1 near-misses)",
+      "pairs": [
+        {
+          "wrong": "たべるにいきます",
+          "correct": "たべにいきます"
+        },
+        {
+          "wrong": "たべるにいきます",
+          "correct": "食べに行きます"
+        },
+        {
+          "wrong": "食べるに行きます",
+          "correct": "食べに行きます"
+        },
+        {
+          "wrong": "かうにきます",
+          "correct": "かいにきます"
+        },
+        {
+          "wrong": "かうにきます",
+          "correct": "買いに来ます"
+        },
+        {
+          "wrong": "買うに来ます",
+          "correct": "買いに来ます"
+        },
+        {
+          "wrong": "みるにいきます",
+          "correct": "みにいきます"
+        },
+        {
+          "wrong": "見るに行きます",
+          "correct": "見に行きます"
+        },
+        {
+          "wrong": "あうにいきます",
+          "correct": "あいにいきます"
+        },
+        {
+          "wrong": "会うに行きます",
+          "correct": "会いに行きます"
+        },
+        {
+          "wrong": "あそぶにいきます",
+          "correct": "あそびにいきます"
+        },
+        {
+          "wrong": "遊ぶに行きます",
+          "correct": "遊びに行きます"
+        },
+        {
+          "wrong": "とるにかえります",
+          "correct": "とりにかえります"
+        },
+        {
+          "wrong": "取るに帰ります",
+          "correct": "取りに帰ります"
+        },
+        {
+          "wrong": "たべるにいきました",
+          "correct": "たべにいきました"
+        },
+        {
+          "wrong": "食べるに行きました",
+          "correct": "食べに行きました"
+        },
+        {
+          "wrong": "かうにいきません",
+          "correct": "かいにいきません"
+        },
+        {
+          "wrong": "買うに行きません",
+          "correct": "買いに行きません"
+        }
+      ]
+    },
+    {
+      "label": "なる adjective stem errors on real Unit 5 cards",
+      "pairs": [
+        {
+          "wrong": "やすいなりません",
+          "correct": "やすくなりません"
+        },
+        {
+          "wrong": "安いなりません",
+          "correct": "安くなりません"
+        },
+        {
+          "wrong": "あたたかいなりました",
+          "correct": "あたたかくなりました"
+        },
+        {
+          "wrong": "暖かいなりました",
+          "correct": "暖かくなりました"
+        }
+      ]
+    },
+    {
+      "label": "Dropped く before なる (たかなります / やすなりません / あたたかなりました)",
+      "pairs": [
+        {
+          "wrong": "たかなります",
+          "correct": "たかくなります"
+        },
+        {
+          "wrong": "たかなります",
+          "correct": "高くなります"
+        },
+        {
+          "wrong": "高なります",
+          "correct": "高くなります"
+        },
+        {
+          "wrong": "やすなりません",
+          "correct": "やすくなりません"
+        },
+        {
+          "wrong": "安なりません",
+          "correct": "安くなりません"
+        },
+        {
+          "wrong": "あたたかなりました",
+          "correct": "あたたかくなりました"
+        },
+        {
+          "wrong": "暖かなりました",
+          "correct": "暖かくなりました"
+        }
+      ]
+    },
+    {
+      "label": "Unit 5 present い-adj + でした/だ (belt-and-suspenders with desu_copula_swap_blocked)",
+      "pairs": [
+        {
+          "wrong": "やすいでした",
+          "correct": "やすいです"
+        },
+        {
+          "wrong": "安いでした",
+          "correct": "安いです"
+        },
+        {
+          "wrong": "やすいだ",
+          "correct": "やすいです"
+        },
+        {
+          "wrong": "安いだ",
+          "correct": "安いです"
+        }
+      ]
+    },
+    {
+      "label": "て-form formation mistakes (Unit 6) — classic sound-change near-misses",
+      "pairs": [
+        {
+          "wrong": "行いて",
+          "correct": "行って"
+        },
+        {
+          "wrong": "いいて",
+          "correct": "いって"
+        },
+        {
+          "wrong": "書って",
+          "correct": "書いて"
+        },
+        {
+          "wrong": "かって",
+          "correct": "かいて",
+          "note": "only when target is 書いて (not 買って)"
+        },
+        {
+          "wrong": "飲って",
+          "correct": "飲んで"
+        },
+        {
+          "wrong": "のって",
+          "correct": "のんで"
+        },
+        {
+          "wrong": "飲みて",
+          "correct": "飲んで"
+        },
+        {
+          "wrong": "のみて",
+          "correct": "のんで"
+        },
+        {
+          "wrong": "待ちて",
+          "correct": "待って"
+        },
+        {
+          "wrong": "まちて",
+          "correct": "まって"
+        },
+        {
+          "wrong": "待んで",
+          "correct": "待って"
+        },
+        {
+          "wrong": "まんで",
+          "correct": "まって"
+        },
+        {
+          "wrong": "話いて",
+          "correct": "話して"
+        },
+        {
+          "wrong": "はないて",
+          "correct": "はなして"
+        },
+        {
+          "wrong": "話って",
+          "correct": "話して"
+        },
+        {
+          "wrong": "はなって",
+          "correct": "はなして"
+        },
+        {
+          "wrong": "泳いて",
+          "correct": "泳いで"
+        },
+        {
+          "wrong": "およいて",
+          "correct": "およいで"
+        },
+        {
+          "wrong": "死って",
+          "correct": "死んで"
+        },
+        {
+          "wrong": "しって",
+          "correct": "しんで"
+        },
+        {
+          "wrong": "帰て",
+          "correct": "帰って"
+        },
+        {
+          "wrong": "かえて",
+          "correct": "かえって"
+        },
+        {
+          "wrong": "入て",
+          "correct": "入って"
+        },
+        {
+          "wrong": "はいて",
+          "correct": "はいって"
+        },
+        {
+          "wrong": "見って",
+          "correct": "見て"
+        },
+        {
+          "wrong": "みって",
+          "correct": "みて"
+        },
+        {
+          "wrong": "食べって",
+          "correct": "食べて"
+        },
+        {
+          "wrong": "たべって",
+          "correct": "たべて"
+        },
+        {
+          "wrong": "しって",
+          "correct": "して"
+        }
+      ]
+    },
+    {
+      "label": "てください / てから / ています suffix twins of the same mistakes",
+      "pairs": [
+        {
+          "wrong": "書ってください",
+          "correct": "書いてください"
+        },
+        {
+          "wrong": "かってください",
+          "correct": "かいてください"
+        },
+        {
+          "wrong": "行いてください",
+          "correct": "行ってください"
+        },
+        {
+          "wrong": "いいてください",
+          "correct": "いってください"
+        },
+        {
+          "wrong": "飲ってください",
+          "correct": "飲んでください"
+        },
+        {
+          "wrong": "のってください",
+          "correct": "のんでください"
+        },
+        {
+          "wrong": "待ちてください",
+          "correct": "待ってください"
+        },
+        {
+          "wrong": "まちてください",
+          "correct": "まってください"
+        },
+        {
+          "wrong": "見ってください",
+          "correct": "見てください"
+        },
+        {
+          "wrong": "みってください",
+          "correct": "みてください"
+        },
+        {
+          "wrong": "食べってください",
+          "correct": "食べてください"
+        },
+        {
+          "wrong": "たべってください",
+          "correct": "たべてください"
+        },
+        {
+          "wrong": "しってください",
+          "correct": "してください"
+        },
+        {
+          "wrong": "行いてから",
+          "correct": "行ってから"
+        },
+        {
+          "wrong": "いいてから",
+          "correct": "いってから"
+        },
+        {
+          "wrong": "書ってから",
+          "correct": "書いてから"
+        },
+        {
+          "wrong": "飲ってから",
+          "correct": "飲んでから"
+        },
+        {
+          "wrong": "のってから",
+          "correct": "のんでから"
+        },
+        {
+          "wrong": "帰てから",
+          "correct": "帰ってから"
+        },
+        {
+          "wrong": "かえてから",
+          "correct": "かえってから"
+        },
+        {
+          "wrong": "見ってから",
+          "correct": "見てから"
+        },
+        {
+          "wrong": "みってから",
+          "correct": "みてから"
+        },
+        {
+          "wrong": "食べってから",
+          "correct": "食べてから"
+        },
+        {
+          "wrong": "たべってから",
+          "correct": "たべてから"
+        },
+        {
+          "wrong": "しってから",
+          "correct": "してから"
+        },
+        {
+          "wrong": "行いています",
+          "correct": "行っています"
+        },
+        {
+          "wrong": "いいています",
+          "correct": "いっています"
+        },
+        {
+          "wrong": "書っています",
+          "correct": "書いています"
+        },
+        {
+          "wrong": "かっています",
+          "correct": "かいています"
+        },
+        {
+          "wrong": "飲っています",
+          "correct": "飲んでいます"
+        },
+        {
+          "wrong": "のっています",
+          "correct": "のんでいます"
+        },
+        {
+          "wrong": "食べっています",
+          "correct": "食べています"
+        },
+        {
+          "wrong": "たべっています",
+          "correct": "たべています"
+        },
+        {
+          "wrong": "見っています",
+          "correct": "見ています"
+        },
+        {
+          "wrong": "みっています",
+          "correct": "みています"
+        }
+      ]
+    },
+    {
+      "label": "い-adj linking mistake on adj-te cards",
+      "pairs": [
+        {
+          "wrong": "安いで",
+          "correct": "安くて"
+        },
+        {
+          "wrong": "やすいで",
+          "correct": "やすくて"
+        },
+        {
+          "wrong": "静かくて",
+          "correct": "静かで"
+        },
+        {
+          "wrong": "しずかくて",
+          "correct": "しずかで"
+        }
+      ]
+    },
+    {
+      "label": "Additional Unit 6 て-form / てください / adj-te near-misses",
+      "pairs": [
+        {
+          "wrong": "行きて",
+          "correct": "行って"
+        },
+        {
+          "wrong": "いきて",
+          "correct": "いって"
+        },
+        {
+          "wrong": "書きて",
+          "correct": "書いて"
+        },
+        {
+          "wrong": "かきて",
+          "correct": "かいて"
+        },
+        {
+          "wrong": "買いて",
+          "correct": "買って"
+        },
+        {
+          "wrong": "かいて",
+          "correct": "かって",
+          "note": "only when target is 買って (not 書いて)"
+        },
+        {
+          "wrong": "帰りて",
+          "correct": "帰って"
+        },
+        {
+          "wrong": "かえりて",
+          "correct": "かえって"
+        },
+        {
+          "wrong": "待て",
+          "correct": "待って"
+        },
+        {
+          "wrong": "まて",
+          "correct": "まって"
+        },
+        {
+          "wrong": "買てください",
+          "correct": "買ってください"
+        },
+        {
+          "wrong": "かてください",
+          "correct": "かってください"
+        },
+        {
+          "wrong": "買てから",
+          "correct": "買ってから"
+        },
+        {
+          "wrong": "かてから",
+          "correct": "かってから"
+        },
+        {
+          "wrong": "来ってください",
+          "correct": "来てください"
+        },
+        {
+          "wrong": "きってください",
+          "correct": "きてください"
+        },
+        {
+          "wrong": "来ってから",
+          "correct": "来てから"
+        },
+        {
+          "wrong": "きってから",
+          "correct": "きてから"
+        },
+        {
+          "wrong": "くてください",
+          "correct": "きてください"
+        },
+        {
+          "wrong": "こてください",
+          "correct": "きてください"
+        },
+        {
+          "wrong": "くてから",
+          "correct": "きてから"
+        },
+        {
+          "wrong": "こてから",
+          "correct": "きてから"
+        },
+        {
+          "wrong": "すてください",
+          "correct": "してください"
+        },
+        {
+          "wrong": "すてから",
+          "correct": "してから"
+        },
+        {
+          "wrong": "いいくて",
+          "correct": "よくて"
+        },
+        {
+          "wrong": "いくて",
+          "correct": "よくて"
+        },
+        {
+          "wrong": "きれくて",
+          "correct": "きれいで"
+        },
+        {
+          "wrong": "きれいくて",
+          "correct": "きれいで"
+        },
+        {
+          "wrong": "学生くて",
+          "correct": "学生で"
+        },
+        {
+          "wrong": "がくせいくて",
+          "correct": "がくせいで"
+        }
+      ]
+    },
+    {
+      "label": "=================== Unit 7 plain forms / ないでください / んです ===================",
+      "pairs": [
+        {
+          "wrong": "行いた",
+          "correct": "行った"
+        },
+        {
+          "wrong": "いいた",
+          "correct": "いった"
+        },
+        {
+          "wrong": "行いた",
+          "correct": "行きました"
+        },
+        {
+          "wrong": "いいた",
+          "correct": "いきました"
+        },
+        {
+          "wrong": "書った",
+          "correct": "書いた"
+        },
+        {
+          "wrong": "かった",
+          "correct": "かいた",
+          "note": "only when target is 書いた (not 買った)"
+        },
+        {
+          "wrong": "書きた",
+          "correct": "書いた"
+        },
+        {
+          "wrong": "かきた",
+          "correct": "かいた"
+        },
+        {
+          "wrong": "行きった",
+          "correct": "行った"
+        },
+        {
+          "wrong": "いきった",
+          "correct": "いった"
+        },
+        {
+          "wrong": "食べった",
+          "correct": "食べた"
+        },
+        {
+          "wrong": "たべった",
+          "correct": "たべた"
+        },
+        {
+          "wrong": "飲みた",
+          "correct": "飲んだ"
+        },
+        {
+          "wrong": "のみた",
+          "correct": "のんだ"
+        },
+        {
+          "wrong": "飲った",
+          "correct": "飲んだ"
+        },
+        {
+          "wrong": "のった",
+          "correct": "のんだ"
+        },
+        {
+          "wrong": "帰た",
+          "correct": "帰った"
+        },
+        {
+          "wrong": "かえた",
+          "correct": "かえった"
+        },
+        {
+          "wrong": "買いた",
+          "correct": "買った"
+        },
+        {
+          "wrong": "かいた",
+          "correct": "かった",
+          "note": "only when target is 買った (not 書いた)"
+        },
+        {
+          "wrong": "食べたない",
+          "correct": "食べなかった"
+        },
+        {
+          "wrong": "たべたない",
+          "correct": "たべなかった"
+        }
+      ],
+      "note": "Plain past sound-change near-misses (paired only with the correct target)"
+    },
+    {
+      "label": "Plain negative / irregular near-misses",
+      "pairs": [
+        {
+          "wrong": "あらない",
+          "correct": "ない"
+        },
+        {
+          "wrong": "あらない",
+          "correct": "ありません",
+          "note": "beginner ×あらない vs polite ありません"
+        },
+        {
+          "wrong": "あらなかった",
+          "correct": "なかった"
+        },
+        {
+          "wrong": "あらなかった",
+          "correct": "ありませんでした"
+        },
+        {
+          "wrong": "すない",
+          "correct": "しない"
+        },
+        {
+          "wrong": "しらない",
+          "correct": "しない",
+          "note": "beginner misspelling of しない — not 知らない"
+        },
+        {
+          "wrong": "きない",
+          "correct": "こない"
+        },
+        {
+          "wrong": "くない",
+          "correct": "こない",
+          "note": "only when target is こない (来ない)"
+        },
+        {
+          "wrong": "来ないない",
+          "correct": "来ない"
+        },
+        {
+          "wrong": "来なった",
+          "correct": "来なかった"
+        },
+        {
+          "wrong": "きなった",
+          "correct": "こなかった"
+        },
+        {
+          "wrong": "こなった",
+          "correct": "こなかった"
+        },
+        {
+          "wrong": "食べらない",
+          "correct": "食べない"
+        },
+        {
+          "wrong": "たべらない",
+          "correct": "たべない"
+        },
+        {
+          "wrong": "高いない",
+          "correct": "高くない"
+        },
+        {
+          "wrong": "たかいない",
+          "correct": "たかくない"
+        },
+        {
+          "wrong": "分かりない",
+          "correct": "分からない"
+        },
+        {
+          "wrong": "わかりない",
+          "correct": "わからない"
+        }
+      ]
+    },
+    {
+      "label": "ないでください stem mistakes (masu-stem / wrong 来 stem)",
+      "pairs": [
+        {
+          "wrong": "きないでください",
+          "correct": "来ないでください"
+        },
+        {
+          "wrong": "きないでください",
+          "correct": "こないでください"
+        },
+        {
+          "wrong": "撮りないでください",
+          "correct": "撮らないでください"
+        },
+        {
+          "wrong": "とりないでください",
+          "correct": "とらないでください"
+        },
+        {
+          "wrong": "飲みないでください",
+          "correct": "飲まないでください"
+        },
+        {
+          "wrong": "のみないでください",
+          "correct": "のまないでください"
+        },
+        {
+          "wrong": "入りないでください",
+          "correct": "入らないでください"
+        },
+        {
+          "wrong": "はいりないでください",
+          "correct": "はいらないでください"
+        },
+        {
+          "wrong": "話しないでください",
+          "correct": "話さないでください"
+        },
+        {
+          "wrong": "はなしないでください",
+          "correct": "はなさないでください"
+        }
+      ]
+    },
+    {
+      "label": "Relative-clause phrase mistakes",
+      "pairs": [
+        {
+          "wrong": "買いた本",
+          "correct": "買った本"
+        },
+        {
+          "wrong": "かいたほん",
+          "correct": "かったほん"
+        },
+        {
+          "wrong": "作たケーキ",
+          "correct": "作ったケーキ"
+        },
+        {
+          "wrong": "作りたケーキ",
+          "correct": "作ったケーキ"
+        }
+      ]
+    },
+    {
+      "label": "い-adj / な-adj plain mistakes",
+      "pairs": [
+        {
+          "wrong": "おもしろいかった",
+          "correct": "おもしろかった"
+        },
+        {
+          "wrong": "いくなかった",
+          "correct": "よくなかった"
+        },
+        {
+          "wrong": "いいくなかった",
+          "correct": "よくなかった"
+        },
+        {
+          "wrong": "静かかった",
+          "correct": "静かだった"
+        },
+        {
+          "wrong": "しずかかった",
+          "correct": "しずかだった"
+        },
+        {
+          "wrong": "静かくない",
+          "correct": "静かじゃない"
+        },
+        {
+          "wrong": "しずかくない",
+          "correct": "しずかじゃない"
+        },
+        {
+          "wrong": "学生かった",
+          "correct": "学生だった"
+        },
+        {
+          "wrong": "がくせいかった",
+          "correct": "がくせいだった"
+        }
+      ]
+    },
+    {
+      "label": "んです formation",
+      "pairs": [
+        {
+          "wrong": "学生んです",
+          "correct": "学生なんです"
+        },
+        {
+          "wrong": "がくせいんです",
+          "correct": "がくせいなんです"
+        },
+        {
+          "wrong": "静かんです",
+          "correct": "静かなんです"
+        },
+        {
+          "wrong": "しずかんです",
+          "correct": "しずかなんです"
+        }
+      ]
+    },
+    {
+      "label": "ないでください formation",
+      "pairs": [
+        {
+          "wrong": "食べなくでください",
+          "correct": "食べないでください"
+        },
+        {
+          "wrong": "たべなくでください",
+          "correct": "たべないでください"
+        },
+        {
+          "wrong": "食べないてください",
+          "correct": "食べないでください"
+        },
+        {
+          "wrong": "たべないてください",
+          "correct": "たべないでください"
+        },
+        {
+          "wrong": "来なくでください",
+          "correct": "来ないでください"
+        },
+        {
+          "wrong": "こなくでください",
+          "correct": "こないでください"
+        },
+        {
+          "wrong": "来ないてください",
+          "correct": "来ないでください"
+        },
+        {
+          "wrong": "こないてください",
+          "correct": "こないでください"
+        },
+        {
+          "wrong": "しなくでください",
+          "correct": "しないでください"
+        },
+        {
+          "wrong": "しないてください",
+          "correct": "しないでください"
+        }
+      ]
+    },
+    {
+      "label": "=================== Unit 8 time / experience / simultaneous ===================",
+      "pairs": [
+        {
+          "wrong": "行った前に",
+          "correct": "行く前に"
+        },
+        {
+          "wrong": "いったまえに",
+          "correct": "いくまえに"
+        },
+        {
+          "wrong": "いったまえに",
+          "correct": "行くまえに"
+        },
+        {
+          "wrong": "行った前に",
+          "correct": "いくまえに"
+        },
+        {
+          "wrong": "食べた前に",
+          "correct": "食べる前に"
+        },
+        {
+          "wrong": "たべたまえに",
+          "correct": "たべるまえに"
+        },
+        {
+          "wrong": "来た前に",
+          "correct": "来る前に"
+        },
+        {
+          "wrong": "きたまえに",
+          "correct": "くるまえに"
+        },
+        {
+          "wrong": "した前に",
+          "correct": "する前に"
+        }
+      ],
+      "note": "前に needs dictionary form (not た-form). Cover kanji/kana/mixed targets."
+    },
+    {
+      "label": "あとで / 後で needs た-form (not dictionary)",
+      "pairs": [
+        {
+          "wrong": "食べる後で",
+          "correct": "食べた後で"
+        },
+        {
+          "wrong": "たべるあとで",
+          "correct": "たべたあとで"
+        },
+        {
+          "wrong": "行く後で",
+          "correct": "行った後で"
+        },
+        {
+          "wrong": "いくあとで",
+          "correct": "いったあとで"
+        },
+        {
+          "wrong": "する後で",
+          "correct": "した後で"
+        },
+        {
+          "wrong": "終わる後で",
+          "correct": "終わった後で"
+        },
+        {
+          "wrong": "おわるあとで",
+          "correct": "おわったあとで"
+        }
+      ]
+    },
+    {
+      "label": "ながら needs ます-stem (not dictionary / て-form / polite). しながら is correct — do not list.",
+      "pairs": [
+        {
+          "wrong": "食べるながら",
+          "correct": "食べながら"
+        },
+        {
+          "wrong": "たべるながら",
+          "correct": "たべながら"
+        },
+        {
+          "wrong": "食べてながら",
+          "correct": "食べながら"
+        },
+        {
+          "wrong": "たべてながら",
+          "correct": "たべながら"
+        },
+        {
+          "wrong": "行くながら",
+          "correct": "行きながら"
+        },
+        {
+          "wrong": "いくながら",
+          "correct": "いきながら"
+        },
+        {
+          "wrong": "行ってながら",
+          "correct": "行きながら"
+        },
+        {
+          "wrong": "いってながら",
+          "correct": "いきながら"
+        },
+        {
+          "wrong": "聞くながら",
+          "correct": "聞きながら"
+        },
+        {
+          "wrong": "きくながら",
+          "correct": "ききながら"
+        },
+        {
+          "wrong": "聞いてながら",
+          "correct": "聞きながら"
+        },
+        {
+          "wrong": "きいてながら",
+          "correct": "ききながら"
+        },
+        {
+          "wrong": "見るながら",
+          "correct": "見ながら"
+        },
+        {
+          "wrong": "みてながら",
+          "correct": "みながら"
+        },
+        {
+          "wrong": "みるながら",
+          "correct": "みながら"
+        },
+        {
+          "wrong": "見ますながら",
+          "correct": "見ながら"
+        },
+        {
+          "wrong": "飲むながら",
+          "correct": "飲みながら"
+        },
+        {
+          "wrong": "飲むながら",
+          "correct": "のみながら"
+        },
+        {
+          "wrong": "のんでながら",
+          "correct": "飲みながら"
+        },
+        {
+          "wrong": "のんでながら",
+          "correct": "のみながら"
+        },
+        {
+          "wrong": "のむながら",
+          "correct": "のみながら"
+        },
+        {
+          "wrong": "のむながら",
+          "correct": "飲みながら"
+        }
+      ]
+    },
+    {
+      "label": "たり needs た-form host (not dictionary / ます-stem). Targets from tari seeds.",
+      "pairs": [
+        {
+          "wrong": "読むたり",
+          "correct": "読んだり"
+        },
+        {
+          "wrong": "よむたり",
+          "correct": "よんだり"
+        },
+        {
+          "wrong": "読みたり",
+          "correct": "読んだり"
+        },
+        {
+          "wrong": "見るたり",
+          "correct": "見たり"
+        },
+        {
+          "wrong": "行くたり",
+          "correct": "行ったり"
+        },
+        {
+          "wrong": "買うたり",
+          "correct": "買ったり"
+        }
+      ]
+    },
+    {
+      "label": "Note: ×行ったりする (single たり) is grammatical — do NOT list in KNOWN_INCORRECT.",
+      "pairs": [
+        {
+          "wrong": "高いすぎる",
+          "correct": "高すぎる"
+        },
+        {
+          "wrong": "たかいすぎる",
+          "correct": "たかすぎる"
+        },
+        {
+          "wrong": "高いすぎます",
+          "correct": "高すぎます"
+        },
+        {
+          "wrong": "たかいすぎます",
+          "correct": "たかすぎます"
+        },
+        {
+          "wrong": "食べるすぎる",
+          "correct": "食べすぎる"
+        },
+        {
+          "wrong": "たべるすぎる",
+          "correct": "たべすぎる"
+        },
+        {
+          "wrong": "食べるすぎます",
+          "correct": "食べすぎます"
+        },
+        {
+          "wrong": "たべるすぎます",
+          "correct": "たべすぎます"
+        },
+        {
+          "wrong": "食べすぎります",
+          "correct": "食べすぎます"
+        },
+        {
+          "wrong": "たべすぎります",
+          "correct": "たべすぎます"
+        },
+        {
+          "wrong": "すぎります",
+          "correct": "すぎます"
+        }
+      ],
+      "note": "=================== Unit 9 ability / advice / excess / probability =================== すぎる: drop い / use masu-stem / いい→よ / ichidan polite (すぎます not ×すぎります)."
+    },
+    {
+      "label": "also surface of 言いすぎる \"say too much\"; only fires when target is よすぎる",
+      "pairs": [
+        {
+          "wrong": "いいすぎる",
+          "correct": "よすぎる"
+        },
+        {
+          "wrong": "いいすぎます",
+          "correct": "よすぎます"
+        }
+      ]
+    },
+    {
+      "label": "でしょう: no だ before noun/な-adj; host is plain (not ます).",
+      "pairs": [
+        {
+          "wrong": "学生だでしょう",
+          "correct": "学生でしょう"
+        },
+        {
+          "wrong": "がくせいだでしょう",
+          "correct": "がくせいでしょう"
+        },
+        {
+          "wrong": "静かだでしょう",
+          "correct": "静かでしょう"
+        },
+        {
+          "wrong": "しずかだでしょう",
+          "correct": "しずかでしょう"
+        },
+        {
+          "wrong": "行きますでしょう",
+          "correct": "行くでしょう"
+        },
+        {
+          "wrong": "いきますでしょう",
+          "correct": "いくでしょう"
+        }
+      ]
+    },
+    {
+      "label": "ことができる: particle が (not を); dictionary host (not masu-stem).",
+      "pairs": [
+        {
+          "wrong": "行くことをできる",
+          "correct": "行くことができる"
+        },
+        {
+          "wrong": "いくことをできる",
+          "correct": "いくことができる"
+        },
+        {
+          "wrong": "行きことができる",
+          "correct": "行くことができる"
+        },
+        {
+          "wrong": "いきことができる",
+          "correct": "いくことができる"
+        },
+        {
+          "wrong": "行くことをできます",
+          "correct": "行くことができます"
+        },
+        {
+          "wrong": "いくことをできます",
+          "correct": "いくことができます"
+        },
+        {
+          "wrong": "行きことができます",
+          "correct": "行くことができます"
+        },
+        {
+          "wrong": "いきことができます",
+          "correct": "いくことができます"
+        },
+        {
+          "wrong": "話しことができる",
+          "correct": "話すことができる"
+        },
+        {
+          "wrong": "はなしことができる",
+          "correct": "はなすことができる"
+        },
+        {
+          "wrong": "話すことをできる",
+          "correct": "話すことができる"
+        },
+        {
+          "wrong": "はなすことをできる",
+          "correct": "はなすことができる"
+        },
+        {
+          "wrong": "話しことができます",
+          "correct": "話すことができます"
+        },
+        {
+          "wrong": "はなしことができます",
+          "correct": "はなすことができます"
+        },
+        {
+          "wrong": "話すことをできます",
+          "correct": "話すことができます"
+        },
+        {
+          "wrong": "はなすことをできます",
+          "correct": "はなすことができます"
+        }
+      ]
+    },
+    {
+      "label": "ほうがいい: negative advice is ないほうがいい (not ×なかったほうがいい).",
+      "pairs": [
+        {
+          "wrong": "なかったほうがいい",
+          "correct": "ないほうがいい"
+        },
+        {
+          "wrong": "なかったほうがいいです",
+          "correct": "ないほうがいいです"
+        },
+        {
+          "wrong": "飲まなかったほうがいい",
+          "correct": "飲まないほうがいい"
+        },
+        {
+          "wrong": "のまなかったほうがいい",
+          "correct": "のまないほうがいい"
+        },
+        {
+          "wrong": "飲まなかったほうがいいです",
+          "correct": "飲まないほうがいいです"
+        },
+        {
+          "wrong": "のまなかったほうがいいです",
+          "correct": "のまないほうがいいです"
+        }
+      ],
+      "note": "Note: 行くほうがいい is grammatical preference — AlmostRight synonym, not listed here."
+    },
+    {
+      "label": "なければならない: ない-stem + ければ (no leftover い / くけ / なきゃれ).",
+      "pairs": [
+        {
+          "wrong": "行かないければなりません",
+          "correct": "行かなければなりません"
+        },
+        {
+          "wrong": "行かないければならない",
+          "correct": "行かなければならない"
+        },
+        {
+          "wrong": "いかないければなりません",
+          "correct": "いかなければなりません"
+        },
+        {
+          "wrong": "いかないければならない",
+          "correct": "いかなければならない"
+        },
+        {
+          "wrong": "行かなきゃればならない",
+          "correct": "行かなければならない"
+        },
+        {
+          "wrong": "行かなきゃればなりません",
+          "correct": "行かなければなりません"
+        },
+        {
+          "wrong": "いかなきゃればならない",
+          "correct": "いかなければならない"
+        },
+        {
+          "wrong": "いかなきゃればなりません",
+          "correct": "いかなければなりません"
+        },
+        {
+          "wrong": "行きなければなりません",
+          "correct": "行かなければなりません"
+        },
+        {
+          "wrong": "いきなければなりません",
+          "correct": "いかなければなりません"
+        },
+        {
+          "wrong": "食べなくければならない",
+          "correct": "食べなければならない"
+        },
+        {
+          "wrong": "食べなくければなりません",
+          "correct": "食べなければなりません"
+        },
+        {
+          "wrong": "たべなくければならない",
+          "correct": "たべなければならない"
+        },
+        {
+          "wrong": "たべなくければなりません",
+          "correct": "たべなければなりません"
+        },
+        {
+          "wrong": "食べなくていけない",
+          "correct": "食べなければいけない"
+        },
+        {
+          "wrong": "たべなくていけない",
+          "correct": "たべなければいけない"
+        },
+        {
+          "wrong": "食べなくていけません",
+          "correct": "食べなければいけません"
+        },
+        {
+          "wrong": "たべなくていけません",
+          "correct": "たべなければいけません"
+        },
+        {
+          "wrong": "食べないければいけない",
+          "correct": "食べなければいけない"
+        },
+        {
+          "wrong": "たべないければいけない",
+          "correct": "たべなければいけない"
+        },
+        {
+          "wrong": "食べないければなりません",
+          "correct": "食べなければなりません"
+        },
+        {
+          "wrong": "たべないければなりません",
+          "correct": "たべなければなりません"
+        }
+      ]
+    },
+    {
+      "label": "なくてもいい: dictionary leftover / くて malformation (ないでもいい → AlmostRight synonym, not here).",
+      "pairs": [
+        {
+          "wrong": "行くなくてもいい",
+          "correct": "行かなくてもいい"
+        },
+        {
+          "wrong": "いくなくてもいい",
+          "correct": "いかなくてもいい"
+        },
+        {
+          "wrong": "行かないくてもいい",
+          "correct": "行かなくてもいい"
+        },
+        {
+          "wrong": "いかないくてもいい",
+          "correct": "いかなくてもいい"
+        },
+        {
+          "wrong": "食べないくてもいい",
+          "correct": "食べなくてもいい"
+        },
+        {
+          "wrong": "たべないくてもいい",
+          "correct": "たべなくてもいい"
+        },
+        {
+          "wrong": "食べるなくてもいいです",
+          "correct": "食べなくてもいいです"
+        },
+        {
+          "wrong": "たべるなくてもいいです",
+          "correct": "たべなくてもいいです"
+        },
+        {
+          "wrong": "食べるなくてもいい",
+          "correct": "食べなくてもいい"
+        },
+        {
+          "wrong": "たべるなくてもいい",
+          "correct": "たべなくてもいい"
+        }
+      ]
+    },
+    {
+      "label": "すぎる: dictionary leftover before すぎ (飲むすぎた / 働くすぎます).",
+      "pairs": [
+        {
+          "wrong": "飲むすぎた",
+          "correct": "飲みすぎた"
+        },
+        {
+          "wrong": "のむすぎた",
+          "correct": "のみすぎた"
+        },
+        {
+          "wrong": "働くすぎます",
+          "correct": "働きすぎます"
+        },
+        {
+          "wrong": "はたらくすぎます",
+          "correct": "はたらきすぎます"
+        }
+      ]
+    },
+    {
+      "label": "のが上手 / のが好き: dictionary host (not ます); particle が (not を).",
+      "pairs": [
+        {
+          "wrong": "作りますのが上手",
+          "correct": "作るのが上手"
+        },
+        {
+          "wrong": "つくりますのがじょうず",
+          "correct": "つくるのがじょうず"
+        },
+        {
+          "wrong": "作るのを上手",
+          "correct": "作るのが上手"
+        },
+        {
+          "wrong": "つくるのをじょうず",
+          "correct": "つくるのがじょうず"
+        },
+        {
+          "wrong": "泳ぐのを好き",
+          "correct": "泳ぐのが好き"
+        },
+        {
+          "wrong": "およぐのをすき",
+          "correct": "およぐのがすき"
+        }
+      ]
+    }
+  ]
+}

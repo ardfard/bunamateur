@@ -3,6 +3,10 @@ use chrono::{DateTime, Utc};
 use reqwest::{Client, StatusCode, header};
 use serde::Deserialize;
 use std::collections::{HashMap, HashSet};
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 use std::time::Duration;
 
 pub const DEFAULT_WK_API_BASE: &str = "https://api.wanikani.com/v2";
@@ -111,10 +115,7 @@ pub struct WaniKaniSyncResult {
 
 enum FetchOutcome {
     NotModified,
-    Ok {
-        body: String,
-        etag: Option<String>,
-    },
+    Ok { body: String, etag: Option<String> },
 }
 
 /// Hardened WaniKani API v2 client supporting unbounded pagination, conditional ETag /
@@ -153,7 +154,9 @@ impl WaniKaniClient {
             return Some(Duration::from_secs(secs.min(MAX_BACKOFF_SECS)));
         }
         if let Ok(target) = DateTime::parse_from_rfc2822(raw) {
-            let delta = (target.with_timezone(&Utc) - Utc::now()).num_seconds().max(0) as u64;
+            let delta = (target.with_timezone(&Utc) - Utc::now())
+                .num_seconds()
+                .max(0) as u64;
             return Some(Duration::from_secs(delta.min(MAX_BACKOFF_SECS)));
         }
         None
@@ -266,13 +269,13 @@ impl WaniKaniClient {
         let url = format!("{}/user", self.api_base_url);
         match self.get_with_retry(&url, &auth, None, None).await? {
             FetchOutcome::Ok { body, etag } => {
-                let user: WkUserEnvelope =
-                    serde_json::from_str(&body).context("Failed to parse WaniKani /user payload")?;
+                let user: WkUserEnvelope = serde_json::from_str(&body)
+                    .context("Failed to parse WaniKani /user payload")?;
                 Ok((user.data.username, user.data.level, etag))
             }
-            FetchOutcome::NotModified => {
-                Err(anyhow!("Unexpected 304 Not Modified during token verification"))
-            }
+            FetchOutcome::NotModified => Err(anyhow!(
+                "Unexpected 304 Not Modified during token verification"
+            )),
         }
     }
 
@@ -284,11 +287,36 @@ impl WaniKaniClient {
         api_token: &str,
         cursor: &WaniKaniSyncCursor,
         force_full: bool,
+        on_progress: F,
+    ) -> Result<WaniKaniSyncResult>
+    where
+        F: FnMut(WaniKaniSyncProgress),
+    {
+        self.sync_with_progress_cancellable(
+            api_token,
+            cursor,
+            force_full,
+            Arc::new(AtomicBool::new(false)),
+            on_progress,
+        )
+        .await
+    }
+
+    /// Executes a full or incremental WaniKani API v2 sync that checks `cancelled`
+    /// before each request/page/chunk and aborts immediately when signalled.
+    pub async fn sync_with_progress_cancellable<F>(
+        &self,
+        api_token: &str,
+        cursor: &WaniKaniSyncCursor,
+        force_full: bool,
+        cancelled: Arc<AtomicBool>,
         mut on_progress: F,
     ) -> Result<WaniKaniSyncResult>
     where
         F: FnMut(WaniKaniSyncProgress),
     {
+        check_cancelled(&cancelled)?;
+
         let auth = format!("Bearer {}", api_token.trim());
         let is_incremental = !force_full && cursor.assignments_updated_after.is_some();
         let mut pages_fetched: i32 = 0;
@@ -305,12 +333,17 @@ impl WaniKaniClient {
         });
 
         // 1. Fetch User Profile (with ETag conditional request)
+        check_cancelled(&cancelled)?;
         let user_url = format!("{}/user", self.api_base_url);
         let (username, level, user_etag) = match self
             .get_with_retry(
                 &user_url,
                 &auth,
-                if force_full { None } else { cursor.user_etag.as_deref() },
+                if force_full {
+                    None
+                } else {
+                    cursor.user_etag.as_deref()
+                },
                 None,
             )
             .await?
@@ -331,12 +364,17 @@ impl WaniKaniClient {
         pages_fetched += 1;
 
         // 2. Fetch Summary (available lessons & reviews now) with ETag
+        check_cancelled(&cancelled)?;
         let summary_url = format!("{}/summary", self.api_base_url);
         let (lessons_available, reviews_available, summary_etag) = match self
             .get_with_retry(
                 &summary_url,
                 &auth,
-                if force_full { None } else { cursor.summary_etag.as_deref() },
+                if force_full {
+                    None
+                } else {
+                    cursor.summary_etag.as_deref()
+                },
                 None,
             )
             .await
@@ -364,7 +402,11 @@ impl WaniKaniClient {
             }
             Err(e) => {
                 tracing::warn!("WaniKani /summary fetch skipped due to error: {}", e);
-                (cursor.cached_lessons, cursor.cached_reviews, cursor.summary_etag.clone())
+                (
+                    cursor.cached_lessons,
+                    cursor.cached_reviews,
+                    cursor.summary_etag.clone(),
+                )
             }
         };
         pages_fetched += 1;
@@ -394,6 +436,7 @@ impl WaniKaniClient {
         let mut first_page = true;
 
         while let Some(url) = next_url {
+            check_cancelled(&cancelled)?;
             if !visited_urls.insert(url.clone()) {
                 tracing::warn!(url = %url, "Detected repeated pagination URL in WaniKani assignments; stopping");
                 break;
@@ -469,7 +512,8 @@ impl WaniKaniClient {
             assignments_updated_after = Some(Utc::now());
         }
 
-        // 4. Fetch subjects (full: all pages up to user's level; incremental: only newly updated subject IDs)
+        // 4. Fetch subjects (full: all pages up to user's level plus any passed subjects above user.level;
+        //    incremental: only newly updated subject IDs)
         let mut subjects_out = Vec::new();
         let mut subjects_updated_after = cursor.subjects_updated_after;
         let mut subjects_etag = cursor.subjects_etag.clone();
@@ -477,65 +521,20 @@ impl WaniKaniClient {
         if is_incremental {
             let mut ids: Vec<i64> = passed_map.keys().copied().collect();
             ids.sort_unstable();
-            for chunk in ids.chunks(SUBJECT_IDS_BATCH_SIZE) {
-                let ids_param = chunk
-                    .iter()
-                    .map(|id| id.to_string())
-                    .collect::<Vec<_>>()
-                    .join(",");
-                let mut subj_url = Some(format!(
-                    "{}/subjects?ids={}",
-                    self.api_base_url, ids_param
-                ));
-                let mut visited_subj = HashSet::new();
-                while let Some(url) = subj_url {
-                    if !visited_subj.insert(url.clone()) {
-                        break;
-                    }
-                    match self.get_with_retry(&url, &auth, None, None).await? {
-                        FetchOutcome::NotModified => break,
-                        FetchOutcome::Ok { body, etag } => {
-                            let page: WkCollectionEnvelope<WkSubjectData> =
-                                serde_json::from_str(&body)?;
-                            if let Some(tag) = etag {
-                                subjects_etag = Some(tag);
-                            }
-                            if let Some(ts) = page
-                                .data_updated_at
-                                .as_deref()
-                                .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
-                                .map(|d| d.with_timezone(&Utc))
-                            {
-                                subjects_updated_after = Some(ts);
-                            }
-                            for item in page.data {
-                                if let Some((stype, srs)) = passed_map.get(&item.id)
-                                    && let Some(chars) = item.data.characters
-                                {
-                                    subjects_out.push((
-                                        item.id,
-                                        stype.clone(),
-                                        chars,
-                                        item.data.level,
-                                        *srs,
-                                    ));
-                                }
-                            }
-                            pages_fetched += 1;
-                            items_fetched = subjects_out.len() as i32;
-                            on_progress(WaniKaniSyncProgress {
-                                pages_fetched,
-                                items_fetched,
-                                message: format!(
-                                    "Resolved {} updated kanji & vocabulary subjects...",
-                                    subjects_out.len()
-                                ),
-                            });
-                            subj_url = page.pages.next_url;
-                        }
-                    }
-                }
-            }
+            self.fetch_subjects_by_ids(
+                &ids,
+                &auth,
+                &passed_map,
+                &mut subjects_out,
+                &mut subjects_etag,
+                &mut subjects_updated_after,
+                &mut pages_fetched,
+                &mut on_progress,
+                &cancelled,
+                true,
+                "Resolved",
+            )
+            .await?;
         } else {
             let levels_param: String = (1..=level.clamp(1, 60))
                 .map(|l| l.to_string())
@@ -547,9 +546,11 @@ impl WaniKaniClient {
                 self.api_base_url, levels_param
             ));
             let mut visited_subj = HashSet::new();
+            let mut resolved_ids: HashSet<i64> = HashSet::new();
             let mut first_subj_page = true;
 
             while let Some(url) = subj_url {
+                check_cancelled(&cancelled)?;
                 if !visited_subj.insert(url.clone()) {
                     tracing::warn!(url = %url, "Detected repeated pagination URL in WaniKani subjects; stopping");
                     break;
@@ -573,6 +574,7 @@ impl WaniKaniClient {
                             }
                         }
                         for item in page.data {
+                            resolved_ids.insert(item.id);
                             if let Some((stype, srs)) = passed_map.get(&item.id)
                                 && let Some(chars) = item.data.characters
                             {
@@ -601,6 +603,28 @@ impl WaniKaniClient {
                 }
                 first_subj_page = false;
             }
+
+            // Passed assignments whose subjects moved above `user.level` (e.g. after WaniKani
+            // level reorganizations or user level resets) are not returned by `levels=1..=level`.
+            // Fetch any remaining unresolved passed subject IDs explicitly via `/subjects?ids=...`
+            // without overwriting the primary collection's cursor (`subjects_etag` / `subjects_updated_after`).
+            let unresolved_ids = unresolved_passed_subject_ids(&passed_map, &resolved_ids);
+            if !unresolved_ids.is_empty() {
+                self.fetch_subjects_by_ids(
+                    &unresolved_ids,
+                    &auth,
+                    &passed_map,
+                    &mut subjects_out,
+                    &mut subjects_etag,
+                    &mut subjects_updated_after,
+                    &mut pages_fetched,
+                    &mut on_progress,
+                    &cancelled,
+                    false,
+                    "Synced",
+                )
+                .await?;
+            }
         }
 
         if subjects_updated_after.is_none() {
@@ -623,6 +647,108 @@ impl WaniKaniClient {
             subjects_etag,
         })
     }
+
+    #[allow(clippy::too_many_arguments)]
+    async fn fetch_subjects_by_ids<F>(
+        &self,
+        ids: &[i64],
+        auth: &str,
+        passed_map: &HashMap<i64, (String, i32)>,
+        subjects_out: &mut Vec<(i64, String, String, i32, i32)>,
+        subjects_etag: &mut Option<String>,
+        subjects_updated_after: &mut Option<DateTime<Utc>>,
+        pages_fetched: &mut i32,
+        on_progress: &mut F,
+        cancelled: &AtomicBool,
+        update_cursor: bool,
+        verb: &str,
+    ) -> Result<()>
+    where
+        F: FnMut(WaniKaniSyncProgress),
+    {
+        for chunk in ids.chunks(SUBJECT_IDS_BATCH_SIZE) {
+            check_cancelled(cancelled)?;
+            let ids_param = chunk
+                .iter()
+                .map(|id| id.to_string())
+                .collect::<Vec<_>>()
+                .join(",");
+            let mut subj_url = Some(format!("{}/subjects?ids={}", self.api_base_url, ids_param));
+            let mut visited_subj = HashSet::new();
+            while let Some(url) = subj_url {
+                check_cancelled(cancelled)?;
+                if !visited_subj.insert(url.clone()) {
+                    break;
+                }
+                match self.get_with_retry(&url, auth, None, None).await? {
+                    FetchOutcome::NotModified => break,
+                    FetchOutcome::Ok { body, etag } => {
+                        let page: WkCollectionEnvelope<WkSubjectData> =
+                            serde_json::from_str(&body)?;
+                        if update_cursor {
+                            if let Some(tag) = etag {
+                                *subjects_etag = Some(tag);
+                            }
+                            if let Some(ts) = page
+                                .data_updated_at
+                                .as_deref()
+                                .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
+                                .map(|d| d.with_timezone(&Utc))
+                            {
+                                *subjects_updated_after = Some(ts);
+                            }
+                        }
+                        for item in page.data {
+                            if let Some((stype, srs)) = passed_map.get(&item.id)
+                                && let Some(chars) = item.data.characters
+                            {
+                                subjects_out.push((
+                                    item.id,
+                                    stype.clone(),
+                                    chars,
+                                    item.data.level,
+                                    *srs,
+                                ));
+                            }
+                        }
+                        *pages_fetched += 1;
+                        let items_fetched = subjects_out.len() as i32;
+                        on_progress(WaniKaniSyncProgress {
+                            pages_fetched: *pages_fetched,
+                            items_fetched,
+                            message: format!(
+                                "{verb} {} kanji & vocabulary subjects...",
+                                subjects_out.len()
+                            ),
+                        });
+                        subj_url = page.pages.next_url;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+fn check_cancelled(cancelled: &AtomicBool) -> Result<()> {
+    if cancelled.load(Ordering::Acquire) {
+        Err(anyhow!("WaniKani sync cancelled"))
+    } else {
+        Ok(())
+    }
+}
+
+fn unresolved_passed_subject_ids(
+    passed_map: &HashMap<i64, (String, i32)>,
+    resolved_ids: &HashSet<i64>,
+) -> Vec<i64> {
+    let mut missing: Vec<i64> = passed_map
+        .keys()
+        .copied()
+        .filter(|id| !resolved_ids.contains(id))
+        .collect();
+    missing.sort_unstable();
+    missing
 }
 
 fn urlencoding_rfc3339(ts: &str) -> String {
@@ -736,7 +862,9 @@ mod tests {
             .route(
                 "/user",
                 get(|headers: HeaderMap| async move {
-                    if headers.get(header::IF_NONE_MATCH).and_then(|v| v.to_str().ok())
+                    if headers
+                        .get(header::IF_NONE_MATCH)
+                        .and_then(|v| v.to_str().ok())
                         == Some("\"user-etag-1\"")
                     {
                         return StatusCode::NOT_MODIFIED.into_response();
@@ -753,7 +881,9 @@ mod tests {
             .route(
                 "/summary",
                 get(|headers: HeaderMap| async move {
-                    if headers.get(header::IF_NONE_MATCH).and_then(|v| v.to_str().ok())
+                    if headers
+                        .get(header::IF_NONE_MATCH)
+                        .and_then(|v| v.to_str().ok())
                         == Some("\"summary-etag-1\"")
                     {
                         return StatusCode::NOT_MODIFIED.into_response();
@@ -765,100 +895,101 @@ mod tests {
                         }
                     }))
                     .into_response();
-                    resp.headers_mut().insert(
-                        header::ETAG,
-                        HeaderValue::from_static("\"summary-etag-1\""),
-                    );
+                    resp.headers_mut()
+                        .insert(header::ETAG, HeaderValue::from_static("\"summary-etag-1\""));
                     resp
                 }),
             )
             .route(
                 "/assignments",
-                get(move |headers: HeaderMap, Query(params): Query<HashMap<String, String>>| {
-                    let base = base_for_assign.clone();
-                    let rl = rl_counter.clone();
-                    let ua = ua_counter.clone();
-                    async move {
-                        // Simulate HTTP 429 twice on page 2 to verify Retry-After backoff
-                        let page_num: usize = params
-                            .get("page")
-                            .and_then(|p| p.parse().ok())
-                            .unwrap_or(1);
+                get(
+                    move |headers: HeaderMap, Query(params): Query<HashMap<String, String>>| {
+                        let base = base_for_assign.clone();
+                        let rl = rl_counter.clone();
+                        let ua = ua_counter.clone();
+                        async move {
+                            // Simulate HTTP 429 twice on page 2 to verify Retry-After backoff
+                            let page_num: usize =
+                                params.get("page").and_then(|p| p.parse().ok()).unwrap_or(1);
 
-                        if params.contains_key("updated_after") {
-                            ua.fetch_add(1, Ordering::SeqCst);
-                            if headers.get(header::IF_NONE_MATCH).and_then(|v| v.to_str().ok())
-                                == Some("\"assign-etag-304\"")
-                            {
-                                return StatusCode::NOT_MODIFIED.into_response();
+                            if params.contains_key("updated_after") {
+                                ua.fetch_add(1, Ordering::SeqCst);
+                                if headers
+                                    .get(header::IF_NONE_MATCH)
+                                    .and_then(|v| v.to_str().ok())
+                                    == Some("\"assign-etag-304\"")
+                                {
+                                    return StatusCode::NOT_MODIFIED.into_response();
+                                }
+                                let mut resp = Json(json!({
+                                    "data_updated_at": "2026-11-25T00:10:00Z",
+                                    "pages": { "next_url": null },
+                                    "data": [
+                                        {
+                                            "id": 999,
+                                            "data": {
+                                                "subject_id": 100,
+                                                "subject_type": "kanji",
+                                                "srs_stage": 6,
+                                                "passed_at": "2026-11-25T00:05:00Z"
+                                            }
+                                        },
+                                        {
+                                            "id": 998,
+                                            "data": {
+                                                "subject_id": 2,
+                                                "subject_type": "kanji",
+                                                "srs_stage": 1,
+                                                "passed_at": null
+                                            }
+                                        }
+                                    ]
+                                }))
+                                .into_response();
+                                resp.headers_mut().insert(
+                                    header::ETAG,
+                                    HeaderValue::from_static("\"assign-etag-304\""),
+                                );
+                                return resp;
                             }
+
+                            if page_num == 2 && rl.fetch_add(1, Ordering::SeqCst) < 2 {
+                                let mut resp: Response =
+                                    StatusCode::TOO_MANY_REQUESTS.into_response();
+                                resp.headers_mut()
+                                    .insert(header::RETRY_AFTER, HeaderValue::from_static("0"));
+                                return resp;
+                            }
+
+                            // 23 pages total -> proves the old 20-page cap is removed
+                            let total_pages = 23usize;
+                            let next_url = if page_num < total_pages {
+                                Some(format!("{}/assignments?page={}", base, page_num + 1))
+                            } else {
+                                None
+                            };
                             let mut resp = Json(json!({
-                                "data_updated_at": "2026-11-25T00:10:00Z",
-                                "pages": { "next_url": null },
-                                "data": [
-                                    {
-                                        "id": 999,
-                                        "data": {
-                                            "subject_id": 100,
-                                            "subject_type": "kanji",
-                                            "srs_stage": 6,
-                                            "passed_at": "2026-11-25T00:05:00Z"
-                                        }
-                                    },
-                                    {
-                                        "id": 998,
-                                        "data": {
-                                            "subject_id": 2,
-                                            "subject_type": "kanji",
-                                            "srs_stage": 1,
-                                            "passed_at": null
-                                        }
+                                "data_updated_at": "2026-11-25T00:00:00Z",
+                                "pages": { "next_url": next_url },
+                                "data": [{
+                                    "id": page_num as i64,
+                                    "data": {
+                                        "subject_id": page_num as i64,
+                                        "subject_type": "kanji",
+                                        "srs_stage": 5,
+                                        "passed_at": "2026-11-01T00:00:00Z"
                                     }
-                                ]
+                                }]
                             }))
                             .into_response();
                             resp.headers_mut().insert(
                                 header::ETAG,
-                                HeaderValue::from_static("\"assign-etag-304\""),
+                                HeaderValue::from_static("\"assign-etag-1\""),
                             );
-                            return resp;
+                            resp
                         }
-
-                        if page_num == 2 && rl.fetch_add(1, Ordering::SeqCst) < 2 {
-                            let mut resp: Response = StatusCode::TOO_MANY_REQUESTS.into_response();
-                            resp.headers_mut()
-                                .insert(header::RETRY_AFTER, HeaderValue::from_static("0"));
-                            return resp;
-                        }
-
-                        // 23 pages total -> proves the old 20-page cap is removed
-                        let total_pages = 23usize;
-                        let next_url = if page_num < total_pages {
-                            Some(format!("{}/assignments?page={}", base, page_num + 1))
-                        } else {
-                            None
-                        };
-                        let mut resp = Json(json!({
-                            "data_updated_at": "2026-11-25T00:00:00Z",
-                            "pages": { "next_url": next_url },
-                            "data": [{
-                                "id": page_num as i64,
-                                "data": {
-                                    "subject_id": page_num as i64,
-                                    "subject_type": "kanji",
-                                    "srs_stage": 5,
-                                    "passed_at": "2026-11-01T00:00:00Z"
-                                }
-                            }]
-                        }))
-                        .into_response();
-                        resp.headers_mut().insert(
-                            header::ETAG,
-                            HeaderValue::from_static("\"assign-etag-1\""),
-                        );
-                        resp
-                    }
-                }),
+                    },
+                ),
             )
             .route(
                 "/subjects",
@@ -883,10 +1014,8 @@ mod tests {
                             }));
                         }
 
-                        let page_num: usize = params
-                            .get("page")
-                            .and_then(|p| p.parse().ok())
-                            .unwrap_or(1);
+                        let page_num: usize =
+                            params.get("page").and_then(|p| p.parse().ok()).unwrap_or(1);
                         let total_pages = 23usize;
                         let next_url = if page_num < total_pages {
                             Some(format!("{}/subjects?page={}", base, page_num + 1))
@@ -894,9 +1023,8 @@ mod tests {
                             None
                         };
                         let kanji_pool = [
-                            "一","二","三","四","五","六","七","八","九","十",
-                            "日","月","火","水","木","金","土","山","川","田",
-                            "人","口","目",
+                            "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "日", "月",
+                            "火", "水", "木", "金", "土", "山", "川", "田", "人", "口", "目",
                         ];
                         Json(json!({
                             "data_updated_at": "2026-11-25T00:00:00Z",
@@ -973,6 +1101,149 @@ mod tests {
         assert!(inc_304.is_incremental);
         assert!(inc_304.subjects.is_empty());
         assert!(inc_304.removed_subject_ids.is_empty());
+
+        server.abort();
+    }
+
+    #[test]
+    fn unresolved_passed_subject_ids_returns_sorted_missing_ids() {
+        let mut passed = HashMap::new();
+        passed.insert(500, ("kanji".to_string(), 8));
+        passed.insert(10, ("kanji".to_string(), 5));
+        passed.insert(250, ("vocabulary".to_string(), 6));
+        let resolved: HashSet<i64> = [10, 999].into_iter().collect();
+
+        assert_eq!(
+            unresolved_passed_subject_ids(&passed, &resolved),
+            vec![250, 500]
+        );
+    }
+
+    #[tokio::test]
+    async fn pre_cancelled_sync_aborts_without_http_requests() {
+        let client = WaniKaniClient::new("http://127.0.0.1:1".to_string(), 1).unwrap();
+        let cancelled = Arc::new(AtomicBool::new(true));
+        let mut progress_called = false;
+        let err = client
+            .sync_with_progress_cancellable(
+                "test-token",
+                &WaniKaniSyncCursor::default(),
+                true,
+                cancelled,
+                |_| {
+                    progress_called = true;
+                },
+            )
+            .await
+            .unwrap_err();
+        assert!(
+            err.to_string().contains("cancelled"),
+            "expected cancellation error, got: {err}"
+        );
+        assert!(
+            !progress_called,
+            "pre-cancelled sync must abort immediately"
+        );
+    }
+
+    #[tokio::test]
+    async fn full_sync_resolves_passed_subjects_above_user_level() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let base_url = format!("http://{}", addr);
+
+        let app = Router::new()
+            .route(
+                "/user",
+                get(|| async {
+                    Json(json!({ "data": { "username": "reset_user", "level": 5 } }))
+                }),
+            )
+            .route(
+                "/summary",
+                get(|| async {
+                    Json(json!({ "data": { "lessons": [], "reviews": [] } }))
+                }),
+            )
+            .route(
+                "/assignments",
+                get(|| async {
+                    Json(json!({
+                        "data_updated_at": "2026-11-25T00:00:00Z",
+                        "pages": { "next_url": null },
+                        "data": [
+                            {
+                                "id": 1,
+                                "data": {
+                                    "subject_id": 10,
+                                    "subject_type": "kanji",
+                                    "srs_stage": 5,
+                                    "passed_at": "2026-10-01T00:00:00Z"
+                                }
+                            },
+                            {
+                                "id": 2,
+                                "data": {
+                                    "subject_id": 500,
+                                    "subject_type": "kanji",
+                                    "srs_stage": 8,
+                                    "passed_at": "2026-09-01T00:00:00Z"
+                                }
+                            }
+                        ]
+                    }))
+                }),
+            )
+            .route(
+                "/subjects",
+                get(|Query(params): Query<HashMap<String, String>>| async move {
+                    if let Some(ids) = params.get("ids") {
+                        let data: Vec<serde_json::Value> = ids
+                            .split(',')
+                            .filter_map(|s| s.parse::<i64>().ok())
+                            .filter(|&id| id == 500)
+                            .map(|id| json!({ "id": id, "data": { "characters": "高", "level": 12 } }))
+                            .collect();
+                        return Json(json!({
+                            "data_updated_at": "2026-11-25T00:00:00Z",
+                            "pages": { "next_url": null },
+                            "data": data
+                        }));
+                    }
+                    // Level 1..=5 query only contains subject 10 (level 3), NOT subject 500 (level 12).
+                    Json(json!({
+                        "data_updated_at": "2026-11-25T00:00:00Z",
+                        "pages": { "next_url": null },
+                        "data": [
+                            { "id": 10, "data": { "characters": "日", "level": 3 } }
+                        ]
+                    }))
+                }),
+            );
+
+        let server = tokio::spawn(async move {
+            axum::serve(listener, app).await.unwrap();
+        });
+
+        let client = WaniKaniClient::new(base_url, 5).unwrap();
+        let res = client
+            .sync_with_progress("test-token", &WaniKaniSyncCursor::default(), true, |_| {})
+            .await
+            .unwrap();
+
+        assert_eq!(res.subjects.len(), 2);
+        assert!(
+            res.subjects
+                .iter()
+                .any(|s| s.0 == 10 && s.2 == "日" && s.3 == 3)
+        );
+        assert!(
+            res.subjects
+                .iter()
+                .any(|s| s.0 == 500 && s.2 == "高" && s.3 == 12 && s.4 == 8),
+            "passed subject above user.level must be resolved via /subjects?ids=..., got: {:?}",
+            res.subjects
+        );
 
         server.abort();
     }

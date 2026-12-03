@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react'
-import { BookOpen, RotateCcw, Save, Volume2, X, AlertTriangle, GitCompare } from 'lucide-react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { BookOpen, RotateCcw, Save, Volume2, X, AlertTriangle, GitCompare, Lock } from 'lucide-react'
 import { api } from '../api'
 import type { FuriganaMode, GrammarPointDetail } from '../types'
+import { extractMissingPrereqs, lockedMessage } from '../utils/gating'
 import { RubyText } from '../utils/furigana'
 import { playSfx } from '../utils/sfx'
-import { playSentenceAudio } from '../utils/speech'
+import { playSentenceAudio, stopJapaneseAudio } from '../utils/speech'
 import { LessonContent } from './LessonContent'
 import { useToast } from './ToastContext'
 
@@ -31,64 +32,160 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
   const [saving, setSaving] = useState(false)
   const [savedToast, setSavedToast] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [retrySeq, setRetrySeq] = useState(0)
+  const [checkPicks, setCheckPicks] = useState<Record<number, number>>({})
+
+  const activeGrammarIdRef = useRef<number | null>(grammarId)
+
+  // Bumped on every save and on grammar switch; only the latest save may clear `saving`.
+
+  const saveSeqRef = useRef(0)
+  const savedTimerRef = useRef<number | null>(null)
+  activeGrammarIdRef.current = grammarId
+
+  const clearSavedTimer = useCallback(() => {
+    if (savedTimerRef.current !== null) {
+      window.clearTimeout(savedTimerRef.current)
+      savedTimerRef.current = null
+    }
+  }, [])
+
+  const handleClose = useCallback(() => {
+    stopJapaneseAudio()
+    onClose()
+  }, [onClose])
 
   useEffect(() => {
-    if (!grammarId) return
+    return () => {
+      clearSavedTimer()
+      stopJapaneseAudio()
+    }
+  }, [clearSavedTimer])
+
+  useEffect(() => {
+    clearSavedTimer()
+    setSavedToast(false)
+    setCheckPicks({})
+    setDetail(null)
+    setNotes('')
+    setError(null)
+    saveSeqRef.current += 1
+    setSaving(false)
+    stopJapaneseAudio()
+
+    if (!grammarId) {
+      setLoading(false)
+      return
+    }
+
+    let active = true
     setLoading(true)
     api
       .getGrammarDetail(grammarId)
       .then((d) => {
+        if (!active) return
         setDetail(d)
         setNotes(d.user_notes || '')
       })
       .catch(() => {
+        if (!active) return
+        setError('Failed to load grammar details. Please try again.')
         toast.error('Failed to load grammar details.')
       })
-      .finally(() => setLoading(false))
-  }, [grammarId, toast])
+      .finally(() => {
+        if (active) {
+          setLoading(false)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [grammarId, retrySeq, toast, clearSavedTimer])
+
+  useEffect(() => {
+    if (!grammarId) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        handleClose()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [grammarId, handleClose])
 
   if (!grammarId) return null
 
   const handleSaveNotes = async () => {
     if (!detail) return
+    const targetId = detail.id
+    const seq = ++saveSeqRef.current
     setSaving(true)
     try {
-      await api.saveGrammarNotes(detail.id, notes)
+      await api.saveGrammarNotes(targetId, notes)
+      if (activeGrammarIdRef.current !== targetId) return
       playSfx('save')
       setSavedToast(true)
       toast.success('Personal study notes saved.')
-      setTimeout(() => setSavedToast(false), 1800)
+      clearSavedTimer()
+      savedTimerRef.current = window.setTimeout(() => {
+        savedTimerRef.current = null
+        setSavedToast(false)
+      }, 1800)
     } catch {
+      if (activeGrammarIdRef.current !== targetId) return
       toast.error('Failed to save study notes.')
     } finally {
-      setSaving(false)
+      if (saveSeqRef.current === seq) {
+        setSaving(false)
+      }
     }
   }
 
   const handleEnroll = async () => {
     if (!detail) return
+    const targetId = detail.id
+    const targetTitle = detail.title
     try {
-      await api.startLesson(detail.id)
-      const updated = await api.getGrammarDetail(detail.id)
+      await api.startLesson(targetId)
+      const updated = await api.getGrammarDetail(targetId)
+      if (activeGrammarIdRef.current !== targetId) return
       setDetail(updated)
       playSfx('save')
       onChanged()
-      toast.success(`Added "${detail.title}" to your review queue.`)
-    } catch {
+      toast.success(`Added "${targetTitle}" to your review queue.`)
+    } catch (err) {
+      if (activeGrammarIdRef.current !== targetId) return
+      const missing = extractMissingPrereqs(err)
+      if (missing) {
+        setDetail((prev) =>
+          prev && prev.id === targetId ? { ...prev, locked: true, missing_prereqs: missing } : prev
+        )
+        // Let the parent list pick up the lock too.
+        onChanged()
+        toast.error(lockedMessage(missing))
+        return
+      }
       toast.error('Could not add grammar point to review queue.')
     }
   }
 
   const handleReset = async () => {
     if (!detail) return
+    const targetId = detail.id
+    const targetTitle = detail.title
     try {
-      await api.resetGrammarProgress(detail.id)
-      const updated = await api.getGrammarDetail(detail.id)
+      await api.resetGrammarProgress(targetId)
+      const updated = await api.getGrammarDetail(targetId)
+      if (activeGrammarIdRef.current !== targetId) return
       setDetail(updated)
       playSfx('undo')
       onChanged()
-      toast.info(`Reset SRS progress for "${detail.title}".`)
+      toast.info(`Reset SRS progress for "${targetTitle}".`)
     } catch {
+      if (activeGrammarIdRef.current !== targetId) return
       toast.error('Could not reset SRS progress.')
     }
   }
@@ -96,9 +193,12 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
   return (
     <div
       className="animate-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={detail ? `${detail.title} grammar details` : 'Grammar details'}
         className="animate-modal-pop max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border p-6 sm:p-8 shadow-2xl"
         style={{
           backgroundColor: 'var(--bg-surface)',
@@ -106,9 +206,67 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {loading || !detail ? (
-          <div className="py-16 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
-            Loading grammar reference...
+        {loading ? (
+          <div className="flex flex-col gap-4">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                aria-label="Close grammar detail"
+                onClick={() => {
+                  playSfx('tap')
+                  handleClose()
+                }}
+                className="btn-tactile rounded-lg p-2 transition-colors hover:opacity-75 cursor-pointer"
+                style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="py-12 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
+              Loading grammar reference...
+            </div>
+          </div>
+        ) : error || !detail ? (
+          <div className="flex flex-col items-center gap-4 py-10 text-center">
+            <AlertTriangle className="h-9 w-9" style={{ color: 'var(--accent-vermilion)' }} />
+            <div className="flex flex-col gap-1">
+              <h2 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+                Unable to load grammar details
+              </h2>
+              <p className="max-w-md text-sm" style={{ color: 'var(--text-secondary)' }}>
+                {error || 'Grammar details are currently unavailable.'}
+              </p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  playSfx('tap')
+                  setRetrySeq((s) => s + 1)
+                }}
+                className="btn-tactile flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                style={{ backgroundColor: 'var(--accent-indigo)' }}
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Retry
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playSfx('tap')
+                  handleClose()
+                }}
+                className="btn-tactile flex items-center gap-1.5 rounded-lg border px-4 py-2 text-xs font-semibold cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <X className="h-3.5 w-3.5" />
+                Close
+              </button>
+            </div>
           </div>
         ) : (
           <div className="flex flex-col gap-6">
@@ -168,7 +326,7 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
                 aria-label="Close grammar detail"
                 onClick={() => {
                   playSfx('tap')
-                  onClose()
+                  handleClose()
                 }}
                 className="btn-tactile rounded-lg p-2 transition-colors hover:opacity-75 cursor-pointer"
                 style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}
@@ -208,6 +366,14 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
                 furiganaMode={furiganaMode}
                 knownKanji={knownKanji}
                 highlightKnown={highlightKnown}
+                checkPicks={checkPicks}
+                onCheckPick={(checkIndex, optionIndex) =>
+                  setCheckPicks((prev) =>
+                    typeof prev[checkIndex] === 'number'
+                      ? prev
+                      : { ...prev, [checkIndex]: optionIndex }
+                  )
+                }
               />
             ) : (
               /* Nuance, Caution & Confusable Contrast — short-field fallback */
@@ -350,14 +516,27 @@ export const GrammarDetailModal: React.FC<GrammarDetailModalProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <div className="flex items-center gap-2">
                   {detail.srs_stage === 0 ? (
-                    <button
-                      onClick={handleEnroll}
-                      className="btn-tactile flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer"
-                      style={{ backgroundColor: 'var(--accent-indigo)' }}
-                    >
-                      <BookOpen className="h-3.5 w-3.5" />
-                      Add to Review Queue
-                    </button>
+                    <div className="flex flex-col gap-1">
+                      <button
+                        onClick={handleEnroll}
+                        disabled={detail.locked}
+                        aria-describedby={detail.locked ? `locked-reason-${detail.id}` : undefined}
+                        className="btn-tactile flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                        style={{ backgroundColor: 'var(--accent-indigo)' }}
+                      >
+                        {detail.locked ? <Lock className="h-3.5 w-3.5" /> : <BookOpen className="h-3.5 w-3.5" />}
+                        {detail.locked ? 'Locked' : 'Add to Review Queue'}
+                      </button>
+                      {detail.locked && (
+                        <span
+                          id={`locked-reason-${detail.id}`}
+                          className="text-xs"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          {lockedMessage(detail.missing_prereqs)}
+                        </span>
+                      )}
+                    </div>
                   ) : (
                     <button
                       onClick={handleReset}

@@ -10,6 +10,7 @@ use std::{
 };
 
 pub const DEFAULT_AUDIO_CACHE_DIR: &str = "./data/audio";
+pub const DEFAULT_AUDIO_CDN_EXT: &str = "mp3";
 pub const DEFAULT_VOICEVOX_URL: &str = "http://127.0.0.1:50021";
 pub const DEFAULT_VOICEVOX_SPEAKER_ID: u32 = 3;
 pub const DEFAULT_AZURE_SPEECH_VOICE: &str = "ja-JP-NanamiNeural";
@@ -62,6 +63,7 @@ impl FromStr for AudioProviderKind {
 pub struct AudioConfig {
     pub cache_dir: PathBuf,
     pub cdn_base_url: Option<String>,
+    pub cdn_ext: String,
     pub provider: AudioProviderKind,
     pub voicevox_url: String,
     pub voicevox_speaker: u32,
@@ -75,6 +77,7 @@ impl Default for AudioConfig {
         Self {
             cache_dir: PathBuf::from(DEFAULT_AUDIO_CACHE_DIR),
             cdn_base_url: None,
+            cdn_ext: DEFAULT_AUDIO_CDN_EXT.to_string(),
             provider: AudioProviderKind::None,
             voicevox_url: DEFAULT_VOICEVOX_URL.to_string(),
             voicevox_speaker: DEFAULT_VOICEVOX_SPEAKER_ID,
@@ -85,11 +88,23 @@ impl Default for AudioConfig {
     }
 }
 
+/// Normalizes and validates an `AUDIO_CDN_EXT` value: trims whitespace, strips
+/// leading `.`, lowercases, and ensures it is a safe ASCII alphanumeric extension
+/// (e.g. `mp3`, `wav`, `opus`). Returns `None` if invalid.
+pub fn sanitize_cdn_ext(raw: &str) -> Option<String> {
+    let ext = raw.trim().trim_start_matches('.').to_ascii_lowercase();
+    if ext.is_empty() || ext.len() > 16 || !ext.chars().all(|c| c.is_ascii_alphanumeric()) {
+        return None;
+    }
+    Some(ext)
+}
+
 impl AudioConfig {
     /// Loads audio cache, CDN, and TTS provider settings from environment variables.
     ///
     /// - `AUDIO_CACHE_DIR`: Local directory for pre-generated or cached audio files (default `./data/audio`).
     /// - `AUDIO_CDN_BASE_URL`: Optional CDN base URL for audio redirects (trailing `/` trimmed).
+    /// - `AUDIO_CDN_EXT`: Optional CDN file extension (default `mp3`, e.g. `mp3`, `wav`, `opus`).
     /// - `AUDIO_PROVIDER`: `none` | `voicevox` | `azure` (default `none`).
     /// - `VOICEVOX_URL`: VOICEVOX engine base URL (default `http://127.0.0.1:50021`).
     /// - `VOICEVOX_SPEAKER_ID`: VOICEVOX speaker/style ID (default `3`).
@@ -104,6 +119,21 @@ impl AudioConfig {
         let cdn_base_url = env_non_empty("AUDIO_CDN_BASE_URL")
             .map(|raw| raw.trim_end_matches('/').to_string())
             .filter(|v| !v.is_empty());
+
+        let cdn_ext = match env_non_empty("AUDIO_CDN_EXT") {
+            Some(raw) => match sanitize_cdn_ext(&raw) {
+                Some(ext) => ext,
+                None => {
+                    tracing::warn!(
+                        value = %raw,
+                        default = DEFAULT_AUDIO_CDN_EXT,
+                        "Invalid AUDIO_CDN_EXT; using default"
+                    );
+                    DEFAULT_AUDIO_CDN_EXT.to_string()
+                }
+            },
+            None => DEFAULT_AUDIO_CDN_EXT.to_string(),
+        };
 
         let provider = match env_non_empty("AUDIO_PROVIDER") {
             Some(raw) => match raw.parse::<AudioProviderKind>() {
@@ -147,6 +177,7 @@ impl AudioConfig {
         Self {
             cache_dir,
             cdn_base_url,
+            cdn_ext,
             provider,
             voicevox_url,
             voicevox_speaker,
@@ -296,7 +327,7 @@ impl AudioService {
     /// Resolves audio for a grammar sentence or reading passage using layered fallback:
     /// 1. Explicit `http://` or `https://` URL -> `AudioResolution::Redirect`.
     /// 2. Local disk cache (`sentence_{id}.{opus,mp3,wav}` then `{text_hash}.{opus,mp3,wav}`).
-    /// 3. Configured CDN base URL (`{cdn_base_url}/{text_hash}.mp3`) -> `AudioResolution::Redirect`.
+    /// 3. Configured CDN base URL (`{cdn_base_url}/{text_hash}.{cdn_ext}`) -> `AudioResolution::Redirect`.
     /// 4. On-demand synthesis via configured TTS provider (VOICEVOX or Azure) with atomic disk caching.
     /// 5. `AudioResolution::NotAvailable` so the frontend can gracefully fall back to Web Speech API.
     pub async fn resolve_sentence_audio(
@@ -314,7 +345,10 @@ impl AudioService {
         let normalized = stripped.trim();
         let text_hash = compute_audio_hash(normalized);
 
-        if let Some(cached) = self.lookup_local_cache(sentence_id, &text_hash, !normalized.is_empty()).await {
+        if let Some(cached) = self
+            .lookup_local_cache(sentence_id, &text_hash, !normalized.is_empty())
+            .await
+        {
             return Ok(cached);
         }
 
@@ -325,13 +359,19 @@ impl AudioService {
         if let Some(base) = &self.config.cdn_base_url
             && !base.is_empty()
         {
-            return Ok(AudioResolution::Redirect(format!("{base}/{text_hash}.mp3")));
+            let ext = sanitize_cdn_ext(&self.config.cdn_ext)
+                .unwrap_or_else(|| DEFAULT_AUDIO_CDN_EXT.to_string());
+            return Ok(AudioResolution::Redirect(format!(
+                "{base}/{text_hash}.{ext}"
+            )));
         }
 
         if self.config.provider != AudioProviderKind::None {
             let synthesized = self.synthesize(normalized).await?;
             let filename = format!("{text_hash}.{}", synthesized.extension);
-            if let Err(err) = write_cache_atomic(&self.config.cache_dir, &filename, &synthesized.bytes).await {
+            if let Err(err) =
+                write_cache_atomic(&self.config.cache_dir, &filename, &synthesized.bytes).await
+            {
                 tracing::warn!(
                     cache_dir = %self.config.cache_dir.display(),
                     filename = %filename,
@@ -588,7 +628,10 @@ async fn write_cache_atomic(dir: &Path, filename: &str, bytes: &[u8]) -> Result<
     if let Err(err) = tokio::fs::write(&tmp_path, bytes).await {
         let _ = tokio::fs::remove_file(&tmp_path).await;
         return Err(err).with_context(|| {
-            format!("failed to write temporary audio file {}", tmp_path.display())
+            format!(
+                "failed to write temporary audio file {}",
+                tmp_path.display()
+            )
         });
     }
 
@@ -629,7 +672,8 @@ mod tests {
 
     #[test]
     fn strip_ruby_and_hash_are_deterministic() {
-        let ruby = "  [今|いま]、[図書館|としょかん]で[日本語|にほんご]を[勉強|べんきょう]しています。 ";
+        let ruby =
+            "  [今|いま]、[図書館|としょかん]で[日本語|にほんご]を[勉強|べんきょう]しています。 ";
         let plain = "今、図書館で日本語を勉強しています。";
 
         assert_eq!(strip_ruby_for_audio(ruby).trim(), plain);
@@ -660,9 +704,18 @@ mod tests {
 
     #[test]
     fn provider_kind_parsing_and_display() {
-        assert_eq!("none".parse::<AudioProviderKind>().unwrap(), AudioProviderKind::None);
-        assert_eq!("voicevox".parse::<AudioProviderKind>().unwrap(), AudioProviderKind::Voicevox);
-        assert_eq!("AZURE".parse::<AudioProviderKind>().unwrap(), AudioProviderKind::Azure);
+        assert_eq!(
+            "none".parse::<AudioProviderKind>().unwrap(),
+            AudioProviderKind::None
+        );
+        assert_eq!(
+            "voicevox".parse::<AudioProviderKind>().unwrap(),
+            AudioProviderKind::Voicevox
+        );
+        assert_eq!(
+            "AZURE".parse::<AudioProviderKind>().unwrap(),
+            AudioProviderKind::Azure
+        );
         assert!("unknown".parse::<AudioProviderKind>().is_err());
         assert_eq!(AudioProviderKind::Voicevox.to_string(), "voicevox");
     }
@@ -795,6 +848,55 @@ mod tests {
             .await
             .unwrap();
         assert!(matches!(res, AudioResolution::NotAvailable));
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn cdn_ext_sanitization_and_custom_redirect_extension() {
+        assert_eq!(sanitize_cdn_ext("opus").as_deref(), Some("opus"));
+        assert_eq!(sanitize_cdn_ext("  .WAV  ").as_deref(), Some("wav"));
+        assert_eq!(sanitize_cdn_ext("..mp3").as_deref(), Some("mp3"));
+        assert_eq!(sanitize_cdn_ext(""), None);
+        assert_eq!(sanitize_cdn_ext("."), None);
+        assert_eq!(sanitize_cdn_ext("../mp3"), None);
+        assert_eq!(sanitize_cdn_ext("mp3?x=1"), None);
+        assert_eq!(sanitize_cdn_ext("mp3/evil"), None);
+
+        let dir = create_temp_cache_dir("cdn_ext");
+        let text = "音声のテスト";
+        let hash = compute_audio_hash(text);
+
+        let service = AudioService::new(AudioConfig {
+            cache_dir: dir.clone(),
+            cdn_base_url: Some("https://cdn.example.com/audio".to_string()),
+            cdn_ext: " .OPUS ".to_string(),
+            ..AudioConfig::default()
+        });
+        match service.resolve_sentence_audio(1, "", text).await.unwrap() {
+            AudioResolution::Redirect(url) => {
+                assert_eq!(url, format!("https://cdn.example.com/audio/{hash}.opus"));
+            }
+            other => panic!("expected CDN redirect with .opus, got {other:?}"),
+        }
+
+        // Invalid extension falls back to default .mp3.
+        let fallback_service = AudioService::new(AudioConfig {
+            cache_dir: dir.clone(),
+            cdn_base_url: Some("https://cdn.example.com/audio".to_string()),
+            cdn_ext: "../evil".to_string(),
+            ..AudioConfig::default()
+        });
+        match fallback_service
+            .resolve_sentence_audio(1, "", text)
+            .await
+            .unwrap()
+        {
+            AudioResolution::Redirect(url) => {
+                assert_eq!(url, format!("https://cdn.example.com/audio/{hash}.mp3"));
+            }
+            other => panic!("expected CDN redirect fallback to .mp3, got {other:?}"),
+        }
 
         let _ = std::fs::remove_dir_all(&dir);
     }

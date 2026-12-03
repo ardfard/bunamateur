@@ -1,10 +1,11 @@
+use axum::http::{StatusCode, header};
 use bunamateur::{
     crypto::TokenCipher,
     db::{
         AppState, build_review_queue, compute_dashboard, detect_grammar_in_text,
         get_grammar_detail, get_wanikani_credentials, list_conjugations, list_grammar_summaries,
-        list_reading_passages, load_wanikani_status, run_migrations, sanitize_database_url,
-        save_wanikani_sync, seed_content, update_grammar_notes,
+        list_reading_passages, load_wanikani_status, reset_stale_wk_running_jobs, run_migrations,
+        sanitize_database_url, save_wanikani_sync, seed_content, update_grammar_notes,
     },
     routes,
     security::{RateLimitConfig, RateLimitRule, SecurityConfig, build_cors_layer},
@@ -12,7 +13,6 @@ use bunamateur::{
     seed_data_extra::{CONTENT_SCHEMA_VERSION, all_seed_grammar, sentences_for_grammar},
     wanikani::WaniKaniSyncResult,
 };
-use axum::http::{StatusCode, header};
 use serde_json::{Value, json};
 use sqlx::{PgPool, postgres::PgPoolOptions};
 use std::net::SocketAddr;
@@ -79,8 +79,12 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     let pool = reset_and_connect_test_db().await;
 
     // 1. Run embedded migrations and idempotent curriculum seeding
-    run_migrations(&pool).await.expect("migrations should succeed");
-    seed_content(&pool).await.expect("initial seed should succeed");
+    run_migrations(&pool)
+        .await
+        .expect("migrations should succeed");
+    seed_content(&pool)
+        .await
+        .expect("initial seed should succeed");
 
     let expected_grammar = all_seed_grammar();
     let expected_sentences: usize = expected_grammar
@@ -105,9 +109,15 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap();
 
     assert_eq!(grammar_count as usize, expected_grammar.len());
-    assert!(grammar_count >= 50, "expanded curriculum must have 50+ grammar points");
+    assert!(
+        grammar_count >= 50,
+        "expanded curriculum must have 50+ grammar points"
+    );
     assert_eq!(sentence_count as usize, expected_sentences);
-    assert!(sentence_count >= 300, "expanded curriculum must have 6+ sentences per point");
+    assert!(
+        sentence_count >= 300,
+        "expanded curriculum must have 6+ sentences per point"
+    );
     assert_eq!(passage_count as usize, SEED_PASSAGES.len());
     assert_eq!(conj_count as usize, SEED_CONJUGATIONS.len());
 
@@ -163,8 +173,14 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     .fetch_one(&pool)
     .await
     .unwrap();
-    assert_eq!(cleared.0, None, "re-seed must clear unit_id for sketch slug");
-    assert_eq!(cleared.1, None, "re-seed must clear sort_order for sketch slug");
+    assert_eq!(
+        cleared.0, None,
+        "re-seed must clear unit_id for sketch slug"
+    );
+    assert_eq!(
+        cleared.1, None,
+        "re-seed must clear sort_order for sketch slug"
+    );
     assert!(
         cleared.2.is_empty(),
         "re-seed must clear prerequisites for sketch slug"
@@ -178,17 +194,13 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
             .await
             .unwrap();
     assert_eq!(lesson_count, 91);
-    let te_iru_gist: Option<String> = sqlx::query_scalar(
-        "SELECT lesson->>'gist' FROM grammar_points WHERE slug = 'te-iru'",
-    )
-    .fetch_one(&pool)
-    .await
-    .unwrap();
+    let te_iru_gist: Option<String> =
+        sqlx::query_scalar("SELECT lesson->>'gist' FROM grammar_points WHERE slug = 'te-iru'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     assert!(
-        te_iru_gist
-            .as_deref()
-            .unwrap_or("")
-            .contains("て-form"),
+        te_iru_gist.as_deref().unwrap_or("").contains("て-form"),
         "te-iru lesson gist should be seeded: {te_iru_gist:?}"
     );
     let koto_mistakes: Option<i32> = sqlx::query_scalar(
@@ -203,12 +215,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     );
 
     // Points without a lesson file stay on the short-field fallback.
-    let null_lesson: Option<bool> = sqlx::query_scalar(
-        "SELECT lesson IS NULL FROM grammar_points WHERE slug = 'te-miru'",
-    )
-    .fetch_one(&pool)
-    .await
-    .unwrap();
+    let null_lesson: Option<bool> =
+        sqlx::query_scalar("SELECT lesson IS NULL FROM grammar_points WHERE slug = 'te-miru'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     assert_eq!(null_lesson, Some(true));
 
     // 2. Start HTTP server with strict CORS, body limits, and deterministic rate limits
@@ -253,7 +264,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     let anon = reqwest::Client::new();
 
     // Unauthenticated requests must be rejected with 401
-    let unauth_dash = anon.get(format!("{}/dashboard", base)).send().await.unwrap();
+    let unauth_dash = anon
+        .get(format!("{}/dashboard", base))
+        .send()
+        .await
+        .unwrap();
     assert_eq!(unauth_dash.status(), StatusCode::UNAUTHORIZED);
 
     // CORS hardening: allowed origin receives ACAO + ACAC; disallowed origin does not
@@ -295,7 +310,10 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     );
 
     // 3. Register User A & inspect cookie flags
-    let client_a = reqwest::Client::builder().cookie_store(true).build().unwrap();
+    let client_a = reqwest::Client::builder()
+        .cookie_store(true)
+        .build()
+        .unwrap();
     let reg_a_raw = client_a
         .post(format!("{}/auth/register", base))
         .json(&json!({
@@ -316,7 +334,9 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert!(
         set_cookies
             .iter()
-            .any(|c| c.starts_with("bunamateur_session=") && c.contains("HttpOnly") && c.contains("SameSite=Lax")),
+            .any(|c| c.starts_with("bunamateur_session=")
+                && c.contains("HttpOnly")
+                && c.contains("SameSite=Lax")),
         "session cookie must set HttpOnly and SameSite=Lax: {:?}",
         set_cookies
     );
@@ -339,7 +359,10 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert_eq!(dup.status(), StatusCode::CONFLICT);
 
     // Register User B
-    let client_b = reqwest::Client::builder().cookie_store(true).build().unwrap();
+    let client_b = reqwest::Client::builder()
+        .cookie_store(true)
+        .build()
+        .unwrap();
     let reg_b: Value = client_b
         .post(format!("{}/auth/register", base))
         .json(&json!({
@@ -397,7 +420,10 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert_eq!(valid_settings.status(), StatusCode::OK);
     let wk_settings_json: Value = valid_settings.json().await.unwrap();
     assert_eq!(wk_settings_json["smart_furigana"], Value::Bool(true));
-    assert_eq!(wk_settings_json["highlight_known_kanji"], Value::Bool(false));
+    assert_eq!(
+        wk_settings_json["highlight_known_kanji"],
+        Value::Bool(false)
+    );
 
     let removed_demo = client_a
         .post(format!("{}/wanikani/demo", base))
@@ -469,6 +495,24 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         "encrypted token must be bound to owning user_id via AAD"
     );
 
+    // Startup WK recovery resets even freshly started 'running' rows immediately (no 30-min wait)
+    sqlx::query(
+        "UPDATE wk_profile
+         SET sync_status = 'running', sync_started_at = NOW(), sync_message = 'In progress'
+         WHERE user_id = $1",
+    )
+    .bind(user_a_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let reset_rows = reset_stale_wk_running_jobs(&pool).await.unwrap();
+    assert_eq!(
+        reset_rows, 1,
+        "startup reset must immediately clear running WK sync rows"
+    );
+    let wk_after_reset = load_wanikani_status(&pool, user_a_id).await.unwrap();
+    assert_eq!(wk_after_reset.sync_status, "idle");
+
     // 6. Verify multi-user progress, notes, review submission & undo isolation
     let first_gid: i64 = sqlx::query_scalar("SELECT id FROM grammar_points WHERE slug = 'te-iru'")
         .fetch_one(&pool)
@@ -485,6 +529,93 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap()
         .error_for_status()
         .unwrap();
+
+    // Gating over HTTP: before its prerequisites reach Guru, te-iru is locked. Start returns 409
+    // with the missing prerequisites, the list and detail endpoints report it locked, and the
+    // point stays at stage 0.
+    let locked_start = client_a
+        .post(format!("{}/lessons/start", base))
+        .header("X-CSRF-Token", &csrf_a)
+        .json(&json!({ "grammar_id": first_gid }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(locked_start.status(), StatusCode::CONFLICT);
+    let locked_body: Value = locked_start.json().await.unwrap();
+    assert!(locked_body["error"].is_string());
+    let missing = locked_body["missing_prereqs"]
+        .as_array()
+        .expect("missing_prereqs array");
+    assert!(!missing.is_empty());
+    assert!(
+        missing
+            .iter()
+            .all(|m| m["slug"].is_string() && m["title"].is_string())
+    );
+    let locked_detail: Value = client_a
+        .get(format!("{}/grammar/{}", base, first_gid))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(locked_detail["locked"], Value::Bool(true));
+    assert_eq!(
+        locked_detail["missing_prereqs"].as_array().map(|a| a.len()),
+        Some(missing.len())
+    );
+    let locked_list: Value = client_a
+        .get(format!("{}/grammar", base))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let list_items = locked_list
+        .as_array()
+        .or_else(|| locked_list["items"].as_array())
+        .expect("grammar list array");
+    let te_iru_summary = list_items
+        .iter()
+        .find(|g| g["id"].as_i64() == Some(first_gid))
+        .expect("te-iru in grammar list");
+    assert_eq!(te_iru_summary["locked"], Value::Bool(true));
+    let leftover_stage: Option<i32> = sqlx::query_scalar(
+        "SELECT srs_stage FROM user_progress WHERE user_id = $1 AND grammar_id = $2",
+    )
+    .bind(user_a_id)
+    .bind(first_gid)
+    .fetch_optional(&pool)
+    .await
+    .unwrap();
+    // The row may exist (notes were saved above) but the locked start must not advance it.
+    assert_eq!(
+        leftover_stage.unwrap_or(0),
+        0,
+        "a locked start must not start the point"
+    );
+
+    // Gating: te-iru has curriculum prerequisites. Mark them as having reached Guru for user A
+    // (sticky max_srs_stage only, so srs_stage / total_learned stay untouched).
+    sqlx::query(
+        "INSERT INTO user_progress (user_id, grammar_id, srs_stage, max_srs_stage)
+         SELECT $1, p.id, 0, 5
+         FROM grammar_points g
+         JOIN grammar_points p ON p.slug = ANY(g.prerequisites)
+         WHERE g.id = $2
+         ON CONFLICT (user_id, grammar_id) DO UPDATE SET max_srs_stage = 5",
+    )
+    .bind(user_a_id)
+    .bind(first_gid)
+    .execute(&pool)
+    .await
+    .unwrap();
 
     client_a
         .post(format!("{}/lessons/start", base))
@@ -543,8 +674,8 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert_eq!(submit_a["new_ghost_level"].as_i64(), Some(3));
     let log_a_id = submit_a["review_log_id"].as_i64().unwrap();
 
-    // User B tries to undo using User A's review_log_id -> must NOT delete User A's log
-    client_b
+    // User B tries to undo using User A's review_log_id -> rejected with 404 & must NOT delete User A's log
+    let cross_user_undo = client_b
         .post(format!("{}/reviews/undo", base))
         .header("X-CSRF-Token", &csrf_b)
         .json(&json!({
@@ -555,9 +686,8 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         }))
         .send()
         .await
-        .unwrap()
-        .error_for_status()
         .unwrap();
+    assert_eq!(cross_user_undo.status(), StatusCode::NOT_FOUND);
 
     let log_still_exists: i64 =
         sqlx::query_scalar("SELECT COUNT(*) FROM review_logs WHERE id = $1 AND user_id = $2")
@@ -566,15 +696,34 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
             .fetch_one(&pool)
             .await
             .unwrap();
-    assert_eq!(log_still_exists, 1, "User B must not delete User A's review log");
+    assert_eq!(
+        log_still_exists, 1,
+        "User B must not delete User A's review log"
+    );
 
-    // User A undoes own review -> log deleted & stage restored
+    // Undo without a review_log_id is rejected and changes nothing.
+    let no_log_undo = client_a
+        .post(format!("{}/reviews/undo", base))
+        .header("X-CSRF-Token", &csrf_a)
+        .json(&json!({
+            "grammar_id": first_gid,
+            "previous_srs_stage": 12,
+            "previous_ghost_level": 0
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(no_log_undo.status(), StatusCode::BAD_REQUEST);
+
+    // User A undoes own review -> log deleted & stage/counters restored from the server-side log.
+    // The client-sent stage (12) is forged and must be ignored.
+    assert_eq!(submit_a["previous_srs_stage"].as_i64(), Some(1));
     client_a
         .post(format!("{}/reviews/undo", base))
         .header("X-CSRF-Token", &csrf_a)
         .json(&json!({
             "grammar_id": first_gid,
-            "previous_srs_stage": submit_a["previous_srs_stage"],
+            "previous_srs_stage": 12,
             "previous_ghost_level": submit_a["previous_ghost_level"],
             "review_log_id": log_a_id
         }))
@@ -589,13 +738,136 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap();
     assert_eq!(after_undo_a.srs_stage, 1);
     assert_eq!(after_undo_a.ghost_level, 0);
+    assert_eq!(after_undo_a.incorrect_count, 0);
+
+    // Repeating undo on an already-deleted review_log_id returns 404
+    let repeat_undo = client_a
+        .post(format!("{}/reviews/undo", base))
+        .header("X-CSRF-Token", &csrf_a)
+        .json(&json!({
+            "grammar_id": first_gid,
+            "previous_srs_stage": 1,
+            "previous_ghost_level": 0,
+            "review_log_id": log_a_id
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(repeat_undo.status(), StatusCode::NOT_FOUND);
+
+    // Undo on an unknown grammar_id returns 404 (no matching review log)
+    let unknown_grammar_undo = client_a
+        .post(format!("{}/reviews/undo", base))
+        .header("X-CSRF-Token", &csrf_a)
+        .json(&json!({
+            "grammar_id": 999_999_999_i64,
+            "previous_srs_stage": 1,
+            "previous_ghost_level": 0,
+            "review_log_id": log_a_id
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(unknown_grammar_undo.status(), StatusCode::NOT_FOUND);
+
+    // Ghost review undo preserves streak, srs_stage, and next_review_at while reversing ghost & counts
+    sqlx::query(
+        "UPDATE user_progress
+         SET streak = 2, ghost_level = 2, ghost_due_at = NOW() - INTERVAL '1 minute'
+         WHERE user_id = $1 AND grammar_id = $2",
+    )
+    .bind(user_a_id)
+    .bind(first_gid)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let before_ghost = get_grammar_detail(&pool, user_a_id, first_gid)
+        .await
+        .unwrap()
+        .unwrap();
+    let ghost_submit: Value = client_a
+        .post(format!("{}/reviews/submit", base))
+        .header("X-CSRF-Token", &csrf_a)
+        .json(&json!({
+            "grammar_id": first_gid,
+            "sentence_id": sentence_id,
+            "user_input": detail_a.sentences[0].answer,
+            "mode": "review",
+            "is_ghost": true
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(ghost_submit["correct"], Value::Bool(true));
+    assert_eq!(ghost_submit["new_ghost_level"].as_i64(), Some(1));
+    let ghost_log_id = ghost_submit["review_log_id"].as_i64().unwrap();
+
+    client_a
+        .post(format!("{}/reviews/undo", base))
+        .header("X-CSRF-Token", &csrf_a)
+        .json(&json!({
+            "grammar_id": first_gid,
+            "previous_srs_stage": 9,
+            "previous_ghost_level": 2,
+            "review_log_id": ghost_log_id
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap();
+    let after_ghost_undo = get_grammar_detail(&pool, user_a_id, first_gid)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        after_ghost_undo.srs_stage, before_ghost.srs_stage,
+        "ghost undo must preserve srs_stage"
+    );
+    assert_eq!(
+        after_ghost_undo.next_review_at, before_ghost.next_review_at,
+        "ghost undo must preserve next_review_at"
+    );
+    assert_eq!(
+        after_ghost_undo.streak, 2,
+        "ghost undo must preserve streak"
+    );
+    assert_eq!(
+        after_ghost_undo.ghost_level, 2,
+        "ghost undo must restore previous ghost_level"
+    );
+    assert_eq!(
+        after_ghost_undo.correct_count, before_ghost.correct_count,
+        "ghost undo must decrement correct_count"
+    );
+    // Reset temporary ghost/streak test state back to clean baseline for subsequent checks
+    sqlx::query(
+        "UPDATE user_progress
+         SET streak = 0, ghost_level = 0, ghost_due_at = NULL
+         WHERE user_id = $1 AND grammar_id = $2",
+    )
+    .bind(user_a_id)
+    .bind(first_gid)
+    .execute(&pool)
+    .await
+    .unwrap();
 
     // 7. Exercise direct DB queries scoped per user
     let dash_a = compute_dashboard(&pool, user_a_id).await.unwrap();
     let dash_b = compute_dashboard(&pool, user_b_id).await.unwrap();
     assert_eq!(dash_a.total_learned, 1);
     assert_eq!(dash_b.total_learned, 0);
-    assert_eq!(dash_b.lessons_available as usize, expected_grammar.len());
+    // Gating: fresh user sees only unlocked new points; locked ones are counted separately.
+    assert_eq!(
+        (dash_b.lessons_available + dash_b.locked_lessons) as usize,
+        expected_grammar.len()
+    );
+    assert!(dash_b.lessons_available > 0);
     assert!(!dash_b.onboarding.completed);
 
     let n4_grammar = list_grammar_summaries(&pool, user_a_id, Some("N4"), None, None, None)
@@ -621,8 +893,14 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .json()
         .await
         .unwrap();
-    assert_eq!(content_ver["version"].as_i64(), Some(CONTENT_SCHEMA_VERSION as i64));
-    assert_eq!(content_ver["item_count"].as_i64(), Some(expected_grammar.len() as i64));
+    assert_eq!(
+        content_ver["version"].as_i64(),
+        Some(CONTENT_SCHEMA_VERSION as i64)
+    );
+    assert_eq!(
+        content_ver["item_count"].as_i64(),
+        Some(expected_grammar.len() as i64)
+    );
 
     let placement: Value = client_b
         .get(format!("{}/onboarding/placement", base))
@@ -640,10 +918,15 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .iter()
         .map(|item| item["jlpt_level"].as_str().unwrap())
         .collect();
-    for required_level in ["N5", "N4", "N3", "N2", "N1"] {
-        assert!(
-            placement_levels.contains(&required_level),
-            "placement questions must include {required_level}: {placement_levels:?}"
+    for (required_level, expected_count) in [("N5", 3), ("N4", 3), ("N3", 3), ("N2", 2), ("N1", 1)]
+    {
+        let actual_count = placement_levels
+            .iter()
+            .filter(|&&lvl| lvl == required_level)
+            .count();
+        assert_eq!(
+            actual_count, expected_count,
+            "placement questions must have {expected_count} {required_level} items: {placement_levels:?}"
         );
     }
 
@@ -667,7 +950,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert_eq!(onboarding_done["completed"], Value::Bool(true));
     assert_eq!(onboarding_done["preferred_study_path"], "Tobira");
     assert_eq!(
-        get_grammar_detail(&pool, user_b_id, first_gid).await.unwrap().unwrap().srs_stage,
+        get_grammar_detail(&pool, user_b_id, first_gid)
+            .await
+            .unwrap()
+            .unwrap()
+            .srs_stage,
         5
     );
 
@@ -677,7 +964,10 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .send()
         .await
         .unwrap();
-    assert_eq!(onboarding_reset_missing_csrf.status(), StatusCode::FORBIDDEN);
+    assert_eq!(
+        onboarding_reset_missing_csrf.status(),
+        StatusCode::FORBIDDEN
+    );
 
     let onboarding_reset: Value = client_b
         .post(format!("{}/onboarding/reset", base))
@@ -739,7 +1029,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert_eq!(almost_resp["nuance_category"], "tense");
     assert!(almost_resp["review_log_id"].is_null());
     assert_eq!(
-        get_grammar_detail(&pool, user_a_id, first_gid).await.unwrap().unwrap().ghost_level,
+        get_grammar_detail(&pool, user_a_id, first_gid)
+            .await
+            .unwrap()
+            .unwrap()
+            .ghost_level,
         0,
         "almost_right must not spawn a ghost or penalize SRS"
     );
@@ -818,21 +1112,68 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap();
     assert!(import_res["imported"].as_u64().unwrap() >= 1);
     assert_eq!(
-        get_grammar_detail(&pool, user_b_id, first_gid).await.unwrap().unwrap().user_notes,
+        get_grammar_detail(&pool, user_b_id, first_gid)
+            .await
+            .unwrap()
+            .unwrap()
+            .user_notes,
         "Alice private note"
+    );
+
+    // Multiline CSV user_notes (with quotes & commas) round-trips cleanly via POST /api/import/progress
+    let multiline_note = "Line 1: ongoing action, state\nLine 2: \"て-form\" + いる";
+    let multiline_csv = "slug,srs_stage,ghost_level,correct_count,incorrect_count,streak,user_notes\n\
+        te-iru,1,0,2,0,2,\"Line 1: ongoing action, state\nLine 2: \"\"て-form\"\" + いる\"\n";
+    let ml_import: Value = client_b
+        .post(format!("{}/import/progress", base))
+        .header("X-CSRF-Token", &csrf_b)
+        .json(&json!({ "format": "csv", "data": multiline_csv }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(ml_import["imported"].as_u64(), Some(1));
+    assert_eq!(
+        get_grammar_detail(&pool, user_b_id, first_gid)
+            .await
+            .unwrap()
+            .unwrap()
+            .user_notes,
+        multiline_note
     );
     let lesson_q = build_review_queue(&pool, user_b_id, "lesson", None, 20)
         .await
         .unwrap();
     assert!(!lesson_q.is_empty());
-    let te_iru_card = lesson_q.iter().find(|item| item.grammar_id == first_gid);
-    if let Some(card) = te_iru_card {
-        assert!(card.lesson.is_some(), "Learn New queue should include te-iru lesson payload");
-        assert!(
-            !card.mistakes.is_empty(),
-            "te-iru queue card should surface lesson mistakes for post-miss UI"
-        );
-    }
+    let unlearned_lesson_gid: i64 = sqlx::query_scalar(
+        "SELECT g.id
+         FROM grammar_points g
+         LEFT JOIN user_progress p ON p.grammar_id = g.id AND p.user_id = $1
+         WHERE COALESCE(p.srs_stage, 0) = 0 AND g.lesson IS NOT NULL
+         ORDER BY g.sort_order ASC NULLS LAST, g.id
+         LIMIT 1",
+    )
+    .bind(user_b_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    let lesson_card = lesson_q
+        .iter()
+        .find(|item| item.grammar_id == unlearned_lesson_gid)
+        .expect("Learn New queue must include the first unlearned grammar point with an embedded lesson");
+    assert_eq!(lesson_card.srs_stage, 0);
+    assert!(
+        lesson_card.lesson.is_some(),
+        "Learn New queue should include embedded lesson payload"
+    );
+    assert!(
+        !lesson_card.mistakes.is_empty(),
+        "Learn New queue card should surface lesson mistakes for post-miss UI"
+    );
     let te_detail = get_grammar_detail(&pool, user_b_id, first_gid)
         .await
         .unwrap()
@@ -857,9 +1198,13 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     );
     let passages = list_reading_passages(&pool, user_a_id).await.unwrap();
     assert_eq!(passages.len(), SEED_PASSAGES.len());
-    let detected = detect_grammar_in_text(&pool, user_a_id, "雨が降っているのに、彼はピクニックに行った。")
-        .await
-        .unwrap();
+    let detected = detect_grammar_in_text(
+        &pool,
+        user_a_id,
+        "雨が降っているのに、彼はピクニックに行った。",
+    )
+    .await
+    .unwrap();
     assert!(detected.iter().any(|d| d.title == "〜のに"));
     let te_conjs = list_conjugations(&pool, Some("te")).await.unwrap();
     assert!(!te_conjs.is_empty());
@@ -895,7 +1240,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap()
         .error_for_status()
         .unwrap();
-    let after_logout = client_a.get(format!("{}/auth/me", base)).send().await.unwrap();
+    let after_logout = client_a
+        .get(format!("{}/auth/me", base))
+        .send()
+        .await
+        .unwrap();
     assert_eq!(after_logout.status(), StatusCode::UNAUTHORIZED);
 
     // 10. Per-route Auth rate limiting (max_requests = 6; we already made 3 auth calls above)
@@ -913,26 +1262,46 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
             break;
         }
     }
-    assert!(got_429, "auth route must enforce rate limit with 429 Too Many Requests");
+    assert!(
+        got_429,
+        "auth route must enforce rate limit with 429 Too Many Requests"
+    );
 
     // General tier remains available even after Auth tier is exhausted
-    let still_ok = client_b.get(format!("{}/auth/me", base)).send().await.unwrap();
+    let still_ok = client_b
+        .get(format!("{}/auth/me", base))
+        .send()
+        .await
+        .unwrap();
     assert_eq!(still_ok.status(), StatusCode::OK);
 
     // 11. Google OAuth 2.0 + PKCE S256 login & account linking end-to-end against mock Google server
-    use axum::{Form, Json, Router, routing::{get, post}};
-    use std::collections::HashMap;
+    use axum::{
+        Form, Json, Router,
+        routing::{get, post},
+    };
     use bunamateur::oauth::GoogleOAuthConfig;
+    use std::collections::HashMap;
 
     let mock_google = Router::new()
         .route(
             "/token",
             post(|Form(params): Form<HashMap<String, String>>| async move {
-                assert_eq!(params.get("grant_type").map(String::as_str), Some("authorization_code"));
-                assert!(params.get("code_verifier").map(|v| v.len() >= 43).unwrap_or(false));
+                assert_eq!(
+                    params.get("grant_type").map(String::as_str),
+                    Some("authorization_code")
+                );
+                assert!(
+                    params
+                        .get("code_verifier")
+                        .map(|v| v.len() >= 43)
+                        .unwrap_or(false)
+                );
                 let tok = match params.get("code").map(String::as_str) {
                     Some("code-new-user") => "access-new-user",
                     Some("code-existing-bob") => "access-bob",
+                    Some("code-bob-conflict") => "access-bob-conflict",
+                    Some("code-unverified-victim") => "access-victim",
                     _ => "access-invalid",
                 };
                 (StatusCode::OK, Json(json!({ "access_token": tok })))
@@ -952,6 +1321,24 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
                         "email_verified": true,
                         "name": "Bob Learner",
                         "picture": "https://lh3.googleusercontent.com/bob.png"
+                    }));
+                }
+                if auth == "Bearer access-bob-conflict" {
+                    return Json(json!({
+                        "sub": "google-sub-bob-other-999",
+                        "email": "bob@example.com",
+                        "email_verified": true,
+                        "name": "Different Google Account",
+                        "picture": "https://lh3.googleusercontent.com/other.png"
+                    }));
+                }
+                if auth == "Bearer access-victim" {
+                    return Json(json!({
+                        "sub": "google-sub-victim-88",
+                        "email": "victim@example.com",
+                        "email_verified": true,
+                        "name": "Real Victim",
+                        "picture": "https://lh3.googleusercontent.com/victim.png"
                     }));
                 }
                 Json(json!({
@@ -1060,7 +1447,12 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap();
     assert!(bad_cb.status().is_redirection());
     assert_eq!(
-        bad_cb.headers().get(header::LOCATION).unwrap().to_str().unwrap(),
+        bad_cb
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
         "/?auth_error=invalid_state"
     );
 
@@ -1094,7 +1486,12 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap();
     assert!(ok_cb.status().is_redirection());
     assert_eq!(
-        ok_cb.headers().get(header::LOCATION).unwrap().to_str().unwrap(),
+        ok_cb
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
         "/"
     );
 
@@ -1117,7 +1514,14 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         "https://lh3.googleusercontent.com/hanako.png"
     );
 
-    // Account linking: Google login with Bob's verified email links to existing User B id!
+    // Account linking: verify Bob's local email first so linking preserves his password & sessions
+    sqlx::query("UPDATE users SET email_verified_at = NOW() WHERE id = $1")
+        .bind(user_b_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    // Google login with Bob's verified email links to existing User B id!
     let bob_oauth_client = reqwest::Client::builder()
         .cookie_store(true)
         .redirect(reqwest::redirect::Policy::none())
@@ -1129,7 +1533,12 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .await
         .unwrap();
     let bob_state = reqwest::Url::parse(
-        bob_start.headers().get(header::LOCATION).unwrap().to_str().unwrap(),
+        bob_start
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
     )
     .unwrap()
     .query_pairs()
@@ -1145,7 +1554,12 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .await
         .unwrap();
     assert_eq!(
-        bob_cb.headers().get(header::LOCATION).unwrap().to_str().unwrap(),
+        bob_cb
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
         "/"
     );
     let bob_me: Value = bob_oauth_client
@@ -1168,6 +1582,123 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         Value::Bool(true),
         "linking a verified Google account must mark user email verified"
     );
+
+    // Identity overwrite protection: a different Google `sub` with Bob's email must be rejected
+    let conflict_client = reqwest::Client::builder()
+        .cookie_store(true)
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap();
+    let conflict_start = conflict_client
+        .get(format!("{}/auth/google/start", oauth_base))
+        .send()
+        .await
+        .unwrap();
+    let conflict_state = reqwest::Url::parse(
+        conflict_start
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
+    )
+    .unwrap()
+    .query_pairs()
+    .find(|(k, _)| k == "state")
+    .map(|(_, v)| v.to_string())
+    .unwrap();
+    let conflict_cb = conflict_client
+        .get(format!(
+            "{}/auth/google/callback?code=code-bob-conflict&state={}",
+            oauth_base, conflict_state
+        ))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(
+        conflict_cb
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
+        "/?auth_error=google_account_conflict"
+    );
+
+    // Pre-account takeover defense: an unverified pre-registered account is neutralized on Google login
+    let attacker_client = reqwest::Client::builder()
+        .cookie_store(true)
+        .build()
+        .unwrap();
+    let attacker_reg = attacker_client
+        .post(format!("{}/auth/register", oauth_base))
+        .json(&json!({
+            "email": "victim@example.com",
+            "username": "prehijack_victim",
+            "password": "attacker-password-123"
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(attacker_reg.status(), StatusCode::CREATED);
+
+    let victim_oauth_client = reqwest::Client::builder()
+        .cookie_store(true)
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap();
+    let victim_start = victim_oauth_client
+        .get(format!("{}/auth/google/start", oauth_base))
+        .send()
+        .await
+        .unwrap();
+    let victim_state = reqwest::Url::parse(
+        victim_start
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
+    )
+    .unwrap()
+    .query_pairs()
+    .find(|(k, _)| k == "state")
+    .map(|(_, v)| v.to_string())
+    .unwrap();
+    let victim_cb = victim_oauth_client
+        .get(format!(
+            "{}/auth/google/callback?code=code-unverified-victim&state={}",
+            oauth_base, victim_state
+        ))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(
+        victim_cb
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap(),
+        "/"
+    );
+    // Attacker's pre-existing session must be invalidated and attacker's password must no longer work
+    let attacker_after = attacker_client
+        .get(format!("{}/auth/me", oauth_base))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(attacker_after.status(), StatusCode::UNAUTHORIZED);
+    let attacker_login_retry = anon
+        .post(format!("{}/auth/login", oauth_base))
+        .json(&json!({
+            "email": "victim@example.com",
+            "password": "attacker-password-123"
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(attacker_login_retry.status(), StatusCode::UNAUTHORIZED);
 
     // 13. P2 Observability (/healthz, /readyz, /metrics), Pure-Rust NLP, and Audio endpoints
     let root_base = format!("http://{}", addr);
@@ -1224,10 +1755,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert!(!nlp_resp["detected_grammar"].as_array().unwrap().is_empty());
 
     // Sentence audio returns 404 when no cached/generated asset is present (triggering client fallback)
-    let first_sentence_id: i64 = sqlx::query_scalar("SELECT id FROM grammar_sentences ORDER BY id LIMIT 1")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let first_sentence_id: i64 =
+        sqlx::query_scalar("SELECT id FROM grammar_sentences ORDER BY id LIMIT 1")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     let audio_miss = client_b
         .get(format!("{}/audio/sentence/{}", base, first_sentence_id))
         .send()
@@ -1375,6 +1907,49 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap();
     assert_eq!(login_a2["user"]["email_verified"], Value::Bool(false));
     let csrf_a2 = login_a2["csrf_token"].as_str().unwrap().to_string();
+
+    // Changing password via /api/account/change-password invalidates any pending password reset tokens
+    let pending_reset_raw = bunamateur::auth::generate_random_token();
+    let pending_reset_hash = bunamateur::auth::hash_session_token(&pending_reset_raw);
+    bunamateur::db::create_password_reset_token(
+        &pool,
+        user_a_id,
+        &pending_reset_hash,
+        chrono::Utc::now() + chrono::Duration::minutes(30),
+    )
+    .await
+    .unwrap();
+    let change_pw_ok: Value = client_a
+        .post(format!("{}/account/change-password", oauth_base))
+        .header("X-CSRF-Token", &csrf_a2)
+        .json(&json!({
+            "current_password": "new-super-secret-pass-99",
+            "new_password": "changed-super-secret-pass-100",
+            "revoke_other_sessions": true
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(change_pw_ok["ok"], Value::Bool(true));
+    let invalidated_reset = anon
+        .post(format!("{}/auth/reset-password", oauth_base))
+        .json(&json!({
+            "token": pending_reset_raw,
+            "new_password": "hijacked-password-999"
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(
+        invalidated_reset.status(),
+        StatusCode::BAD_REQUEST,
+        "change-password must invalidate pending password reset tokens"
+    );
 
     // Resend verification returns 200 and creates a fresh verification token
     let resend_resp: Value = client_a

@@ -7,6 +7,12 @@ interface AuthPageProps {
   darkMode: boolean
   onToggleDark: () => void
   onAuthenticated: (user: AuthUser) => void
+  initialResetMode?: boolean
+  initialResetToken?: string
+  initialNotice?: string | null
+  authenticatedMode?: boolean
+  onCancelReset?: () => void
+  onResetCompleted?: (message: string) => void
 }
 
 type AuthMode = 'login' | 'register' | 'forgot' | 'reset'
@@ -17,32 +23,61 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   google_cancelled: 'Google Sign-In was cancelled.',
   invalid_state: 'Google Sign-In session expired or state mismatch. Please try again.',
   google_failed: 'Google Sign-In failed. Please try again or use email login.',
+  google_account_conflict:
+    'This email is already linked to a different Google account. Sign in with that Google account or use email login.',
 }
 
 export const AuthPage: React.FC<AuthPageProps> = ({
   darkMode,
   onToggleDark,
   onAuthenticated,
+  initialResetMode = false,
+  initialResetToken = '',
+  initialNotice = null,
+  authenticatedMode = false,
+  onCancelReset,
+  onResetCompleted,
 }) => {
-  const [mode, setMode] = useState<AuthMode>('login')
+  const [mode, setMode] = useState<AuthMode>(initialResetMode ? 'reset' : 'login')
   const [email, setEmail] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [resetToken, setResetToken] = useState('')
-  const [tokenAutoFilled, setTokenAutoFilled] = useState(false)
+  const [resetToken, setResetToken] = useState(initialResetToken)
+  const [tokenAutoFilled, setTokenAutoFilled] = useState(Boolean(initialResetToken.trim()))
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [forgotSent, setForgotSent] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(initialNotice)
   const [busy, setBusy] = useState(false)
   const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    api
-      .authProviders()
-      .then((res) => setGoogleEnabled(res.google))
-      .catch(() => setGoogleEnabled(false))
+    if (initialNotice) {
+      setNotice(initialNotice)
+    }
+  }, [initialNotice])
+
+  useEffect(() => {
+    if (initialResetMode) {
+      setMode('reset')
+      if (initialResetToken.trim()) {
+        setResetToken(initialResetToken.trim())
+        setTokenAutoFilled(true)
+      }
+    } else {
+      // Leaving the reset route (Back button or a completed reset) returns to sign-in.
+      setMode((m) => (m === 'reset' ? 'login' : m))
+    }
+  }, [initialResetMode, initialResetToken])
+
+  useEffect(() => {
+    if (!authenticatedMode) {
+      api
+        .authProviders()
+        .then((res) => setGoogleEnabled(res.google))
+        .catch(() => setGoogleEnabled(false))
+    }
 
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search)
@@ -55,9 +90,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({
         setResetToken(urlResetToken.trim())
         setTokenAutoFilled(true)
         setMode('reset')
+        window.history.replaceState({}, '', '/reset-password')
       } else if (isResetPath) {
-        setTokenAutoFilled(false)
         setMode('reset')
+        if (params.has('token') || params.has('reset_token')) {
+          window.history.replaceState({}, '', '/reset-password')
+        }
       }
 
       const authErr = params.get('auth_error')
@@ -69,9 +107,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({
         window.history.replaceState({}, '', nextUrl)
       }
     }
-  }, [])
+  }, [authenticatedMode])
 
   const switchToLogin = (nextNotice?: string) => {
+    if (authenticatedMode && onCancelReset) {
+      onCancelReset()
+      return
+    }
     setMode('login')
     setError(null)
     setForgotSent(false)
@@ -79,6 +121,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     if (typeof window !== 'undefined' && window.location.pathname.startsWith('/reset-password')) {
       window.history.replaceState({}, '', '/')
     }
+    onCancelReset?.()
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -111,6 +154,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({
           return
         }
         const resp = await api.resetPassword(resetToken.trim(), newPassword)
+        const successMessage =
+          resp.message || 'Your password has been reset. You can now sign in.'
         if (typeof window !== 'undefined') {
           window.history.replaceState({}, '', '/')
         }
@@ -119,8 +164,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({
         setNewPassword('')
         setConfirmPassword('')
         setPassword('')
+        if (authenticatedMode && onResetCompleted) {
+          onResetCompleted(successMessage)
+          return
+        }
+        onResetCompleted?.(successMessage)
         setMode('login')
-        setNotice(resp.message || 'Your password has been reset. You can now sign in.')
+        setNotice(successMessage)
         return
       }
 
@@ -471,7 +521,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               style={{ color: 'var(--text-secondary)' }}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back to Sign In</span>
+              <span>{authenticatedMode ? 'Back to Dashboard' : 'Back to Sign In'}</span>
             </button>
           </form>
         ) : (

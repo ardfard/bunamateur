@@ -25,10 +25,12 @@ import type {
 
 export class ApiError extends Error {
   status: number
-  constructor(message: string, status: number) {
+  data?: unknown
+  constructor(message: string, status: number, data?: unknown) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.data = data
   }
 }
 
@@ -51,7 +53,7 @@ function readCookie(name: string): string | null {
 }
 
 function getCsrfToken(): string | null {
-  return inMemoryCsrfToken || readCookie('bunamateur_csrf')
+  return readCookie('bunamateur_csrf') || inMemoryCsrfToken
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -75,7 +77,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    throw new ApiError(data.error || `Request failed (${res.status})`, res.status)
+    throw new ApiError(data.error || `Request failed (${res.status})`, res.status, data)
   }
   return data as T
 }

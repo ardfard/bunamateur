@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { api } from '../api'
 import { StudyAnalyticsPanel } from '../components/StudyAnalyticsPanel'
+import { useToast } from '../components/ToastContext'
 import type { DashboardStats, PageTab, ReviewMode } from '../types'
 import { playSfx } from '../utils/sfx'
 
@@ -46,8 +47,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onRefresh,
   onSelectGrammar,
 }) => {
+  const { toast } = useToast()
   const [updatingSrs, setUpdatingSrs] = useState(false)
   const [dataMsg, setDataMsg] = useState<string | null>(null)
+  const [dataMsgType, setDataMsgType] = useState<'success' | 'error'>('success')
   const importInputRef = useRef<HTMLInputElement>(null)
 
   const maxForecast = Math.max(1, ...stats.forecast_24h.map((b) => b.count))
@@ -60,6 +63,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     try {
       await api.updateSrsSettings({ vacation_mode: !stats.srs_settings.vacation_mode })
       onRefresh()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update Vacation Mode.')
     } finally {
       setUpdatingSrs(false)
     }
@@ -71,6 +76,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     try {
       await api.updateSrsSettings({ ghost_intensity: intensity })
       onRefresh()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update Ghost Review intensity.')
     } finally {
       setUpdatingSrs(false)
     }
@@ -82,6 +89,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     try {
       await api.updateSrsSettings({ preferred_study_path: path })
       onRefresh()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update extra-topic priority.')
     } finally {
       setUpdatingSrs(false)
     }
@@ -98,11 +107,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       const a = document.createElement('a')
       a.href = url
       a.download = `bunamateur-progress.${format}`
+      document.body.appendChild(a)
       a.click()
-      URL.revokeObjectURL(url)
+      document.body.removeChild(a)
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
       playSfx('save')
+      setDataMsgType('success')
       setDataMsg(`Exported progress as ${format.toUpperCase()}.`)
     } catch (err) {
+      setDataMsgType('error')
       setDataMsg(err instanceof Error ? err.message : 'Export failed')
     }
   }
@@ -116,9 +129,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       const fmt: 'json' | 'csv' = file.name.toLowerCase().endsWith('.csv') ? 'csv' : 'json'
       const res = await api.importProgress(fmt, text)
       playSfx('save')
+      setDataMsgType('success')
       setDataMsg(`Imported ${res.imported} grammar items (${res.skipped} skipped).`)
       onRefresh()
     } catch (err) {
+      setDataMsgType('error')
       setDataMsg(err instanceof Error ? err.message : 'Import failed')
     } finally {
       e.target.value = ''
@@ -208,7 +223,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             style={{ backgroundColor: 'var(--accent-indigo)' }}
           >
             <BookOpen className="h-4 w-4" />
-            <span>Learn New ({stats.lessons_available})</span>
+            <span>
+              Learn New ({stats.lessons_available})
+              {stats.locked_lessons > 0 && (
+                <span className="ml-1 text-xs opacity-75">· {stats.locked_lessons} waiting on prerequisites</span>
+              )}
+            </span>
           </button>
 
           {stats.ghost_reviews_due > 0 && (
@@ -523,7 +543,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
 
             <div className="flex items-center justify-between gap-3 text-xs">
-              <span className="font-semibold">Study Path Priority</span>
+              <div className="flex flex-col">
+                <span className="font-semibold">Extra-topic priority</span>
+                <span style={{ color: 'var(--text-muted)' }}>
+                  Orders grammar outside the core curriculum units. Core units always follow the curriculum order.
+                </span>
+              </div>
               <select
                 value={stats.srs_settings.preferred_study_path}
                 disabled={updatingSrs}
@@ -584,7 +609,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
 
             {dataMsg && (
-              <div className="text-xs font-medium" style={{ color: 'var(--accent-matcha)' }}>
+              <div
+                className="text-xs font-medium"
+                role={dataMsgType === 'error' ? 'alert' : 'status'}
+                style={{
+                  color:
+                    dataMsgType === 'error'
+                      ? 'var(--accent-vermilion)'
+                      : 'var(--accent-matcha)',
+                }}
+              >
                 {dataMsg}
               </div>
             )}

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ApiError, api } from './api'
+import { AlertTriangle, RefreshCw } from 'lucide-react'
+import { ApiError, api, setCsrfToken } from './api'
 import { AccountSettingsModal, type SettingsTab } from './components/AccountSettingsModal'
 import { EmailVerificationBanner } from './components/EmailVerificationBanner'
 import { GrammarDetailModal } from './components/GrammarDetailModal'
@@ -16,6 +17,49 @@ import type { AuthUser, DashboardStats, FuriganaMode, PageTab, ReviewMode } from
 import { buildRoutePath, navigateTo, parseRoute } from './utils/router'
 import { playSfx } from './utils/sfx'
 
+function safeGetStorageItem(key: string): string | null {
+  try {
+    if (typeof window === 'undefined') return null
+    return window.localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function safeSetStorageItem(key: string, value: string): void {
+  try {
+    if (typeof window === 'undefined') return
+    window.localStorage.setItem(key, value)
+  } catch {
+    // Ignore storage write errors in restricted environments
+  }
+}
+
+function getResetRequestFromLocation(): { active: boolean; token: string; needsScrub: boolean } {
+  if (typeof window === 'undefined') {
+    return { active: false, token: '', needsScrub: false }
+  }
+  const params = new URLSearchParams(window.location.search)
+  const isResetPath =
+    window.location.pathname === '/reset-password' ||
+    window.location.pathname.startsWith('/reset-password/')
+  const rawResetToken =
+    params.get('reset_token') ?? (isResetPath ? params.get('token') : null)
+  const token = rawResetToken?.trim() ?? ''
+
+  if (token) {
+    return { active: true, token, needsScrub: true }
+  }
+  if (isResetPath) {
+    return {
+      active: true,
+      token: '',
+      needsScrub: params.has('token') || params.has('reset_token'),
+    }
+  }
+  return { active: false, token: '', needsScrub: false }
+}
+
 function getInitialRoute() {
   if (typeof window === 'undefined') {
     return { tab: 'dashboard' as PageTab, grammarSlug: null as string | null, reviewMode: 'review' as ReviewMode }
@@ -30,15 +74,24 @@ function getInitialRoute() {
 
 export const App: React.FC = () => {
   const initialRoute = useMemo(() => getInitialRoute(), [])
+  const initialReset = useMemo(() => getResetRequestFromLocation(), [])
   const { toast } = useToast()
 
   const [user, setUser] = useState<AuthUser | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
+  const [resetFlow, setResetFlow] = useState<{ active: boolean; token: string }>({
+    active: initialReset.active,
+    token: initialReset.token,
+  })
+  const [authNotice, setAuthNotice] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<PageTab>(
     initialRoute.tab === 'wanikani' ? 'dashboard' : initialRoute.tab
   )
   const [reviewMode, setReviewMode] = useState<ReviewMode>(initialRoute.reviewMode)
   const [stats, setStats] = useState<DashboardStats | null>(null)
+  const [statsLoading, setStatsLoading] = useState(false)
+  const [statsError, setStatsError] = useState<string | null>(null)
+  const [initialStatsResolved, setInitialStatsResolved] = useState(false)
   const [selectedGrammarId, setSelectedGrammarId] = useState<number | null>(null)
   const [pendingGrammarSlug, setPendingGrammarSlug] = useState<string | null>(initialRoute.grammarSlug)
   const [accountModalOpen, setAccountModalOpen] = useState(initialRoute.tab === 'wanikani')
@@ -49,10 +102,11 @@ export const App: React.FC = () => {
 
   const slugCacheRef = useRef<Map<string, number>>(new Map())
   const verifyEmailAttemptedRef = useRef(false)
+  const lastSmartFuriganaRef = useRef<boolean | null>(null)
+  const statsRequestIdRef = useRef(0)
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false
-    return localStorage.getItem('bunamateur-theme') === 'dark'
+    return safeGetStorageItem('bunamateur-theme') === 'dark'
   })
 
   const [furiganaMode, setFuriganaMode] = useState<FuriganaMode>('smart')
@@ -61,12 +115,20 @@ export const App: React.FC = () => {
     const root = document.documentElement
     if (darkMode) {
       root.classList.add('dark')
-      localStorage.setItem('bunamateur-theme', 'dark')
+      safeSetStorageItem('bunamateur-theme', 'dark')
     } else {
       root.classList.remove('dark')
-      localStorage.setItem('bunamateur-theme', 'light')
+      safeSetStorageItem('bunamateur-theme', 'light')
     }
   }, [darkMode])
+
+  // Immediately scrub any ?token= / ?reset_token= from the URL on mount
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    if (initialReset.needsScrub) {
+      window.history.replaceState({}, '', '/reset-password')
+    }
+  }, [initialReset.needsScrub])
 
   useEffect(() => {
     let active = true
@@ -85,6 +147,11 @@ export const App: React.FC = () => {
       active = false
     }
   }, [])
+
+  // Reset tracked WaniKani smart_furigana preference whenever the active user changes
+  useEffect(() => {
+    lastSmartFuriganaRef.current = null
+  }, [user?.id])
 
   // Handle /verify-email?token=... on mount (works whether signed in or signed out)
   useEffect(() => {
@@ -115,6 +182,19 @@ export const App: React.FC = () => {
   // Sync browser Back/Forward navigation
   useEffect(() => {
     const handlePopState = () => {
+      const resetReq = getResetRequestFromLocation()
+      if (resetReq.active) {
+        setResetFlow({ active: true, token: resetReq.token })
+        setAccountModalOpen(false)
+        setSelectedGrammarId(null)
+        setPendingGrammarSlug(null)
+        if (resetReq.needsScrub) {
+          window.history.replaceState({}, '', '/reset-password')
+        }
+        return
+      }
+      setResetFlow({ active: false, token: '' })
+
       const route = parseRoute(window.location.pathname, window.location.search)
       if (route.tab === 'wanikani') {
         setActiveTab('dashboard')
@@ -124,6 +204,7 @@ export const App: React.FC = () => {
         setPendingGrammarSlug(null)
         return
       }
+      setAccountModalOpen(false)
       setActiveTab(route.tab)
       if (route.tab === 'reviews') {
         setReviewMode(route.reviewMode ?? 'review')
@@ -188,28 +269,53 @@ export const App: React.FC = () => {
 
   const loadStats = useCallback(async () => {
     if (!user) return
+    const reqId = ++statsRequestIdRef.current
+    setStatsLoading(true)
+    setStatsError(null)
     try {
       const data = await api.getDashboard()
+      if (statsRequestIdRef.current !== reqId) return
       setStats(data)
-      if (!data.wanikani.smart_furigana) {
-        setFuriganaMode((prev) => (prev === 'smart' ? 'all' : prev))
+      setStatsError(null)
+      if (lastSmartFuriganaRef.current !== data.wanikani.smart_furigana) {
+        lastSmartFuriganaRef.current = data.wanikani.smart_furigana
+        setFuriganaMode(data.wanikani.smart_furigana ? 'smart' : 'all')
       }
     } catch (e) {
+      if (statsRequestIdRef.current !== reqId) return
       if (e instanceof ApiError && e.status === 401) {
+        statsRequestIdRef.current += 1
+        setCsrfToken(null)
+        lastSmartFuriganaRef.current = null
         setUser(null)
         setStats(null)
+        setStatsError(null)
+        setStatsLoading(false)
+        setInitialStatsResolved(false)
         return
       }
       console.error('Failed to load dashboard:', e)
+      const msg = e instanceof Error ? e.message : 'Could not load dashboard stats.'
+      setStatsError(msg)
       toast.error('Could not refresh dashboard stats.')
+    } finally {
+      if (statsRequestIdRef.current === reqId) {
+        setStatsLoading(false)
+        setInitialStatsResolved(true)
+      }
     }
   }, [user, toast])
 
   useEffect(() => {
     if (user) {
-      loadStats()
+      setInitialStatsResolved(false)
+      void loadStats()
     } else {
+      statsRequestIdRef.current += 1
       setStats(null)
+      setStatsError(null)
+      setStatsLoading(false)
+      setInitialStatsResolved(false)
     }
   }, [user, loadStats])
 
@@ -290,8 +396,15 @@ export const App: React.FC = () => {
     } catch {
       // Clear local session state even if cookie was already expired
     }
+    statsRequestIdRef.current += 1
+    setCsrfToken(null)
+    lastSmartFuriganaRef.current = null
     setUser(null)
     setStats(null)
+    setStatsError(null)
+    setStatsLoading(false)
+    setInitialStatsResolved(false)
+    setResetFlow({ active: false, token: '' })
     setAccountModalOpen(false)
     setSelectedGrammarId(null)
     setPendingGrammarSlug(null)
@@ -320,12 +433,68 @@ export const App: React.FC = () => {
     )
   }
 
-  if (!user) {
+  if (user && resetFlow.active) {
     return (
       <AuthPage
+        key="auth-reset"
         darkMode={darkMode}
         onToggleDark={handleToggleDark}
         onAuthenticated={(u) => {
+          setResetFlow({ active: false, token: '' })
+          setAuthNotice(null)
+          setUser(u)
+        }}
+        initialResetMode={true}
+        initialResetToken={resetFlow.token}
+        authenticatedMode={true}
+        onCancelReset={() => {
+          setResetFlow({ active: false, token: '' })
+          setActiveTab('dashboard')
+          navigateTo('/', true)
+        }}
+        onResetCompleted={async (msg) => {
+          // Finish logging out before showing the sign-in form, so a late logout response
+          // cannot clear the cookies of an immediate re-login.
+          await api.logout().catch(() => {})
+          statsRequestIdRef.current += 1
+          setCsrfToken(null)
+          lastSmartFuriganaRef.current = null
+          setUser(null)
+          setStats(null)
+          setStatsError(null)
+          setStatsLoading(false)
+          setInitialStatsResolved(false)
+          setResetFlow({ active: false, token: '' })
+          setAuthNotice(msg)
+          setAccountModalOpen(false)
+          setSelectedGrammarId(null)
+          setPendingGrammarSlug(null)
+          setActiveTab('dashboard')
+          navigateTo('/', true)
+          toast.success(msg)
+        }}
+      />
+    )
+  }
+
+  if (!user) {
+    return (
+      <AuthPage
+        key="auth-guest"
+        darkMode={darkMode}
+        onToggleDark={handleToggleDark}
+        initialResetMode={resetFlow.active}
+        initialResetToken={resetFlow.token}
+        initialNotice={authNotice}
+        onCancelReset={() => {
+          setResetFlow({ active: false, token: '' })
+        }}
+        onResetCompleted={() => {
+          setResetFlow({ active: false, token: '' })
+        }}
+        onAuthenticated={(u) => {
+          setResetFlow({ active: false, token: '' })
+          setAuthNotice(null)
           setUser(u)
           const route = parseRoute(window.location.pathname, window.location.search)
           if (route.tab === 'wanikani') {
@@ -342,7 +511,18 @@ export const App: React.FC = () => {
     )
   }
 
-  if (user && stats && !stats.onboarding.completed) {
+  if (!stats && !initialStatsResolved) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center text-sm"
+        style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-muted)' }}
+      >
+        Loading your study dashboard...
+      </div>
+    )
+  }
+
+  if (stats && !stats.onboarding.completed) {
     return (
       <OnboardingWizard
         user={user}
@@ -392,6 +572,50 @@ export const App: React.FC = () => {
             />
           )}
 
+          {activeTab === 'dashboard' && !stats && (
+            <div className="mx-auto flex max-w-md flex-col items-center px-4 py-16 text-center">
+              {statsLoading ? (
+                <div className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                  Loading your study dashboard...
+                </div>
+              ) : (
+                <div
+                  className="w-full rounded-2xl border p-6 shadow-sm"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-subtle)',
+                  }}
+                  role="alert"
+                >
+                  <div
+                    className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl"
+                    style={{
+                      backgroundColor: 'var(--accent-vermilion-soft)',
+                      color: 'var(--accent-vermilion)',
+                    }}
+                  >
+                    <AlertTriangle className="h-5 w-5" />
+                  </div>
+                  <h1 className="text-base font-bold">Could not load your dashboard</h1>
+                  <p className="mt-1.5 text-sm" style={{ color: 'var(--text-secondary)' }}>
+                    {statsError || 'An unexpected error occurred while loading dashboard stats.'}
+                  </p>
+                  <div className="mt-5 flex items-center justify-center">
+                    <button
+                      type="button"
+                      onClick={() => void loadStats()}
+                      className="btn-tactile inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white cursor-pointer"
+                      style={{ backgroundColor: 'var(--accent-vermilion)' }}
+                    >
+                      <RefreshCw className="h-4 w-4" />
+                      Retry
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {activeTab === 'reviews' && (
             <ReviewPage
               initialMode={reviewMode}
@@ -401,6 +625,7 @@ export const App: React.FC = () => {
               knownKanji={knownKanji}
               highlightKnown={stats?.wanikani.highlight_known_kanji ?? true}
               onSessionComplete={handleRefreshAll}
+              lockedLessons={stats?.locked_lessons ?? 0}
             />
           )}
 
