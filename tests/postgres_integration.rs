@@ -543,9 +543,15 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert_eq!(locked_start.status(), StatusCode::CONFLICT);
     let locked_body: Value = locked_start.json().await.unwrap();
     assert!(locked_body["error"].is_string());
-    let missing = locked_body["missing_prereqs"].as_array().expect("missing_prereqs array");
+    let missing = locked_body["missing_prereqs"]
+        .as_array()
+        .expect("missing_prereqs array");
     assert!(!missing.is_empty());
-    assert!(missing.iter().all(|m| m["slug"].is_string() && m["title"].is_string()));
+    assert!(
+        missing
+            .iter()
+            .all(|m| m["slug"].is_string() && m["title"].is_string())
+    );
     let locked_detail: Value = client_a
         .get(format!("{}/grammar/{}", base, first_gid))
         .send()
@@ -589,7 +595,11 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     .await
     .unwrap();
     // The row may exist (notes were saved above) but the locked start must not advance it.
-    assert_eq!(leftover_stage.unwrap_or(0), 0, "a locked start must not start the point");
+    assert_eq!(
+        leftover_stage.unwrap_or(0),
+        0,
+        "a locked start must not start the point"
+    );
 
     // Gating: te-iru has curriculum prerequisites. Mark them as having reached Guru for user A
     // (sticky max_srs_stage only, so srs_stage / total_learned stay untouched).

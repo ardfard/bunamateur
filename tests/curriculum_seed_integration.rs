@@ -1,6 +1,9 @@
 use bunamateur::{
     curriculum::curriculum_json,
-    db::{compute_curriculum_checksum, run_migrations, seed_content, seed_content_with_curriculum_json},
+    db::{
+        compute_curriculum_checksum, run_migrations, seed_content,
+        seed_content_with_curriculum_json,
+    },
 };
 use serde_json::{Value, json};
 use sqlx::{PgPool, postgres::PgPoolOptions};
@@ -49,11 +52,12 @@ async fn test_unit_reseed_handles_n_swap_and_removed_units() {
     seed_content_with_curriculum_json(&pool, &v.to_string())
         .await
         .expect("n swap reseed must succeed");
-    let recorded: String =
-        sqlx::query_scalar("SELECT checksum FROM content_versions WHERE content_key = 'curriculum'")
-            .fetch_one(&pool)
-            .await
-            .unwrap();
+    let recorded: String = sqlx::query_scalar(
+        "SELECT checksum FROM content_versions WHERE content_key = 'curriculum'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
     assert_ne!(
         recorded,
         compute_curriculum_checksum().0,
@@ -110,7 +114,10 @@ async fn test_unit_reseed_handles_n_swap_and_removed_units() {
             .fetch_one(&pool)
             .await
             .unwrap();
-    assert_eq!(retired_unit, None, "rows in a removed unit must be unplaced");
+    assert_eq!(
+        retired_unit, None,
+        "rows in a removed unit must be unplaced"
+    );
     let total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM units")
         .fetch_one(&pool)
         .await

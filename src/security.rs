@@ -837,8 +837,13 @@ mod tests {
 
     #[test]
     fn rate_limiter_evicts_busy_general_entries_before_throttled_auth_entries() {
-        let limiter =
-            RateLimiter::with_limits(RateLimitConfig::default(), false, 10, 5, Duration::from_secs(15));
+        let limiter = RateLimiter::with_limits(
+            RateLimitConfig::default(),
+            false,
+            10,
+            5,
+            Duration::from_secs(15),
+        );
 
         // Throttle an Auth client at its limit of 10 (a raw count below the General clients below).
         let abuser = "203.0.113.77";
