@@ -1055,6 +1055,31 @@ fn is_shika_dake_existence_swap(norm_in: &str, target: &str) -> bool {
     }
 }
 
+/// Wrong 回 readings that must hard-fail even inside a longer answer (not typo).
+const KAI_WRONG_READINGS: &[(&str, &[&str])] = &[
+    ("いちかい", &["いっかい", "一回"]),
+    ("ろくかい", &["ろっかい", "六回"]),
+    ("じゅうかい", &["じゅっかい", "十回"]),
+];
+
+/// If `norm_in` contains a wrong 回 reading and replacing the first occurrence with
+/// either correct form yields a target, that is hard Incorrect (not typo AlmostRight).
+fn has_embedded_kai_misreading(norm_in: &str, targets: &[String]) -> bool {
+    for &(wrong, rights) in KAI_WRONG_READINGS {
+        if !norm_in.contains(wrong) {
+            continue;
+        }
+        for &right in rights {
+            if let Some(fixed) = replace_first_str(norm_in, wrong, right)
+                && targets.iter().any(|t| t == &fixed)
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 /// Hard-`Incorrect` limit mistakes that must beat polarity AlmostRight.
 pub(super) fn is_unit11_limits_structural_error(
     norm_in: &str,
@@ -1090,6 +1115,11 @@ pub(super) fn is_unit11_limits_structural_error(
             swap_dake_shika(t).is_some_and(|swapped| swapped == norm_in)
         })
     {
+        return true;
+    }
+
+    // Wrong 回 reading embedded in a longer answer (いちかいも行った… etc.).
+    if has_embedded_kai_misreading(norm_in, targets) {
         return true;
     }
 
@@ -1211,8 +1241,12 @@ mod tests {
             &["一回も行ったことがありません".into()],
             "一回も"
         ));
+        assert!(has_embedded_kai_misreading(
+            "いちかいも行ったことがありません",
+            &["一回も行ったことがありません".into()]
+        ));
         // Emoji-prefixed / emoji-hosted strings must not panic mid-codepoint.
-        for junk in ["😀", "😀しか", "しか😀", "😀だけ", "を😀しか", "一回も😀"] {
+        for junk in ["😀", "😀しか", "しか😀", "😀だけ", "を😀しか", "一回も😀", "いち😀かい"] {
             let _ = is_unit11_limits_structural_error(junk, &targets, "nothing but");
             let _ = is_unit11_limits_structural_error(
                 junk,
@@ -1222,6 +1256,7 @@ mod tests {
             let _ = swap_dake_shika(junk);
             let _ = is_affirmative_polarity_of(junk, "😀飲みません");
             let _ = looks_negative_predicate(junk);
+            let _ = has_embedded_kai_misreading(junk, &["いっかい".into()]);
         }
         assert_eq!(
             swap_dake_shika("😀水だけ"),

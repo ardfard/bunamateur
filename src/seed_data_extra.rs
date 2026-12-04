@@ -11041,7 +11041,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 nuance_note: "Affirmative 飲みます after だけ is fine; しか would need a negative.",
             },
             SeedSentence {
-                jp_before: "[一つ|ひとつ]",
+                jp_before: "[一|ひと]つ",
                 jp_after: "ください。",
                 answer: "だけ",
                 alt_answers: &[],
@@ -11136,7 +11136,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_after: "。",
                 answer: "飲みません",
                 alt_answers: &["のみません"],
-                hint: "(verb in blank) polite negative • drink nothing but water",
+                hint: "(verb in blank) polite negative • (nothing but) drink nothing but water",
                 english: "I drink nothing but water.",
                 nuance_note: "Affirmative 飲みます on a しか card is Incorrect.",
             },
@@ -11145,7 +11145,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_after: "。",
                 answer: "寝ませんでした",
                 alt_answers: &["ねませんでした"],
-                hint: "(verb in blank) polite past negative • slept only three hours",
+                hint: "(verb in blank) polite past negative • (nothing but) slept only three hours",
                 english: "I slept only three hours.",
                 nuance_note: "三時間しか寝ませんでした — quantity + しか + negative past.",
             },
@@ -11154,7 +11154,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_after: "。",
                 answer: "来ませんでした",
                 alt_answers: &["きませんでした"],
-                hint: "(verb in blank) polite past negative • only five people came",
+                hint: "(verb in blank) polite past negative • (nothing but) only five people came",
                 english: "Only five people came.",
                 nuance_note: "五人しか来ませんでした — しか forces the negative.",
             },
@@ -11163,7 +11163,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_after: "。",
                 answer: "読めません",
                 alt_answers: &["よめません"],
-                hint: "(verb in blank) polite potential negative • can read nothing but hiragana",
+                hint: "(verb in blank) polite potential negative • (nothing but) can read nothing but hiragana",
                 english: "I can read nothing but hiragana.",
                 nuance_note: "ひらがなしか読めません — potential negative after しか.",
             },
@@ -11172,7 +11172,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_after: "。",
                 answer: "話せません",
                 alt_answers: &["はなせません"],
-                hint: "(verb in blank) polite potential negative • can speak only a little Japanese",
+                hint: "(verb in blank) polite potential negative • (nothing but) only a little Japanese",
                 english: "I can speak only a little Japanese.",
                 nuance_note: "少ししか話せません — degree word + しか + negative potential.",
             },
@@ -11232,12 +11232,12 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 nuance_note: "しかありません pairs with the nothing-but reading.",
             },
             SeedSentence {
-                jp_before: "[時間|じかん]が",
+                jp_before: "[財布|さいふ]に[千円|せんえん]",
                 jp_after: "。",
                 answer: "だけあります",
                 alt_answers: &[],
-                hint: "word in blank • (only, neutral) there is only…",
-                english: "There is only (a little) time.",
+                hint: "word in blank • (only, neutral) just 1000 yen",
+                english: "I have just 1,000 yen in my wallet.",
                 nuance_note: "だけあります stays affirmative; しかありません would be the nothing-but pair.",
             },
             SeedSentence {
@@ -11259,7 +11259,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 nuance_note: "Negative potential after the blank → しか.",
             },
             SeedSentence {
-                jp_before: "[部屋|へや]に[椅子|いす]が",
+                jp_before: "[部屋|へや]には[椅子|いす]",
                 jp_after: "。",
                 answer: "だけあります",
                 alt_answers: &[],
@@ -11287,37 +11287,29 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
         study_path: "Genki II",
         structure: "Number + 回; 一回も + negative; 何回も / N回も + affirmative; period に + N回",
         nuance: "回 counts times. 一回も〜ない means not even once. N回も / 何回も with an affirmative stresses how many times.",
-        caution: "Watch counter readings: いっかい (not ×いちかい), ろっかい, じゅっかい/じっかい, はっかい (not ×はちかい as the main form).",
+        caution: "Watch counter readings: いっかい (not ×いちかい), ろっかい, じゅっかい/じっかい, はっかい (はちかい is also heard).",
         confusable_with: "だけ / しか (limits) vs 回も (frequency / emphasis).",
         pitch_note: "Practice set readings: いっかい・さんかい・ろっかい・はっかい・じゅっかい.",
-        match_patterns: &["回", "一回も", "何回も"],
+        match_patterns: &["回", "一回も", "何回も", "時間も", "一人も"],
         initial_srs: 0,
         initial_due_offset_hours: None,
         initial_ghost: 0,
         sentences: &[
             SeedSentence {
-                jp_before: "[日本|にほん]へ",
+                jp_before: "[日本|にほん]へ[一回|いっかい]も",
                 jp_after: "。",
-                answer: "一回も行ったことがありません",
-                alt_answers: &[
-                    "いっかいもいったことがありません",
-                    "いっかいも行ったことがありません",
-                    "一回もいったことがありません",
-                ],
-                hint: "(phrase in blank) polite • not even once",
+                answer: "行ったことがありません",
+                alt_answers: &["いったことがありません"],
+                hint: "(phrase in blank) polite • 一回も (not even once)",
                 english: "I have never been to Japan even once.",
                 nuance_note: "一回も + negative たことがある = not even once.",
             },
             SeedSentence {
-                jp_before: "その[映画|えいが]を",
+                jp_before: "その[映画|えいが]を[三回|さんかい]も",
                 jp_after: "。",
-                answer: "三回も見ました",
-                alt_answers: &[
-                    "さんかいもみました",
-                    "さんかいも見ました",
-                    "三回もみました",
-                ],
-                hint: "(phrase in blank) polite past • as many as three times",
+                answer: "見ました",
+                alt_answers: &["みました"],
+                hint: "(verb in blank) polite past • 三回も (as many as three times)",
                 english: "I watched that movie as many as three times.",
                 nuance_note: "三回も + affirmative stresses the surprisingly large count.",
             },
@@ -11340,12 +11332,12 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 nuance_note: "一回 reads いっかい (not ×いちかい).",
             },
             SeedSentence {
-                jp_before: "このラジオを",
+                jp_before: "この[曲|きょく]を",
                 jp_after: "[聞|き]きました。",
                 answer: "じゅっかい",
                 alt_answers: &["じっかい", "十回"],
                 hint: "counter in blank • ten times (reading)",
-                english: "I listened to this radio (program) ten times.",
+                english: "I listened to this song ten times.",
                 nuance_note: "十回 is じゅっかい or じっかい.",
             },
             SeedSentence {
@@ -11569,6 +11561,31 @@ mod tests {
                         g.slug
                     );
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn dake_shika_answers_do_not_stack_ga_or_wo_before_blank() {
+        // ×がだけ / ×をだけ / ×がしか / ×をしか: jp_before must not end with が/を
+        // when the answer starts with だけ or しか.
+        for slug in ["dake", "shika-negative", "contrast-shika-dake"] {
+            let g = all_seed_grammar()
+                .into_iter()
+                .find(|g| g.slug == slug)
+                .unwrap_or_else(|| panic!("missing {slug}"));
+            for s in sentences_for_grammar(g) {
+                if !(s.answer.starts_with("だけ") || s.answer.starts_with("しか")) {
+                    continue;
+                }
+                let plain = crate::nlp::strip_ruby_text(s.jp_before);
+                let last = plain.chars().next_back();
+                assert!(
+                    !matches!(last, Some('が') | Some('を')),
+                    "{slug}: jp_before {:?} ends with が/を before answer {:?}",
+                    s.jp_before,
+                    s.answer
+                );
             }
         }
     }

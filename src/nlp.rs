@@ -766,6 +766,12 @@ pub fn match_pattern_against_analysis(
     if cleaned == "何回も" {
         return match_nan_kai_mo(tokens);
     }
+    if cleaned == "時間も" {
+        return match_jikan_mo(tokens);
+    }
+    if cleaned == "一人も" {
+        return match_hitori_mo(tokens);
+    }
     if cleaned == "とか" {
         return match_toka_listing(tokens, plain_text);
     }
@@ -2520,9 +2526,22 @@ fn match_counter_kai(tokens: &[AnalyzedToken]) -> Option<String> {
         if idx == 0 {
             continue;
         }
+        // Ordinal 回目 ("the Nth time") is not frequency-count 回.
+        if tok.surface.contains("回目")
+            || (tok.surface == "回"
+                && tokens
+                    .get(idx + 1)
+                    .is_some_and(|n| n.surface.starts_with('目')))
+            || (tok.surface.ends_with('回')
+                && tokens
+                    .get(idx + 1)
+                    .is_some_and(|n| n.surface.starts_with('目')))
+        {
+            continue;
+        }
         let starts_with_kai = tok.surface == "回" || tok.surface.starts_with('回');
         if !starts_with_kai {
-            // Fused counter word: 三回 / 何回 as a single surface.
+            // Fused counter word: 三回 / 何回 as a single surface (not 三回目).
             if tok.surface.ends_with('回') {
                 let mut chars = tok.surface.chars();
                 let Some('回') = chars.next_back() else {
@@ -2583,6 +2602,12 @@ fn match_ichi_kai_mo(tokens: &[AnalyzedToken]) -> Option<String> {
             return Some("一回も".to_string());
         }
     }
+    // Fused 一回 + も
+    for i in 0..tokens.len().saturating_sub(1) {
+        if tokens[i].surface == "一回" && tokens[i + 1].surface == "も" {
+            return Some("一回も".to_string());
+        }
+    }
     None
 }
 
@@ -2593,6 +2618,80 @@ fn match_nan_kai_mo(tokens: &[AnalyzedToken]) -> Option<String> {
             && tokens[i + 2].surface == "も"
         {
             return Some("何回も".to_string());
+        }
+    }
+    for i in 0..tokens.len().saturating_sub(1) {
+        if matches!(tokens[i].surface.as_str(), "何回" | "なんかい")
+            && tokens[i + 1].surface == "も"
+        {
+            return Some("何回も".to_string());
+        }
+    }
+    None
+}
+
+fn is_jikan_number_prefix(host: &str) -> bool {
+    !host.is_empty()
+        && (host.chars().all(|c| c.is_ascii_digit())
+            || matches!(
+                host,
+                "一" | "二"
+                    | "三"
+                    | "四"
+                    | "五"
+                    | "六"
+                    | "七"
+                    | "八"
+                    | "九"
+                    | "十"
+                    | "何"
+                    | "なん"
+            ))
+}
+
+/// Emphatic number + 時間 + も (三時間も待ちました). Not bare 時間も / 時間もない.
+fn match_jikan_mo(tokens: &[AnalyzedToken]) -> Option<String> {
+    for i in 0..tokens.len().saturating_sub(2) {
+        if is_kai_number_host(&tokens[i])
+            && tokens[i + 1].surface == "時間"
+            && tokens[i + 2].surface == "も"
+        {
+            return Some("時間も".to_string());
+        }
+    }
+    // Fused 三時間 + も (not bare 時間も).
+    for i in 0..tokens.len().saturating_sub(1) {
+        let surf = tokens[i].surface.as_str();
+        if let Some(host) = surf.strip_suffix("時間")
+            && !host.is_empty()
+            && is_jikan_number_prefix(host)
+            && tokens[i + 1].surface == "も"
+        {
+            return Some("時間も".to_string());
+        }
+    }
+    None
+}
+
+/// 一人も + negative predicate later in the clause (一人も来ませんでした).
+fn match_hitori_mo(tokens: &[AnalyzedToken]) -> Option<String> {
+    for (idx, tok) in tokens.iter().enumerate() {
+        let mo_idx = if tok.surface == "一人"
+            && tokens.get(idx + 1).is_some_and(|n| n.surface == "も")
+        {
+            Some(idx + 1)
+        } else if tok.surface == "一"
+            && tokens.get(idx + 1).is_some_and(|n| n.surface == "人")
+            && tokens.get(idx + 2).is_some_and(|n| n.surface == "も")
+        {
+            Some(idx + 2)
+        } else {
+            None
+        };
+        if let Some(mo) = mo_idx
+            && clause_has_negative_after(tokens, mo + 1)
+        {
+            return Some("一人も".to_string());
         }
     }
     None
@@ -9933,17 +10032,24 @@ mod tests {
         check_no_match("しかがいます", "しか");
         check_no_match("すこし", "しか");
 
-        // 回 / 一回も / 何回も
+        // 回 / 一回も / 何回も / 時間も / 一人も
         // Decision: 今回/次回 are occasion words, not frequency-count 回 (see match_counter_kai).
         check_match("一週間に三回", "回");
         check_match("一回も行ったことがありません", "回");
         check_match("一回も行ったことがありません", "一回も");
         check_match("何回も行きました", "何回も");
         check_match("😀三回も見ました", "回");
+        check_match("三時間も待ちました。", "時間も");
+        check_match("😀三時間も待ちました", "時間も");
+        check_match("一人も来ませんでした。", "一人も");
+        check_no_match("時間もない。", "時間も");
+        check_no_match("一人で行きます。", "一人も");
+        check_no_match("私も行きます。", "一人も");
         check_no_match("回る", "回");
         check_no_match("まわる", "回");
         check_no_match("今回行きます", "回");
         check_no_match("次回", "回");
+        check_no_match("三回目です", "回");
         // 何回 must not fire nanika-nanimo (何も)
         check_no_match("何回も行きました", "何も");
         check_no_match("何か食べます", "何も");
@@ -9968,6 +10074,11 @@ mod tests {
         unit11_check(&wk, "kai-mo", "三回も見ました。", true);
         unit11_check(&wk, "kai-mo", "一回も行ったことがありません。", true);
         unit11_check(&wk, "kai-mo", "何回も聞きました。", true);
+        unit11_check(&wk, "kai-mo", "三時間も待ちました。", true);
+        unit11_check(&wk, "kai-mo", "一人も来ませんでした。", true);
+        unit11_check(&wk, "kai-mo", "時間もない。", false);
+        unit11_check(&wk, "kai-mo", "一人で行きます。", false);
+        unit11_check(&wk, "kai-mo", "三回目です。", false);
         unit11_check(&wk, "toka-toka", "本とか雑誌とかを買った。", true);
         unit11_check(&wk, "toka-toka", "なんとかします。", false);
     }

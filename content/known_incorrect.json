@@ -2311,7 +2311,7 @@
       ]
     },
     {
-      "label": "Unit 11 part 2 counter 回 readings — ×いちかい / ×ろくかい / ×じゅうかい (seed answers いっかい / ろっかい / じゅっかい).",
+      "label": "Unit 11 part 2 counter 回 readings — ×いちかい / ×ろくかい / ×じゅうかい / ×にっかい (seed answers いっかい / ろっかい / じゅっかい / にかい).",
       "pairs": [
         {
           "wrong": "いちかい",
@@ -2324,6 +2324,10 @@
         {
           "wrong": "じゅうかい",
           "correct": "じゅっかい"
+        },
+        {
+          "wrong": "にっかい",
+          "correct": "にかい"
         }
       ]
     }

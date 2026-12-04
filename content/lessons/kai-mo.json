@@ -211,7 +211,7 @@
       "why": "一回も \"not even once\" needs a negative."
     },
     {
-      "prompt": "[三人|さんにん][待|ま]っていません。[一人|ひとり]も（　）。",
+      "prompt": "パーティーには[一人|ひとり]も（　）。",
       "options": [
         "来ませんでした",
         "来ました",
@@ -231,7 +231,7 @@
       "why": "Emphatic \"as much as\" after a number → も."
     },
     {
-      "prompt": "Reading for [一回|いっかい]: which kana is correct?",
+      "prompt": "\"Once\" (いち + かい) is read:",
       "options": [
         "いちかい",
         "いっっかい",

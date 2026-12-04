@@ -4372,7 +4372,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 522);
+        assert_eq!(known_incorrect_pairs().len(), 523);
     }
 
     #[test]
@@ -9238,10 +9238,10 @@ mod tests {
         );
         assert_seed_correct(
             "kai-mo",
-            "一回も行ったことがありません",
-            &["一回も行ったことがありません"],
+            "行ったことがありません",
+            &["行ったことがありません", "いったことがありません"],
         );
-        assert_seed_correct("kai-mo", "三回も見ました", &["三回も見ました"]);
+        assert_seed_correct("kai-mo", "見ました", &["見ました", "みました"]);
         assert_seed_correct("kai-mo", "何回も", &["何回も", "なんかいも"]);
         assert_seed_correct("kai-mo", "じゅっかい", &["じゅっかい", "じっかい"]);
         assert_seed_correct("kai-mo", "はっかい", &["はっかい", "はちかい"]);
@@ -9260,21 +9260,56 @@ mod tests {
             ),
             GradeOutcome::Correct { .. }
         ));
+        // Contrast だけあります cards stay Correct; しかあります hard-fails.
+        assert_seed_correct(
+            "contrast-shika-dake",
+            "だけあります",
+            &["だけあります"],
+        );
+        assert_seed_incorrect(
+            "contrast-shika-dake",
+            "だけあります",
+            &["しかあります"],
+        );
     }
 
     #[test]
     fn test_unit11p2_shika_affirmative_is_hard_incorrect_not_polarity() {
         // Target negative on a しか card — affirmative must NOT be polarity AlmostRight.
         assert_seed_incorrect("shika-negative", "飲みません", &["飲みます"]);
+        assert_seed_incorrect("shika-negative", "寝ませんでした", &["寝ました"]);
+        assert_seed_incorrect("shika-negative", "来ませんでした", &["来ました"]);
+        assert_seed_incorrect("shika-negative", "話せません", &["話せます"]);
         assert_seed_incorrect(
             "shika-negative",
             "しかありません",
             &["しかあります"],
         );
-        assert_eq!(
-            grade_seed_card("shika-negative", "飲みません", "飲みます"),
-            GradeOutcome::Incorrect
-        );
+        // Loop: every shika-negative seed ending in ません / ませんでした.
+        let g = crate::seed_data_extra::all_seed_grammar()
+            .into_iter()
+            .find(|g| g.slug == "shika-negative")
+            .expect("shika-negative");
+        for s in crate::seed_data_extra::sentences_for_grammar(g) {
+            let aff = s
+                .answer
+                .strip_suffix("ませんでした")
+                .map(|stem| format!("{stem}ました"))
+                .or_else(|| {
+                    s.answer
+                        .strip_suffix("ません")
+                        .map(|stem| format!("{stem}ます"))
+                });
+            if let Some(aff) = aff {
+                assert_eq!(
+                    grade_seed_card("shika-negative", s.answer, &aff),
+                    GradeOutcome::Incorrect,
+                    "shika-negative/{}: {} must be hard Incorrect",
+                    s.answer,
+                    aff
+                );
+            }
+        }
     }
 
     #[test]
@@ -9299,15 +9334,12 @@ mod tests {
     fn test_unit11p2_ichi_mo_affirmative_hard_incorrect() {
         assert_seed_incorrect(
             "kai-mo",
-            "一回も行ったことがありません",
-            &[
-                "一回も行ったことがあります",
-                "一回も行きました",
-            ],
+            "行ったことがありません",
+            &["行ったことがあります"],
         );
         // 何回も + affirmative stays Correct.
         assert_seed_correct("kai-mo", "何回も", &["何回も"]);
-        assert_seed_correct("kai-mo", "三回も見ました", &["三回も見ました"]);
+        assert_seed_correct("kai-mo", "見ました", &["見ました"]);
     }
 
     #[test]
@@ -9315,6 +9347,44 @@ mod tests {
         assert_seed_incorrect("kai-mo", "いっかい", &["いちかい"]);
         assert_seed_incorrect("kai-mo", "ろっかい", &["ろくかい"]);
         assert_seed_incorrect("kai-mo", "じゅっかい", &["じゅうかい"]);
+        assert_seed_incorrect("kai-mo", "二回", &["にっかい"]);
+        // Wrong reading inside a longer answer (not typo AlmostRight).
+        let long = "一回も行ったことがありません";
+        let alts: Vec<String> = [
+            "いっかいもいったことがありません",
+            "いっかいも行ったことがありません",
+            "一回もいったことがありません",
+        ]
+        .into_iter()
+        .map(str::to_string)
+        .collect();
+        assert_eq!(
+            grade_answer(
+                "いちかいも行ったことがありません",
+                long,
+                &alts,
+                "一回も (not even once)"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "いちかいもいったことがありません",
+                long,
+                &alts,
+                "一回も (not even once)"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert!(matches!(
+            grade_answer(
+                "いっかいも行ったことがありません",
+                long,
+                &alts,
+                "一回も (not even once)"
+            ),
+            GradeOutcome::Correct { .. }
+        ));
     }
 
     #[test]
@@ -9331,12 +9401,8 @@ mod tests {
             "飲まない",
             "register",
         );
-        almost_seed(
-            "kai-mo",
-            "三回も見ました",
-            "三回も見た",
-            "register",
-        );
+        almost_seed("shika-negative", "読めません", "読めない", "register");
+        almost_seed("kai-mo", "見ました", "見た", "register");
     }
 
     #[test]
@@ -9356,7 +9422,7 @@ mod tests {
             ("shika-negative", "しか"),
             ("shika-negative", "飲みません"),
             ("shika-negative", "しかありません"),
-            ("kai-mo", "一回も行ったことがありません"),
+            ("kai-mo", "行ったことがありません"),
             ("kai-mo", "いっかい"),
             ("toka-toka", "とか"),
             ("contrast-shika-dake", "だけ"),

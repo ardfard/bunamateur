@@ -215,10 +215,10 @@
       "options": [
         "るだけ",
         "ますだけ",
-        "ただけ"
+        "てだけ"
       ],
       "answer_idx": 0,
-      "why": "Dictionary form + だけ: 見るだけです."
+      "why": "Dictionary form + だけ: 見るだけです. ×見てだけです is ungrammatical."
     },
     {
       "prompt": "[一|ひと]つ（　）ください。",
@@ -241,7 +241,7 @@
       "why": "Affirmative potential + neutral \"only\" → だけ."
     },
     {
-      "prompt": "[日曜日|にちようび]（　）[休|やす]みです。",
+      "prompt": "[日曜日|にちようび]（　）[休|やす]みです。 (only, neutral)",
       "options": [
         "しか",
         "だけ",
