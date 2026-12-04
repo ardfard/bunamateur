@@ -3140,7 +3140,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[天気|てんき]が",
                 jp_after: "。",
                 answer: "よさそうですね",
-                alt_answers: &[],
+                alt_answers: &["良さそうですね"],
                 hint: "(word in blank) polite • looks nice",
                 english: "The weather looks nice, doesn't it?",
                 nuance_note: "いい becomes よさそう; いいそう is hearsay.",

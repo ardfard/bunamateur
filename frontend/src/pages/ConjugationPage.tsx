@@ -4,6 +4,7 @@ import { api } from '../api'
 import { ConfettiBurst, FloatingReward, HankoStamp } from '../components/DelightEffects'
 import type { ConjugationItem } from '../types'
 import {
+  isAcceptedConjugationAnswer,
   isRaNukiOfPotentialAnswer,
   raNukiNote,
 } from '../utils/conjugationRaNuki'
@@ -163,6 +164,8 @@ export const ConjugationPage: React.FC = () => {
   }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // Clear the ら抜き banner on any edit (including romaji-IME and off mode).
+    if (raNukiHint) setRaNukiHint(null)
     const raw = e.target.value
     const nativeComposing = Boolean((e.nativeEvent as InputEvent | undefined)?.isComposing)
     if (isComposingRef.current || nativeComposing || imeMode === 'off') {
@@ -208,8 +211,11 @@ export const ConjugationPage: React.FC = () => {
     if (!finalAns) return
     setInput(finalAns)
 
-    const correct =
-      finalAns === current.answer_kana || finalAns === current.answer_kanji
+    const correct = isAcceptedConjugationAnswer(
+      finalAns,
+      current.answer_kana,
+      current.answer_kanji,
+    )
     if (correct) {
       setRaNukiHint(null)
       setChecked({ correct: true })
@@ -239,8 +245,14 @@ export const ConjugationPage: React.FC = () => {
     }
 
     // Casual ら-dropped potential (見れる for 見られる): nudge without wrong SFX or streak reset.
+    // Passives like 怒られる also end in られる but never drop ら — gate on target_form.
     if (
-      isRaNukiOfPotentialAnswer(finalAns, current.answer_kana, current.answer_kanji)
+      isRaNukiOfPotentialAnswer(
+        finalAns,
+        current.answer_kana,
+        current.answer_kanji,
+        current.target_form,
+      )
     ) {
       setRaNukiHint(raNukiNote(current.answer_kana, current.answer_kanji))
       return

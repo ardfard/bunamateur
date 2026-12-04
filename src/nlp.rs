@@ -2070,6 +2070,42 @@ fn godan_stem_to_u(c: char) -> Option<char> {
     })
 }
 
+/// True when `s` is a ます-stem of `lemma`: ichidan (食べ), godan i-row (行き / 降り), or
+/// する / くる (し / き / 来), including compounds (勉強し).
+fn is_masu_stem(s: &str, lemma: &str) -> bool {
+    if s == lemma {
+        return false;
+    }
+    if format!("{s}る") == lemma {
+        return true;
+    }
+    let Some(last) = s.chars().last() else {
+        return false;
+    };
+    if matches!(last, 'し' | 'き' | '来')
+        && (lemma.ends_with("する") || lemma.ends_with("くる") || lemma.ends_with("来る"))
+    {
+        return true;
+    }
+    matches!(
+        last,
+        'い' | 'き' | 'ぎ' | 'し' | 'ち' | 'に' | 'び' | 'み' | 'り'
+    )
+}
+
+/// The analyzer shatters ichidan stems like 捨て / 育て / 慌て into 捨 + て before そう.
+fn is_shattered_ichidan_te_stem(tokens: &[AnalyzedToken], start: usize) -> bool {
+    start >= 2
+        && tokens[start - 1].surface == "て"
+        && single_char(&tokens[start - 2].surface).is_some_and(is_kanji)
+}
+
+fn single_char(s: &str) -> Option<char> {
+    let mut chars = s.chars();
+    let c = chars.next()?;
+    chars.next().is_none().then_some(c)
+}
+
 /// Classify the そう at `tokens[start..end]` from the token (and kana prefix) before it.
 fn classify_sou(tokens: &[AnalyzedToken], start: usize, end: usize) -> SouClass {
     // そうじ (掃除) / そうだん (相談)
@@ -2099,29 +2135,29 @@ fn classify_sou(tokens: &[AnalyzedToken], start: usize, end: usize) -> SouClass 
     match prev.pos.as_str() {
         "verb" => {
             let s = prev.surface.as_str();
-            if s == prev.lemma {
-                SouClass::Hearsay
-            } else if s.ends_with("ます")
-                || s.ends_with("ました")
-                || s.ends_with("ません")
-                || s.ends_with('て')
-                || s.ends_with('で')
-            {
+            if s.ends_with("ます") || s.ends_with("ました") || s.ends_with("ません") {
                 SouClass::Neither
-            } else if s.ends_with('た') || s.ends_with('だ') || s.ends_with("ない") {
+            } else if s == prev.lemma
+                || s.ends_with("たい")
+                || s.ends_with('た')
+                || s.ends_with('だ')
+                || s.ends_with("ない")
+            {
                 SouClass::Hearsay
-            } else {
+            } else if is_masu_stem(s, &prev.lemma) {
                 SouClass::Appearance
+            } else {
+                SouClass::Neither
             }
         }
         "i-adj" => {
             let s = prev.surface.as_str();
             if s == prev.lemma || s.ends_with('た') || s.ends_with("ない") {
                 SouClass::Hearsay
-            } else if prev.surface.ends_with("く") {
-                SouClass::Neither
-            } else {
+            } else if prev.lemma.strip_suffix('い') == Some(s) {
                 SouClass::Appearance
+            } else {
+                SouClass::Neither
             }
         }
         "na-adj" => SouClass::Appearance,
@@ -2142,7 +2178,9 @@ fn classify_sou(tokens: &[AnalyzedToken], start: usize, end: usize) -> SouClass 
                 SouClass::Appearance
             } else if prefix.last() == Some(&'い') && is_sou_i_adj_full(&prefix) {
                 SouClass::Hearsay
-            } else if prev.pos == "other" && is_sou_kana_verb_stem(&prefix) {
+            } else if (prev.pos == "other" && is_sou_kana_verb_stem(&prefix))
+                || is_shattered_ichidan_te_stem(tokens, start)
+            {
                 SouClass::Appearance
             } else {
                 SouClass::Neither
@@ -2179,6 +2217,8 @@ fn match_sou(want: SouClass, cleaned: &str, tokens: &[AnalyzedToken]) -> Option<
     None
 }
 
+/// Lexical -れる verbs (切れる "be sharp", 売れる "sell well" …) are their own intransitives,
+/// not taught as potentials; `match_potential` skips them on purpose.
 const LEXICAL_RERU_ICHIDAN: &[&str] = &[
     "売れる",
     "晴れる",
@@ -2294,10 +2334,16 @@ fn match_potential(tokens: &[AnalyzedToken]) -> Option<String> {
             continue;
         }
         if matches!(tok.lemma.as_str(), "できる" | "出来る") {
-            // Adjacent noun only: 運転できる / 勉強できる. A particle in between (ご飯ができる,
-            // ことができる) is existence / koto-ga-dekiru, not suru-noun potential.
-            if idx > 0 && tokens[idx - 1].pos == "noun" && tokens[idx - 1].surface != "こと" {
-                return Some(format!("{}{}", tokens[idx - 1].surface, tok.surface));
+            // Adjacent suru-noun only: 運転できる / 勉強できる. A particle in between (ご飯が
+            // できる, ことができる) is existence / koto-ga-dekiru, and a plain noun (昨日できた,
+            // 友達できた) is "come into being", not suru-noun potential.
+            if idx > 0 {
+                let prev = &tokens[idx - 1];
+                let plain_noun = lexicon_has_kind(&prev.surface, WordKind::Noun)
+                    && !lexicon_has_kind(&prev.surface, WordKind::SuruNoun);
+                if prev.pos == "noun" && prev.surface != "こと" && !plain_noun {
+                    return Some(format!("{}{}", prev.surface, tok.surface));
+                }
             }
             continue;
         }
@@ -2375,7 +2421,7 @@ fn is_shattered_i_adj_before(tokens: &[AnalyzedToken], idx: usize) -> bool {
 
 /// Fragments that mean the し belongs to an い-adjective (くるしい / しく), not listing し.
 fn is_shi_adjective_tail(next: &AnalyzedToken) -> bool {
-    matches!(next.surface.as_str(), "い" | "く")
+    matches!(next.surface.as_str(), "い" | "く" | "ゃ" | "ゅ" | "ょ")
 }
 
 /// Match casual contracted 〜てる / 〜でる (て-form + いる → てる).
@@ -9456,6 +9502,96 @@ mod tests {
                 unit11_slug_hits(&wk, "sou-da-hearsay", text).is_none(),
                 "`{text}` is appearance, not hearsay"
             );
+        }
+    }
+
+    fn unit11_check(wk: &WkSubjectLookup, slug: &str, text: &str, want_hit: bool) {
+        let got = unit11_slug_hits(wk, slug, text);
+        assert_eq!(
+            got.is_some(),
+            want_hit,
+            "`{slug}` on `{text}` matched {got:?} (tokens: {:?})",
+            analyze_japanese_text(text, wk)
+                .tokens
+                .iter()
+                .map(|t| (&t.surface, &t.pos, &t.lemma))
+                .collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn unit11_reader_sou_whitelists_appearance_stems() {
+        let wk = WkSubjectLookup::default();
+        for text in ["行きたいそうです。", "食べたいそうです。"] {
+            unit11_check(&wk, "sou-da-hearsay", text, true);
+            unit11_check(&wk, "sou-appearance", text, false);
+        }
+        for text in [
+            "行ったらそう言いました。",
+            "行けばそうなる。",
+            "高くてそう思った。",
+            "よかったらそうしてください。",
+            "安ければそうします。",
+            "食べろそう。",
+            "行かずそう思った。",
+            "食べてそう思った。",
+            "見てそう思った。",
+        ] {
+            unit11_check(&wk, "sou-appearance", text, false);
+            unit11_check(&wk, "sou-da-hearsay", text, false);
+        }
+        for text in [
+            "雨が降りそうです。",
+            "出かけそうです。",
+            "問題がありそうです。",
+            "できそうですね。",
+            "行けそうです。",
+            "おいしそうです。",
+            "天気がよさそうです。",
+            "ゴミを捨てそうです。",
+            "子供を育てそうです。",
+            "慌てそうです。",
+        ] {
+            unit11_check(&wk, "sou-appearance", text, true);
+            unit11_check(&wk, "sou-da-hearsay", text, false);
+        }
+        unit11_check(&wk, "sou-da-hearsay", "明日は雨が降るそうです。", true);
+        unit11_check(&wk, "sou-appearance", "明日は雨が降るそうです。", false);
+    }
+
+    #[test]
+    fn unit11_reader_potential_dekiru_needs_suru_noun_or_unknown_noun() {
+        let wk = WkSubjectLookup::default();
+        for text in [
+            "昨日できました。",
+            "今年できた店です。",
+            "友達できた。",
+            "今日できますか。",
+            "日本語ができます。",
+            "ご飯ができました。",
+            "このはさみはよく切れます。",
+        ] {
+            unit11_check(&wk, "potential", text, false);
+        }
+        for text in [
+            "運転できます。",
+            "勉強できます。",
+            "予約できます。",
+            "写真が撮れる。",
+        ] {
+            unit11_check(&wk, "potential", text, true);
+        }
+    }
+
+    #[test]
+    fn unit11_reader_shi_listing_ignores_shi_before_small_ya_yu_yo() {
+        let wk = WkSubjectLookup::default();
+        for text in ["おいしいしょうゆ。", "食べるしゅうかん。", "高いしゃしん。"]
+        {
+            unit11_check(&wk, "shi-listing", text, false);
+        }
+        for text in ["高いし、安い。", "うれしいし。"] {
+            unit11_check(&wk, "shi-listing", text, true);
         }
     }
 

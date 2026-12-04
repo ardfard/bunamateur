@@ -185,10 +185,14 @@ fn parse_potential(target: &str) -> Option<Pot<'_>> {
         PotKind::Dekiru
     } else if LEXICAL_E_STEMS.iter().any(|s| stem.ends_with(s)) {
         PotKind::Lexical
-    } else if last_char(stem).and_then(e_to_u).is_some() {
-        PotKind::Godan
     } else {
-        return None;
+        let c = last_char(stem).and_then(e_to_u)?;
+        let base = format!("{}{c}", drop_last_char(stem));
+        // 食べ+ませんか is an invitation (ichidan 食べる), not the potential 食べめる.
+        if is_ichidan_verb_dict(&format!("{stem}る")) && !is_godan_verb_dict(&base) {
+            return None;
+        }
+        PotKind::Godan
     };
     Some(Pot { kind, stem, tail })
 }
@@ -415,7 +419,11 @@ fn potential_stems_of_dict(dict: &str) -> Vec<String> {
         if pre.is_empty() {
             return out;
         }
-        if base_is_ichidan(dict) {
+        if !is_godan_verb_dict(dict) && !is_ichidan_verb_dict(dict) {
+            // Unlisted verb (にぎる): could be either group, so accept both stems.
+            out.push(format!("{pre}られ"));
+            out.push(format!("{pre}れ"));
+        } else if base_is_ichidan(dict) {
             out.push(format!("{pre}られ"));
         } else {
             out.push(format!("{pre}れ"));
@@ -466,7 +474,10 @@ fn koto_potential_hint(norm_in: &str, targets: &[String], hint: &str) -> Option<
 }
 
 /// 見える ↔ 見られる, 聞こえる ↔ 聞ける: different meanings, same shape.
-fn lexical_potential_hint(norm_in: &str, targets: &[String]) -> Option<String> {
+fn lexical_potential_hint(norm_in: &str, targets: &[String], hint: &str) -> Option<String> {
+    if !potential_hint(hint) {
+        return None;
+    }
     targets.iter().find_map(|t| {
         let (stem, tail) = split_pot_tail(t)?;
         LEXICAL_POTENTIAL_PAIRS.iter().find_map(|&(a, b, hint)| {
@@ -573,13 +584,19 @@ fn sou_tails_compatible(a: &str, b: &str) -> bool {
     a.is_empty() || b.is_empty() || norm_predicate_tail(a) == norm_predicate_tail(b)
 }
 
-/// A host that already looks like a plain (hearsay-attachable) form.
-fn is_plain_form_host(h: &str) -> bool {
+/// A host that already looks like a plain (hearsay-attachable) form. On an appearance
+/// card a bare stem (さむ, ふる, しんせつ) only counts when it is a verb; a hearsay card
+/// has already committed to the plain reading, so any verb-ending host counts.
+fn is_plain_form_host(h: &str, hearsay_card: bool) -> bool {
     h == "いい"
         || h == "よい"
         || h.ends_with("ない")
         || h.ends_with('だ')
-        || last_char(h).is_some_and(|c| PLAIN_VERB_ENDINGS.contains(&c))
+        || (last_char(h).is_some_and(|c| PLAIN_VERB_ENDINGS.contains(&c))
+            && (hearsay_card
+                || ((is_godan_verb_dict(h) || is_ichidan_verb_dict(h))
+                    && !is_i_adjective_dict_form(&format!("{h}い"))
+                    && !is_na_adjective_dict(h))))
         || is_i_adjective_dict_form(h)
 }
 
@@ -691,6 +708,8 @@ fn hearsay_hint(input_host: &str, stem_host: &str) -> String {
         format!("{lead} For 'looks …', use {stem_host}そう ({input_host}→{stem_host}そう).")
     } else if input_host.ends_with('い') && is_i_adjective_dict_form(input_host) {
         format!("{lead} For 'looks …', drop い: {stem_host}そう.")
+    } else if input_host.ends_with('だ') && is_na_adjective_dict(stem_host) {
+        format!("{lead} For 'looks …', drop だ: {stem_host}そう.")
     } else {
         format!("{lead} For 'looks about to …', use the stem: {stem_host}そう.")
     }
@@ -704,6 +723,9 @@ fn appearance_hint(input_host: &str, plain_host: &str) -> String {
 
 enum SouVerdict {
     Neutral,
+    /// Host matches no known shape for this target. Says nothing alone, but does not
+    /// veto another target's `Incorrect` (alt readings: 降り / ふり).
+    Unlisted,
     Incorrect,
     Synonym(String),
 }
@@ -724,16 +746,19 @@ fn sou_verdict(norm_in: &str, target: &str, hearsay_card: bool) -> Option<SouVer
     }
     if th.is_empty() {
         // Host outside the blank. A retyped plain い-adj い (×高いそうな) before a connector.
-        if ih == "い" && is_connector(tc) {
+        if ih == "い" && (is_connector(ic) || is_connector(tc)) {
             return Some(SouVerdict::Incorrect);
         }
-        // ×なそうです: neither い nor な can follow an い-adj stem.
-        if ih == "な" {
+        // ×なそうです / ×さそうです / ×くそうです: nothing but い can follow an い-adj stem here.
+        if matches!(ih, "な" | "さ" | "く") {
             return Some(SouVerdict::Incorrect);
         }
         // 優し|いそうです: keeping the い turns 'looks kind' into hearsay. Only on a card
         // that cues appearance; on a hearsay card a stray い is just a typo.
         if ih == "い" && !hearsay_card {
+            if !sou_tails_compatible(it, tt) {
+                return Some(SouVerdict::Incorrect);
+            }
             return Some(SouVerdict::Synonym(
                 "Keeping い makes it hearsay ('I hear that…'). For 'looks …', drop い: …そう."
                     .to_string(),
@@ -745,7 +770,7 @@ fn sou_verdict(norm_in: &str, target: &str, hearsay_card: bool) -> Option<SouVer
         return Some(SouVerdict::Neutral);
     }
 
-    if is_plain_form_host(th) {
+    if is_plain_form_host(th, hearsay_card) {
         // Hearsay card; appearance reading of the same host is a synonym near-miss.
         if appearance_hosts(th).iter().any(|a| a == ih)
             && !is_connector(ic)
@@ -769,7 +794,45 @@ fn sou_verdict(norm_in: &str, target: &str, hearsay_card: bool) -> Option<SouVer
         return Some(SouVerdict::Neutral);
     }
     // ×よそう / ×いさそう / ×なそう / ×おいしさそう / ×降りるそう / ×静かなそう
-    Some(SouVerdict::Incorrect)
+    if bad_hearsay_hosts(th).iter().any(|b| b == ih) {
+        return Some(SouVerdict::Incorrect);
+    }
+    Some(SouVerdict::Unlisted)
+}
+
+/// Mis-built hosts for a stem-host target. Anything not listed here may be a typo or a
+/// kanji/kana variant, so only these hard-fail.
+fn bad_hearsay_hosts(th: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut push = |s: String| {
+        if !s.is_empty() && !out.contains(&s) {
+            out.push(s);
+        }
+    };
+    if let Some(p) = th.strip_suffix("よさ") {
+        for s in ["よ", "良", "いさ", "いいさ", "よいさ", "良いさ"] {
+            push(format!("{p}{s}"));
+        }
+    }
+    if let Some(p) = th.strip_suffix("なさ") {
+        for s in ["な", "ないさ"] {
+            push(format!("{p}{s}"));
+        }
+    }
+    if is_i_adjective_dict_form(&format!("{th}い")) {
+        push(format!("{th}さ"));
+        push(format!("{th}く"));
+    }
+    if is_na_adjective_dict(th) {
+        push(format!("{th}な"));
+    }
+    if last_char(th).and_then(i_row_to_u).is_some() {
+        if !hearsay_hosts(th).contains(&format!("{th}る")) {
+            push(format!("{th}る"));
+        }
+        push(format!("{th}さ"));
+    }
+    out
 }
 
 enum SouCombined {
@@ -789,7 +852,7 @@ fn sou_combined(norm_in: &str, targets: &[String], hearsay_card: bool) -> SouCom
             }
             Some(SouVerdict::Incorrect) => incorrect = true,
             Some(SouVerdict::Neutral) => neutral = true,
-            None => {}
+            Some(SouVerdict::Unlisted) | None => {}
         }
     }
     if let Some(h) = synonym {
@@ -914,7 +977,7 @@ pub(super) fn try_unit11_near_miss(
     if let Some(h) = koto_potential_hint(norm_in, targets, hint) {
         return Some((h, "synonym"));
     }
-    if let Some(h) = lexical_potential_hint(norm_in, targets) {
+    if let Some(h) = lexical_potential_hint(norm_in, targets, hint) {
         return Some((h, "synonym"));
     }
     if let Some(h) = you_ni_naru_nakunaru_hint(norm_in, targets) {
@@ -930,4 +993,21 @@ pub(super) fn try_unit11_near_miss(
         return Some((h, "register"));
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn kind(target: &str) -> Option<PotKind> {
+        parse_potential(target).map(|p| p.kind)
+    }
+
+    #[test]
+    fn parse_potential_skips_ichidan_invitations() {
+        assert_eq!(kind("食べませんか"), None);
+        assert_eq!(kind("読めます"), Some(PotKind::Godan));
+        assert_eq!(kind("帰れますか"), Some(PotKind::Godan));
+        assert_eq!(kind("切れます"), Some(PotKind::Godan));
+    }
 }
