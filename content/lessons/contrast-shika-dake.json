@@ -1,0 +1,256 @@
+{
+  "meaning": "しか〜ない vs だけ · restrictive vs neutral only",
+  "gist": "Both limit the scope to \"only,\" but the feel and the verb shape differ. [水|みず]だけ[飲|の]みます is a neutral fact. [水|みず]しか[飲|の]みません means \"nothing but water\" and often sounds like too little. しか needs a negative; だけ does not.",
+  "formation": {
+    "columns": [
+      "Situation",
+      "Neutral だけ",
+      "Restrictive しか",
+      "Example pair"
+    ],
+    "rows": [
+      [
+        "Drink only water",
+        "N + だけ + affirmative",
+        "N + しか + negative",
+        "[水|みず]だけ[飲|の]みます / [水|みず]しか[飲|の]みません"
+      ],
+      [
+        "Only 1,000 yen",
+        "amount + だけ + あります",
+        "amount + しか + ありません",
+        "[千円|せんえん]だけあります / [千円|せんえん]しかありません"
+      ],
+      [
+        "Can only read hiragana",
+        "N + だけ + potential affirmative",
+        "N + しか + potential negative",
+        "ひらがなだけ[読|よ]めます / ひらがなしか[読|よ]めません"
+      ],
+      [
+        "Particle が / を",
+        "だけ replaces が / を",
+        "しか replaces が / を",
+        "[水|みず]だけ / [水|みず]しか （not ×をだけ / ×をしか）"
+      ]
+    ],
+    "note": "Choose by cue and polarity. \"Only, neutral\" + affirmative → だけ. \"Nothing but\" + negative → しか. だけ + negative is grammatical but means something else: [水|みず]だけ[飲|の]みません ≈ \"water is the only thing I do not drink.\""
+  },
+  "explanation": "This contrast is about tone and polarity, not about which particle is \"more correct.\" だけ reports a plain limit: [千円|せんえん]だけあります. しか〜ない reports the same amount as scarce or exclusive: [千円|せんえん]しかありません. Because しか is ungrammatical with an affirmative verb, checks can lock the answer with English cues plus the verb's polarity. Watch だけ + negative: it is not a substitute for しか. [水|みず]だけ[飲|の]みません means you refuse only water, or that water is the one thing you do not drink — a different claim, so it is not marked ✗.",
+  "senses": [
+    {
+      "label": "Neutral only — だけ",
+      "body": "Affirmative predicates with だけ state a plain limit.",
+      "example_ruby": "[水|みず]だけ[飲|の]みます。",
+      "example_en": "I only drink water. (neutral)"
+    },
+    {
+      "label": "Nothing but — しか〜ない",
+      "body": "Negative predicates with しか stress restriction or scarcity.",
+      "example_ruby": "[水|みず]しか[飲|の]みません。",
+      "example_en": "I drink nothing but water."
+    },
+    {
+      "label": "だけ + negative is different",
+      "body": "だけ with a negative is grammatical, but it does not mean しか〜ない.",
+      "example_ruby": "[水|みず]だけ[飲|の]みません。",
+      "example_en": "Water is the only thing I do not drink. / I do not drink only water."
+    }
+  ],
+  "register_context": "Both patterns appear in the same polite classroom register. The choice is meaning, not politeness: [水|みず]だけ[飲|の]みます vs [水|みず]しか[飲|の]みません. Casual speech keeps the same polarity rule: [水|みず]だけ[飲|の]む / [水|みず]しか[飲|の]まない.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[水|みず]しか[飲|の]みます。",
+      "right_ruby": "[水|みず]しか[飲|の]みません。",
+      "why": "しか cannot take an affirmative verb. Use 飲みません, or switch to neutral 水だけ飲みます."
+    },
+    {
+      "wrong_ruby": "[水|みず]をしか[飲|の]みません。",
+      "right_ruby": "[水|みず]しか[飲|の]みません。",
+      "why": "をしか is ungrammatical, just like をだけ."
+    },
+    {
+      "wrong_ruby": "[水|みず]をだけ[飲|の]みます。",
+      "right_ruby": "[水|みず]だけ[飲|の]みます。",
+      "why": "をだけ is ungrammatical. Use 水だけ飲みます (or 水だけを飲みます)."
+    },
+    {
+      "wrong_ruby": "[千円|せんえん]しかあります。",
+      "right_ruby": "[千円|せんえん]しかありません。",
+      "why": "しか needs ありません. For a neutral affirmative, use 千円だけあります."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "dake",
+      "label": "Neutral だけ",
+      "summary": "だけ + affirmative states a plain \"only.\"",
+      "ex_a_ruby": "[水|みず]だけ[飲|の]みます。",
+      "ex_a_en": "I only drink water. (neutral)",
+      "ex_b_ruby": "[水|みず]しか[飲|の]みません。",
+      "ex_b_en": "I drink nothing but water."
+    },
+    {
+      "other_slug": "shika-negative",
+      "label": "Restrictive しか〜ない",
+      "summary": "しか + negative stresses \"nothing but,\" often less than expected.",
+      "ex_a_ruby": "[千円|せんえん]しかありません。",
+      "ex_a_en": "I have nothing but 1,000 yen.",
+      "ex_b_ruby": "[千円|せんえん]だけあります。",
+      "ex_b_en": "I have only 1,000 yen. (neutral)"
+    },
+    {
+      "other_slug": null,
+      "label": "だけ + negative ≠ しか〜ない",
+      "summary": "水だけ飲みません is grammatical, but it is not the しか pattern.",
+      "ex_a_ruby": "[水|みず]だけ[飲|の]みません。",
+      "ex_a_en": "Water is the only thing I do not drink.",
+      "ex_b_ruby": "[水|みず]しか[飲|の]みません。",
+      "ex_b_en": "I drink nothing but water."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[水|みず]だけ[飲|の]みます。",
+      "english": "I only drink water.",
+      "note": "だけ · neutral"
+    },
+    {
+      "ruby": "[水|みず]しか[飲|の]みません。",
+      "english": "I drink nothing but water.",
+      "note": "しか · restrictive"
+    },
+    {
+      "ruby": "[千円|せんえん]だけあります。",
+      "english": "I have only 1,000 yen.",
+      "note": "だけ · affirmative"
+    },
+    {
+      "ruby": "[千円|せんえん]しかありません。",
+      "english": "I have nothing but 1,000 yen.",
+      "note": "しか · negative"
+    },
+    {
+      "ruby": "ひらがなだけ[読|よ]めます。",
+      "english": "I can only read hiragana.",
+      "note": "だけ · potential"
+    },
+    {
+      "ruby": "ひらがなしか[読|よ]めません。",
+      "english": "I can read nothing but hiragana.",
+      "note": "しか · potential negative"
+    },
+    {
+      "ruby": "[水|みず]だけ[飲|の]みません。",
+      "english": "Water is the only thing I do not drink.",
+      "note": "だけ + negative · different meaning"
+    },
+    {
+      "ruby": "[昨日|きのう]は[三時間|さんじかん]しか[寝|ね]ませんでした。",
+      "english": "Yesterday I slept only three hours.",
+      "note": "しか · too little sleep"
+    },
+    {
+      "ruby": "[朝|あさ]はコーヒーだけ[飲|の]みます。",
+      "english": "In the morning I only drink coffee.",
+      "note": "だけ · routine"
+    },
+    {
+      "ruby": "[日本語|にほんご]は[少|すこ]ししか[話|はな]せません。",
+      "english": "I can speak only a little Japanese.",
+      "note": "しか · limited ability"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[朝|あさ]はコーヒーだけ[飲|の]みますか。",
+      "english": "Do you only drink coffee in the morning?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ。[水|みず]も[飲|の]みません。コーヒーだけです。",
+      "english": "Yes. I do not drink water either. It is only coffee."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[財布|さいふ]は[大丈夫|だいじょうぶ]ですか。",
+      "english": "Is your wallet all right?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[千円|せんえん]しかありません。ちょっと[少|すく]ないです。",
+      "english": "I have nothing but 1,000 yen. It is a little short."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[水|みず]（　）[飲|の]みます。 (only, neutral)",
+      "options": [
+        "だけ",
+        "しか",
+        "など"
+      ],
+      "answer_idx": 0,
+      "why": "Affirmative verb + neutral \"only\" → だけ. しか cannot take 飲みます."
+    },
+    {
+      "prompt": "[水|みず]（　）[飲|の]みません。 (nothing but)",
+      "options": [
+        "だけ",
+        "とか",
+        "しか"
+      ],
+      "answer_idx": 2,
+      "why": "\"Nothing but\" with a negative verb → しか. だけ飲みません means something else."
+    },
+    {
+      "prompt": "[千円|せんえん]（　）あります。 (only, neutral)",
+      "options": [
+        "しか",
+        "も",
+        "だけ"
+      ],
+      "answer_idx": 2,
+      "why": "Affirmative あります + neutral \"only\" → だけ."
+    },
+    {
+      "prompt": "[千円|せんえん]（　）ありません。 (nothing but)",
+      "options": [
+        "しか",
+        "だけ",
+        "など"
+      ],
+      "answer_idx": 0,
+      "why": "Negative ありません + \"nothing but\" → しか."
+    },
+    {
+      "prompt": "ひらがな（　）[読|よ]めます。 (only, neutral)",
+      "options": [
+        "しか",
+        "だけ",
+        "も"
+      ],
+      "answer_idx": 1,
+      "why": "Affirmative potential + neutral cue → だけ."
+    },
+    {
+      "prompt": "ひらがな（　）[読|よ]めません。 (nothing but)",
+      "options": [
+        "だけ",
+        "とか",
+        "しか"
+      ],
+      "answer_idx": 2,
+      "why": "Negative potential + \"nothing but\" → しか."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "shika-negative",
+      "dake"
+    ],
+    "next": []
+  },
+  "lesson_version": 2
+}

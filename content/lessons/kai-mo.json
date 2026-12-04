@@ -1,0 +1,261 @@
+{
+  "meaning": "frequency (〜かい) and emphatic も (as many / as much as)",
+  "gist": "Say how often with period + に + count: [一週間|いっしゅうかん]に[三回|さんかい]. Ask with [何回|なんかい]. Number + も means \"as many as / a whole\": [三時間|さんじかん]も[待|ま]ちました. [一回|いっかい]も + negative means \"not even once.\"",
+  "formation": {
+    "columns": [
+      "Use",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Frequency",
+        "period + に + count[回|かい]",
+        "[一週間|いっしゅうかん]に[三回|さんかい] / [一日|いちにち]に[二回|にかい]"
+      ],
+      [
+        "How often?",
+        "[何回|なんかい]",
+        "[一週間|いっしゅうかん]に[何回|なんかい][行|い]きますか"
+      ],
+      [
+        "Emphatic amount",
+        "number + も + affirmative",
+        "[三時間|さんじかん]も[待|ま]ちました / [五回|ごかい]も[見|み]ました"
+      ],
+      [
+        "Not even one",
+        "[一|いち] + counter + も + NEGATIVE",
+        "[一回|いっかい]も[行|い]ったことがありません / [一人|ひとり]も[来|き]ませんでした"
+      ],
+      [
+        "Many times",
+        "[何回|なんかい]も + affirmative",
+        "[何回|なんかい]も[聞|き]きました"
+      ]
+    ],
+    "note": "[回|かい] readings: いっかい, にかい, さんかい, よんかい, ごかい, ろっかい, ななかい, はっかい (also はちかい), きゅうかい, じゅっかい (also じっかい), なんかい. [一回|いっかい]も / [一人|ひとり]も need a negative. [何回|なんかい]も + affirmative means \"many times\" and is fine."
+  },
+  "explanation": "Frequency puts the period first, then に, then the count: [月|つき]に[一回|いっかい][映画|えいが]を[見|み]ます. [何回|なんかい] asks \"how many times.\" After a number, も can emphasize size: [三時間|さんじかん]も[待|ま]ちました \"I waited a whole three hours,\" [五回|ごかい]も[見|み]ました \"I watched it as many as five times.\" With [一|いち] + counter, も flips to \"not even one\" and must take a negative: [一回|いっかい]も[行|い]きませんでした. Affirmative ×[一回|いっかい]も[行|い]きました is ungrammatical in this reading. [何回|なんかい]も with an affirmative means \"many times,\" which is a different, grammatical pattern.",
+  "senses": [
+    {
+      "label": "How often",
+      "body": "period + に + 〜[回|かい] states a regular frequency.",
+      "example_ruby": "[一週間|いっしゅうかん]に[三回|さんかい][泳|およ]ぎます。",
+      "example_en": "I swim three times a week."
+    },
+    {
+      "label": "Emphatic も — as many / as much as",
+      "body": "Number + も stresses that the amount is large.",
+      "example_ruby": "[三時間|さんじかん]も[待|ま]ちました。",
+      "example_en": "I waited a whole three hours."
+    },
+    {
+      "label": "Not even one",
+      "body": "[一|いち] + counter + も + negative means zero — not even one.",
+      "example_ruby": "[一回|いっかい]も[行|い]ったことがありません。",
+      "example_en": "I have not gone even once."
+    },
+    {
+      "label": "なんかいも — many times",
+      "body": "[何回|なんかい]も + affirmative means you did it many times. This is grammatical.",
+      "example_ruby": "[何回|なんかい]も[聞|き]きました。",
+      "example_en": "I heard it many times."
+    }
+  ],
+  "register_context": "Frequency talk is everyday polite classroom Japanese: [一週間|いっしゅうかん]に[三回|さんかい][行|い]きます. Emphatic も and [一回|いっかい]も〜ません work the same in casual speech with plain negatives: [一回|いっかい]も[行|い]かない. Keep polarity matched to the pattern you mean.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[一回|いっかい]も[行|い]きました。",
+      "right_ruby": "[一回|いっかい]も[行|い]きませんでした。",
+      "why": "一回も meaning \"not even once\" needs a negative. ×行きました is ungrammatical here."
+    },
+    {
+      "wrong_ruby": "[一人|ひとり]も[来|き]ました。",
+      "right_ruby": "[一人|ひとり]も[来|き]ませんでした。",
+      "why": "一人も \"not even one person\" needs a negative: 来ませんでした."
+    },
+    {
+      "wrong_ruby": "いちかい",
+      "right_ruby": "[一回|いっかい]",
+      "why": "One time is いっかい, not ×いちかい."
+    },
+    {
+      "wrong_ruby": "ろくかい",
+      "right_ruby": "[六回|ろっかい]",
+      "why": "Six times is ろっかい, not ×ろくかい."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "も \"also\" vs emphatic number + も",
+      "summary": "After a person or thing, も means \"also.\" After a number, も often means \"as many as.\"",
+      "ex_a_ruby": "[私|わたし]も[行|い]きます。",
+      "ex_a_en": "I will go too.",
+      "ex_b_ruby": "[五回|ごかい]も[見|み]ました。",
+      "ex_b_en": "I watched it as many as five times."
+    },
+    {
+      "other_slug": null,
+      "label": "三回 vs 三回も",
+      "summary": "A plain count is neutral. Number + も stresses that it was a lot.",
+      "ex_a_ruby": "[三回|さんかい][見|み]ました。",
+      "ex_a_en": "I watched it three times.",
+      "ex_b_ruby": "[三回|さんかい]も[見|み]ました。",
+      "ex_b_en": "I watched it as many as three times."
+    },
+    {
+      "other_slug": null,
+      "label": "一回も vs 何回も",
+      "summary": "一回も takes a negative (\"not even once\"). 何回も takes an affirmative (\"many times\").",
+      "ex_a_ruby": "[一回|いっかい]も[行|い]きませんでした。",
+      "ex_a_en": "I did not go even once.",
+      "ex_b_ruby": "[何回|なんかい]も[行|い]きました。",
+      "ex_b_en": "I went many times."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[一週間|いっしゅうかん]に[三回|さんかい][泳|およ]ぎます。",
+      "english": "I swim three times a week.",
+      "note": "frequency"
+    },
+    {
+      "ruby": "[一日|いちにち]に[二回|にかい][歯|は]を[磨|みが]きます。",
+      "english": "I brush my teeth twice a day.",
+      "note": "いちにちににかい"
+    },
+    {
+      "ruby": "[月|つき]に[一回|いっかい][映画|えいが]を[見|み]ます。",
+      "english": "I watch a movie once a month.",
+      "note": "つきにいっかい"
+    },
+    {
+      "ruby": "[一週間|いっしゅうかん]に[何回|なんかい][日本語|にほんご]を[勉強|べんきょう]しますか。",
+      "english": "How many times a week do you study Japanese?",
+      "note": "なんかい question"
+    },
+    {
+      "ruby": "[三時間|さんじかん]も[待|ま]ちました。",
+      "english": "I waited a whole three hours.",
+      "note": "emphatic も"
+    },
+    {
+      "ruby": "[五回|ごかい]も[見|み]ました。",
+      "english": "I watched it as many as five times.",
+      "note": "emphatic も"
+    },
+    {
+      "ruby": "[一回|いっかい]も[行|い]ったことがありません。",
+      "english": "I have not gone even once.",
+      "note": "いっかいも + negative"
+    },
+    {
+      "ruby": "[一人|ひとり]も[来|き]ませんでした。",
+      "english": "Not even one person came.",
+      "note": "ひとりも + negative"
+    },
+    {
+      "ruby": "[何回|なんかい]も[聞|き]きました。",
+      "english": "I heard it many times.",
+      "note": "なんかいも · affirmative"
+    },
+    {
+      "ruby": "[六回|ろっかい]も[電話|でんわ]しました。",
+      "english": "I called as many as six times.",
+      "note": "ろっかい reading"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[一週間|いっしゅうかん]に[何回|なんかい][泳|およ]ぎますか。",
+      "english": "How many times a week do you swim?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[三回|さんかい]ぐらい[泳|およ]ぎます。",
+      "english": "I swim about three times."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[北海道|ほっかいどう]には[行|い]ったことがありますか。",
+      "english": "Have you ever been to Hokkaido?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ。[一回|いっかい]も[行|い]ったことがありません。",
+      "english": "No. I have not gone even once."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[一週間|いっしゅうかん]（　）[三回|さんかい][行|い]きます。",
+      "options": [
+        "に",
+        "を",
+        "で"
+      ],
+      "answer_idx": 0,
+      "why": "Frequency uses period + に + count: 一週間に三回."
+    },
+    {
+      "prompt": "[一回|いっかい]も（　）。 (not even once)",
+      "options": [
+        "行きました",
+        "行ってください",
+        "行きませんでした"
+      ],
+      "answer_idx": 2,
+      "why": "一回も \"not even once\" needs a negative."
+    },
+    {
+      "prompt": "[三人|さんにん][待|ま]っていません。[一人|ひとり]も（　）。",
+      "options": [
+        "来ませんでした",
+        "来ました",
+        "来ます"
+      ],
+      "answer_idx": 0,
+      "why": "一人も needs a negative: 来ませんでした."
+    },
+    {
+      "prompt": "[三時間|さんじかん]（　）[待|ま]ちました。 (a whole three hours)",
+      "options": [
+        "だけ",
+        "しか",
+        "も"
+      ],
+      "answer_idx": 2,
+      "why": "Emphatic \"as much as\" after a number → も."
+    },
+    {
+      "prompt": "Reading for [一回|いっかい]: which kana is correct?",
+      "options": [
+        "いちかい",
+        "いっっかい",
+        "いっかい"
+      ],
+      "answer_idx": 2,
+      "why": "一回 is いっかい, not ×いちかい."
+    },
+    {
+      "prompt": "[何回|なんかい]も[聞|き]きました means:",
+      "options": [
+        "I heard it many times.",
+        "I did not hear it even once.",
+        "I heard it only once."
+      ],
+      "answer_idx": 0,
+      "why": "何回も + affirmative = many times."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "dake"
+    ],
+    "next": []
+  },
+  "lesson_version": 2
+}

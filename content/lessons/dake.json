@@ -1,0 +1,265 @@
+{
+  "meaning": "only / just (neutral)",
+  "gist": "だけ means \"only\" or \"just\" in a neutral way: [水|みず]だけ[飲|の]みます \"I only drink water\", [一|ひと]つだけください \"just one, please\", [見|み]るだけです \"I am only looking.\" It does not by itself say that the amount is too little.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Noun",
+        "N + だけ",
+        "[水|みず]だけ / [一|ひと]つだけ / [少|すこ]しだけ"
+      ],
+      [
+        "Verb (dictionary)",
+        "V-dict + だけ",
+        "[見|み]るだけです"
+      ],
+      [
+        "Demonstrative",
+        "これ / それ + だけ",
+        "これだけ / それだけ"
+      ],
+      [
+        "Object slot",
+        "Nだけ (+ を) + V",
+        "[水|みず]だけ[飲|の]みます / [水|みず]だけを[飲|の]みます"
+      ],
+      [
+        "Time / day",
+        "time N + だけ",
+        "[日曜日|にちようび]だけ[休|やす]みです"
+      ]
+    ],
+    "note": "だけ often replaces が / を: [水|みず]だけ[飲|の]みます. だけを is also fine. With other particles both orders exist ([東京|とうきょう]にだけ / [東京|とうきょう]だけに), so do not treat one order as the only correct form. Use the dictionary form before だけ: [見|み]るだけです, not ×[見|み]ますだけです."
+  },
+  "explanation": "だけ limits the scope to \"only / just\" without complaining that the amount is small. [朝|あさ]はコーヒーだけ[飲|の]みます neutrally says coffee is all you drink in the morning. Nouns take だけ directly: [水|みず]だけ, [一|ひと]つだけ, [少|すこ]しだけ. Verbs use the dictionary form: [見|み]るだけです. これだけ and それだけ work the same way. だけ usually replaces が / を, and だけを is also acceptable; ×をだけ is not. Compared with しか〜ない, だけ stays neutral — it does not force a negative predicate.",
+  "senses": [
+    {
+      "label": "Only this thing",
+      "body": "Nだけ names the one item in scope, with a neutral \"only\" feel.",
+      "example_ruby": "[朝|あさ]はコーヒーだけ[飲|の]みます。",
+      "example_en": "In the morning I only drink coffee."
+    },
+    {
+      "label": "Just this amount",
+      "body": "Amount words + だけ ask for or offer a small, limited quantity.",
+      "example_ruby": "[一|ひと]つだけください。",
+      "example_en": "Just one, please."
+    },
+    {
+      "label": "Only this action",
+      "body": "V-dictionary + だけ limits the action: looking but not buying, and so on.",
+      "example_ruby": "[見|み]るだけです。[買|か]いません。",
+      "example_en": "I am only looking. I will not buy it."
+    },
+    {
+      "label": "Only this time / person",
+      "body": "Days, people, and scripts can take だけ the same way.",
+      "example_ruby": "[日曜日|にちようび]だけ[休|やす]みです。",
+      "example_en": "I am off only on Sundays."
+    }
+  ],
+  "register_context": "だけ is neutral and works in polite and casual speech: [水|みず]だけ[飲|の]みます / [水|みず]だけ[飲|の]む. Soft requests often use it with amounts: [少|すこ]しだけ[待|ま]ってください. It does not sound as complaining as しか〜ない.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[水|みず]をだけ[飲|の]みます。",
+      "right_ruby": "[水|みず]だけ[飲|の]みます。",
+      "why": "をだけ is ungrammatical. Drop を, or use だけを: 水だけ飲みます / 水だけを飲みます."
+    },
+    {
+      "wrong_ruby": "[水|みず]がだけあります。",
+      "right_ruby": "[水|みず]だけあります。",
+      "why": "だけ replaces が here. Do not stack がだけ."
+    },
+    {
+      "wrong_ruby": "[見|み]ますだけです。",
+      "right_ruby": "[見|み]るだけです。",
+      "why": "Use the dictionary form before だけ: 見るだけです, not ×見ますだけです."
+    },
+    {
+      "wrong_ruby": "[一|ひと]つをだけください。",
+      "right_ruby": "[一|ひと]つだけください。",
+      "why": "をだけ is ungrammatical with amount words too. Use 一つだけください."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "contrast-shika-dake",
+      "label": "だけ vs しか〜ない",
+      "summary": "だけ is neutral \"only.\" しか〜ない means \"nothing but\" and needs a negative predicate.",
+      "ex_a_ruby": "[水|みず]だけ[飲|の]みます。",
+      "ex_a_en": "I only drink water. (neutral)",
+      "ex_b_ruby": "[水|みず]しか[飲|の]みません。",
+      "ex_b_en": "I drink nothing but water. (less than expected)"
+    },
+    {
+      "other_slug": "shika-negative",
+      "label": "Neutral だけ vs restrictive しか",
+      "summary": "Same \"only\" idea, different feel and verb polarity.",
+      "ex_a_ruby": "[千円|せんえん]だけあります。",
+      "ex_a_en": "I have only 1,000 yen. (neutral fact)",
+      "ex_b_ruby": "[千円|せんえん]しかありません。",
+      "ex_b_en": "I have nothing but 1,000 yen. (feels like too little)"
+    },
+    {
+      "other_slug": null,
+      "label": "見るだけ vs 見ます",
+      "summary": "だけ limits the action to \"only looking.\" A plain verb does not add that limit.",
+      "ex_a_ruby": "[見|み]るだけです。[買|か]いません。",
+      "ex_a_en": "I am only looking. I will not buy.",
+      "ex_b_ruby": "[見|み]ます。",
+      "ex_b_en": "I will look / I am looking. (no \"only\" limit)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[朝|あさ]はコーヒーだけ[飲|の]みます。",
+      "english": "In the morning I only drink coffee.",
+      "note": "Nだけ · neutral"
+    },
+    {
+      "ruby": "[一|ひと]つだけください。",
+      "english": "Just one, please.",
+      "note": "amount + だけ"
+    },
+    {
+      "ruby": "[少|すこ]しだけ[待|ま]ってください。",
+      "english": "Please wait just a little.",
+      "note": "すこしだけ"
+    },
+    {
+      "ruby": "[見|み]るだけです。[買|か]いません。",
+      "english": "I am only looking. I will not buy it.",
+      "note": "V-dict + だけ"
+    },
+    {
+      "ruby": "[日曜日|にちようび]だけ[休|やす]みです。",
+      "english": "I am off only on Sundays.",
+      "note": "day + だけ"
+    },
+    {
+      "ruby": "[私|わたし]だけ[行|い]きませんでした。",
+      "english": "I was the only one who did not go.",
+      "note": "person + だけ"
+    },
+    {
+      "ruby": "ひらがなだけ[読|よ]めます。",
+      "english": "I can only read hiragana.",
+      "note": "script + だけ · potential"
+    },
+    {
+      "ruby": "[水|みず]だけ[飲|の]みます。",
+      "english": "I only drink water.",
+      "note": "だけ replaces を"
+    },
+    {
+      "ruby": "これだけください。",
+      "english": "Just this, please.",
+      "note": "これだけ"
+    },
+    {
+      "ruby": "[今日|きょう]は[野菜|やさい]だけ[食|た]べました。",
+      "english": "Today I ate only vegetables.",
+      "note": "neutral past"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[朝|あさ]ごはんは[何|なに]を[食|た]べますか。",
+      "english": "What do you eat for breakfast?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[朝|あさ]はコーヒーだけ[飲|の]みます。",
+      "english": "In the morning I only drink coffee."
+    },
+    {
+      "speaker": "A",
+      "ruby": "パンは[食|た]べませんか。",
+      "english": "Don't you eat bread?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ。[忙|いそが]しいから、コーヒーだけです。",
+      "english": "Right. Because I am busy, it is only coffee."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[朝|あさ]はコーヒー（　）[飲|の]みます。 (only, neutral)",
+      "options": [
+        "しか",
+        "だけ",
+        "など"
+      ],
+      "answer_idx": 1,
+      "why": "Neutral \"only\" with an affirmative verb → だけ."
+    },
+    {
+      "prompt": "Fix: [水|みず]をだけ[飲|の]みます。",
+      "options": [
+        "水をしか飲みます",
+        "水だけ飲みます",
+        "水がだけ飲みます"
+      ],
+      "answer_idx": 1,
+      "why": "をだけ is ungrammatical. Use 水だけ飲みます."
+    },
+    {
+      "prompt": "[見|み]（　）です。[買|か]いません。",
+      "options": [
+        "るだけ",
+        "ますだけ",
+        "ただけ"
+      ],
+      "answer_idx": 0,
+      "why": "Dictionary form + だけ: 見るだけです."
+    },
+    {
+      "prompt": "[一|ひと]つ（　）ください。",
+      "options": [
+        "しか",
+        "など",
+        "だけ"
+      ],
+      "answer_idx": 2,
+      "why": "\"Just one, please\" is neutral だけ, not しか."
+    },
+    {
+      "prompt": "ひらがな（　）[読|よ]めます。 (only, neutral)",
+      "options": [
+        "だけ",
+        "しか",
+        "とか"
+      ],
+      "answer_idx": 0,
+      "why": "Affirmative potential + neutral \"only\" → だけ."
+    },
+    {
+      "prompt": "[日曜日|にちようび]（　）[休|やす]みです。",
+      "options": [
+        "しか",
+        "だけ",
+        "も"
+      ],
+      "answer_idx": 1,
+      "why": "\"Only on Sundays\" with です → だけ."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "numbers-counters"
+    ],
+    "next": [
+      "kai-mo",
+      "shika-negative",
+      "contrast-shika-dake"
+    ]
+  },
+  "lesson_version": 2
+}

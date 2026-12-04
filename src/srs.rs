@@ -4372,7 +4372,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 519);
+        assert_eq!(known_incorrect_pairs().len(), 522);
     }
 
     #[test]
@@ -9221,6 +9221,154 @@ mod tests {
             ("食べることができる", "食べられる"),
         ] {
             almost_direct(target, "can do (ことができる)", input, "synonym");
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Unit 11 part 2: だけ / しか / 回も / とか limits
+    // ---------------------------------------------------------------------
+
+    #[test]
+    fn test_unit11p2_correct_forms_stay_correct() {
+        assert_seed_correct("dake", "だけ", &["だけ"]);
+        assert_seed_correct(
+            "shika-negative",
+            "しかありません",
+            &["しかありません"],
+        );
+        assert_seed_correct(
+            "kai-mo",
+            "一回も行ったことがありません",
+            &["一回も行ったことがありません"],
+        );
+        assert_seed_correct("kai-mo", "三回も見ました", &["三回も見ました"]);
+        assert_seed_correct("kai-mo", "何回も", &["何回も", "なんかいも"]);
+        assert_seed_correct("kai-mo", "じゅっかい", &["じゅっかい", "じっかい"]);
+        assert_seed_correct("kai-mo", "はっかい", &["はっかい", "はちかい"]);
+        assert_seed_correct("toka-toka", "とか", &["とか"]);
+        // Full-phrase answers that learners may type as a single blank.
+        assert!(matches!(
+            grade_answer("水だけ", "水だけ", &[], "(only, neutral)"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer(
+                "本とか雑誌とか",
+                "本とか雑誌とか",
+                &[],
+                "casual open list"
+            ),
+            GradeOutcome::Correct { .. }
+        ));
+    }
+
+    #[test]
+    fn test_unit11p2_shika_affirmative_is_hard_incorrect_not_polarity() {
+        // Target negative on a しか card — affirmative must NOT be polarity AlmostRight.
+        assert_seed_incorrect("shika-negative", "飲みません", &["飲みます"]);
+        assert_seed_incorrect(
+            "shika-negative",
+            "しかありません",
+            &["しかあります"],
+        );
+        assert_eq!(
+            grade_seed_card("shika-negative", "飲みません", "飲みます"),
+            GradeOutcome::Incorrect
+        );
+    }
+
+    #[test]
+    fn test_unit11p2_dake_shika_particle_swaps_and_wo_stacking() {
+        assert_seed_incorrect("dake", "だけ", &["しか", "をだけ"]);
+        assert_seed_incorrect("shika-negative", "しか", &["だけ", "をしか"]);
+        assert_seed_incorrect("contrast-shika-dake", "だけ", &["しか"]);
+        assert_seed_incorrect("contrast-shika-dake", "しか", &["だけ"]);
+        assert_seed_incorrect(
+            "contrast-shika-dake",
+            "しかありません",
+            &["だけあります"],
+        );
+        assert_seed_incorrect(
+            "contrast-shika-dake",
+            "だけあります",
+            &["しかありません"],
+        );
+    }
+
+    #[test]
+    fn test_unit11p2_ichi_mo_affirmative_hard_incorrect() {
+        assert_seed_incorrect(
+            "kai-mo",
+            "一回も行ったことがありません",
+            &[
+                "一回も行ったことがあります",
+                "一回も行きました",
+            ],
+        );
+        // 何回も + affirmative stays Correct.
+        assert_seed_correct("kai-mo", "何回も", &["何回も"]);
+        assert_seed_correct("kai-mo", "三回も見ました", &["三回も見ました"]);
+    }
+
+    #[test]
+    fn test_unit11p2_counter_misreadings_known_incorrect() {
+        assert_seed_incorrect("kai-mo", "いっかい", &["いちかい"]);
+        assert_seed_incorrect("kai-mo", "ろっかい", &["ろくかい"]);
+        assert_seed_incorrect("kai-mo", "じゅっかい", &["じゅうかい"]);
+    }
+
+    #[test]
+    fn test_unit11p2_register_polite_plain_almost_right() {
+        almost_seed(
+            "shika-negative",
+            "しかありません",
+            "しかない",
+            "register",
+        );
+        almost_seed(
+            "shika-negative",
+            "飲みません",
+            "飲まない",
+            "register",
+        );
+        almost_seed(
+            "kai-mo",
+            "三回も見ました",
+            "三回も見た",
+            "register",
+        );
+    }
+
+    #[test]
+    fn test_unit11p2_multibyte_emoji_inputs_never_panic() {
+        let junk = [
+            "😀",
+            "😀しか",
+            "しか😀",
+            "😀だけ",
+            "を😀しか",
+            "😀一回も",
+            "いち😀かい",
+            "😀とか",
+        ];
+        let cards = [
+            ("dake", "だけ"),
+            ("shika-negative", "しか"),
+            ("shika-negative", "飲みません"),
+            ("shika-negative", "しかありません"),
+            ("kai-mo", "一回も行ったことがありません"),
+            ("kai-mo", "いっかい"),
+            ("toka-toka", "とか"),
+            ("contrast-shika-dake", "だけ"),
+        ];
+        for (slug, answer) in cards {
+            for input in junk {
+                let out = grade_seed_card(slug, answer, input);
+                assert!(
+                    !matches!(out, GradeOutcome::Correct { .. }),
+                    "{slug}/{answer}: junk {input:?} must not be Correct"
+                );
+            }
         }
     }
 }

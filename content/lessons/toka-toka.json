@@ -1,0 +1,262 @@
+{
+  "meaning": "〜とか〜とか · casual example listing",
+  "gist": "とか lists casual spoken examples: りんごとかバナナとか, [映画|えいが]を[見|み]るとか[本|ほん]を[読|よ]むとか. Particles come after the last とか: [本|ほん]とか[雑誌|ざっし]とかを[読|よ]みます. It is more casual than や〜など.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Nouns",
+        "Nとか N(とか)",
+        "りんごとかバナナとか"
+      ],
+      [
+        "Verbs (plain)",
+        "plain Vとか",
+        "[映画|えいが]を[見|み]るとか、[本|ほん]を[読|よ]むとか"
+      ],
+      [
+        "Particle after list",
+        "Nとか Nとか + particle",
+        "[本|ほん]とか[雑誌|ざっし]とかを[読|よ]みます"
+      ],
+      [
+        "Single とか",
+        "Nとか + V",
+        "りんごとか[買|か]いました"
+      ],
+      [
+        "Compare や…など",
+        "Nや Nなど (less casual)",
+        "[本|ほん]や[雑誌|ざっし]など"
+      ]
+    ],
+    "note": "Do not put を / が on each item before とか: ×[本|ほん]をとか[雑誌|ざっし]をとか. Put the particle after the whole list. Use plain verb forms before とか: [見|み]るとか, not ×[見|み]ますとか. A single とか is common and fine."
+  },
+  "explanation": "とか offers sample items or actions in casual talk. りんごとかバナナとか says \"things like apples and bananas.\" Verbs stay plain: [週末|しゅうまつ]は[映画|えいが]を[見|み]るとか、[友|とも]だちと[話|はな]すとかします. Case particles belong after the last とか: [本|ほん]とか[雑誌|ざっし]とかを[読|よ]みます. Compared with や〜など, とか sounds more spoken and casual; や〜など is finer for neutral or written lists. One とか alone (りんごとか[買|か]いました) is natural — you do not need a pair.",
+  "senses": [
+    {
+      "label": "Casual noun examples",
+      "body": "NとかNとか samples things without closing the list.",
+      "example_ruby": "りんごとかバナナとかが[好|す]きです。",
+      "example_en": "I like things like apples and bananas."
+    },
+    {
+      "label": "Casual verb examples",
+      "body": "Plain verbs + とか list sample activities.",
+      "example_ruby": "[映画|えいが]を[見|み]るとか、[本|ほん]を[読|よ]むとかします。",
+      "example_en": "I do things like watching movies or reading books."
+    },
+    {
+      "label": "Particle after the list",
+      "body": "を / が / に attach after the final とか.",
+      "example_ruby": "[本|ほん]とか[雑誌|ざっし]とかを[読|よ]みます。",
+      "example_en": "I read things like books and magazines."
+    },
+    {
+      "label": "Single とか",
+      "body": "One とか is enough when you offer a loose example.",
+      "example_ruby": "りんごとか[買|か]いました。",
+      "example_en": "I bought apples and things like that."
+    }
+  ],
+  "register_context": "とか is casual spoken Japanese — fine with friends and family, less ideal for careful writing or formal speech. For a neutral open list, prefer や〜など: [本|ほん]や[雑誌|ざっし]などがあります. Keep verb hosts plain before とか even if the main verb is polite: [見|み]るとかします.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[本|ほん]をとか[雑誌|ざっし]をとか[読|よ]みます。",
+      "right_ruby": "[本|ほん]とか[雑誌|ざっし]とかを[読|よ]みます。",
+      "why": "Do not put を before each とか. Attach を after the last とか."
+    },
+    {
+      "wrong_ruby": "[映画|えいが]を[見|み]ますとか、[本|ほん]を[読|よ]みますとかします。",
+      "right_ruby": "[映画|えいが]を[見|み]るとか、[本|ほん]を[読|よ]むとかします。",
+      "why": "Use plain forms before とか: 見るとか / 読むとか, not ×見ますとか."
+    },
+    {
+      "wrong_ruby": "[本|ほん]がとか[雑誌|ざっし]がとかあります。",
+      "right_ruby": "[本|ほん]とか[雑誌|ざっし]とかがあります。",
+      "why": "が belongs after the last とか, not on each noun."
+    },
+    {
+      "wrong_ruby": "りんごやとかバナナとか[買|か]いました。",
+      "right_ruby": "りんごとかバナナとか[買|か]いました。",
+      "why": "Do not stack や and とか on the same link. Pick one listing style."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "ya-nado",
+      "label": "とか vs や〜など",
+      "summary": "とか is casual spoken listing. や〜など is the neutral / written open list.",
+      "ex_a_ruby": "[本|ほん]とか[雑誌|ざっし]とかを[読|よ]みます。",
+      "ex_a_en": "I read things like books and magazines. (casual)",
+      "ex_b_ruby": "[本|ほん]や[雑誌|ざっし]などを[読|よ]みます。",
+      "ex_b_en": "I read books, magazines, and so on. (neutral)"
+    },
+    {
+      "other_slug": null,
+      "label": "とかとか vs single とか",
+      "summary": "A pair is common, but one とか alone is also natural.",
+      "ex_a_ruby": "りんごとかバナナとか[買|か]いました。",
+      "ex_a_en": "I bought apples, bananas, and such.",
+      "ex_b_ruby": "りんごとか[買|か]いました。",
+      "ex_b_en": "I bought apples and things like that."
+    },
+    {
+      "other_slug": null,
+      "label": "とか (verbs) vs たりたり",
+      "summary": "Both sample actions. とか is casual listing; たりたり is the standard \"do things like…\" pattern.",
+      "ex_a_ruby": "[映画|えいが]を[見|み]るとか、[本|ほん]を[読|よ]むとかします。",
+      "ex_a_en": "I do things like watch movies or read. (casual とか)",
+      "ex_b_ruby": "[映画|えいが]を[見|み]たり、[本|ほん]を[読|よ]んだりします。",
+      "ex_b_en": "I do things like watching movies and reading. (たり)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "りんごとかバナナとかが[好|す]きです。",
+      "english": "I like things like apples and bananas.",
+      "note": "noun とか"
+    },
+    {
+      "ruby": "[本|ほん]とか[雑誌|ざっし]とかを[読|よ]みます。",
+      "english": "I read things like books and magazines.",
+      "note": "particle after last とか"
+    },
+    {
+      "ruby": "[映画|えいが]を[見|み]るとか、[本|ほん]を[読|よ]むとかします。",
+      "english": "I do things like watching movies or reading books.",
+      "note": "plain Vとか"
+    },
+    {
+      "ruby": "りんごとか[買|か]いました。",
+      "english": "I bought apples and things like that.",
+      "note": "single とか"
+    },
+    {
+      "ruby": "[週末|しゅうまつ]は[友|とも]だちと[話|はな]すとか、[音楽|おんがく]を[聞|き]くとかします。",
+      "english": "On weekends I do things like talking with friends or listening to music.",
+      "note": "weekend activities"
+    },
+    {
+      "ruby": "パンとかおにぎりとかを[持|も]っていきます。",
+      "english": "I will take things like bread and rice balls.",
+      "note": "food list"
+    },
+    {
+      "ruby": "[日本語|にほんご]とか[英語|えいご]とかを[勉強|べんきょう]しています。",
+      "english": "I am studying things like Japanese and English.",
+      "note": "languages"
+    },
+    {
+      "ruby": "[昨日|きのう]はコンビニとか[行|い]った。",
+      "english": "Yesterday I went to the convenience store and places like that.",
+      "note": "casual past · single とか"
+    },
+    {
+      "ruby": "[駅|えき]とかコンビニとかに[行|い]きます。",
+      "english": "I go to places like the station and the convenience store.",
+      "note": "place list"
+    },
+    {
+      "ruby": "ゲームとかアニメとかが[好|す]きです。",
+      "english": "I like things like games and anime.",
+      "note": "katakana nouns · no ruby"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[週末|しゅうまつ]は[何|なに]をしますか。",
+      "english": "What do you do on weekends?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[映画|えいが]を[見|み]るとか、[本|ほん]を[読|よ]むとかします。",
+      "english": "I do things like watching movies or reading books."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[果物|くだもの]は？",
+      "english": "What about fruit?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "りんごとかバナナとかを[買|か]います。",
+      "english": "I buy things like apples and bananas."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[本|ほん]（　）[雑誌|ざっし]とかを[読|よ]みます。 (casual examples)",
+      "options": [
+        "とか",
+        "をとか",
+        "などや"
+      ],
+      "answer_idx": 0,
+      "why": "Noun + とか, with を after the last とか."
+    },
+    {
+      "prompt": "Fix: [本|ほん]をとか[雑誌|ざっし]をとか[読|よ]みます。",
+      "options": [
+        "本をや雑誌をなど読みます",
+        "本がとか雑誌がとか読みます",
+        "本とか雑誌とかを読みます"
+      ],
+      "answer_idx": 2,
+      "why": "Drop を from each item; put を after the last とか."
+    },
+    {
+      "prompt": "[映画|えいが]を（　）とかします。",
+      "options": [
+        "見ます",
+        "見て",
+        "見る"
+      ],
+      "answer_idx": 2,
+      "why": "Plain dictionary form before とか: 見るとか."
+    },
+    {
+      "prompt": "Casual spoken examples of fruit:",
+      "options": [
+        "りんごやバナナなど",
+        "りんごとバナナ",
+        "りんごとかバナナとか"
+      ],
+      "answer_idx": 2,
+      "why": "Casual spoken listing → とか. やなど is more neutral; と is a closed set."
+    },
+    {
+      "prompt": "りんごとか[買|か]いました is:",
+      "options": [
+        "fine — a single とか is common",
+        "ungrammatical — you need two とか",
+        "only correct in writing"
+      ],
+      "answer_idx": 0,
+      "why": "A single とか is natural spoken Japanese."
+    },
+    {
+      "prompt": "[本|ほん]とか[雑誌|ざっし]とか（　）[読|よ]みます。",
+      "options": [
+        "がを",
+        "を",
+        "をを"
+      ],
+      "answer_idx": 1,
+      "why": "One を after the whole とか list."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ya-nado",
+      "casual-speech"
+    ],
+    "next": []
+  },
+  "lesson_version": 2
+}

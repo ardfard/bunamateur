@@ -113,6 +113,15 @@
       "ex_a_en": "There are books, notebooks, and so on.",
       "ex_b_ruby": "[読|よ]んだり[書|か]いたりします。",
       "ex_b_en": "I do things like reading and writing."
+    },
+    {
+      "other_slug": "toka-toka",
+      "label": "や〜など vs とか",
+      "summary": "や〜など is the neutral / careful open list. とか is casual spoken listing of examples.",
+      "ex_a_ruby": "[本|ほん]や[雑誌|ざっし]などを[読|よ]みます。",
+      "ex_a_en": "I read books, magazines, and so on. (neutral)",
+      "ex_b_ruby": "[本|ほん]とか[雑誌|ざっし]とかを[読|よ]みます。",
+      "ex_b_en": "I read things like books and magazines. (casual)"
     }
   ],
   "examples": [
@@ -212,7 +221,7 @@
   ],
   "related": {
     "prerequisites": ["to-and"],
-    "next": ["contrast-to-ya"]
+    "next": ["contrast-to-ya", "toka-toka"]
   },
   "lesson_version": 1
 }

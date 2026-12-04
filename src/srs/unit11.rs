@@ -1,4 +1,5 @@
-//! Unit 11 grading: potential, ようになる, そう (appearance), てみる, し-listing.
+//! Unit 11 grading: potential, ようになる, そう (appearance), てみる, し-listing,
+//! and Unit 11 part 2 limits (だけ / しか / 一〜も / counters).
 //!
 //! Same contract as Unit 10: structural `Incorrect` checks run in `grade_answer`
 //! step 1 and never fire on an ending alone; the host must match a target. All
@@ -951,6 +952,171 @@ fn shi_register_hint(norm_in: &str, targets: &[String]) -> Option<String> {
 }
 
 // ---------------------------------------------------------------------------
+// Unit 11 part 2: だけ / しか / 一〜も limits
+// ---------------------------------------------------------------------------
+
+fn hint_has_shika_cue(hint: &str) -> bool {
+    hint.contains("しか") || hint.to_ascii_lowercase().contains("nothing but")
+}
+
+fn hint_has_dake_cue(hint: &str) -> bool {
+    hint.contains("だけ")
+        || hint.to_ascii_lowercase().contains("(only, neutral)")
+        || hint.to_ascii_lowercase().contains("only, neutral")
+}
+
+fn is_shika_card(targets: &[String], hint: &str) -> bool {
+    targets.iter().any(|t| t.contains("しか")) || hint_has_shika_cue(hint)
+}
+
+fn is_dake_card(targets: &[String], hint: &str) -> bool {
+    targets.iter().any(|t| t.contains("だけ")) || hint_has_dake_cue(hint)
+}
+
+fn is_ichi_x_mo_card(targets: &[String], hint: &str) -> bool {
+    // 何回も + affirmative is grammatical — do NOT include it here.
+    const MARKERS: &[&str] = &["一回も", "一人も", "一度も"];
+    MARKERS.iter().any(|m| {
+        targets.iter().any(|t| t.contains(m)) || hint.contains(m)
+    })
+}
+
+fn looks_negative_predicate(s: &str) -> bool {
+    s.ends_with("ませんでした")
+        || s.ends_with("ません")
+        || s.ends_with("なかった")
+        || (s.ends_with("ない") && !s.ends_with("なさい"))
+}
+
+/// Affirmative counterpart of a negative target via the same polite/plain polarity
+/// pairs `grade_answer` would otherwise forgive as AlmostRight polarity.
+fn is_affirmative_polarity_of(norm_in: &str, neg_target: &str) -> bool {
+    // Longest negative tails first so ませんでした wins over ません.
+    for (aff_end, neg_end) in [
+        ("ました", "ませんでした"),
+        ("ます", "ません"),
+        ("た", "なかった"),
+    ] {
+        if let Some(stem) = neg_target.strip_suffix(neg_end)
+            && norm_in == format!("{stem}{aff_end}")
+        {
+            return true;
+        }
+    }
+    // Plain たことがある ↔ たことがない (ない-tail alone is too broad for verbs).
+    if let Some(stem) = neg_target.strip_suffix("たことがない")
+        && norm_in == format!("{stem}たことがある")
+    {
+        return true;
+    }
+    false
+}
+
+fn replace_first_str(haystack: &str, from: &str, to: &str) -> Option<String> {
+    let idx = haystack.find(from)?;
+    let mut out = String::with_capacity(haystack.len() - from.len() + to.len());
+    out.push_str(&haystack[..idx]);
+    out.push_str(to);
+    out.push_str(&haystack[idx + from.len()..]);
+    Some(out)
+}
+
+fn swap_dake_shika(s: &str) -> Option<String> {
+    if s.contains("だけ") && !s.contains("しか") {
+        return replace_first_str(s, "だけ", "しか");
+    }
+    if s.contains("しか") && !s.contains("だけ") {
+        return replace_first_str(s, "しか", "だけ");
+    }
+    None
+}
+
+/// しかありません ↔ だけあります (contrast existence pair).
+fn is_shika_dake_existence_swap(norm_in: &str, target: &str) -> bool {
+    matches!(
+        (norm_in, target),
+        ("しかありません", "だけあります")
+            | ("だけあります", "しかありません")
+            | ("しかない", "だけある")
+            | ("だけある", "しかない")
+    ) || {
+        // Same host prefix: 千円しかありません ↔ 千円だけあります
+        if let Some(stem) = target.strip_suffix("しかありません")
+            && norm_in == format!("{stem}だけあります")
+        {
+            true
+        } else if let Some(stem) = target.strip_suffix("だけあります")
+            && norm_in == format!("{stem}しかありません")
+        {
+            true
+        } else {
+            false
+        }
+    }
+}
+
+/// Hard-`Incorrect` limit mistakes that must beat polarity AlmostRight.
+pub(super) fn is_unit11_limits_structural_error(
+    norm_in: &str,
+    targets: &[String],
+    hint: &str,
+) -> bool {
+    // ×をしか / ×をだけ against particle-blank しか / だけ.
+    if matches!(norm_in, "をしか" | "をだけ")
+        && targets.iter().any(|t| t == "しか" || t == "だけ")
+    {
+        return true;
+    }
+
+    // Particle-blank meaning swap: だけ ↔ しか.
+    if targets.iter().any(|t| t == "だけ") && norm_in == "しか" {
+        return true;
+    }
+    if targets.iter().any(|t| t == "しか") && norm_in == "だけ" {
+        return true;
+    }
+
+    // Contrast existence: しかありません ↔ だけあります.
+    if targets
+        .iter()
+        .any(|t| is_shika_dake_existence_swap(norm_in, t))
+    {
+        return true;
+    }
+
+    // Longer answer strings that only differ by だけ↔しか on a limits card.
+    if (is_dake_card(targets, hint) || is_shika_card(targets, hint))
+        && targets.iter().any(|t| {
+            swap_dake_shika(t).is_some_and(|swapped| swapped == norm_in)
+        })
+    {
+        return true;
+    }
+
+    // しか card: affirmative verb where the target is negative → hard Incorrect
+    // (must not become polarity AlmostRight).
+    if is_shika_card(targets, hint)
+        && targets
+            .iter()
+            .any(|t| looks_negative_predicate(t) && is_affirmative_polarity_of(norm_in, t))
+    {
+        return true;
+    }
+
+    // 一回も / 一人も / 一度も + affirmative vs a negative target.
+    // 何回も + affirmative stays Correct (not covered by is_ichi_x_mo_card).
+    if is_ichi_x_mo_card(targets, hint)
+        && targets
+            .iter()
+            .any(|t| looks_negative_predicate(t) && is_affirmative_polarity_of(norm_in, t))
+    {
+        return true;
+    }
+
+    false
+}
+
+// ---------------------------------------------------------------------------
 // Entry points used by grade_answer
 // ---------------------------------------------------------------------------
 
@@ -961,6 +1127,7 @@ pub(super) fn is_unit11_structural_error(norm_in: &str, targets: &[String], hint
         || is_unit11_sou_error(norm_in, targets, hint)
         || is_unit11_te_miru_error(norm_in, targets)
         || is_unit11_shi_listing_error(norm_in, targets)
+        || is_unit11_limits_structural_error(norm_in, targets, hint)
 }
 
 /// Unit 11 near-misses → `(hint, category)`. Runs after known_incorrect, before step 1.
@@ -1009,5 +1176,60 @@ mod tests {
         assert_eq!(kind("読めます"), Some(PotKind::Godan));
         assert_eq!(kind("帰れますか"), Some(PotKind::Godan));
         assert_eq!(kind("切れます"), Some(PotKind::Godan));
+    }
+
+    #[test]
+    fn limits_helpers_are_multibyte_safe_with_emoji_hosts() {
+        let targets = vec!["飲みません".into()];
+        assert!(is_unit11_limits_structural_error(
+            "飲みます",
+            &targets,
+            "nothing but"
+        ));
+        assert!(is_unit11_limits_structural_error(
+            "しか",
+            &["だけ".into()],
+            "(only, neutral)"
+        ));
+        assert!(is_unit11_limits_structural_error(
+            "だけ",
+            &["しか".into()],
+            "しか / nothing but"
+        ));
+        assert!(is_unit11_limits_structural_error(
+            "をしか",
+            &["しか".into()],
+            "particle"
+        ));
+        assert!(is_unit11_limits_structural_error(
+            "をだけ",
+            &["だけ".into()],
+            "particle"
+        ));
+        assert!(is_unit11_limits_structural_error(
+            "一回も行ったことがあります",
+            &["一回も行ったことがありません".into()],
+            "一回も"
+        ));
+        // Emoji-prefixed / emoji-hosted strings must not panic mid-codepoint.
+        for junk in ["😀", "😀しか", "しか😀", "😀だけ", "を😀しか", "一回も😀"] {
+            let _ = is_unit11_limits_structural_error(junk, &targets, "nothing but");
+            let _ = is_unit11_limits_structural_error(
+                junk,
+                &["😀しか".into(), "😀だけ".into()],
+                "😀nothing but",
+            );
+            let _ = swap_dake_shika(junk);
+            let _ = is_affirmative_polarity_of(junk, "😀飲みません");
+            let _ = looks_negative_predicate(junk);
+        }
+        assert_eq!(
+            swap_dake_shika("😀水だけ"),
+            Some("😀水しか".to_string())
+        );
+        assert_eq!(
+            swap_dake_shika("😀水しか"),
+            Some("😀水だけ".to_string())
+        );
     }
 }

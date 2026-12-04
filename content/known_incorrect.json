@@ -2309,6 +2309,23 @@
           "correct": "ようになり"
         }
       ]
+    },
+    {
+      "label": "Unit 11 part 2 counter 回 readings — ×いちかい / ×ろくかい / ×じゅうかい (seed answers いっかい / ろっかい / じゅっかい).",
+      "pairs": [
+        {
+          "wrong": "いちかい",
+          "correct": "いっかい"
+        },
+        {
+          "wrong": "ろくかい",
+          "correct": "ろっかい"
+        },
+        {
+          "wrong": "じゅうかい",
+          "correct": "じゅっかい"
+        }
+      ]
     }
   ]
 }
