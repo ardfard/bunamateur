@@ -113,6 +113,15 @@
       "ex_a_en": "He can speak Japanese (ability).",
       "ex_b_ruby": "[彼|かれ]は[日本語|にほんご]を[話|はな]すのが[上手|じょうず]です。",
       "ex_b_en": "He is good at speaking Japanese (skill quality)."
+    },
+    {
+      "other_slug": "potential",
+      "label": "ことができる vs potential form",
+      "summary": "Same meaning. ことができる is more explicit and a little more formal; the potential form (はなせる) is shorter and more conversational.",
+      "ex_a_ruby": "[日本語|にほんご]を[話|はな]すことができます。",
+      "ex_a_en": "I can speak Japanese. (ことができる)",
+      "ex_b_ruby": "[日本語|にほんご]が[話|はな]せます。",
+      "ex_b_en": "I can speak Japanese. (potential form)"
     }
   ],
   "examples": [

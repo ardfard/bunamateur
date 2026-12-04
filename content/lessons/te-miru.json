@@ -1,0 +1,266 @@
+{
+  "meaning": "try doing (and see)",
+  "gist": "Verb て-form + みる means \"do it and see what happens\": [食|た]べてみます \"I will try eating it\", [行|い]ってみたいです \"I want to try going\". みる is written in hiragana here. It conjugates like a る-verb: てみます, てみました, てみたい, てみてください, てみませんか.",
+  "formation": {
+    "columns": [
+      "Form",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Plain",
+        "V-て + みる",
+        "[飲|の]んでみる"
+      ],
+      [
+        "Polite",
+        "V-て + みます",
+        "[食|た]べてみます"
+      ],
+      [
+        "Past",
+        "V-て + みました",
+        "[読|よ]んでみました"
+      ],
+      [
+        "Want to try",
+        "V-て + みたい / みたいです",
+        "[行|い]ってみたいです"
+      ],
+      [
+        "Request",
+        "V-て + みてください",
+        "[書|か]いてみてください"
+      ],
+      [
+        "Invitation",
+        "V-て + みませんか",
+        "[一緒|いっしょ]に[食|た]べてみませんか"
+      ]
+    ],
+    "note": "Make the て-form first, then add みる: [食|た]べる → [食|た]べて, [読|よ]む → [読|よ]んで, [行|い]く → [行|い]って, [書|か]く → [書|か]いて. Do not skip て: ×[食|た]べるみます."
+  },
+  "explanation": "てみる means you do an action to find out what it is like. [新|あたら]しいラーメンを[食|た]べてみました means \"I tried the new ramen\" (to see how it tastes). It is softer and more exploratory than a plain verb: it says you are testing, not committing. Build the て-form first, then conjugate みる like any る-verb: てみます, てみました, てみたい, てみてください, てみませんか. In this pattern, みる is written in hiragana, so [食|た]べて[見|み]る counts as a spelling slip. The kanji [見|み]る means \"look\" and is a different word from the helper みる \"try\". [見|み]てみる is fine: the first [見|み]て is the て-form of [見|み]る \"look\", and the second みる is \"try\". The pattern also softens speech: [考|かんが]えてみます \"let me think about it\" sounds gentler than [考|かんが]えます.",
+  "senses": [
+    {
+      "label": "Try and see",
+      "body": "Do the action to find out what it is like.",
+      "example_ruby": "[新|あたら]しいラーメンを[食|た]べてみました。",
+      "example_en": "I tried the new ramen."
+    },
+    {
+      "label": "Want to try",
+      "body": "てみたい expresses interest in experiencing something.",
+      "example_ruby": "[日本|にほん]の[温泉|おんせん]に[行|い]ってみたいです。",
+      "example_en": "I want to try going to a Japanese hot spring."
+    },
+    {
+      "label": "Suggestion / invitation",
+      "body": "てみてください and てみませんか invite someone to try. Also: [先生|せんせい]に[聞|き]いてみてください。",
+      "example_ruby": "[一緒|いっしょ]に[食|た]べてみませんか。",
+      "example_en": "Would you like to try eating it together?"
+    },
+    {
+      "label": "Soft \"let me think / see\"",
+      "body": "てみます can soften a promise: you will look into it, not guarantee a result. Also: [家族|かぞく]と[相談|そうだん]してみます。",
+      "example_ruby": "[考|かんが]えてみます。",
+      "example_en": "Let me think about it."
+    }
+  ],
+  "register_context": "てみます is neutral-polite and てみる is casual: これ、[飲|の]んでみて！ てみたいです is a polite, common way to say you are curious about something. てみてください is a friendly request, softer than a plain command. In shops, [着|き]てみてもいいですか is the natural way to ask to try something on.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[納豆|なっとう]を[食|た]べるみます。",
+      "right_ruby": "[納豆|なっとう]を[食|た]べてみます。",
+      "why": "Use the て-form before みる: 食べて, not the dictionary form ×食べる."
+    },
+    {
+      "wrong_ruby": "この[本|ほん]を[読|よ]んてみます。",
+      "right_ruby": "この[本|ほん]を[読|よ]んでみます。",
+      "why": "む → んで (voiced で), not ×んて: 読んでみます."
+    },
+    {
+      "wrong_ruby": "[京都|きょうと]に[行|い]きてみたいです。",
+      "right_ruby": "[京都|きょうと]に[行|い]ってみたいです。",
+      "why": "行く is the exception: 行って, not ×行きて."
+    },
+    {
+      "wrong_ruby": "[名前|なまえ]を[書|か]いでみます。",
+      "right_ruby": "[名前|なまえ]を[書|か]いてみます。",
+      "why": "く → いて (unvoiced て). いで is only for ぐ verbs: 書いてみます."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "ta-koto-ga-aru",
+      "label": "行ってみたい vs 行ったことがある",
+      "summary": "てみたい looks forward: you want to try. たことがある looks back: you have the experience.",
+      "ex_a_ruby": "[北海道|ほっかいどう]に[行|い]ってみたいです。",
+      "ex_a_en": "I want to try going to Hokkaido. (not yet)",
+      "ex_b_ruby": "[北海道|ほっかいどう]に[行|い]ったことがあります。",
+      "ex_b_en": "I have been to Hokkaido. (experience)"
+    },
+    {
+      "other_slug": null,
+      "label": "食べました vs 食べてみました",
+      "summary": "A plain past verb reports that you did it. てみました says you did it as a trial, to see what it was like.",
+      "ex_a_ruby": "[寿司|すし]を[食|た]べました。",
+      "ex_a_en": "I ate sushi.",
+      "ex_b_ruby": "[寿司|すし]を[食|た]べてみました。",
+      "ex_b_en": "I tried eating sushi. (to see what it was like)"
+    },
+    {
+      "other_slug": null,
+      "label": "食べたい vs 食べてみたい",
+      "summary": "たい wants the action. てみたい wants to try it out of curiosity.",
+      "ex_a_ruby": "[納豆|なっとう]を[食|た]べたいです。",
+      "ex_a_en": "I want to eat natto.",
+      "ex_b_ruby": "[納豆|なっとう]を[食|た]べてみたいです。",
+      "ex_b_en": "I want to try eating natto."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[新|あたら]しいラーメンを[食|た]べてみました。",
+      "english": "I tried the new ramen.",
+      "note": "polite past · try"
+    },
+    {
+      "ruby": "[日本|にほん]の[温泉|おんせん]に[行|い]ってみたいです。",
+      "english": "I want to try going to a Japanese hot spring.",
+      "note": "てみたい"
+    },
+    {
+      "ruby": "[先生|せんせい]に[聞|き]いてみます。",
+      "english": "I will try asking the teacher.",
+      "note": "polite · try"
+    },
+    {
+      "ruby": "この[服|ふく]を[着|き]てみてもいいですか。",
+      "english": "May I try this clothing on?",
+      "note": "shop · permission"
+    },
+    {
+      "ruby": "[漢字|かんじ]で[名前|なまえ]を[書|か]いてみてください。",
+      "english": "Please try writing your name in kanji.",
+      "note": "てみてください"
+    },
+    {
+      "ruby": "[週末|しゅうまつ]、[一緒|いっしょ]に[山|やま]に[登|のぼ]ってみませんか。",
+      "english": "Would you like to try climbing a mountain together this weekend?",
+      "note": "invitation"
+    },
+    {
+      "ruby": "[考|かんが]えてみます。",
+      "english": "Let me think about it.",
+      "note": "soft promise"
+    },
+    {
+      "ruby": "[母|はは]の[料理|りょうり]を[作|つく]ってみました。",
+      "english": "I tried making my mother's cooking.",
+      "note": "polite past"
+    },
+    {
+      "ruby": "[納豆|なっとう]を[食|た]べてみましたが、[好|す]きじゃありませんでした。",
+      "english": "I tried natto, but I did not like it.",
+      "note": "try + result"
+    },
+    {
+      "ruby": "これ、[飲|の]んでみて！おいしいよ。",
+      "english": "Try drinking this! It is good.",
+      "note": "casual request"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[納豆|なっとう]を[食|た]べたことがありますか。",
+      "english": "Have you ever eaten natto?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、まだありません。",
+      "english": "No, not yet."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[一度|いちど][食|た]べてみませんか。",
+      "english": "Would you like to try it once?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "そうですね。じゃあ、[食|た]べてみます。",
+      "english": "Well, then I will try it."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[納豆|なっとう]を（　）。 (I will try eating natto.)",
+      "options": [
+        "食べるみます",
+        "食べてみます",
+        "食べたみます"
+      ],
+      "answer_idx": 1,
+      "why": "Use the て-form before みる: 食べてみます."
+    },
+    {
+      "prompt": "この[本|ほん]を（　）みました。",
+      "options": [
+        "読みて",
+        "読んて",
+        "読んで"
+      ],
+      "answer_idx": 2,
+      "why": "む verbs take んで: 読んで, then みました."
+    },
+    {
+      "prompt": "[京都|きょうと]に（　）です。 (I want to try going to Kyoto.)",
+      "options": [
+        "行ってみたい",
+        "行きてみたい",
+        "行いてみたい"
+      ],
+      "answer_idx": 0,
+      "why": "行く is the exception: 行って, then みたい."
+    },
+    {
+      "prompt": "Which sentence means \"I have been to Hokkaido\"?",
+      "options": [
+        "北海道に行ってみたいです。",
+        "北海道に行ったことがあります。",
+        "北海道に行ってみます。"
+      ],
+      "answer_idx": 1,
+      "why": "たことがある is experience. てみたい and てみます are about trying something new."
+    },
+    {
+      "prompt": "[名前|なまえ]を（　）ください。 (Please try writing your name.)",
+      "options": [
+        "書いてみて",
+        "書いでみて",
+        "書きてみて"
+      ],
+      "answer_idx": 0,
+      "why": "く → いて, then みてください: 書いてみてください."
+    },
+    {
+      "prompt": "Which sentence softly says \"Let me think about it\"?",
+      "options": [
+        "考えました。",
+        "考えません。",
+        "考えてみます。"
+      ],
+      "answer_idx": 2,
+      "why": "考えてみます is the soft trial wording, and it sounds gentler than a plain verb."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-form"
+    ],
+    "next": []
+  },
+  "lesson_version": 2
+}

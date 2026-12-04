@@ -2,6 +2,9 @@ use chrono::{DateTime, Duration, Utc};
 use std::collections::HashSet;
 use std::sync::OnceLock;
 
+mod unit11;
+use unit11::{is_unit11_structural_error, try_unit11_near_miss};
+
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
 pub const MAX_NEAR_MISS_RETRIES: u32 = 2;
 
@@ -355,6 +358,8 @@ const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("ようにしています", "ようにしている"),
     ("ようにします", "ようにする"),
     ("ようになりました", "ようになった"),
+    ("なくなりました", "なくなった"),
+    ("なくなります", "なくなる"),
     ("ことにしました", "ことにした"),
     ("ことにしています", "ことにしている"),
     ("ことにします", "ことにする"),
@@ -4017,6 +4022,12 @@ pub fn grade_answer(user_input: &str, primary: &str, alts: &[String], _hint: &st
         return GradeOutcome::Incorrect;
     }
 
+    // 0a. Unit 11 near-misses (potential ら抜き / ことができる, そう hearsay, てみる kanji, し register).
+    // Exact host-checked transforms of a target, so they cannot overlap the structural checks below.
+    if let Some((hint, category)) = try_unit11_near_miss(&norm_in, &targets, _hint) {
+        return GradeOutcome::AlmostRight { hint, category };
+    }
+
     // 0b. Unit 9 obligation / なくてもいい / でしょ synonym transforms (after known_incorrect)
     if let Some(outcome) = try_unit9_obligation_synonym(&norm_in, &targets) {
         return outcome;
@@ -4045,6 +4056,7 @@ pub fn grade_answer(user_input: &str, primary: &str, alts: &[String], _hint: &st
             || is_unit9_stem_boundary_error(&norm_in, t)
     }) || is_unit10_connector_form_error(&norm_in, &targets)
         || is_unit10_stem_boundary_error(&norm_in, &targets)
+        || is_unit11_structural_error(&norm_in, &targets, _hint)
     {
         return GradeOutcome::Incorrect;
     }
@@ -4360,7 +4372,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 477);
+        assert_eq!(known_incorrect_pairs().len(), 519);
     }
 
     #[test]
@@ -7986,6 +7998,1229 @@ mod tests {
                 GradeOutcome::Incorrect,
                 "{input} vs {target} must stay Incorrect"
             );
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Unit 11: potential / ようになる / そう (appearance) / てみる / し-listing
+    // ---------------------------------------------------------------------
+
+    fn assert_seed_incorrect(slug: &str, answer: &str, inputs: &[&str]) {
+        for input in inputs {
+            assert_eq!(
+                grade_seed_card(slug, answer, input),
+                GradeOutcome::Incorrect,
+                "{slug}/{answer}: {input} must be hard Incorrect"
+            );
+        }
+    }
+
+    fn assert_seed_correct(slug: &str, answer: &str, inputs: &[&str]) {
+        for input in inputs {
+            assert!(
+                matches!(
+                    grade_seed_card(slug, answer, input),
+                    GradeOutcome::Correct { .. }
+                ),
+                "{slug}/{answer}: {input} must stay Correct"
+            );
+        }
+    }
+
+    fn assert_direct_incorrect(primary: &str, hint: &str, inputs: &[&str]) {
+        for input in inputs {
+            assert_eq!(
+                grade_answer(input, primary, &[], hint),
+                GradeOutcome::Incorrect,
+                "{primary}: {input} must be hard Incorrect"
+            );
+        }
+    }
+
+    fn almost_seed(slug: &str, answer: &str, input: &str, category: &str) -> String {
+        assert_almost(
+            grade_seed_card(slug, answer, input),
+            category,
+            &format!("{slug}/{answer}: {input}"),
+        )
+    }
+
+    fn almost_direct(primary: &str, hint: &str, input: &str, category: &str) -> String {
+        assert_almost(
+            grade_answer(input, primary, &[], hint),
+            category,
+            &format!("{primary}: {input}"),
+        )
+    }
+
+    #[test]
+    fn test_unit11_potential_correct_forms_stay_correct() {
+        assert_seed_correct("potential", "話せます", &["話せます", "はなせます"]);
+        assert_seed_correct("potential", "読めません", &["読めません", "よめません"]);
+        assert_seed_correct(
+            "potential",
+            "食べられますか",
+            &["食べられますか", "たべられますか"],
+        );
+        assert_seed_correct(
+            "potential",
+            "来られますか",
+            &["来られますか", "こられますか"],
+        );
+        assert_seed_correct("potential", "できます", &["できます"]);
+        assert_seed_correct("potential", "帰れますか", &["帰れますか", "かえれますか"]);
+        assert_seed_correct("potential", "走れる", &["走れる", "はしれる"]);
+        assert_seed_correct(
+            "potential",
+            "食べられない",
+            &["食べられない", "たべられない"],
+        );
+        for (answer, hint) in [
+            ("書けます", "polite • can write"),
+            ("食べられません", "polite negative • cannot eat"),
+            ("こられます", "polite • can come"),
+            ("来られます", "polite • can come"),
+            ("運転できます", "polite • can drive"),
+            ("帰れます", "polite • can get home"),
+            ("見えます", "polite • can see (visible)"),
+            ("聞こえます", "polite • can hear (audible)"),
+            ("聞けます", "polite • can listen"),
+            ("読める", "casual • can read"),
+            ("取れる", "casual • can take"),
+        ] {
+            assert!(
+                matches!(
+                    grade_answer(answer, answer, &[], hint),
+                    GradeOutcome::Correct { .. }
+                ),
+                "{answer} must stay Correct"
+            );
+        }
+    }
+
+    #[test]
+    fn test_unit11_potential_ra_nuki_is_register_almost_right() {
+        let hint = almost_seed("potential", "食べられますか", "食べれますか", "register");
+        assert!(
+            hint.contains(
+                "食べれる is common in casual speech (ら抜き), but the standard form is 食べられる."
+            ),
+            "{hint}"
+        );
+        almost_seed("potential", "食べられない", "食べれない", "register");
+        let hint = almost_seed("potential", "来られますか", "来れますか", "register");
+        assert!(
+            hint.contains(
+                "来れる is common in casual speech (ら抜き), but the standard form is 来られる."
+            ),
+            "{hint}"
+        );
+        let hint = almost_seed("potential", "来られますか", "これますか", "register");
+        assert!(
+            hint.contains("これる") && hint.contains("こられる"),
+            "{hint}"
+        );
+
+        for (primary, input, base) in [
+            ("見られる", "見れる", "見"),
+            ("見られます", "見れます", "見"),
+            ("食べられない", "食べれない", "食べ"),
+            ("起きられました", "起きれました", "起き"),
+            ("来られる", "来れる", "来"),
+            ("こられる", "これる", "こ"),
+        ] {
+            let hint = almost_direct(primary, "casual • can do", input, "register");
+            assert!(
+                hint.contains(&format!("{base}れる is common in casual speech (ら抜き)"))
+                    && hint.contains(&format!("the standard form is {base}られる.")),
+                "{primary}: {hint}"
+            );
+        }
+
+        // Godan potentials have no ら to drop, and a different host never qualifies.
+        for (primary, input) in [("帰れる", "帰る"), ("取れる", "取る")] {
+            assert!(
+                !matches!(
+                    grade_answer(input, primary, &[], "casual • can do"),
+                    GradeOutcome::AlmostRight {
+                        category: "register",
+                        ..
+                    }
+                ),
+                "{input} on {primary} must not be a ら抜き register near-miss"
+            );
+        }
+        assert_direct_incorrect("見られる", "casual • can watch", &["食べれる", "着れる"]);
+        // Passive-ish cards (no ability cue) are not ら抜き potentials.
+        assert!(!matches!(
+            grade_answer("食べれる", "食べられる", &[], "passive • is eaten"),
+            GradeOutcome::AlmostRight {
+                category: "register",
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn test_unit11_potential_wrong_group_and_double_potential_hard_incorrect() {
+        assert_seed_incorrect(
+            "potential",
+            "読めません",
+            &[
+                "読まれません",
+                "読めれません",
+                "読みれません",
+                "読まりません",
+                "よまれません",
+            ],
+        );
+        assert_seed_incorrect(
+            "potential",
+            "帰れますか",
+            &[
+                "帰られますか",
+                "帰れれますか",
+                "帰りれますか",
+                "帰らりますか",
+                "かえられますか",
+            ],
+        );
+        assert_seed_incorrect(
+            "potential",
+            "話せます",
+            &["話されます", "話せれます", "話しれます", "話さります"],
+        );
+        assert_seed_incorrect(
+            "potential",
+            "走れる",
+            &["走られる", "走れれる", "走りれる", "走らる"],
+        );
+        assert_seed_incorrect(
+            "potential",
+            "食べられますか",
+            &["食べられれますか", "食べれれますか"],
+        );
+        assert_seed_incorrect("potential", "食べられない", &["食べられれない"]);
+        assert_seed_incorrect(
+            "potential",
+            "来られますか",
+            &[
+                "きられますか",
+                "くられますか",
+                "こられれますか",
+                "来られれますか",
+                "くれますか",
+            ],
+        );
+        assert_seed_incorrect(
+            "potential",
+            "できます",
+            &[
+                "しれます",
+                "すれます",
+                "されます",
+                "できれます",
+                "しられます",
+            ],
+        );
+
+        assert_direct_incorrect(
+            "書ける",
+            "casual • can write",
+            &["書けれる", "書かれる", "書きれる", "書かる"],
+        );
+        assert_direct_incorrect(
+            "泳げる",
+            "casual • can swim",
+            &["泳ぎれる", "泳がれる", "泳げれる", "泳がる"],
+        );
+        assert_direct_incorrect(
+            "読める",
+            "casual • can read",
+            &["読まれる", "読めれる", "読みれる", "読まる"],
+        );
+        assert_direct_incorrect(
+            "帰れる",
+            "casual • can get home",
+            &["帰られる", "帰れれる", "帰りれる"],
+        );
+        assert_direct_incorrect(
+            "来られる",
+            "casual • can come",
+            &["きられる", "くられる", "こられれる", "くれる"],
+        );
+        assert_direct_incorrect(
+            "こられる",
+            "casual • can come",
+            &["きられる", "くられる", "こられれる", "くれる", "これれる"],
+        );
+        assert_direct_incorrect(
+            "できる",
+            "casual • can do",
+            &["しれる", "すれる", "される", "できれる", "しられる"],
+        );
+        assert_direct_incorrect(
+            "運転できます",
+            "polite • can drive",
+            &["運転しれます", "運転されます", "運転できれます"],
+        );
+        assert_direct_incorrect(
+            "見える",
+            "casual • can see (visible)",
+            &["見えられる", "見えれる"],
+        );
+        assert_direct_incorrect(
+            "読めない",
+            "casual negative • cannot read",
+            &["読まれない", "読めれない", "読みれない", "読まらない"],
+        );
+    }
+
+    #[test]
+    fn test_unit11_potential_koto_ga_dekiru_synonym() {
+        for (slug, answer, input) in [
+            ("potential", "話せます", "話すことができます"),
+            ("potential", "読めません", "読むことができません"),
+            ("potential", "食べられますか", "食べることができますか"),
+            ("potential", "来られますか", "来ることができますか"),
+            ("potential", "帰れますか", "帰ることができますか"),
+            ("potential", "走れる", "走ることができる"),
+            ("potential", "食べられない", "食べることができない"),
+            ("koto-ga-dekiru", "話すことができる", "話せる"),
+            ("koto-ga-dekiru", "話すことができる", "話せます"),
+            ("koto-ga-dekiru", "行くことができます", "行けます"),
+            ("koto-ga-dekiru", "行くことができます", "行ける"),
+        ] {
+            almost_seed(slug, answer, input, "synonym");
+        }
+        let hint = almost_seed("potential", "話せます", "話すことができます", "synonym");
+        assert!(
+            hint.contains("Same meaning; this card wants the potential form (話せます)"),
+            "{hint}"
+        );
+        let hint = almost_seed("koto-ga-dekiru", "話すことができる", "話せる", "synonym");
+        assert!(hint.contains("ことができる"), "{hint}");
+
+        let hint = almost_direct(
+            "読めます",
+            "polite • can read",
+            "読むことができます",
+            "synonym",
+        );
+        assert!(hint.contains("(読めます)"), "{hint}");
+
+        // Different verb / polarity / politeness is not the synonym.
+        for (primary, hint, input) in [
+            ("読めます", "polite • can read", "書くことができます"),
+            ("読めます", "polite • can read", "読むことができません"),
+            ("読めます", "polite • can read", "読むことができる"),
+            (
+                "読めません",
+                "polite negative • cannot read",
+                "読むことができます",
+            ),
+            ("食べられます", "polite • can eat", "飲むことができます"),
+            ("できます", "polite • can do", "することができます"),
+        ] {
+            assert!(
+                !matches!(
+                    grade_answer(input, primary, &[], hint),
+                    GradeOutcome::AlmostRight {
+                        category: "synonym",
+                        ..
+                    }
+                ),
+                "{input} on {primary} must not be the ことができる synonym"
+            );
+        }
+        for (answer, input) in [
+            ("話すことができる", "書ける"),
+            ("話すことができる", "話せない"),
+            ("行くことができます", "行けません"),
+            ("行くことができます", "来られます"),
+        ] {
+            assert!(
+                !matches!(
+                    grade_seed_card("koto-ga-dekiru", answer, input),
+                    GradeOutcome::AlmostRight {
+                        category: "synonym",
+                        ..
+                    }
+                ),
+                "{input} on {answer} must not be the potential synonym"
+            );
+        }
+        // Noun + する potential.
+        almost_direct(
+            "勉強できます",
+            "polite • can study",
+            "勉強することができます",
+            "synonym",
+        );
+        almost_direct(
+            "勉強することができる",
+            "casual • can study",
+            "勉強できる",
+            "synonym",
+        );
+    }
+
+    #[test]
+    fn test_unit11_potential_lexical_pairs_are_synonym_near_misses() {
+        let hint = almost_direct("見えます", "polite • can see", "見られます", "synonym");
+        assert!(
+            hint.contains("見える = visible on its own; 見られる = able to watch"),
+            "{hint}"
+        );
+        let hint = almost_direct("見られます", "polite • can watch", "見えます", "synonym");
+        assert!(hint.contains("見える = visible on its own"), "{hint}");
+        almost_direct(
+            "見えません",
+            "polite negative • cannot see",
+            "見られません",
+            "synonym",
+        );
+        almost_direct("聞こえます", "polite • can hear", "聞けます", "synonym");
+        let hint = almost_direct("聞けます", "polite • can listen", "聞こえます", "synonym");
+        assert!(hint.contains("聞こえる = audible on its own"), "{hint}");
+        almost_direct("見えた", "casual past • can see", "見られた", "synonym");
+
+        // Polarity / politeness / tense must match, else Incorrect.
+        for (primary, input) in [
+            ("見えます", "見られません"),
+            ("見えます", "見られる"),
+            ("見えません", "見られます"),
+            ("聞こえます", "聞けません"),
+            ("聞こえます", "聞ける"),
+            ("見えます", "聞けます"),
+        ] {
+            assert_eq!(
+                grade_answer(input, primary, &[], "polite • can perceive"),
+                GradeOutcome::Incorrect,
+                "{input} on {primary}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_unit11_you_ni_naru_grading() {
+        assert_seed_correct(
+            "you-ni-naru",
+            "書けるようになりました",
+            &["書けるようになりました", "かけるようになりました"],
+        );
+        assert_seed_correct(
+            "you-ni-naru",
+            "読めなくなりました",
+            &["読めなくなりました", "よめなくなりました"],
+        );
+        assert_seed_correct("you-ni-naru", "ようになりました", &["ようになりました"]);
+
+        assert_seed_incorrect(
+            "you-ni-naru",
+            "書けるようになりました",
+            &[
+                "書けますようになりました",
+                "書けるになりました",
+                "書けるようなりました",
+                "書けるようなりました",
+                "書けまするようになりました",
+                "上手ようになりました",
+                "書けようになりました",
+                "高いようになりました",
+            ],
+        );
+        assert_seed_incorrect(
+            "you-ni-naru",
+            "ようになりました",
+            &[
+                "ますようになりました",
+                "になりました",
+                "ようなりました",
+                "上手ようになりました",
+                "食べようになりました",
+            ],
+        );
+        assert_seed_incorrect("you-ni-naru", "ようになった", &["ようなった", "になった"]);
+        assert_seed_incorrect("you-ni-naru", "ようになり", &["ようなり"]);
+        assert_direct_incorrect(
+            "食べるようになる",
+            "casual • come to eat",
+            &[
+                "食べますようになる",
+                "食べるになる",
+                "食べるようなる",
+                "上手ようになる",
+            ],
+        );
+
+        almost_seed(
+            "you-ni-naru",
+            "ようになりました",
+            "ようになった",
+            "register",
+        );
+        almost_seed(
+            "you-ni-naru",
+            "書けるようになりました",
+            "書けるようになった",
+            "register",
+        );
+        almost_seed(
+            "you-ni-naru",
+            "ようになった",
+            "ようになりました",
+            "register",
+        );
+
+        let hint = almost_seed(
+            "you-ni-naru",
+            "読めなくなりました",
+            "読めないようになりました",
+            "synonym",
+        );
+        assert!(
+            hint.contains("なくなりました is the usual way to say this"),
+            "{hint}"
+        );
+        almost_seed(
+            "you-ni-naru",
+            "読めなくなりました",
+            "よめないようになりました",
+            "synonym",
+        );
+        let hint = almost_direct(
+            "読めなくなった",
+            "casual past • became unable",
+            "読めないようになった",
+            "synonym",
+        );
+        assert!(
+            hint.contains("なくなった is the usual way to say this"),
+            "{hint}"
+        );
+        // Different host is not the synonym.
+        assert_eq!(
+            grade_seed_card(
+                "you-ni-naru",
+                "読めなくなりました",
+                "書けないようになりました"
+            ),
+            GradeOutcome::Incorrect
+        );
+    }
+
+    #[test]
+    fn test_unit11_sou_appearance_hearsay_is_synonym() {
+        for (answer, input, expect) in [
+            (
+                "おいしそうですね",
+                "おいしいそうですね",
+                &["おいしいそう", "drop い", "おいしそう"][..],
+            ),
+            (
+                "よさそうですね",
+                "いいそうですね",
+                &["いいそう", "いい→よさそう"][..],
+            ),
+            (
+                "よさそうですね",
+                "よいそうですね",
+                &["よいそう", "よさそう"][..],
+            ),
+            (
+                "なさそうですね",
+                "ないそうですね",
+                &["ないそう", "ない→なさそう"][..],
+            ),
+            (
+                "降りそうです",
+                "降るそうです",
+                &["降るそう", "降りそう"][..],
+            ),
+            (
+                "降りそうです",
+                "ふるそうです",
+                &["ふるそう", "ふりそう"][..],
+            ),
+            ("降りそうです", "降るそうだ", &["降るそう"][..]),
+            (
+                "割れそうだ",
+                "割れるそうだ",
+                &["割れるそう", "割れそう"][..],
+            ),
+        ] {
+            let hint = almost_seed("sou-appearance", answer, input, "synonym");
+            for piece in expect {
+                assert!(hint.contains(piece), "{answer}/{input}: {hint}");
+            }
+            assert!(hint.contains("I hear"), "{hint}");
+        }
+        // Bare blank-only variants on constructed host-in-blank cards.
+        for (primary, input) in [
+            ("おいしそう", "おいしいそう"),
+            ("降りそう", "降るそう"),
+            ("よさそう", "いいそう"),
+            ("なさそう", "ないそう"),
+            ("高そう", "高いそう"),
+        ] {
+            almost_direct(primary, "(word in blank) • looks …", input, "synonym");
+        }
+
+        // Reverse: appearance form on a hearsay card.
+        let hint = almost_direct(
+            "降るそうです",
+            "polite hearsay • I heard it will rain",
+            "降りそうです",
+            "synonym",
+        );
+        assert!(
+            hint.contains("降りそう") && hint.contains("降るそう"),
+            "{hint}"
+        );
+        almost_direct(
+            "おいしいそうです",
+            "polite hearsay • I heard it's delicious",
+            "おいしそうです",
+            "synonym",
+        );
+        almost_direct("いいそうです", "polite hearsay", "よさそうです", "synonym");
+        almost_direct("ないそうです", "polite hearsay", "なさそうです", "synonym");
+    }
+
+    #[test]
+    fn test_unit11_sou_appearance_hard_incorrect() {
+        assert_seed_incorrect(
+            "sou-appearance",
+            "よさそうですね",
+            &[
+                "よそうですね",
+                "いさそうですね",
+                "いいさそうですね",
+                "よさそうなですね",
+            ],
+        );
+        assert_seed_incorrect(
+            "sou-appearance",
+            "なさそうですね",
+            &["なそうですね", "ないさそうですね"],
+        );
+        assert_seed_incorrect(
+            "sou-appearance",
+            "おいしそうですね",
+            &[
+                "おいしさそうですね",
+                "おいしなそうですね",
+                "おいしるそうですね",
+            ],
+        );
+        assert_seed_incorrect(
+            "sou-appearance",
+            "降りそうです",
+            &["降りるそうです", "降りさそうです", "ふりるそうです"],
+        );
+        assert_direct_incorrect(
+            "よさそう",
+            "(word in blank) • looks nice",
+            &["よそう", "いさそう", "いいさそう"],
+        );
+        assert_direct_incorrect(
+            "なさそう",
+            "(word in blank) • looks like none",
+            &["なそう", "いさそう"],
+        );
+        assert_direct_incorrect(
+            "降りそう",
+            "(verb in blank) • looks like rain",
+            &["降りるそう"],
+        );
+        assert_direct_incorrect(
+            "おいしそう",
+            "(word in blank) • looks tasty",
+            &["おいしさそう"],
+        );
+        assert_direct_incorrect(
+            "静かそうです",
+            "(word in blank) polite • looks quiet",
+            &["静かなそうです"],
+        );
+        assert_direct_incorrect(
+            "元気そうです",
+            "(word in blank) polite • looks well",
+            &["元気なそうです"],
+        );
+        assert_direct_incorrect("静かそう", "(word in blank) • looks quiet", &["静かなそう"]);
+        // Plain い-adj + そう + connector is not a thing.
+        assert_direct_incorrect(
+            "おいしそうな",
+            "(word in blank) • tasty-looking",
+            &["おいしいそうな", "おいしいそうに"],
+        );
+        assert_direct_incorrect(
+            "高そうな",
+            "(word in blank) • looks expensive",
+            &["高いそうな"],
+        );
+        // Host outside the blank: the retyped い before a connector.
+        assert_seed_incorrect("sou-appearance", "そうな", &["いそうな", "いそうに"]);
+        assert_seed_incorrect("sou-appearance", "そうに", &["いそうな", "いそうに"]);
+    }
+
+    #[test]
+    fn test_unit11_sou_connector_must_fit() {
+        assert_seed_incorrect(
+            "sou-appearance",
+            "そうな",
+            &["そうに", "そう", "そうだ", "そうです", "そうで"],
+        );
+        assert_seed_incorrect(
+            "sou-appearance",
+            "そうに",
+            &["そうな", "そう", "そうだ", "そうです", "そうで"],
+        );
+        assert_seed_incorrect(
+            "sou-appearance",
+            "割れそうだ",
+            &["割れそうな", "割れそうに"],
+        );
+        assert_seed_incorrect(
+            "sou-appearance",
+            "降りそうです",
+            &["降りそうな", "降りそうに"],
+        );
+        assert_direct_incorrect(
+            "楽しそうな",
+            "(word in blank) • fun-looking",
+            &["楽しそうに", "楽しそうだ"],
+        );
+        assert_direct_incorrect(
+            "楽しそうに",
+            "(word in blank) • looking happy",
+            &["楽しそうな", "楽しそうだ"],
+        );
+        assert_direct_incorrect(
+            "元気そうな",
+            "(word in blank) • healthy-looking",
+            &["元気そうに", "元気そう"],
+        );
+        // Predicate register stays a register near-miss, not a connector error.
+        almost_seed("sou-appearance", "降りそうです", "降りそうだ", "register");
+        almost_seed("sou-appearance", "割れそうだ", "割れそうです", "register");
+        almost_seed("sou-appearance", "そうです", "そうだ", "register");
+    }
+
+    #[test]
+    fn test_unit11_sou_correct_forms_stay_correct() {
+        assert_seed_correct(
+            "sou-appearance",
+            "おいしそうですね",
+            &["おいしそうですね", "美味しそうですね"],
+        );
+        assert_seed_correct("sou-appearance", "よさそうですね", &["よさそうですね"]);
+        assert_seed_correct("sou-appearance", "なさそうですね", &["なさそうですね"]);
+        assert_seed_correct(
+            "sou-appearance",
+            "降りそうです",
+            &["降りそうです", "ふりそうです"],
+        );
+        assert_seed_correct("sou-appearance", "そうな", &["そうな"]);
+        assert_seed_correct("sou-appearance", "そうに", &["そうに"]);
+        for (answer, hint) in [
+            ("おいしそう", "(word in blank) • looks tasty"),
+            ("よさそう", "(word in blank) • looks good"),
+            ("なさそう", "(word in blank) • looks like none"),
+            ("元気そうな", "(word in blank) • healthy-looking"),
+            ("楽しそうに", "(word in blank) • looking happy"),
+            ("降りそうです", "polite • looks like rain"),
+        ] {
+            assert!(
+                matches!(
+                    grade_answer(answer, answer, &[], hint),
+                    GradeOutcome::Correct { .. }
+                ),
+                "{answer} must stay Correct"
+            );
+        }
+        // Hearsay cards are untouched.
+        assert_seed_correct("sou-da-hearsay", "そうです", &["そうです", "そうだ"]);
+    }
+
+    #[test]
+    fn test_unit11_te_miru_grading() {
+        assert_seed_incorrect(
+            "te-miru",
+            "食べてみます",
+            &["食べるみます", "食べみます", "食べてみ"],
+        );
+        assert_seed_incorrect("te-miru", "読んでみたいです", &["読んてみたいです"]);
+        assert_direct_incorrect(
+            "読んでみます",
+            "polite • try reading",
+            &["読んてみます", "読むみます", "読みてみます"],
+        );
+        assert_direct_incorrect(
+            "書いてみます",
+            "polite • try writing",
+            &["書いでみます", "書くみます"],
+        );
+        assert_direct_incorrect(
+            "行ってみます",
+            "polite • try going",
+            &["行きてみます", "行くてみます"],
+        );
+        assert_direct_incorrect("食べてみます", "polite • try eating", &["食べるみます"]);
+
+        almost_seed("te-miru", "てみます", "てみる", "register");
+        almost_seed("te-miru", "てみる", "てみます", "register");
+        almost_seed("te-miru", "食べてみます", "食べてみる", "register");
+        almost_seed("te-miru", "てみました", "てみた", "register");
+
+        let hint = almost_seed("te-miru", "食べてみます", "食べて見ます", "typo");
+        assert!(
+            hint.contains("As a helper verb, みる is written in hiragana."),
+            "{hint}"
+        );
+        almost_seed("te-miru", "てみます", "て見ます", "typo");
+        almost_seed("te-miru", "読んでみたいです", "読んで見たいです", "typo");
+        almost_direct(
+            "読んでみます",
+            "polite • try reading",
+            "読んで見ます",
+            "typo",
+        );
+
+        assert_seed_correct("te-miru", "食べてみます", &["食べてみます", "たべてみます"]);
+        assert_seed_correct(
+            "te-miru",
+            "読んでみたいです",
+            &["読んでみたいです", "よんでみたいです"],
+        );
+    }
+
+    #[test]
+    fn test_unit11_shi_listing_grading() {
+        assert_seed_incorrect("shi-listing", "だし", &["し", "なし", "のし", "でし"]);
+        assert_seed_incorrect("shi-listing", "し", &["だし", "なし"]);
+        assert_direct_incorrect("静かだし", "casual • quiet", &["静かし", "静かなし"]);
+        assert_direct_incorrect("学生だし", "casual • student", &["学生し", "学生なし"]);
+        assert_direct_incorrect("高いし", "casual • expensive", &["高いだし"]);
+        assert_direct_incorrect("行きましたし", "polite past • went", &["行きましただし"]);
+
+        let hint = almost_seed("shi-listing", "だし", "ですし", "register");
+        assert!(hint.contains("casual"), "{hint}");
+        let hint = almost_direct("静かだし", "casual • quiet", "静かですし", "register");
+        assert!(hint.contains("casual"), "{hint}");
+        let hint = almost_direct("静かですし", "polite • quiet", "静かだし", "register");
+        assert!(hint.contains("polite"), "{hint}");
+        almost_direct("ですし", "polite • (ending in blank)", "だし", "register");
+
+        assert_seed_correct("shi-listing", "だし", &["だし"]);
+        assert_seed_correct("shi-listing", "し", &["し"]);
+        for (answer, hint) in [
+            ("静かだし", "casual • quiet"),
+            ("高いし", "casual • expensive"),
+            ("行きましたし", "polite past • went"),
+            ("静かですし", "polite • quiet"),
+        ] {
+            assert!(
+                matches!(
+                    grade_answer(answer, answer, &[], hint),
+                    GradeOutcome::Correct { .. }
+                ),
+                "{answer} must stay Correct"
+            );
+        }
+    }
+
+    #[test]
+    fn test_unit11_multibyte_and_emoji_inputs_never_panic() {
+        let junk = [
+            "😀",
+            "😀そう",
+            "そう😀",
+            "😀ようにな",
+            "ようにな😀",
+            "😀てみ",
+            "😀だし",
+            "だし😀",
+            "😀し",
+            "😀ことができ",
+            "😀られ",
+            "😀でき",
+            "😀見え",
+            "😀ない",
+            "👨‍👩‍👧‍👦そうな",
+            "来😀られます",
+            "食べ😀れます",
+            "なくな😀",
+        ];
+        let cards = [
+            ("potential", "食べられますか"),
+            ("potential", "来られますか"),
+            ("potential", "できます"),
+            ("potential", "帰れますか"),
+            ("you-ni-naru", "書けるようになりました"),
+            ("you-ni-naru", "読めなくなりました"),
+            ("sou-appearance", "降りそうです"),
+            ("sou-appearance", "おいしそうですね"),
+            ("sou-appearance", "そうな"),
+            ("te-miru", "食べてみます"),
+            ("shi-listing", "だし"),
+            ("shi-listing", "し"),
+            ("koto-ga-dekiru", "話すことができる"),
+        ];
+        for (slug, answer) in cards {
+            for input in junk {
+                let out = grade_seed_card(slug, answer, input);
+                assert!(
+                    !matches!(out, GradeOutcome::Correct { .. }),
+                    "{slug}/{answer}: junk {input:?} must not be Correct"
+                );
+            }
+        }
+        // Emoji-prefixed / emoji-hosted targets exercise every slicing path.
+        for target in [
+            "😀食べられます",
+            "😀来られます",
+            "😀運転できます",
+            "😀読めます",
+            "😀見えます",
+            "😀降りそうです",
+            "😀書けるようになりました",
+            "😀読めなくなりました",
+            "😀食べてみます",
+            "😀静かだし",
+            "😀話すことができる",
+        ] {
+            for input in junk.iter().chain(["😀", "😀😀"].iter()) {
+                let _ = grade_answer(input, target, &[], "can do");
+            }
+            let hosted = format!("{target}😀");
+            let _ = grade_answer(&hosted, target, &[], "can do");
+        }
+    }
+
+    #[test]
+    fn test_unit11_known_incorrect_pairs_hard_fail_on_seed_cards() {
+        for (slug, answer, wrong) in [
+            ("potential", "食べられますか", "食べられれますか"),
+            ("potential", "食べられない", "食べられれない"),
+            ("potential", "来られますか", "くられますか"),
+            ("potential", "来られますか", "きられますか"),
+            ("potential", "来られますか", "来られれますか"),
+            ("potential", "来られますか", "こられれますか"),
+            ("potential", "できます", "できれます"),
+            ("potential", "帰れますか", "帰られますか"),
+            ("potential", "帰れますか", "帰れれますか"),
+            ("potential", "読めません", "読めれません"),
+            ("potential", "話せます", "話せれます"),
+            ("potential", "走れる", "走られる"),
+            ("potential", "走れる", "走れれる"),
+            ("sou-appearance", "よさそうですね", "よそうですね"),
+            ("sou-appearance", "よさそうですね", "いさそうですね"),
+            ("sou-appearance", "なさそうですね", "なそうですね"),
+            ("sou-appearance", "おいしそうですね", "おいしさそうですね"),
+            ("sou-appearance", "降りそうです", "降りるそうです"),
+            ("sou-appearance", "割れそうだ", "割れそうな"),
+            ("te-miru", "食べてみます", "食べるみます"),
+            ("te-miru", "読んでみたいです", "読んてみたいです"),
+            (
+                "you-ni-naru",
+                "書けるようになりました",
+                "書けるようなりました",
+            ),
+            ("you-ni-naru", "ようになりました", "ようなりました"),
+            ("you-ni-naru", "ようになった", "ようなった"),
+        ] {
+            assert_eq!(
+                grade_seed_card(slug, answer, wrong),
+                GradeOutcome::Incorrect,
+                "{slug}/{answer}: {wrong}"
+            );
+            let targets = vec![normalize_jp(answer)];
+            assert!(
+                is_known_incorrect_form(&normalize_jp(wrong), &targets),
+                "{wrong} on {answer} should be listed in known_incorrect.json"
+            );
+        }
+    }
+
+    #[test]
+    fn test_unit11_review_round1_f1_embedded_potential_conjugation_errors() {
+        assert_seed_incorrect(
+            "you-ni-naru",
+            "書けるようになりました",
+            &[
+                "書けれるようになりました",
+                "書けられるようになりました",
+                "書かるようになりました",
+            ],
+        );
+        assert_seed_incorrect(
+            "you-ni-naru",
+            "読めなくなりました",
+            &[
+                "読めれなくなりました",
+                "読まれなくなりました",
+                "読みれなくなりました",
+            ],
+        );
+        almost_seed(
+            "you-ni-naru",
+            "書けるようになりました",
+            "書けるようになった",
+            "register",
+        );
+        // Multibyte tails after the marker never panic.
+        for input in ["書けれるようになりました😀", "読めれなくなりました😀"]
+        {
+            let _ = grade_seed_card("you-ni-naru", "書けるようになりました", input);
+            let _ = grade_seed_card("you-ni-naru", "読めなくなりました", input);
+        }
+    }
+
+    #[test]
+    fn test_unit11_review_round1_f2_non_potential_negative_on_nakunaru() {
+        assert_seed_incorrect(
+            "you-ni-naru",
+            "読めなくなりました",
+            &["読まなくなりました", "読みなくなりました"],
+        );
+        assert_direct_incorrect(
+            "食べられなくなりました",
+            "(verb in blank) polite past • became unable to eat",
+            &["食べなくなりました"],
+        );
+    }
+
+    #[test]
+    fn test_unit11_review_round1_f3_nakunaru_register_and_tense() {
+        let hint = almost_seed(
+            "you-ni-naru",
+            "読めなくなりました",
+            "読めなくなった",
+            "register",
+        );
+        assert!(hint.contains("register"), "{hint}");
+        almost_seed(
+            "you-ni-naru",
+            "読めなくなりました",
+            "読めなくなります",
+            "tense",
+        );
+        almost_direct(
+            "読めなくなった",
+            "(verb in blank) casual past • became unable to read",
+            "読めなくなりました",
+            "register",
+        );
+    }
+
+    #[test]
+    fn test_unit11_review_round1_f4_hearsay_i_with_stem_outside_blank() {
+        let hint = almost_seed("sou-appearance", "そうです", "いそうです", "synonym");
+        assert!(
+            hint.contains("Keeping い makes it hearsay") && hint.contains("drop い"),
+            "{hint}"
+        );
+        assert_seed_incorrect("sou-appearance", "そうです", &["なそうです"]);
+        assert_direct_incorrect("そうな", "(ending in blank) • looks", &["いそうな"]);
+        // On a hearsay card a stray い is not the appearance synonym.
+        assert!(!matches!(
+            grade_seed_card("sou-da-hearsay", "そうです", "いそうです"),
+            GradeOutcome::AlmostRight {
+                category: "synonym",
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn test_unit11_review_round1_f5_na_adj_appearance_on_hearsay_card() {
+        let hint = almost_direct(
+            "静かだそうです",
+            "polite hearsay • I heard it's quiet",
+            "静かそうです",
+            "synonym",
+        );
+        assert!(
+            hint.contains("静かそう") && hint.contains("looks"),
+            "{hint}"
+        );
+        assert_eq!(
+            grade_answer(
+                "学生そうです",
+                "学生だそうです",
+                &[],
+                "polite hearsay • I heard he is a student"
+            ),
+            GradeOutcome::Incorrect
+        );
+    }
+
+    #[test]
+    fn test_unit11_review_round1_f11_lexical_potential_seed_cards() {
+        almost_seed("potential", "見えません", "見られません", "synonym");
+        assert_seed_incorrect("potential", "見えません", &["見えられません"]);
+        almost_seed("potential", "聞けます", "聞こえます", "synonym");
+        assert_seed_incorrect("potential", "聞けます", &["聞かれます"]);
+    }
+
+    #[test]
+    fn test_unit11_review_round2_c3_sou_empty_host_gaps() {
+        assert_seed_incorrect(
+            "sou-appearance",
+            "そうです",
+            &[
+                "いそうな",
+                "いそうに",
+                "いそうでした",
+                "いそうじゃない",
+                "いそう😀",
+                "さそうです",
+                "くそうです",
+                "なそうです",
+            ],
+        );
+        assert_seed_incorrect("sou-appearance", "そうな", &["さそうな", "くそうな"]);
+        almost_seed("sou-appearance", "そうです", "いそうです", "synonym");
+        almost_seed("sou-appearance", "そうです", "いそうだ", "synonym");
+        almost_seed("sou-appearance", "そうです", "そうでした", "tense");
+    }
+
+    #[test]
+    fn test_unit11_review_round2_c4_na_adj_and_bare_stem_hosts() {
+        let looks_cold = "polite • looks cold";
+        assert_direct_incorrect("さむそうです", looks_cold, &["さむさそうです"]);
+        almost_direct("さむそうです", looks_cold, "さむいそうです", "synonym");
+        almost_direct(
+            "やすそうです",
+            "polite • looks cheap",
+            "やすいそうです",
+            "synonym",
+        );
+        let looks_old = "polite • looks old";
+        almost_direct("ふるそうです", looks_old, "ふるいそうです", "synonym");
+        assert_direct_incorrect("ふるそうです", looks_old, &["ふるさそうです"]);
+        almost_direct(
+            "降るそうです",
+            "polite hearsay • I heard it will rain",
+            "降りそうです",
+            "synonym",
+        );
+        almost_direct(
+            "ふるそうです",
+            "polite • I hear it will rain",
+            "ふりそうです",
+            "synonym",
+        );
+        assert_direct_incorrect(
+            "しんせつそうです",
+            "polite • looks kind",
+            &["しんせつなそうです"],
+        );
+        let hint = almost_direct(
+            "静かそうです",
+            "polite • looks quiet",
+            "静かだそうです",
+            "synonym",
+        );
+        assert!(hint.contains("drop だ: 静かそう"), "{hint}");
+        assert!(!hint.contains("about to"), "{hint}");
+    }
+
+    #[test]
+    fn test_unit11_review_round2_c8_only_listed_bad_hosts_hard_fail() {
+        assert_seed_correct("sou-appearance", "よさそうですね", &["良さそうですね"]);
+        let hint = almost_seed(
+            "sou-appearance",
+            "おいしそうですね",
+            "おいいしそうですね",
+            "typo",
+        );
+        assert!(hint.contains("typo"), "{hint}");
+        assert_direct_incorrect(
+            "よさそう",
+            "(word in blank) • looks nice",
+            &["よそう", "いさそう", "いいさそう", "よいさそう"],
+        );
+        assert_direct_incorrect(
+            "なさそう",
+            "(word in blank) • looks like none",
+            &["なそう", "ないさそう"],
+        );
+        assert_direct_incorrect(
+            "おいしそう",
+            "(word in blank) • looks tasty",
+            &["おいしさそう"],
+        );
+        assert_direct_incorrect(
+            "降りそう",
+            "(verb in blank) • looks like rain",
+            &["降りるそう"],
+        );
+        assert_direct_incorrect("静かそう", "(word in blank) • looks quiet", &["静かなそう"]);
+        assert_direct_incorrect("寒そう", "(word in blank) • looks cold", &["寒さそう"]);
+        assert_seed_incorrect("sou-appearance", "降りそうです", &["降りさそうです"]);
+        let blank = "(word in blank) • looks nice";
+        almost_direct("よさそう", blank, "いいそう", "synonym");
+        almost_direct("よさそう", blank, "よいそう", "synonym");
+        almost_direct(
+            "なさそう",
+            "(word in blank) • looks like none",
+            "ないそう",
+            "synonym",
+        );
+        almost_direct(
+            "降りそう",
+            "(verb in blank) • looks like rain",
+            "降るそう",
+            "synonym",
+        );
+    }
+
+    #[test]
+    fn test_unit11_review_round2_c11_lexical_pair_needs_ability_cue() {
+        let outcome = grade_answer("見えました", "見られました", &[], "passive • was seen");
+        assert!(
+            !matches!(
+                outcome,
+                GradeOutcome::AlmostRight {
+                    category: "synonym",
+                    ..
+                }
+            ),
+            "{outcome:?}"
+        );
+        almost_seed("potential", "見えません", "見られません", "synonym");
+        almost_seed("potential", "聞けます", "聞こえます", "synonym");
+        almost_direct("見えます", "polite • can see", "見られます", "synonym");
+    }
+
+    #[test]
+    fn test_unit11_review_round2_c12_c14_potential_hygiene_and_unlisted_godan() {
+        assert_direct_incorrect("帰れます", "polite • can get home", &["帰られます"]);
+        assert_seed_incorrect("potential", "話せます", &["話せれます", "話されます"]);
+        almost_seed("potential", "食べられますか", "食べれますか", "register");
+
+        let hint = "polite • can grip (ことができる)";
+        let outcome = grade_answer("にぎれる", "にぎることができる", &[], hint);
+        assert!(
+            matches!(
+                outcome,
+                GradeOutcome::AlmostRight {
+                    category: "synonym",
+                    ..
+                }
+            ),
+            "{outcome:?}"
+        );
+        for (target, input) in [
+            ("はしることができる", "はしれる"),
+            ("走ることができる", "走れる"),
+            ("食べることができる", "食べられる"),
+        ] {
+            almost_direct(target, "can do (ことができる)", input, "synonym");
         }
     }
 }

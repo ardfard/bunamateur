@@ -3,6 +3,11 @@ import { AlertTriangle, ArrowRight, CheckCircle2, Flame, Keyboard, RefreshCw, Sw
 import { api } from '../api'
 import { ConfettiBurst, FloatingReward, HankoStamp } from '../components/DelightEffects'
 import type { ConjugationItem } from '../types'
+import {
+  isAcceptedConjugationAnswer,
+  isRaNukiOfPotentialAnswer,
+  raNukiNote,
+} from '../utils/conjugationRaNuki'
 import { applyImeWithCursor, toKanaLive, type ImeMode } from '../utils/romaji'
 import { playSfx } from '../utils/sfx'
 import { speakJapanese, stopJapaneseAudio } from '../utils/speech'
@@ -41,6 +46,7 @@ export const ConjugationPage: React.FC = () => {
   const [input, setInput] = useState('')
   const [imeMode, setImeMode] = useState<ImeMode>('hiragana')
   const [checked, setChecked] = useState<null | { correct: boolean }>(null)
+  const [raNukiHint, setRaNukiHint] = useState<string | null>(null)
   const [streak, setStreak] = useState(0)
   const [bestStreak, setBestStreak] = useState(0)
   const [shaking, setShaking] = useState(false)
@@ -71,6 +77,7 @@ export const ConjugationPage: React.FC = () => {
     stopJapaneseAudio()
     cancelShakeAnimation()
     setChecked(null)
+    setRaNukiHint(null)
     setInput('')
     setShaking(false)
     setBurstKey(0)
@@ -102,6 +109,7 @@ export const ConjugationPage: React.FC = () => {
         setIdx(0)
         setInput('')
         setChecked(null)
+        setRaNukiHint(null)
         setShaking(false)
         setBurstKey(0)
         setReward({ key: 0, label: '', tone: 'matcha' })
@@ -156,6 +164,8 @@ export const ConjugationPage: React.FC = () => {
   }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // Clear the ら抜き banner on any edit (including romaji-IME and off mode).
+    if (raNukiHint) setRaNukiHint(null)
     const raw = e.target.value
     const nativeComposing = Boolean((e.nativeEvent as InputEvent | undefined)?.isComposing)
     if (isComposingRef.current || nativeComposing || imeMode === 'off') {
@@ -177,6 +187,7 @@ export const ConjugationPage: React.FC = () => {
   const handleCompositionEnd = (e: React.CompositionEvent<HTMLInputElement>) => {
     isComposingRef.current = false
     const raw = e.currentTarget.value
+    if (raNukiHint) setRaNukiHint(null)
     if (imeMode === 'off') {
       setInput(raw)
       return
@@ -200,10 +211,14 @@ export const ConjugationPage: React.FC = () => {
     if (!finalAns) return
     setInput(finalAns)
 
-    const correct =
-      finalAns === current.answer_kana || finalAns === current.answer_kanji
-    setChecked({ correct })
+    const correct = isAcceptedConjugationAnswer(
+      finalAns,
+      current.answer_kana,
+      current.answer_kanji,
+    )
     if (correct) {
+      setRaNukiHint(null)
+      setChecked({ correct: true })
       const nextStreak = streak + 1
       const isNewBest =
         !celebratedBestInRunRef.current && nextStreak > bestStreak && nextStreak >= 3
@@ -226,21 +241,38 @@ export const ConjugationPage: React.FC = () => {
       if (isNewBest || isMilestone) {
         setBurstKey((k) => k + 1)
       }
-    } else {
-      setStreak(0)
-      celebratedBestInRunRef.current = false
-      playSfx('wrong')
-      cancelShakeAnimation()
-      setShaking(false)
-      shakeRafRef.current = window.requestAnimationFrame(() => {
-        shakeRafRef.current = null
-        setShaking(true)
-      })
-      shakeTimerRef.current = window.setTimeout(() => {
-        shakeTimerRef.current = null
-        setShaking(false)
-      }, 420)
+      return
     }
+
+    // Casual ら-dropped potential (見れる for 見られる): nudge without wrong SFX or streak reset.
+    // Passives like 怒られる also end in られる but never drop ら — gate on target_form.
+    if (
+      isRaNukiOfPotentialAnswer(
+        finalAns,
+        current.answer_kana,
+        current.answer_kanji,
+        current.target_form,
+      )
+    ) {
+      setRaNukiHint(raNukiNote(current.answer_kana, current.answer_kanji))
+      return
+    }
+
+    setRaNukiHint(null)
+    setChecked({ correct: false })
+    setStreak(0)
+    celebratedBestInRunRef.current = false
+    playSfx('wrong')
+    cancelShakeAnimation()
+    setShaking(false)
+    shakeRafRef.current = window.requestAnimationFrame(() => {
+      shakeRafRef.current = null
+      setShaking(true)
+    })
+    shakeTimerRef.current = window.setTimeout(() => {
+      shakeTimerRef.current = null
+      setShaking(false)
+    }, 420)
   }
 
   return (
@@ -471,6 +503,32 @@ export const ConjugationPage: React.FC = () => {
               </div>
             </div>
           </form>
+
+          {raNukiHint && !checked && (
+            <div
+              className="animate-fade-up flex w-full max-w-xl items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold"
+              style={{
+                backgroundColor: 'var(--accent-amber-soft)',
+                color: 'var(--accent-amber)',
+              }}
+            >
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5 shrink-0" />
+                <span>{raNukiHint}</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleNext}
+                className="btn-tactile flex shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold"
+                style={{
+                  backgroundColor: 'var(--accent-amber)',
+                  color: 'white',
+                }}
+              >
+                Continue <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
 
           {checked && (
             <div className="animate-fade-up flex w-full max-w-xl flex-col gap-3 text-left">

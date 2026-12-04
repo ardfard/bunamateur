@@ -1224,10 +1224,10 @@
             "plain-nonpast",
             "koto-ga-dekiru"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 82
         },
         {
@@ -1251,10 +1251,10 @@
             "i-adjective",
             "masu-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 84
         },
         {
@@ -3261,7 +3261,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 126,
+    "seed_slug_count": 128,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3343,9 +3343,11 @@
       "plain-nonpast",
       "plain-past",
       "position-nouns",
+      "potential",
       "sei-de",
       "shi-listing",
       "soshite-sorekara",
+      "sou-appearance",
       "sou-da-hearsay",
       "sugiru",
       "suki-jouzu",
