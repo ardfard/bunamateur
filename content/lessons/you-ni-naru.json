@@ -39,7 +39,7 @@
         "[読|よ]めなくなりました"
       ]
     ],
-    "note": "The verb before ようになる is plain dictionary form: [話|はな]せる, [飲|の]む, never ×[読|よ]めます. The full chunk is ようになる, with both よう and に: ×[話|はな]せるになりました and ×[泳|およ]げるようなりました leave pieces out. い-adjectives, な-adjectives, and nouns use くなる or になる instead (see なる): [上手|じょうず]になりました, not ×[上手|じょうず]ようになりました. A negative verb can also appear before ようになる ([食|た]べないようになりました, \"came to not eat\"), but for \"can no longer\" the usual form is なくなる: [読|よ]めなくなりました."
+    "note": "The verb before ようになる is plain dictionary form: [話|はな]せる, [飲|の]む, never the ます-form (×[読|よ]めますようになる). The full chunk is ようになる, with both よう and に: ×[話|はな]せるになりました and ×[泳|およ]げるようなりました leave pieces out. い-adjectives, な-adjectives, and nouns use くなる or になる instead (see なる): [上手|じょうず]になりました, not ×[上手|じょうず]ようになりました. A negative verb can also appear before ようになる ([食|た]べないようになりました, \"came to not eat\"), but for \"can no longer\" the usual form is なくなる: [読|よ]めなくなりました."
   },
   "explanation": "ようになる describes a change that happened gradually or by itself. It is most often used with potential verbs for new abilities: [日本語|にほんご]が[話|はな]せるようになりました means \"I have become able to speak Japanese.\" Put the plain dictionary form of the potential verb before ようになる. With an ordinary dictionary verb, it describes a new habit: [最近|さいきん]、コーヒーを[飲|の]むようになりました means \"Recently I've come to drink coffee.\" The past form なりました reports a change that has already happened, and なります looks ahead: [来月|らいげつ]には[泳|およ]げるようになりますよ. For the opposite change, \"can no longer,\" turn the potential into its ない-form and add なる: [小|ちい]さい[字|じ]が[読|よ]めなくなりました. Compare できます (a state: can do now) with できるようになりました (a change: became able). When the thing that changes is a noun or an adjective, use the pattern from なる instead: [上手|じょうず]になりました, [寒|さむ]くなりました.",
   "senses": [
@@ -114,9 +114,9 @@
       "other_slug": null,
       "label": "Habit vs ability with ようになる",
       "summary": "A dictionary verb gives a new habit. A potential verb gives a new ability.",
-      "ex_a_ruby": "[お酒|さけ]を[飲|の]むようになりました。",
+      "ex_a_ruby": "お[酒|さけ]を[飲|の]むようになりました。",
       "ex_a_en": "I've come to drink alcohol. (habit)",
-      "ex_b_ruby": "[お酒|さけ]が[飲|の]めるようになりました。",
+      "ex_b_ruby": "お[酒|さけ]が[飲|の]めるようになりました。",
       "ex_b_en": "I've become able to drink alcohol. (ability)"
     },
     {
@@ -242,7 +242,7 @@
     {
       "prompt": "Fix the mistake: [日本語|にほんご]が[上手|じょうず]ようになりました。",
       "options": [
-        "日本語が上手くなりました。",
+        "日本語が上手くになりました。",
         "日本語が上手になりました。",
         "日本語が上手なりました。"
       ],

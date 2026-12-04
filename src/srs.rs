@@ -358,6 +358,8 @@ const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("ようにしています", "ようにしている"),
     ("ようにします", "ようにする"),
     ("ようになりました", "ようになった"),
+    ("なくなりました", "なくなった"),
+    ("なくなります", "なくなる"),
     ("ことにしました", "ことにした"),
     ("ことにしています", "ことにしている"),
     ("ことにします", "ことにする"),
@@ -8941,5 +8943,126 @@ mod tests {
                 "{wrong} on {answer} should be listed in known_incorrect.json"
             );
         }
+    }
+
+    #[test]
+    fn test_unit11_review_round1_f1_embedded_potential_conjugation_errors() {
+        assert_seed_incorrect(
+            "you-ni-naru",
+            "書けるようになりました",
+            &[
+                "書けれるようになりました",
+                "書けられるようになりました",
+                "書かるようになりました",
+            ],
+        );
+        assert_seed_incorrect(
+            "you-ni-naru",
+            "読めなくなりました",
+            &[
+                "読めれなくなりました",
+                "読まれなくなりました",
+                "読みれなくなりました",
+            ],
+        );
+        almost_seed(
+            "you-ni-naru",
+            "書けるようになりました",
+            "書けるようになった",
+            "register",
+        );
+        // Multibyte tails after the marker never panic.
+        for input in ["書けれるようになりました😀", "読めれなくなりました😀"]
+        {
+            let _ = grade_seed_card("you-ni-naru", "書けるようになりました", input);
+            let _ = grade_seed_card("you-ni-naru", "読めなくなりました", input);
+        }
+    }
+
+    #[test]
+    fn test_unit11_review_round1_f2_non_potential_negative_on_nakunaru() {
+        assert_seed_incorrect(
+            "you-ni-naru",
+            "読めなくなりました",
+            &["読まなくなりました", "読みなくなりました"],
+        );
+        assert_direct_incorrect(
+            "食べられなくなりました",
+            "(verb in blank) polite past • became unable to eat",
+            &["食べなくなりました"],
+        );
+    }
+
+    #[test]
+    fn test_unit11_review_round1_f3_nakunaru_register_and_tense() {
+        let hint = almost_seed(
+            "you-ni-naru",
+            "読めなくなりました",
+            "読めなくなった",
+            "register",
+        );
+        assert!(hint.contains("register"), "{hint}");
+        almost_seed(
+            "you-ni-naru",
+            "読めなくなりました",
+            "読めなくなります",
+            "tense",
+        );
+        almost_direct(
+            "読めなくなった",
+            "(verb in blank) casual past • became unable to read",
+            "読めなくなりました",
+            "register",
+        );
+    }
+
+    #[test]
+    fn test_unit11_review_round1_f4_hearsay_i_with_stem_outside_blank() {
+        let hint = almost_seed("sou-appearance", "そうです", "いそうです", "synonym");
+        assert!(
+            hint.contains("Keeping い makes it hearsay") && hint.contains("drop い"),
+            "{hint}"
+        );
+        assert_seed_incorrect("sou-appearance", "そうです", &["なそうです"]);
+        assert_direct_incorrect("そうな", "(ending in blank) • looks", &["いそうな"]);
+        // On a hearsay card a stray い is not the appearance synonym.
+        assert!(!matches!(
+            grade_seed_card("sou-da-hearsay", "そうです", "いそうです"),
+            GradeOutcome::AlmostRight {
+                category: "synonym",
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn test_unit11_review_round1_f5_na_adj_appearance_on_hearsay_card() {
+        let hint = almost_direct(
+            "静かだそうです",
+            "polite hearsay • I heard it's quiet",
+            "静かそうです",
+            "synonym",
+        );
+        assert!(
+            hint.contains("静かそう") && hint.contains("looks"),
+            "{hint}"
+        );
+        assert_eq!(
+            grade_answer(
+                "学生そうです",
+                "学生だそうです",
+                &[],
+                "polite hearsay • I heard he is a student"
+            ),
+            GradeOutcome::Incorrect
+        );
+    }
+
+    #[test]
+    fn test_unit11_review_round1_f11_lexical_potential_seed_cards() {
+        almost_seed("potential", "見えません", "見られません", "synonym");
+        assert_seed_incorrect("potential", "見えません", &["見えられません"]);
+        almost_seed("potential", "聞けます", "聞こえます", "synonym");
+        assert_seed_incorrect("potential", "聞けます", &["聞かれます"]);
     }
 }

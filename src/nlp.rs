@@ -740,7 +740,8 @@ pub fn match_pattern_against_analysis(
                 && tokens
                     .get(idx + 1)
                     .is_none_or(|next| !is_shi_adjective_tail(next))
-                && allowed_prev_predicate(&tokens[idx - 1])
+                && (allowed_prev_predicate(&tokens[idx - 1])
+                    || is_shattered_i_adj_before(tokens, idx))
             {
                 return Some("し".to_string());
             }
@@ -2021,6 +2022,54 @@ fn is_sou_i_adj_full(prefix: &[char]) -> bool {
     })
 }
 
+/// ます-stem or potential stem before そう (ありそう, できそう, 行けそう) that the analyzer
+/// shatters into single-kana "other" tokens. A lone kana stem never counts, but a kanji
+/// plus one kana does.
+fn is_sou_kana_verb_stem(prefix: &[char]) -> bool {
+    (2..=4.min(prefix.len())).any(|n| {
+        let tail = &prefix[prefix.len() - n..];
+        if !tail[1..].iter().all(|c| is_hiragana(*c))
+            || !(is_hiragana(tail[0]) || is_kanji(tail[0]))
+        {
+            return false;
+        }
+        let stem: String = tail.iter().collect();
+        if is_ichidan_verb_dict(&format!("{stem}る")) {
+            return true;
+        }
+        let last = tail[n - 1];
+        let Some(u) = godan_stem_to_u(last) else {
+            return false;
+        };
+        let dict: String = tail[..n - 1].iter().chain(std::iter::once(&u)).collect();
+        is_godan_verb_dict(&dict)
+    })
+}
+
+fn godan_stem_to_u(c: char) -> Option<char> {
+    Some(match c {
+        'い' => 'う',
+        'き' => 'く',
+        'ぎ' => 'ぐ',
+        'し' => 'す',
+        'ち' => 'つ',
+        'に' => 'ぬ',
+        'び' => 'ぶ',
+        'み' => 'む',
+        'り' => 'る',
+        'え' => 'う',
+        'け' => 'く',
+        'げ' => 'ぐ',
+        'せ' => 'す',
+        'て' => 'つ',
+        'ね' => 'ぬ',
+        'べ' => 'ぶ',
+        'め' => 'む',
+        'れ' => 'る',
+        _ => return None,
+    })
+}
+
 /// Classify the そう at `tokens[start..end]` from the token (and kana prefix) before it.
 fn classify_sou(tokens: &[AnalyzedToken], start: usize, end: usize) -> SouClass {
     // そうじ (掃除) / そうだん (相談)
@@ -2093,6 +2142,8 @@ fn classify_sou(tokens: &[AnalyzedToken], start: usize, end: usize) -> SouClass 
                 SouClass::Appearance
             } else if prefix.last() == Some(&'い') && is_sou_i_adj_full(&prefix) {
                 SouClass::Hearsay
+            } else if prev.pos == "other" && is_sou_kana_verb_stem(&prefix) {
+                SouClass::Appearance
             } else {
                 SouClass::Neither
             }
@@ -2308,6 +2359,18 @@ fn match_you_ni_naru(tokens: &[AnalyzedToken]) -> Option<String> {
         }
     }
     None
+}
+
+/// い-adjective the lexicon lacks as one token (うれしい → う·れ·し·い) right before `tokens[idx]`.
+fn is_shattered_i_adj_before(tokens: &[AnalyzedToken], idx: usize) -> bool {
+    if tokens[idx - 1].pos != "other" || tokens[idx - 1].surface != "い" {
+        return false;
+    }
+    let prefix: Vec<char> = tokens[..idx]
+        .iter()
+        .flat_map(|t| t.surface.chars())
+        .collect();
+    is_sou_i_adj_full(&prefix)
 }
 
 /// Fragments that mean the し belongs to an い-adjective (くるしい / しく), not listing し.
@@ -2942,6 +3005,12 @@ fn lexicon_has_kind(surface: &str, kind: WordKind) -> bool {
     EMBEDDED_LEXICON
         .iter()
         .any(|e| e.kind == kind && e.reading == surface)
+}
+
+/// True when `surface` (kanji surface or kana reading) is a な-adjective stem in the
+/// embedded lexicon. Unlike `is_non_i_adj_word`, plain nouns do not qualify.
+pub fn is_na_adjective_dict(surface: &str) -> bool {
+    lexicon_has_kind(surface, WordKind::NaAdj)
 }
 
 /// True when `surface` is an ichidan verb dictionary form (kanji or kana reading).
@@ -9358,6 +9427,35 @@ mod tests {
             "😀わたしは学生です。",
         ] {
             miss("shi-listing", text);
+        }
+    }
+
+    #[test]
+    fn unit11_reader_n3_one_kana_sou_stems_and_ureshii_shi() {
+        let wk = WkSubjectLookup::default();
+        for (slug, text) in [
+            ("sou-appearance", "雨が降りそうです。"),
+            ("sou-appearance", "ありそうです。"),
+            ("sou-appearance", "今日中にできそうです。"),
+            ("sou-appearance", "明日は行けそうです。"),
+            ("shi-listing", "うれしいし、楽しいです。"),
+        ] {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                unit11_slug_hits(&wk, slug, text).is_some(),
+                "expected `{slug}` to tag `{text}` (tokens: {:?})",
+                analysis
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        }
+        for text in ["ありそうです。", "できそうです。", "行けそうです。"] {
+            assert!(
+                unit11_slug_hits(&wk, "sou-da-hearsay", text).is_none(),
+                "`{text}` is appearance, not hearsay"
+            );
         }
     }
 

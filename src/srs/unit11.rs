@@ -10,7 +10,8 @@ use super::{
     register_hint_user_polite, u_row_to_i,
 };
 use crate::nlp::{
-    is_godan_verb_dict, is_i_adjective_dict_form, is_ichidan_verb_dict, is_non_i_adj_word,
+    is_godan_verb_dict, is_i_adjective_dict_form, is_ichidan_verb_dict, is_na_adjective_dict,
+    is_non_i_adj_word,
 };
 
 fn last_char(s: &str) -> Option<char> {
@@ -269,7 +270,80 @@ pub(super) fn is_unit11_potential_form_error(
     }
     targets.iter().any(|t| {
         parse_potential(t).is_some_and(|p| wrong_potential_forms(&p).iter().any(|w| w == norm_in))
+            || embedded_potential_wrong_forms(t)
+                .iter()
+                .any(|w| w == norm_in && !targets.contains(w))
     })
+}
+
+/// Plain-negative hosts of the verb behind a potential (読め → 読ま / 読み; 食べられ → 食べ).
+/// Dropping the ability reading before なくなる changes the meaning, so these are wrong.
+fn plain_negative_hosts(p: &Pot<'_>) -> Vec<String> {
+    match p.kind {
+        PotKind::Ichidan => p
+            .stem
+            .strip_suffix("られ")
+            .map(|b| vec![b.to_string()])
+            .unwrap_or_default(),
+        PotKind::Kuru => p
+            .stem
+            .strip_suffix("られ")
+            .map(|h| vec![h.to_string()])
+            .unwrap_or_default(),
+        PotKind::Dekiru => p
+            .stem
+            .strip_suffix("でき")
+            .map(|pre| vec![format!("{pre}し")])
+            .unwrap_or_default(),
+        PotKind::Lexical => Vec::new(),
+        PotKind::Godan => {
+            let Some(c) = last_char(p.stem).and_then(e_to_u) else {
+                return Vec::new();
+            };
+            let pre = drop_last_char(p.stem);
+            [u_to_a(c), u_row_to_i(c)]
+                .into_iter()
+                .flatten()
+                .map(|k| format!("{pre}{k}"))
+                .collect()
+        }
+    }
+}
+
+/// Wrong inputs for a potential host embedded in a ようになる / なくなる target. The host
+/// before ようにな is a potential dictionary form (書ける); before なくな it is the
+/// potential-negative stem (読め + ない), so its wrong forms swap ない for なく.
+fn embedded_potential_wrong_forms(target: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    if let Some(idx) = target.find("ようにな") {
+        let (host, rest) = target.split_at(idx);
+        if let Some(p) = parse_potential(host) {
+            out.extend(
+                wrong_potential_forms(&p)
+                    .into_iter()
+                    .map(|w| format!("{w}{rest}")),
+            );
+        }
+    }
+    if let Some(idx) = target.find("なくな") {
+        let (host, rest) = target.split_at(idx);
+        if !host.is_empty()
+            && let Some(p) = parse_potential(&format!("{host}ない"))
+            && p.tail == "ない"
+        {
+            out.extend(
+                wrong_potential_forms(&p)
+                    .into_iter()
+                    .filter_map(|w| w.strip_suffix("ない").map(|stem| format!("{stem}{rest}"))),
+            );
+            out.extend(
+                plain_negative_hosts(&p)
+                    .into_iter()
+                    .map(|h| format!("{h}{rest}")),
+            );
+        }
+    }
+    out
 }
 
 /// ら抜き: 見れる for 見られる, これる for こられる. Ichidan / 来る potentials only.
@@ -567,6 +641,13 @@ fn appearance_hosts(plain_host: &str) -> Vec<String> {
             out.push(s);
         }
     };
+    if let Some(stem) = plain_host.strip_suffix('だ') {
+        // な-adj only: 静かだ → 静か. Nouns (学生だ) have no 'looks like' reading.
+        if is_na_adjective_dict(stem) {
+            push(stem.to_string());
+        }
+        return out;
+    }
     if let Some(p) = plain_host
         .strip_suffix("いい")
         .or_else(|| plain_host.strip_suffix("よい"))
@@ -628,7 +709,7 @@ enum SouVerdict {
 }
 
 /// `None` = this target is not a そう form (or input isn't), so it says nothing.
-fn sou_verdict(norm_in: &str, target: &str) -> Option<SouVerdict> {
+fn sou_verdict(norm_in: &str, target: &str, hearsay_card: bool) -> Option<SouVerdict> {
     let (ih, it) = split_sou(norm_in)?;
     let (th, tt) = split_sou(target)?;
     let ic = classify_sou_tail(it);
@@ -645,6 +726,18 @@ fn sou_verdict(norm_in: &str, target: &str) -> Option<SouVerdict> {
         // Host outside the blank. A retyped plain い-adj い (×高いそうな) before a connector.
         if ih == "い" && is_connector(tc) {
             return Some(SouVerdict::Incorrect);
+        }
+        // ×なそうです: neither い nor な can follow an い-adj stem.
+        if ih == "な" {
+            return Some(SouVerdict::Incorrect);
+        }
+        // 優し|いそうです: keeping the い turns 'looks kind' into hearsay. Only on a card
+        // that cues appearance; on a hearsay card a stray い is just a typo.
+        if ih == "い" && !hearsay_card {
+            return Some(SouVerdict::Synonym(
+                "Keeping い makes it hearsay ('I hear that…'). For 'looks …', drop い: …そう."
+                    .to_string(),
+            ));
         }
         return Some(SouVerdict::Neutral);
     }
@@ -685,12 +778,12 @@ enum SouCombined {
     Synonym(String),
 }
 
-fn sou_combined(norm_in: &str, targets: &[String]) -> SouCombined {
+fn sou_combined(norm_in: &str, targets: &[String], hearsay_card: bool) -> SouCombined {
     let mut incorrect = false;
     let mut neutral = false;
     let mut synonym: Option<String> = None;
     for t in targets {
-        match sou_verdict(norm_in, t) {
+        match sou_verdict(norm_in, t, hearsay_card) {
             Some(SouVerdict::Synonym(h)) => {
                 synonym.get_or_insert(h);
             }
@@ -708,8 +801,16 @@ fn sou_combined(norm_in: &str, targets: &[String]) -> SouCombined {
     }
 }
 
-pub(super) fn is_unit11_sou_error(norm_in: &str, targets: &[String]) -> bool {
-    matches!(sou_combined(norm_in, targets), SouCombined::Incorrect)
+/// Hearsay cards cue 'hear' / 'heard' / 'hearsay'; appearance cards cue 'looks'.
+fn hearsay_cue(hint: &str) -> bool {
+    hint.to_ascii_lowercase().contains("hear")
+}
+
+pub(super) fn is_unit11_sou_error(norm_in: &str, targets: &[String], hint: &str) -> bool {
+    matches!(
+        sou_combined(norm_in, targets, hearsay_cue(hint)),
+        SouCombined::Incorrect
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -794,7 +895,7 @@ fn shi_register_hint(norm_in: &str, targets: &[String]) -> Option<String> {
 pub(super) fn is_unit11_structural_error(norm_in: &str, targets: &[String], hint: &str) -> bool {
     is_unit11_potential_form_error(norm_in, targets, hint)
         || is_unit11_you_ni_naru_error(norm_in, targets)
-        || is_unit11_sou_error(norm_in, targets)
+        || is_unit11_sou_error(norm_in, targets, hint)
         || is_unit11_te_miru_error(norm_in, targets)
         || is_unit11_shi_listing_error(norm_in, targets)
 }
@@ -819,7 +920,7 @@ pub(super) fn try_unit11_near_miss(
     if let Some(h) = you_ni_naru_nakunaru_hint(norm_in, targets) {
         return Some((h, "synonym"));
     }
-    if let SouCombined::Synonym(h) = sou_combined(norm_in, targets) {
+    if let SouCombined::Synonym(h) = sou_combined(norm_in, targets, hearsay_cue(hint)) {
         return Some((h, "synonym"));
     }
     if let Some(h) = te_miru_kanji_hint(norm_in, targets) {

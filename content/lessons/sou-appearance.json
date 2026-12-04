@@ -39,7 +39,7 @@
         "[高|たか]そうです / [楽|たの]しそうでした / [高|たか]そうな[時計|とけい] / [楽|たの]しそうに[遊|あそ]ぶ"
       ]
     ],
-    "note": "そう behaves like a な-adjective: そうです, そうでした, そうな + noun, そうに + verb. Do not put な or い before it: ×[静|しず]かなそう, ×[高|たか]いそう. Keeping the い ([高|たか]いそう, おいしいそう) turns it into hearsay. This そう does not attach to nouns, so there is no ×[学生|がくせい]そう for \"looks like a student\"."
+    "note": "そう behaves like a な-adjective: そうです, そうでした, そうな + noun, そうに + verb. Do not put な before it: ×[静|しず]かなそう. Keeping the い ([高|たか]いそう, おいしいそう) turns it into hearsay. This そう does not attach to nouns, so there is no ×[学生|がくせい]そう for \"looks like a student\"."
   },
   "explanation": "そう after a stem says how something looks to you right now, based on what you can see or sense. このケーキはおいしそうです means \"this cake looks delicious\", and you have not tasted it yet. With a verb it says something looks about to happen: [雨|あめ]が[降|ふ]りそうです \"it looks like it is going to rain\", カップが[落|お]ちそうです \"the cup looks like it will fall\". Drop い from い-adjectives ([高|たか]い → [高|たか]そう) and use the bare stem of な-adjectives ([元気|げんき]そう). いい and ない are irregular: よさそう and なさそう. Negative い-adjectives follow ない, so おいしくない becomes おいしくなさそう. After そう it conjugates like a な-adjective: そうです, そうでした, そうな + noun ([高|たか]そうな[時計|とけい]), そうに + verb ([楽|たの]しそうに[遊|あそ]んでいます). This pattern does not attach to nouns. \"Looks like a student\" is a different pattern that comes later (みたい, らしい). かわいそう is a fixed word meaning \"pitiful, poor thing\", not \"looks cute\"; for cute, use かわいい. The hearsay pattern is easy to mix up because it ends in the same sound, but it attaches to the full plain form: [雨|あめ]が[降|ふ]りそうです \"it looks like rain\" vs [雨|あめ]が[降|ふ]るそうです \"I heard it will rain\"; おいしそうです \"looks tasty\" vs おいしいそうです \"I heard it is tasty\"; よさそうです \"looks good\" vs いいそうです \"I heard it is good\".",
   "senses": [
@@ -89,7 +89,7 @@
     {
       "wrong_ruby": "それは[高|たか]いそうな[時計|とけい]ですね。",
       "right_ruby": "それは[高|たか]そうな[時計|とけい]ですね。",
-      "why": "い-adjectives drop い before appearance そう: 高そう, not ×高いそう."
+      "why": "い-adjectives drop い before appearance そう: 高そうな. 高いそう is hearsay, and hearsay has no そうな form."
     },
     {
       "wrong_ruby": "[元気|げんき]なそうですね。",
@@ -104,8 +104,8 @@
       "summary": "ます-stem + そう is your own impression. Dictionary form + そうだ reports what you heard.",
       "ex_a_ruby": "[空|そら]が[暗|くら]いです。[雨|あめ]が[降|ふ]りそうです。",
       "ex_a_en": "The sky is dark. It looks like it will rain. (my impression)",
-      "ex_b_ruby": "[天気予報|てんきよほう]によると、[雨|あめ]が[降|ふ]るそうです。",
-      "ex_b_en": "According to the forecast, I heard it will rain. (hearsay)"
+      "ex_b_ruby": "[天気予報|てんきよほう]で[聞|き]きました。[雨|あめ]が[降|ふ]るそうです。",
+      "ex_b_en": "I heard from the weather forecast that it will rain. (hearsay)"
     },
     {
       "other_slug": null,
@@ -261,7 +261,7 @@
       "why": "Before a verb, そう takes に: 楽しそうに遊んでいます."
     },
     {
-      "prompt": "[田中|たなか]さんは[元気|げんき]（　）ですね。",
+      "prompt": "[田中|たなか]さんは[元気|げんき]（　）ですね。 (He looks well.)",
       "options": [
         "そう",
         "なそう",
