@@ -2121,6 +2121,194 @@
           "correct": "およぐのがすき"
         }
       ]
+    },
+    {
+      "label": "Unit 11 potential: double potential (…れれる), passive-shaped godan (帰られる), 来る mis-stems (きられる / くられる) — 1-char edits of the real potential cards.",
+      "pairs": [
+        {
+          "wrong": "食べられれますか",
+          "correct": "食べられますか"
+        },
+        {
+          "wrong": "たべられれますか",
+          "correct": "たべられますか"
+        },
+        {
+          "wrong": "食べられれない",
+          "correct": "食べられない"
+        },
+        {
+          "wrong": "たべられれない",
+          "correct": "たべられない"
+        },
+        {
+          "wrong": "くられますか",
+          "correct": "来られますか"
+        },
+        {
+          "wrong": "きられますか",
+          "correct": "来られますか"
+        },
+        {
+          "wrong": "来られれますか",
+          "correct": "来られますか"
+        },
+        {
+          "wrong": "こられれますか",
+          "correct": "来られますか"
+        },
+        {
+          "wrong": "くられますか",
+          "correct": "こられますか"
+        },
+        {
+          "wrong": "きられますか",
+          "correct": "こられますか"
+        },
+        {
+          "wrong": "こられれますか",
+          "correct": "こられますか"
+        },
+        {
+          "wrong": "できれます",
+          "correct": "できます"
+        },
+        {
+          "wrong": "帰られますか",
+          "correct": "帰れますか"
+        },
+        {
+          "wrong": "帰れれますか",
+          "correct": "帰れますか"
+        },
+        {
+          "wrong": "かえられますか",
+          "correct": "かえれますか"
+        },
+        {
+          "wrong": "かえれれますか",
+          "correct": "かえれますか"
+        },
+        {
+          "wrong": "読めれません",
+          "correct": "読めません"
+        },
+        {
+          "wrong": "よめれません",
+          "correct": "よめません"
+        },
+        {
+          "wrong": "話せれます",
+          "correct": "話せます"
+        },
+        {
+          "wrong": "はなせれます",
+          "correct": "はなせます"
+        },
+        {
+          "wrong": "走られる",
+          "correct": "走れる"
+        },
+        {
+          "wrong": "走れれる",
+          "correct": "走れる"
+        },
+        {
+          "wrong": "はしられる",
+          "correct": "はしれる"
+        },
+        {
+          "wrong": "はしれれる",
+          "correct": "はしれる"
+        }
+      ]
+    },
+    {
+      "label": "Unit 11 そう (appearance): stem host only — ×よそう / ×いさそう / ×なそう / ×おいしさそう / ×降りるそう / connector ×割れそうな (hearsay 降るそう and the い-adj forms are synonym near-misses, not here).",
+      "pairs": [
+        {
+          "wrong": "よそうですね",
+          "correct": "よさそうですね"
+        },
+        {
+          "wrong": "いさそうですね",
+          "correct": "よさそうですね"
+        },
+        {
+          "wrong": "いいさそうですね",
+          "correct": "よさそうですね"
+        },
+        {
+          "wrong": "なそうですね",
+          "correct": "なさそうですね"
+        },
+        {
+          "wrong": "おいしさそうですね",
+          "correct": "おいしそうですね"
+        },
+        {
+          "wrong": "降りるそうです",
+          "correct": "降りそうです"
+        },
+        {
+          "wrong": "ふりるそうです",
+          "correct": "ふりそうです"
+        },
+        {
+          "wrong": "割れそうな",
+          "correct": "割れそうだ"
+        },
+        {
+          "wrong": "われそうな",
+          "correct": "われそうだ"
+        }
+      ]
+    },
+    {
+      "label": "Unit 11 てみる: dictionary leftover before みる (×食べるみます) and wrong て/ん boundary (×読んてみたいです).",
+      "pairs": [
+        {
+          "wrong": "食べるみます",
+          "correct": "食べてみます"
+        },
+        {
+          "wrong": "たべるみます",
+          "correct": "たべてみます"
+        },
+        {
+          "wrong": "読んてみたいです",
+          "correct": "読んでみたいです"
+        },
+        {
+          "wrong": "よんてみたいです",
+          "correct": "よんでみたいです"
+        }
+      ]
+    },
+    {
+      "label": "Unit 11 ようになる: ×ようなる (missing に) — ようになりました ↔ ようになった is register, not here.",
+      "pairs": [
+        {
+          "wrong": "書けるようなりました",
+          "correct": "書けるようになりました"
+        },
+        {
+          "wrong": "かけるようなりました",
+          "correct": "かけるようになりました"
+        },
+        {
+          "wrong": "ようなりました",
+          "correct": "ようになりました"
+        },
+        {
+          "wrong": "ようなった",
+          "correct": "ようになった"
+        },
+        {
+          "wrong": "ようなり",
+          "correct": "ようになり"
+        }
+      ]
     }
   ]
 }

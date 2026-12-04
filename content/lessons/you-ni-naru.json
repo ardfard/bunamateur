@@ -1,0 +1,282 @@
+{
+  "meaning": "come to (be able to) · gradual change",
+  "gist": "A verb + ようになる says a change has come about over time. With a potential verb it means \"became able to\": [話|はな]せるようになりました. With an ordinary verb it means a new habit has formed: [飲|の]むようになりました. For \"can no longer,\" use the negative [読|よ]めなくなりました. The verb before ようになる is plain dictionary form, never ます-form.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Potential verb",
+        "potential dictionary + ようになる",
+        "[日本語|にほんご]が[話|はな]せるようになりました"
+      ],
+      [
+        "Dictionary verb (habit)",
+        "V dictionary + ようになる",
+        "コーヒーを[飲|の]むようになりました"
+      ],
+      [
+        "できる",
+        "できる + ようになる",
+        "[運転|うんてん]できるようになりました"
+      ],
+      [
+        "Question",
+        "ようになりましたか",
+        "[漢字|かんじ]が[読|よ]めるようになりましたか"
+      ],
+      [
+        "Future change",
+        "ようになります",
+        "[来月|らいげつ]には[泳|およ]げるようになりますよ"
+      ],
+      [
+        "No longer",
+        "potential ない-form + なる",
+        "[読|よ]めなくなりました"
+      ]
+    ],
+    "note": "The verb before ようになる is plain dictionary form: [話|はな]せる, [飲|の]む, never ×[読|よ]めます. The full chunk is ようになる, with both よう and に: ×[話|はな]せるになりました and ×[泳|およ]げるようなりました leave pieces out. い-adjectives, な-adjectives, and nouns use くなる or になる instead (see なる): [上手|じょうず]になりました, not ×[上手|じょうず]ようになりました. A negative verb can also appear before ようになる ([食|た]べないようになりました, \"came to not eat\"), but for \"can no longer\" the usual form is なくなる: [読|よ]めなくなりました."
+  },
+  "explanation": "ようになる describes a change that happened gradually or by itself. It is most often used with potential verbs for new abilities: [日本語|にほんご]が[話|はな]せるようになりました means \"I have become able to speak Japanese.\" Put the plain dictionary form of the potential verb before ようになる. With an ordinary dictionary verb, it describes a new habit: [最近|さいきん]、コーヒーを[飲|の]むようになりました means \"Recently I've come to drink coffee.\" The past form なりました reports a change that has already happened, and なります looks ahead: [来月|らいげつ]には[泳|およ]げるようになりますよ. For the opposite change, \"can no longer,\" turn the potential into its ない-form and add なる: [小|ちい]さい[字|じ]が[読|よ]めなくなりました. Compare できます (a state: can do now) with できるようになりました (a change: became able). When the thing that changes is a noun or an adjective, use the pattern from なる instead: [上手|じょうず]になりました, [寒|さむ]くなりました.",
+  "senses": [
+    {
+      "label": "Newly able",
+      "body": "A skill you could not do before, and now can.",
+      "example_ruby": "[日本語|にほんご]で[電話|でんわ]ができるようになりました。",
+      "example_en": "I've become able to make phone calls in Japanese."
+    },
+    {
+      "label": "New habit",
+      "body": "A dictionary verb that has become part of your routine.",
+      "example_ruby": "[最近|さいきん]、コーヒーを[飲|の]むようになりました。",
+      "example_en": "Recently I've come to drink coffee."
+    },
+    {
+      "label": "Change after a new situation",
+      "body": "Something shifted because circumstances changed.",
+      "example_ruby": "[日本|にほん]に[来|き]て、[納豆|なっとう]が[食|た]べられるようになりました。",
+      "example_en": "After coming to Japan, I became able to eat natto."
+    },
+    {
+      "label": "No longer able",
+      "body": "Use なくなる for the ability that has gone away.",
+      "example_ruby": "[目|め]が[悪|わる]くなって、[小|ちい]さい[字|じ]が[読|よ]めなくなりました。",
+      "example_en": "My eyesight got worse, and I can no longer read small print."
+    }
+  ],
+  "register_context": "ようになりました is neutral-polite and common in everyday talk, school, and work. In plain speech it becomes ようになった. Learners often use it to report progress: [日本語|にほんご]が[話|はな]せるようになりました. Questions like [漢字|かんじ]が[読|よ]めるようになりましたか invite someone to report their progress. With a verb that is not potential, it is a quiet way to say a habit has appeared by itself. If you are describing something you are doing on purpose, that is a different pattern ようにする, which comes in a later unit.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[日本語|にほんご]が[話|はな]せるになりました。",
+      "right_ruby": "[日本語|にほんご]が[話|はな]せるようになりました。",
+      "why": "ようになる is a fixed chunk. A verb needs よう before になる."
+    },
+    {
+      "wrong_ruby": "[漢字|かんじ]が[読|よ]めますようになりました。",
+      "right_ruby": "[漢字|かんじ]が[読|よ]めるようになりました。",
+      "why": "Use the plain dictionary form before ようになる, not the ます-form."
+    },
+    {
+      "wrong_ruby": "[日本語|にほんご]が[上手|じょうず]ようになりました。",
+      "right_ruby": "[日本語|にほんご]が[上手|じょうず]になりました。",
+      "why": "じょうず is a な-adjective, so it takes になる directly. ようになる is for verbs."
+    },
+    {
+      "wrong_ruby": "[泳|およ]げるようなりました。",
+      "right_ruby": "[泳|およ]げるようになりました。",
+      "why": "The に is required: ようになる. Do not drop it."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "naru",
+      "label": "ようになる vs になる / くなる",
+      "summary": "Nouns and adjectives take になる / くなる. Verbs take ようになる.",
+      "ex_a_ruby": "[日本語|にほんご]が[上手|じょうず]になりました。",
+      "ex_a_en": "My Japanese has gotten good. (na-adjective + になる)",
+      "ex_b_ruby": "[日本語|にほんご]が[話|はな]せるようになりました。",
+      "ex_b_en": "I've become able to speak Japanese. (verb + ようになる)"
+    },
+    {
+      "other_slug": null,
+      "label": "できる vs できるようになる",
+      "summary": "できる describes what you can do now. できるようになる reports that you became able.",
+      "ex_a_ruby": "[私|わたし]は[泳|およ]げます。",
+      "ex_a_en": "I can swim. (state)",
+      "ex_b_ruby": "[私|わたし]は[泳|およ]げるようになりました。",
+      "ex_b_en": "I've become able to swim. (change)"
+    },
+    {
+      "other_slug": null,
+      "label": "Habit vs ability with ようになる",
+      "summary": "A dictionary verb gives a new habit. A potential verb gives a new ability.",
+      "ex_a_ruby": "[お酒|さけ]を[飲|の]むようになりました。",
+      "ex_a_en": "I've come to drink alcohol. (habit)",
+      "ex_b_ruby": "[お酒|さけ]が[飲|の]めるようになりました。",
+      "ex_b_en": "I've become able to drink alcohol. (ability)"
+    },
+    {
+      "other_slug": null,
+      "label": "ようになる vs ようにする (preview)",
+      "summary": "ようになる describes a change that came about. ようにする is about making an effort, and it is covered in Unit 17.",
+      "ex_a_ruby": "[毎日|まいにち][野菜|やさい]を[食|た]べるようになりました。",
+      "ex_a_en": "I've come to eat vegetables every day. (a change happened)",
+      "ex_b_ruby": "[毎日|まいにち][野菜|やさい]を[食|た]べるようにしています。",
+      "ex_b_en": "I make a point of eating vegetables every day. (deliberate effort)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[日本語|にほんご]が[話|はな]せるようになりました。",
+      "english": "I've become able to speak Japanese.",
+      "note": "potential + ようになりました"
+    },
+    {
+      "ruby": "[最近|さいきん]、コーヒーを[飲|の]むようになりました。",
+      "english": "Recently I've come to drink coffee.",
+      "note": "habit"
+    },
+    {
+      "ruby": "[来月|らいげつ]には、[泳|およ]げるようになりますよ。",
+      "english": "Next month you'll be able to swim.",
+      "note": "future · ようになります"
+    },
+    {
+      "ruby": "[車|くるま]が[運転|うんてん]できるようになりました。",
+      "english": "I've become able to drive a car.",
+      "note": "できる + ようになる"
+    },
+    {
+      "ruby": "[子供|こども]は[自分|じぶん]で[服|ふく]が[着|き]られるようになりました。",
+      "english": "The child has become able to put on clothes by themselves.",
+      "note": "る-verb potential"
+    },
+    {
+      "ruby": "[目|め]が[悪|わる]くなって、[小|ちい]さい[字|じ]が[読|よ]めなくなりました。",
+      "english": "My eyesight got worse, and I can no longer read small print.",
+      "note": "no longer · なくなる"
+    },
+    {
+      "ruby": "[毎日|まいにち][練習|れんしゅう]したので、ピアノが[弾|ひ]けるようになりました。",
+      "english": "I practiced every day, so I've become able to play the piano.",
+      "note": "effort leads to ability"
+    },
+    {
+      "ruby": "[日本|にほん]に[来|き]て、[納豆|なっとう]が[食|た]べられるようになりました。",
+      "english": "After coming to Japan, I became able to eat natto.",
+      "note": "change after a new situation"
+    },
+    {
+      "ruby": "[最近|さいきん]、[毎朝|まいあさ][走|はし]るようになりました。",
+      "english": "Recently I've started running every morning.",
+      "note": "new habit"
+    },
+    {
+      "ruby": "[二年|にねん][勉強|べんきょう]して、[日本語|にほんご]の[新聞|しんぶん]が[読|よ]めるようになりました。",
+      "english": "After studying for two years, I've become able to read Japanese newspapers.",
+      "note": "gradual progress"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[日本語|にほんご]が[上手|じょうず]になりましたね。",
+      "english": "Your Japanese has gotten good."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ありがとうございます。[最近|さいきん]、やっと[新聞|しんぶん]が[読|よ]めるようになりました。",
+      "english": "Thank you. Recently I've finally become able to read the newspaper."
+    },
+    {
+      "speaker": "A",
+      "ruby": "すごいですね。[漢字|かんじ]も[書|か]けますか。",
+      "english": "That's great. Can you write kanji too?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[少|すこ]し[書|か]けるようになりました。でも、まだ[難|むずか]しいです。",
+      "english": "I've become able to write a little. But it's still difficult."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[毎日|まいにち][勉強|べんきょう]していますから、すぐ[上手|じょうず]になりますよ。",
+      "english": "You study every day, so you'll get good soon."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[日本語|にほんご]が（　）。 (I've become able to speak Japanese.)",
+      "options": [
+        "話せるになりました",
+        "話せるようになりました",
+        "話せますようになりました"
+      ],
+      "answer_idx": 1,
+      "why": "Plain potential + ようになりました. Both よう and に are needed."
+    },
+    {
+      "prompt": "コーヒーを（　）。 (I've come to drink coffee.)",
+      "options": [
+        "飲むようになりました",
+        "飲むになりました",
+        "飲むようなりました"
+      ],
+      "answer_idx": 0,
+      "why": "Dictionary verb + ようになりました describes a new habit."
+    },
+    {
+      "prompt": "[小|ちい]さい[字|じ]が（　）。 (I can no longer read small print.)",
+      "options": [
+        "読めるようになりました",
+        "読めますようになりました",
+        "読めなくなりました"
+      ],
+      "answer_idx": 2,
+      "why": "For \"can no longer,\" use the ない-form + なる: 読めなくなりました."
+    },
+    {
+      "prompt": "Fix the mistake: [日本語|にほんご]が[上手|じょうず]ようになりました。",
+      "options": [
+        "日本語が上手くなりました。",
+        "日本語が上手になりました。",
+        "日本語が上手なりました。"
+      ],
+      "answer_idx": 1,
+      "why": "上手 is a な-adjective, so it takes に + なる: 上手になりました."
+    },
+    {
+      "prompt": "Which says \"I became able to swim\" (a change)?",
+      "options": [
+        "泳げるようになりました。",
+        "泳げます。",
+        "泳ぎます。"
+      ],
+      "answer_idx": 0,
+      "why": "ようになりました reports a change. 泳げます only states the current ability."
+    },
+    {
+      "prompt": "Fix the mistake: [泳|およ]げるようなりました。",
+      "options": [
+        "泳げるようくなりました。",
+        "泳げるようにありました。",
+        "泳げるようになりました。"
+      ],
+      "answer_idx": 2,
+      "why": "The に is required: ようになりました."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "potential"
+    ],
+    "next": [
+      "you-ni-suru"
+    ]
+  },
+  "lesson_version": 2
+}

@@ -1,0 +1,284 @@
+{
+  "meaning": "looks like · looks as if it is about to",
+  "gist": "Stem + そう describes how something looks to you from what you can see: このケーキはおいしそうです \"this cake looks delicious\", [雨|あめ]が[降|ふ]りそうです \"it looks like rain\". Verbs use the ます-stem ([降|ふ]り + そう). い-adjectives drop い ([高|たか]い → [高|たか]そう), and な-adjectives use the bare stem ([元気|げんき]そう). Two irregulars: いい → よさそう, ない → なさそう. It is your own impression, not something you heard.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb",
+        "ます-stem + そう",
+        "[降|ふ]りそう / [落|お]ちそう / [泣|な]きそう"
+      ],
+      [
+        "い-adjective",
+        "drop い + そう",
+        "[高|たか]い → [高|たか]そう / おいしい → おいしそう / [楽|たの]しい → [楽|たの]しそう"
+      ],
+      [
+        "Irregular い-adjectives",
+        "いい → よさそう · ない → なさそう",
+        "[天気|てんき]がよさそう / [時間|じかん]がなさそう"
+      ],
+      [
+        "Negative い-adjective",
+        "〜くない → 〜くなさそう",
+        "おいしくなさそう / [難|むずか]しくなさそう"
+      ],
+      [
+        "な-adjective",
+        "stem + そう (no な)",
+        "[元気|げんき]そう / [便利|べんり]そう / [静|しず]かそう"
+      ],
+      [
+        "After そう",
+        "そうです / そうでした / そうな + N / そうに + V",
+        "[高|たか]そうです / [楽|たの]しそうでした / [高|たか]そうな[時計|とけい] / [楽|たの]しそうに[遊|あそ]ぶ"
+      ]
+    ],
+    "note": "そう behaves like a な-adjective: そうです, そうでした, そうな + noun, そうに + verb. Do not put な or い before it: ×[静|しず]かなそう, ×[高|たか]いそう. Keeping the い ([高|たか]いそう, おいしいそう) turns it into hearsay. This そう does not attach to nouns, so there is no ×[学生|がくせい]そう for \"looks like a student\"."
+  },
+  "explanation": "そう after a stem says how something looks to you right now, based on what you can see or sense. このケーキはおいしそうです means \"this cake looks delicious\", and you have not tasted it yet. With a verb it says something looks about to happen: [雨|あめ]が[降|ふ]りそうです \"it looks like it is going to rain\", カップが[落|お]ちそうです \"the cup looks like it will fall\". Drop い from い-adjectives ([高|たか]い → [高|たか]そう) and use the bare stem of な-adjectives ([元気|げんき]そう). いい and ない are irregular: よさそう and なさそう. Negative い-adjectives follow ない, so おいしくない becomes おいしくなさそう. After そう it conjugates like a な-adjective: そうです, そうでした, そうな + noun ([高|たか]そうな[時計|とけい]), そうに + verb ([楽|たの]しそうに[遊|あそ]んでいます). This pattern does not attach to nouns. \"Looks like a student\" is a different pattern that comes later (みたい, らしい). かわいそう is a fixed word meaning \"pitiful, poor thing\", not \"looks cute\"; for cute, use かわいい. The hearsay pattern is easy to mix up because it ends in the same sound, but it attaches to the full plain form: [雨|あめ]が[降|ふ]りそうです \"it looks like rain\" vs [雨|あめ]が[降|ふ]るそうです \"I heard it will rain\"; おいしそうです \"looks tasty\" vs おいしいそうです \"I heard it is tasty\"; よさそうです \"looks good\" vs いいそうです \"I heard it is good\".",
+  "senses": [
+    {
+      "label": "Looks like (adjective impression)",
+      "body": "い-adjective: drop い. な-adjective: bare stem. You judge by sight, before tasting or trying.",
+      "example_ruby": "このケーキはおいしそうです。",
+      "example_en": "This cake looks delicious."
+    },
+    {
+      "label": "Looks about to happen (verb)",
+      "body": "ます-stem + そう says the event looks close. Also: カップが[落|お]ちそうです。",
+      "example_ruby": "[雨|あめ]が[降|ふ]りそうです。",
+      "example_en": "It looks like it is going to rain."
+    },
+    {
+      "label": "よさそう / なさそう",
+      "body": "いい and ない are irregular. Negative い-adjectives follow ない: おいしくなさそう, [難|むずか]しくなさそう.",
+      "example_ruby": "[今日|きょう]は[時間|じかん]がなさそうです。",
+      "example_en": "It looks like there is no time today."
+    },
+    {
+      "label": "そうな + noun / そうに + verb",
+      "body": "そう takes な before a noun and に before a verb, like a な-adjective.",
+      "example_ruby": "それは[高|たか]そうな[時計|とけい]ですね。",
+      "example_en": "That looks like an expensive watch."
+    },
+    {
+      "label": "Impression of a person or thing (な-adjective)",
+      "body": "The bare stem + そう gives a quick read of how someone or something seems.",
+      "example_ruby": "この[店|みせ]は[便利|べんり]そうです。",
+      "example_en": "This shop looks convenient."
+    }
+  ],
+  "register_context": "そうです is neutral-polite and そうだ is casual. A bare reaction like おいしそう！ is very common before you eat. After tasting, say おいしい, not おいしそう. For other people's moods, [楽|たの]しそう, [元気|げんき]そう and [眠|ねむ]そう are natural because you read them from outside. For your own feelings, use the plain adjective instead.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[静|しず]かなそうな[部屋|へや]ですね。",
+      "right_ruby": "[静|しず]かそうな[部屋|へや]ですね。",
+      "why": "な-adjectives use the bare stem before そう. Do not keep な: 静かそう, not ×静かなそう."
+    },
+    {
+      "wrong_ruby": "おいしいそうなケーキですね。",
+      "right_ruby": "おいしそうなケーキですね。",
+      "why": "For appearance, drop い: おいしそう. Keeping い (おいしいそう) is hearsay and cannot take な here."
+    },
+    {
+      "wrong_ruby": "それは[高|たか]いそうな[時計|とけい]ですね。",
+      "right_ruby": "それは[高|たか]そうな[時計|とけい]ですね。",
+      "why": "い-adjectives drop い before appearance そう: 高そう, not ×高いそう."
+    },
+    {
+      "wrong_ruby": "[元気|げんき]なそうですね。",
+      "right_ruby": "[元気|げんき]そうですね。",
+      "why": "な-adjective stem + そう with no な: 元気そう, not ×元気なそう."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "sou-da-hearsay",
+      "label": "降りそうです vs 降るそうです",
+      "summary": "ます-stem + そう is your own impression. Dictionary form + そうだ reports what you heard.",
+      "ex_a_ruby": "[空|そら]が[暗|くら]いです。[雨|あめ]が[降|ふ]りそうです。",
+      "ex_a_en": "The sky is dark. It looks like it will rain. (my impression)",
+      "ex_b_ruby": "[天気予報|てんきよほう]によると、[雨|あめ]が[降|ふ]るそうです。",
+      "ex_b_en": "According to the forecast, I heard it will rain. (hearsay)"
+    },
+    {
+      "other_slug": null,
+      "label": "おいしそうです vs おいしいそうです",
+      "summary": "Drop い for appearance. Keep い for hearsay.",
+      "ex_a_ruby": "あのケーキはおいしそうです。",
+      "ex_a_en": "That cake looks delicious. (appearance)",
+      "ex_b_ruby": "あのケーキはおいしいそうです。",
+      "ex_b_en": "I heard that cake is delicious. (hearsay)"
+    },
+    {
+      "other_slug": null,
+      "label": "よさそう vs いいそう",
+      "summary": "いい becomes よさそう for appearance. いいそう keeps the full form and is hearsay.",
+      "ex_a_ruby": "あの[店|みせ]はよさそうです。",
+      "ex_a_en": "That shop looks nice. (appearance)",
+      "ex_b_ruby": "あの[店|みせ]はいいそうです。",
+      "ex_b_en": "I heard that shop is good. (hearsay)"
+    },
+    {
+      "other_slug": null,
+      "label": "Plain adjective vs そう",
+      "summary": "A plain adjective states what you know. そう guesses from how it looks.",
+      "ex_a_ruby": "このケーキはおいしいです。",
+      "ex_a_en": "This cake is delicious. (I have tried it)",
+      "ex_b_ruby": "このケーキはおいしそうです。",
+      "ex_b_en": "This cake looks delicious. (judging by sight)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "このケーキはおいしそうです。",
+      "english": "This cake looks delicious.",
+      "note": "い-adj · appearance"
+    },
+    {
+      "ruby": "[雨|あめ]が[降|ふ]りそうです。",
+      "english": "It looks like it is going to rain.",
+      "note": "verb stem · imminent"
+    },
+    {
+      "ruby": "この[部屋|へや]はよさそうですね。",
+      "english": "This room looks nice.",
+      "note": "いい → よさそう"
+    },
+    {
+      "ruby": "[今日|きょう]は[宿題|しゅくだい]がなさそうです。",
+      "english": "It looks like there is no homework today.",
+      "note": "ない → なさそう"
+    },
+    {
+      "ruby": "それは[高|たか]そうな[時計|とけい]ですね。",
+      "english": "That looks like an expensive watch.",
+      "note": "そうな + noun"
+    },
+    {
+      "ruby": "[子|こ]どもたちは[楽|たの]しそうに[遊|あそ]んでいます。",
+      "english": "The children are playing as if they are having fun.",
+      "note": "そうに + verb"
+    },
+    {
+      "ruby": "このアプリは[便利|べんり]そうです。",
+      "english": "This app looks convenient.",
+      "note": "な-adj stem"
+    },
+    {
+      "ruby": "カップが[落|お]ちそうです。",
+      "english": "The cup looks like it is about to fall.",
+      "note": "verb stem · imminent"
+    },
+    {
+      "ruby": "この[問題|もんだい]は[難|むずか]しくなさそうです。",
+      "english": "This problem does not look difficult.",
+      "note": "negative い-adj"
+    },
+    {
+      "ruby": "[田中|たなか]さんは[元気|げんき]そうですね。",
+      "english": "Tanaka-san looks well.",
+      "note": "な-adj stem · people"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[外|そと]は[雨|あめ]が[降|ふ]りそうですね。",
+      "english": "It looks like rain outside."
+    },
+    {
+      "speaker": "B",
+      "ruby": "そうですね。[傘|かさ]を[持|も]って[行|い]きます。",
+      "english": "Yes. I will take an umbrella."
+    },
+    {
+      "speaker": "A",
+      "ruby": "あのカフェのケーキはおいしそうですよ。",
+      "english": "The cakes at that cafe look delicious."
+    },
+    {
+      "speaker": "B",
+      "ruby": "でも、[高|たか]そうです。",
+      "english": "But they look expensive."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "このケーキは（　）。 (It looks delicious.)",
+      "options": [
+        "おいしいそうです",
+        "おいしそうです",
+        "おいしくそうです"
+      ],
+      "answer_idx": 1,
+      "why": "For appearance, drop い: おいしそうです. おいしいそうです is hearsay."
+    },
+    {
+      "prompt": "この[部屋|へや]は（　）ですね。 (It looks nice.)",
+      "options": [
+        "いいそう",
+        "よいそう",
+        "よさそう"
+      ],
+      "answer_idx": 2,
+      "why": "いい is irregular for appearance: よさそう. いいそう is hearsay."
+    },
+    {
+      "prompt": "[空|そら]が[暗|くら]いです。[雨|あめ]が（　）です。 (my impression from the sky)",
+      "options": [
+        "降りそう",
+        "降るそう",
+        "降ったそう"
+      ],
+      "answer_idx": 0,
+      "why": "Judging from what you see, use the ます-stem: 降りそう. 降るそう is hearsay."
+    },
+    {
+      "prompt": "それは[高|たか]（　）[時計|とけい]ですね。",
+      "options": [
+        "いそうな",
+        "そうな",
+        "そうに"
+      ],
+      "answer_idx": 1,
+      "why": "Drop い, then use そうな before a noun: 高そうな時計."
+    },
+    {
+      "prompt": "[子|こ]どもたちは[楽|たの]し（　）[遊|あそ]んでいます。",
+      "options": [
+        "そうな",
+        "そうだ",
+        "そうに"
+      ],
+      "answer_idx": 2,
+      "why": "Before a verb, そう takes に: 楽しそうに遊んでいます."
+    },
+    {
+      "prompt": "[田中|たなか]さんは[元気|げんき]（　）ですね。",
+      "options": [
+        "そう",
+        "なそう",
+        "だそう"
+      ],
+      "answer_idx": 0,
+      "why": "な-adjectives use the bare stem: 元気そう. 元気だそう would be hearsay."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "i-adjective",
+      "masu-form"
+    ],
+    "next": [
+      "sou-da-hearsay"
+    ]
+  },
+  "lesson_version": 2
+}

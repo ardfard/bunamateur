@@ -1,0 +1,288 @@
+{
+  "meaning": "potential form · can do",
+  "gist": "The potential form means \"can do / is able to do.\" る-verbs drop る and add られる: [食|た]べる → [食|た]べられる. う-verbs change the last sound from u to e and add る: [書|か]く → [書|か]ける. する becomes できる, and [来|く]る becomes [来|こ]られる (こられる). The result is a new る-verb: [書|か]けます, [書|か]けない, [書|か]けた. The thing you can do usually takes が: [漢字|かんじ]が[書|か]けます.",
+  "formation": {
+    "columns": [
+      "Group",
+      "Rule",
+      "Example"
+    ],
+    "rows": [
+      [
+        "る-verb",
+        "drop る + られる",
+        "[食|た]べる → [食|た]べられる / [見|み]る → [見|み]られる / [起|お]きる → [起|お]きられる"
+      ],
+      [
+        "う-verb",
+        "last u → e + る",
+        "[書|か]く → [書|か]ける / [話|はな]す → [話|はな]せる / [読|よ]む → [読|よ]める / [泳|およ]ぐ → [泳|およ]げる"
+      ],
+      [
+        "う-verb",
+        "last u → e + る",
+        "[待|ま]つ → [待|ま]てる / [買|か]う → [買|か]える / [行|い]く → [行|い]ける / [遊|あそ]ぶ → [遊|あそ]べる"
+      ],
+      [
+        "う-verb ending in る (trap)",
+        "る → れる",
+        "[帰|かえ]る → [帰|かえ]れる / [入|はい]る → [入|はい]れる"
+      ],
+      [
+        "する",
+        "する → できる / noun + する → noun + できる",
+        "[運転|うんてん]する → [運転|うんてん]できる / [勉強|べんきょう]する → [勉強|べんきょう]できる"
+      ],
+      [
+        "くる",
+        "[来|く]る → [来|こ]られる (こられる)",
+        "[明日|あした][来|こ]られます"
+      ],
+      [
+        "Conjugation",
+        "potential verb = る-verb",
+        "[書|か]けます / [書|か]けません / [書|か]けた / [書|か]けて"
+      ]
+    ],
+    "note": "る-verbs and う-verbs are decided by the dictionary form, not by spelling alone: [帰|かえ]る and [入|はい]る end in る but are う-verbs, so they become [帰|かえ]れる and [入|はい]れる, not [帰|かえ]られる. The potential form is already a complete る-verb, so just add ます or ない: [書|か]けます, never ×[書|か]けれます. する verbs use できる directly: [運転|うんてん]できます, never ×[運転|うんてん]できれます."
+  },
+  "explanation": "The potential form turns an action verb into \"can do it.\" [私|わたし]は[漢字|かんじ]が[書|か]けます means \"I can write kanji,\" and [納豆|なっとう]が[食|た]べられます means \"I can eat natto.\" For る-verbs, drop る and add られる. For う-verbs, move the final sound from the u-row to the e-row and add る: く → ける, す → せる, む → める, ぐ → げる, つ → てる, う → える, ぶ → べる, る → れる. する uses できる, so [運転|うんてん]する becomes [運転|うんてん]できる. [来|く]る becomes [来|こ]られる, read こられる. Every potential verb behaves like a る-verb afterward: [書|か]けます, [書|か]けません, [書|か]けた. The thing you can do usually takes が: [日本語|にほんご]が[話|はな]せます. を is also heard and fine: [日本語|にほんご]を[話|はな]せます. The pattern ことができる means the same thing: [話|はな]せる and [話|はな]すことができる are both \"can speak.\" The potential form is shorter and more conversational; ことができる is a little more formal or explicit. Two verbs have their own \"can\" words with a different feel: [見|み]える means something is visible by itself, and [聞|き]こえる means a sound reaches your ears by itself. [見|み]られる and [聞|き]ける mean you are able to see or listen because you have the chance, time, or permission.",
+  "senses": [
+    {
+      "label": "Personal ability",
+      "body": "What a person is able to do.",
+      "example_ruby": "[私|わたし]は[漢字|かんじ]が[書|か]けます。",
+      "example_en": "I can write kanji."
+    },
+    {
+      "label": "Possibility in a situation",
+      "body": "What circumstances allow.",
+      "example_ruby": "この[店|みせ]ではカードが[使|つか]えます。",
+      "example_en": "You can use a card at this shop."
+    },
+    {
+      "label": "Negative / past",
+      "body": "Potential verbs conjugate like る-verbs: できません, できなかった, できました.",
+      "example_ruby": "[今朝|けさ]は[早|はや]く[起|お]きられませんでした。",
+      "example_en": "I couldn't get up early this morning."
+    },
+    {
+      "label": "Visible / audible by itself",
+      "body": "[見|み]える and [聞|き]こえる describe what can be seen or heard without effort.",
+      "example_ruby": "ここから[富士山|ふじさん]が[見|み]えます。",
+      "example_en": "Mt. Fuji can be seen from here."
+    }
+  ],
+  "register_context": "The potential form is everyday speech and works in both plain and polite styles: [書|か]ける / [書|か]けます. ことができる is a little more formal or explicit and is common on signs and in careful speech. The thing you can do usually takes が, and を is also fine, so [日本語|にほんご]が[話|はな]せます and [日本語|にほんご]を[話|はな]せます are both natural. In casual speech many people shorten る-verb potentials by dropping ら ([食|た]べれる, [見|み]れる, [来|こ]れる). This is very common in talk, but this course teaches the full forms [食|た]べられる, [見|み]られる, [来|こ]られる. Be careful with look-alikes: [読|よ]まれる and [帰|かえ]られる are not \"can.\" They belong to other patterns (passive and honorific) that you will meet later. For \"can read\" and \"can go home\" use [読|よ]める and [帰|かえ]れる.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[手紙|てがみ]を[書|か]けれます。",
+      "right_ruby": "[手紙|てがみ]を[書|か]けます。",
+      "why": "かける is already the potential form. Add ます directly: かけます. Do not add れ again."
+    },
+    {
+      "wrong_ruby": "[私|わたし]は[泳|およ]ぎれます。",
+      "right_ruby": "[私|わたし]は[泳|およ]げます。",
+      "why": "For う-verbs change the last sound from u to e: およぐ → およげる. Do not attach れる to the stem."
+    },
+    {
+      "wrong_ruby": "[車|くるま]を[運転|うんてん]できれます。",
+      "right_ruby": "[車|くるま]を[運転|うんてん]できます。",
+      "why": "うんてんする becomes うんてんできる. できる is already a complete potential; do not add れ."
+    },
+    {
+      "wrong_ruby": "ここから[海|うみ]が[見|み]えられます。",
+      "right_ruby": "ここから[海|うみ]が[見|み]えます。",
+      "why": "みえる already means can be seen. Do not add られる on top of it."
+    },
+    {
+      "wrong_ruby": "[明日|あした]、[友達|ともだち]は[来|き]られます。",
+      "right_ruby": "[明日|あした]、[友達|ともだち]は[来|こ]られます。",
+      "why": "The potential of くる is こられる, read こ, not き. き belongs to きます and きて."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "koto-ga-dekiru",
+      "label": "Potential form vs ことができる",
+      "summary": "Same meaning. The potential form is shorter and more conversational; ことができる is more explicit and a little more formal.",
+      "ex_a_ruby": "[日本語|にほんご]が[話|はな]せます。",
+      "ex_a_en": "I can speak Japanese. (short, conversational)",
+      "ex_b_ruby": "[日本語|にほんご]を[話|はな]すことができます。",
+      "ex_b_en": "I can speak Japanese. (more formal / explicit)"
+    },
+    {
+      "other_slug": null,
+      "label": "みえる vs みられる",
+      "summary": "みえる: something is visible on its own. みられる: you are able to see it because of a chance, time, or permission.",
+      "ex_a_ruby": "ここから[海|うみ]が[見|み]えます。",
+      "ex_a_en": "The sea can be seen from here. (it is in view)",
+      "ex_b_ruby": "[今日|きょう]は[時間|じかん]があるので、[映画|えいが]が[見|み]られます。",
+      "ex_b_en": "I have time today, so I can watch a movie. (able to)"
+    },
+    {
+      "other_slug": null,
+      "label": "きこえる vs きける",
+      "summary": "きこえる: a sound reaches your ears without trying. きける: you are able to listen, because of an opportunity or place.",
+      "ex_a_ruby": "[隣|となり]の[部屋|へや]の[声|こえ]が[聞|き]こえます。",
+      "ex_a_en": "I can hear voices from the next room. (they just reach me)",
+      "ex_b_ruby": "ここでは[音楽|おんがく]が[聞|き]けます。",
+      "ex_b_en": "You can listen to music here. (able to)"
+    },
+    {
+      "other_slug": null,
+      "label": "が vs を with the potential",
+      "summary": "が is the usual particle for the thing you can do. を is also heard and fine.",
+      "ex_a_ruby": "[寿司|すし]が[作|つく]れます。",
+      "ex_a_en": "I can make sushi. (usual)",
+      "ex_b_ruby": "[寿司|すし]を[作|つく]れます。",
+      "ex_b_en": "I can make sushi. (also fine)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[私|わたし]は[日本語|にほんご]が[少|すこ]し[話|はな]せます。",
+      "english": "I can speak a little Japanese.",
+      "note": "う-verb · はなす → はなせる"
+    },
+    {
+      "ruby": "[漢字|かんじ]はまだあまり[読|よ]めません。",
+      "english": "I still cannot read kanji very well.",
+      "note": "う-verb · negative"
+    },
+    {
+      "ruby": "[辛|から]い[料理|りょうり]が[食|た]べられますか。",
+      "english": "Can you eat spicy food?",
+      "note": "る-verb · たべる → たべられる"
+    },
+    {
+      "ruby": "[土曜日|どようび]は[来|こ]られますか。",
+      "english": "Can you come on Saturday?",
+      "note": "くる → こられる"
+    },
+    {
+      "ruby": "[車|くるま]の[運転|うんてん]ができます。",
+      "english": "I can drive a car.",
+      "note": "noun + できる"
+    },
+    {
+      "ruby": "ここでは[写真|しゃしん]が[撮|と]れません。",
+      "english": "You cannot take photos here.",
+      "note": "う-verb · negative"
+    },
+    {
+      "ruby": "[一人|ひとり]で[家|いえ]まで[帰|かえ]れますか。",
+      "english": "Can you get home by yourself?",
+      "note": "trap · かえる → かえれる"
+    },
+    {
+      "ruby": "[暗|くら]くて、[何|なに]も[見|み]えません。",
+      "english": "It is dark, and I cannot see anything.",
+      "note": "みえる · visible by itself"
+    },
+    {
+      "ruby": "ここから[富士山|ふじさん]が[見|み]えます。",
+      "english": "Mt. Fuji is visible from here.",
+      "note": "みえる"
+    },
+    {
+      "ruby": "このアプリで[日本|にほん]のラジオが[聞|き]けます。",
+      "english": "You can listen to Japanese radio with this app.",
+      "note": "きける · able to listen"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[何|なに]か[楽器|がっき]が[弾|ひ]けますか。",
+      "english": "Can you play any instrument?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ピアノが[少|すこ]し[弾|ひ]けます。ギターは[弾|ひ]けません。",
+      "english": "I can play the piano a little. I cannot play the guitar."
+    },
+    {
+      "speaker": "A",
+      "ruby": "すごいですね。[私|わたし]は[何|なに]も[弾|ひ]けません。",
+      "english": "That's great. I can't play anything."
+    },
+    {
+      "speaker": "B",
+      "ruby": "でも、[歌|うた]は[歌|うた]えますよ。",
+      "english": "But I can sing."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[漢字|かんじ]が（　）。 (I can write kanji.)",
+      "options": [
+        "書けれます",
+        "書けます",
+        "書きられます"
+      ],
+      "answer_idx": 1,
+      "why": "う-verb 書く → 書ける, then ます: 書けます. Do not add れ or られ."
+    },
+    {
+      "prompt": "ここから[音|おと]が（　）。 (A sound reaches my ears.)",
+      "options": [
+        "聞けます",
+        "聞きます",
+        "聞こえます"
+      ],
+      "answer_idx": 2,
+      "why": "聞こえる is a sound reaching you by itself."
+    },
+    {
+      "prompt": "この[店|みせ]では[音楽|おんがく]が（　）。 (You are able to listen to music here.)",
+      "options": [
+        "聞けます",
+        "聞こえます",
+        "聞きます"
+      ],
+      "answer_idx": 0,
+      "why": "聞ける means you are able to listen. 聞こえる is a sound reaching you on its own."
+    },
+    {
+      "prompt": "Potential of [来|く]る, in kana:",
+      "options": [
+        "きられる",
+        "くられる",
+        "こられる"
+      ],
+      "answer_idx": 2,
+      "why": "来る becomes 来られる, read こられる."
+    },
+    {
+      "prompt": "Fix the mistake: [私|わたし]は[泳|およ]ぎれます。",
+      "options": [
+        "私は泳ぎられます。",
+        "私は泳げます。",
+        "私は泳げれます。"
+      ],
+      "answer_idx": 1,
+      "why": "ぐ becomes げ: 泳ぐ → 泳げる → 泳げます."
+    },
+    {
+      "prompt": "[運転|うんてん]する → (I can drive.)",
+      "options": [
+        "運転できます",
+        "運転できれます",
+        "運転しれます"
+      ],
+      "answer_idx": 0,
+      "why": "運転する → 運転できる, then ます: 運転できます."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "koto-ga-dekiru",
+      "plain-nonpast"
+    ],
+    "next": [
+      "you-ni-naru"
+    ]
+  },
+  "lesson_version": 2
+}

@@ -105,9 +105,9 @@ UNITS: list[dict] = [
     ["nanika-nanimo", "何か / 何も and family", "Something / nothing, somewhere / nowhere, someone / no one", "ka-question,plain-nonpast", "keep"],
   ], "contrasts": ["contrast-kara-node: から vs ので (tone and politeness, not right vs wrong)", "contrast-wa-ga-2: は vs が, second pass (contrast, exhaustive が, は in negatives)"], "dojo": "Mixed review of every N5 form", "reading": "An email to a teacher" },
   { "n": 11, "level": "N4", "title": "Can, looks like, try", "goal": "Ability with the potential form, appearances, limits.", "points": [
-    ["potential", "Potential form", "Can do: 読める, 食べられる; が or を with it", "plain-nonpast,koto-ga-dekiru", "new"],
+    ["potential", "Potential form", "Can do: 読める, 食べられる; が or を with it", "plain-nonpast,koto-ga-dekiru", "keep"],
     ["you-ni-naru", "〜ようになる", "Coming to be able to; gradual change", "potential", "keep"],
-    ["sou-appearance", "〜そう (looks like)", "おいしそう, 雨が降りそう: judging from appearance", "i-adjective,masu-form", "new"],
+    ["sou-appearance", "〜そう (looks like)", "おいしそう, 雨が降りそう: judging from appearance", "i-adjective,masu-form", "keep"],
     ["te-miru", "〜てみる", "Try doing and see", "te-form", "keep"],
     ["shi-listing", "〜し、〜し", "Listing reasons", "plain-past", "keep:N5→N4"],
     ["toka-toka", "〜とか〜とか", "Casual example listing", "ya-nado,casual-speech", "new"],

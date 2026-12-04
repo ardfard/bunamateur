@@ -83,7 +83,7 @@
   ],
   "contrasts": [
     {
-      "other_slug": null,
+      "other_slug": "sou-appearance",
       "label": "伝聞そうだ vs 様態そうだ",
       "summary": "Full plain form + そうだ = hearsay; stem + そうだ = appearance / \"looks like\". Both are grammatical — different meanings.",
       "ex_a_ruby": "おいしいそうです。",

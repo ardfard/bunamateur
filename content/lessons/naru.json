@@ -135,6 +135,15 @@
       "ex_a_en": "Next year I'll become a doctor.",
       "ex_b_ruby": "[来年|らいねん]、[忙|いそが]しくなります。",
       "ex_b_en": "Next year I'll get busy."
+    },
+    {
+      "other_slug": "you-ni-naru",
+      "label": "になる / くなる vs ようになる",
+      "summary": "Nouns and adjectives take になる / くなる. Verbs take ようになる.",
+      "ex_a_ruby": "[日本語|にほんご]が[上手|じょうず]になりました。",
+      "ex_a_en": "My Japanese has gotten good. (na-adjective + になる)",
+      "ex_b_ruby": "[日本語|にほんご]が[話|はな]せるようになりました。",
+      "ex_b_en": "I've become able to speak Japanese. (verb + ようになる)"
     }
   ],
   "examples": [

@@ -134,6 +134,15 @@
       "ex_a_en": "I have never eaten natto.",
       "ex_b_ruby": "まだ[昼|ひる]ごはんを[食|た]べていません。",
       "ex_b_en": "I haven't eaten lunch yet."
+    },
+    {
+      "other_slug": "te-miru",
+      "label": "行ってみたい vs 行ったことがある",
+      "summary": "てみたい looks forward: you want to try. たことがある looks back: you have the experience.",
+      "ex_a_ruby": "[北海道|ほっかいどう]に[行|い]ってみたいです。",
+      "ex_a_en": "I want to try going to Hokkaido. (not yet)",
+      "ex_b_ruby": "[北海道|ほっかいどう]に[行|い]ったことがあります。",
+      "ex_b_en": "I have been to Hokkaido. (experience)"
     }
   ],
   "examples": [
