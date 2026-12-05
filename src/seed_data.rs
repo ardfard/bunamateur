@@ -565,7 +565,7 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
         nuance: "Indicates performing an action ahead of time in preparation for something later, or intentionally leaving a state intact.",
         caution: "In casual speech, 〜ておく contracts to 〜とく (買っとく, 見とく).",
         confusable_with: "〜てある (describes the resulting state) vs 〜ておく (describes the preparatory action).",
-        pitch_note: "てお＼く.",
+        pitch_note: "ておく is usually flat (heiban); おく alone is also heiban.",
         match_patterns: &[
             "ておく",
             "ておきます",

@@ -1260,9 +1260,7 @@ fn try_masu_kadouka_register(
     }
     let s = strip_question_tail(norm_in);
     let marker = "ますかどうか";
-    let Some(idx) = s.find(marker) else {
-        return None;
-    };
+    let idx = s.find(marker)?;
     let pre = &s[..idx];
     // Exactly ますかどうか (or decorative/emoji prefix only).
     let last_jp = pre
