@@ -31,7 +31,7 @@
     ],
     "note": "Decision chart: Who receives? Me or my side, and the giver is the subject → くれる / てくれる. Me or my side, and I am the subject → もらう / てもらう. Someone outside my side receives → あげる / てあげる. Alone, 「[私|わたし]は[友達|ともだち]に[本|ほん]を___」 can be either あげました or もらいました, because に marks the other person in both; add から or more context to make who gave it clear."
   },
-  "explanation": "This contrast locks the うち / そと choice. First ask who receives. If the receiver is outside my side, use あげる / てあげる: [私|わたし]は[友達|ともだち]に[本|ほん]をあげました / [傘|かさ]を[貸|か]してあげました. If the receiver is me or my side and the giver is the subject, use くれる / てくれる: [友達|ともだち]が[私|わたし]に[本|ほん]をくれました / [傘|かさ]を[貸|か]してくれました. If I am the subject naming what I received, use もらう / てもらう: [私|わたし]は[友達|ともだち]に（から）[本|ほん]をもらいました / [傘|かさ]を[貸|か]してもらいました. くれる and もらう can describe the same event: only the viewpoint changes. Alone, 「[私|わたし]は[友達|ともだち]に[本|ほん]を___」 can be either あげました or もらいました, because に marks the other person in both. Add から (receiving) or が + [私|わたし]に (giving toward you), or rely on context, so the direction is clear.",
+  "explanation": "This contrast is about the うち / そと choice. First ask who receives. If the receiver is outside my side, use あげる / てあげる: [私|わたし]は[友達|ともだち]に[本|ほん]をあげました / [傘|かさ]を[貸|か]してあげました. If the receiver is me or my side and the giver is the subject, use くれる / てくれる: [友達|ともだち]が[私|わたし]に[本|ほん]をくれました / [傘|かさ]を[貸|か]してくれました. If I am the subject naming what I received, use もらう / てもらう: [私|わたし]は[友達|ともだち]に（から）[本|ほん]をもらいました / [傘|かさ]を[貸|か]してもらいました. くれる and もらう can describe the same event: only the viewpoint changes. Alone, 「[私|わたし]は[友達|ともだち]に[本|ほん]を___」 can be either あげました or もらいました, because に marks the other person in both. Add から (receiving) or が + [私|わたし]に (giving toward you), or rely on context, so the direction is clear.",
   "senses": [
     {
       "label": "あげる / てあげる",
@@ -159,7 +159,7 @@
     {
       "ruby": "[私|わたし]は[友達|ともだち]から[手紙|てがみ]をもらいました。",
       "english": "I received a letter from my friend.",
-      "note": "から locks もらう"
+      "note": "から marks the giver, so the verb is もらう"
     }
   ],
   "dialogue": [

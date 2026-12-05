@@ -3241,8 +3241,20 @@ fn is_te_form_stem_fragment(tok: &AnalyzedToken) -> bool {
     matches!(tok.surface.as_str(), "ん" | "っ" | "い")
 }
 
-/// Known kana verb onbin stems (reading of 呼んで / 飲んで / …) when the
-/// analyzer splits them without a kanji head.
+fn is_hiragana_token(tok: &AnalyzedToken) -> bool {
+    !tok.surface.is_empty()
+        && tok
+            .surface
+            .chars()
+            .all(|c| ('\u{3041}'..='\u{3096}').contains(&c))
+}
+
+fn is_all_hiragana(s: &str) -> bool {
+    !s.is_empty() && s.chars().all(|c| ('\u{3041}'..='\u{3096}').contains(&c))
+}
+
+/// Known kana verb onbin stems (呼んで / 喜んで / …) when the analyzer splits
+/// them without a kanji head. Joins up to 4 tokens before the ん/っ/い fragment.
 fn is_known_kana_onbin_stem(tokens: &[AnalyzedToken], frag_idx: usize) -> bool {
     if frag_idx == 0 {
         return false;
@@ -3251,29 +3263,60 @@ fn is_known_kana_onbin_stem(tokens: &[AnalyzedToken], frag_idx: usize) -> bool {
     if !matches!(frag, "ん" | "っ" | "い") {
         return false;
     }
-    // One token + fragment: よ|ん, の|ん, あそ|ん, はこ|ん, …
-    let one = format!("{}{}", tokens[frag_idx - 1].surface, frag);
-    if matches!(
-        one.as_str(),
-        "よん" | "のん" | "あそん" | "たのん" | "はこん" | "しん" | "よろこん" | "ころん"
-            | "えらん" | "つつん" | "すてっ" | "もっ" | "かえっ" | "およい"
-    ) {
-        return true;
-    }
-    // Two tokens + fragment: た|の|ん, は|こ|ん, あ|そ|ん, …
-    if frag_idx >= 2 {
-        let two = format!(
-            "{}{}{}",
-            tokens[frag_idx - 2].surface, tokens[frag_idx - 1].surface, frag
-        );
+    for n in 1..=4.min(frag_idx) {
+        let mut s = String::new();
+        for t in &tokens[frag_idx - n..frag_idx] {
+            s.push_str(&t.surface);
+        }
+        s.push_str(frag);
         if matches!(
-            two.as_str(),
-            "たのん" | "はこん" | "あそん" | "よろこん" | "ころん" | "えらん" | "つつん" | "およい"
+            s.as_str(),
+            "よん"
+                | "のん"
+                | "あそん"
+                | "たのん"
+                | "はこん"
+                | "しん"
+                | "よろこん"
+                | "ころん"
+                | "えらん"
+                | "つつん"
+                | "およい"
         ) {
+            return true;
+        }
+        // Sokuon: kana run ending in っ (かって / つくって / てつだって).
+        if frag == "っ" && s.chars().count() >= 2 && is_all_hiragana(&s) {
             return true;
         }
     }
     false
+}
+
+fn is_topic_tte_head(tok: &AnalyzedToken) -> bool {
+    tok.pos == "pronoun"
+        || (tok.pos == "noun" && token_has_kanji(tok))
+        || tok.surface == "だ"
+        || (tok.pos == "auxiliary" && tok.surface == "だ")
+}
+
+/// Topic/quote って (これって / だって / 彼って / 雨って), not verb sokuon って.
+fn is_topic_quote_tte(tokens: &[AnalyzedToken], te_idx: usize) -> bool {
+    if te_idx < 2 || tokens[te_idx].surface != "て" || tokens[te_idx - 1].surface != "っ" {
+        return false;
+    }
+    let before_tsu = &tokens[te_idx - 2];
+    // Bare だって — but てつだって has kana before だ.
+    if before_tsu.surface == "だ" {
+        if te_idx >= 3 {
+            let before_da = &tokens[te_idx - 3];
+            if is_hiragana_token(before_da) || before_da.surface == "て" {
+                return false;
+            }
+        }
+        return true;
+    }
+    is_topic_tte_head(before_tsu)
 }
 
 /// Onbin before shattered で/て/でも: require a kanji stem (or known verb /
@@ -3287,14 +3330,28 @@ fn is_onbin_before_de(tokens: &[AnalyzedToken], frag_idx: usize) -> bool {
     if frag_idx == 0 {
         return false;
     }
+    // Topic/quote って: never treat as verb onbin.
+    if tok.surface == "っ"
+        && frag_idx + 1 < tokens.len()
+        && is_topic_quote_tte(tokens, frag_idx + 1)
+    {
+        return false;
+    }
     if is_known_kana_onbin_stem(tokens, frag_idx) {
         return true;
     }
+    // Verb sokuon っ after a kana/kanji stem when not topic.
+    if tok.surface == "っ" {
+        let stem = &tokens[frag_idx - 1];
+        if is_hiragana_token(stem) || token_has_kanji(stem) || stem.pos == "verb" {
+            return true;
+        }
+    }
     let stem = &tokens[frag_idx - 1];
-    // Known verb lemma (rare for shatter) or a kanji stem fragment (呼|ん, 運|ん).
+    // Known verb lemma or a kanji stem fragment (呼|ん, 運|ん, 嗅|い).
     if stem.pos == "verb" || token_has_kanji(stem) {
-        // 祝|い okurigana: noun kanji + い is not verb onbin.
-        if tok.surface == "い" && stem.pos == "noun" {
+        // 祝|い okurigana only — other single-kanji + い can be いで onbin (嗅い/研い).
+        if tok.surface == "い" && stem.pos == "noun" && stem.surface == "祝" {
             return false;
         }
         return true;
@@ -3329,19 +3386,37 @@ fn is_non_verb_te_word(tokens: &[AnalyzedToken], te_idx: usize) -> bool {
 }
 
 fn is_plausible_unknown_verb_te_stem(tokens: &[AnalyzedToken], te_idx: usize) -> bool {
-    // Lone て/で (pos other) after a short stem: 揚|げ|て, おし|え|て, 見|せ|て.
-    // Reject topic って / だって (っ|て) and adverb はじめて / 初めて.
+    // Lone て/で after a short stem: 揚|げ|て, おし|え|て, き|て, ね|て, か|っ|て.
+    // Reject topic って / だって / 彼って and adverb はじめて / 初めて.
     if te_idx == 0 {
         return false;
     }
     if is_non_verb_te_word(tokens, te_idx) {
         return false;
     }
-    let prev = &tokens[te_idx - 1];
-    if matches!(prev.surface.as_str(), "っ") {
+    if is_topic_quote_tte(tokens, te_idx) {
         return false;
     }
-    if prev.pos == "pronoun" || prev.pos == "auxiliary" || prev.pos == "particle" {
+    let prev = &tokens[te_idx - 1];
+    // Verb sokuon っ (買って / 待って / 作って / 手伝って) — not topic って.
+    if prev.surface == "っ" {
+        return is_onbin_before_de(tokens, te_idx - 1);
+    }
+    // Single-kana verb stems (来て / 寝て / 出て) even if POS is particle.
+    if matches!(
+        prev.surface.as_str(),
+        "き" | "ね" | "で" | "な" | "み" | "し" | "い" | "り" | "ち" | "に" | "び" | "ぎ"
+    ) {
+        return true;
+    }
+    if prev.surface == "ない" {
+        // 泣いて (ない|て) — not V-ないで (handled separately).
+        return tokens[te_idx].surface == "て";
+    }
+    if prev.pos == "pronoun" || prev.pos == "auxiliary" {
+        return false;
+    }
+    if prev.pos == "particle" {
         return false;
     }
     let s = prev.surface.as_str();
@@ -3362,6 +3437,11 @@ fn is_plausible_unknown_verb_te_stem(tokens: &[AnalyzedToken], te_idx: usize) ->
                     | "ぎ"
                     | "び"
                     | "り"
+                    | "つ"
+                    | "く"
+                    | "か"
+                    | "ま"
+                    | "と"
             ))
 }
 
@@ -10606,6 +10686,7 @@ mod tests {
         unit11_slug_hits(wk, slug, text)
     }
 
+
     #[test]
     fn unit12_reader_matchers_giving_receiving_favors() {
         let wk = WkSubjectLookup::default();
@@ -10796,6 +10877,38 @@ mod tests {
         hit("te-ageru-morau", "運んでもらった。");
         hit("te-ageru-morau", "呼んでもらった。");
         hit("te-kureru", "呼んでくれた。");
+
+        // Round 5 P2: kana te-forms are favor-only again.
+        for text in [
+            "てつだってくれた。",
+            "まってくれた。",
+            "とってくれた。",
+            "きてくれた。",
+            "ねてくれた。",
+            "でてくれた。",
+            "ないてくれた。",
+        ] {
+            hit("te-kureru", text);
+            miss("ageru-kureru-morau", text);
+        }
+        for text in ["つくってあげた。", "かってあげた。"] {
+            hit("te-ageru-morau", text);
+            miss("ageru-kureru-morau", text);
+        }
+        hit("te-ageru-morau", "よろこんでもらった。");
+        miss("ageru-kureru-morau", "よろこんでもらった。");
+        // Round 5 P2 nit: いで onbin with kanji stem.
+        hit("te-ageru-morau", "嗅いでもらう。");
+        miss("ageru-kureru-morau", "嗅いでもらう。");
+        hit("te-ageru-morau", "研いでもらった。");
+        miss("ageru-kureru-morau", "研いでもらった。");
+        // Round 5 P3: topic って after pronoun/noun — not favor.
+        for text in ["彼ってくれた。", "雨ってくれた。"] {
+            miss("te-kureru", text);
+        }
+        for text in ["私ってあげた。", "手ってあげた。"] {
+            miss("te-ageru-morau", text);
+        }
     }
 
     #[test]

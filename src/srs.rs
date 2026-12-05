@@ -372,7 +372,7 @@ pub enum GradeOutcome {
     Incorrect,
 }
 
-const REGISTER_PAIRS: &[(&str, &str)] = &[
+pub(super) const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("なければなりません", "なければならない"),
     ("なければなりませんでした", "なければならなかった"),
     ("なくてはなりません", "なくてはいけない"),
@@ -481,7 +481,7 @@ const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("です", "だ"),
 ];
 
-const TENSE_PAIRS: &[(&str, &str)] = &[
+pub(super) const TENSE_PAIRS: &[(&str, &str)] = &[
     ("ています", "ていました"),
     ("ている", "ていた"),
     ("てる", "てた"),
@@ -533,7 +533,7 @@ const TENSE_PAIRS: &[(&str, &str)] = &[
     ("だ", "だった"),
 ];
 
-const POLARITY_PAIRS: &[(&str, &str)] = &[
+pub(super) const POLARITY_PAIRS: &[(&str, &str)] = &[
     ("ています", "ていません"),
     ("ている", "ていない"),
     ("ことができます", "ことができません"),
@@ -787,7 +787,7 @@ fn desu_copula_swap_blocked(prefix: &str) -> bool {
     prefix_ends_with_i_adj_dict_form(prefix)
 }
 
-fn try_pair_transform(norm_in: &str, targets: &[String], pairs: &[(&str, &str)]) -> Option<bool> {
+pub(super) fn try_pair_transform(norm_in: &str, targets: &[String], pairs: &[(&str, &str)]) -> Option<bool> {
     for &(a, b) in pairs {
         let na = normalize_jp(a);
         let nb = normalize_jp(b);
@@ -1449,7 +1449,7 @@ fn mashita_register_same_verb(polite: &str, plain: &str) -> bool {
 }
 
 /// Godan/ichidan/irregular polite↔plain register near-miss (after REGISTER_PAIRS).
-fn try_verb_register_transform(norm_in: &str, targets: &[String]) -> Option<bool> {
+pub(super) fn try_verb_register_transform(norm_in: &str, targets: &[String]) -> Option<bool> {
     // Polite → plain: candidates from polite_verb_plain_candidates are already
     // stem-class aware (including 行く).
     if let Some(cands) = polite_verb_plain_candidates(norm_in)
@@ -9980,7 +9980,7 @@ mod tests {
             "senior もらいました + 頂きました must be Correct"
         );
 
-        // Friend/family: matching-direction honorific → AlmostRight (over-polite).
+        // Friend/family: matching-form honorific → AlmostRight (more polite than needed).
         let h = almost_seed(
             "ageru-kureru-morau",
             "くれました",
@@ -9988,8 +9988,69 @@ mod tests {
             "synonym",
         );
         assert!(
-            h.contains("over-polite") || h.contains("くれる"),
-            "friend over-polite hint should mention over-polite / くれる, got {h}"
+            h.contains("more polite"),
+            "friend matching honorific should be neutral more-polite note, got {h}"
+        );
+        let h = almost_seed("te-kureru", "てくれました", "てくださいました", "synonym");
+        assert!(
+            h.contains("more polite"),
+            "matching てくださいました on てくれました friend card, got {h}"
+        );
+
+        // Mismatched tense / polarity must NOT be treated as Correct over-polite.
+        assert!(matches!(
+            grade_seed_card("te-kureru", "てくれませんでした", "てくださいました"),
+            GradeOutcome::AlmostRight { category, .. } if category == "polarity"
+        ));
+        assert!(matches!(
+            grade_seed_card("te-kureru", "てくれました", "てくださいます"),
+            GradeOutcome::AlmostRight { category, .. } if category == "tense"
+        ));
+        assert!(matches!(
+            grade_seed_card("te-kureru", "てくれました", "てくださいませんでした"),
+            GradeOutcome::AlmostRight { category, .. } if category == "polarity"
+        ));
+        // てくださいませんか → てくれませんか vs てくれました: not synonym Correct.
+        let out = grade_seed_card("te-kureru", "てくれました", "てくださいませんか");
+        assert!(
+            !matches!(out, GradeOutcome::Correct { .. }),
+            "てくださいませんか must not be Correct on てくれました, got {out:?}"
+        );
+        assert!(
+            !matches!(
+                out,
+                GradeOutcome::AlmostRight { category, .. } if category == "synonym"
+            ),
+            "てくださいませんか must not be over-polite synonym, got {out:?}"
+        );
+        assert!(matches!(
+            grade_seed_card_matching("ageru-kureru-morau", "くれました", "弟", "くださいます"),
+            GradeOutcome::AlmostRight { category, .. } if category == "tense"
+        ));
+        assert!(matches!(
+            grade_seed_card_matching(
+                "ageru-kureru-morau",
+                "くれました",
+                "弟",
+                "くださいませんでした"
+            ),
+            GradeOutcome::AlmostRight { category, .. } if category == "polarity"
+        ));
+        assert!(matches!(
+            grade_seed_card("ageru-kureru-morau", "もらいました", "いただきます"),
+            GradeOutcome::AlmostRight { category, .. } if category == "tense"
+        ));
+        let out = grade_seed_card("te-kureru", "てくれた", "てください");
+        assert!(
+            !matches!(out, GradeOutcome::Correct { .. }),
+            "てください must not be Correct on てくれた, got {out:?}"
+        );
+        assert!(
+            !matches!(
+                out,
+                GradeOutcome::AlmostRight { category, .. } if category == "synonym"
+            ),
+            "てください must not be over-polite synonym on てくれた, got {out:?}"
         );
 
         // Direction swaps stay hard Incorrect.

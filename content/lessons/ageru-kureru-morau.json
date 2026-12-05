@@ -78,7 +78,7 @@
     },
     {
       "wrong_ruby": "[友達|ともだち]は[私|わたし]に[本|ほん]をもらいました。",
-      "right_ruby": "[私|わたし]は[友達|ともだち]に[本|ほん]をあげました。",
+      "right_ruby": "[私|わたし]が[友達|ともだち]に[本|ほん]をあげました。",
       "why": "もらう needs a receiver as close as or closer than the giver. Say 私が友達にあげました."
     },
     {
@@ -224,7 +224,7 @@
         "あげました"
       ],
       "answer_idx": 0,
-      "why": "から marks the giver and locks もらう (not あげる / くれる)."
+      "why": "から marks the giver, so use もらう (not あげる / くれる)."
     },
     {
       "prompt": "[先生|せんせい]が[弟|おとうと]に[本|ほん]を（　）。 (gave to my brother)",

@@ -20,10 +20,10 @@
 //! - てもらう doer に blank + から → `"the person doing the favor takes に"`
 //!
 //! Honorifics (seed alts make senior-card matches Correct before this module):
-//! - Matching-direction くださる/いただく on friend/family cards → AlmostRight
-//!   synonym ("over-polite") via `try_unit12_near_miss`.
-//! - Plain honorific on a polite card (くださった vs くれました) → register
-//!   AlmostRight via the same near-miss path.
+//! - Matching-direction くださる/いただく is mapped to its くれる/もらう counterpart;
+//!   over-polite AlmostRight only when that counterpart would be Correct.
+//! - Tense / polarity / register mismatches on the counterpart use the same
+//!   AlmostRight categories as a plain くれる/もらう answer.
 //! - Direction swaps (くださる on あげる/もらう; いただく on くれる/あげる) and
 //!   さしあげる anywhere → hard Incorrect.
 
@@ -301,6 +301,99 @@ fn parse_honorific(s: &str) -> Option<HonorificForm> {
     None
 }
 
+/// Map くださる / いただく conjugations onto their くれる / もらう counterparts
+/// so tense / polarity / register can be judged the same way as a plain answer.
+fn honorific_to_plain_counterpart(s: &str) -> Option<String> {
+    let te_prefix = ["て", "で"].into_iter().find(|p| {
+        s.strip_prefix(p)
+            .is_some_and(is_giving_stem_start)
+    });
+    let core = match te_prefix {
+        Some(p) => s.strip_prefix(p).unwrap(),
+        None => s,
+    };
+
+    let mapped = if let Some(rest) = core
+        .strip_prefix("くださ")
+        .or_else(|| core.strip_prefix("下さ"))
+    {
+        let ichidan = map_kudasaru_tail_to_kureru(rest)?;
+        format!("くれ{ichidan}")
+    } else {
+        let rest = core
+            .strip_prefix("いただ")
+            .or_else(|| core.strip_prefix("頂"))?;
+        let morau = map_itadaku_tail_to_morau(rest)?;
+        format!("もら{morau}")
+    };
+
+    Some(match te_prefix {
+        Some(p) => format!("{p}{mapped}"),
+        None => mapped,
+    })
+}
+
+fn map_kudasaru_tail_to_kureru(rest: &str) -> Option<&'static str> {
+    // くださいます → くれます; くださいました → くれました; くださった → くれた; ください → くれ
+    Some(match rest {
+        "いませんでした" => "ませんでした",
+        "いませんか" => "ませんか",
+        "いましたか" => "ましたか",
+        "いましょうか" => "ましょうか",
+        "いましょう" => "ましょう",
+        "いました" => "ました",
+        "いません" => "ません",
+        "いますか" => "ますか",
+        "います" => "ます",
+        "らなかった" => "なかった",
+        "らなくて" => "なくて",
+        "らないで" => "ないで",
+        "らない" => "ない",
+        "れば" => "れば",
+        "ろう" => "よう",
+        "るな" => "るな",
+        "る" => "る",
+        "った" => "た",
+        "って" => "て",
+        "い" => "", // ください → くれ
+        _ => return None,
+    })
+}
+
+fn map_itadaku_tail_to_morau(rest: &str) -> Option<&'static str> {
+    Some(match rest {
+        "きませんでした" => "いませんでした",
+        "きませんか" => "いませんか",
+        "きましたか" => "いましたか",
+        "きましょうか" => "いましょうか",
+        "きましょう" => "いましょう",
+        "きました" => "いました",
+        "きません" => "いません",
+        "きますか" => "いますか",
+        "きます" => "います",
+        "かなかった" => "わなかった",
+        "かなくて" => "わなくて",
+        "かないで" => "わないで",
+        "かない" => "わない",
+        "ける" => "える",
+        "こう" => "おう",
+        "くな" => "うな",
+        "く" => "う",
+        "いた" => "った",
+        "いて" => "って",
+        _ => return None,
+    })
+}
+
+fn over_polite_near_miss_note(family: GivingFamily) -> Option<&'static str> {
+    match family {
+        GivingFamily::Kureru | GivingFamily::Morau => {
+            Some("Correct, but more polite than this card needs")
+        }
+        GivingFamily::Ageru => None,
+    }
+}
+
 fn giving_family(s: &str) -> Option<GivingFamily> {
     // Honorifics first so くださる is not confused with くれる, etc.
     if let Some(h) = parse_honorific(s) {
@@ -324,10 +417,6 @@ fn target_family(targets: &[String]) -> Option<GivingFamily> {
 
 fn target_is_te_favor(targets: &[String]) -> bool {
     targets.iter().any(|t| form_has_favor_te(t))
-}
-
-fn target_is_polite(targets: &[String]) -> bool {
-    targets.iter().any(|t| form_is_polite(t))
 }
 
 /// から-framed / speaker-as-receiver もらう cues on the card hint.
@@ -553,8 +642,9 @@ pub(super) fn is_unit12_structural_error(norm_in: &str, targets: &[String], hint
 
 /// Unit 12 near-misses → `(hint, category)`. Runs after known_incorrect, before step 1.
 ///
-/// Matching-direction honorifics on a non-senior (no alt) くれる/もらう card are
-/// AlmostRight — over-polite synonym, or register when politeness also differs.
+/// Matching-direction honorifics are mapped to くれる/もらう counterparts first.
+/// Over-polite AlmostRight only when that counterpart would be Correct on the card;
+/// otherwise tense / polarity / register follow the same paths as the plain form.
 pub(super) fn try_unit12_near_miss(
     norm_in: &str,
     targets: &[String],
@@ -569,32 +659,59 @@ pub(super) fn try_unit12_near_miss(
     if hon.family != tf {
         return None;
     }
-    // Require the same te-favor shape as the card (てくれる ↔ てくださる).
-    if hon.is_te != target_is_te_favor(targets) {
+    let plain = honorific_to_plain_counterpart(norm_in)?;
+    // Same て vs plain shape as the card — otherwise not an over-polite synonym.
+    // Still allow tense/polarity when the te-shape matches.
+    if form_has_favor_te(&plain) != target_is_te_favor(targets) {
         return None;
     }
-    // Targets must be ordinary くれる/もらう (not already an honorific alt card
-    // graded Correct earlier). If the primary family matches, treat as near-miss.
-    let polite_card = target_is_polite(targets);
-    if hon.is_polite == polite_card {
-        let note = match tf {
-            GivingFamily::Kureru => {
-                "Correct but over-polite for a friend; this card practises くれる"
-            }
-            GivingFamily::Morau => {
-                "Correct but over-polite for a friend; this card practises もらう"
-            }
-            GivingFamily::Ageru => return None,
-        };
+
+    // Counterpart would be Correct → over-polite synonym (friend/family cards).
+    if targets.iter().any(|t| t == &plain) {
+        let note = over_polite_near_miss_note(tf)?;
         return Some((note.to_string(), "synonym"));
     }
-    // Politeness mismatch (くださった vs くれました, or polite honorific on plain card).
-    let msg = if hon.is_polite {
-        "Almost! Right grammar, wrong register — try the casual / plain form."
-    } else {
-        "Almost! Right grammar, wrong register — try the polite (〜ます / 〜です) form."
-    };
-    Some((msg.to_string(), "register"))
+
+    // Register / tense / polarity on the converted plain form (same as typing it).
+    if let Some(user_was_polite) = super::try_verb_register_transform(&plain, targets) {
+        let msg = if user_was_polite {
+            "Almost! Right grammar, wrong register — try the casual / plain form."
+        } else {
+            "Almost! Right grammar, wrong register — try the polite (〜ます / 〜です) form."
+        };
+        return Some((msg.to_string(), "register"));
+    }
+    if let Some(user_was_polite) =
+        super::try_pair_transform(&plain, targets, super::REGISTER_PAIRS)
+    {
+        let msg = if user_was_polite {
+            "Almost! Right grammar, wrong register — try the casual / plain form."
+        } else {
+            "Almost! Right grammar, wrong register — try the polite (〜ます / 〜です) form."
+        };
+        return Some((msg.to_string(), "register"));
+    }
+    if let Some(user_was_present) =
+        super::try_pair_transform(&plain, targets, super::TENSE_PAIRS)
+    {
+        let msg = if user_was_present {
+            "Almost! Check the tense — this sentence needs the past form."
+        } else {
+            "Almost! Check the tense — this sentence needs the non-past (present/future) form."
+        };
+        return Some((msg.to_string(), "tense"));
+    }
+    if let Some(user_was_affirmative) =
+        super::try_pair_transform(&plain, targets, super::POLARITY_PAIRS)
+    {
+        let msg = if user_was_affirmative {
+            "Almost! Check polarity — this sentence needs the negative form."
+        } else {
+            "Almost! Check polarity — this sentence needs the affirmative form."
+        };
+        return Some((msg.to_string(), "polarity"));
+    }
+    None
 }
 
 #[cfg(test)]
@@ -838,11 +955,31 @@ mod tests {
             try_unit12_near_miss("くださいました", &["くれました".into()], "(gave to me)")
                 .expect("over-polite near-miss");
         assert_eq!(cat, "synonym");
-        assert!(hint.contains("over-polite"));
+        assert!(hint.contains("more polite"));
         let (_, cat) =
             try_unit12_near_miss("くださった", &["くれました".into()], "(gave to me)")
                 .expect("register near-miss");
         assert_eq!(cat, "register");
+        // Tense / polarity mismatches — not over-polite Correct.
+        let (_, cat) =
+            try_unit12_near_miss("てくださいました", &["てくれませんでした".into()], "")
+                .expect("polarity");
+        assert_eq!(cat, "polarity");
+        let (_, cat) =
+            try_unit12_near_miss("てくださいます", &["てくれました".into()], "").expect("tense");
+        assert_eq!(cat, "tense");
+        let (_, cat) =
+            try_unit12_near_miss("くださいます", &["くれました".into()], "").expect("tense");
+        assert_eq!(cat, "tense");
+        let (_, cat) =
+            try_unit12_near_miss("いただきます", &["もらいました".into()], "").expect("tense");
+        assert_eq!(cat, "tense");
+        assert!(
+            try_unit12_near_miss("てください", &["てくれた".into()], "").is_none()
+                || try_unit12_near_miss("てください", &["てくれた".into()], "")
+                    .is_some_and(|(_, c)| c != "synonym"),
+            "てください on てくれた must not be over-polite Correct"
+        );
         assert!(
             try_unit12_near_miss("くださいました", &["あげました".into()], "(I gave)").is_none()
         );
@@ -856,6 +993,22 @@ mod tests {
             &["くれました".into()],
             "(gave to me)"
         ));
+        assert_eq!(
+            honorific_to_plain_counterpart("くださいました").as_deref(),
+            Some("くれました")
+        );
+        assert_eq!(
+            honorific_to_plain_counterpart("てくださいました").as_deref(),
+            Some("てくれました")
+        );
+        assert_eq!(
+            honorific_to_plain_counterpart("いただきました").as_deref(),
+            Some("もらいました")
+        );
+        assert_eq!(
+            honorific_to_plain_counterpart("てください").as_deref(),
+            Some("てくれ")
+        );
     }
 
 }
