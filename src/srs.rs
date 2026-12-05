@@ -4536,7 +4536,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 618);
+        assert_eq!(known_incorrect_pairs().len(), 623);
     }
 
     #[test]
