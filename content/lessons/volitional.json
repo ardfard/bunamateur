@@ -1,0 +1,259 @@
+{
+  "meaning": "〜よう / 〜おう · let's / I'll (plain volitional)",
+  "gist": "The volitional form is the plain \"let's / I'll\" counterpart of ましょう. [五段|ごだん]: う-row → お + う ([飲|の]む→[飲|の]もう, [行|い]く→[行|い]こう). [一段|いちだん]: る→よう ([食|た]べる→[食|た]べよう). Irregular: する→しよう, [来|く]る→こよう ([来|こ]よう). Use it for invitations ([一緒|いっしょ]に[映画|えいが]を[見|み]よう) and speaker decisions (もう[帰|かえ]ろう).",
+  "formation": {
+    "columns": [
+      "Type",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "[五段|ごだん] (う-verbs)",
+        "う-row → お + う",
+        "[飲|の]む→[飲|の]もう / [行|い]く→[行|い]こう / [立|た]つ→[立|た]とう / [死|し]ぬ→[死|し]のう / [遊|あそ]ぶ→[遊|あそ]ぼう / [待|ま]つ→[待|ま]とう / [買|か]う→[買|か]おう / [取|と]る→[取|と]ろう / [読|よ]む→[読|よ]もう"
+      ],
+      [
+        "[一段|いちだん] (る-verbs)",
+        "る → よう",
+        "[食|た]べる→[食|た]べよう / [見|み]る→[見|み]よう / [起|お]きる→[起|お]きよう"
+      ],
+      [
+        "Irregular",
+        "する→しよう · [来|く]る→こよう",
+        "する→しよう / [来|く]る→こよう（[来|こ]よう）"
+      ],
+      [
+        "Use · invitation",
+        "Vよう (plain \"let's\")",
+        "[一緒|いっしょ]に[映画|えいが]を[見|み]よう"
+      ],
+      [
+        "Use · decision",
+        "Vよう (speaker's \"I'll\")",
+        "もう[帰|かえ]ろう / [今日|きょう]は[早|はや]く[寝|ね]よう"
+      ]
+    ],
+    "note": "Polite \"let's\" is already ましょう — volitional is the plain register twin. Common × forms: ×[行|い]きよう, ×[行|い]こうう, ×[食|た]べおう, ×しろう, ×きよう (for [来|く]る), ×こようう, ×[来|こ]おう."
+  },
+  "explanation": "Volitional is how you say \"let's…\" or \"I'll…\" in plain speech. [五段|ごだん] verbs shift the final う-row sound to the お-row and add う: [飲|の]む→[飲|の]もう, [行|い]く→[行|い]こう, [買|か]う→[買|か]おう. [一段|いちだん] drop る and add よう: [食|た]べる→[食|た]べよう, [見|み]る→[見|み]よう. Irregulars: する→しよう, [来|く]る→こよう (written [来|こ]よう). With friends: [一緒|いっしょ]に[映画|えいが]を[見|み]よう. Alone as a decision: もう[帰|かえ]ろう, [今日|きょう]は[早|はや]く[寝|ね]よう. Polite situations still use ましょう — the meaning overlaps; the register differs. This lesson stops at plain invitation and speaker decision.",
+  "senses": [
+    {
+      "label": "Invitation / suggestion (plain)",
+      "body": "Plain \"let's…\" among equals — the casual twin of ましょう.",
+      "example_ruby": "[一緒|いっしょ]に[映画|えいが]を[見|み]よう。",
+      "example_en": "Let's watch a movie together."
+    },
+    {
+      "label": "Speaker decision",
+      "body": "\"I'll… / Let's…\" said as your own resolve, often to yourself or close friends.",
+      "example_ruby": "もう[帰|かえ]ろう。[今日|きょう]は[早|はや]く[寝|ね]よう。",
+      "example_en": "Let's head home already. I'll go to bed early today."
+    },
+    {
+      "label": "五段 formation",
+      "body": "う-row ending → matching お-row + う.",
+      "example_ruby": "[飲|の]もう / [行|い]こう / [買|か]おう / [読|よ]もう。",
+      "example_en": "Let's drink / go / buy / read."
+    },
+    {
+      "label": "一段 and irregular",
+      "body": "る→よう; する→しよう; [来|く]る→こよう.",
+      "example_ruby": "[食|た]べよう / しよう / [来|こ]よう。",
+      "example_en": "Let's eat / do it / come."
+    }
+  ],
+  "register_context": "Plain volitional ([行|い]こう) is for friends and family. With teachers or coworkers, use ましょう ([行|い]きましょう).",
+  "mistakes": [
+    {
+      "wrong_ruby": "[行|い]きよう。",
+      "right_ruby": "[行|い]こう。",
+      "why": "行く is godan: く → こ + う → 行こう. ×行きよう treats it like ichidan."
+    },
+    {
+      "wrong_ruby": "[行|い]こうう。",
+      "right_ruby": "[行|い]こう。",
+      "why": "Only one う after the お-row sound. ×行こうう doubles the ending."
+    },
+    {
+      "wrong_ruby": "[食|た]べおう。",
+      "right_ruby": "[食|た]べよう。",
+      "why": "Ichidan uses よう, not ×おう. 食べる → 食べよう."
+    },
+    {
+      "wrong_ruby": "しろう。",
+      "right_ruby": "しよう。",
+      "why": "する is irregular: しよう, not ×しろう."
+    },
+    {
+      "wrong_ruby": "きよう。",
+      "right_ruby": "こよう（[来|こ]よう）。",
+      "why": "来る → こよう (written 来よう). ×きよう uses the wrong stem."
+    },
+    {
+      "wrong_ruby": "こようう。",
+      "right_ruby": "こよう（[来|こ]よう）。",
+      "why": "No extra う. 来る → こよう only."
+    },
+    {
+      "wrong_ruby": "[来|こ]おう。",
+      "right_ruby": "[来|こ]よう。",
+      "why": "来る is irregular: こよう (来よう), not ×来おう."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "masenka-mashou",
+      "label": "よう vs ましょう",
+      "summary": "Same \"let's\" meaning; volitional is plain, ましょう is polite.",
+      "ex_a_ruby": "[一緒|いっしょ]に[行|い]こう。",
+      "ex_a_en": "Let's go. (plain)",
+      "ex_b_ruby": "[一緒|いっしょ]に[行|い]きましょう。",
+      "ex_b_en": "Let's go. (polite)"
+    },
+    {
+      "other_slug": "you-to-omou",
+      "label": "よう vs (よ)うと思う",
+      "summary": "Bare volitional invites or decides now. (よ)うと思う states a softer personal intention.",
+      "ex_a_ruby": "[今日|きょう]は[早|はや]く[寝|ね]よう。",
+      "ex_a_en": "I'll go to bed early today. (decision / invitation tone)",
+      "ex_b_ruby": "[今日|きょう]は[早|はや]く[寝|ね]ようと[思|おも]います。",
+      "ex_b_en": "I'm thinking I'll go to bed early today."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[一緒|いっしょ]に[映画|えいが]を[見|み]よう。",
+      "english": "Let's watch a movie together.",
+      "note": "invitation · plain"
+    },
+    {
+      "ruby": "もう[帰|かえ]ろう。",
+      "english": "Let's head home already. / I'll go home now.",
+      "note": "decision · plain"
+    },
+    {
+      "ruby": "[今日|きょう]は[早|はや]く[寝|ね]よう。",
+      "english": "I'll go to bed early today.",
+      "note": "speaker decision"
+    },
+    {
+      "ruby": "[週末|しゅうまつ]に[一緒|いっしょ]に[遊|あそ]ぼう。",
+      "english": "Let's hang out together this weekend.",
+      "note": "godan · ぶ→ぼう"
+    },
+    {
+      "ruby": "[駅|えき]で[待|ま]とう。",
+      "english": "Let's wait at the station.",
+      "note": "godan · つ→とう"
+    },
+    {
+      "ruby": "[明日|あした][早|はや]く[起|お]きよう。",
+      "english": "I'll get up early tomorrow.",
+      "note": "ichidan · よう"
+    },
+    {
+      "ruby": "[宿題|しゅくだい]をしよう。",
+      "english": "Let's do the homework. / I'll do the homework.",
+      "note": "する → しよう"
+    },
+    {
+      "ruby": "[明日|あした]また[来|こ]よう。",
+      "english": "Let's come again tomorrow. / I'll come again tomorrow.",
+      "note": "来る → こよう"
+    },
+    {
+      "ruby": "コーヒーを[買|か]おう。",
+      "english": "I'll buy coffee. / Let's buy coffee.",
+      "note": "godan · う→おう"
+    },
+    {
+      "ruby": "この[本|ほん]を[読|よ]もう。",
+      "english": "Let's read this book.",
+      "note": "godan · む→もう"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[今日|きょう]の[夜|よる]、[何|なに]をしようか。",
+      "english": "What shall we do tonight?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[一緒|いっしょ]に[映画|えいが]を[見|み]よう。",
+      "english": "Let's watch a movie together."
+    },
+    {
+      "speaker": "A",
+      "ruby": "いいね。[駅|えき]で[会|あ]おう。",
+      "english": "Nice. Let's meet at the station."
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。じゃ、もう[出|で]かけよう。",
+      "english": "Yeah. Okay, let's head out already."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[行|い]く → volitional（　）。",
+      "options": [
+        "行きよう",
+        "行こう",
+        "行こうう"
+      ],
+      "answer_idx": 1,
+      "why": "Godan く → こ + う → 行こう."
+    },
+    {
+      "prompt": "[食|た]べる → volitional（　）。",
+      "options": [
+        "食べおう",
+        "食べろう",
+        "食べよう"
+      ],
+      "answer_idx": 2,
+      "why": "Ichidan: る → よう → 食べよう."
+    },
+    {
+      "prompt": "する → volitional（　）。",
+      "options": [
+        "しよう",
+        "しろう",
+        "すろう"
+      ],
+      "answer_idx": 0,
+      "why": "する is irregular: しよう."
+    },
+    {
+      "prompt": "[来|く]る → volitional（　）。",
+      "options": [
+        "きよう",
+        "来おう",
+        "こよう"
+      ],
+      "answer_idx": 2,
+      "why": "来る → こよう (written 来よう)."
+    },
+    {
+      "prompt": "[一緒|いっしょ]に[映画|えいが]を（　）。 (plain \"let's watch\")",
+      "options": [
+        "見ます",
+        "見よう",
+        "見たい"
+      ],
+      "answer_idx": 1,
+      "why": "Plain invitation uses the volitional: 見よう."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-nonpast"
+    ],
+    "next": [
+      "you-to-omou"
+    ]
+  },
+  "lesson_version": 2
+}

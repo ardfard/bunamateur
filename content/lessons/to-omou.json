@@ -147,6 +147,15 @@
       "ex_a_en": "I think he already went home.",
       "ex_b_ruby": "[彼|かれ]はもう[帰|かえ]りました。",
       "ex_b_en": "He already went home (assertion)."
+    },
+    {
+      "other_slug": "you-to-omou",
+      "label": "辞書形と思う vs (よ)うと思う",
+      "summary": "Dictionary + と思う is opinion / prediction. Volitional + と思う is soft intention.",
+      "ex_a_ruby": "[行|い]くと[思|おも]います。",
+      "ex_a_en": "I think (someone) will go.",
+      "ex_b_ruby": "[行|い]こうと[思|おも]います。",
+      "ex_b_en": "I'm thinking of going."
     }
   ],
   "examples": [

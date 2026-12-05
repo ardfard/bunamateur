@@ -1,0 +1,247 @@
+{
+  "meaning": "〜予定だ / 〜予定です · scheduled plan",
+  "gist": "Plain nonpast verb + [予定|よてい]だ / [予定|よてい]です marks a scheduled plan: [来週|らいしゅう][日本|にほん]へ[行|い]く[予定|よてい]です. Noun + の[予定|よてい]: [会議|かいぎ]の[予定|よてい]があります / [明日|あした]は[会議|かいぎ]の[予定|よてい]です. More objective and calendar-like than つもり or (よ)うと[思|おも]う.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb (plain nonpast)",
+        "V[辞書形|じしょけい] + [予定|よてい]だ / [予定|よてい]です",
+        "[来週|らいしゅう][日本|にほん]へ[行|い]く[予定|よてい]です"
+      ],
+      [
+        "Noun + の[予定|よてい]がある",
+        "N + の[予定|よてい]があります",
+        "[会議|かいぎ]の[予定|よてい]があります"
+      ],
+      [
+        "Noun + の[予定|よてい]だ",
+        "N + の[予定|よてい]だ / [予定|よてい]です",
+        "[明日|あした]は[会議|かいぎ]の[予定|よてい]です"
+      ],
+      [
+        "Negative schedule",
+        "Vない + [予定|よてい]だ (less common; often rephrase)",
+        "[今日|きょう]は[会|あ]わない[予定|よてい]です"
+      ]
+    ],
+    "note": "[予定|よてい]があります = \"have plans\" (existence frame — works with [何|なに]も…ありません, たくさん, [予定|よてい]はありますか). 〜[予定|よてい]です = \"is scheduled to / the plan is…\" ([行|い]く[予定|よてい]です, [会議|かいぎ]の[予定|よてい]です). Attach [予定|よてい] to the plain dictionary form — never ×[行|い]きます[予定|よてい]です."
+  },
+  "explanation": "[予定|よてい] frames a plan as scheduled or objective — something on a calendar, itinerary, or arrangement: [来週|らいしゅう][日本|にほん]へ[行|い]く[予定|よてい]です. Put the plain nonpast verb before [予定|よてい]; nouns take の. Two noun patterns do different jobs: [予定|よてい]があります is an existence frame (\"have plans\" — [何|なに]も[予定|よてい]がありません, [予定|よてい]がたくさんあります, [予定|よてい]はありますか), while 〜[予定|よてい]です means \"is scheduled to / the plan is…\" ([明日|あした]は[会議|かいぎ]の[予定|よてい]です). Compared with つもり (firm personal intention) and (よ)うと[思|おも]う (softer considering), [予定|よてい] sounds more fixed by schedule or arrangement.",
+  "senses": [
+    {
+      "label": "Verb + 予定です",
+      "body": "Plain nonpast + [予定|よてい]です: a scheduled action.",
+      "example_ruby": "[来週|らいしゅう][日本|にほん]へ[行|い]く[予定|よてい]です。",
+      "example_en": "I'm scheduled to go to Japan next week."
+    },
+    {
+      "label": "Noun + の予定がある",
+      "body": "Existence frame: \"have plans\" ([何|なに]もありません, たくさん, ありますか).",
+      "example_ruby": "[午後|ごご]に[会議|かいぎ]の[予定|よてい]があります。",
+      "example_en": "I have a meeting planned in the afternoon."
+    },
+    {
+      "label": "Noun + の予定だ",
+      "body": "〜[予定|よてい]です: \"is scheduled to / the plan is…\" (often with a time topic).",
+      "example_ruby": "[明日|あした]は[会議|かいぎ]の[予定|よてい]です。",
+      "example_en": "Tomorrow's plan is a meeting. / I'm scheduled for a meeting tomorrow."
+    },
+    {
+      "label": "Objective / scheduled feel",
+      "body": "Sounds more calendar-fixed than personal つもり or soft (よ)うと[思|おも]う.",
+      "example_ruby": "[週末|しゅうまつ]は[旅行|りょこう]する[予定|よてい]です。",
+      "example_en": "I'm scheduled to travel this weekend."
+    }
+  ],
+  "register_context": "[予定|よてい]です is neutral-polite; [予定|よてい]だ is plain. Common in work and travel talk because it points at schedules. Keep verb hosts plain before [予定|よてい] ([行|い]く[予定|よてい]です, not ×[行|い]きます[予定|よてい]です).",
+  "mistakes": [
+    {
+      "wrong_ruby": "[来週|らいしゅう][日本|にほん]へ[行|い]きます[予定|よてい]です。",
+      "right_ruby": "[来週|らいしゅう][日本|にほん]へ[行|い]く[予定|よてい]です。",
+      "why": "予定 attaches to the plain dictionary form, never the ます-form."
+    },
+    {
+      "wrong_ruby": "[会議|かいぎ][予定|よてい]があります。",
+      "right_ruby": "[会議|かいぎ]の[予定|よてい]があります。",
+      "why": "Nouns need の before 予定: 会議の予定."
+    },
+    {
+      "wrong_ruby": "[明日|あした]は[会議|かいぎ][予定|よてい]です。",
+      "right_ruby": "[明日|あした]は[会議|かいぎ]の[予定|よてい]です。",
+      "why": "A noun needs の before 予定."
+    },
+    {
+      "wrong_ruby": "[行|い]こう[予定|よてい]です。",
+      "right_ruby": "[行|い]く[予定|よてい]です。",
+      "why": "予定 takes dictionary form, not volitional. Volitional + と思う is a different pattern."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "tsumori",
+      "label": "予定 vs つもり",
+      "summary": "予定 is scheduled / objective. つもり is a firm personal intention.",
+      "ex_a_ruby": "[日本|にほん]へ[行|い]く[予定|よてい]です。",
+      "ex_a_en": "I'm scheduled to go to Japan.",
+      "ex_b_ruby": "[日本|にほん]へ[行|い]くつもりです。",
+      "ex_b_en": "I intend to go to Japan."
+    },
+    {
+      "other_slug": "you-to-omou",
+      "label": "予定 vs (よ)うと思う",
+      "summary": "予定 is on the calendar. (よ)うと思う is softer personal considering.",
+      "ex_a_ruby": "[来週|らいしゅう][旅行|りょこう]する[予定|よてい]です。",
+      "ex_a_en": "I'm scheduled to travel next week.",
+      "ex_b_ruby": "[来週|らいしゅう][旅行|りょこう]しようと[思|おも]います。",
+      "ex_b_en": "I'm thinking of traveling next week."
+    },
+    {
+      "other_slug": "contrast-intention",
+      "label": "Intention trio",
+      "summary": "つもり (firm) vs (よ)うと思う (softer) vs 予定 (scheduled).",
+      "ex_a_ruby": "[日本|にほん]へ[行|い]く[予定|よてい]です。",
+      "ex_a_en": "I'm scheduled to go to Japan.",
+      "ex_b_ruby": "[日本|にほん]へ[行|い]くつもりです。",
+      "ex_b_en": "I plan to go to Japan."
+    },
+    {
+      "other_slug": null,
+      "label": "予定がある vs 予定だ",
+      "summary": "がある = have plans (existence). だ/です = is scheduled to / the plan is…",
+      "ex_a_ruby": "[会議|かいぎ]の[予定|よてい]があります。",
+      "ex_a_en": "I have a meeting planned.",
+      "ex_b_ruby": "[明日|あした]は[会議|かいぎ]の[予定|よてい]です。",
+      "ex_b_en": "Tomorrow's plan is a meeting."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[来週|らいしゅう][日本|にほん]へ[行|い]く[予定|よてい]です。",
+      "english": "I'm scheduled to go to Japan next week.",
+      "note": "verb + 予定です"
+    },
+    {
+      "ruby": "[週末|しゅうまつ]は[旅行|りょこう]する[予定|よてい]です。",
+      "english": "I'm scheduled to travel this weekend.",
+      "note": "polite · scheduled"
+    },
+    {
+      "ruby": "[午後|ごご]に[会議|かいぎ]の[予定|よてい]があります。",
+      "english": "I have a meeting scheduled in the afternoon.",
+      "note": "noun · 予定がある"
+    },
+    {
+      "ruby": "[明日|あした]は[会議|かいぎ]の[予定|よてい]です。",
+      "english": "Tomorrow's plan is a meeting.",
+      "note": "noun · 予定です"
+    },
+    {
+      "ruby": "[来月|らいげつ]、[友達|ともだち]と[京都|きょうと]へ[行|い]く[予定|よてい]だ。",
+      "english": "I'm scheduled to go to Kyoto with a friend next month.",
+      "note": "casual · だ"
+    },
+    {
+      "ruby": "[今日|きょう]は[何|なに]も[予定|よてい]がありません。",
+      "english": "I don't have anything scheduled today.",
+      "note": "予定がない"
+    },
+    {
+      "ruby": "[飛行機|ひこうき]は[朝|あさ]の[九時|くじ]に[出|で]る[予定|よてい]です。",
+      "english": "The plane is scheduled to leave at 9 a.m.",
+      "note": "objective schedule"
+    },
+    {
+      "ruby": "[来年|らいねん][大学|だいがく]を[卒業|そつぎょう]する[予定|よてい]です。",
+      "english": "I'm scheduled to graduate from university next year.",
+      "note": "polite"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[来週|らいしゅう]は[忙|いそが]しいですか。",
+      "english": "Are you busy next week?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ。[会議|かいぎ]の[予定|よてい]がたくさんあります。",
+      "english": "Yes. I have a lot of meetings scheduled."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[週末|しゅうまつ]は？",
+      "english": "What about the weekend?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[週末|しゅうまつ]は[大阪|おおさか]へ[旅行|りょこう]する[予定|よてい]です。",
+      "english": "I'm scheduled to travel to Osaka this weekend."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[来週|らいしゅう][日本|にほん]へ[行|い]く（　）。 (scheduled plan)",
+      "options": [
+        "つもりをします",
+        "ましょうと思います",
+        "予定です"
+      ],
+      "answer_idx": 2,
+      "why": "Scheduled plan → dictionary form + 予定です."
+    },
+    {
+      "prompt": "[午後|ごご]に[会議|かいぎ]の（　）。 (I have a meeting planned)",
+      "options": [
+        "予定があります",
+        "予定です",
+        "予定します"
+      ],
+      "answer_idx": 0,
+      "why": "Existence frame \"have plans\" → 予定があります."
+    },
+    {
+      "prompt": "[明日|あした]は[何|なに]も（　）。 (I have nothing planned tomorrow.)",
+      "options": [
+        "予定です",
+        "予定がありません",
+        "予定します"
+      ],
+      "answer_idx": 1,
+      "why": "何も…ありません uses the existence frame 予定がある. 予定です names what is scheduled."
+    },
+    {
+      "prompt": "Fix: [来週|らいしゅう][日本|にほん]へ[行|い]きます[予定|よてい]です。",
+      "options": [
+        "来週日本へ行く予定です。",
+        "来週日本へ行こう予定です。",
+        "来週日本へ行き予定です。"
+      ],
+      "answer_idx": 0,
+      "why": "予定 takes the plain dictionary form."
+    },
+    {
+      "prompt": "Which sounds most like a calendar / itinerary plan?",
+      "options": [
+        "日本へ行こうと思います。",
+        "日本へ行くつもりです。",
+        "日本へ行く予定です。"
+      ],
+      "answer_idx": 2,
+      "why": "予定 is the scheduled / objective plan marker."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "noun-modifier"
+    ],
+    "next": [
+      "contrast-intention"
+    ]
+  },
+  "lesson_version": 2
+}

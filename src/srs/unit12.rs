@@ -1401,44 +1401,58 @@ fn kuru_hosts_compatible(in_host: &str, t_host: &str, norm_in: &str, target: &st
     kuru_allomorph_ok(in_host, in_rest) && kuru_allomorph_ok(t_host, t_rest)
 }
 
+/// Verb-host start for 来る bad-form checks: whole input, or the tail after a 来る / 来 prompt.
+/// Must not treat き/こ inside another verb (起きる → 起きよう, できる → できないで…) as 来る.
+fn kuru_conjugation_host(s: &str) -> &str {
+    if let Some(rest) = s.strip_prefix("来る") {
+        return rest;
+    }
+    if let Some(rest) = s.strip_prefix("来") {
+        return rest;
+    }
+    s
+}
+
 /// Ungrammatical 来る: ×こて / ×こた / ×きない(で) / ×くるて — hard Incorrect before near-miss/typo.
+/// Only when き / こ / くる is the whole verb host (start of input, or right after 来る / 来).
 fn is_bad_kuru_conjugation(s: &str) -> bool {
+    let host = kuru_conjugation_host(s);
     // ×こて… (て-form of 来る is きて)
-    if s.contains("こてほし")
-        || s.contains("こて欲し")
-        || s.contains("こてよか")
-        || s.contains("こてくれ")
-        || s.contains("こて呉れ")
-        || s.contains("こてもらい")
-        || s.contains("こて貰い")
-        || s.contains("こていただ")
-        || s.contains("こて頂")
-        || s.contains("こたほし")
-        || s.contains("こたよか")
+    if host.starts_with("こてほし")
+        || host.starts_with("こて欲し")
+        || host.starts_with("こてよか")
+        || host.starts_with("こてくれ")
+        || host.starts_with("こて呉れ")
+        || host.starts_with("こてもらい")
+        || host.starts_with("こて貰い")
+        || host.starts_with("こていただ")
+        || host.starts_with("こて頂")
+        || host.starts_with("こたほし")
+        || host.starts_with("こたよか")
     {
         return true;
     }
     // ×きない / ×きないで… (negative of 来る is こない)
-    if s.contains("きないでほし")
-        || s.contains("きないで欲し")
-        || s.contains("きないでもらい")
-        || s.contains("きないで貰い")
-        || s.contains("きないでいただ")
-        || s.contains("きないで頂")
-        || s == "きないでほしい"
-        || s == "きないで欲しい"
-        || s.ends_with("きないでほしい")
-        || s.ends_with("きないで欲しい")
+    if host.starts_with("きないでほし")
+        || host.starts_with("きないで欲し")
+        || host.starts_with("きないでもらい")
+        || host.starts_with("きないで貰い")
+        || host.starts_with("きないでいただ")
+        || host.starts_with("きないで頂")
+        || host == "きないでほしい"
+        || host == "きないで欲しい"
+        || host.starts_with("きないでほしい")
+        || host.starts_with("きないで欲しい")
     {
         return true;
     }
     // ×くるて… (dictionary leftover, same class as Round 2 来るてよかった)
-    s.contains("くるてほし")
-        || s.contains("くるて欲し")
-        || s.contains("くるてよか")
-        || s.contains("くるてくれ")
-        || s.contains("くるてもらい")
-        || s.contains("くるていただ")
+    host.starts_with("くるてほし")
+        || host.starts_with("くるて欲し")
+        || host.starts_with("くるてよか")
+        || host.starts_with("くるてくれ")
+        || host.starts_with("くるてもらい")
+        || host.starts_with("くるていただ")
 }
 
 fn target_is_naide_hoshii(targets: &[String]) -> bool {
@@ -2281,6 +2295,38 @@ mod tests {
             honorific_to_plain_counterpart("てください").as_deref(),
             Some("てくれ")
         );
+    }
+
+    #[test]
+    fn bad_kuru_conjugation_requires_kuru_host_boundary() {
+        // ×こて / ×きないで / ×くるて still hard Incorrect when 来る is the host.
+        assert!(is_bad_kuru_conjugation("こてほしい"));
+        assert!(is_bad_kuru_conjugation("こてほしくない"));
+        assert!(is_bad_kuru_conjugation("きないでほしい"));
+        assert!(is_bad_kuru_conjugation("きないで欲しい"));
+        assert!(is_bad_kuru_conjugation("くるてほしい"));
+        assert!(is_bad_kuru_conjugation("来るこてほしい"));
+        assert!(is_bad_kuru_conjugation("来きないでほしい"));
+        // Valid 来る allomorphs must not fire.
+        assert!(!is_bad_kuru_conjugation("きてほしい"));
+        assert!(!is_bad_kuru_conjugation("こないでほしい"));
+        assert!(!is_bad_kuru_conjugation("こよう"));
+        // Other verbs that merely contain き/こ as a mora must not fire.
+        assert!(!is_bad_kuru_conjugation("起きないでほしい"));
+        assert!(!is_bad_kuru_conjugation("起きないでほしいです"));
+        assert!(!is_bad_kuru_conjugation("できないでほしい"));
+        assert!(!is_bad_kuru_conjugation("できないでほしくないです"));
+        assert!(!is_bad_kuru_conjugation("起きよう"));
+        assert!(!is_unit12_structural_error(
+            "起きないでほしいです",
+            &["起きないでほしい".into()],
+            "(want someone to)"
+        ));
+        assert!(!is_unit12_structural_error(
+            "できないでほしくないです",
+            &["できないでほしくない".into()],
+            "(want someone to)"
+        ));
     }
 
 }

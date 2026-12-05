@@ -122,6 +122,15 @@
       "ex_a_en": "Would you like to take a photo together?",
       "ex_b_ruby": "[写真|しゃしん]を[撮|と]っていただけませんか。",
       "ex_b_en": "Could you take a photo for me?"
+    },
+    {
+      "other_slug": "volitional",
+      "label": "よう vs ましょう",
+      "summary": "Same \"let's\" meaning; volitional is plain, ましょう is polite.",
+      "ex_a_ruby": "[一緒|いっしょ]に[行|い]こう。",
+      "ex_a_en": "Let's go. (plain)",
+      "ex_b_ruby": "[一緒|いっしょ]に[行|い]きましょう。",
+      "ex_b_en": "Let's go. (polite)"
     }
   ],
   "examples": [

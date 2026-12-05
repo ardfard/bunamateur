@@ -132,7 +132,7 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
             .fetch_one(&pool)
             .await
             .unwrap();
-    assert_eq!(placed_count, 134);
+    assert_eq!(placed_count, 138);
     let unplaced_count: i64 =
         sqlx::query_scalar("SELECT COUNT(*) FROM grammar_points WHERE unit_id IS NULL")
             .fetch_one(&pool)
@@ -193,7 +193,7 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
             .fetch_one(&pool)
             .await
             .unwrap();
-    assert_eq!(lesson_count, 108);
+    assert_eq!(lesson_count, 112);
     let te_iru_gist: Option<String> =
         sqlx::query_scalar("SELECT lesson->>'gist' FROM grammar_points WHERE slug = 'te-iru'")
             .fetch_one(&pool)
