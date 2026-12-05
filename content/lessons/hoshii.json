@@ -129,6 +129,15 @@
       "ex_a_en": "I want a new phone now.",
       "ex_b_ruby": "[去年|きょねん]、[新|あたら]しい[携帯|けいたい]がほしかったです。",
       "ex_b_en": "Last year, I wanted a new phone."
+    },
+    {
+      "other_slug": "te-hoshii",
+      "label": "がほしい vs てほしい",
+      "summary": "がほしい wants a thing. てほしい wants someone to do an action.",
+      "ex_a_ruby": "[新|あたら]しい[車|くるま]がほしいです。",
+      "ex_a_en": "I want a new car.",
+      "ex_b_ruby": "[友達|ともだち]に[来|き]てほしいです。",
+      "ex_b_en": "I want my friend to come."
     }
   ],
   "examples": [

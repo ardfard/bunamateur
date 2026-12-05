@@ -113,6 +113,15 @@
       "ex_a_en": "Shall I open the window?",
       "ex_b_ruby": "[一緒|いっしょ]に[帰|かえ]りませんか。",
       "ex_b_en": "Would you like to head home together?"
+    },
+    {
+      "other_slug": "itadakemasenka",
+      "label": "Invitation vs favor request",
+      "summary": "ませんか invites someone to do something together. ていただけませんか asks them to do a favor for you.",
+      "ex_a_ruby": "[一緒|いっしょ]に[写真|しゃしん]を[撮|と]りませんか。",
+      "ex_a_en": "Would you like to take a photo together?",
+      "ex_b_ruby": "[写真|しゃしん]を[撮|と]っていただけませんか。",
+      "ex_b_en": "Could you take a photo for me?"
     }
   ],
   "examples": [

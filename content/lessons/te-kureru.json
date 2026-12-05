@@ -103,6 +103,33 @@
       "ex_a_en": "The neighbor lent me an umbrella.",
       "ex_b_ruby": "[誰|だれ]も[傘|かさ]を[貸|か]してくれませんでした。",
       "ex_b_en": "Nobody would lend me an umbrella."
+    },
+    {
+      "other_slug": "te-hoshii",
+      "label": "てくれる vs てほしい",
+      "summary": "てくれる describes a favor already done for me. てほしい is a wish for a favor.",
+      "ex_a_ruby": "[友達|ともだち]が[手伝|てつだ]ってくれました。",
+      "ex_a_en": "My friend helped me.",
+      "ex_b_ruby": "[手伝|てつだ]ってほしいです。",
+      "ex_b_en": "I want someone to help me."
+    },
+    {
+      "other_slug": "itadakemasenka",
+      "label": "Favor done vs soft request",
+      "summary": "てくれました describes a favor already done. てくれませんか asks for a favor.",
+      "ex_a_ruby": "[友達|ともだち]が[手伝|てつだ]ってくれました。",
+      "ex_a_en": "My friend helped me.",
+      "ex_b_ruby": "[手伝|てつだ]ってくれませんか。",
+      "ex_b_en": "Could you help me?"
+    },
+    {
+      "other_slug": "te-yokatta",
+      "label": "てくれる vs てくれてありがとう",
+      "summary": "てくれました reports a favor done for me. てくれてありがとう thanks for that favor.",
+      "ex_a_ruby": "[友達|ともだち]が[手伝|てつだ]ってくれました。",
+      "ex_a_en": "My friend helped me.",
+      "ex_b_ruby": "[手伝|てつだ]ってくれてありがとう。",
+      "ex_b_en": "Thanks for helping me."
     }
   ],
   "examples": [

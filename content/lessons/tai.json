@@ -129,6 +129,15 @@
       "ex_a_en": "I want to watch a movie now.",
       "ex_b_ruby": "[昨日|きのう]、[映画|えいが]を[見|み]たかったです。",
       "ex_b_en": "Yesterday I wanted to watch a movie."
+    },
+    {
+      "other_slug": "te-hoshii",
+      "label": "たい vs てほしい",
+      "summary": "たい is my own wish to act. てほしい wants someone else to act.",
+      "ex_a_ruby": "[早|はや]く[行|い]きたいです。",
+      "ex_a_en": "I want to go early. (my action)",
+      "ex_b_ruby": "[友達|ともだち]に[早|はや]く[来|き]てほしいです。",
+      "ex_b_en": "I want my friend to come early. (their action)"
     }
   ],
   "examples": [
