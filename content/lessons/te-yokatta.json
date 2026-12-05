@@ -1,0 +1,240 @@
+{
+  "meaning": "〜てよかった / 〜てくれてありがとう · glad it happened / thanks for doing",
+  "gist": "V-て + よかった means you are glad something happened: [来|き]てよかった, [会|あ]えてよかった. V-なくて + よかった means you are glad it did not: [遅|おく]れなくてよかった. V-て + くれて + ありがとう thanks someone for a favor: [手伝|てつだ]ってくれてありがとう. Polite thanks: ありがとうございました.",
+  "formation": {
+    "columns": [
+      "Form",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Glad it happened",
+        "V-て + よかった",
+        "[日本|にほん]に[来|き]てよかったです"
+      ],
+      [
+        "Glad it did not",
+        "V-なくて + よかった",
+        "[遅|おく]れなくてよかった"
+      ],
+      [
+        "Thanks for a favor",
+        "V-て + くれて + ありがとう",
+        "[手伝|てつだ]ってくれてありがとう"
+      ],
+      [
+        "Polite thanks",
+        "V-て + くれて + ありがとうございました",
+        "[来|き]てくれてありがとうございました"
+      ]
+    ],
+    "note": "〜てもよかった is the permission pattern from てもいい — different meaning from てよかった. Learners sometimes say ないでよかった; なくてよかった is the standard classroom form. 〜てもらってありがとう is common casually; てくれてありがとう is the standard taught here. Honorific てくださってありがとうございます is prose-only for now. Regret patterns like たらよかった / ばよかった come after conditionals later."
+  },
+  "explanation": "てよかった packages relief or happiness that something happened: [日本|にほん]に[来|き]てよかったです, [会|あ]えてよかったです, [間|ま]に[合|あ]ってよかった, [試験|しけん]に[合格|ごうかく]できてよかったです. The same glad feeling works after an い-adjective くて form: [安|やす]くてよかった. For relief that something did not happen, use なくてよかった: [遅|おく]れなくてよかった. To thank someone for a favor toward you, add くれて before ありがとう: [手伝|てつだ]ってくれてありがとう / [来|き]てくれてありがとうございました. Do not confuse てよかった with てもよかった (permission \"it would have been okay to…\"). Keep てくださってありがとうございます as a later honorific upgrade; this lesson sticks to てくれてありがとう.",
+  "senses": [
+    {
+      "label": "Glad I did / it happened",
+      "body": "V-て + よかった: relief or happiness about a past event.",
+      "example_ruby": "[日本|にほん]に[来|き]てよかったです。",
+      "example_en": "I'm glad I came to Japan."
+    },
+    {
+      "label": "Glad we could meet",
+      "body": "Potential て-forms are common: [会|あ]えてよかった.",
+      "example_ruby": "[会|あ]えてよかったです。",
+      "example_en": "I'm glad I could meet you."
+    },
+    {
+      "label": "Glad it did not happen",
+      "body": "V-なくて + よかった for lucky escapes.",
+      "example_ruby": "[遅|おく]れなくてよかった。",
+      "example_en": "I'm glad I wasn't late."
+    },
+    {
+      "label": "Thanks for doing it for me",
+      "body": "V-て + くれて + ありがとう thanks for a favor.",
+      "example_ruby": "[手伝|てつだ]ってくれてありがとう。",
+      "example_en": "Thanks for helping me."
+    },
+    {
+      "label": "Polite thanks",
+      "body": "Same pattern with ありがとうございました.",
+      "example_ruby": "[来|き]てくれてありがとうございました。",
+      "example_en": "Thank you for coming."
+    }
+  ],
+  "register_context": "Casual relief: てよかった / なくてよかった. Polite: てよかったです. Thanks among friends: てくれてありがとう. Polite thanks: てくれてありがとうございました. Keep てよかった (glad) apart from てもよかった (permission).",
+  "mistakes": [
+    {
+      "wrong_ruby": "[手伝|てつだ]ってくれありがとう。",
+      "right_ruby": "[手伝|てつだ]ってくれてありがとう。",
+      "why": "Need て before ありがとう: てくれてありがとう."
+    },
+    {
+      "wrong_ruby": "[手伝|てつだ]ってあげてありがとう。",
+      "right_ruby": "[手伝|てつだ]ってくれてありがとう。",
+      "why": "Thanks for a favor toward you uses てくれる, not てあげる."
+    },
+    {
+      "wrong_ruby": "[来|く]るてよかった。",
+      "right_ruby": "[来|き]てよかった。",
+      "why": "Attach よかった to the て-form: 来る → 来てよかった."
+    },
+    {
+      "wrong_ruby": "いいかったです。",
+      "right_ruby": "よかったです。",
+      "why": "いい switches to よ in the past: よかったです, not ×いいかった."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "te-kureru",
+      "label": "てくれてありがとう vs てくれる",
+      "summary": "てくれてありがとう thanks for the favor. てくれました just reports that someone did it for me.",
+      "ex_a_ruby": "[手伝|てつだ]ってくれてありがとう。",
+      "ex_a_en": "Thanks for helping me.",
+      "ex_b_ruby": "[友達|ともだち]が[手伝|てつだ]ってくれました。",
+      "ex_b_en": "My friend helped me."
+    },
+    {
+      "other_slug": "te-mo-ii",
+      "label": "てよかった vs てもよかった",
+      "summary": "てよかった means glad it happened. てもよかった is permission (\"it would have been okay to…\").",
+      "ex_a_ruby": "[来|き]てよかった。",
+      "ex_a_en": "I'm glad I came.",
+      "ex_b_ruby": "[来|き]てもよかったです。",
+      "ex_b_en": "It would have been okay to come. / You may come."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[日本|にほん]に[来|き]てよかったです。",
+      "english": "I'm glad I came to Japan.",
+      "note": "てよかった · glad"
+    },
+    {
+      "ruby": "[会|あ]えてよかったです。",
+      "english": "I'm glad I could meet you.",
+      "note": "potential · 会えて"
+    },
+    {
+      "ruby": "[間|ま]に[合|あ]ってよかった。",
+      "english": "I'm glad I made it in time.",
+      "note": "casual relief"
+    },
+    {
+      "ruby": "[遅|おく]れなくてよかった。",
+      "english": "I'm glad I wasn't late.",
+      "note": "なくてよかった"
+    },
+    {
+      "ruby": "[試験|しけん]に[合格|ごうかく]できてよかったです。",
+      "english": "I'm glad I was able to pass the exam.",
+      "note": "できてよかった"
+    },
+    {
+      "ruby": "[手伝|てつだ]ってくれてありがとう。",
+      "english": "Thanks for helping me.",
+      "note": "てくれてありがとう"
+    },
+    {
+      "ruby": "[来|き]てくれてありがとうございました。",
+      "english": "Thank you for coming.",
+      "note": "polite thanks"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[試験|しけん]、どうだった？",
+      "english": "How was the exam?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[合格|ごうかく]できてよかった。[間|ま]に[合|あ]ってよかったよ。",
+      "english": "I'm glad I passed. I'm glad I made it in time."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[手伝|てつだ]ってくれてありがとう。",
+      "english": "Thanks for helping me."
+    },
+    {
+      "speaker": "B",
+      "ruby": "こちらこそ。[会|あ]えてよかった。[来|き]てくれてありがとう。",
+      "english": "You too. I'm glad we could meet. Thanks for coming."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[日本|にほん]に（　）。 (glad I did)",
+      "options": [
+        "来てよかったです",
+        "来てもよかったです",
+        "来てくれてよかったです"
+      ],
+      "answer_idx": 0,
+      "why": "Glad I came → てよかったです. てもよかった is permission."
+    },
+    {
+      "prompt": "[遅|おく]れ（　）。 (glad it didn't happen)",
+      "options": [
+        "てよかった",
+        "なくてよかった",
+        "ないでよかった"
+      ],
+      "answer_idx": 1,
+      "why": "Glad it did not happen → なくてよかった."
+    },
+    {
+      "prompt": "[手伝|てつだ]って（　）。 (thanks for doing it for me)",
+      "options": [
+        "あげてありがとう",
+        "くれありがとう",
+        "くれてありがとう"
+      ],
+      "answer_idx": 2,
+      "why": "Thanks for a favor toward you → てくれてありがとう."
+    },
+    {
+      "prompt": "Fix: [来|く]るてよかった。",
+      "options": [
+        "来るてよかった",
+        "来くてよかった",
+        "来てよかった"
+      ],
+      "answer_idx": 2,
+      "why": "て-form + よかった: 来てよかった."
+    },
+    {
+      "prompt": "Fix: いいかったです。",
+      "options": [
+        "よかったです",
+        "いいかったです",
+        "いいてよかったです"
+      ],
+      "answer_idx": 0,
+      "why": "いい → よかったです."
+    },
+    {
+      "prompt": "[会|あ]えて（　）。 (glad I did)",
+      "options": [
+        "もよかったです",
+        "よかったです",
+        "くれてありがとうです"
+      ],
+      "answer_idx": 1,
+      "why": "Glad we could meet → 会えてよかったです."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-kureru"
+    ],
+    "next": [
+      "contrast-giving"
+    ]
+  },
+  "lesson_version": 2
+}

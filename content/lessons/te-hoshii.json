@@ -1,0 +1,240 @@
+{
+  "meaning": "〜てほしい · I want someone to do",
+  "gist": "Person + に + V-て + ほしい says you want someone else to do something: [友達|ともだち]に[来|き]てほしいです. Negative wishes use V-ないで + ほしい: [言|い]わないでほしい. Things and weather take が: [雨|あめ]がやんでほしいです. ほしい conjugates like an い-adjective: ほしくない / ほしかった.",
+  "formation": {
+    "columns": [
+      "Form",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Affirmative",
+        "Person + に + V-て + ほしいです",
+        "[友達|ともだち]に[来|き]てほしいです"
+      ],
+      [
+        "Negative wish",
+        "V-ないで + ほしい",
+        "[言|い]わないでほしい"
+      ],
+      [
+        "Thing / weather",
+        "N が + V-て + ほしいです",
+        "[雨|あめ]がやんでほしいです"
+      ],
+      [
+        "い-adj forms",
+        "ほしくない / ほしかった",
+        "[早|はや]く[来|き]てほしかったです"
+      ]
+    ],
+    "note": "てほしい toward a superior can sound too direct — soften with ていただけませんか (next lesson). Third-person reports quote the wish: [母|はは]は[私|わたし]に[医者|いしゃ]になってほしいと[言|い]っています. ほしがる is not taught here."
+  },
+  "explanation": "てほしい is a wish that someone else act. Mark the person with に and attach ほしい to the て-form: [友達|ともだち]に[早|はや]く[来|き]てほしいです, [弟|おとうと]にもっと[勉強|べんきょう]してほしいです. For \"I don't want them to…,\" use the ないで form: [誰|だれ]にも[言|い]わないでほしい / ここでたばこを[吸|す]わないでほしいです. Things and weather often take が instead of a person に: [雨|あめ]がやんでほしいです. ほしい still bends like an い-adjective: ほしくないです, ほしかったです. Contrast carefully: たい is my own wish to act ([行|い]きたいです); てほしい is a wish that someone else act; がほしい wants a thing. Saying てほしい straight to a boss or teacher is blunt — prefer a soft request like ていただけませんか. When reporting someone else's wish about you, quote it: [母|はは]は[私|わたし]に[医者|いしゃ]になってほしいと[言|い]っています.",
+  "senses": [
+    {
+      "label": "Want someone to do",
+      "body": "Person に + V-て + ほしいです: a wish that they act.",
+      "example_ruby": "[友達|ともだち]に[早|はや]く[来|き]てほしいです。",
+      "example_en": "I want my friend to come early."
+    },
+    {
+      "label": "Want more effort",
+      "body": "Same pattern for habits and study wishes toward family.",
+      "example_ruby": "[弟|おとうと]にもっと[勉強|べんきょう]してほしいです。",
+      "example_en": "I want my little brother to study more."
+    },
+    {
+      "label": "Don't want them to",
+      "body": "V-ないで + ほしい: a negative wish.",
+      "example_ruby": "[誰|だれ]にも[言|い]わないでほしい。",
+      "example_en": "I don't want you to tell anyone."
+    },
+    {
+      "label": "Weather / things with が",
+      "body": "Non-person subjects often take が + V-てほしい.",
+      "example_ruby": "[雨|あめ]がやんでほしいです。",
+      "example_en": "I want the rain to stop."
+    },
+    {
+      "label": "Reporting a third person's wish",
+      "body": "Quote with と[言|い]っています rather than bare てほしい about them.",
+      "example_ruby": "[母|はは]は[私|わたし]に[医者|いしゃ]になってほしいと[言|い]っています。",
+      "example_en": "My mother says she wants me to become a doctor."
+    }
+  ],
+  "register_context": "Polite default: てほしいです / ないでほしいです. Casual: てほしい / ないでほしい. Toward superiors, てほしい is too direct — soften with ていただけませんか. For third-person wishes, report with と[言|い]っています rather than speaking as if you feel their desire.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[友達|ともだち]に[来|き]たいです。",
+      "right_ruby": "[友達|ともだち]に[来|き]てほしいです。",
+      "why": "たい is your own wish to act. Wanting someone else to come needs てほしい."
+    },
+    {
+      "wrong_ruby": "[来|こ]ないてほしい。",
+      "right_ruby": "[来|こ]ないでほしい。",
+      "why": "Negative wish uses ないで + ほしい, not ×ないて."
+    },
+    {
+      "wrong_ruby": "[来|く]るてほしい。",
+      "right_ruby": "[来|き]てほしい。",
+      "why": "Attach ほしい to the て-form: 来る → 来てほしい."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "hoshii",
+      "label": "てほしい vs がほしい",
+      "summary": "てほしい wants someone to do an action. がほしい wants a thing.",
+      "ex_a_ruby": "[友達|ともだち]に[来|き]てほしいです。",
+      "ex_a_en": "I want my friend to come.",
+      "ex_b_ruby": "[新|あたら]しい[車|くるま]がほしいです。",
+      "ex_b_en": "I want a new car."
+    },
+    {
+      "other_slug": "tai",
+      "label": "たい vs てほしい",
+      "summary": "たい is my wish to act. てほしい is a wish that someone else acts.",
+      "ex_a_ruby": "[早|はや]く[行|い]きたいです。",
+      "ex_a_en": "I want to go early. (my action)",
+      "ex_b_ruby": "[友達|ともだち]に[早|はや]く[来|き]てほしいです。",
+      "ex_b_en": "I want my friend to come early. (their action)"
+    },
+    {
+      "other_slug": "te-kureru",
+      "label": "てほしい vs てくれる",
+      "summary": "てほしい is a wish for a favor. てくれる describes a favor already done for me.",
+      "ex_a_ruby": "[手伝|てつだ]ってほしいです。",
+      "ex_a_en": "I want someone to help me.",
+      "ex_b_ruby": "[友達|ともだち]が[手伝|てつだ]ってくれました。",
+      "ex_b_en": "My friend helped me."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[友達|ともだち]に[早|はや]く[来|き]てほしいです。",
+      "english": "I want my friend to come early.",
+      "note": "person に + てほしい"
+    },
+    {
+      "ruby": "[弟|おとうと]にもっと[勉強|べんきょう]してほしいです。",
+      "english": "I want my little brother to study more.",
+      "note": "family · habit wish"
+    },
+    {
+      "ruby": "[誰|だれ]にも[言|い]わないでほしい。",
+      "english": "I don't want you to tell anyone.",
+      "note": "ないでほしい"
+    },
+    {
+      "ruby": "ここでたばこを[吸|す]わないでほしいです。",
+      "english": "I don't want you to smoke here.",
+      "note": "negative wish · polite"
+    },
+    {
+      "ruby": "[雨|あめ]がやんでほしいです。",
+      "english": "I want the rain to stop.",
+      "note": "weather · が"
+    },
+    {
+      "ruby": "[母|はは]は[私|わたし]に[医者|いしゃ]になってほしいと[言|い]っています。",
+      "english": "My mother says she wants me to become a doctor.",
+      "note": "third-person report"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[明日|あした]のパーティー、[誰|だれ]に[来|き]てほしい？",
+      "english": "For tomorrow's party, who do you want to come?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[友達|ともだち]に[早|はや]く[来|き]てほしい。[弟|おとうと]にも[来|き]てほしいな。",
+      "english": "I want my friends to come early. I want my little brother to come too."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[雨|あめ]がやんでほしいね。ここでたばこを[吸|す]わないでほしいけど。",
+      "english": "I hope the rain stops. And I don't want people smoking here."
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。[誰|だれ]にも[言|い]わないでほしい[話|はなし]もあるし。",
+      "english": "Yeah. And there's something I don't want anyone to tell."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[友達|ともだち]に[早|はや]く（　）。 (want them to come)",
+      "options": [
+        "来てほしいです",
+        "来たいです",
+        "来てくれます"
+      ],
+      "answer_idx": 0,
+      "why": "Wish that someone else act → てほしいです, not たい."
+    },
+    {
+      "prompt": "[誰|だれ]にも（　）。 (don't want them to tell)",
+      "options": [
+        "言わないてほしい",
+        "言いたくない",
+        "言わないでほしい"
+      ],
+      "answer_idx": 2,
+      "why": "Negative wish uses ないでほしい."
+    },
+    {
+      "prompt": "[雨|あめ]が（　）。 (want the rain to stop)",
+      "options": [
+        "やみたいです",
+        "やんでほしいです",
+        "やんでくれます"
+      ],
+      "answer_idx": 1,
+      "why": "Weather wish: が + V-てほしいです."
+    },
+    {
+      "prompt": "Fix: [来|く]るてほしい。",
+      "options": [
+        "来てほしい",
+        "来るてほしい",
+        "来ないてほしい"
+      ],
+      "answer_idx": 0,
+      "why": "て-form + ほしい: 来てほしい."
+    },
+    {
+      "prompt": "Pick the line that means \"I want my friend to come.\" (not my own wish to come)",
+      "options": [
+        "友達に来たいです。",
+        "友達が来てくれたいです。",
+        "友達に来てほしいです。"
+      ],
+      "answer_idx": 2,
+      "why": "Someone else should come → てほしい. たい is the speaker's own action wish."
+    },
+    {
+      "prompt": "[母|はは]は[私|わたし]に[医者|いしゃ]に（　）と[言|い]っています。",
+      "options": [
+        "なりたい",
+        "なってほしい",
+        "なってくれる"
+      ],
+      "answer_idx": 1,
+      "why": "Reporting mother's wish that I become a doctor → なってほしい."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-kureru",
+      "hoshii"
+    ],
+    "next": [
+      "itadakemasenka"
+    ]
+  },
+  "lesson_version": 2
+}
