@@ -712,10 +712,7 @@ fn is_unit13_yotei_structural(norm_in: &str, targets: &[String]) -> bool {
     }
     let s = strip_question_tail(norm_in);
     // ×ます予定 / dictionary leftover before 予定 is handled elsewhere; flag ます予定
-    if s.contains("ます予定") || s.contains("ますよてい") {
-        return true;
-    }
-    false
+    s.contains("ます予定") || s.contains("ますよてい")
 }
 
 /// Unit 13 hard-`Incorrect` structural checks (grade_answer step 1).
