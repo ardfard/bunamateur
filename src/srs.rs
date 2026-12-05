@@ -54,9 +54,10 @@ const KANJI_TO_KANA: &[(&str, &str)] = &[
     ("関", "かか"),
     ("誰", "だれ"),
     ("予定", "よてい"),
-    // 来る past / conditional readings (きたら on 来たら cards).
+    // 来る past / conditional readings (きたら on 来たら cards; くれば on 来れば cards).
     ("来たら", "きたら"),
     ("来た", "きた"),
+    ("来れば", "くれば"),
 ];
 
 /// Particles / grammatical morphemes — a 1-char edit involving these is not a "typo".
@@ -11473,7 +11474,7 @@ mod tests {
 
     #[test]
     fn test_unit14_noun_nara_no_register() {
-        // P1-B: noun/na-adj hosts reject のなら / んなら register.
+        // P1-B: noun/na-adj hosts reject のなら / んなら register (bare + full-form).
         assert_eq!(
             grade_seed_card_matching("nara-conditional", "なら", "寿司", "のなら"),
             GradeOutcome::Incorrect
@@ -11506,11 +11507,86 @@ mod tests {
             ),
             GradeOutcome::Incorrect
         );
+        // Full-form ×んなら must be Incorrect (not typo).
+        for (input, target) in [
+            ("学生んなら", "学生なら"),
+            ("寿司んなら", "寿司なら"),
+            ("静かんなら", "静かなら"),
+            ("😀学生んなら", "学生なら"),
+        ] {
+            assert_eq!(
+                grade_answer(input, target, &[], "noun", "nara-conditional", "", ""),
+                GradeOutcome::Incorrect,
+                "{input} vs {target}"
+            );
+        }
         // Verb host still AlmostRight register.
         match grade_seed_card_matching("nara-conditional", "なら", "日本", "んなら") {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
             other => panic!("verb んなら must stay register: {other:?}"),
         }
+    }
+
+    #[test]
+    fn test_unit14_past_host_nara_register() {
+        // P1-F: 行ったのなら / 行ったんなら / 食べたのなら / 安かったのなら → register.
+        for (input, target) in [
+            ("行ったのなら", "行ったなら"),
+            ("行ったんなら", "行ったなら"),
+            ("食べたのなら", "食べたなら"),
+            ("安かったのなら", "安かったなら"),
+            ("😀行ったんなら", "行ったなら"),
+        ] {
+            match grade_answer(input, target, &[], "nara", "nara-conditional", "", "") {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+                other => panic!("{input} on {target} must be register, got {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn test_unit14_noun_nano_nara_register() {
+        // P2-1: 〜なのなら is grammatical register; ×〜のなら stays Incorrect.
+        for (input, target) in [
+            ("寿司なのなら", "寿司なら"),
+            ("学生なのなら", "学生なら"),
+            ("静かなのなら", "静かなら"),
+            ("😀寿司なのなら", "寿司なら"),
+        ] {
+            match grade_answer(input, target, &[], "noun", "nara-conditional", "", "") {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+                other => panic!("{input} must be register, got {other:?}"),
+            }
+        }
+        assert_eq!(
+            grade_answer("寿司のなら", "寿司なら", &[], "noun", "nara-conditional", "", ""),
+            GradeOutcome::Incorrect
+        );
+    }
+
+    #[test]
+    fn test_unit14_kureba_kana_and_kireba() {
+        // P2-2: くれば Correct on 来れば; P2-3: ×きれば Incorrect.
+        assert!(matches!(
+            grade_answer("くれば", "来れば", &[], "ba-form", "ba-conditional", "", ""),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer("来れば", "くれば", &[], "ba-form", "ba-conditional", "", ""),
+            GradeOutcome::Correct { .. }
+        ));
+        assert_eq!(
+            grade_answer("きれば", "来れば", &[], "ba-form", "ba-conditional", "", ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("きれば", "くれば", &[], "ba-form", "ba-conditional", "", ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("😀きれば", "来れば", &[], "ba-form", "ba-conditional", "", ""),
+            GradeOutcome::Incorrect
+        );
     }
 
     #[test]

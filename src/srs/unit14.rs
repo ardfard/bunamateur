@@ -513,23 +513,86 @@ fn bare_ba_swap_well_formed(jp_before: &str, fill: &str) -> bool {
     }
 }
 
-/// Verb dictionary / plain clause / い-adj hosts may take のなら・んなら register.
-/// Noun and な-adj hosts (寿司, 学生, 静か, …) must not.
+/// Plain-past verbal / い-adj hosts (行った, 食べた, 読んだ, 安かった, 行かなかった).
+/// Noun/な-adj past (学生だった) is excluded — that is not this register route.
+fn looks_like_plain_past_verbal_host(host: &str) -> bool {
+    let h = strip_question_tail(host);
+    if h.is_empty() || h.ends_with("だった") || h.ends_with("でした") {
+        return false;
+    }
+    // い-adj past / negative past.
+    if h.ends_with("かった") || h.ends_with("なかった") {
+        return true;
+    }
+    // Verb plain past: …た / …だ (んだ・いだ…), not bare だ.
+    if h.ends_with('た') {
+        return true;
+    }
+    h.ends_with('だ') && h != "だ"
+}
+
+/// Verb dictionary / plain clause / plain-past / い-adj hosts may take のなら・んなら.
+/// Noun and な-adj hosts (寿司, 学生, 静か, …) must not — use なのなら instead.
 fn host_allows_nara_no_register(host: &str) -> bool {
     let h = strip_question_tail(host);
     if h.is_empty() {
         return false;
     }
-    if looks_like_dict_verb_host(h) {
+    if looks_like_dict_verb_host(h) || looks_like_plain_past_verbal_host(h) {
         return true;
     }
     // Plain negative / たい clauses behave like verbal hosts for のなら.
     if h.ends_with("ない") || h.ends_with("たい") {
         return true;
     }
-    // い-adjective (excluding verb ない already handled).
-    if h.ends_with('い') {
-        return true;
+    // い-adjective nonpast (excluding verb ない already handled).
+    h.ends_with('い')
+}
+
+/// Noun / な-adj + んなら / のなら (without な) — ungrammatical; must not fall through to typo.
+fn is_disallowed_noun_nara_form(norm_in: &str, targets: &[String], jp_before: &str) -> bool {
+    let s = strip_question_tail(norm_in);
+    for t in targets {
+        let tt = strip_question_tail(t);
+        let Some(th) = tt
+            .strip_suffix("のなら")
+            .or_else(|| {
+                tt.strip_suffix("なら")
+                    .filter(|h| !h.ends_with('の') && !h.ends_with('ん'))
+            })
+            .map(|h| {
+                if h.is_empty() {
+                    plain_jp_before(jp_before)
+                } else {
+                    h.to_string()
+                }
+            })
+            .filter(|h| !h.is_empty())
+        else {
+            continue;
+        };
+        if host_allows_nara_no_register(&th) {
+            continue;
+        }
+        // Grammatical noun/な-adj form is 〜なのなら — not blocked here.
+        let nano = format!("{th}なのなら");
+        if matches_exact_or_emoji_prefix(s, &nano) {
+            continue;
+        }
+        let nnara = format!("{th}んなら");
+        let nonara = format!("{th}のなら");
+        if matches_exact_or_emoji_prefix(s, &nnara) || matches_exact_or_emoji_prefix(s, &nonara) {
+            return true;
+        }
+    }
+    // Bare のなら / んなら on a noun-host blank card.
+    if matches!(s, "のなら" | "んなら") || matches_exact_or_emoji_prefix(s, "のなら")
+        || matches_exact_or_emoji_prefix(s, "んなら")
+    {
+        let host = plain_jp_before(jp_before);
+        if !host.is_empty() && !host_allows_nara_no_register(&host) {
+            return true;
+        }
     }
     false
 }
@@ -619,6 +682,8 @@ fn bad_full_ba_variants(target: &str) -> Vec<String> {
     }
     if stem_e == "くれ" || stem_e == "来れ" {
         out.push("くるば".into());
+        // ×きれば is the wrong 来る stem (き- vs く-) before れば.
+        out.push("きれば".into());
         out.push("来ば".into());
         out.push("きますば".into());
         out.push("来ますば".into());
@@ -863,6 +928,8 @@ fn is_extra_formation_pair(norm_in: &str, targets: &[String]) -> bool {
         ("かえりたら", "かえったら"),
         ("行きたら", "行ったら"),
         ("いきたら", "いったら"),
+        ("きれば", "くれば"),
+        ("きれば", "来れば"),
     ];
     for &(wrong, correct) in PAIRS {
         let c = super::normalize_jp(correct);
@@ -1035,7 +1102,10 @@ pub(super) fn is_unit14_structural_error(
     // Malformed conditional surfaces (dict+たら, mid-mora, 安いければ, 帰りたら, …).
     // Checked on both the typed string and jp_before+bare-fill so they cannot fall through to typo.
     let built = built_conditional_form(norm_in, jp_before);
-    is_malformed_conditional(strip_question_tail(norm_in)) || is_malformed_conditional(&built)
+    // ×学生んなら / ×寿司のなら (noun/な-adj without な) — hard Incorrect, not typo.
+    is_malformed_conditional(strip_question_tail(norm_in))
+        || is_malformed_conditional(&built)
+        || is_disallowed_noun_nara_form(norm_in, targets, jp_before)
 }
 
 // ---------------------------------------------------------------------------
@@ -1422,7 +1492,7 @@ fn try_mashitara_register_variant(
 }
 
 /// のなら ↔ なら / ならば ↔ であれば stylistic register; んなら colloquial of のなら.
-/// Gated to verb / い-adj hosts — noun and な-adj (寿司のなら, 学生んなら) stay Incorrect.
+/// Verb / い-adj / plain-past hosts: のなら・んなら. Noun/な-adj: only 〜なのなら (not ×〜のなら / ×〜んなら).
 fn try_nara_register_variant(
     norm_in: &str,
     targets: &[String],
@@ -1469,6 +1539,23 @@ fn try_nara_register_variant(
         ));
     }
 
+    // Bare なのなら on a noun / な-adj blank (jp_before = 寿司 / 静か).
+    if (matches!(s, "なのなら") || matches_exact_or_emoji_prefix(s, "なのなら"))
+        && targets.iter().any(|t| {
+            let tt = strip_question_tail(t);
+            matches!(tt, "なら") || matches_exact_or_emoji_prefix(tt, "なら")
+        })
+    {
+        let host = plain_jp_before(jp_before);
+        if !host.is_empty() && !host_allows_nara_no_register(&host) {
+            return Some((
+                "Almost! Nouns and な-adjectives take なのなら (with な) — this card wants bare なら."
+                    .into(),
+                "register",
+            ));
+        }
+    }
+
     for t in targets {
         let tt = strip_question_tail(t);
 
@@ -1480,6 +1567,16 @@ fn try_nara_register_variant(
             })
             .filter(|h| !h.is_empty())
         {
+            // Noun/な-adj grammatical: 寿司なのなら / 静かなのなら.
+            let nano = format!("{th}なのなら");
+            if matches_exact_or_emoji_prefix(s, &nano) && !host_allows_nara_no_register(th) {
+                return Some((
+                    "Almost! Nouns and な-adjectives take なのなら (with な) — this card wants bare なら."
+                        .into(),
+                    "register",
+                ));
+            }
+
             let nnara = format!("{th}んなら");
             if matches_exact_or_emoji_prefix(s, &nnara) {
                 if !host_allows_nara_no_register(th) {
@@ -2500,5 +2597,144 @@ mod tests {
             "",
         ));
         assert!(try_unit14_near_miss(&n("ますと"), &to, "", "to-conditional", "", "").is_none());
+    }
+
+    #[test]
+    fn past_host_nara_no_register_almost_right() {
+        // P1-F: plain-past + (の)なら is grammatical register, not Incorrect/typo.
+        for (input, target) in [
+            ("行ったのなら", "行ったなら"),
+            ("行ったんなら", "行ったなら"),
+            ("食べたのなら", "食べたなら"),
+            ("安かったのなら", "安かったなら"),
+            ("😀行ったのなら", "行ったなら"),
+        ] {
+            let (h, cat) = try_unit14_near_miss(
+                &n(input),
+                &[n(target)],
+                "",
+                "nara-conditional",
+                "",
+                "",
+            )
+            .unwrap_or_else(|| panic!("{input} on {target} must be AlmostRight register"));
+            assert_eq!(cat, "register", "{input}");
+            assert!(
+                h.contains("のなら") || h.contains("んなら") || h.contains("register"),
+                "{input}: {h}"
+            );
+            assert!(!is_unit14_structural_error(
+                &n(input),
+                &[n(target)],
+                "",
+                "nara-conditional",
+                "",
+                "",
+            ));
+        }
+        // Noun/な-adj + だった must not sneak in via the past-host route.
+        assert!(try_unit14_near_miss(
+            &n("学生だったのなら"),
+            &[n("学生なら")],
+            "",
+            "nara-conditional",
+            "",
+            "",
+        )
+        .is_none());
+    }
+
+    #[test]
+    fn noun_nnara_full_form_is_structural_incorrect() {
+        // P1-B remainder: ×学生んなら / ×寿司んなら / ×静かんなら → Incorrect (not typo).
+        for (input, target) in [
+            ("学生んなら", "学生なら"),
+            ("寿司んなら", "寿司なら"),
+            ("静かんなら", "静かなら"),
+            ("😀学生んなら", "学生なら"),
+        ] {
+            assert!(
+                is_unit14_structural_error(
+                    &n(input),
+                    &[n(target)],
+                    "",
+                    "nara-conditional",
+                    "",
+                    "",
+                ),
+                "{input}"
+            );
+            assert!(
+                try_unit14_near_miss(
+                    &n(input),
+                    &[n(target)],
+                    "",
+                    "nara-conditional",
+                    "",
+                    "",
+                )
+                .is_none(),
+                "{input} must not be AlmostRight"
+            );
+        }
+    }
+
+    #[test]
+    fn noun_nano_nara_is_register_almost_right() {
+        // P2-1: 寿司なのなら / 学生なのなら / 静かなのなら → register; ×寿司のなら stays Incorrect.
+        for (input, target) in [
+            ("寿司なのなら", "寿司なら"),
+            ("学生なのなら", "学生なら"),
+            ("静かなのなら", "静かなら"),
+            ("😀寿司なのなら", "寿司なら"),
+        ] {
+            let (_, cat) = try_unit14_near_miss(
+                &n(input),
+                &[n(target)],
+                "",
+                "nara-conditional",
+                "",
+                "",
+            )
+            .unwrap_or_else(|| panic!("{input} must be register AlmostRight"));
+            assert_eq!(cat, "register", "{input}");
+        }
+        assert!(is_unit14_structural_error(
+            &n("寿司のなら"),
+            &[n("寿司なら")],
+            "",
+            "nara-conditional",
+            "",
+            "",
+        ));
+    }
+
+    #[test]
+    fn kureba_kana_correct_and_kireba_structural() {
+        // P2-2 / P2-3 exercised via grade_answer in srs tests; structural for きれば here.
+        assert!(is_unit14_structural_error(
+            &n("きれば"),
+            &[n("くれば")],
+            "",
+            "ba-conditional",
+            "",
+            "",
+        ));
+        assert!(is_unit14_structural_error(
+            &n("きれば"),
+            &[n("来れば")],
+            "",
+            "ba-conditional",
+            "",
+            "",
+        ));
+        assert!(is_unit14_structural_error(
+            &n("😀きれば"),
+            &[n("来れば")],
+            "",
+            "ba-conditional",
+            "",
+            "",
+        ));
     }
 }
