@@ -60,7 +60,7 @@
       "label": "Soft てもらえませんか",
       "body": "Potential もらえる makes the ask gentler than bare もらう.",
       "example_ruby": "[明日|あした]、[電話|でんわ]してもらえませんか。",
-      "example_en": "Could I have you call me tomorrow?"
+      "example_en": "Could you call me tomorrow?"
     },
     {
       "label": "Casual friend ask",
@@ -145,7 +145,7 @@
     },
     {
       "ruby": "[明日|あした]、[電話|でんわ]してもらえませんか。",
-      "english": "Could I have you call me tomorrow?",
+      "english": "Could you call me tomorrow?",
       "note": "てもらえませんか"
     },
     {
@@ -167,18 +167,28 @@
     },
     {
       "speaker": "B",
-      "ruby": "はい、どうぞ。もう[少|すこ]しこちらに[来|き]てくれますか。",
-      "english": "Sure. Could you come a little more this way?"
+      "ruby": "いいですよ。もう[少|すこ]し[右|みぎ]に[寄|よ]ってくれますか。",
+      "english": "Sure. Could you move a little more to the right?"
     },
     {
       "speaker": "A",
-      "ruby": "ありがとうございます。もう[少|すこ]しゆっくり[話|はな]していただけませんか。",
-      "english": "Thank you. Could you speak a little more slowly?"
+      "ruby": "はい。…すみません、もう[一枚|いちまい][撮|と]っていただけませんか。",
+      "english": "Okay.… Excuse me, could you take one more photo?"
     },
     {
       "speaker": "B",
-      "ruby": "はい。[明日|あした]また[電話|でんわ]してもらえませんか。",
-      "english": "Of course. Could I have you call again tomorrow?"
+      "ruby": "はい、どうぞ。",
+      "english": "Sure, go ahead."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[明日|あした]、[電話|でんわ]してもらえませんか。",
+      "english": "Could you call me tomorrow?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい、いいですよ。",
+      "english": "Yes, that's fine."
     }
   ],
   "checks": [
@@ -217,10 +227,10 @@
       "options": [
         "開けてくれる？",
         "開けてくれませんか",
-        "開けていただけませんか"
+        "開けてあげませんか"
       ],
       "answer_idx": 1,
-      "why": "Everyday polite → てくれませんか. The very polite rung is for higher distance."
+      "why": "Requests use くれる direction; てあげませんか offers a favor."
     },
     {
       "prompt": "Fix: [教|おし]えていただきませんか。",

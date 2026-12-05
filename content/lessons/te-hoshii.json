@@ -156,13 +156,13 @@
     },
     {
       "speaker": "A",
-      "ruby": "[雨|あめ]がやんでほしいね。ここでたばこを[吸|す]わないでほしいけど。",
-      "english": "I hope the rain stops. And I don't want people smoking here."
+      "ruby": "[雨|あめ]がやんでほしいね。",
+      "english": "I hope the rain stops."
     },
     {
       "speaker": "B",
-      "ruby": "うん。[誰|だれ]にも[言|い]わないでほしい[話|はなし]もあるし。",
-      "english": "Yeah. And there's something I don't want anyone to tell."
+      "ruby": "うん。それから、このことは[誰|だれ]にも[言|い]わないでほしいな。",
+      "english": "Yeah. And I don't want you to tell anyone about this."
     }
   ],
   "checks": [
@@ -217,7 +217,7 @@
       "why": "Someone else should come → てほしい. たい is the speaker's own action wish."
     },
     {
-      "prompt": "[母|はは]は[私|わたし]に[医者|いしゃ]に（　）と[言|い]っています。",
+      "prompt": "[母|はは]は[私|わたし]に[医者|いしゃ]に（　）と[言|い]っています。 (she wants me to become one)",
       "options": [
         "なりたい",
         "なってほしい",

@@ -10084,8 +10084,30 @@ mod tests {
             "撮っていただけませんか",
             &[
                 "撮っていただけませんか",
+                "とっていただけませんか",
                 "撮って頂けませんか",
+                "とって頂けませんか",
                 "撮ってくださいませんか",
+            ],
+        );
+        assert_seed_correct(
+            "te-hoshii",
+            "持ってほしいです",
+            &[
+                "持ってほしいです",
+                "もってほしいです",
+                "持って欲しいです",
+                "もって欲しいです",
+            ],
+        );
+        assert_seed_correct(
+            "te-yokatta",
+            "てくれてありがとうございました",
+            &[
+                "てくれてありがとうございました",
+                "て呉れてありがとうございました",
+                "てくれてありがとうございます",
+                "て呉れてありがとうございます",
             ],
         );
         assert_seed_correct(
@@ -10117,7 +10139,7 @@ mod tests {
             "たい is your own wish; for someone else, use てほしい",
         );
         assert_seed_incorrect("te-hoshii", "てほしいです", &["きたいです", "来たいです"]);
-        assert_seed_incorrect("te-hoshii", "手伝ってほしいです", &["手伝いたいです"]);
+        assert_seed_incorrect("te-hoshii", "持ってほしいです", &["持ちたいです"]);
         // ×ないてほしい via known_incorrect on full-form hosts.
         assert_seed_incorrect("te-hoshii", "来ないでほしい", &["来ないてほしい", "こないてほしい"]);
         assert_seed_incorrect(
