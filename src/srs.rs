@@ -59,6 +59,8 @@ const KANJI_TO_KANA: &[(&str, &str)] = &[
     ("来たら", "きたら"),
     ("来た", "きた"),
     ("来れば", "くれば"),
+    ("来ても", "きても"),
+    ("来て", "きて"),
 ];
 
 /// Particles / grammatical morphemes — a 1-char edit involving these is not a "typo".
@@ -493,6 +495,28 @@ pub(super) const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("くなかったです", "くなかった"),
     ("くないです", "くない"),
     ("かったです", "かった"),
+    // Unit 14 part 2: といい / ばいい / たらいい polite↔plain and よい↔いい.
+    ("といいんですが", "といいですね"),
+    ("といいんですが", "といい"),
+    ("といいですね", "といいね"),
+    ("といいですね", "といいな"),
+    ("といいです", "といい"),
+    ("とよいですね", "といいですね"),
+    ("とよいです", "といいです"),
+    ("とよい", "といい"),
+    ("ばいいです", "ばいい"),
+    ("ばいいですよ", "ばいいです"),
+    ("ればいいです", "ればいい"),
+    ("ればいいですよ", "ればいいです"),
+    ("ばよいです", "ばいいです"),
+    ("ばよい", "ばいい"),
+    ("ればよいです", "ればいいです"),
+    ("ればよい", "ればいい"),
+    ("たらいいでしょうか", "たらいいですか"),
+    ("たらいいですか", "たらいい"),
+    ("たらいいですか", "たらいいか"),
+    ("たらよいですか", "たらいいですか"),
+    ("たらよい", "たらいい"),
     // Bare ました↔た removed: suffix swap maps かいました→かいた (買う vs 書く).
     // Verb polite↔plain past uses try_verb_register_transform / mashita_plain_from_stem.
     ("ませんでした", "なかった"),
@@ -4113,6 +4137,18 @@ pub fn grade_answer(
         }
     }
 
+    // Decorative emoji/punct prefix: 😀たらいかがですか == alt たらいかがですか → Correct.
+    {
+        let stripped = unit14::strip_decorative_prefix_for_grade(&norm_in);
+        if stripped != norm_in.as_str()
+            && targets.iter().any(|t| t == stripped)
+        {
+            return GradeOutcome::Correct {
+                matched: stripped.to_string(),
+            };
+        }
+    }
+
     // 0. Pedagogical near-misses (counter sound changes, etc.) → hard Incorrect
     if is_known_incorrect_form(&norm_in, &targets) {
         return GradeOutcome::Incorrect;
@@ -4500,7 +4536,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 619);
+        assert_eq!(known_incorrect_pairs().len(), 618);
     }
 
     #[test]
@@ -11756,7 +11792,7 @@ mod tests {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
             other => panic!("ばいい on ba-yokatta must be synonym: {other:?}"),
         }
-        // たらいい AlmostRight on ばいい
+        // たらいい AlmostRight on ばいい (ta-form host 聞い, not e-row 聞け)
         match grade_answer(
             "たらいいですか",
             "ばいいです",
@@ -11764,7 +11800,7 @@ mod tests {
             "advice",
             "ba-ii",
             "",
-            "聞け",
+            "聞い",
         ) {
             GradeOutcome::AlmostRight { category, hint } => {
                 assert_eq!(category, "synonym");
@@ -11790,7 +11826,7 @@ mod tests {
             }
             other => panic!("どうしたらいい on tara-dou must be synonym: {other:?}"),
         }
-        // たらよかった AlmostRight on ばよかった
+        // たらよかった AlmostRight on ばよかった (ta-form host 行っ)
         match grade_answer(
             "たらよかった",
             "ばよかった",
@@ -11798,7 +11834,7 @@ mod tests {
             "regret",
             "ba-yokatta",
             "",
-            "行け",
+            "行っ",
         ) {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
             other => panic!("たらよかった on ba-yokatta must be synonym: {other:?}"),
@@ -11819,13 +11855,26 @@ mod tests {
             }
             other => panic!("core と on to-ii must be synonym: {other:?}"),
         }
-        // たら AlmostRight on 場合は when grammatical
-        match grade_answer("たら", "場合は", &[], "in the case that", "baai-wa", "", "遅れた") {
+        // Bare たら on 場合は is Incorrect; full-form 遅れたら is AlmostRight.
+        assert_eq!(
+            grade_answer("たら", "場合は", &[], "in the case that", "baai-wa", "", "遅れた"),
+            GradeOutcome::Incorrect,
+            "bare たら on baai-wa must be Incorrect"
+        );
+        match grade_answer(
+            "遅れたら",
+            "遅れる場合は",
+            &[],
+            "in the case that",
+            "baai-wa",
+            "",
+            "",
+        ) {
             GradeOutcome::AlmostRight { category, hint } => {
                 assert_eq!(category, "synonym");
                 assert!(hint.contains("たら") || hint.contains("場合"));
             }
-            other => panic!("たら on baai-wa must be synonym: {other:?}"),
+            other => panic!("遅れたら on baai-wa must be synonym: {other:?}"),
         }
     }
 
@@ -11883,10 +11932,23 @@ mod tests {
             GradeOutcome::Incorrect
         );
 
-        // P2-c: 学生だったのなら/んなら → AlmostRight register; ×学生んなら/のなら Incorrect.
+        // P2-c: present 学生なら rejects だったのなら; past 学生だったなら registers it.
+        assert_eq!(
+            grade_answer(
+                "学生だったのなら",
+                "学生なら",
+                &[],
+                "nara",
+                "nara-conditional",
+                "",
+                "",
+            ),
+            GradeOutcome::Incorrect,
+            "だったのなら on present noun なら must be Incorrect"
+        );
         match grade_answer(
             "学生だったのなら",
-            "学生なら",
+            "学生だったなら",
             &[],
             "nara",
             "nara-conditional",
@@ -11894,11 +11956,11 @@ mod tests {
             "",
         ) {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
-            other => panic!("学生だったのなら must be register: {other:?}"),
+            other => panic!("学生だったのなら on past target must be register: {other:?}"),
         }
         match grade_answer(
             "学生だったんなら",
-            "学生なら",
+            "学生だったなら",
             &[],
             "nara",
             "nara-conditional",
@@ -11906,11 +11968,11 @@ mod tests {
             "",
         ) {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
-            other => panic!("学生だったんなら must be register: {other:?}"),
+            other => panic!("学生だったんなら on past target must be register: {other:?}"),
         }
         match grade_answer(
             "😀学生だったのなら",
-            "学生なら",
+            "学生だったなら",
             &[],
             "nara",
             "nara-conditional",
@@ -11918,7 +11980,7 @@ mod tests {
             "",
         ) {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
-            other => panic!("emoji 学生だったのなら must be register: {other:?}"),
+            other => panic!("emoji 学生だったのなら on past target must be register: {other:?}"),
         }
         assert_eq!(
             grade_answer("学生のなら", "学生なら", &[], "nara", "nara-conditional", "", ""),
@@ -11927,6 +11989,19 @@ mod tests {
         assert_eq!(
             grade_answer("学生んなら", "学生なら", &[], "nara", "nara-conditional", "", ""),
             GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "だったのなら",
+                "なら",
+                &[],
+                "nara",
+                "nara-conditional",
+                "",
+                "寿司",
+            ),
+            GradeOutcome::Incorrect,
+            "だったのなら on present 寿司なら blank must be Incorrect"
         );
     }
 
@@ -11960,5 +12035,314 @@ mod tests {
             grade_answer("😀これば", "来れば", &[], "ba", "ba-conditional", "", ""),
             GradeOutcome::Incorrect
         );
+    }
+
+    #[test]
+    fn test_unit14_part2_grading_findings_round() {
+        assert_eq!(
+            grade_answer("たら", "場合は", &[], "case", "baai-wa", "", "雨の"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("😀たら", "場合は", &[], "case", "baai-wa", "", "雨の"),
+            GradeOutcome::Incorrect
+        );
+        match grade_answer(
+            "遅れたら",
+            "遅れる場合は",
+            &[],
+            "case",
+            "baai-wa",
+            "",
+            "",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+            other => panic!("遅れたら must be synonym: {other:?}"),
+        }
+        match grade_answer(
+            "雨だったら",
+            "雨の場合は",
+            &[],
+            "case",
+            "baai-wa",
+            "",
+            "",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+            other => panic!("雨だったら must be synonym: {other:?}"),
+        }
+        assert_eq!(
+            grade_answer("たらいい", "ばいいです", &[], "advice", "ba-ii", "", "練習す"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("たらよかった", "ばよかった", &[], "regret", "ba-yokatta", "", "く"),
+            GradeOutcome::Incorrect
+        );
+        // Stem-incompatible contrast (く is not an e-row ば host) must not be AlmostRight.
+        assert_eq!(
+            grade_answer("ばよかった", "ばいいです", &[], "advice", "ba-ii", "", "く"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("くばいい", "行けばいい", &[], "advice", "ba-ii", "", ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("てもいい", "ても", &[], "even if", "te-mo-even-if", "", "読ん"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("でもいい", "ても", &[], "even if", "te-mo-even-if", "", "降っ"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("行くたらいい", "行けばいい", &[], "advice", "ba-ii", "", ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("😀行くたらいい", "行けばいい", &[], "advice", "ba-ii", "", ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("たらいい", "ばいいです", &[], "advice", "ba-ii", "", "行け"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("😀たらいい", "ばいいです", &[], "advice", "ba-ii", "", "行け"),
+            GradeOutcome::Incorrect
+        );
+        match grade_answer(
+            "たらどう",
+            "たらどうですか",
+            &[],
+            "suggestion",
+            "tara-dou",
+            "",
+            "行っ",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("たらどう must be register: {other:?}"),
+        }
+        assert!(
+            matches!(
+                grade_answer(
+                    "たらいかがですか",
+                    "たらどうですか",
+                    &["たらいかがですか".into()],
+                    "suggestion",
+                    "tara-dou",
+                    "",
+                    "行っ",
+                ),
+                GradeOutcome::Correct { .. }
+            )
+        );
+        assert!(
+            matches!(
+                grade_answer(
+                    "たらいかがですか",
+                    "たらどうですか",
+                    &["たらいかがですか".into()],
+                    "suggestion",
+                    "tara-dou",
+                    "",
+                    "行っ",
+                ),
+                GradeOutcome::Correct { .. }
+            )
+        );
+        assert!(
+            matches!(
+                grade_answer(
+                    "😀たらいかがですか",
+                    "たらどうですか",
+                    &["たらいかがですか".into()],
+                    "suggestion",
+                    "tara-dou",
+                    "",
+                    "行っ",
+                ),
+                GradeOutcome::Correct { .. }
+            )
+        );
+        match grade_answer(
+            "行ったらどう",
+            "行ったらどうですか",
+            &[],
+            "suggestion",
+            "tara-dou",
+            "",
+            "",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("行ったらどう must be register: {other:?}"),
+        }
+        match grade_answer(
+            "といいね",
+            "といいですね",
+            &[],
+            "hope",
+            "to-ii",
+            "",
+            "晴れる",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            GradeOutcome::Correct { .. } => {}
+            other => panic!("といいね must be register/Correct: {other:?}"),
+        }
+        match grade_answer(
+            "とよいですね",
+            "といいですね",
+            &[],
+            "hope",
+            "to-ii",
+            "",
+            "晴れる",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            GradeOutcome::Correct { .. } => {}
+            other => panic!("とよいですね must not be Incorrect: {other:?}"),
+        }
+        assert_eq!(
+            grade_answer(
+                "だったのなら",
+                "なら",
+                &[],
+                "nara",
+                "nara-conditional",
+                "",
+                "寿司",
+            ),
+            GradeOutcome::Incorrect
+        );
+        match grade_answer(
+            "学生だったのなら",
+            "学生だったなら",
+            &[],
+            "nara",
+            "nara-conditional",
+            "",
+            "",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("学生だったのなら on past target: {other:?}"),
+        }
+        match grade_answer("場合に", "場合は", &[], "case", "baai-wa", "", "雨の") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+            GradeOutcome::Correct { .. } => {}
+            other => panic!("場合に on 場合は: {other:?}"),
+        }
+        match grade_answer(
+            "雨の場合には",
+            "雨の場合は",
+            &[],
+            "case",
+            "baai-wa",
+            "",
+            "",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+            GradeOutcome::Correct { .. } => {}
+            other => panic!("場合には: {other:?}"),
+        }
+        match grade_answer("😀場合に", "場合は", &[], "case", "baai-wa", "", "雨の") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+            GradeOutcome::Correct { .. } => {}
+            other => panic!("emoji 場合に: {other:?}"),
+        }
+
+        // Teacher addenda: hard Incorrect formation pairs.
+        assert_eq!(
+            grade_answer("行きっても", "行っても", &[], "even if", "te-mo-even-if", "", ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("高いても", "高くても", &[], "even if", "te-mo-even-if", "", ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("しっても", "しても", &[], "even if", "te-mo-even-if", "", ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("こても", "来ても", &[], "even if", "te-mo-even-if", "", ""),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "行きったらどうですか",
+                "行ったらどうですか",
+                &[],
+                "suggestion",
+                "tara-dou",
+                "",
+                "",
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("ったら", "たら", &[], "たら", "tara-conditional", "", "行っ"),
+            GradeOutcome::Incorrect,
+            "行っ+ったら doubled must be Incorrect"
+        );
+        assert_eq!(
+            grade_answer("んだら", "だら", &[], "だら", "tara-conditional", "", "飲ん"),
+            GradeOutcome::Incorrect,
+            "飲ん+んだら doubled must be Incorrect"
+        );
+
+        // きても on 来ても → Correct
+        assert!(matches!(
+            grade_answer("きても", "来ても", &[], "even if", "te-mo-even-if", "", ""),
+            GradeOutcome::Correct { .. }
+        ));
+
+        // どうすればいい ↔ どうしたらいい synonym both ways
+        match grade_answer(
+            "どうすればいいですか",
+            "どうしたらいいですか",
+            &[],
+            "advice",
+            "ba-ii",
+            "",
+            "",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+            other => panic!("どうすれば on どうしたら: {other:?}"),
+        }
+        match grade_answer(
+            "どうしたらいいですか",
+            "どうすればいいですか",
+            &[],
+            "advice",
+            "ba-ii",
+            "",
+            "",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+            other => panic!("どうしたら on どうすれば: {other:?}"),
+        }
+
+        // 疲れていても on ても → synonym
+        match grade_answer("疲れていても", "ても", &[], "even if", "te-mo-even-if", "", "疲れ") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+            GradeOutcome::Correct { .. } => {}
+            other => panic!("疲れていても: {other:?}"),
+        }
+        match grade_answer("ていても", "ても", &[], "even if", "te-mo-even-if", "", "疲れ") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+            other => panic!("ていても fill: {other:?}"),
+        }
+
+        // Register: ばいいですよ / たらどうかな
+        match grade_answer("ばいいですよ", "ばいいです", &[], "advice", "ba-ii", "", "聞け") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("ばいいですよ: {other:?}"),
+        }
+        match grade_answer("たらどうかな", "たらどうですか", &[], "suggestion", "tara-dou", "", "行っ") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("たらどうかな: {other:?}"),
+        }
     }
 }
