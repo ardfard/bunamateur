@@ -1,0 +1,240 @@
+{
+  "meaning": "〜たらどうですか · suggestion to the listener",
+  "gist": "V-たら + どうですか suggests an action to the listener: \"why don't you…?\" / \"how about…?\". Aimed at you, not \"what should I do?\" (どうしたらいいですか). Build from the た-form + ら, never dictionary ×[行|い]くたら.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb (た-form)",
+        "Vたら + どうですか",
+        "[医者|いしゃ]に[行|い]ったらどうですか"
+      ],
+      [
+        "Godan で-row / する",
+        "[休|やす]んだらどうですか / したらどうですか",
+        "[少|すこ]し[休|やす]んだらどうですか"
+      ],
+      [
+        "Casual",
+        "Vたらどう？",
+        "[電話|でんわ]したらどう？"
+      ],
+      [
+        "Adverb + verb",
+        "〜たらどうですか",
+        "[早|はや]く[寝|ね]たらどうですか"
+      ]
+    ],
+    "note": "たらどうですか attaches to the た-form (+ ら): [行|い]ったらどうですか, not ×[行|い]くたらどうですか. Do not drop か from the polite ask (×たらどうです). This suggests to the listener — it is not どうしたらいいですか."
+  },
+  "explanation": "たらどうですか floats a suggestion for the other person: [医者|いしゃ]に[行|い]ったらどうですか = \"Why don't you see a doctor?\" The first clause uses たら, then どうですか softens the idea. Casual speech shortens to たらどう？. Keep this apart from どうしたらいいですか, which asks what I should do. Soft advice with ばいい can answer that ask; たらどうですか is the suggestion you give someone else.",
+  "senses": [
+    {
+      "label": "Polite suggestion",
+      "body": "Vたらどうですか offers an idea to the listener.",
+      "example_ruby": "[医者|いしゃ]に[行|い]ったらどうですか。",
+      "example_en": "Why don't you see a doctor?"
+    },
+    {
+      "label": "Rest / take a break",
+      "body": "Common everyday suggestions with [休|やす]む / する.",
+      "example_ruby": "[少|すこ]し[休|やす]んだらどうですか。",
+      "example_en": "How about resting a little?"
+    },
+    {
+      "label": "Casual たらどう？",
+      "body": "Among friends, drop ですか.",
+      "example_ruby": "[先生|せんせい]に[相談|そうだん]したらどう？",
+      "example_en": "Why don't you talk to the teacher?"
+    },
+    {
+      "label": "Call / contact",
+      "body": "Suggest contacting someone.",
+      "example_ruby": "[友達|ともだち]に[電話|でんわ]したらどうですか。",
+      "example_en": "How about calling your friend?"
+    }
+  ],
+  "register_context": "たらどうですか is polite everyday suggestion. Casual: たらどう？ / たらどうかな. Softer than a direct てください command. Do not use it to ask what you yourself should do — that is どうしたらいいですか.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[医者|いしゃ]に[行|い]くたらどうですか。",
+      "right_ruby": "[医者|いしゃ]に[行|い]ったらどうですか。",
+      "why": "たら needs the た-form: 行ったら, not dictionary ×行くたら."
+    },
+    {
+      "wrong_ruby": "[少|すこ]し[休|やす]んだらどうです。",
+      "right_ruby": "[少|すこ]し[休|やす]んだらどうですか。",
+      "why": "Polite suggestion keeps か: たらどうですか, not ×たらどうです."
+    },
+    {
+      "wrong_ruby": "[休|やす]みたらどうですか。",
+      "right_ruby": "[休|やす]んだらどうですか。",
+      "why": "む-verb past is 休んだ → 休んだら, not ×休みたら."
+    },
+    {
+      "wrong_ruby": "[医者|いしゃ]に[行|い]きったらどうですか。",
+      "right_ruby": "[医者|いしゃ]に[行|い]ったらどうですか。",
+      "why": "たら attaches to た-form 行った, not ×行きった."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "tara-conditional",
+      "label": "たらどうですか vs bare たら",
+      "summary": "Bare たら is if/when. たらどうですか turns たら into a suggestion to you.",
+      "ex_a_ruby": "[駅|えき]に[着|つ]いたら[連絡|れんらく]してください。",
+      "ex_a_en": "Once you arrive, please contact me (たら + request).",
+      "ex_b_ruby": "[医者|いしゃ]に[行|い]ったらどうですか。",
+      "ex_b_en": "Why don't you see a doctor? (suggestion)"
+    },
+    {
+      "other_slug": "ba-ii",
+      "label": "たらどうですか vs どうしたらいいですか",
+      "summary": "たらどうですか suggests to the listener. どうしたらいいですか asks what I should do.",
+      "ex_a_ruby": "[早|はや]く[寝|ね]たらどうですか。",
+      "ex_a_en": "Why don't you sleep early? (to you)",
+      "ex_b_ruby": "どうしたらいいですか。",
+      "ex_b_en": "What should I do? (about me)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[医者|いしゃ]に[行|い]ったらどうですか。",
+      "english": "Why don't you see a doctor?",
+      "note": "suggestion"
+    },
+    {
+      "ruby": "[少|すこ]し[休|やす]んだらどうですか。",
+      "english": "How about resting a little?",
+      "note": "休んだら"
+    },
+    {
+      "ruby": "[先生|せんせい]に[相談|そうだん]したらどうですか。",
+      "english": "Why don't you talk it over with the teacher?",
+      "note": "したら"
+    },
+    {
+      "ruby": "[友達|ともだち]に[電話|でんわ]したらどう？",
+      "english": "How about calling your friend?",
+      "note": "casual"
+    },
+    {
+      "ruby": "[明日|あした]また[来|き]たらどうですか。",
+      "english": "Why don't you come again tomorrow?",
+      "note": "来たら"
+    },
+    {
+      "ruby": "[薬|くすり]を[飲|の]んだらどうですか。",
+      "english": "How about taking some medicine?",
+      "note": "飲んだら"
+    },
+    {
+      "ruby": "[早|はや]く[帰|かえ]ったらどうですか。",
+      "english": "Why don't you go home early?",
+      "note": "帰ったら"
+    },
+    {
+      "ruby": "[日本語|にほんご]で[話|はな]したらどうですか。",
+      "english": "How about speaking in Japanese?",
+      "note": "話したら"
+    },
+    {
+      "ruby": "[窓|まど]を[開|あ]けたらどうですか。",
+      "english": "Why don't you open the window?",
+      "note": "開けたら"
+    },
+    {
+      "ruby": "キャンセルしたらどうですか。",
+      "english": "How about canceling?",
+      "note": "katakana · したら"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[最近|さいきん]、[体|からだ]の[調子|ちょうし]がよくないんです。",
+      "english": "Lately I haven't been feeling well."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[医者|いしゃ]に[行|い]ったらどうですか。",
+      "english": "Why don't you see a doctor?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうですね。[明日|あした][行|い]ってみます。",
+      "english": "You're right. I'll try going tomorrow."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[薬|くすり]も[飲|の]んだらどうですか。",
+      "english": "How about taking medicine too?"
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[医者|いしゃ]に[行|い]っ（　）どうですか。 (suggest to listener)",
+      "options": [
+        "たら",
+        "れば",
+        "くたら"
+      ],
+      "answer_idx": 0,
+      "why": "Suggestion → 行ったらどうですか. ×くたら is broken."
+    },
+    {
+      "prompt": "[少|すこ]し[休|やす]ん（　）。 (polite suggestion)",
+      "options": [
+        "だらどうです",
+        "だらどうですか",
+        "だらばいいですか"
+      ],
+      "answer_idx": 1,
+      "why": "たらどうですか keeps か. ×たらどうです drops it."
+    },
+    {
+      "prompt": "Fix: [行|い]くたらどうですか。",
+      "options": [
+        "行ったらどうですか",
+        "行けばどうですか",
+        "行きたらどうですか"
+      ],
+      "answer_idx": 0,
+      "why": "た-form + ら: 行ったらどうですか."
+    },
+    {
+      "prompt": "Suggest to a friend (casual): call the teacher.",
+      "options": [
+        "先生に相談したらどう？",
+        "どうしたらいいですか。",
+        "先生に相談するたらどう？"
+      ],
+      "answer_idx": 0,
+      "why": "たらどう？ suggests to the listener. どうしたらいいですか asks about me."
+    },
+    {
+      "prompt": "Which asks what I should do (not a suggestion to you)?",
+      "options": [
+        "早く寝たらどうですか。",
+        "どうしたらいいですか。",
+        "休んだらどうです。"
+      ],
+      "answer_idx": 1,
+      "why": "どうしたらいいですか = ask about me. たらどうですか = suggest to you; ×たらどうです is incomplete."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "tara-conditional",
+      "ba-ii"
+    ],
+    "next": [
+      "ba-yokatta"
+    ]
+  },
+  "lesson_version": 1
+}
