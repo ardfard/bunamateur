@@ -635,7 +635,7 @@ pub fn match_pattern_against_analysis(
                 tokens
                     .get(idx.wrapping_sub(1))
                     .filter(|_| idx > 0)
-                    .is_some_and(&allowed_prev_predicate)
+                    .is_some_and(allowed_prev_predicate)
             } else {
                 false
             };

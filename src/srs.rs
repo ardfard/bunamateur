@@ -7160,7 +7160,6 @@ mod tests {
 
     /// Alt answers must not share a non-empty prefix/suffix overlap with
     /// `jp_before` (the 高い + 高いけれど class of double-count bug).
-
     #[test]
     fn test_unit10_seed_alt_no_jp_before_overlap() {
         const UNIT10_SLUGS: &[&str] = &[

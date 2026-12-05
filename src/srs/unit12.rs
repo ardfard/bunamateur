@@ -93,11 +93,11 @@ fn is_giving_stem_start(s: &str) -> bool {
 }
 
 fn has_ichidan_tail(after_stem: &str) -> bool {
-    ICHIDAN_TAILS.iter().any(|t| after_stem == *t)
+    ICHIDAN_TAILS.contains(&after_stem)
 }
 
 fn has_morau_tail(after_stem: &str) -> bool {
-    MORAU_TAILS.iter().any(|t| after_stem == *t)
+    MORAU_TAILS.contains(&after_stem)
 }
 
 /// あげる / てあげる / であげる / 上げ… conjugations (blank-sized or full).
@@ -360,9 +360,7 @@ pub(super) fn unit12_direction_hint(
         return Some(h);
     }
 
-    let Some(tf) = target_family(targets) else {
-        return None;
-    };
+    let tf = target_family(targets)?;
     let Some(inf) = giving_family(norm_in) else {
         // Non-te あげる on a てくれる card (and the reverse).
         if targets.iter().any(|t| is_te_favor_kureru(t)) && is_plain_ageru(norm_in) {
