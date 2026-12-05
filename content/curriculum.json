@@ -1370,10 +1370,10 @@
             "ni-destination",
             "masu-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 92
         },
         {
@@ -1384,10 +1384,10 @@
             "ni-recipient",
             "ga-subject"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 93
         },
         {
@@ -1398,10 +1398,10 @@
             "ageru-kureru-morau",
             "te-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 94
         },
         {
@@ -1466,10 +1466,10 @@
             "te-ageru-morau",
             "te-kureru"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 99
         }
       ]
@@ -3261,11 +3261,12 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 133,
+    "seed_slug_count": 137,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
       "adj-te",
+      "ageru-kureru-morau",
       "amari-zenzen",
       "aru-iru",
       "ato-de",
@@ -3273,6 +3274,7 @@
       "bakari",
       "beki-da",
       "casual-speech",
+      "contrast-giving",
       "contrast-kara-node",
       "contrast-mae-ato-tekara",
       "contrast-ni-de",
@@ -3330,6 +3332,7 @@
       "ni-iku",
       "ni-kurabete",
       "ni-location",
+      "ni-recipient",
       "ni-taishite",
       "ni-time",
       "ni-totte",
@@ -3360,6 +3363,7 @@
       "tame-ni",
       "tara-conditional",
       "tari-tari",
+      "te-ageru-morau",
       "te-form",
       "te-iru",
       "te-kara",

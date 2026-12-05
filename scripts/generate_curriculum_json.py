@@ -116,9 +116,9 @@ UNITS: list[dict] = [
     ["shika-negative", "〜しか〜ない", "Nothing but / only, with a negative", "dake", "keep"],
   ], "contrasts": ["contrast-shika-dake: しか〜ない vs だけ"], "dojo": "Potential form; ら-dropped 見れる flagged as casual", "reading": "What I can and can't do at my new job" },
   { "n": 12, "level": "N4", "title": "Giving, receiving and favors", "goal": "Get the viewpoint of giving verbs right.", "points": [
-    ["ni-recipient", "に (person: to / from)", "に marks the person receiving with あげる/教える/貸す and the source with もらう/借りる/習う, and から can replace に for the source: 友達に本をあげます / 友達に（から）本をもらいました.", "ni-destination,masu-form", "new"],
-    ["ageru-kureru-morau", "あげる / くれる / もらう", "Who gives to whom, from whose viewpoint; person に (recipient) and に/から (giver with もらう)", "ni-recipient,ga-subject", "new"],
-    ["te-ageru-morau", "〜てあげる / 〜てもらう", "Doing and receiving favors", "ageru-kureru-morau,te-form", "new"],
+    ["ni-recipient", "に (person: to / from)", "に marks the person receiving with あげる/教える/貸す and the source with もらう/借りる/習う, and から can replace に for the source: 友達に本をあげます / 友達に（から）本をもらいました.", "ni-destination,masu-form", "keep"],
+    ["ageru-kureru-morau", "あげる / くれる / もらう", "Who gives to whom, from whose viewpoint; person に (recipient) and に/から (giver with もらう)", "ni-recipient,ga-subject", "keep"],
+    ["te-ageru-morau", "〜てあげる / 〜てもらう", "Doing and receiving favors", "ageru-kureru-morau,te-form", "keep"],
     ["te-kureru", "〜てくれる", "Someone does something for me", "te-ageru-morau", "keep"],
     ["te-hoshii", "〜てほしい", "Wanting someone else to do something", "te-kureru,hoshii", "new"],
     ["itadakemasenka", "〜ていただけませんか / 〜てくれない？", "Polite and casual requests", "te-kureru", "new"],
@@ -262,6 +262,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-kara-node": "keep",
     "contrast-wa-ga-2": "keep",
     "contrast-shika-dake": "keep",
+    "contrast-giving": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.
