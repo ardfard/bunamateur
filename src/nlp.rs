@@ -5285,13 +5285,13 @@ fn match_tara_conditional(
             }
             return Some(cleaned.to_string());
         }
-        if tok.surface == "ら" {
-            if let Some(hit) = tara_match_split(cleaned, tokens, idx) {
-                if tara_followed_by_dou(tokens, idx + 1) {
-                    continue;
-                }
-                return Some(hit);
+        if tok.surface == "ら"
+            && let Some(hit) = tara_match_split(cleaned, tokens, idx)
+        {
+            if tara_followed_by_dou(tokens, idx + 1) {
+                continue;
             }
+            return Some(hit);
         }
     }
     None

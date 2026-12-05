@@ -649,52 +649,51 @@ fn is_extra_formation_pair(norm_in: &str, targets: &[String]) -> bool {
         // Dictionary + たら against …たら target (×開けるたら / ×書くたら).
         if let Some(past_ra) = tt.strip_suffix('ら')
             && (past_ra.ends_with('た') || past_ra.ends_with('だ'))
+            && let Some(stem) = past_ra.strip_suffix('た')
         {
-            if let Some(stem) = past_ra.strip_suffix('た') {
-                let dict_tara = format!("{stem}るたら");
-                if matches_exact_or_emoji_prefix(s, &dict_tara) {
-                    // Only when stem+る looks like ichidan dict, or kanji host.
-                    let dict = format!("{stem}る");
-                    if is_ichidan_verb_dict(&dict)
-                        || stem.chars().any(is_cjk_char)
-                        || stem.chars().next_back().is_some_and(|c| {
-                            matches!(
-                                c,
-                                'え' | 'け'
-                                    | 'げ'
-                                    | 'せ'
-                                    | 'ぜ'
-                                    | 'て'
-                                    | 'で'
-                                    | 'ね'
-                                    | 'べ'
-                                    | 'め'
-                                    | 'れ'
-                                    | 'い'
-                                    | 'き'
-                                    | 'ぎ'
-                                    | 'じ'
-                                    | 'ち'
-                                    | 'び'
-                                    | 'み'
-                                    | 'り'
-                            )
-                        })
-                    {
-                        return true;
-                    }
+            let dict_tara = format!("{stem}るたら");
+            if matches_exact_or_emoji_prefix(s, &dict_tara) {
+                // Only when stem+る looks like ichidan dict, or kanji host.
+                let dict = format!("{stem}る");
+                if is_ichidan_verb_dict(&dict)
+                    || stem.chars().any(is_cjk_char)
+                    || stem.chars().next_back().is_some_and(|c| {
+                        matches!(
+                            c,
+                            'え' | 'け'
+                                | 'げ'
+                                | 'せ'
+                                | 'ぜ'
+                                | 'て'
+                                | 'で'
+                                | 'ね'
+                                | 'べ'
+                                | 'め'
+                                | 'れ'
+                                | 'い'
+                                | 'き'
+                                | 'ぎ'
+                                | 'じ'
+                                | 'ち'
+                                | 'び'
+                                | 'み'
+                                | 'り'
+                        )
+                    })
+                {
+                    return true;
                 }
-                // ×着きますたら: 着い → 着 + きますたら
-                if stem.ends_with('い') {
-                    let pre = drop_last_char(stem);
-                    let masu_tara = format!("{pre}きますたら");
-                    if matches_exact_or_emoji_prefix(s, &masu_tara) {
-                        return true;
-                    }
-                    let dict_ku = format!("{pre}くたら");
-                    if matches_exact_or_emoji_prefix(s, &dict_ku) {
-                        return true;
-                    }
+            }
+            // ×着きますたら: 着い → 着 + きますたら
+            if stem.ends_with('い') {
+                let pre = drop_last_char(stem);
+                let masu_tara = format!("{pre}きますたら");
+                if matches_exact_or_emoji_prefix(s, &masu_tara) {
+                    return true;
+                }
+                let dict_ku = format!("{pre}くたら");
+                if matches_exact_or_emoji_prefix(s, &dict_ku) {
+                    return true;
                 }
             }
         }
