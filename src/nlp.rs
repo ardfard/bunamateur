@@ -5393,35 +5393,43 @@ fn ba_yokatta_continuation(tokens: &[AnalyzedToken], after: usize) -> bool {
     s.starts_with("よかった") || s.starts_with("良かった")
 }
 
-/// Hope といいです / いいですね / いいんですが / いいね / いいな / いいのに /
-/// sentence-final いい before 。/！/EOF.
+/// Hope といい / とよいです / いいですね / いいんですが / いいね / いいな / いいのに /
+/// sentence-final いい・よい before 。/！/EOF.
 fn to_ii_hope_continuation(tokens: &[AnalyzedToken], after: usize) -> bool {
     let Some(ii) = tokens.get(after) else {
         return false;
     };
     let s = ii.surface.as_str();
-    if !(s == "いい" || s.starts_with("いい")) {
+    let is_ii = s == "いい" || s.starts_with("いい");
+    let is_yoi = s == "よい" || s.starts_with("よい") || s == "良い" || s.starts_with("良い");
+    if !(is_ii || is_yoi) {
         return false;
     }
-    // Single-token packs: いいです / いいですね / いいね / いいな / いいんですが
+    // Single-token packs: いいです / よいです / いいね / よいですね / …
     if s.starts_with("いいです")
+        || s.starts_with("よいです")
+        || s.starts_with("良いです")
         || s.starts_with("いいね")
+        || s.starts_with("よいね")
         || s.starts_with("いいな")
+        || s.starts_with("よいな")
         || s.starts_with("いいんですが")
+        || s.starts_with("よいんですが")
         || s.starts_with("いいのに")
+        || s.starts_with("よいのに")
     {
         return true;
     }
     let Some(n1) = tokens.get(after + 1) else {
-        // Bare sentence-final いい (EOF).
-        return s == "いい";
+        // Bare sentence-final いい / よい (EOF).
+        return s == "いい" || s == "よい" || s == "良い";
     };
     let s1 = n1.surface.as_str();
-    // Sentence-final いい。/ いい！
+    // Sentence-final いい。/ よい！
     if matches!(s1, "。" | "！" | "!" | "?" | "？") {
         return true;
     }
-    // いいね / いいな / いいなあ
+    // いいね / よいな / いいなあ
     if s1 == "ね"
         || s1.starts_with('ね')
         || s1 == "な"
@@ -5430,11 +5438,11 @@ fn to_ii_hope_continuation(tokens: &[AnalyzedToken], after: usize) -> bool {
     {
         return true;
     }
-    // いいです / いいですね / いいですか / いいですが
+    // いいです / よいです / いいですね
     if s1.starts_with("です") {
         return true;
     }
-    // いいんですが / いいのですが / いいのに
+    // いいんですが / いいのに
     if s1 == "のに" || s1.starts_with("のに") {
         return true;
     }
@@ -14568,6 +14576,7 @@ mod tests {
         // --- to-ii hits ---
         for text in [
             "晴れるといいですね。",
+            "晴れるとよいですね。",
             "合格するといいですね。",
             "安いといいんですが。",
             "学生だといいです。",
@@ -14575,13 +14584,14 @@ mod tests {
             "合格するといいな。",
             "晴れるといい。",
             "😀晴れるといいですね。",
+            "😀晴れるとよいですね。",
             "😀安いといいんですが。",
             "😀晴れるといいな。",
             "😀晴れるといい。",
         ] {
             gate_hit("〈to-ii〉", text);
         }
-        // Core automatic と — not hope.
+        // Core automatic と — not hope. とよい hope must not stay only on to-conditional.
         for text in [
             "春になると暖かくなります。",
             "右に曲がると郵便局があります。",
@@ -14589,18 +14599,24 @@ mod tests {
         ] {
             gate_miss("〈to-ii〉", text);
         }
+        gate_miss("〈to-conditional〉", "晴れるとよいですね。");
+        gate_miss("〈to-conditional〉", "😀晴れるとよいですね。");
 
         // --- te-mo-even-if hits ---
         // Verb/い-adj て・で hosts, plus na-adj + でも (noun + でも dropped).
         for text in [
             "雨が降っても行きます。",
+            "雨が降っても、試合をします。",
             "高くても買います。",
             "読んでもわかりません。",
             "静かでも聞こえる。",
+            "少し遅れても、来てください。",
             "😀雨が降っても行きます。",
+            "😀雨が降っても、試合をします。",
             "😀高くても買います。",
             "😀読んでもわかりません。",
             "😀静かでも聞こえる。",
+            "😀少し遅れても、来てください。",
         ] {
             gate_hit("〈te-mo-even-if〉", text);
         }

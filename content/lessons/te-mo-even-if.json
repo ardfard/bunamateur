@@ -48,7 +48,7 @@
     {
       "label": "Even if (な-adj / noun)",
       "body": "でも after な-adjectives and nouns.",
-      "example_ruby": "[雨|あめ]でも、[試合|しあい]をします。",
+      "example_ruby": "[雨|あめ]が[降|ふ]っても、[試合|しあい]をします。",
       "example_en": "Even if it rains, we'll play the match."
     },
     {
@@ -118,9 +118,9 @@
       "note": "忙しくても"
     },
     {
-      "ruby": "[雨|あめ]でも、[試合|しあい]をします。",
+      "ruby": "[雨|あめ]が[降|ふ]っても、[試合|しあい]をします。",
       "english": "Even if it rains, we'll play the match.",
-      "note": "noun でも"
+      "note": "even if · verb"
     },
     {
       "ruby": "[静|しず]かでも、よく[眠|ねむ]れません。",

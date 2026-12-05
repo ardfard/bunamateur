@@ -4137,6 +4137,12 @@ pub fn grade_answer(
         }
     }
 
+    // Tara-dou Correct-grade endings (いかがですか / どうでしょうか) on full-form cards —
+    // same acceptance as short-blank seed alts (Ardin 4813775379).
+    if let Some(matched) = unit14::tara_dou_correct_ending_variant(&norm_in, &targets) {
+        return GradeOutcome::Correct { matched };
+    }
+
     // 0. Pedagogical near-misses (counter sound changes, etc.) → hard Incorrect
     if is_known_incorrect_form(&norm_in, &targets) {
         return GradeOutcome::Incorrect;
@@ -11063,6 +11069,7 @@ mod tests {
         "どうしたらいいですか asks what to do",
         "たらどうですか is a soft suggestion",
         "てもいい is permission",
+        "permission — this card wants even-if",
         "Core conditional と marks an automatic result",
         "たら also works as if/when; this card practices formal 場合",
         "だったのなら",
@@ -11827,13 +11834,20 @@ mod tests {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
             other => panic!("たらよかった on ba-yokatta must be synonym: {other:?}"),
         }
-        // てもいい ≠ even-if
+        // てもいい ≠ even-if (permission nuance — not synonym)
         match grade_answer("てもいいです", "ても", &[], "even if", "te-mo-even-if", "", "降っ") {
             GradeOutcome::AlmostRight { category, hint } => {
-                assert_eq!(category, "synonym");
-                assert!(hint.contains("てもいい") || hint.contains("permission") || hint.contains("even"));
+                assert_ne!(category, "synonym", "permission must not be synonym");
+                assert!(hint.contains("permission") || hint.contains("てもいい"));
             }
-            other => panic!("てもいい on even-if must be synonym: {other:?}"),
+            other => panic!("てもいい on even-if must be AlmostRight nuance: {other:?}"),
+        }
+        match grade_answer("でもいい", "でも", &[], "even if", "te-mo-even-if", "", "読ん") {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_ne!(category, "synonym", "permission must not be synonym");
+                assert!(hint.contains("permission") || hint.contains("てもいい"));
+            }
+            other => panic!("でもいい on even-if must be AlmostRight nuance: {other:?}"),
         }
         // core と ≠ といい
         match grade_answer("と", "といいですね", &[], "hope", "to-ii", "", "晴れる") {
@@ -12335,5 +12349,93 @@ mod tests {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
             other => panic!("たらどうかな: {other:?}"),
         }
+
+        // ---- Round 3 teacher P1 probes ----
+        // P1-A: register / tail normalize
+        for (input, primary, before) in [
+            ("といいです", "といいですね", "晴れる"),
+            ("といい", "といいですね", "晴れる"),
+            ("といいな", "といいね", "合格する"),
+            ("といいね", "といい", "間に合う"),
+            ("といいな", "といい", "間に合う"),
+            ("といいですね", "といい", "間に合う"),
+            ("ればよいです", "ればいい", "練習す"),
+            ("ればいいね", "ればいい", "練習す"),
+            ("ばいいですね", "ばいいです", "聞け"),
+            ("たらいいの", "たらいいですか", "どうし"),
+        ] {
+            match grade_answer(input, primary, &[], "advice", if primary.contains("といい") { "to-ii" } else { "ba-ii" }, "", before)
+            {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(
+                    category, "register",
+                    "P1-A {input} on {primary}: expected register"
+                ),
+                GradeOutcome::Correct { .. } if matches!(input, "といいね" | "といいな" | "といいですね")
+                    && primary == "といい" => {}
+                other => panic!("P1-A {input} on {primary}: {other:?}"),
+            }
+        }
+
+        // P1-B: っ-prefixed swap on ば stems → Incorrect
+        for (input, primary, slug, before) in [
+            ("ったらいい", "ればいい", "ba-ii", "練習す"),
+            ("ったらいい", "ばいいです", "ba-ii", "聞け"),
+            ("ったらよかった", "ばよかった", "ba-yokatta", "撮れ"),
+            ("ったらよかったです", "ばよかったです", "ba-yokatta", "行け"),
+        ] {
+            assert_eq!(
+                grade_answer(input, primary, &[], "advice", slug, "", before),
+                GradeOutcome::Incorrect,
+                "P1-B {before}+{input} must be Incorrect"
+            );
+        }
+        // Bare たらいい / たらよかった on these cards stay Incorrect
+        assert_eq!(
+            grade_answer("たらいい", "ばいいです", &[], "advice", "ba-ii", "", "聞け"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer("たらよかった", "ばよかった", &[], "regret", "ba-yokatta", "", "撮れ"),
+            GradeOutcome::Incorrect
+        );
+
+        // P1-C: full-form いかが / どうでしょうか → Correct like short blank
+        assert!(matches!(
+            grade_answer(
+                "行ったらいかがですか",
+                "行ったらどうですか",
+                &[],
+                "suggestion",
+                "tara-dou",
+                "",
+                "医者に",
+            ),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer(
+                "行ったらどうでしょうか",
+                "行ったらどうですか",
+                &[],
+                "suggestion",
+                "tara-dou",
+                "",
+                "医者に",
+            ),
+            GradeOutcome::Correct { .. }
+        ));
+        // Short blank still Correct via alts
+        assert!(matches!(
+            grade_answer(
+                "たらいかがですか",
+                "たらどうですか",
+                &["たらいかがですか".into()],
+                "suggestion",
+                "tara-dou",
+                "",
+                "行っ",
+            ),
+            GradeOutcome::Correct { .. }
+        ));
     }
 }
