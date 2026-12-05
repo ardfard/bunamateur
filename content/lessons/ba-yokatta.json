@@ -1,0 +1,240 @@
+{
+  "meaning": "〜ばよかった · regret · \"I should have…\"",
+  "gist": "V-ば + よかった marks past regret: \"I should have…\". Uses よかった (past of いい), never ×ばいいかった. Soft advice now is ばいい; glad it happened is てよかった — different patterns.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Godan verb",
+        "え-row + ば + よかった",
+        "[行|い]けばよかった / [書|か]けばよかった"
+      ],
+      [
+        "Ichidan / する / くる",
+        "[食|た]べればよかった / すればよかった / くればよかった",
+        "[早|はや]く[寝|ね]ればよかった"
+      ],
+      [
+        "Negative regret",
+        "〜なければよかった",
+        "[言|い]わなければよかった"
+      ],
+      [
+        "Polite",
+        "ばよかったです",
+        "[買|か]えばよかったです"
+      ]
+    ],
+    "note": "ばよかった = ば-form + よかった. Never ×ばいいかった. Dictionary + ば is wrong (×[行|い]くばよかった). Glad-it-happened is てよかった, not ばよかった."
+  },
+  "explanation": "ばよかった looks back with regret: [早|はや]く[寝|ね]ればよかった = \"I should have slept early.\" The feeling is \"if only I had…\". Affirmative regret uses the ば-form + よかった; wishing you had not done something uses なければよかった: [言|い]わなければよかった. Keep いい for present advice (ばいい) and よかった for this past regret. Do not swap in てよかった, which means you are glad something happened.",
+  "senses": [
+    {
+      "label": "I should have…",
+      "body": "ば + よかった for past regret about what you did not do.",
+      "example_ruby": "[早|はや]く[寝|ね]ればよかった。",
+      "example_en": "I should have gone to sleep early."
+    },
+    {
+      "label": "I shouldn't have…",
+      "body": "なければよかった for regret about what you did.",
+      "example_ruby": "あのことを[言|い]わなければよかった。",
+      "example_en": "I shouldn't have said that."
+    },
+    {
+      "label": "Polite regret",
+      "body": "ばよかったです softens the ending.",
+      "example_ruby": "[傘|かさ]を[持|も]ってくればよかったです。",
+      "example_en": "I should have brought an umbrella."
+    },
+    {
+      "label": "Study / exam regret",
+      "body": "Common after tests and missed chances.",
+      "example_ruby": "もっと[勉強|べんきょう]すればよかった。",
+      "example_en": "I should have studied more."
+    }
+  ],
+  "register_context": "ばよかった / ばよかったです is everyday regret among friends and classmates. Strong emotion often drops です. Pair with sighs or あ〜. Advice for the future stays on ばいい; glad outcomes use てよかった.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[早|はや]く[寝|ね]ればいいかった。",
+      "right_ruby": "[早|はや]く[寝|ね]ればよかった。",
+      "why": "Past of いい is よかった. Never ×ばいいかった."
+    },
+    {
+      "wrong_ruby": "[早|はや]く[行|い]くばよかった。",
+      "right_ruby": "[早|はや]く[行|い]けばよかった。",
+      "why": "Need the ば-form: 行けばよかった, not dictionary ×行くばよかった."
+    },
+    {
+      "wrong_ruby": "[早|はや]く[行|い]きばよかった。",
+      "right_ruby": "[早|はや]く[行|い]けばよかった。",
+      "why": "Godan え-row: 行けば, not ×行きば."
+    },
+    {
+      "wrong_ruby": "[早|はや]く[寝|ね]てよかった。(Meaning: I should have slept early.)",
+      "right_ruby": "[早|はや]く[寝|ね]ればよかった。",
+      "why": "てよかった = glad it happened. Regret \"I should have\" is ばよかった."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "ba-conditional",
+      "label": "ばよかった vs bare ば",
+      "summary": "Bare ば sets a condition. ばよかった adds past regret on that ば-form.",
+      "ex_a_ruby": "[時間|じかん]があれば[行|い]きます。",
+      "ex_a_en": "If I have time, I'll go.",
+      "ex_b_ruby": "[早|はや]く[行|い]けばよかった。",
+      "ex_b_en": "I should have gone early."
+    },
+    {
+      "other_slug": "ba-ii",
+      "label": "ばよかった vs ばいい",
+      "summary": "ばよかった = regret about the past. ばいい = advice for now.",
+      "ex_a_ruby": "[早|はや]く[寝|ね]ればよかった。",
+      "ex_a_en": "I should have slept early.",
+      "ex_b_ruby": "[早|はや]く[寝|ね]ればいいですよ。",
+      "ex_b_en": "You should sleep early."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[早|はや]く[寝|ね]ればよかった。",
+      "english": "I should have gone to sleep early.",
+      "note": "regret"
+    },
+    {
+      "ruby": "もっと[勉強|べんきょう]すればよかった。",
+      "english": "I should have studied more.",
+      "note": "すればよかった"
+    },
+    {
+      "ruby": "[傘|かさ]を[持|も]ってくればよかったです。",
+      "english": "I should have brought an umbrella.",
+      "note": "polite"
+    },
+    {
+      "ruby": "あのことを[言|い]わなければよかった。",
+      "english": "I shouldn't have said that.",
+      "note": "なければよかった"
+    },
+    {
+      "ruby": "[昨日|きのう][買|か]えばよかった。",
+      "english": "I should have bought it yesterday.",
+      "note": "買えば"
+    },
+    {
+      "ruby": "[先生|せんせい]に[聞|き]けばよかったです。",
+      "english": "I should have asked the teacher.",
+      "note": "聞けば"
+    },
+    {
+      "ruby": "[写真|しゃしん]を[撮|と]ればよかった。",
+      "english": "I should have taken a photo.",
+      "note": "撮れば"
+    },
+    {
+      "ruby": "[パーティー]に[行|い]けばよかった。",
+      "english": "I should have gone to the party.",
+      "note": "katakana · 行けば"
+    },
+    {
+      "ruby": "[早|はや]く[出|で]かければよかった。",
+      "english": "I should have left earlier.",
+      "note": "出かければ"
+    },
+    {
+      "ruby": "[地図|ちず]を[見|み]ればよかったです。",
+      "english": "I should have looked at the map.",
+      "note": "見れば"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[試験|しけん]は[難|むずか]しかった？",
+      "english": "Was the test hard?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。もっと[勉強|べんきょう]すればよかった。",
+      "english": "Yeah. I should have studied more."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[寝|ね]る[時間|じかん]も[少|すく]なかったね。",
+      "english": "You also didn't sleep much, huh."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[早|はや]く[寝|ね]ればよかったよ。",
+      "english": "I should have gone to bed early."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[早|はや]く[寝|ね]れば（　）。 (regret)",
+      "options": [
+        "よかった",
+        "いいですよ",
+        "いいかった"
+      ],
+      "answer_idx": 0,
+      "why": "Regret → ばよかった. Never ×いいかった; いい is present advice."
+    },
+    {
+      "prompt": "もっと[勉強|べんきょう]（　）よかった。",
+      "options": [
+        "するば",
+        "しますば",
+        "すれば"
+      ],
+      "answer_idx": 2,
+      "why": "する → すればよかった."
+    },
+    {
+      "prompt": "Fix: [行|い]くばよかった。",
+      "options": [
+        "行きばよかった",
+        "行ってよかった",
+        "行けばよかった"
+      ],
+      "answer_idx": 2,
+      "why": "行けばよかった. ×行きば is wrong; てよかった means glad."
+    },
+    {
+      "prompt": "I shouldn't have said that.",
+      "options": [
+        "言わなければよかった。",
+        "言えばよかった。",
+        "言えばいいですよ。"
+      ],
+      "answer_idx": 0,
+      "why": "Regret about doing it → なければよかった."
+    },
+    {
+      "prompt": "Which line is past regret (not glad / not advice)?",
+      "options": [
+        "早く寝てよかった。",
+        "早く寝ればよかった。",
+        "早く寝ればいいですよ。"
+      ],
+      "answer_idx": 1,
+      "why": "ばよかった = regret. てよかった = glad. ばいい = advice."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ba-conditional"
+    ],
+    "next": [
+      "to-ii",
+      "ba-ii"
+    ]
+  },
+  "lesson_version": 1
+}

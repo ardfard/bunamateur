@@ -1,0 +1,230 @@
+{
+  "meaning": "〜といい(ですね) · hope · \"I hope…\"",
+  "gist": "Plain nonpast + といい(ですね) wishes for a good outcome: \"I hope…\". Nouns and な-adjectives need だといい. Not advice (ばいい) and not the automatic-result と conditional alone.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb (plain nonpast)",
+        "V[辞書形|じしょけい] + といい(ですね)",
+        "[晴|は]れるといいですね"
+      ],
+      [
+        "い-adjective",
+        "い-adj + といいですね",
+        "[安|やす]いといいですね"
+      ],
+      [
+        "Noun / な-adjective",
+        "N / な-adj + だといいですね",
+        "[晴|は]れだといいですね / [静|しず]かだといいですね"
+      ],
+      [
+        "Negative hope",
+        "〜ないといいですね",
+        "[雨|あめ]が[降|ふ]らないといいですね"
+      ]
+    ],
+    "note": "Attach といい to plain nonpast ([行|い]くといいですね), not ます (×[行|い]きますといいですね) and not past (×[行|い]ったといいですね). Nouns need だといい (×[学生|がくせい]といいです)."
+  },
+  "explanation": "といいですね packages a hope: [明日|あした][晴|は]れるといいですね = \"I hope it will be sunny tomorrow.\" The first part stays plain nonpast; といいですね softens the wish. For nouns and な-adjectives, insert だ: [日曜日|にちようび]だといいですね / [静|しず]かだといいですね. Negative hopes use ないといいですね: [雨|あめ]が[降|ふ]らないといいですね. This is hope, not advice — advice is ばいい / たらどうですか. The conditional と lesson covers automatic results; here と links into いい as \"it would be good if…\".",
+  "senses": [
+    {
+      "label": "Hope for an event",
+      "body": "Plain verb + といいですね.",
+      "example_ruby": "[明日|あした][晴|は]れるといいですね。",
+      "example_en": "I hope it will be sunny tomorrow."
+    },
+    {
+      "label": "Hope something does not happen",
+      "body": "ないといいですね.",
+      "example_ruby": "[雨|あめ]が[降|ふ]らないといいですね。",
+      "example_en": "I hope it doesn't rain."
+    },
+    {
+      "label": "Noun / な-adj だといい",
+      "body": "Need だ before といい.",
+      "example_ruby": "[日曜日|にちようび]だといいですね。",
+      "example_en": "I hope it's Sunday."
+    },
+    {
+      "label": "Hope for success",
+      "body": "Common before tests and plans.",
+      "example_ruby": "[試験|しけん]に[合格|ごうかく]するといいですね。",
+      "example_en": "I hope you pass the exam."
+    }
+  ],
+  "register_context": "といいですね is polite everyday hope. Casual: といいね / といいな. Often said about weather, health, and exams. Keep ます and past out of the host clause.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[明日|あした][晴|は]れますといいですね。",
+      "right_ruby": "[明日|あした][晴|は]れるといいですね。",
+      "why": "Host is plain nonpast: 晴れるといいですね, not ます."
+    },
+    {
+      "wrong_ruby": "[明日|あした][晴|は]れたといいですね。",
+      "right_ruby": "[明日|あした][晴|は]れるといいですね。",
+      "why": "Hope looks forward with nonpast, not past ×晴れたといい."
+    },
+    {
+      "wrong_ruby": "[学生|がくせい]といいです。",
+      "right_ruby": "[学生|がくせい]だといいです。",
+      "why": "Nouns need だといい: 学生だといいです."
+    },
+    {
+      "wrong_ruby": "[行|い]きますといいですね。",
+      "right_ruby": "[行|い]くといいですね。",
+      "why": "Plain form before といい: 行くといいですね."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "to-conditional",
+      "label": "といい vs conditional と",
+      "summary": "Conditional と marks an automatic result. といいですね hopes that something will be good.",
+      "ex_a_ruby": "[春|はる]になると[暖|あたた]かくなります。",
+      "ex_a_en": "When spring comes, it gets warm (automatic と).",
+      "ex_b_ruby": "[明日|あした][晴|は]れるといいですね。",
+      "ex_b_en": "I hope it will be sunny tomorrow (hope)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[明日|あした][晴|は]れるといいですね。",
+      "english": "I hope it will be sunny tomorrow.",
+      "note": "weather hope"
+    },
+    {
+      "ruby": "[雨|あめ]が[降|ふ]らないといいですね。",
+      "english": "I hope it doesn't rain.",
+      "note": "ないといい"
+    },
+    {
+      "ruby": "[試験|しけん]に[合格|ごうかく]するといいですね。",
+      "english": "I hope you pass the exam.",
+      "note": "合格"
+    },
+    {
+      "ruby": "[日曜日|にちようび]だといいですね。",
+      "english": "I hope it's Sunday.",
+      "note": "noun だといい"
+    },
+    {
+      "ruby": "[静|しず]かだといいですね。",
+      "english": "I hope it's quiet.",
+      "note": "な-adj だといい"
+    },
+    {
+      "ruby": "[安|やす]いといいですね。",
+      "english": "I hope it's cheap.",
+      "note": "い-adj"
+    },
+    {
+      "ruby": "[間|ま]に[合|あ]うといいね。",
+      "english": "I hope we make it in time.",
+      "note": "casual"
+    },
+    {
+      "ruby": "[元気|げんき]になるといいですね。",
+      "english": "I hope you get well.",
+      "note": "health"
+    },
+    {
+      "ruby": "[電車|でんしゃ]が[来|く]るといいですね。",
+      "english": "I hope the train comes.",
+      "note": "くる"
+    },
+    {
+      "ruby": "[仕事|しごと]が[早|はや]く[終|お]わるといいな。",
+      "english": "I hope work finishes early.",
+      "note": "casual といいな"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[明日|あした]はピクニックですね。",
+      "english": "Tomorrow is the picnic, right?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[晴|は]れるといいですね。",
+      "english": "Yes. I hope it's sunny."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[雨|あめ]が[降|ふ]らないといいですね。",
+      "english": "I hope it doesn't rain."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[日曜日|にちようび]だといいのに…。",
+      "english": "If only it were Sunday…"
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[明日|あした][晴|は]れる（　）ですね。 (hope)",
+      "options": [
+        "といい",
+        "ばいい",
+        "たらどう"
+      ],
+      "answer_idx": 0,
+      "why": "Hope → といいですね."
+    },
+    {
+      "prompt": "[学生|がくせい]（　）いいです。 (noun hope)",
+      "options": [
+        "と",
+        "だと",
+        "だとば"
+      ],
+      "answer_idx": 1,
+      "why": "Noun → だといい. ×学生といい drops だ."
+    },
+    {
+      "prompt": "Fix: [行|い]きますといいですね。",
+      "options": [
+        "行ったといいですね",
+        "行くといいですね",
+        "行けばといいですね"
+      ],
+      "answer_idx": 1,
+      "why": "Plain nonpast: 行くといいですね."
+    },
+    {
+      "prompt": "[雨|あめ]が（　）といいですね。 (hope it does NOT rain)",
+      "options": [
+        "降る",
+        "降らない",
+        "降った"
+      ],
+      "answer_idx": 1,
+      "why": "Negative hope → 降らないといいですね."
+    },
+    {
+      "prompt": "Which line is hope (not advice / not automatic と)?",
+      "options": [
+        "早く寝ればいいですよ。",
+        "春になると暖かくなります。",
+        "合格するといいですね。"
+      ],
+      "answer_idx": 2,
+      "why": "といいですね = hope. ばいい = advice. と + result = conditional."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "to-conditional"
+    ],
+    "next": [
+      "te-mo-even-if"
+    ]
+  },
+  "lesson_version": 1
+}

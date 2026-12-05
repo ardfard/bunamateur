@@ -133,6 +133,24 @@
       "ex_a_en": "If it's cheap, I'll buy it (ば)",
       "ex_b_ruby": "[雨|あめ]が[降|ふ]ったら[行|い]きません。",
       "ex_b_en": "If it rains, I won't go (たら)"
+    },
+    {
+      "other_slug": "ba-ii",
+      "label": "ば vs ばいい",
+      "summary": "Bare ば sets a condition. ばいい turns the ば-form into soft advice.",
+      "ex_a_ruby": "[時間|じかん]があれば[行|い]きます。",
+      "ex_a_en": "If I have time, I'll go (condition).",
+      "ex_b_ruby": "[早|はや]く[行|い]けばいいですよ。",
+      "ex_b_en": "You should go early (advice)."
+    },
+    {
+      "other_slug": "ba-yokatta",
+      "label": "ば vs ばよかった",
+      "summary": "Bare ば is a condition. ばよかった adds past regret on that ば-form.",
+      "ex_a_ruby": "[毎日|まいにち][練習|れんしゅう]すれば、[上手|じょうず]になります。",
+      "ex_a_en": "If you practice every day, you'll improve.",
+      "ex_b_ruby": "もっと[練習|れんしゅう]すればよかった。",
+      "ex_b_en": "I should have practiced more."
     }
   ],
   "examples": [
@@ -269,7 +287,9 @@
     ],
     "next": [
       "nara-conditional",
-      "contrast-conditionals"
+      "contrast-conditionals",
+      "ba-ii",
+      "ba-yokatta"
     ]
   },
   "lesson_version": 2
