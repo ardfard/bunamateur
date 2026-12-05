@@ -139,6 +139,15 @@
       "ex_a_en": "Please open the window.",
       "ex_b_ruby": "[窓|まど]を[開|あ]けないでください。",
       "ex_b_en": "Please don't open the window."
+    },
+    {
+      "other_slug": "itadakemasenka",
+      "label": "てください vs ていただけませんか",
+      "summary": "てください is a polite instruction, not a question. ていただけませんか is a soft question.",
+      "ex_a_ruby": "[窓|まど]を[開|あ]けてください。",
+      "ex_a_en": "Please open the window. (instruction)",
+      "ex_b_ruby": "[窓|まど]を[開|あ]けていただけませんか。",
+      "ex_b_en": "Could you open the window? (soft question)"
     }
   ],
   "examples": [

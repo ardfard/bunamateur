@@ -1,0 +1,265 @@
+{
+  "meaning": "〜ていただけませんか / 〜てくれない？ · request politeness ladder",
+  "gist": "Requests climb a politeness ladder from casual to most polite: てくれる？ / てくれない？ / てくれませんか / てもらえませんか / ていただけませんか. [写真|しゃしん]を[撮|と]っていただけませんか is a soft, very polite ask. てくださいませんか matches ていただけませんか in politeness; てください is a polite instruction, not a question.",
+  "formation": {
+    "columns": [
+      "Rung",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Casual",
+        "V-て + くれる？ / くれない？",
+        "ちょっと[手伝|てつだ]ってくれる？ / [塩|しお]を[取|と]ってくれない？"
+      ],
+      [
+        "Polite",
+        "V-て + くれませんか",
+        "[窓|まど]を[開|あ]けてくれませんか"
+      ],
+      [
+        "More polite",
+        "V-て + もらえませんか",
+        "[明日|あした]、[電話|でんわ]してもらえませんか"
+      ],
+      [
+        "Most polite",
+        "V-て + いただけませんか",
+        "すみません、[写真|しゃしん]を[撮|と]っていただけませんか"
+      ],
+      [
+        "Equal soft ask",
+        "V-て + くださいませんか",
+        "[少|すこ]し[待|ま]ってくださいませんか"
+      ]
+    ],
+    "note": "いただく is the humble partner of もらう; いただける / もらえる are potential forms (Unit 11). The negative question softens the ask — literally \"can't I receive your doing X?\" Treat ていただけませんか as a fixed chunk for now; fuller keigo comes later. てください is a polite instruction (see てください), not the same as these question rungs."
+  },
+  "explanation": "Japanese requests sit on a ladder from casual to most polite. Casual equals: ちょっと[手伝|てつだ]ってくれる？ / [塩|しお]を[取|と]ってくれない？ Everyday polite: [窓|まど]を[開|あ]けてくれませんか. Softer still: [明日|あした]、[電話|でんわ]してもらえませんか. Very polite, good with strangers and teachers: すみません、[写真|しゃしん]を[撮|と]っていただけませんか / [先生|せんせい]、この[漢字|かんじ]の[読|よ]み[方|かた]を[教|おし]えていただけませんか / もう[少|すこ]しゆっくり[話|はな]していただけませんか. Why いただけませんか? いただく is the humble form of もらう, and いただける is its potential — so the line asks whether the speaker can receive the favor. The negative question is softer than a bare affirmative. てくださいませんか sits at the same height as ていただけませんか. てください itself is a polite instruction, not a question. Learn ていただけませんか as a fixed polite chunk; deeper keigo comes later.",
+  "senses": [
+    {
+      "label": "Most polite ask",
+      "body": "V-て + いただけませんか to a stranger or teacher.",
+      "example_ruby": "すみません、[写真|しゃしん]を[撮|と]っていただけませんか。",
+      "example_en": "Excuse me, could you take a photo for me?"
+    },
+    {
+      "label": "Ask a teacher",
+      "body": "Same high rung with clear listener cues.",
+      "example_ruby": "[先生|せんせい]、この[漢字|かんじ]の[読|よ]み[方|かた]を[教|おし]えていただけませんか。",
+      "example_en": "Teacher, could you teach me how to read this kanji?"
+    },
+    {
+      "label": "Polite てくれませんか",
+      "body": "Everyday polite request to acquaintances.",
+      "example_ruby": "[窓|まど]を[開|あ]けてくれませんか。",
+      "example_en": "Could you open the window for me?"
+    },
+    {
+      "label": "Soft てもらえませんか",
+      "body": "Potential もらえる makes the ask gentler than bare もらう.",
+      "example_ruby": "[明日|あした]、[電話|でんわ]してもらえませんか。",
+      "example_en": "Could you call me tomorrow?"
+    },
+    {
+      "label": "Casual friend ask",
+      "body": "てくれる？ / てくれない？ among close friends.",
+      "example_ruby": "ちょっと[手伝|てつだ]ってくれる？",
+      "example_en": "Can you help me a bit?"
+    },
+    {
+      "label": "Casual negative softener",
+      "body": "てくれない？ is still casual, often a touch softer.",
+      "example_ruby": "[塩|しお]を[取|と]ってくれない？",
+      "example_en": "Could you pass me the salt?"
+    }
+  ],
+  "register_context": "Match the rung to the listener. Close friends: てくれる？ / てくれない？. Everyday polite: てくれませんか / てもらえませんか. Strangers and teachers: ていただけませんか (or equal てくださいませんか). Start with すみません when asking strangers. Keep one rung per ask — do not stack endings.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[教|おし]えていただきませんか。",
+      "right_ruby": "[教|おし]えていただけませんか。",
+      "why": "Need the potential いただける: ていただけませんか, not ×ていただきませんか."
+    },
+    {
+      "wrong_ruby": "[書|か]いてもらいませんか。",
+      "right_ruby": "[書|か]いてもらえませんか。",
+      "why": "This soft ask uses potential もらえる: てもらえませんか."
+    },
+    {
+      "wrong_ruby": "[手伝|てつだ]ってくれりませんか。",
+      "right_ruby": "[手伝|てつだ]ってくれませんか。",
+      "why": "くれる is ichidan: くれませんか, not ×くれりませんか."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "te-kudasai",
+      "label": "ていただけませんか vs てください",
+      "summary": "ていただけませんか is a soft question. てください is a polite instruction, not a question.",
+      "ex_a_ruby": "[窓|まど]を[開|あ]けていただけませんか。",
+      "ex_a_en": "Could you open the window? (soft question)",
+      "ex_b_ruby": "[窓|まど]を[開|あ]けてください。",
+      "ex_b_en": "Please open the window. (instruction)"
+    },
+    {
+      "other_slug": "te-kureru",
+      "label": "Request vs favor done",
+      "summary": "てくれませんか asks for a favor. てくれました describes one already done.",
+      "ex_a_ruby": "[手伝|てつだ]ってくれませんか。",
+      "ex_a_en": "Could you help me?",
+      "ex_b_ruby": "[友達|ともだち]が[手伝|てつだ]ってくれました。",
+      "ex_b_en": "My friend helped me."
+    },
+    {
+      "other_slug": "masenka-mashou",
+      "label": "Favor request vs invitation",
+      "summary": "ていただけませんか asks someone to do a favor for you. ませんか invites them to do something together.",
+      "ex_a_ruby": "[写真|しゃしん]を[撮|と]っていただけませんか。",
+      "ex_a_en": "Could you take a photo for me?",
+      "ex_b_ruby": "[一緒|いっしょ]に[写真|しゃしん]を[撮|と]りませんか。",
+      "ex_b_en": "Would you like to take a photo together?"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "すみません、[写真|しゃしん]を[撮|と]っていただけませんか。",
+      "english": "Excuse me, could you take a photo for me?",
+      "note": "stranger · most polite"
+    },
+    {
+      "ruby": "[先生|せんせい]、この[漢字|かんじ]の[読|よ]み[方|かた]を[教|おし]えていただけませんか。",
+      "english": "Teacher, could you teach me how to read this kanji?",
+      "note": "teacher · いただけませんか"
+    },
+    {
+      "ruby": "もう[少|すこ]しゆっくり[話|はな]していただけませんか。",
+      "english": "Could you speak a little more slowly?",
+      "note": "soft · clear speech"
+    },
+    {
+      "ruby": "[窓|まど]を[開|あ]けてくれませんか。",
+      "english": "Could you open the window?",
+      "note": "polite · てくれませんか"
+    },
+    {
+      "ruby": "[明日|あした]、[電話|でんわ]してもらえませんか。",
+      "english": "Could you call me tomorrow?",
+      "note": "てもらえませんか"
+    },
+    {
+      "ruby": "ちょっと[手伝|てつだ]ってくれる？",
+      "english": "Can you help me a bit?",
+      "note": "casual · friend"
+    },
+    {
+      "ruby": "[塩|しお]を[取|と]ってくれない？",
+      "english": "Could you pass me the salt?",
+      "note": "casual · てくれない？"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "すみません、[写真|しゃしん]を[撮|と]っていただけませんか。",
+      "english": "Excuse me, could you take a photo for me?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいですよ。もう[少|すこ]し[右|みぎ]に[寄|よ]ってくれますか。",
+      "english": "Sure. Could you move a little more to the right?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "はい。…すみません、もう[一枚|いちまい][撮|と]っていただけませんか。",
+      "english": "Okay.… Excuse me, could you take one more photo?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい、どうぞ。",
+      "english": "Sure, go ahead."
+    },
+    {
+      "speaker": "C",
+      "ruby": "[明日|あした]、[電話|でんわ]してもらえませんか。",
+      "english": "(At work) Could you call me tomorrow?"
+    },
+    {
+      "speaker": "D",
+      "ruby": "はい、いいですよ。",
+      "english": "Yes, that's fine."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "すみません、[写真|しゃしん]を（　）。 (very polite, to a stranger)",
+      "options": [
+        "撮っていただけませんか",
+        "撮ってくれる？",
+        "撮ってください"
+      ],
+      "answer_idx": 0,
+      "why": "Stranger + very polite question → ていただけませんか. てください is an instruction, not this soft question."
+    },
+    {
+      "prompt": "[先生|せんせい]、この[漢字|かんじ]の[読|よ]み[方|かた]を（　）。 (to a teacher)",
+      "options": [
+        "教えてくれない？",
+        "教えてくれます",
+        "教えていただけませんか"
+      ],
+      "answer_idx": 2,
+      "why": "Teacher → high polite rung ていただけませんか."
+    },
+    {
+      "prompt": "ちょっと[手伝|てつだ]って（　）。 (casual, to a close friend)",
+      "options": [
+        "いただけませんか",
+        "くれる？",
+        "もらえませんか"
+      ],
+      "answer_idx": 1,
+      "why": "Close friend → casual てくれる？"
+    },
+    {
+      "prompt": "[窓|まど]を（　）。 (polite everyday ask)",
+      "options": [
+        "開けてくれる？",
+        "開けてくれませんか",
+        "開けてあげませんか"
+      ],
+      "answer_idx": 1,
+      "why": "Requests use くれる direction; てあげませんか offers a favor."
+    },
+    {
+      "prompt": "Fix: [教|おし]えていただきませんか。",
+      "options": [
+        "教えていただけませんか",
+        "教えていただきませんか",
+        "教えてくれりませんか"
+      ],
+      "answer_idx": 0,
+      "why": "Potential form: ていただけませんか."
+    },
+    {
+      "prompt": "[明日|あした]、[電話|でんわ]して（　）。 (soft polite ask)",
+      "options": [
+        "もらいませんか",
+        "くれりませんか",
+        "もらえませんか"
+      ],
+      "answer_idx": 2,
+      "why": "Soft polite uses potential もらえる: てもらえませんか."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-kureru"
+    ],
+    "next": [
+      "te-yokatta"
+    ]
+  },
+  "lesson_version": 2
+}

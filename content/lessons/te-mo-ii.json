@@ -154,6 +154,15 @@
       "ex_a_en": "You may eat.",
       "ex_b_ruby": "[食|た]べなければなりません。",
       "ex_b_en": "You must eat."
+    },
+    {
+      "other_slug": "te-yokatta",
+      "label": "てもよかった vs てよかった",
+      "summary": "てもよかった is permission in the past (\"it would have been okay to…\"). てよかった means glad it happened.",
+      "ex_a_ruby": "[来|き]てもよかったです。",
+      "ex_a_en": "It would have been okay to come.",
+      "ex_b_ruby": "[来|き]てよかった。",
+      "ex_b_en": "I'm glad I came."
     }
   ],
   "examples": [

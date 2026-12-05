@@ -1425,10 +1425,10 @@
             "te-kureru",
             "hoshii"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 96
         },
         {
@@ -1438,10 +1438,10 @@
           "prerequisites": [
             "te-kureru"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 97
         },
         {
@@ -1451,10 +1451,10 @@
           "prerequisites": [
             "te-kureru"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 98
         },
         {
@@ -3261,7 +3261,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 137,
+    "seed_slug_count": 140,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3298,6 +3298,7 @@
       "i-adjective",
       "ichiban",
       "ippou-da",
+      "itadakemasenka",
       "ja-nai",
       "ka-question",
       "kai-mo",
@@ -3365,6 +3366,7 @@
       "tari-tari",
       "te-ageru-morau",
       "te-form",
+      "te-hoshii",
       "te-iru",
       "te-kara",
       "te-kudasai",
@@ -3374,6 +3376,7 @@
       "te-oku",
       "te-shimau",
       "te-wa-ikenai",
+      "te-yokatta",
       "to-and",
       "to-itte-ita",
       "to-iu-koto-da",

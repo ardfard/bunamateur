@@ -1,6 +1,7 @@
 //! Unit 12 grading: あげる / くれる / もらう viewpoint, てあげる / てくれる / てもらう
-//! favors, recipient/source particles, giving-verb conjugation mistakes, and
-//! honorific near-misses (くださる / いただく / さしあげる).
+//! favors, recipient/source particles, giving-verb conjugation mistakes,
+//! honorific near-misses (くださる / いただく / さしあげる), and part 2
+//! てほしい / request-ladder / てよかった contrasts.
 //!
 //! Same contract as Unit 11: structural `Incorrect` checks run in `grade_answer`
 //! step 1 and never fire on an ending alone — the host verb (or particle blank)
@@ -26,6 +27,19 @@
 //!   AlmostRight categories as a plain くれる/もらう answer.
 //! - Direction swaps (くださる on あげる/もらう; いただく on くれる/あげる) and
 //!   さしあげる anywhere → hard Incorrect.
+//!
+//! Part 2 hard Incorrect (host-checked):
+//! - たい on a てほしい card → `"たい is your own wish; for someone else, use てほしい"`
+//! - ×いただきませんか / ×もらいませんか (missing potential) on request cards
+//! - てあげませんか on a request card (offers favor, not a request)
+//! - ×いかった / ×いいかった on a よかった card
+//! - ×くれありがとう / ×あげてありがとう on てくれてありがとう
+//! - てもよかった on a てよかった card
+//!
+//! Part 2 AlmostRight near-misses:
+//! - Wrong request rung vs listener cue (teacher/stranger ↔ friend/casual) → register
+//! - ないでよかった on なくてよかった → synonym (`standard: なくてよかった`)
+//! - てもらってありがとう on てくれてありがとう → synonym
 
 /// Ichidan conjugation tails after あげ / くれ (longest first).
 const ICHIDAN_TAILS: &[&str] = &[
@@ -585,16 +599,31 @@ fn is_morau_ageru_kara_swap(norm_in: &str, targets: &[String], hint: &str) -> bo
     }
 }
 
-/// Pedagogical hint for Unit 12 direction / particle mistakes.
+/// Pedagogical hint for Unit 12 direction / particle / part-2 mistakes.
 ///
 /// `grade_answer` does not surface these — it only returns hard `Incorrect`.
 /// Tests assert the string alongside the grade.
+#[allow(dead_code)]
 pub(super) fn unit12_direction_hint(
     norm_in: &str,
     targets: &[String],
     hint: &str,
 ) -> Option<&'static str> {
+    // Tests / callers without a raw primary: treat normalized target as primary.
+    let raw_primary = targets.first().map(|s| s.as_str()).unwrap_or("");
+    unit12_direction_hint_raw(norm_in, targets, hint, raw_primary)
+}
+
+pub(super) fn unit12_direction_hint_raw(
+    norm_in: &str,
+    targets: &[String],
+    hint: &str,
+    raw_primary: &str,
+) -> Option<&'static str> {
     if let Some(h) = particle_hint(norm_in, targets, hint) {
+        return Some(h);
+    }
+    if let Some(h) = unit12_part2_structural_hint(norm_in, targets, hint, raw_primary) {
         return Some(h);
     }
 
@@ -625,8 +654,1082 @@ pub(super) fn unit12_direction_hint(
     }
 }
 
+// ---------------------------------------------------------------------------
+// Part 2: てほしい / request ladder / てよかった
+// ---------------------------------------------------------------------------
+
+fn target_has_tehoshii(targets: &[String]) -> bool {
+    targets.iter().any(|t| {
+        t.contains("てほし")
+            || t.contains("でほし")
+            || t.contains("て欲し")
+            || t.contains("で欲し")
+    })
+}
+
+fn input_has_tehoshii(s: &str) -> bool {
+    s.contains("てほし") || s.contains("でほし") || s.contains("て欲し") || s.contains("で欲し")
+}
+
+/// たい / たいです / たくない / たかった… tails (longest first).
+const TAI_TAILS: &[&str] = &[
+    "たくなかったです",
+    "たくなかった",
+    "たくないです",
+    "たくない",
+    "たかったです",
+    "たかった",
+    "たいです",
+    "たい",
+];
+
+fn strip_tai_tail(s: &str) -> Option<&str> {
+    for tail in TAI_TAILS {
+        if let Some(host) = s.strip_suffix(tail) {
+            // Reject auxiliary みたい / non-desiderative *たい nouns via whole-string check
+            // only when the full form ends with desiderative たい (not みたい alone).
+            if *tail == "たい" || *tail == "たいです" {
+                let before = host.chars().last();
+                // みたい ends with み + たい — treat as non-desiderative.
+                if before == Some('み') {
+                    continue;
+                }
+            }
+            return Some(host);
+        }
+    }
+    None
+}
+
+fn looks_like_tai_form(s: &str) -> bool {
+    let Some(host) = strip_tai_tail(s) else {
+        return false;
+    };
+    if input_has_tehoshii(s) {
+        return false;
+    }
+    // てもらいたい / ていただきたい are favor-wish forms, not bare たい.
+    // たい attaches to the ます-stem (もらい / いただき), so the host ends in …もらい / …いただき.
+    if host_is_temoraitai_stem(host) {
+        return false;
+    }
+    true
+}
+
+fn host_is_temoraitai_stem(host: &str) -> bool {
+    host.ends_with("てもらい")
+        || host.ends_with("でもらい")
+        || host.ends_with("ていただき")
+        || host.ends_with("でいただき")
+        || host.ends_with("て貰い")
+        || host.ends_with("で貰い")
+        || host.ends_with("て頂き")
+        || host.ends_with("で頂き")
+}
+
+fn is_temoraitai_form(s: &str) -> bool {
+    let Some(host) = strip_tai_tail(s) else {
+        return false;
+    };
+    host_is_temoraitai_stem(host)
+}
+
+/// Weather / thing cards (が + V-てほしい) — でもらいたい is unnatural.
+fn tehoshii_card_is_non_person(hint: &str, targets: &[String]) -> bool {
+    let h = hint.to_ascii_lowercase();
+    if h.contains("rain") || h.contains("want it to happen") || hint.contains("雨") {
+        return true;
+    }
+    targets.iter().any(|t| t.starts_with('で') && t.contains("ほし"))
+}
+
+/// Strip て/で + ほしい family from a target → host before the wish chunk.
+/// Longest / most specific tails first (ないでほしい before でほしい).
+fn strip_tehoshii_chunk(s: &str) -> Option<&str> {
+    for tail in [
+        "ないでほしくなかったです",
+        "ないでほしくなかった",
+        "ないでほしくないです",
+        "ないでほしくない",
+        "ないでほしかったです",
+        "ないでほしかった",
+        "ないでほしいです",
+        "ないでほしい",
+        "ないで欲しいです",
+        "ないで欲しい",
+        "てほしくなかったです",
+        "てほしくなかった",
+        "でほしくなかったです",
+        "でほしくなかった",
+        "てほしくないです",
+        "てほしくない",
+        "でほしくないです",
+        "でほしくない",
+        "てほしかったです",
+        "てほしかった",
+        "でほしかったです",
+        "でほしかった",
+        "てほしいです",
+        "てほしい",
+        "でほしいです",
+        "でほしい",
+        "て欲しくなかったです",
+        "て欲しくなかった",
+        "て欲しくないです",
+        "て欲しくない",
+        "て欲しかったです",
+        "て欲しかった",
+        "て欲しいです",
+        "て欲しい",
+        "で欲しいです",
+        "で欲しい",
+    ] {
+        if let Some(host) = s.strip_suffix(tail) {
+            return Some(host);
+        }
+    }
+    None
+}
+
+/// Pure blank is only the てほしい chunk (no verb host in the answer itself).
+fn is_pure_tehoshii_blank(t: &str) -> bool {
+    matches!(
+        t,
+        "てほしい"
+            | "てほしいです"
+            | "でほしい"
+            | "でほしいです"
+            | "て欲しい"
+            | "て欲しいです"
+            | "で欲しい"
+            | "で欲しいです"
+            | "てほしくない"
+            | "てほしくないです"
+            | "てほしかった"
+            | "てほしかったです"
+            | "て欲しくない"
+            | "て欲しくないです"
+            | "て欲しかった"
+            | "て欲しかったです"
+            | "ほしい"
+            | "ほしいです"
+            | "欲しい"
+            | "欲しいです"
+            | "ほしくないです"
+            | "ほしかったです"
+            | "欲しくないです"
+            | "欲しかったです"
+    )
+}
+
+/// たい uses the ます-stem (手伝い) while てほしい uses the て-stem (手伝っ / 書い).
+/// Exact equality covers ichidan (食べ); shared-prefix + at most one trailing char
+/// covers godan sound changes without accepting unrelated verbs.
+fn tehoshii_tai_hosts_related(te_host: &str, tai_host: &str) -> bool {
+    if te_host == tai_host {
+        return true;
+    }
+    if te_host.is_empty() || tai_host.is_empty() {
+        return false;
+    }
+    let common = te_host
+        .chars()
+        .zip(tai_host.chars())
+        .take_while(|(a, b)| a == b)
+        .count();
+    if common == 0 {
+        return false;
+    }
+    let min_len = te_host.chars().count().min(tai_host.chars().count());
+    common + 1 >= min_len
+}
+
+fn is_tai_for_tehoshii(norm_in: &str, targets: &[String]) -> bool {
+    if !target_has_tehoshii(targets) || !looks_like_tai_form(norm_in) {
+        return false;
+    }
+    let Some(in_host) = strip_tai_tail(norm_in) else {
+        return false;
+    };
+    for t in targets {
+        if !t.contains("てほし")
+            && !t.contains("でほし")
+            && !t.contains("て欲し")
+            && !t.contains("で欲し")
+        {
+            continue;
+        }
+        if is_pure_tehoshii_blank(t) {
+            // Blank is only てほしい(です): any たい / きたいです-style attempt is the
+            // classic own-wish confusion (host lives in jp_before).
+            return true;
+        }
+        if let Some(t_host) = strip_tehoshii_chunk(t)
+            && tehoshii_tai_hosts_related(t_host, in_host)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+#[allow(dead_code)]
+fn target_is_polite_request(targets: &[String]) -> bool {
+    targets.iter().any(|t| {
+        t.contains("いただけませんか")
+            || t.contains("頂けませんか")
+            || t.contains("くださいませんか")
+            || t.contains("下さいませんか")
+            || t.contains("もらえませんか")
+            || t.contains("貰えませんか")
+            || t.contains("くれませんか")
+            || t.contains("呉れませんか")
+    })
+}
+
+fn has_arigatou_gozaimasu(s: &str) -> bool {
+    s.contains("ございます") || s.contains("ございました")
+}
+
+/// Request card if raw answer ends in ？/?, or target is a ますか/ませんか rung.
+/// Never from bare normalized てくれる / てくれない (statement cards share that shape).
+fn target_is_any_request(targets: &[String], raw_primary: &str) -> bool {
+    let raw = raw_primary.trim_end();
+    if raw.ends_with('？') || raw.ends_with('?') {
+        return true;
+    }
+    targets.iter().any(|t| {
+        let core = strip_request_te_prefix(t);
+        let has_ka = core.contains("ませんか")
+            || (core.contains("ますか") && !core.contains("ませんか"));
+        has_ka
+            && (core.contains("くれ")
+                || core.contains("呉れ")
+                || core.contains("もらえ")
+                || core.contains("貰え")
+                || core.contains("いただ")
+                || core.contains("頂")
+                || core.contains("ください")
+                || core.contains("下さい"))
+    })
+}
+
+fn is_missing_potential_request(
+    norm_in: &str,
+    targets: &[String],
+    raw_primary: &str,
+) -> bool {
+    let missing_itadake = (norm_in.contains("いただきませんか") || norm_in.contains("頂きませんか"))
+        && !norm_in.contains("いただけませんか")
+        && !norm_in.contains("頂けませんか");
+    let missing_morae = (norm_in.contains("もらいませんか") || norm_in.contains("貰いませんか"))
+        && !norm_in.contains("もらえませんか")
+        && !norm_in.contains("貰えませんか");
+    if !(missing_itadake || missing_morae) {
+        return false;
+    }
+    if target_is_any_request(targets, raw_primary) {
+        return true;
+    }
+    // Casual てくれる？ / てくれない？ normalize by stripping ？. Prefer can-form over
+    // the Morau→Kureru direction hint when the blank is that casual くれる shape.
+    targets.iter().any(|t| {
+        let core = strip_request_te_prefix(t);
+        matches!(core, "くれる" | "くれない" | "呉れる" | "呉れない")
+            && !t.contains("ます")
+            && !t.contains("ません")
+    })
+}
+
+fn is_ageru_request_error(norm_in: &str, targets: &[String], raw_primary: &str) -> bool {
+    if !target_is_any_request(targets, raw_primary) {
+        return false;
+    }
+    // ×てあげませんか / ×あげませんか offers a favor to a third person — not a request.
+    norm_in.contains("あげませんか") || norm_in.contains("上げませんか")
+}
+
+fn is_ikatta_for_yokatta(norm_in: &str, targets: &[String]) -> bool {
+    let has_yokatta = targets
+        .iter()
+        .any(|t| t.contains("よかった") || t.contains("良かった"));
+    if !has_yokatta {
+        return false;
+    }
+    // ×いかった / ×いいかった (and …です), including prefixed ていかった etc.
+    for bad in ["いいかったです", "いいかった", "いかったです", "いかった"] {
+        if norm_in == bad || norm_in.ends_with(bad) {
+            // Don't fire on unrelated words that merely end with these after a different
+            // morphology — require that swapping bad→よかった yields a target-shaped form,
+            // OR the whole input is the bad form / て+bad.
+            if norm_in == bad {
+                return true;
+            }
+            if let Some(prefix) = norm_in.strip_suffix(bad) {
+                let fixed = match bad {
+                    "いいかったです" | "いかったです" => format!("{prefix}よかったです"),
+                    _ => format!("{prefix}よかった"),
+                };
+                if targets.iter().any(|t| t == &fixed || t.ends_with(&fixed)) {
+                    return true;
+                }
+                // Also accept 良かった spelling targets after fold — compare via suffix
+                // replacement against each target that contains よかった/良かった.
+                for t in targets {
+                    if let Some(t_pre) = t
+                        .strip_suffix("よかったです")
+                        .or_else(|| t.strip_suffix("良かったです"))
+                        .or_else(|| t.strip_suffix("よかった"))
+                        .or_else(|| t.strip_suffix("良かった"))
+                        && t_pre == prefix
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
+fn is_kure_arigatou_error(norm_in: &str, targets: &[String]) -> bool {
+    let wants_te_kure = targets
+        .iter()
+        .any(|t| t.contains("てくれてありがとう") || t.contains("て呉れてありがとう"));
+    if !wants_te_kure {
+        return false;
+    }
+    // ×てくれありがとう (missing て before ありがとう) / ×あげてありがとう
+    let missing_te = (norm_in.contains("くれありがとう") || norm_in.contains("呉れありがとう"))
+        && !norm_in.contains("くれてありがとう")
+        && !norm_in.contains("呉れてありがとう");
+    let age_thanks = norm_in.contains("あげてありがとう") || norm_in.contains("上げてありがとう");
+    missing_te || age_thanks
+}
+
+fn is_temo_yokatta_error(norm_in: &str, targets: &[String]) -> bool {
+    // Target is てよかった (glad), input is てもよかった (permission).
+    let wants_te_yokatta = targets.iter().any(|t| {
+        (t.contains("てよかった") || t.contains("て良かった") || t.contains("でよかった"))
+            && !t.contains("てもよかった")
+            && !t.contains("でもよかった")
+    });
+    if !wants_te_yokatta {
+        return false;
+    }
+    norm_in.contains("てもよかった") || norm_in.contains("でもよかった")
+}
+
+fn unit12_part2_structural_hint(
+    norm_in: &str,
+    targets: &[String],
+    hint: &str,
+    raw_primary: &str,
+) -> Option<&'static str> {
+    // てもらいたい on weather/thing cards — not the bare たい hint.
+    if is_temoraitai_on_non_person(norm_in, targets, hint) {
+        return Some("Rain can't do you a favor; use てほしい for things you want to happen.");
+    }
+    if is_tai_for_tehoshii(norm_in, targets) {
+        return Some("たい is your own wish; for someone else, use てほしい");
+    }
+    if is_missing_potential_request(norm_in, targets, raw_primary) {
+        return Some("use the can-form: いただけませんか / もらえませんか");
+    }
+    if is_ageru_request_error(norm_in, targets, raw_primary) {
+        return Some("てあげませんか offers a favor to someone else; requests use くれる / もらう / いただく");
+    }
+    if is_statement_masu_on_request(norm_in, targets, raw_primary) {
+        return Some("this card wants a request question, not a statement");
+    }
+    if is_ikatta_for_yokatta(norm_in, targets) {
+        return Some("いい switches to よ in the past: よかった");
+    }
+    if is_kure_arigatou_error(norm_in, targets) {
+        return Some("thanks for a favor toward you: てくれてありがとう");
+    }
+    if is_temo_yokatta_error(norm_in, targets) {
+        return Some("てもよかった means it was OK to");
+    }
+    None
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum RequestRung {
+    Casual = 0,
+    Everyday = 1,
+    Soft = 2,
+    Very = 3,
+}
+
+fn strip_request_te_prefix(s: &str) -> &str {
+    s.strip_prefix('て')
+        .or_else(|| s.strip_prefix('で'))
+        .unwrap_or(s)
+}
+
+fn classify_request_rung(s: &str) -> Option<RequestRung> {
+    let core = strip_request_te_prefix(s);
+    // Longest / most specific first.
+    if core.contains("いただけませんか")
+        || core.contains("頂けませんか")
+        || core.contains("くださいませんか")
+        || core.contains("下さいませんか")
+        || core.contains("いただけますか")
+        || core.contains("頂けますか")
+        || core.contains("くださいますか")
+        || core.contains("下さいますか")
+    {
+        return Some(RequestRung::Very);
+    }
+    if core.contains("もらえませんか")
+        || core.contains("貰えませんか")
+        || core.contains("もらえますか")
+        || core.contains("貰えますか")
+    {
+        return Some(RequestRung::Soft);
+    }
+    if core.contains("くれませんか")
+        || core.contains("呉れませんか")
+        || core.contains("くれますか")
+        || core.contains("呉れますか")
+    {
+        return Some(RequestRung::Everyday);
+    }
+    // Casual もらえる？ / もらえない？ (after normalize strips ？).
+    if matches!(
+        core,
+        "もらえる" | "もらえない" | "貰える" | "貰えない"
+    ) || ((core.ends_with("もらえる")
+        || core.ends_with("もらえない")
+        || core.ends_with("貰える")
+        || core.ends_with("貰えない"))
+        && !core.contains("ます")
+        && !core.contains("ません"))
+    {
+        return Some(RequestRung::Casual);
+    }
+    // Casual after normalize_jp strips ？
+    if matches!(
+        core,
+        "くれる" | "くれない" | "呉れる" | "呉れない"
+    ) && !core.contains("ます")
+        && !core.contains("ません")
+    {
+        return Some(RequestRung::Casual);
+    }
+    if (core.ends_with("くれる") || core.ends_with("くれない") || core.ends_with("呉れる") || core.ends_with("呉れない"))
+        && !core.contains("ます")
+        && !core.contains("ません")
+        && !core.contains("もら")
+        && !core.contains("いただ")
+        && !core.contains("くださ")
+    {
+        return Some(RequestRung::Casual);
+    }
+    None
+}
+
+fn target_request_rung(targets: &[String]) -> Option<RequestRung> {
+    targets.iter().find_map(|t| classify_request_rung(t))
+}
+
+fn is_masuka_request_form(s: &str) -> bool {
+    let core = strip_request_te_prefix(s);
+    (core.contains("ますか") && !core.contains("ませんか"))
+        && (core.contains("くれ")
+            || core.contains("呉れ")
+            || core.contains("もらえ")
+            || core.contains("貰え")
+            || core.contains("いただけ")
+            || core.contains("頂け")
+            || core.contains("ください")
+            || core.contains("下さい"))
+}
+
+fn is_statement_masu_on_request(norm_in: &str, targets: &[String], raw_primary: &str) -> bool {
+    if !target_is_any_request(targets, raw_primary) {
+        return false;
+    }
+    if norm_in.contains('か') {
+        return false;
+    }
+    let core = strip_request_te_prefix(norm_in);
+    // てくれます / てもらえます / ていただけます — statement, not a request question.
+    core.ends_with("ます")
+        && !core.ends_with("ますか")
+        && (core.contains("くれ")
+            || core.contains("呉れ")
+            || core.contains("もらえ")
+            || core.contains("貰え")
+            || core.contains("いただけ")
+            || core.contains("頂け")
+            || core.contains("ください")
+            || core.contains("下さい"))
+}
+
+fn is_moraeru_casual_ask(s: &str) -> bool {
+    let core = strip_request_te_prefix(s);
+    matches!(
+        core,
+        "もらえる" | "もらえない" | "貰える" | "貰えない"
+    ) || ((core.ends_with("もらえる") || core.ends_with("もらえない") || core.ends_with("貰える") || core.ends_with("貰えない"))
+        && !core.contains("ます")
+        && !core.contains("ません"))
+}
+
+fn try_wrong_request_rung(
+    norm_in: &str,
+    targets: &[String],
+    _hint: &str,
+    raw_primary: &str,
+) -> Option<(String, &'static str)> {
+    if targets.iter().any(|t| t == norm_in) {
+        return None;
+    }
+    if !target_is_any_request(targets, raw_primary) {
+        return None;
+    }
+    // Hard-incorrect forms are handled structurally — don't AlmostRight them here.
+    if is_missing_potential_request(norm_in, targets, raw_primary)
+        || is_ageru_request_error(norm_in, targets, raw_primary)
+    {
+        return None;
+    }
+    if is_statement_masu_on_request(norm_in, targets, raw_primary) {
+        return None; // structural Incorrect
+    }
+    if !part2_near_miss_hosts_compatible(norm_in, targets) {
+        return None;
+    }
+
+    let target_rung = target_request_rung(targets)?;
+
+    // てもらえる？ / てもらえない？ on casual くれる cards.
+    if target_rung == RequestRung::Casual && is_moraeru_casual_ask(norm_in) {
+        return Some((
+            "Also fine; this card practices くれる.".to_string(),
+            "synonym",
+        ));
+    }
+
+    let input_rung = classify_request_rung(norm_in)?;
+
+    if input_rung == target_rung {
+        // Affirmative ますか at the same rung as ませんか — a bit less soft.
+        if is_masuka_request_form(norm_in) {
+            return Some((
+                "Also fine; 〜ませんか is a bit softer.".to_string(),
+                "synonym",
+            ));
+        }
+        // Same rung otherwise already Correct via alts (くれる？↔くれない？, いただけ↔ください).
+        return None;
+    }
+    if input_rung > target_rung {
+        return Some((
+            "Correct, but more polite than this card needs".to_string(),
+            "synonym",
+        ));
+    }
+    Some((
+        "Almost! Match the request rung to the listener.".to_string(),
+        "register",
+    ))
+}
+
+fn try_naide_yokatta_near_miss(
+    norm_in: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    let wants = targets
+        .iter()
+        .any(|t| t.contains("なくてよかった") || t.contains("なくて良かった"));
+    if !wants {
+        return None;
+    }
+    if !(norm_in.contains("ないでよかった") || norm_in.contains("ないで良かった")) {
+        return None;
+    }
+    Some((
+        "standard: なくてよかった".to_string(),
+        "synonym",
+    ))
+}
+
+fn try_temoratte_arigatou_near_miss(
+    norm_in: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    let wants = targets
+        .iter()
+        .any(|t| t.contains("てくれてありがとう") || t.contains("て呉れてありがとう"));
+    if !wants {
+        return None;
+    }
+    if !part2_near_miss_hosts_compatible(norm_in, targets) {
+        return None;
+    }
+    if norm_in.contains("てもらってありがとう")
+        || norm_in.contains("て貰ってありがとう")
+        || norm_in.contains("ていただいてありがとう")
+        || norm_in.contains("て頂いてありがとう")
+    {
+        return Some((
+            "てくれてありがとう is the standard thanks".to_string(),
+            "synonym",
+        ));
+    }
+    None
+}
+
+
+/// Verb host before a Unit 12 part-2 chunk (てほしい / てもらいたい / request ladder).
+fn strip_part2_chunk_host(s: &str) -> Option<&str> {
+    if let Some(h) = strip_tehoshii_chunk(s) {
+        return Some(h);
+    }
+    if is_temoraitai_form(s) {
+        let host = strip_tai_tail(s)?;
+        for stem in [
+            "てもらい",
+            "でもらい",
+            "ていただき",
+            "でいただき",
+            "て貰い",
+            "で貰い",
+            "て頂き",
+            "で頂き",
+        ] {
+            if let Some(v) = host.strip_suffix(stem) {
+                return Some(v);
+            }
+        }
+    }
+    // Thanks / request ladder suffixes (longest first).
+    for suf in [
+        "てくれてありがとうございました",
+        "でくれてありがとうございました",
+        "て呉れてありがとうございました",
+        "てくださってありがとうございました",
+        "て下さってありがとうございました",
+        "てくれてありがとうございます",
+        "でくれてありがとうございます",
+        "て呉れてありがとうございます",
+        "てくださってありがとうございます",
+        "て下さってありがとうございます",
+        "てもらってありがとう",
+        "て貰ってありがとう",
+        "ていただいてありがとう",
+        "て頂いてありがとう",
+        "てくれてありがとう",
+        "でくれてありがとう",
+        "て呉れてありがとう",
+        "てくださってありがとう",
+        "て下さってありがとう",
+        "ていただけませんか",
+        "でいただけませんか",
+        "てくださいませんか",
+        "でくださいませんか",
+        "てもらえませんか",
+        "でもらえませんか",
+        "てくれませんか",
+        "でくれませんか",
+        "ていただけますか",
+        "でいただけますか",
+        "てくださいますか",
+        "でくださいますか",
+        "てもらえますか",
+        "でもらえますか",
+        "てくれますか",
+        "でくれますか",
+        "てもらえる",
+        "でもらえる",
+        "てもらえない",
+        "でもらえない",
+        "てくれる",
+        "でくれる",
+        "てくれない",
+        "でくれない",
+        "て呉れる",
+        "て呉れない",
+        "て頂きませんか",
+        "て頂けませんか",
+        "て貰えませんか",
+        "て貰えますか",
+        "ていただきませんか",
+        "てもらいませんか",
+    ] {
+        if let Some(h) = s.strip_suffix(suf) {
+            return Some(h);
+        }
+    }
+    if let Some(h) = strip_tehoshii_chunk(s) {
+        return Some(h);
+    }
+    None
+}
+
+fn part2_te_de_polarity(s: &str) -> Option<char> {
+    s.chars().find(|&ch| ch == 'て' || ch == 'で')
+}
+
+/// 来る allomorphs: kanji 来 is always fine; き only before て/た/ます; こ only before ない/よう.
+fn kuru_allomorph_ok(host: &str, rest: &str) -> bool {
+    match host {
+        "来" => true,
+        "き" => {
+            rest.starts_with('て')
+                || rest.starts_with('た')
+                || rest.starts_with("ます")
+                || rest.starts_with("まし")
+                || rest.starts_with("ませ")
+        }
+        "こ" => rest.starts_with("ない") || rest.starts_with("よう") || rest.starts_with('ぬ'),
+        _ => false,
+    }
+}
+
+/// 来る hosts: て-form き / ないで-form こ / kanji 来 — form-aware (not bare き≡こ).
+fn kuru_hosts_compatible(in_host: &str, t_host: &str, norm_in: &str, target: &str) -> bool {
+    const KURU: &[&str] = &["来", "き", "こ"];
+    if !(KURU.contains(&in_host) && KURU.contains(&t_host)) {
+        return false;
+    }
+    let in_rest = norm_in.strip_prefix(in_host).unwrap_or(norm_in);
+    let t_rest = target.strip_prefix(t_host).unwrap_or(target);
+    kuru_allomorph_ok(in_host, in_rest) && kuru_allomorph_ok(t_host, t_rest)
+}
+
+/// Ungrammatical 来る: ×こて / ×こた / ×きない(で) / ×くるて — hard Incorrect before near-miss/typo.
+fn is_bad_kuru_conjugation(s: &str) -> bool {
+    // ×こて… (て-form of 来る is きて)
+    if s.contains("こてほし")
+        || s.contains("こて欲し")
+        || s.contains("こてよか")
+        || s.contains("こてくれ")
+        || s.contains("こて呉れ")
+        || s.contains("こてもらい")
+        || s.contains("こて貰い")
+        || s.contains("こていただ")
+        || s.contains("こて頂")
+        || s.contains("こたほし")
+        || s.contains("こたよか")
+    {
+        return true;
+    }
+    // ×きない / ×きないで… (negative of 来る is こない)
+    if s.contains("きないでほし")
+        || s.contains("きないで欲し")
+        || s.contains("きないでもらい")
+        || s.contains("きないで貰い")
+        || s.contains("きないでいただ")
+        || s.contains("きないで頂")
+        || s == "きないでほしい"
+        || s == "きないで欲しい"
+        || s.ends_with("きないでほしい")
+        || s.ends_with("きないで欲しい")
+    {
+        return true;
+    }
+    // ×くるて… (dictionary leftover, same class as Round 2 来るてよかった)
+    s.contains("くるてほし")
+        || s.contains("くるて欲し")
+        || s.contains("くるてよか")
+        || s.contains("くるてくれ")
+        || s.contains("くるてもらい")
+        || s.contains("くるていただ")
+}
+
+fn target_is_naide_hoshii(targets: &[String]) -> bool {
+    targets
+        .iter()
+        .any(|t| t.contains("ないでほし") || t.contains("ないで欲し"))
+}
+
+fn is_naide_temoraitai(norm_in: &str) -> bool {
+    let Some(host) = strip_tai_tail(norm_in) else {
+        return false;
+    };
+    host.contains("ないでもらい")
+        || host.contains("ないで貰い")
+        || host.contains("ないでいただき")
+        || host.contains("ないで頂き")
+}
+
+/// Near-misses require the same verb host (and て/で polarity on ending blanks).
+fn part2_near_miss_hosts_compatible(norm_in: &str, targets: &[String]) -> bool {
+    let Some(in_host) = strip_part2_chunk_host(norm_in) else {
+        // No recognizable chunk — let other paths decide.
+        return true;
+    };
+    let in_rest = norm_in.strip_prefix(in_host).unwrap_or(norm_in);
+    let in_pol = part2_te_de_polarity(in_rest);
+    for t in targets {
+        let Some(t_host) = strip_part2_chunk_host(t) else {
+            continue;
+        };
+        if t_host.is_empty() {
+            // Ending blank: reject a different verb host; require same て/で start.
+            if !in_host.is_empty() {
+                continue;
+            }
+            let t_pol = part2_te_de_polarity(t);
+            if in_pol.is_some() && t_pol.is_some() && in_pol != t_pol {
+                continue;
+            }
+            return true;
+        }
+        if in_host == t_host
+            || tehoshii_tai_hosts_related(t_host, in_host)
+            || kuru_hosts_compatible(in_host, t_host, norm_in, t)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn try_temoraitai_near_miss(
+    norm_in: &str,
+    targets: &[String],
+    hint: &str,
+) -> Option<(String, &'static str)> {
+    if !target_has_tehoshii(targets) || !is_temoraitai_form(norm_in) {
+        return None;
+    }
+    if tehoshii_card_is_non_person(hint, targets) {
+        // Unnatural on weather/thing cards — structural Incorrect with a dedicated hint.
+        return None;
+    }
+    // Negative-wish cards: only ないでもらいたい / ないでいただきたい near-miss.
+    if target_is_naide_hoshii(targets) && !is_naide_temoraitai(norm_in) {
+        return None;
+    }
+    if !part2_near_miss_hosts_compatible(norm_in, targets) {
+        return None;
+    }
+    // Register on top: plain てもらいたい vs polite てほしいです (and the reverse).
+    let in_polite = norm_in.ends_with("です");
+    let target_polite = targets.iter().any(|t| t.ends_with("です"));
+    let target_plain = targets.iter().any(|t| {
+        (t.contains("てほし") || t.contains("でほし") || t.contains("て欲し") || t.contains("で欲し"))
+            && !t.ends_with("です")
+    });
+    if in_polite && target_plain && !target_polite {
+        return Some((
+            "Almost! Right grammar, wrong register — try the casual / plain form.".to_string(),
+            "register",
+        ));
+    }
+    if !in_polite && target_polite {
+        return Some((
+            "Almost! Right grammar, wrong register — try the polite (〜ます / 〜です) form."
+                .to_string(),
+            "register",
+        ));
+    }
+    Some((
+        "Correct Japanese; this card practices てほしい.".to_string(),
+        "synonym",
+    ))
+}
+
+fn is_temoraitai_on_non_person(norm_in: &str, targets: &[String], hint: &str) -> bool {
+    target_has_tehoshii(targets)
+        && is_temoraitai_form(norm_in)
+        && tehoshii_card_is_non_person(hint, targets)
+}
+
+fn try_naide_hoshii_vs_tehoshikunai(
+    norm_in: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    let wants_naide = targets.iter().any(|t| t.contains("ないでほし") || t.contains("ないで欲し"));
+    if !wants_naide {
+        return None;
+    }
+    if (norm_in.contains("てほしくない") || norm_in.contains("て欲しくない"))
+        && !norm_in.contains("ないで")
+    {
+        if !part2_near_miss_hosts_compatible(norm_in, targets) {
+            return None;
+        }
+        return Some((
+            "Also correct; this card practices 〜ないでほしい.".to_string(),
+            "synonym",
+        ));
+    }
+    None
+}
+
+fn try_thanks_register_near_miss(
+    norm_in: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    let wants = targets.iter().any(|t| t.contains("ありがとう"));
+    if !wants {
+        return None;
+    }
+    // Direction / conjugation mistakes are structural Incorrect — not register.
+    if is_kure_arigatou_error(norm_in, targets) {
+        return None;
+    }
+    // Ending blank てくれて… rejects a repeated verb host (来てくれて… after 来[).
+    if !part2_near_miss_hosts_compatible(norm_in, targets) {
+        return None;
+    }
+
+    let in_has_gozaimasu = has_arigatou_gozaimasu(norm_in);
+    let t_has_gozaimasu = targets.iter().any(|t| has_arigatou_gozaimasu(t));
+    let in_plain = norm_in.contains("ありがとう") && !in_has_gozaimasu;
+    let t_plain = targets
+        .iter()
+        .any(|t| t.contains("ありがとう") && !has_arigatou_gozaimasu(t));
+    let t_casual = targets.iter().any(|t| {
+        (t.contains("てくれてありがとう") || t.contains("て呉れてありがとう"))
+            && !has_arigatou_gozaimasu(t)
+    });
+    let in_kudasatte = norm_in.contains("くださって") || norm_in.contains("下さって");
+
+    // Casual card + てくださって… → over-polite synonym (even with ございます).
+    if t_casual
+        && (norm_in.contains("てくださってありがとう") || norm_in.contains("て下さってありがとう"))
+    {
+        return Some((
+            "Correct, but more polite than this card needs".to_string(),
+            "synonym",
+        ));
+    }
+
+    // ありがとう ↔ ありがとうございます / ありがとうございました (both directions).
+    // On a polite card, てくださってありがとう (missing ござい*) is register, not over-polite.
+    if (in_plain && t_has_gozaimasu) || (in_has_gozaimasu && t_plain) {
+        let msg = if in_has_gozaimasu {
+            "Almost! Right grammar, wrong register — try the casual / plain form."
+        } else {
+            "Almost! Right grammar, wrong register — try the polite (〜ます / 〜です) form."
+        };
+        let _ = in_kudasatte;
+        return Some((msg.to_string(), "register"));
+    }
+    None
+}
+
+fn try_unit12_part2_near_miss(
+    norm_in: &str,
+    targets: &[String],
+    hint: &str,
+    raw_primary: &str,
+) -> Option<(String, &'static str)> {
+    if let Some(r) = try_temoraitai_near_miss(norm_in, targets, hint) {
+        return Some(r);
+    }
+    if let Some(r) = try_wrong_request_rung(norm_in, targets, hint, raw_primary) {
+        return Some(r);
+    }
+    if let Some(r) = try_naide_hoshii_vs_tehoshikunai(norm_in, targets) {
+        return Some(r);
+    }
+    if let Some(r) = try_naide_yokatta_near_miss(norm_in, targets) {
+        return Some(r);
+    }
+    if let Some(r) = try_temoratte_arigatou_near_miss(norm_in, targets) {
+        return Some(r);
+    }
+    if let Some(r) = try_thanks_register_near_miss(norm_in, targets) {
+        return Some(r);
+    }
+    None
+}
+
+/// Dictionary-form + て or masu-stem + て on verb-in-blank Unit 12 cards.
+fn is_unit12_verb_blank_te_error(norm_in: &str, targets: &[String]) -> bool {
+    const SUFFIXES: &[&str] = &[
+        "ていただけませんか",
+        "てくださいませんか",
+        "てもらえませんか",
+        "てくれませんか",
+        "ていただけますか",
+        "てくださいますか",
+        "てもらえますか",
+        "てくれますか",
+        "てよかったです",
+        "てよかった",
+        "でよかったです",
+        "でよかった",
+        "なくてよかったです",
+        "なくてよかった",
+        "てほしいです",
+        "てほしい",
+        "でほしいです",
+        "でほしい",
+        "ないでほしいです",
+        "ないでほしい",
+        "てくれてありがとうございました",
+        "てくれてありがとうございます",
+        "てくれてありがとう",
+        "てほしくないです",
+        "てほしくない",
+    ];
+    const DICT_U: &[char] = &['る', 'む', 'く', 'う', 'す', 'ぐ', 'ぶ', 'ぬ', 'つ'];
+    for t in targets {
+        for suf in SUFFIXES {
+            let Some(host_t) = t.strip_suffix(suf) else {
+                continue;
+            };
+            if host_t.is_empty() {
+                continue;
+            }
+            let Some(host_i) = norm_in.strip_suffix(suf) else {
+                continue;
+            };
+            if host_i == host_t || host_i.is_empty() {
+                continue;
+            }
+            // 来るて / するて / u-row leftover before て-suffix.
+            if let Some(li) = host_i.chars().last()
+                && DICT_U.contains(&li)
+            {
+                let t_ends_u = host_t
+                    .chars()
+                    .last()
+                    .map(|c| DICT_U.contains(&c))
+                    .unwrap_or(false);
+                if !t_ends_u {
+                    return true;
+                }
+            }
+            // Masu-stem vs onbin te-stem: 撮り vs 撮っ.
+            if let (Some(li), Some(lt)) = (host_i.chars().last(), host_t.chars().last()) {
+                let masu = matches!(li, 'り' | 'ち' | 'き' | 'ぎ' | 'び' | 'み' | 'に' | 'い' | 'し');
+                let onbin = matches!(lt, 'っ' | 'い' | 'ん');
+                if masu && onbin {
+                    let pi: String = host_i.chars().take(host_i.chars().count() - 1).collect();
+                    let pt: String = host_t.chars().take(host_t.chars().count() - 1).collect();
+                    if pi == pt {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
 /// Unit 12 hard-`Incorrect` structural checks (grade_answer step 1).
+#[allow(dead_code)]
 pub(super) fn is_unit12_structural_error(norm_in: &str, targets: &[String], hint: &str) -> bool {
+    let raw_primary = targets.first().map(|s| s.as_str()).unwrap_or("");
+    is_unit12_structural_error_raw(norm_in, targets, hint, raw_primary)
+}
+
+pub(super) fn is_unit12_structural_error_raw(
+    norm_in: &str,
+    targets: &[String],
+    hint: &str,
+    raw_primary: &str,
+) -> bool {
     if targets.iter().any(|t| t == norm_in) {
         return false;
     }
@@ -634,9 +1737,14 @@ pub(super) fn is_unit12_structural_error(norm_in: &str, targets: &[String], hint
     if is_sashiageru_form(norm_in) {
         return true;
     }
+    // ×こて / ×きないで / ×くるて — before typo AlmostRight.
+    if is_bad_kuru_conjugation(norm_in) {
+        return true;
+    }
     is_unit12_particle_error(norm_in, targets, hint)
         || is_unit12_conjugation_error(norm_in, targets)
-        || unit12_direction_hint(norm_in, targets, hint).is_some()
+        || is_unit12_verb_blank_te_error(norm_in, targets)
+        || unit12_direction_hint_raw(norm_in, targets, hint, raw_primary).is_some()
         || is_morau_ageru_kara_swap(norm_in, targets, hint)
 }
 
@@ -645,11 +1753,39 @@ pub(super) fn is_unit12_structural_error(norm_in: &str, targets: &[String], hint
 /// Matching-direction honorifics are mapped to くれる/もらう counterparts first.
 /// Over-polite AlmostRight only when that counterpart would be Correct on the card;
 /// otherwise tense / polarity / register follow the same paths as the plain form.
+/// Part 2: wrong request rung, ないでよかった, てもらってありがとう.
+#[allow(dead_code)]
 pub(super) fn try_unit12_near_miss(
     norm_in: &str,
     targets: &[String],
-    _hint: &str,
+    hint: &str,
 ) -> Option<(String, &'static str)> {
+    let raw_primary = targets.first().map(|s| s.as_str()).unwrap_or("");
+    try_unit12_near_miss_raw(norm_in, targets, hint, raw_primary)
+}
+
+pub(super) fn try_unit12_near_miss_raw(
+    norm_in: &str,
+    targets: &[String],
+    hint: &str,
+    raw_primary: &str,
+) -> Option<(String, &'static str)> {
+    // Bad 来る allomorphs are hard Incorrect (structural), never AlmostRight.
+    if is_bad_kuru_conjugation(norm_in) {
+        return None;
+    }
+    if let Some(r) = try_unit12_part2_near_miss(norm_in, targets, hint, raw_primary) {
+        return Some(r);
+    }
+
+    // Request forms on statement cards (bare てくれる) stay Incorrect — not over-polite.
+    if !target_is_any_request(targets, raw_primary)
+        && norm_in.contains('か')
+        && classify_request_rung(norm_in).is_some()
+    {
+        return None;
+    }
+
     let hon = parse_honorific(norm_in)?;
     // さしあげる is hard Incorrect, never a near-miss.
     if hon.family == GivingFamily::Ageru {
@@ -770,6 +1906,11 @@ mod tests {
             "🎁くださいました",
             "🎁いただきました",
             "🎁さしあげました",
+            "🎁てほしいです",
+            "🎁たいです",
+            "🎁ていただけませんか",
+            "🎁てよかった",
+            "🎁てくれてありがとう",
         ] {
             let _ = is_ageru_form(s);
             let _ = is_kureru_form(s);
@@ -779,14 +1920,145 @@ mod tests {
             let _ = is_sashiageru_form(s);
             let _ = giving_family(s);
             let _ = parse_honorific(s);
+            let _ = strip_tai_tail(s);
+            let _ = strip_tehoshii_chunk(s);
             let _ = try_unit12_near_miss(s, &["くれました".into()], "(gave to me)");
+            let _ = try_unit12_near_miss(s, &["てほしいです".into()], "(want someone to)");
+            let _ = try_unit12_near_miss(
+                s,
+                &["ていただけませんか".into()],
+                "(very polite, to a stranger)",
+            );
             let _ = is_unit12_structural_error(s, &["くれました".into()], "(gave to me)");
+            let _ = is_unit12_structural_error(s, &["てほしいです".into()], "(want someone to)");
             let _ = unit12_direction_hint(s, &["くれました".into()], "(gave to me)");
+            let _ = unit12_direction_hint(s, &["てよかった".into()], "(glad I did)");
         }
         // Genuine emoji-prefixed conjugation still parses if the form is the whole string
         // after a favor て — ensure char-safe strip on mixed strings.
         assert!(!is_kureru_form("🎁くれる"));
         assert!(is_kureru_form("くれる"));
+    }
+
+    #[test]
+    fn round3_missing_potential_on_casual() {
+        for input in ["てもらいませんか", "ていただきませんか"] {
+            assert_eq!(
+                unit12_direction_hint_raw(
+                    input,
+                    &["てくれる".into()],
+                    "(casual)",
+                    "てくれる？",
+                ),
+                Some("use the can-form: いただけませんか / もらえませんか"),
+                "{input}"
+            );
+            // ？ stripped from normalized primary — still prefer can-form over direction.
+            assert_eq!(
+                unit12_direction_hint(input, &["てくれる".into()], "(casual, to a friend)"),
+                Some("use the can-form: いただけませんか / もらえませんか"),
+                "no-raw {input}"
+            );
+        }
+    }
+
+    #[test]
+    fn part2_tai_vs_tehoshii_and_request_mistakes() {
+        assert_eq!(
+            unit12_direction_hint("たいです", &["てほしいです".into()], "(want someone to)"),
+            Some("たい is your own wish; for someone else, use てほしい")
+        );
+        assert!(is_unit12_structural_error(
+            "きたいです",
+            &["てほしいです".into()],
+            "(want someone to)"
+        ));
+        assert!(is_unit12_structural_error(
+            "持ちたいです",
+            &["持ってほしいです".into()],
+            "(want someone to)"
+        ));
+        // Unrelated host on a full-chunk card must not fire.
+        assert!(!is_unit12_structural_error(
+            "食べたいです",
+            &["持ってほしいです".into()],
+            "(want someone to)"
+        ));
+        assert_eq!(
+            unit12_direction_hint(
+                "ていただきませんか",
+                &["ていただけませんか".into()],
+                "(to a teacher)"
+            ),
+            Some("use the can-form: いただけませんか / もらえませんか")
+        );
+        assert!(is_unit12_structural_error(
+            "てもらいませんか",
+            &["てもらえませんか".into()],
+            "(soft polite ask)"
+        ));
+        assert!(is_unit12_structural_error(
+            "てあげませんか",
+            &["ていただけませんか".into()],
+            "(very polite, to a stranger)"
+        ));
+        assert!(is_unit12_structural_error(
+            "ていいかった",
+            &["てよかった".into()],
+            "(glad I did)"
+        ));
+        assert!(is_unit12_structural_error(
+            "てもよかった",
+            &["てよかった".into()],
+            "(glad I did)"
+        ));
+        assert!(is_unit12_structural_error(
+            "くれありがとう",
+            &["てくれてありがとう".into()],
+            "(thanks)"
+        ));
+        assert!(is_unit12_structural_error(
+            "あげてありがとう",
+            &["てくれてありがとう".into()],
+            "(thanks)"
+        ));
+    }
+
+    #[test]
+    fn part2_near_miss_rung_and_synonyms() {
+        let (h, cat) = try_unit12_near_miss(
+            "てくれる",
+            &["ていただけませんか".into()],
+            "(to a teacher) • teach me",
+        )
+        .expect("wrong rung");
+        assert_eq!(cat, "register");
+        assert!(h.contains("rung") || h.contains("listener") || h.contains("polite"));
+        let (h, cat) = try_unit12_near_miss_raw(
+            "ていただけませんか",
+            &["てくれる".into()],
+            "(casual, to a friend) • help",
+            "てくれる？",
+        )
+        .expect("too polite rung");
+        assert_eq!(cat, "synonym");
+        assert!(h.contains("rung") || h.contains("listener") || h.contains("polite") || h.contains("more polite"));
+        let (h, cat) = try_unit12_near_miss(
+            "ないでよかった",
+            &["なくてよかった".into()],
+            "(glad it didn't)",
+        )
+        .expect("ないで synonym");
+        assert_eq!(cat, "synonym");
+        assert!(h.contains("なくてよかった"));
+        let (h, cat) = try_unit12_near_miss(
+            "てもらってありがとう",
+            &["てくれてありがとう".into()],
+            "(thanks)",
+        )
+        .expect("てもらって synonym");
+        assert_eq!(cat, "synonym");
+        assert!(h.contains("てくれてありがとう"));
     }
 
     #[test]

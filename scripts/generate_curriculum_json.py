@@ -120,9 +120,9 @@ UNITS: list[dict] = [
     ["ageru-kureru-morau", "あげる / くれる / もらう", "Who gives to whom, from whose viewpoint; person に (recipient) and に/から (giver with もらう)", "ni-recipient,ga-subject", "keep"],
     ["te-ageru-morau", "〜てあげる / 〜てもらう", "Doing and receiving favors", "ageru-kureru-morau,te-form", "keep"],
     ["te-kureru", "〜てくれる", "Someone does something for me", "te-ageru-morau", "keep"],
-    ["te-hoshii", "〜てほしい", "Wanting someone else to do something", "te-kureru,hoshii", "new"],
-    ["itadakemasenka", "〜ていただけませんか / 〜てくれない？", "Polite and casual requests", "te-kureru", "new"],
-    ["te-yokatta", "〜てよかった / 〜てくれてありがとう", "Relief, and thanks for an action", "te-kureru", "new"],
+    ["te-hoshii", "〜てほしい", "Wanting someone else to do something", "te-kureru,hoshii", "keep"],
+    ["itadakemasenka", "〜ていただけませんか / 〜てくれない？", "Polite and casual requests", "te-kureru", "keep"],
+    ["te-yokatta", "〜てよかった / 〜てくれてありがとう", "Relief, and thanks for an action", "te-kureru", "keep"],
   ], "contrasts": ["contrast-giving: あげる vs くれる vs もらう (viewpoint)"], "dojo": "", "reading": "Thank-you note after a homestay" },
   { "n": 13, "level": "N4", "title": "Intentions and decisions", "goal": "Plans, decisions, and questions inside sentences.", "points": [
     ["volitional", "Volitional 〜よう / 〜おう", "Let's, in plain speech", "plain-nonpast", "new"],
