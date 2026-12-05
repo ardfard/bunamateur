@@ -5,19 +5,37 @@
 //! string surgery goes through `strip_prefix` / `strip_suffix` / `char_indices` /
 //! `chars` so multibyte input (emoji, kana, kanji) can never be sliced mid-codepoint.
 //!
+//! Gated by grammar slug — only the five Unit 14 conditionals cards activate this
+//! module (`to-conditional`, `tara-conditional`, `ba-conditional`, `nara-conditional`,
+//! `contrast-conditionals`).
+//!
 //! Structural Incorrect (conjugation / formation):
 //! - ×書くば / ×食べればった / ×練習するば / ×練習しますば (ば host)
-//! - ×安いだったら / ×安くたら / ×着きますたら / ×開けるたら (たら host)
+//! - ×安いだったら / ×安くたら / ×着きますたら / ×開けるたら / ×帰るたら (たら host)
 //! - ×学生だなら / ×静かければ (なら / な-adj host)
 //! - ×安くたら-style blank fills (`るば` / `ますば` / `ますたら` / `だなら` …)
 //! - と on a たら/なら request·volition card (ungrammatical main-clause type)
 //!
 //! Near-miss AlmostRight:
-//! - Grammatical but less-fitting conditional swap (たら on a と automatic card, …)
+//! - Grammatical full-form cross-conditional swaps; bare blanks only when well-formed
 //! - ばいい / ばよかった on a core ば card (separate patterns — not Correct)
+//! - んなら / のなら stylistic register variants
 //! - Register polite↔plain left to existing REGISTER_PAIRS machinery
 
 use crate::nlp::is_ichidan_verb_dict;
+
+/// Grammar slugs that own Unit 14 conditional near-miss / structural logic.
+const UNIT14_SLUGS: &[&str] = &[
+    "to-conditional",
+    "tara-conditional",
+    "ba-conditional",
+    "nara-conditional",
+    "contrast-conditionals",
+];
+
+fn is_unit14_slug(slug: &str) -> bool {
+    UNIT14_SLUGS.contains(&slug)
+}
 
 fn last_char(s: &str) -> Option<char> {
     s.chars().next_back()
@@ -233,21 +251,31 @@ fn targets_want_to(targets: &[String]) -> bool {
     targets.iter().any(|t| is_to_conditional_target(t))
 }
 
-fn hint_suggests_request_or_volition(hint: &str) -> bool {
+fn text_has_request_or_volition_cue(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    text.contains("てください")
+        || text.contains("でください")
+        || text.contains("ください")
+        || text.contains("なさい")
+        || text.contains("ませんか")
+        || text.contains("ましょう")
+        || text.contains("しよう")
+        || text.contains("よう")
+        || lower.contains("please")
+}
+
+fn hint_suggests_request_or_volition(hint: &str, jp_after: &str) -> bool {
     let h = hint.to_ascii_lowercase();
     h.contains("request")
         || h.contains("invitation")
         || h.contains("volition")
-        || hint.contains("てください")
-        || hint.contains("ください")
-        || hint.contains("ませんか")
-        || hint.contains("ましょう")
-        || hint.contains("しよう")
         || h.contains("if/when + request")
         || h.contains("(if/when + request)")
         || h.contains("once you arrive")
         || h.contains("after completion")
         || h.contains("after arrival")
+        || text_has_request_or_volition_cue(hint)
+        || text_has_request_or_volition_cue(jp_after)
 }
 
 fn hint_suggests_automatic_to(hint: &str) -> bool {
@@ -466,6 +494,44 @@ fn bad_full_ba_variants(target: &str) -> Vec<String> {
     out
 }
 
+/// Dictionary-form candidates derived from a plain past (た-form) host.
+/// っ→う/つ/る, ん→む/ぶ/ぬ, い→く, いだ→ぐ, し→す, 来た→くる; else ichidan …る.
+fn dict_forms_from_ta(past: &str) -> Vec<String> {
+    if past == "来た" || past == "きた" {
+        return vec!["くる".into(), "来る".into()];
+    }
+    if past == "した" {
+        return vec!["する".into()];
+    }
+    if let Some(stem) = past.strip_suffix("した") {
+        return vec![format!("{stem}す")];
+    }
+    if let Some(stem) = past.strip_suffix("いだ") {
+        return vec![format!("{stem}ぐ")];
+    }
+    if let Some(stem) = past.strip_suffix('んだ') {
+        return vec![
+            format!("{stem}む"),
+            format!("{stem}ぶ"),
+            format!("{stem}ぬ"),
+        ];
+    }
+    if let Some(stem) = past.strip_suffix("った") {
+        return vec![
+            format!("{stem}う"),
+            format!("{stem}つ"),
+            format!("{stem}る"),
+        ];
+    }
+    if let Some(stem) = past.strip_suffix("いた") {
+        return vec![format!("{stem}く")];
+    }
+    if let Some(stem) = past.strip_suffix('た').filter(|s| !s.is_empty()) {
+        return vec![format!("{stem}る")];
+    }
+    Vec::new()
+}
+
 fn bad_full_tara_variants(target: &str) -> Vec<String> {
     let t = strip_question_tail(target);
     let mut out = Vec::new();
@@ -473,7 +539,6 @@ fn bad_full_tara_variants(target: &str) -> Vec<String> {
         return out;
     }
 
-    // い-adj: 安かったら
     if let Some(stem) = t.strip_suffix("かったら") {
         out.push(format!("{stem}いだったら"));
         out.push(format!("{stem}くたら"));
@@ -483,7 +548,6 @@ fn bad_full_tara_variants(target: &str) -> Vec<String> {
         return out;
     }
 
-    // Noun/な-adj: 雨だったら / 暇だったら
     if let Some(stem) = t.strip_suffix("だったら") {
         out.push(format!("{stem}だたら"));
         out.push(format!("{stem}たら"));
@@ -491,7 +555,6 @@ fn bad_full_tara_variants(target: &str) -> Vec<String> {
         return out;
     }
 
-    // Negative past: 飲まなかったら
     if let Some(stem) = t.strip_suffix("なかったら") {
         out.push(format!("{stem}ないたら"));
         out.push(format!("{stem}なくたら"));
@@ -499,27 +562,24 @@ fn bad_full_tara_variants(target: &str) -> Vec<String> {
         return out;
     }
 
-    // Verb た/だら + ら already in surface: 着いたら / 開けたら / 読んだら
     if let Some(past) = t.strip_suffix('ら') {
-        // past is 着いた / 開けた / 読んだ / …
-        // Polite leftover: reconstruct masu guess from past is hard; use common slips:
-        // ×着きますたら / ×開けるたら (dict+たら) / ×着くたら
+        for dict in dict_forms_from_ta(past) {
+            out.push(format!("{dict}たら"));
+        }
+        if past == "来た" || past == "きた" {
+            out.push("くたら".into());
+            out.push("こたら".into());
+            out.push("きますたら".into());
+            out.push("来ますたら".into());
+        }
         if let Some(stem) = past.strip_suffix('た') {
-            // Ichidan / き-group: 開けた / 着い
-            out.push(format!("{stem}るたら")); // ×開けるたら when stem=開け
             out.push(format!("{stem}ますたら"));
-            // 着い → 着きますたら / 着くたら
             if stem.ends_with('い') {
                 let pre = drop_last_char(stem);
                 out.push(format!("{pre}きますたら"));
                 out.push(format!("{pre}くたら"));
-                out.push(format!("{pre}くたら"));
             }
         } else if let Some(stem) = past.strip_suffix('だ') {
-            // 読んだ / 遊んだ
-            out.push(format!("{stem}むたら"));
-            out.push(format!("{stem}ぶたら"));
-            out.push(format!("{stem}ぬたら"));
             out.push(format!("{stem}ますだら"));
         }
     }
@@ -646,46 +706,26 @@ fn is_extra_formation_pair(norm_in: &str, targets: &[String]) -> bool {
                 }
             }
         }
-        // Dictionary + たら against …たら target (×開けるたら / ×書くたら).
-        if let Some(past_ra) = tt.strip_suffix('ら')
-            && (past_ra.ends_with('た') || past_ra.ends_with('だ'))
-            && let Some(stem) = past_ra.strip_suffix('た')
+        // Dictionary + たら against …たら target (×開けるたら / ×帰るたら / ×話すたら).
+        if let Some(past) = tt.strip_suffix('ら')
+            && (past.ends_with('た') || past.ends_with('だ'))
         {
-            let dict_tara = format!("{stem}るたら");
-            if matches_exact_or_emoji_prefix(s, &dict_tara) {
-                // Only when stem+る looks like ichidan dict, or kanji host.
-                let dict = format!("{stem}る");
-                if is_ichidan_verb_dict(&dict)
-                    || stem.chars().any(is_cjk_char)
-                    || stem.chars().next_back().is_some_and(|c| {
-                        matches!(
-                            c,
-                            'え' | 'け'
-                                | 'げ'
-                                | 'せ'
-                                | 'ぜ'
-                                | 'て'
-                                | 'で'
-                                | 'ね'
-                                | 'べ'
-                                | 'め'
-                                | 'れ'
-                                | 'い'
-                                | 'き'
-                                | 'ぎ'
-                                | 'じ'
-                                | 'ち'
-                                | 'び'
-                                | 'み'
-                                | 'り'
-                        )
-                    })
-                {
+            for dict in dict_forms_from_ta(past) {
+                let dict_tara = format!("{dict}たら");
+                if matches_exact_or_emoji_prefix(s, &dict_tara) {
                     return true;
                 }
             }
-            // ×着きますたら: 着い → 着 + きますたら
-            if stem.ends_with('い') {
+            if past == "来た" || past == "きた" {
+                for bad in ["くたら", "こたら", "きますたら", "来ますたら"] {
+                    if matches_exact_or_emoji_prefix(s, bad) {
+                        return true;
+                    }
+                }
+            }
+            if let Some(stem) = past.strip_suffix('た')
+                && stem.ends_with('い')
+            {
                 let pre = drop_last_char(stem);
                 let masu_tara = format!("{pre}きますたら");
                 if matches_exact_or_emoji_prefix(s, &masu_tara) {
@@ -735,24 +775,19 @@ fn looks_like_to_plus_request_clause(s: &str) -> bool {
     REQUEST_TAILS.iter().any(|tail| s.contains(tail))
 }
 
-fn is_to_on_request_card(norm_in: &str, targets: &[String], hint: &str) -> bool {
+fn is_to_on_request_card(norm_in: &str, targets: &[String], hint: &str, jp_after: &str) -> bool {
     let s = strip_question_tail(norm_in);
-    let requestish = hint_suggests_request_or_volition(hint);
+    let requestish = hint_suggests_request_or_volition(hint, jp_after);
     let tara_or_nara = targets_want_tara(targets) || targets_want_nara(targets);
     if !tara_or_nara {
-        // Full ungrammatical string even without a conditional target shape:
-        // only when input itself is clearly と + request and a target embeds たら/なら.
         return false;
     }
 
-    // Bare と (or emoji+と) on a request/volition たら/なら card → Incorrect.
     if requestish && is_bare_to(s) {
         return true;
     }
 
-    // Full answer is ungrammatical と + request/volition, and card wants たら/なら.
     if looks_like_to_plus_request_clause(s) {
-        // Prefer when the target is たら/なら-shaped (blank or full).
         if requestish || targets.iter().any(|t| {
             let tt = strip_question_tail(t);
             is_bare_tara(tt)
@@ -761,11 +796,9 @@ fn is_to_on_request_card(norm_in: &str, targets: &[String], hint: &str) -> bool 
                 || tt.ends_with("だら")
                 || tt.ends_with("なら")
         }) {
-            // If input is itself a well-formed たら/なら answer, do not flag.
             if is_tara_conditional_target(s) || is_nara_conditional_target(s) {
                 return false;
             }
-            // Must look like …と… rather than …たら…
             if s.contains("たら") || s.contains("だら") || s.contains("なら") {
                 return false;
             }
@@ -776,11 +809,20 @@ fn is_to_on_request_card(norm_in: &str, targets: &[String], hint: &str) -> bool 
 }
 
 /// Unit 14 hard-`Incorrect` structural checks (grade_answer step 1).
-pub(super) fn is_unit14_structural_error(norm_in: &str, targets: &[String], hint: &str) -> bool {
+pub(super) fn is_unit14_structural_error(
+    norm_in: &str,
+    targets: &[String],
+    hint: &str,
+    grammar_slug: &str,
+    jp_after: &str,
+) -> bool {
+    if !is_unit14_slug(grammar_slug) {
+        return false;
+    }
     if targets.iter().any(|t| t == norm_in) {
         return false;
     }
-    if is_to_on_request_card(norm_in, targets, hint) {
+    if is_to_on_request_card(norm_in, targets, hint, jp_after) {
         return true;
     }
     if is_listed_formation_error(norm_in, targets) {
@@ -828,7 +870,6 @@ fn try_ba_extended_pattern_near_miss(
     if !is_ext {
         return None;
     }
-    // Do not treat as Correct; point at the core ば form.
     Some((
         "Almost! ばいい and ばよかった are separate patterns — this card wants the core ば conditional."
             .into(),
@@ -857,14 +898,16 @@ fn short_or_full_swap_hint(
     user_kind: &str,
     target_kind: &str,
     hint: &str,
+    jp_after: &str,
 ) -> Option<(String, &'static str)> {
-    // Only grammatical swaps — と + request is handled as structural Incorrect.
+    // Hints never claim a malformed form is "grammatical".
+    let requestish = hint_suggests_request_or_volition(hint, jp_after);
     match (target_kind, user_kind) {
         ("to", "tara") => Some((
             if hint_suggests_automatic_to(hint) {
                 "Almost! For an automatic seasonal result, と is the usual choice.".into()
             } else {
-                "Almost! たら is grammatical, but this sentence wants automatic/habitual と."
+                "Almost! たら can work as if/when, but this sentence wants automatic/habitual と."
                     .into()
             },
             "synonym",
@@ -879,7 +922,7 @@ fn short_or_full_swap_hint(
             "synonym",
         )),
         ("ba", "tara") => Some((
-            "Almost! たら also works as if/when, but this card practices the ば conditional."
+            "Almost! たら also works as if/when, but this card practices the core ば conditional."
                 .into(),
             "synonym",
         )),
@@ -892,21 +935,20 @@ fn short_or_full_swap_hint(
             "synonym",
         )),
         ("tara", "ba") => {
-            if hint_suggests_request_or_volition(hint) {
+            if requestish {
                 Some((
                     "Almost! Before a request or invitation, たら is the natural choice.".into(),
                     "synonym",
                 ))
             } else {
                 Some((
-                    "Almost! ば is grammatical here, but this card practices たら.".into(),
+                    "Almost! ば can mark a condition, but this card practices たら.".into(),
                     "synonym",
                 ))
             }
         }
         ("tara", "to") => {
-            // Request cards: structural Incorrect (not AlmostRight).
-            if hint_suggests_request_or_volition(hint) {
+            if requestish {
                 None
             } else {
                 Some((
@@ -925,7 +967,7 @@ fn short_or_full_swap_hint(
             "synonym",
         )),
         ("nara", "to") => {
-            if hint_suggests_request_or_volition(hint) {
+            if requestish {
                 None
             } else {
                 Some((
@@ -948,6 +990,8 @@ fn short_or_full_swap_hint(
 fn same_host_conditional_swap(
     norm_in: &str,
     targets: &[String],
+    hint: &str,
+    jp_after: &str,
 ) -> Option<(String, &'static str)> {
     let s = strip_question_tail(norm_in);
     for t in targets {
@@ -962,7 +1006,6 @@ fn same_host_conditional_swap(
             continue;
         }
 
-        // Strip conditional endings to compare hosts.
         let strip_cond = |x: &str, kind: &str| -> Option<String> {
             match kind {
                 "to" => x.strip_suffix('と').map(|h| h.to_string()),
@@ -971,7 +1014,8 @@ fn same_host_conditional_swap(
                     .or_else(|| x.strip_suffix("だら"))
                     .map(|h| h.to_string()),
                 "nara" => x
-                    .strip_suffix("のなら")
+                    .strip_suffix("んなら")
+                    .or_else(|| x.strip_suffix("のなら"))
                     .or_else(|| x.strip_suffix("なら"))
                     .map(|h| h.to_string()),
                 "ba" => {
@@ -996,7 +1040,6 @@ fn same_host_conditional_swap(
             }
         };
 
-        // Bare blanks: host is empty on both sides — allow swap via kinds alone.
         let bare_pair = (is_bare_to(tt)
             || is_bare_tara(tt)
             || is_bare_nara(tt)
@@ -1005,18 +1048,31 @@ fn same_host_conditional_swap(
                 || is_bare_tara(s)
                 || is_bare_nara(s)
                 || is_bare_ba_fill(s)
-                || matches!(s, "ば" | "れば" | "ければ" | "たら" | "だら" | "なら" | "のなら" | "と"));
+                || matches!(
+                    s,
+                    "ば" | "れば"
+                        | "ければ"
+                        | "たら"
+                        | "だら"
+                        | "なら"
+                        | "のなら"
+                        | "んなら"
+                        | "と"
+                        | "ったら"
+                        | "かったら"
+                        | "いと"
+                        | "いなら"
+                ));
 
         if bare_pair {
-            continue; // handled by try_bare_conditional_swap
+            continue;
         }
 
-        let th = strip_cond(tt, tk)?;
-        let uh = match uk {
-            // なったら vs なると → compare なっ vs なる (past vs nonpast).
-            // Soft match: prefix equality or past/nonpast pair.
-            "tara" => strip_cond(s, "tara")?,
-            _ => strip_cond(s, uk)?,
+        let Some(th) = strip_cond(tt, tk) else {
+            continue;
+        };
+        let Some(uh) = strip_cond(s, uk) else {
+            continue;
         };
 
         let hosts_related = {
@@ -1025,14 +1081,12 @@ fn same_host_conditional_swap(
             if thn == uhn {
                 true
             } else if uk == "tara" && tk == "to" {
-                // なると ↔ なったら: tara host なっ + た-ish vs なる
                 thn.strip_suffix('る') == uhn.strip_suffix('っ')
                     || thn.strip_suffix('る') == Some(uhn.as_str())
                     || uhn.strip_suffix('っ').is_some_and(|u| thn.starts_with(u))
                     || thn.starts_with(&uhn)
                     || uhn.starts_with(&thn)
             } else if uk == "ba" && tk == "to" {
-                // なれば ↔ なると
                 thn.strip_suffix('る') == uhn.strip_suffix('る')
             } else {
                 thn.starts_with(&uhn)
@@ -1043,35 +1097,25 @@ fn same_host_conditional_swap(
         };
 
         if hosts_related {
-            return short_or_full_swap_hint(uk, tk, "");
+            return short_or_full_swap_hint(uk, tk, hint, jp_after);
         }
     }
     None
 }
 
+/// Bare-blank swaps that remain well-formed from target shape alone.
 fn try_bare_conditional_swap(
     norm_in: &str,
     targets: &[String],
     hint: &str,
+    jp_after: &str,
 ) -> Option<(String, &'static str)> {
     let s = strip_question_tail(norm_in);
-    // Normalize ba fills: れば/ければ/えば… all count as ba.
-    let user_kind = if is_bare_to(s) || s == "と" {
-        "to"
-    } else if is_bare_tara(s) || matches!(s, "たら" | "だら") {
-        "tara"
-    } else if is_bare_nara(s) {
-        "nara"
-    } else if is_bare_ba_fill(s) || s == "ば" {
-        "ba"
-    } else {
-        return None;
-    };
 
     let mut target_kind = None;
     for t in targets {
         let tt = strip_question_tail(t);
-        if is_bare_to(tt) || is_to_conditional_target(tt) && tt.chars().count() <= 3 {
+        if is_bare_to(tt) {
             target_kind = Some("to");
             break;
         }
@@ -1088,34 +1132,155 @@ fn try_bare_conditional_swap(
             break;
         }
     }
-    // Also: full-form-only targets still allow bare opposite as near-miss when card
-    // family is clear from targets.
     if target_kind.is_none() {
-        if targets_want_to(targets) && !targets_want_tara(targets) && !targets_want_ba(targets) {
+        if targets.iter().any(|t| {
+            let tt = strip_question_tail(t);
+            is_bare_to(tt) || (is_to_conditional_target(tt) && tt.chars().count() <= 3)
+        }) {
             target_kind = Some("to");
-        } else if targets_want_tara(targets)
-            && !targets_want_to(targets)
-            && !targets_want_ba(targets)
-            && !targets_want_nara(targets)
-        {
+        } else if targets.iter().any(|t| is_bare_tara(strip_question_tail(t))) {
             target_kind = Some("tara");
-        } else if targets_want_ba(targets)
-            && !targets_want_to(targets)
-            && !targets_want_tara(targets)
-        {
+        } else if targets.iter().any(|t| is_bare_ba_fill(strip_question_tail(t))) {
             target_kind = Some("ba");
-        } else if targets_want_nara(targets)
-            && !targets_want_to(targets)
-            && !targets_want_tara(targets)
-        {
+        } else if targets.iter().any(|t| is_bare_nara(strip_question_tail(t))) {
             target_kind = Some("nara");
         }
     }
     let tk = target_kind?;
-    if tk == user_kind {
+
+    // Bare たら/だら: no cross-conditional AlmostRight.
+    if tk == "tara" {
         return None;
     }
-    short_or_full_swap_hint(user_kind, tk, hint)
+
+    // Target と / なら: only と ↔ なら / のなら.
+    if matches!(tk, "to" | "nara") {
+        let user_kind = if is_bare_to(s) || s == "と" {
+            "to"
+        } else if is_bare_nara(s) {
+            "nara"
+        } else {
+            return None;
+        };
+        if tk == user_kind {
+            return None;
+        }
+        return short_or_full_swap_hint(user_kind, tk, hint, jp_after);
+    }
+
+    // Target bare ば: only ったら / かったら / いと / いなら-style.
+    if tk == "ba" {
+        let (user_kind, ok) = match s {
+            "ったら" | "かったら" => ("tara", true),
+            "いと" => ("to", true),
+            "いなら" | "いのなら" => ("nara", true),
+            _ => ("", false),
+        };
+        if !ok {
+            return None;
+        }
+        return short_or_full_swap_hint(user_kind, "ba", hint, jp_after);
+    }
+
+    None
+}
+
+/// のなら ↔ なら / ならば ↔ であれば stylistic register; んなら colloquial of のなら.
+fn try_nara_register_variant(
+    norm_in: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    let s = strip_question_tail(norm_in);
+
+    if matches!(s, "んなら") || matches_exact_or_emoji_prefix(s, "んなら") {
+        if targets.iter().any(|t| {
+            let tt = strip_question_tail(t);
+            matches!(tt, "なら" | "のなら") || matches_exact_or_emoji_prefix(tt, "なら")
+        }) {
+            return Some((
+                "Almost! んなら is the colloquial contraction of のなら — use なら/のなら on this card."
+                    .into(),
+                "register",
+            ));
+        }
+    }
+
+    for t in targets {
+        let tt = strip_question_tail(t);
+
+        if let Some(th) = tt
+            .strip_suffix("のなら")
+            .or_else(|| {
+                tt.strip_suffix("なら")
+                    .filter(|h| !h.ends_with('の') && !h.ends_with('ん'))
+            })
+        {
+            if !th.is_empty() {
+                let nnara = format!("{th}んなら");
+                if matches_exact_or_emoji_prefix(s, &nnara) {
+                    return Some((
+                        "Almost! んなら is the colloquial contraction of のなら — use なら/のなら on this card."
+                            .into(),
+                        "register",
+                    ));
+                }
+            }
+        }
+
+        if let Some(th) = tt.strip_suffix("のなら") {
+            let plain = if th.is_empty() {
+                "なら".to_string()
+            } else {
+                format!("{th}なら")
+            };
+            if matches_exact_or_emoji_prefix(s, &plain) {
+                return Some((
+                    "Almost! のなら and なら are the same conditional — this card wants the のなら form."
+                        .into(),
+                    "register",
+                ));
+            }
+        }
+        if let Some(th) = tt
+            .strip_suffix("なら")
+            .filter(|h| !h.ends_with('の') && !h.ends_with('ん') && !tt.ends_with("のなら"))
+        {
+            let nonara = if th.is_empty() {
+                "のなら".to_string()
+            } else {
+                format!("{th}のなら")
+            };
+            if matches_exact_or_emoji_prefix(s, &nonara) {
+                return Some((
+                    "Almost! のなら is a stylistic variant of なら — same meaning, slightly more explanatory."
+                        .into(),
+                    "register",
+                ));
+            }
+        }
+
+        if let Some(th) = tt.strip_suffix("ならば") {
+            let deareba = format!("{th}であれば");
+            if matches_exact_or_emoji_prefix(s, &deareba) {
+                return Some((
+                    "Almost! であれば and ならば are stylistic variants of the same conditional."
+                        .into(),
+                    "register",
+                ));
+            }
+        }
+        if let Some(th) = tt.strip_suffix("であれば") {
+            let naraba = format!("{th}ならば");
+            if matches_exact_or_emoji_prefix(s, &naraba) {
+                return Some((
+                    "Almost! ならば and であれば are stylistic variants of the same conditional."
+                        .into(),
+                    "register",
+                ));
+            }
+        }
+    }
+    None
 }
 
 /// Unit 14 near-misses → `(hint, category)`. Runs after known_incorrect, before step 1.
@@ -1123,26 +1288,29 @@ pub(super) fn try_unit14_near_miss(
     norm_in: &str,
     targets: &[String],
     hint: &str,
+    grammar_slug: &str,
+    jp_after: &str,
 ) -> Option<(String, &'static str)> {
-    if is_unit14_structural_error(norm_in, targets, hint) {
+    if !is_unit14_slug(grammar_slug) {
         return None;
+    }
+    if is_unit14_structural_error(norm_in, targets, hint, grammar_slug, jp_after) {
+        return None;
+    }
+    if let Some(r) = try_nara_register_variant(norm_in, targets) {
+        return Some(r);
     }
     if let Some(r) = try_ba_extended_pattern_near_miss(norm_in, targets) {
         return Some(r);
     }
-    if let Some(r) = try_bare_conditional_swap(norm_in, targets, hint) {
+    if let Some(r) = try_bare_conditional_swap(norm_in, targets, hint, jp_after) {
         return Some(r);
     }
-    if let Some(r) = same_host_conditional_swap(norm_in, targets) {
-        // Re-check request+と (should already be structural).
-        if is_to_on_request_card(norm_in, targets, hint) {
-            return None;
-        }
-        // Refresh hint with card hint text when target is と automatic.
+    if let Some(r) = same_host_conditional_swap(norm_in, targets, hint, jp_after) {
         if targets_want_to(targets)
             && conditional_kind(strip_question_tail(norm_in)) == Some("tara")
         {
-            return short_or_full_swap_hint("tara", "to", hint).or(Some(r));
+            return short_or_full_swap_hint("tara", "to", hint, jp_after).or(Some(r));
         }
         return Some(r);
     }
@@ -1160,30 +1328,91 @@ mod tests {
     #[test]
     fn formation_ba_errors_are_structural() {
         let kakeba = vec![n("書けば")];
-        assert!(is_unit14_structural_error(&n("書くば"), &kakeba, ""));
-        assert!(is_unit14_structural_error(&n("書きますば"), &kakeba, ""));
-        assert!(try_unit14_near_miss(&n("書くば"), &kakeba, "").is_none());
+        assert!(is_unit14_structural_error(
+            &n("書くば"),
+            &kakeba,
+            "",
+            "ba-conditional",
+            ""
+        ));
+        assert!(is_unit14_structural_error(
+            &n("書きますば"),
+            &kakeba,
+            "",
+            "ba-conditional",
+            ""
+        ));
+        assert!(
+            try_unit14_near_miss(&n("書くば"), &kakeba, "", "ba-conditional", "").is_none()
+        );
 
         let tabereba = vec![n("食べれば")];
-        assert!(is_unit14_structural_error(&n("食べればった"), &tabereba, ""));
-        assert!(is_unit14_structural_error(&n("食べるば"), &tabereba, ""));
+        assert!(is_unit14_structural_error(
+            &n("食べればった"),
+            &tabereba,
+            "",
+            "ba-conditional",
+            ""
+        ));
+        assert!(is_unit14_structural_error(
+            &n("食べるば"),
+            &tabereba,
+            "",
+            "ba-conditional",
+            ""
+        ));
 
         let sureba = vec![n("すれば")];
-        assert!(is_unit14_structural_error(&n("するば"), &sureba, ""));
-        assert!(is_unit14_structural_error(&n("しますば"), &sureba, ""));
-        assert!(is_unit14_structural_error(&n("練習するば"), &sureba, ""));
-        assert!(is_unit14_structural_error(&n("練習しますば"), &sureba, ""));
+        for bad in ["するば", "しますば", "練習するば", "練習しますば"] {
+            assert!(is_unit14_structural_error(
+                &n(bad),
+                &sureba,
+                "",
+                "ba-conditional",
+                ""
+            ));
+        }
 
         let renshuu = vec![n("練習すれば")];
-        assert!(is_unit14_structural_error(&n("練習するば"), &renshuu, ""));
-        assert!(is_unit14_structural_error(&n("練習しますば"), &renshuu, ""));
+        assert!(is_unit14_structural_error(
+            &n("練習するば"),
+            &renshuu,
+            "",
+            "ba-conditional",
+            ""
+        ));
+        assert!(is_unit14_structural_error(
+            &n("練習しますば"),
+            &renshuu,
+            "",
+            "ba-conditional",
+            ""
+        ));
 
         let yasukereba = vec![n("安ければ")];
-        assert!(is_unit14_structural_error(&n("安いば"), &yasukereba, ""));
-        assert!(is_unit14_structural_error(&n("安くば"), &yasukereba, ""));
+        assert!(is_unit14_structural_error(
+            &n("安いば"),
+            &yasukereba,
+            "",
+            "ba-conditional",
+            ""
+        ));
+        assert!(is_unit14_structural_error(
+            &n("安くば"),
+            &yasukereba,
+            "",
+            "ba-conditional",
+            ""
+        ));
 
         let yokereba = vec![n("よければ")];
-        assert!(is_unit14_structural_error(&n("いければ"), &yokereba, ""));
+        assert!(is_unit14_structural_error(
+            &n("いければ"),
+            &yokereba,
+            "",
+            "ba-conditional",
+            ""
+        ));
     }
 
     #[test]
@@ -1192,29 +1421,91 @@ mod tests {
         assert!(is_unit14_structural_error(
             &n("安いだったら"),
             &yasukattara,
+            "",
+            "tara-conditional",
             ""
         ));
-        assert!(is_unit14_structural_error(&n("安くたら"), &yasukattara, ""));
+        assert!(is_unit14_structural_error(
+            &n("安くたら"),
+            &yasukattara,
+            "",
+            "tara-conditional",
+            ""
+        ));
 
         let tsuitara = vec![n("着いたら")];
         assert!(is_unit14_structural_error(
             &n("着きますたら"),
             &tsuitara,
+            "",
+            "tara-conditional",
             ""
         ));
 
         let aketara = vec![n("開けたら")];
-        assert!(is_unit14_structural_error(&n("開けるたら"), &aketara, ""));
+        assert!(is_unit14_structural_error(
+            &n("開けるたら"),
+            &aketara,
+            "",
+            "tara-conditional",
+            ""
+        ));
+
+        let kaettara = vec![n("帰ったら")];
+        assert!(is_unit14_structural_error(
+            &n("帰るたら"),
+            &kaettara,
+            "",
+            "tara-conditional",
+            ""
+        ));
+        let hanashitara = vec![n("話したら")];
+        assert!(is_unit14_structural_error(
+            &n("話すたら"),
+            &hanashitara,
+            "",
+            "tara-conditional",
+            ""
+        ));
+        let kitara = vec![n("来たら")];
+        assert!(is_unit14_structural_error(
+            &n("くたら"),
+            &kitara,
+            "",
+            "tara-conditional",
+            ""
+        ));
+        assert!(is_unit14_structural_error(
+            &n("こたら"),
+            &kitara,
+            "",
+            "tara-conditional",
+            ""
+        ));
 
         let gakusei = vec![n("学生なら")];
-        assert!(is_unit14_structural_error(&n("学生だなら"), &gakusei, ""));
+        assert!(is_unit14_structural_error(
+            &n("学生だなら"),
+            &gakusei,
+            "",
+            "nara-conditional",
+            ""
+        ));
 
         let shizuka = vec![n("静かなら")];
-        assert!(is_unit14_structural_error(&n("静かければ"), &shizuka, ""));
+        assert!(is_unit14_structural_error(
+            &n("静かければ"),
+            &shizuka,
+            "",
+            "nara-conditional",
+            ""
+        ));
         let shizuka2 = vec![n("静かであれば")];
         assert!(is_unit14_structural_error(
             &n("静かければ"),
             &shizuka2,
+            "",
+            "nara-conditional",
             ""
         ));
     }
@@ -1222,95 +1513,263 @@ mod tests {
     #[test]
     fn blank_fill_formation_errors() {
         let reba = vec![n("れば")];
-        assert!(is_unit14_structural_error(&n("るば"), &reba, ""));
-        assert!(is_unit14_structural_error(&n("ますば"), &reba, ""));
-        assert!(is_unit14_structural_error(&n("するば"), &reba, ""));
+        assert!(is_unit14_structural_error(&n("るば"), &reba, "", "ba-conditional", ""));
+        assert!(is_unit14_structural_error(
+            &n("ますば"),
+            &reba,
+            "",
+            "ba-conditional",
+            ""
+        ));
+        assert!(is_unit14_structural_error(
+            &n("するば"),
+            &reba,
+            "",
+            "ba-conditional",
+            ""
+        ));
 
         let kereba = vec![n("ければ")];
-        assert!(is_unit14_structural_error(&n("いば"), &kereba, ""));
-        assert!(is_unit14_structural_error(&n("くば"), &kereba, ""));
+        assert!(is_unit14_structural_error(
+            &n("いば"),
+            &kereba,
+            "",
+            "ba-conditional",
+            ""
+        ));
+        assert!(is_unit14_structural_error(
+            &n("くば"),
+            &kereba,
+            "",
+            "ba-conditional",
+            ""
+        ));
 
         let tara = vec![n("たら")];
-        assert!(is_unit14_structural_error(&n("ますたら"), &tara, ""));
-        assert!(is_unit14_structural_error(&n("るたら"), &tara, ""));
+        assert!(is_unit14_structural_error(
+            &n("ますたら"),
+            &tara,
+            "",
+            "tara-conditional",
+            ""
+        ));
+        assert!(is_unit14_structural_error(
+            &n("るたら"),
+            &tara,
+            "",
+            "tara-conditional",
+            ""
+        ));
 
         let nara = vec![n("なら")];
-        assert!(is_unit14_structural_error(&n("だなら"), &nara, ""));
+        assert!(is_unit14_structural_error(
+            &n("だなら"),
+            &nara,
+            "",
+            "nara-conditional",
+            ""
+        ));
     }
 
     #[test]
     fn to_plus_request_is_incorrect_not_almost_right() {
         let tara = vec![n("たら")];
         let hint = "request after completion • once you arrive";
-        assert!(is_unit14_structural_error(&n("と"), &tara, hint));
-        assert!(try_unit14_near_miss(&n("と"), &tara, hint).is_none());
+        assert!(is_unit14_structural_error(
+            &n("と"),
+            &tara,
+            hint,
+            "tara-conditional",
+            ""
+        ));
+        assert!(
+            try_unit14_near_miss(&n("と"), &tara, hint, "tara-conditional", "").is_none()
+        );
 
         let full = n("行くと早く行ってください");
         let nara = vec![n("なら")];
         let hint2 = "(if that's the plan) • if you're going, go early";
-        assert!(is_unit14_structural_error(&full, &nara, hint2));
-        assert!(try_unit14_near_miss(&full, &nara, hint2).is_none());
+        assert!(is_unit14_structural_error(
+            &full,
+            &nara,
+            hint2,
+            "contrast-conditionals",
+            ""
+        ));
 
-        // Discovery たら card: bare と can be AlmostRight (shared discovery), not structural.
+        // jp_after carries てください even when the hint does not say "request".
+        assert!(is_unit14_structural_error(
+            &n("と"),
+            &nara,
+            hint2,
+            "contrast-conditionals",
+            "、早く行ってください。"
+        ));
+
         let discovery = "past discovery • when I opened";
-        assert!(!is_unit14_structural_error(&n("と"), &tara, discovery));
+        assert!(!is_unit14_structural_error(
+            &n("と"),
+            &tara,
+            discovery,
+            "tara-conditional",
+            ""
+        ));
+        assert!(
+            try_unit14_near_miss(&n("と"), &tara, discovery, "tara-conditional", "").is_none()
+        );
     }
 
     #[test]
     fn grammatical_cross_conditional_almost_right() {
         let to = vec![n("と")];
-        let (h, cat) = try_unit14_near_miss(
-            &n("たら"),
-            &to,
-            "automatic result • when spring comes",
-        )
-        .expect("たら on と card");
-        assert_eq!(cat, "synonym");
         assert!(
-            h.contains('と') || h.contains("automatic") || h.contains("seasonal"),
-            "hint={h}"
+            try_unit14_near_miss(
+                &n("たら"),
+                &to,
+                "automatic result • when spring comes",
+                "to-conditional",
+                ""
+            )
+            .is_none()
         );
 
-        // Full: 春になったら on 春になると
+        let (h_nara, cat_nara) = try_unit14_near_miss(
+            &n("なら"),
+            &to,
+            "automatic result • when spring comes",
+            "to-conditional",
+            "",
+        )
+        .expect("なら on と card");
+        assert_eq!(cat_nara, "synonym");
+        assert!(h_nara.contains('と') || h_nara.contains("automatic") || h_nara.contains("なら"));
+
         let haru_to = vec![n("春になると")];
-        let (h2, cat2) =
-            try_unit14_near_miss(&n("春になったら"), &haru_to, "automatic seasonal result")
-                .expect("full tara on to");
+        let (h2, cat2) = try_unit14_near_miss(
+            &n("春になったら"),
+            &haru_to,
+            "automatic seasonal result",
+            "to-conditional",
+            "",
+        )
+        .expect("full tara on to");
         assert_eq!(cat2, "synonym");
         assert!(h2.contains('と') || h2.contains("automatic") || h2.contains("たら"));
 
-        // ば card + たら
         let reba = vec![n("れば")];
-        let (_, cat3) = try_unit14_near_miss(&n("たら"), &reba, "general result")
-            .expect("tara on ba");
+        assert!(
+            try_unit14_near_miss(&n("たら"), &reba, "general result", "ba-conditional", "")
+                .is_none()
+        );
+        let (_, cat3) = try_unit14_near_miss(
+            &n("ったら"),
+            &reba,
+            "general result",
+            "ba-conditional",
+            "",
+        )
+        .expect("ったら on ba");
         assert_eq!(cat3, "synonym");
+    }
+
+    #[test]
+    fn nnara_is_almost_right_register_not_correct() {
+        let nara = vec![n("なら")];
+        let (h, cat) = try_unit14_near_miss(
+            &n("んなら"),
+            &nara,
+            "advice on a plan",
+            "nara-conditional",
+            "",
+        )
+        .expect("んなら");
+        assert_eq!(cat, "register");
+        assert!(h.contains("んなら") || h.contains("のなら") || h.contains("colloquial"));
+
+        let full = vec![n("行くなら")];
+        let (h2, cat2) = try_unit14_near_miss(
+            &n("行くんなら"),
+            &full,
+            "advice on a plan",
+            "nara-conditional",
+            "",
+        )
+        .expect("行くんなら");
+        assert_eq!(cat2, "register");
+        assert!(h2.contains("んなら") || h2.contains("のなら"));
+    }
+
+    #[test]
+    fn non_unit14_slug_gates_off() {
+        let to = vec![n("と")];
+        assert!(!is_unit14_structural_error(
+            &n("と"),
+            &to,
+            "request after completion",
+            "to-and",
+            "、ください。"
+        ));
+        assert!(try_unit14_near_miss(&n("なら"), &to, "automatic", "to-and", "").is_none());
+        assert!(try_unit14_near_miss(&n("たら"), &to, "automatic", "", "").is_none());
     }
 
     #[test]
     fn ba_yokatta_and_ba_ii_not_correct_on_ba_cards() {
         let reba = vec![n("れば")];
-        let (h, cat) =
-            try_unit14_near_miss(&n("ばよかった"), &reba, "general result").expect("ba yokatta");
+        let (h, cat) = try_unit14_near_miss(
+            &n("ばよかった"),
+            &reba,
+            "general result",
+            "ba-conditional",
+            "",
+        )
+        .expect("ba yokatta");
         assert_eq!(cat, "synonym");
         assert!(h.contains("ばいい") || h.contains("ばよかった") || h.contains("core"));
-        assert!(!is_unit14_structural_error(&n("ばよかった"), &reba, ""));
+        assert!(!is_unit14_structural_error(
+            &n("ばよかった"),
+            &reba,
+            "",
+            "ba-conditional",
+            ""
+        ));
 
         let kakeba = vec![n("書けば")];
-        let (h2, _) =
-            try_unit14_near_miss(&n("書けばよかった"), &kakeba, "").expect("full ba yokatta");
+        let (h2, _) = try_unit14_near_miss(
+            &n("書けばよかった"),
+            &kakeba,
+            "",
+            "ba-conditional",
+            "",
+        )
+        .expect("full ba yokatta");
         assert!(h2.contains("ばよかった") || h2.contains("core") || h2.contains("ばいい"));
 
-        let (h3, _) = try_unit14_near_miss(&n("ばいい"), &reba, "").expect("ba ii");
+        let (h3, _) =
+            try_unit14_near_miss(&n("ばいい"), &reba, "", "ba-conditional", "").expect("ba ii");
         assert!(h3.contains("ばいい") || h3.contains("core"));
     }
 
     #[test]
     fn ending_alone_does_not_false_positive_unrelated_targets() {
-        // Bare ば against an unrelated volitional target must not fire Unit 14.
         let ikou = vec![n("行こう")];
-        assert!(!is_unit14_structural_error(&n("ば"), &ikou, ""));
-        assert!(!is_unit14_structural_error(&n("書くば"), &ikou, ""));
-        assert!(try_unit14_near_miss(&n("たら"), &ikou, "").is_none());
+        assert!(!is_unit14_structural_error(
+            &n("ば"),
+            &ikou,
+            "",
+            "ba-conditional",
+            ""
+        ));
+        assert!(!is_unit14_structural_error(
+            &n("書くば"),
+            &ikou,
+            "",
+            "ba-conditional",
+            ""
+        ));
+        assert!(
+            try_unit14_near_miss(&n("たら"), &ikou, "", "ba-conditional", "").is_none()
+        );
     }
 
     #[test]
@@ -1327,52 +1786,64 @@ mod tests {
             "😀だなら",
         ] {
             let nrm = n(s);
-            let _ = is_unit14_structural_error(&nrm, &[n("書けば")], "");
-            let _ = is_unit14_structural_error(&nrm, &[n("食べれば")], "");
-            let _ = is_unit14_structural_error(&nrm, &[n("安かったら")], "");
+            let _ = is_unit14_structural_error(&nrm, &[n("書けば")], "", "ba-conditional", "");
+            let _ = is_unit14_structural_error(&nrm, &[n("食べれば")], "", "ba-conditional", "");
+            let _ = is_unit14_structural_error(&nrm, &[n("安かったら")], "", "tara-conditional", "");
             let _ = is_unit14_structural_error(
                 &nrm,
                 &[n("たら")],
                 "request after completion",
+                "tara-conditional",
+                "",
             );
-            let _ = try_unit14_near_miss(&nrm, &[n("と")], "automatic result");
-            let _ = try_unit14_near_miss(&nrm, &[n("れば")], "");
+            let _ = try_unit14_near_miss(&nrm, &[n("と")], "automatic result", "to-conditional", "");
+            let _ = try_unit14_near_miss(&nrm, &[n("れば")], "", "ba-conditional", "");
         }
         assert!(is_unit14_structural_error(
             &n("😀書くば"),
             &[n("書けば")],
+            "",
+            "ba-conditional",
             ""
         ));
         assert!(is_unit14_structural_error(
             &n("😀と"),
             &[n("たら")],
-            "request after completion • once you arrive"
+            "request after completion • once you arrive",
+            "tara-conditional",
+            ""
         ));
-        let (h, cat) =
-            try_unit14_near_miss(&n("😀たら"), &[n("と")], "automatic result").expect("emoji tara");
+        let (h, cat) = try_unit14_near_miss(
+            &n("😀なら"),
+            &[n("と")],
+            "automatic result",
+            "to-conditional",
+            "",
+        )
+        .expect("emoji nara");
         assert_eq!(cat, "synonym");
         assert!(!h.is_empty());
     }
 
     #[test]
     fn correct_forms_are_not_structural() {
-        for (ans, targets) in [
-            ("書けば", vec![n("書けば")]),
-            ("食べれば", vec![n("食べれば")]),
-            ("すれば", vec![n("すれば")]),
-            ("安ければ", vec![n("安ければ")]),
-            ("よければ", vec![n("よければ")]),
-            ("安かったら", vec![n("安かったら")]),
-            ("着いたら", vec![n("着いたら")]),
-            ("開けたら", vec![n("開けたら")]),
-            ("学生なら", vec![n("学生なら")]),
-            ("と", vec![n("と")]),
-            ("たら", vec![n("たら")]),
-            ("れば", vec![n("れば")]),
-            ("なら", vec![n("なら")]),
+        for (ans, targets, slug) in [
+            ("書けば", vec![n("書けば")], "ba-conditional"),
+            ("食べれば", vec![n("食べれば")], "ba-conditional"),
+            ("すれば", vec![n("すれば")], "ba-conditional"),
+            ("安ければ", vec![n("安ければ")], "ba-conditional"),
+            ("よければ", vec![n("よければ")], "ba-conditional"),
+            ("安かったら", vec![n("安かったら")], "tara-conditional"),
+            ("着いたら", vec![n("着いたら")], "tara-conditional"),
+            ("開けたら", vec![n("開けたら")], "tara-conditional"),
+            ("学生なら", vec![n("学生なら")], "nara-conditional"),
+            ("と", vec![n("と")], "to-conditional"),
+            ("たら", vec![n("たら")], "tara-conditional"),
+            ("れば", vec![n("れば")], "ba-conditional"),
+            ("なら", vec![n("なら")], "nara-conditional"),
         ] {
             assert!(
-                !is_unit14_structural_error(&n(ans), &targets, ""),
+                !is_unit14_structural_error(&n(ans), &targets, "", slug, ""),
                 "{ans} must not be structural"
             );
         }

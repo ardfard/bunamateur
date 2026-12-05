@@ -2588,15 +2588,17 @@ pub async fn start_lesson(
     Ok(())
 }
 
+/// Returns `(answer, alt_answers, hint, jp_after, grammar_slug)`.
 pub async fn get_sentence_answers(
     pool: &PgPool,
     sentence_id: i64,
     grammar_id: i64,
-) -> Result<Option<(String, Vec<String>, String)>> {
-    let row: Option<(String, Vec<String>, String)> = sqlx::query_as(
-        "SELECT answer, alt_answers, hint
-         FROM grammar_sentences
-         WHERE id = $1 AND grammar_id = $2",
+) -> Result<Option<(String, Vec<String>, String, String, String)>> {
+    let row: Option<(String, Vec<String>, String, String, String)> = sqlx::query_as(
+        "SELECT s.answer, s.alt_answers, s.hint, s.jp_after, g.slug
+         FROM grammar_sentences s
+         JOIN grammar_points g ON g.id = s.grammar_id
+         WHERE s.id = $1 AND s.grammar_id = $2",
     )
     .bind(sentence_id)
     .bind(grammar_id)
