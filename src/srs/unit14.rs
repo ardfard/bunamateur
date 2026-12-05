@@ -2168,10 +2168,9 @@ fn is_part2_formation_error(norm_in: &str, targets: &[String], jp_before: &str) 
         .or_else(|| surf.strip_suffix("ばよかった"))
         .filter(|h| !h.is_empty())
         && (targets_want_ba_ii(targets) || targets_want_ba_yokatta(targets))
+        && (looks_like_dict_verb_host(rest) || looks_like_masu_stem_tara_host(rest))
     {
-        if looks_like_dict_verb_host(rest) || looks_like_masu_stem_tara_host(rest) {
-            return true;
-        }
+        return true;
     }
 
     // たらどう: dictionary / masu-stem + たらどう (×行くたらどう / ×行きったらどう).
