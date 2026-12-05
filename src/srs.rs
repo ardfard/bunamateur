@@ -9379,6 +9379,8 @@ mod tests {
     #[test]
     fn test_unit11p2_dake_shika_particle_swaps_and_wo_stacking() {
         assert_seed_incorrect("dake", "だけ", &["しか", "をだけ"]);
+        // C12: だけを is accepted; をだけ stays Incorrect.
+        assert_seed_correct("dake", "だけ", &["だけを"]);
         assert_seed_incorrect("shika-negative", "しか", &["だけ", "をしか"]);
         assert_seed_incorrect("contrast-shika-dake", "だけ", &["しか"]);
         assert_seed_incorrect("contrast-shika-dake", "しか", &["だけ"]);
@@ -9391,6 +9393,95 @@ mod tests {
             "contrast-shika-dake",
             "だけあります",
             &["しかありません"],
+        );
+    }
+
+    #[test]
+    fn test_unit11p2_c10_polarity_pair_affirmatives_hard_incorrect() {
+        // Full-sentence affirmatives that polarity AlmostRight used to forgive.
+        assert_eq!(
+            grade_answer(
+                "ひらがなしか読むことができる",
+                "ひらがなしか読むことができない",
+                &[],
+                "しか / nothing but"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "水しか飲みたい",
+                "水しか飲みたくない",
+                &[],
+                "しか / nothing but"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "水しか飲みたいです",
+                "水しか飲みたくないです",
+                &[],
+                "しか / nothing but"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "一回も見ている",
+                "一回も見ていない",
+                &[],
+                "一回も (not even once)"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "一回も行きたい",
+                "一回も行きたくない",
+                &[],
+                "一回も (not even once)"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "彼しか来るはずだ",
+                "彼しか来るはずがない",
+                &[],
+                "しか / nothing but"
+            ),
+            GradeOutcome::Incorrect
+        );
+        // Already Incorrect cases stay Incorrect.
+        for (input, target) in [
+            ("水しか飲んでいる", "水しか飲んでいない"),
+            ("水しか飲んでいます", "水しか飲んでいません"),
+            (
+                "ひらがなしか読むことができます",
+                "ひらがなしか読むことができません",
+            ),
+            ("一回も行ったことがある", "一回も行ったことがない"),
+            ("水しか飲む", "水しか飲まない"),
+            ("水しか飲みます", "水しか飲みません"),
+        ] {
+            let hint = if target.contains("一回も") {
+                "一回も (not even once)"
+            } else {
+                "しか / nothing but"
+            };
+            assert_eq!(
+                grade_answer(input, target, &[], hint),
+                GradeOutcome::Incorrect,
+                "{input} vs {target}"
+            );
+        }
+        // Register: polite negative on a plain-negative card stays AlmostRight(register).
+        almost_direct(
+            "水しか飲んでいない",
+            "しか / nothing but",
+            "水しか飲んでいません",
+            "register",
         );
     }
 

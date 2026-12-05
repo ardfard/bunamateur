@@ -11026,10 +11026,10 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[水|みず]",
                 jp_after: "[飲|の]みます。",
                 answer: "だけ",
-                alt_answers: &[],
+                alt_answers: &["だけを"],
                 hint: "particle in blank • (only, neutral) — not をだけ",
                 english: "I only drink water.",
-                nuance_note: "水だけ飲みます — だけ replaces を; ×水をだけ is wrong.",
+                nuance_note: "水だけ飲みます — だけを is fine; ×水をだけ is wrong.",
             },
             SeedSentence {
                 jp_before: "[朝|あさ]はコーヒーだけ",
@@ -11356,7 +11356,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 alt_answers: &["六回"],
                 hint: "counter in blank • six times (reading)",
                 english: "I sang this song six times.",
-                nuance_note: "六回 reads ろっかい — keep the seed form so the reading is not an orphan.",
+                nuance_note: "六回 reads ろっかい, not ろくかい.",
             },
             SeedSentence {
                 jp_before: "[一週間|いっしゅうかん]に",

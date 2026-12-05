@@ -985,31 +985,15 @@ fn looks_negative_predicate(s: &str) -> bool {
     s.ends_with("ませんでした")
         || s.ends_with("ません")
         || s.ends_with("なかった")
+        || s.ends_with("ないです")
         || (s.ends_with("ない") && !s.ends_with("なさい"))
 }
 
-/// Affirmative counterpart of a negative target via the same polite/plain polarity
-/// pairs `grade_answer` would otherwise forgive as AlmostRight polarity.
-fn is_affirmative_polarity_of(norm_in: &str, neg_target: &str) -> bool {
-    // Longest negative tails first so ませんでした wins over ません.
-    for (aff_end, neg_end) in [
-        ("ました", "ませんでした"),
-        ("ます", "ません"),
-        ("た", "なかった"),
-    ] {
-        if let Some(stem) = neg_target.strip_suffix(neg_end)
-            && norm_in == format!("{stem}{aff_end}")
-        {
-            return true;
-        }
-    }
-    // Plain たことがある ↔ たことがない (ない-tail alone is too broad for verbs).
-    if let Some(stem) = neg_target.strip_suffix("たことがない")
-        && norm_in == format!("{stem}たことがある")
-    {
-        return true;
-    }
-    false
+/// Affirmative where the target is negative via shared `POLARITY_PAIRS`
+/// (must hard-fail on しか / 一回も cards instead of polarity AlmostRight).
+fn is_affirmative_polarity_of(norm_in: &str, targets: &[String]) -> bool {
+    targets.iter().any(|t| looks_negative_predicate(t))
+        && super::try_pair_transform(norm_in, targets, super::POLARITY_PAIRS) == Some(true)
 }
 
 fn replace_first_str(haystack: &str, from: &str, to: &str) -> Option<String> {
@@ -1161,21 +1145,13 @@ pub(super) fn is_unit11_limits_structural_error(
 
     // しか card: affirmative verb where the target is negative → hard Incorrect
     // (must not become polarity AlmostRight).
-    if is_shika_card(targets, hint)
-        && targets
-            .iter()
-            .any(|t| looks_negative_predicate(t) && is_affirmative_polarity_of(norm_in, t))
-    {
+    if is_shika_card(targets, hint) && is_affirmative_polarity_of(norm_in, targets) {
         return true;
     }
 
     // 一回も / 一人も / 一度も + affirmative vs a negative target.
     // 何回も + affirmative stays Correct (not covered by is_ichi_x_mo_card).
-    if is_ichi_x_mo_card(targets, hint)
-        && targets
-            .iter()
-            .any(|t| looks_negative_predicate(t) && is_affirmative_polarity_of(norm_in, t))
-    {
+    if is_ichi_x_mo_card(targets, hint) && is_affirmative_polarity_of(norm_in, targets) {
         return true;
     }
 
@@ -1302,7 +1278,7 @@ mod tests {
                 "😀nothing but",
             );
             let _ = swap_dake_shika(junk);
-            let _ = is_affirmative_polarity_of(junk, "😀飲みません");
+            let _ = is_affirmative_polarity_of(junk, &["😀飲みません".into()]);
             let _ = looks_negative_predicate(junk);
             let _ = has_embedded_kai_misreading(junk, &["いっかい".into()]);
             let _ = nando_mo_synonym_hint(junk, &["何回も".into()]);
@@ -1315,5 +1291,48 @@ mod tests {
             swap_dake_shika("😀水しか"),
             Some("😀水だけ".to_string())
         );
+    }
+
+    #[test]
+    fn limits_polarity_pairs_catch_missed_affirmatives() {
+        // C10: polarity pairs that used to AlmostRight must hard-fail structurally.
+        for (input, target, hint) in [
+            (
+                "ひらがなしか読むことができる",
+                "ひらがなしか読むことができない",
+                "しか / nothing but",
+            ),
+            ("水しか飲みたい", "水しか飲みたくない", "しか / nothing but"),
+            (
+                "水しか飲みたいです",
+                "水しか飲みたくないです",
+                "しか / nothing but",
+            ),
+            ("一回も見ている", "一回も見ていない", "一回も"),
+            ("一回も行きたい", "一回も行きたくない", "一回も"),
+            ("彼しか来るはずだ", "彼しか来るはずがない", "しか / nothing but"),
+            (
+                "ひらがなしか読むことができます",
+                "ひらがなしか読むことができません",
+                "しか / nothing but",
+            ),
+            (
+                "一回も行ったことがある",
+                "一回も行ったことがない",
+                "一回も",
+            ),
+            ("水しか飲みます", "水しか飲みません", "しか / nothing but"),
+        ] {
+            assert!(
+                is_unit11_limits_structural_error(input, &[target.into()], hint),
+                "{input} vs {target} must be structural Incorrect"
+            );
+        }
+        // Register still AlmostRight path outside structural (飲んでいません on plain card).
+        assert!(!is_unit11_limits_structural_error(
+            "水しか飲んでいません",
+            &["水しか飲んでいない".into()],
+            "しか / nothing but"
+        ));
     }
 }
