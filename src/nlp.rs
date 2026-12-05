@@ -4635,10 +4635,15 @@ fn is_oku_auxiliary_token(tok: &AnalyzedToken) -> bool {
     if tok.lemma == "置く" || tok.surface == "置く" || tok.surface == "置きます" {
         return false;
     }
+    // おいしい / i-adj never count as おく (surface "おいし…" starts with おい).
+    if tok.lemma == "おいしい" || tok.pos == "i-adj" {
+        return false;
+    }
     tok.lemma == "おく"
-        || tok.surface.starts_with("おく")
-        || tok.surface.starts_with("おき")
-        || tok.surface.starts_with("おい")
+        || (tok.pos == "verb"
+            && (tok.surface.starts_with("おく")
+                || tok.surface.starts_with("おき")
+                || tok.surface.starts_with("おい")))
 }
 
 fn te_oku_host_char(tokens: &[AnalyzedToken], host_idx: usize) -> Option<char> {
@@ -4729,29 +4734,44 @@ fn match_te_oku_contraction(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<S
                 continue;
             }
             let before = joined[..at].chars().next_back();
-            // Te-sound / onbin stem immediately before とく/どく.
+            // Te-sound / onbin / ichidan stem immediately before とく/どく.
             let stem_ok = match before {
                 Some('し') | Some('い') | Some('っ') | Some('み') | Some('り') | Some('え')
-                | Some('れ') | Some('て') | Some('で') => !is_doku,
+                | Some('れ') | Some('て') | Some('で') | Some('べ') | Some('け') | Some('ね')
+                | Some('め') | Some('げ') | Some('せ') | Some('ぜ') => !is_doku,
                 Some('ん') => is_doku,
                 _ => false,
             };
             if !stem_ok {
                 continue;
             }
-            // End of とく/どく must land on a token boundary.
+            // Start and end of とく/どく must land on token boundaries.
+            // Reject adverb hosts (もっと/ずっと) and っと-ending tokens.
             let mut cursor = 0usize;
+            let mut start_boundary = false;
             let mut end_boundary = false;
+            let mut prev_tok: Option<&&AnalyzedToken> = None;
             for tok in &content {
+                if at == cursor {
+                    start_boundary = true;
+                }
                 let next = cursor + tok.surface.len();
+                if at == next {
+                    prev_tok = Some(tok);
+                }
                 if end_at == next {
                     end_boundary = true;
-                    break;
                 }
                 cursor = next;
             }
-            if !end_boundary || !joined.is_char_boundary(at) || !joined.is_char_boundary(end_at)
+            if !start_boundary
+                || !end_boundary
+                || !joined.is_char_boundary(at)
+                || !joined.is_char_boundary(end_at)
             {
+                continue;
+            }
+            if prev_tok.is_some_and(|p| p.pos == "adverb" || p.surface.ends_with("っと")) {
                 continue;
             }
             let stem_start = joined[..at]
@@ -4774,10 +4794,24 @@ fn is_naru_decision_verb(tok: &AnalyzedToken) -> bool {
     tok.lemma == "なる"
 }
 
+/// Predicate immediately before ことにする/なる: a verb, or ない negation.
+fn is_koto_ni_predicate_host(tok: &AnalyzedToken) -> bool {
+    if tok.pos == "verb" {
+        return true;
+    }
+    tok.lemma == "ない"
+        || tok.surface == "ない"
+        || (tok.pos == "auxiliary" && tok.surface.ends_with("ない"))
+}
+
 /// こと + に + する family — never ことになる / ことがある / ことができる.
 fn match_koto_ni_suru(_cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
     for (idx, tok) in tokens.iter().enumerate() {
         if tok.surface != "こと" && tok.lemma != "こと" {
+            continue;
+        }
+        // Require a verbal predicate before こと (reject な/の/その/この/pronoun/na-adj).
+        if idx == 0 || !is_koto_ni_predicate_host(&tokens[idx - 1]) {
             continue;
         }
         if tokens.get(idx + 1).is_none_or(|n| n.surface != "に") {
@@ -4806,6 +4840,10 @@ fn match_koto_ni_suru(_cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String
 fn match_koto_ni_naru(_cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
     for (idx, tok) in tokens.iter().enumerate() {
         if tok.surface != "こと" && tok.lemma != "こと" {
+            continue;
+        }
+        // Require a verbal predicate before こと (reject な/の/その/この/pronoun/na-adj).
+        if idx == 0 || !is_koto_ni_predicate_host(&tokens[idx - 1]) {
             continue;
         }
         if tokens.get(idx + 1).is_none_or(|n| n.surface != "に") {
@@ -4885,12 +4923,9 @@ fn is_indefinite_ka_host(tokens: &[AnalyzedToken], ka_idx: usize) -> bool {
     {
         return false;
     }
-    // WH + か + cognize (何時か分からない / 誰が来るか知る) is a real embed — but
-    // 誰が来るか has 誰 then later か; indefinite check is only immediate prev+か.
-    // 何か食べます: 何+か then non-cognize → indefinite.
-    tokens
-        .get(ka_idx + 1)
-        .is_none_or(|n| n.pos == "punctuation" || !is_kadouka_cognize_token(n))
+    // Immediate WH+か is always indefinite. Real WH embeds put a predicate
+    // between WH and か (誰が来るか), so they never hit this helper.
+    true
 }
 
 /// Embedded かどうか / WH+か before 分かる・知る・聞く… — not sentence-final か, not 何か.
@@ -12957,6 +12992,11 @@ mod tests {
             "😀書いとく。",
             "😀しとく。",
             "😀読んどく。",
+            "書いとく。",
+            "しとく。",
+            "読んどく。",
+            // ichidan colloquial
+            "食べとく。",
         ] {
             hit("te-oku", text);
         }
@@ -12970,6 +13010,12 @@ mod tests {
             "届く。",
             "ておくれ。",
             "窓が開けてある。",
+            // おいしい is not auxiliary おく
+            "ケーキを食べておいしかった。",
+            "飲んでおいしいと思った。",
+            // adverb + く must not look like っとく
+            "もっとくわしく。",
+            "ずっとくらしている。",
         ] {
             miss("te-oku", text);
         }
@@ -12998,6 +13044,9 @@ mod tests {
             "日本語を話すことができる。",
             "すること。",
             "ことになっているようです。",
+            // no verbal predicate before こと
+            "大変なことになった。",
+            "そのことにします。",
         ] {
             miss("koto-ni-suru", text);
             miss("koto-ni-naru", text);
@@ -13023,6 +13072,12 @@ mod tests {
             "どこかへ行きます。",
             "いつか日本へ行きたい。",
             "どうかお願いします。",
+            // WH+か indefinite even before cognize verbs
+            "何か知っていますか。",
+            "誰か教えてください。",
+            "どうか教えてください。",
+            "いつか分かると思う。",
+            "どこか知らない町へ行きたい。",
         ] {
             miss("kadouka", text);
         }
