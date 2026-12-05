@@ -61,14 +61,14 @@
   "register_context": "Compare all four in the same polite layer when possible. Directions and manuals favor と; explanations favor ば; everyday plans and requests favor たら; advice reacting to someone's plan favors なら. Mixing them without a cue change usually means you picked the wrong job, not a \"politeness\" issue.",
   "mistakes": [
     {
-      "wrong_ruby": "[春|はる]になったら[暖|あたた]かくなります。(Meaning: automatic seasonal law)",
-      "right_ruby": "[春|はる]になると[暖|あたた]かくなります。",
-      "why": "Automatic seasonal result → と. たら is grammatical but the cue here is law-like と."
+      "wrong_ruby": "[雨|あめ]が[降|ふ]ると[行|い]かないでください。",
+      "right_ruby": "[雨|あめ]が[降|ふ]ったら[行|い]かないでください。",
+      "why": "と cannot take a request/command main clause. Use たら."
     },
     {
-      "wrong_ruby": "[雨|あめ]が[降|ふ]ると[行|い]きません。(Meaning: my decision if it rains)",
-      "right_ruby": "[雨|あめ]が[降|ふ]ったら[行|い]きません。",
-      "why": "Personal decision / refusal after a condition → たら. と wants an automatic result, not a willful plan."
+      "wrong_ruby": "[寿司|すし]だなら、この[店|みせ]がいいよ。",
+      "right_ruby": "[寿司|すし]なら、この[店|みせ]がいいよ。",
+      "why": "Nouns attach to なら without だ (×寿司だなら)."
     },
     {
       "wrong_ruby": "[行|い]ったら[早|はや]く[行|い]ってください。(Meaning: if you're going, go early)",
@@ -76,9 +76,9 @@
       "why": "Given that you are going → なら. 行ったら means after you have gone."
     },
     {
-      "wrong_ruby": "[安|やす]いと[買|か]います。(Meaning: hypothetical \"if cheap, I'll buy\")",
-      "right_ruby": "[安|やす]ければ[買|か]います。",
-      "why": "Clear hypothetical purchase decision → ば. と leans automatic/habitual."
+      "wrong_ruby": "[練習|れんしゅう]するば、[上手|じょうず]になります。",
+      "right_ruby": "[練習|れんしゅう]すれば、[上手|じょうず]になります。",
+      "why": "ば needs the え-stem (すれば), not bare するば."
     }
   ],
   "contrasts": [
@@ -164,23 +164,23 @@
   "dialogue": [
     {
       "speaker": "A",
-      "ruby": "[春|はる]になると、どんな[感|かん]じですか。",
-      "english": "When spring comes, what's it like?"
+      "ruby": "[週末|しゅうまつ]、[公園|こうえん]へ[花見|はなみ]に[行|い]きませんか。[春|はる]になると、[桜|さくら]がきれいですよ。",
+      "english": "Won't you go flower-viewing in the park this weekend? When spring comes, the cherry blossoms are beautiful."
     },
     {
       "speaker": "B",
-      "ruby": "[暖|あたた]かくなります。[安|やす]ければ、[新|あたら]しいシャツも[買|か]います。",
-      "english": "It gets warm. If it's cheap, I'll buy a new shirt too."
+      "ruby": "いいですね。[天気|てんき]がよければ[行|い]きます。でも、[雨|あめ]が[降|ふ]ったら[行|い]きません。",
+      "english": "Sounds good. If the weather is nice, I'll go. But if it rains, I won't."
     },
     {
       "speaker": "A",
-      "ruby": "[雨|あめ]が[降|ふ]ったら[行|い]きません。",
-      "english": "If it rains, I won't go."
+      "ruby": "[行|い]くなら、[早|はや]く[出|で]ましょう。[人|ひと]が[多|おお]いですから。",
+      "english": "If you're going, let's leave early — it'll be crowded."
     },
     {
       "speaker": "B",
-      "ruby": "[行|い]くなら[早|はや]く[出|で]てくださいね。",
-      "english": "If you are going, please leave early."
+      "ruby": "じゃあ、[駅|えき]に[着|つ]いたら[連絡|れんらく]しますね。",
+      "english": "Okay — I'll contact you once I arrive at the station."
     }
   ],
   "checks": [
@@ -196,18 +196,18 @@
       "why": "Automatic seasonal law → になると."
     },
     {
-      "prompt": "（　）[買|か]います。 (hypothetical: if it's cheap, I'll buy it)",
+      "prompt": "（　）[買|か]います。 (general condition — ば form)",
       "options": [
         "安いと",
         "安ければ",
-        "安かったら",
-        "安いなら"
+        "安いば",
+        "安くば"
       ],
       "answer_idx": 1,
-      "why": "Clear hypothetical condition spotlight → 安ければ."
+      "why": "General/hypothetical ば → 安ければ. ×安いば and ×安くば are wrong forms."
     },
     {
-      "prompt": "[雨|あめ]が（　）[行|い]きません。 (my decision if it rains)",
+      "prompt": "[雨|あめ]が（　）、[家|いえ]で[映画|えいが]を[見|み]ましょう。 (once it starts raining — invitation)",
       "options": [
         "降ると",
         "降れば",
@@ -215,7 +215,7 @@
         "降るなら"
       ],
       "answer_idx": 2,
-      "why": "Personal decision after a rain condition → 降ったら."
+      "why": "Invitation after a rain condition → 降ったら. と cannot take ましょう; action ば + ましょう is awkward; なら is a different job."
     },
     {
       "prompt": "（　）[早|はや]く[行|い]ってください。 (given that you're going)",

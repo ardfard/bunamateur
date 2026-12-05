@@ -250,11 +250,11 @@
       "prompt": "（　）、ピクニックは[中止|ちゅうし]にしよう。 (if it's rain — noun)",
       "options": [
         "雨だと",
-        "雨ならば",
+        "雨だたら",
         "雨だったら"
       ],
       "answer_idx": 2,
-      "why": "Noun + たら → 雨だったら. Volitional main clause also favors たら over と."
+      "why": "Noun + たら → 雨だったら. ×雨だたら is a broken form; だと cannot take a volitional main clause."
     }
   ],
   "related": {

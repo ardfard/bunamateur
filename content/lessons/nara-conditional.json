@@ -54,8 +54,8 @@
     {
       "label": "Reacting to a stated fact (contextual)",
       "body": "Given what was just said — not \"once finished.\" Dialogue cue matters.",
-      "example_ruby": "もう[昼|ひる]ご[飯|はん]は[食|た]べたなら、[先|さき]にコーヒーでも[飲|の]もう。",
-      "example_en": "If you've already had lunch (if that's the case), let's have coffee first."
+      "example_ruby": "もう[昼|ひる]ご[飯|はん]を[食|た]べたなら、コーヒーでも[飲|の]みに[行|い]こう。",
+      "example_en": "If you've already had lunch, let's go get coffee."
     },
     {
       "label": "のなら — soft clarification",
@@ -172,8 +172,8 @@
       "note": "noun topic · offer"
     },
     {
-      "ruby": "もう[昼|ひる]ご[飯|はん]は[食|た]べたなら、[先|さき]にコーヒーでも[飲|の]もう。",
-      "english": "If you've already had lunch, let's have coffee first.",
+      "ruby": "もう[昼|ひる]ご[飯|はん]を[食|た]べたなら、コーヒーでも[飲|の]みに[行|い]こう。",
+      "english": "If you've already had lunch, let's go get coffee.",
       "note": "contextual reaction to a stated fact"
     }
   ],
@@ -222,7 +222,7 @@
       "why": "Noun topic-picking → bare 寿司なら. ×寿司だなら and ×寿司だば are ungrammatical."
     },
     {
-      "prompt": "A: もう[昼|ひる]ご[飯|はん]は[食|た]べたよ。 B: （　）、[先|さき]にコーヒーでも[飲|の]もう。 (if that's the case — since you've already eaten)",
+      "prompt": "A: もう[昼|ひる]ご[飯|はん]を[食|た]べたよ。 B: （　）、コーヒーでも[飲|の]みに[行|い]こう。 (if that's the case — since you've already eaten)",
       "options": [
         "食べたら",
         "食べたなら",
@@ -234,22 +234,22 @@
     {
       "prompt": "[週末|しゅうまつ]（　）、[時間|じかん]があります。 (if it's the weekend)",
       "options": [
-        "だと",
+        "だなら",
         "なら",
         "れば"
       ],
       "answer_idx": 1,
-      "why": "Noun topic → 週末なら. ×週末れば is wrong; だと is the と-pattern noun host, not topic-picking なら."
+      "why": "Noun topic → 週末なら. ×だなら and ×れば are ungrammatical here."
     },
     {
       "prompt": "Fix: [寿司|すし]だなら、この[店|みせ]がいいよ。",
       "options": [
-        "寿司だと、この店がいいよ。",
+        "寿司のなら、この店がいいよ。",
         "寿司なら、この店がいいよ。",
         "寿司ば、この店がいいよ。"
       ],
       "answer_idx": 1,
-      "why": "Noun + なら drops だ. ×寿司ば is ungrammatical; だと is a different conditional host."
+      "why": "Noun + なら drops だ. ×寿司のなら and ×寿司ば are wrong."
     }
   ],
   "related": {

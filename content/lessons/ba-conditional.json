@@ -92,9 +92,9 @@
       "why": "Nouns do not take bare ば (×学生ば). Use なら(ば) / であれば."
     },
     {
-      "wrong_ruby": "[今|いま]すぐ[行|い]けば[手伝|てつだ]ってください。",
-      "right_ruby": "[今|いま]すぐ[行|い]ったら[手伝|てつだ]ってください。",
-      "why": "Same-subject action ば + request is unnatural. Use たら, or keep ば with a stative condition."
+      "wrong_ruby": "[駅|えき]に[着|つ]けば[電話|でんわ]してください。",
+      "right_ruby": "[駅|えき]に[着|つ]いたら[電話|でんわ]してください。",
+      "why": "Same-subject action ば + request is unnatural. Use たら after arrival."
     }
   ],
   "contrasts": [
@@ -172,14 +172,14 @@
       "note": "general"
     },
     {
-      "ruby": "[静|しず]かならば、ここで[勉強|べんきょう]できます。",
-      "english": "If it's quiet, we can study here.",
-      "note": "な-adj ならば"
-    },
-    {
       "ruby": "[学生|がくせい]であれば、[割引|わりびき]があります。",
       "english": "If you are a student, there is a discount.",
       "note": "noun であれば"
+    },
+    {
+      "ruby": "[静|しず]かならば、ここで[勉強|べんきょう]できます。",
+      "english": "If it's quiet, we can study here.",
+      "note": "な-adj ならば"
     },
     {
       "ruby": "[お金|おかね]がなければ、[旅行|りょこう]しません。",
@@ -254,11 +254,11 @@
       "prompt": "Which line is unnatural? (same-subject action ば + request)",
       "options": [
         "質問があればメールをください。",
-        "今すぐ行けば手伝ってください。",
+        "駅に着けば電話してください。",
         "安ければ買いましょう。"
       ],
       "answer_idx": 1,
-      "why": "Action verb 行けば + request is unnatural. Stative あれば / 安ければ with request or invitation are fine."
+      "why": "Action verb 着けば + request is unnatural. Prefer 着いたら. Stative あれば / 安ければ with request or invitation are fine."
     }
   ],
   "related": {

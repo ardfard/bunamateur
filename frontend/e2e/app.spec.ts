@@ -84,7 +84,7 @@ test.describe('BunAmateur Core Flows', () => {
     // Navigate to Reviews and verify shortcut legend
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: /Reviews/i }).click()
     await expect(page).toHaveURL(/\/reviews/)
-    await page.getByRole('button', { name: 'Cram Mode' }).click()
+    await page.getByRole('button', { name: 'Cram Mode', exact: true }).click()
     await expect(page).toHaveURL(/\/reviews\?mode=cram/)
     await expect(page.getByLabel('Keyboard shortcuts')).toBeVisible({ timeout: 10_000 })
   })

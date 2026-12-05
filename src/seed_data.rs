@@ -1076,7 +1076,7 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         title: "友達の家への行き方 (Directions to a friend's house)",
         jlpt_level: "N4",
         topic: "Directions & Conditionals",
-        content_ruby: "ゆいさんへ。[明日|あした]、[私|わたし]の[家|いえ]へ[来|き]る[時|とき]の[道|みち]を[書|か]きます。[駅|えき]を[出|で]ると、[前|まえ]に[大|おお]きな[道|みち]があります。その[道|みち]を[直進|ちょくしん]すると、[信号|しんごう]があります。[信号|しんごう]を[右|みぎ]に[曲|ま]がると、[左|ひだり]に[郵便局|ゆうびんきょく]があります。[郵便局|ゆうびんきょく]の[角|かど]を[左|ひだり]に[曲|ま]がると、コンビニがあります。コンビニの[次|つぎ]の[交差点|こうさてん]を[渡|わた]ると、[白|しろ]い[家|いえ]が[見|み]えます。[着|つ]いたら、[電話|でんわ]してください。[地図|ちず]も[送|おく]ります。よろしくお[願|ねが]いします。たけしより",
+        content_ruby: "ゆいさんへ。[明日|あした]、[私|わたし]の[家|いえ]へ[来|く]るときの[道|みち]を[書|か]きます。[駅|えき]を[出|で]ると、[前|まえ]に[大|おお]きな[道|みち]があります。その[道|みち]をまっすぐ[行|い]くと、[信号|しんごう]があります。[信号|しんごう]を[右|みぎ]に[曲|ま]がると、[左|ひだり]に[郵便局|ゆうびんきょく]があります。[郵便局|ゆうびんきょく]の[角|かど]を[左|ひだり]に[曲|ま]がると、コンビニがあります。コンビニの[次|つぎ]の[交差点|こうさてん]を[渡|わた]ると、[白|しろ]い[家|いえ]が[見|み]えます。[着|つ]いたら、[電話|でんわ]してください。[地図|ちず]も[送|おく]ります。よろしくお[願|ねが]いします。たけしより",
         english: "Dear Yui, I'll write the way to my house for when you come tomorrow. When you leave the station, there is a big street in front of you. If you go straight on that street, there is a traffic light. If you turn right at the light, there is a post office on the left. If you turn left at the post-office corner, there is a convenience store. If you cross at the next intersection after the convenience store, you will see a white house. When you arrive, please call me. I'll send a map too. Best regards, Takeshi",
     },
 ];

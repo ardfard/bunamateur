@@ -2365,20 +2365,24 @@ const KADOUKA_PATTERNS: &[&str] = &[
 ];
 
 /// Seed `match_patterns` for Unit 14 〜と (conditional).
+/// `ないと` omitted so ないといけない stays with obligation; `〈to-cond〉` covers any valid host.
 const TO_CONDITIONAL_PATTERNS: &[&str] = &[
-    "ると", "うと", "くと", "ぐと", "すと", "つと", "ぬと", "ぶと", "むと", "いと", "ないと",
-    "だと",
+    "ると", "うと", "くと", "ぐと", "すと", "つと", "ぬと", "ぶと", "むと", "いと", "だと",
+    "〈to-cond〉",
 ];
 
-/// Seed `match_patterns` for Unit 14 〜たら.
-const TARA_CONDITIONAL_PATTERNS: &[&str] = &["かったら", "だったら", "なかったら", "たら", "だら"];
+/// Seed `match_patterns` for Unit 14 〜たら (`〈tara-cond〉` = any たら-form host).
+const TARA_CONDITIONAL_PATTERNS: &[&str] = &[
+    "かったら", "だったら", "なかったら", "たら", "だら", "〈tara-cond〉",
+];
 
 /// Seed `match_patterns` for Unit 14 〜ば (no bare なければ — obligation keeps that).
-const BA_CONDITIONAL_PATTERNS: &[&str] =
-    &["すれば", "くれば", "あれば", "よければ", "ければ", "れば", "えば"];
+const BA_CONDITIONAL_PATTERNS: &[&str] = &[
+    "すれば", "くれば", "あれば", "よければ", "ければ", "れば", "えば", "〈ba-cond〉",
+];
 
 /// Seed `match_patterns` for Unit 14 〜なら.
-const NARA_CONDITIONAL_PATTERNS: &[&str] = &["なら", "のなら"];
+const NARA_CONDITIONAL_PATTERNS: &[&str] = &["なら", "のなら", "〈nara-cond〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -5145,11 +5149,34 @@ fn to_conditional_quotation_surface(surface: &str) -> bool {
         || surface == "も"
 }
 
+fn to_conditional_obligation_follower(surface: &str) -> bool {
+    matches!(
+        surface,
+        "いけない"
+            | "いけません"
+            | "だめ"
+            | "駄目"
+            | "ならない"
+            | "なりません"
+            | "いけなかった"
+            | "ならなかった"
+    ) || surface.starts_with("いけな")
+        || surface.starts_with("いけませ")
+        || surface.starts_with("ならな")
+        || surface.starts_with("なりません")
+        || surface.starts_with("駄目")
+        || surface.starts_with("だめ")
+}
+
 fn to_conditional_bad_follower(tokens: &[AnalyzedToken], start: usize) -> bool {
     let Some(next) = tokens.get(start) else {
         return true;
     };
     let s = next.surface.as_str();
+    // 〜ないといけない / ならない / だめ — obligation, not conditional result.
+    if to_conditional_obligation_follower(s) {
+        return true;
+    }
     // とか / とも remnants if ever split; とても is a single adverb token.
     if to_conditional_quotation_surface(s) || to_conditional_quotation_lemma(next.lemma.as_str()) {
         return true;
@@ -5168,8 +5195,23 @@ fn to_conditional_bad_follower(tokens: &[AnalyzedToken], start: usize) -> bool {
     false
 }
 
+fn to_conditional_result_surface_ok(joined: &str) -> bool {
+    joined.ends_with("ます")
+        || joined.ends_with("ました")
+        || joined.ends_with("ません")
+        || joined.ends_with("です")
+        || joined.ends_with("でした")
+        || joined.ends_with("じゃない")
+        || joined.ends_with("ではない")
+        || joined.ends_with("だった")
+        || (joined.ends_with('る') && joined.chars().count() >= 2)
+        || (joined.ends_with('た') && joined.chars().count() >= 2)
+        || joined.ends_with('だ')
+}
+
 /// After と, require a result-like predicate (verb / い-adj / だ・です) in the clause.
 fn to_conditional_has_result_predicate(tokens: &[AnalyzedToken], start: usize) -> bool {
+    let mut joined = String::new();
     for t in tokens.iter().skip(start) {
         if t.pos == "punctuation" {
             if t.surface == "、" || t.surface == "," {
@@ -5186,8 +5228,45 @@ fn to_conditional_has_result_predicate(tokens: &[AnalyzedToken], start: usize) -
         ) {
             return true;
         }
+        // Shattered conjugations (見|え|ま|す) lose verb POS — join surfaces as fallback.
+        joined.push_str(&t.surface);
+        if to_conditional_result_surface_ok(&joined) {
+            return true;
+        }
     }
     false
+}
+
+fn to_conditional_dict_ending_host(tokens: &[AnalyzedToken], to_idx: usize, want: char) -> bool {
+    let prev = &tokens[to_idx - 1];
+    if prev.pos == "verb" {
+        return prev
+            .surface
+            .chars()
+            .next_back()
+            .is_some_and(|c| c == want);
+    }
+    // Split okurigana (このボタンを押|す|と): short trailing fragment + stem before it.
+    // Require a kanji-bearing stem so kana scraps like ぼ|く|と / い|ぬ|と do not hit.
+    if prev.surface.chars().count() <= 2
+        && prev.surface.ends_with(want)
+        && to_idx >= 2
+    {
+        let stem = &tokens[to_idx - 2];
+        if matches!(stem.pos.as_str(), "noun" | "verb" | "other" | "suffix")
+            && stem.pos != "particle"
+            && stem.pos != "punctuation"
+            && stem.surface.chars().any(is_kanji)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn to_conditional_nai_host(tokens: &[AnalyzedToken], to_idx: usize) -> bool {
+    let prev = &tokens[to_idx - 1];
+    matches!(prev.pos.as_str(), "verb" | "i-adj" | "auxiliary") && prev.surface.ends_with("ない")
 }
 
 /// Plain nonpast host immediately before particle と (verb dict/ない, い-adj, or noun/na-adj+だ).
@@ -5198,6 +5277,30 @@ fn to_conditional_host_ok(cleaned: &str, tokens: &[AnalyzedToken], to_idx: usize
     let prev = &tokens[to_idx - 1];
     if is_to_conditional_volitional_host(prev) {
         return false;
+    }
+
+    // Gate key: any valid plain-nonpast host (union of specific keys + ない hosts).
+    if cleaned == "〈to-cond〉" {
+        if prev.surface == "だ" && to_idx >= 2 {
+            let host = &tokens[to_idx - 2];
+            if matches!(
+                host.pos.as_str(),
+                "noun" | "na-adj" | "pronoun" | "suffix" | "number"
+            ) {
+                return true;
+            }
+        }
+        if prev.pos == "i-adj" && prev.surface.ends_with('い') && !prev.surface.ends_with("ない")
+        {
+            return true;
+        }
+        if to_conditional_nai_host(tokens, to_idx) {
+            return true;
+        }
+        const ENDINGS: &[char] = &['る', 'う', 'く', 'ぐ', 'す', 'つ', 'ぬ', 'ぶ', 'む'];
+        return ENDINGS
+            .iter()
+            .any(|&want| to_conditional_dict_ending_host(tokens, to_idx, want));
     }
 
     if cleaned == "だと" {
@@ -5214,13 +5317,8 @@ fn to_conditional_host_ok(cleaned: &str, tokens: &[AnalyzedToken], to_idx: usize
         );
     }
 
-    if cleaned == "ないと" {
-        return (prev.pos == "verb" || prev.pos == "i-adj" || prev.pos == "auxiliary")
-            && prev.surface.ends_with("ない");
-    }
-
     if cleaned == "いと" {
-        // い-adj plain only — verb 〜ない uses ないと.
+        // い-adj plain only — verb 〜ない is covered by 〈to-cond〉, not this key.
         return prev.pos == "i-adj"
             && prev.surface.ends_with('い')
             && !prev.surface.ends_with("ない");
@@ -5234,32 +5332,7 @@ fn to_conditional_host_ok(cleaned: &str, tokens: &[AnalyzedToken], to_idx: usize
         return false;
     }
 
-    // Preferred: single verb token ending in the required kana (dictionary / nonpast).
-    if prev.pos == "verb" {
-        return prev
-            .surface
-            .chars()
-            .next_back()
-            .is_some_and(|c| c == want);
-    }
-
-    // Split okurigana (このボタンを押|す|と): short trailing fragment + stem before it.
-    // Require a kanji-bearing stem so kana scraps like ぼ|く|と / い|ぬ|と do not hit.
-    if prev.surface.chars().count() <= 2
-        && prev.surface.ends_with(want)
-        && to_idx >= 2
-    {
-        let stem = &tokens[to_idx - 2];
-        if matches!(stem.pos.as_str(), "noun" | "verb" | "other" | "suffix")
-            && stem.pos != "particle"
-            && stem.pos != "punctuation"
-            && stem.surface.chars().any(is_kanji)
-        {
-            return true;
-        }
-    }
-
-    false
+    to_conditional_dict_ending_host(tokens, to_idx, want)
 }
 
 /// 〜と conditional: plain nonpast host + と + result clause (not と思う / という / と一緒 / listing).
@@ -5286,10 +5359,76 @@ fn match_to_conditional(
     None
 }
 
-fn tara_followed_by_dou(tokens: &[AnalyzedToken], after: usize) -> bool {
-    tokens
-        .get(after)
-        .is_some_and(|t| t.surface == "どう" || t.surface.starts_with("どう"))
+/// Skip たらどう only for suggestion forms (どうです / ですか / でしょうか / ？ / 。).
+/// Keep hits for 〜たらどうする / 〜たらどうしよう.
+fn tara_followed_by_dou_suggestion(tokens: &[AnalyzedToken], after: usize) -> bool {
+    let Some(dou) = tokens.get(after) else {
+        return false;
+    };
+    if dou.surface != "どう" && !dou.surface.starts_with("どう") {
+        return false;
+    }
+    // どうする / どうしよう → real conditional question, not a soft suggestion.
+    for (i, n) in tokens.iter().enumerate().skip(after + 1) {
+        if n.pos == "punctuation" {
+            break;
+        }
+        let s = n.surface.as_str();
+        if s.starts_with("する") || s.starts_with("しよう") {
+            return false;
+        }
+        if s == "し" {
+            if let Some(n2) = tokens.get(i + 1) {
+                let s2 = n2.surface.as_str();
+                if s2.starts_with("よう") || s2 == "よ" || s2.starts_with("よる") {
+                    return false;
+                }
+            }
+        }
+    }
+    let Some(next) = tokens.get(after + 1) else {
+        // Bare …たらどう
+        return true;
+    };
+    if matches!(next.surface.as_str(), "？" | "?" | "。" | "！") {
+        return true;
+    }
+    if next.surface.starts_with("です")
+        || next.surface.starts_with("でしょうか")
+        || next.surface.starts_with("ですか")
+    {
+        return true;
+    }
+    // Split で|す|か / で|しょ|う|か
+    if next.surface == "で"
+        || next.surface.starts_with("でし")
+        || next.surface == "です"
+    {
+        return true;
+    }
+    false
+}
+
+/// Reject 〜たらしい (らしい hearsay/semblance), including split し|い / し|く / し|かっ.
+fn tara_followed_by_rashii(tokens: &[AnalyzedToken], after: usize) -> bool {
+    let Some(n) = tokens.get(after) else {
+        return false;
+    };
+    let s = n.surface.as_str();
+    if s.starts_with("らしい")
+        || s.starts_with("しい")
+        || s.starts_with("しく")
+        || s.starts_with("しかっ")
+    {
+        return true;
+    }
+    if s == "し" {
+        return tokens.get(after + 1).is_some_and(|n2| {
+            let s2 = n2.surface.as_str();
+            s2.starts_with('い') || s2.starts_with('く') || s2.starts_with("かっ")
+        });
+    }
+    false
 }
 
 fn tara_surface_matches(cleaned: &str, surface: &str) -> bool {
@@ -5298,13 +5437,21 @@ fn tara_surface_matches(cleaned: &str, surface: &str) -> bool {
         "だったら" => surface.ends_with("だったら"),
         "なかったら" => surface.ends_with("なかったら"),
         "だら" => surface.ends_with("だら"),
-        "たら" => surface.ends_with("たら"),
+        "たら" | "〈tara-cond〉" => surface.ends_with("たら") || surface.ends_with("だら"),
         _ => false,
     }
 }
 
 /// Split た/だ/なかった/だった/かった + ら (and poorly split き|た|ら).
 fn tara_match_split(cleaned: &str, tokens: &[AnalyzedToken], ra_idx: usize) -> Option<String> {
+    if cleaned == "〈tara-cond〉" {
+        for key in ["なかったら", "だったら", "かったら", "だら", "たら"] {
+            if tara_match_split(key, tokens, ra_idx).is_some() {
+                return Some(cleaned.to_string());
+            }
+        }
+        return None;
+    }
     if ra_idx == 0 || tokens[ra_idx].surface != "ら" {
         return None;
     }
@@ -5358,7 +5505,11 @@ fn tara_match_split(cleaned: &str, tokens: &[AnalyzedToken], ra_idx: usize) -> O
     }
 }
 
-/// 〜たら after a real た-form host; reject bare kana hits and たらどう.
+fn tara_should_skip_hit(tokens: &[AnalyzedToken], after: usize) -> bool {
+    tara_followed_by_dou_suggestion(tokens, after) || tara_followed_by_rashii(tokens, after)
+}
+
+/// 〜たら after a real た-form host; reject suggestion たらどう and たらしい.
 fn match_tara_conditional(
     cleaned: &str,
     tokens: &[AnalyzedToken],
@@ -5368,7 +5519,7 @@ fn match_tara_conditional(
         if matches!(tok.pos.as_str(), "verb" | "i-adj")
             && tara_surface_matches(cleaned, &tok.surface)
         {
-            if tara_followed_by_dou(tokens, idx + 1) {
+            if tara_should_skip_hit(tokens, idx + 1) {
                 continue;
             }
             return Some(cleaned.to_string());
@@ -5376,7 +5527,7 @@ fn match_tara_conditional(
         if tok.surface == "ら"
             && let Some(hit) = tara_match_split(cleaned, tokens, idx)
         {
-            if tara_followed_by_dou(tokens, idx + 1) {
+            if tara_should_skip_hit(tokens, idx + 1) {
                 continue;
             }
             return Some(hit);
@@ -5429,6 +5580,15 @@ fn ba_surface_matches(cleaned: &str, surface: &str) -> bool {
                 || surface.ends_with("べば")
                 || surface.ends_with("めば")
         }
+        "〈ba-cond〉" => {
+            ba_surface_matches("すれば", surface)
+                || ba_surface_matches("くれば", surface)
+                || ba_surface_matches("あれば", surface)
+                || ba_surface_matches("よければ", surface)
+                || ba_surface_matches("ければ", surface)
+                || ba_surface_matches("れば", surface)
+                || ba_surface_matches("えば", surface)
+        }
         _ => false,
     }
 }
@@ -5477,6 +5637,8 @@ fn match_nara_conditional(
     tokens: &[AnalyzedToken],
     _plain_text: &str,
 ) -> Option<String> {
+    let accept_no = cleaned == "のなら" || cleaned == "〈nara-cond〉";
+    let accept_bare = cleaned == "なら" || cleaned == "〈nara-cond〉";
     for (idx, tok) in tokens.iter().enumerate() {
         if tok.surface != "なら" {
             continue;
@@ -5497,13 +5659,16 @@ fn match_nara_conditional(
         if tokens.get(idx + 1).is_some_and(nara_single_kana_other) {
             continue;
         }
+        if accept_no && idx > 0 && tokens[idx - 1].surface == "の" {
+            return Some(cleaned.to_string());
+        }
         if cleaned == "のなら" {
-            if idx > 0 && tokens[idx - 1].surface == "の" {
-                return Some("のなら".into());
-            }
             continue;
         }
-        // cleaned == "なら": need a real host (それなら is fine; bare ならいい is not).
+        // cleaned == "なら" / 〈nara-cond〉: need a real host (それなら is fine; bare ならいい is not).
+        if !accept_bare {
+            continue;
+        }
         if idx == 0 {
             continue;
         }
@@ -5511,7 +5676,9 @@ fn match_nara_conditional(
         if prev.pos == "punctuation" || !nara_host_ok(prev) {
             continue;
         }
-        return Some("なら".into());
+        // Prefer not treating のなら hosts as bare なら when pattern is specifically のなら —
+        // 〈nara-cond〉 already returned above for の.
+        return Some(cleaned.to_string());
     }
     None
 }
@@ -13667,7 +13834,9 @@ mod tests {
             "駅を出ると雨が降っていた。",
             "毎日歩くと健康になる。",
             "安いとすぐ売れる。",
+            "信号を右に曲がると学校が見えます。",
             "😀春になると暖かくなります。",
+            "😀信号を右に曲がると学校が見えます。",
         ] {
             hit("to-conditional", text);
         }
@@ -13686,12 +13855,23 @@ mod tests {
             "行くと聞きました。",
             "彼は先生だと聞いた。",
             "来ると約束した。",
+            "😀来ると約束した。",
+            "来ると約束したのに…",
+            "😀来ると約束したのに…",
             "行くと書いてある。",
             "早く寝ると決めた。",
             "😀行くと聞きました。",
+            // Obligation ないと… (must not steal from nakereba-naranai)
+            "明日までに本を返さないといけない。",
+            "😀明日までに本を返さないといけない。",
+            "勉強しないといけない。",
+            "😀勉強しないといけない。",
             // Split-okurigana kana scraps (ぼくと / いぬと)
             "今日ぼくと遊ぶ。",
             "昨日いぬとさんぽした。",
+            // らしい (no と-conditional)
+            "したらしい。",
+            "😀したらしい。",
         ] {
             miss("to-conditional", text);
         }
@@ -13710,12 +13890,17 @@ mod tests {
             "食べたら寝る。",
             "学生だったら困る。",
             "😀来たら連絡して。",
+            // たらどうする is a real conditional question (not soft suggestion)
+            "雨だったらどうする？",
+            "😀雨だったらどうする？",
         ] {
             hit("tara-conditional", text);
         }
-        // Prefer missing たらどう over false-teaching suggestion forms.
+        // Prefer missing suggestion たらどうです* ; keep したらしい out (らしい).
         miss("tara-conditional", "したらどうですか。");
         miss("tara-conditional", "😀したらどうですか。");
+        miss("tara-conditional", "したらしい。");
+        miss("tara-conditional", "😀したらしい。");
         // たら inside kana words (はたらく / たらこ / ぐうたら)
         for text in [
             "はたらく人が多い。",
@@ -14423,6 +14608,5 @@ mod tests {
             );
         }
     }
+
 }
-
-

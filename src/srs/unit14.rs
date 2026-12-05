@@ -1199,9 +1199,7 @@ fn try_mashitara_register_variant(
     let s = strip_question_tail(norm_in);
     // Real polite-past host + たら only. Bare ましたら is excluded; …ますたら / …きますたら
     // do not end in ましたら so they stay on the structural Incorrect path.
-    if s.strip_suffix("ましたら").filter(|h| !h.is_empty()).is_none() {
-        return None;
-    }
+    s.strip_suffix("ましたら").filter(|h| !h.is_empty())?;
     Some((
         "Almost! …ましたら is a very polite (ます) register of たら — this card wants the plain たら form."
             .into(),

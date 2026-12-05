@@ -16,7 +16,7 @@
       [
         "する / くる",
         "すると / くると",
-        "ボタンを[押|お]すと"
+        "[勉強|べんきょう]すると / [春|はる]が[来|く]ると"
       ],
       [
         "い-adjective",
@@ -29,7 +29,7 @@
         "[暇|ひま]だと / [雨|あめ]だと"
       ]
     ],
-    "note": "Attach と to the plain nonpast (dictionary) form: [行|い]くと, すると, くると — never ×[行|い]きますと. な-adjectives and nouns need だと ([静|しず]かだと / [雨|あめ]だと). Main clause after と is normally a fact or natural result, not てください / ましょう / たい."
+    "note": "Attach と to the plain nonpast (dictionary) form in everyday speech: [行|い]くと, すると, くると. Formal announcements sometimes use ますと, but this lesson practices the plain host. な-adjectives and nouns need だと ([静|しず]かだと / [雨|あめ]だと). Main clause after と is normally a fact or natural result, not てください / ましょう / たい."
   },
   "explanation": "と packages a reliable link: if/when A, then B happens as a matter of course. Seasonal and natural results: [春|はる]になると[暖|あたた]かくなります. Directions and maps lean on と: [右|みぎ]に[曲|ま]がると[郵便局|ゆうびんきょく]があります. Buttons and procedures: このボタンを[押|お]すと[窓|まど]が[開|あ]きます. Past と + past result marks discovery: [駅|えき]を[出|で]ると[雨|あめ]が[降|ふ]っていた. Restriction: do not put a request, command, invitation, or volition in the main clause (×[雨|あめ]が[降|ふ]ると[行|い]かないでください) — switch to たら. This lesson does not cover しないと(いけない) \"must.\"",
   "senses": [
@@ -72,14 +72,14 @@
       "why": "と cannot take a request/command main clause. Use たら for \"if it rains, please don't go.\""
     },
     {
-      "wrong_ruby": "[春|はる]になりますと[暖|あたた]かくなります。",
+      "wrong_ruby": "[春|はる]になったと[暖|あたた]かくなります。",
       "right_ruby": "[春|はる]になると[暖|あたた]かくなります。",
-      "why": "と attaches to the plain nonpast (なると), never the ます-form."
+      "why": "と attaches to the plain nonpast (なると), not a past host (×なったと)."
     },
     {
-      "wrong_ruby": "[右|みぎ]に[曲|ま]がったら[郵便局|ゆうびんきょく]があります。(Meaning: automatic directions result)",
-      "right_ruby": "[右|みぎ]に[曲|ま]がると[郵便局|ゆうびんきょく]があります。",
-      "why": "Map-style \"turn and you'll find…\" is classic と. たら is wider if/when, but directions textbooks lean on と."
+      "wrong_ruby": "[駅|えき]に[着|つ]くと、[電話|でんわ]しましょう。",
+      "right_ruby": "[駅|えき]に[着|つ]いたら、[電話|でんわ]しましょう。",
+      "why": "と cannot take a volition/invitation main clause. Use たら for \"once you arrive, let's call.\""
     },
     {
       "wrong_ruby": "[雨|あめ]と、ピクニックは[中止|ちゅうし]です。",
@@ -168,11 +168,11 @@
     },
     {
       "ruby": "[雨|あめ]だと、ピクニックは[中止|ちゅうし]になります。",
-      "english": "If it's rain, the picnic gets cancelled.",
+      "english": "If it rains / If it's rainy, the picnic gets cancelled.",
       "note": "noun + だと"
     },
     {
-      "ruby": "[交差点|こうさてん]を[直進|ちょくしん]すると[駅|えき]があります。",
+      "ruby": "[交差点|こうさてん]をまっすぐ[行|い]くと[駅|えき]があります。",
       "english": "If you go straight at the intersection, there is a station.",
       "note": "directions · intersection"
     }
@@ -213,22 +213,22 @@
     {
       "prompt": "[右|みぎ]に（　）[郵便局|ゆうびんきょく]があります。 (directions: turn and you'll find…)",
       "options": [
-        "曲がったら",
+        "曲がりますと",
         "曲がると",
         "曲がれば"
       ],
       "answer_idx": 1,
-      "why": "Directions \"turn and there is…\" → 曲がると."
+      "why": "Directions \"turn and there is…\" → 曲がると. Everyday と wants the plain host, not ますと."
     },
     {
       "prompt": "このボタンを（　）[窓|まど]が[開|あ]きます。 (press and it opens)",
       "options": [
-        "押したら",
+        "押しますと",
         "押せば",
         "押すと"
       ],
       "answer_idx": 2,
-      "why": "Machine/procedure automatic result → 押すと."
+      "why": "Machine/procedure automatic result → 押すと. Everyday と wants the plain host."
     },
     {
       "prompt": "[駅|えき]を（　）[雨|あめ]が[降|ふ]っていた。 (past discovery)",
