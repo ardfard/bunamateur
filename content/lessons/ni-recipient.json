@@ -122,8 +122,8 @@
       "note": "receiver · 見せる"
     },
     {
-      "ruby": "[先生|せんせい]に[日本語|にほんご]を[教|おし]えました。",
-      "english": "I taught Japanese to the teacher. / I taught the teacher Japanese.",
+      "ruby": "[友達|ともだち]に[日本語|にほんご]を[教|おし]えました。",
+      "english": "I taught my friend Japanese.",
       "note": "receiver · 教える"
     },
     {
@@ -185,10 +185,10 @@
       "options": [
         "を",
         "に",
-        "が"
+        "から"
       ],
       "answer_idx": 1,
-      "why": "Receiver of あげる takes に."
+      "why": "Receiver of あげる takes に. から would mark a giver."
     },
     {
       "prompt": "[妹|いもうと]（　）[自転車|じてんしゃ]を[貸|か]しました。",
@@ -205,10 +205,10 @@
       "options": [
         "に",
         "を",
-        "が"
+        "から"
       ],
       "answer_idx": 0,
-      "why": "Person you show something to takes に."
+      "why": "The person you show something to takes に, not から."
     },
     {
       "prompt": "[先生|せんせい]（　）[辞書|じしょ]を[借|か]りました。 (from the teacher)",
@@ -233,12 +233,12 @@
     {
       "prompt": "Fix: [友達|ともだち]を[本|ほん]をあげました。",
       "options": [
-        "友達へ本をあげました",
+        "友達から本をあげました",
         "友達に本をあげました",
         "友達が本をあげました"
       ],
       "answer_idx": 1,
-      "why": "Double を is wrong. Use 友達に本をあげました."
+      "why": "Double を is wrong. Use 友達に本をあげました. から cannot mark the receiver."
     }
   ],
   "related": {

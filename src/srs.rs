@@ -9299,7 +9299,11 @@ mod tests {
     #[test]
     fn test_unit11p2_correct_forms_stay_correct() {
         assert_seed_correct("dake", "だけ", &["だけ"]);
-        assert_seed_correct("shika-negative", "しかありません", &["しかありません"]);
+        assert_seed_correct(
+            "shika-negative",
+            "しかありません",
+            &["しかありません"],
+        );
         assert_seed_correct(
             "kai-mo",
             "行ったことがありません",
@@ -9316,12 +9320,25 @@ mod tests {
             GradeOutcome::Correct { .. }
         ));
         assert!(matches!(
-            grade_answer("本とか雑誌とか", "本とか雑誌とか", &[], "casual open list"),
+            grade_answer(
+                "本とか雑誌とか",
+                "本とか雑誌とか",
+                &[],
+                "casual open list"
+            ),
             GradeOutcome::Correct { .. }
         ));
         // Contrast だけあります cards stay Correct; しかあります hard-fails.
-        assert_seed_correct("contrast-shika-dake", "だけあります", &["だけあります"]);
-        assert_seed_incorrect("contrast-shika-dake", "だけあります", &["しかあります"]);
+        assert_seed_correct(
+            "contrast-shika-dake",
+            "だけあります",
+            &["だけあります"],
+        );
+        assert_seed_incorrect(
+            "contrast-shika-dake",
+            "だけあります",
+            &["しかあります"],
+        );
     }
 
     #[test]
@@ -9331,7 +9348,11 @@ mod tests {
         assert_seed_incorrect("shika-negative", "寝ませんでした", &["寝ました"]);
         assert_seed_incorrect("shika-negative", "来ませんでした", &["来ました"]);
         assert_seed_incorrect("shika-negative", "話せません", &["話せます"]);
-        assert_seed_incorrect("shika-negative", "しかありません", &["しかあります"]);
+        assert_seed_incorrect(
+            "shika-negative",
+            "しかありません",
+            &["しかあります"],
+        );
         // Loop: every shika-negative seed ending in ません / ませんでした.
         let g = crate::seed_data_extra::all_seed_grammar()
             .into_iter()
@@ -9367,8 +9388,16 @@ mod tests {
         assert_seed_incorrect("shika-negative", "しか", &["だけ", "をしか"]);
         assert_seed_incorrect("contrast-shika-dake", "だけ", &["しか"]);
         assert_seed_incorrect("contrast-shika-dake", "しか", &["だけ"]);
-        assert_seed_incorrect("contrast-shika-dake", "しかありません", &["だけあります"]);
-        assert_seed_incorrect("contrast-shika-dake", "だけあります", &["しかありません"]);
+        assert_seed_incorrect(
+            "contrast-shika-dake",
+            "しかありません",
+            &["だけあります"],
+        );
+        assert_seed_incorrect(
+            "contrast-shika-dake",
+            "だけあります",
+            &["しかありません"],
+        );
     }
 
     #[test]
@@ -9540,15 +9569,28 @@ mod tests {
     #[test]
     fn test_unit11p2_nando_mo_is_synonym_almost_right() {
         let hint = almost_seed("kai-mo", "何回も", "何度も", "synonym");
-        assert!(hint.contains("何度も") && hint.contains("何回も"), "{hint}");
+        assert!(
+            hint.contains("何度も") && hint.contains("何回も"),
+            "{hint}"
+        );
         // Exact 何回も stays Correct.
         assert_seed_correct("kai-mo", "何回も", &["何回も", "なんかいも"]);
     }
 
     #[test]
     fn test_unit11p2_register_polite_plain_almost_right() {
-        almost_seed("shika-negative", "しかありません", "しかない", "register");
-        almost_seed("shika-negative", "飲みません", "飲まない", "register");
+        almost_seed(
+            "shika-negative",
+            "しかありません",
+            "しかない",
+            "register",
+        );
+        almost_seed(
+            "shika-negative",
+            "飲みません",
+            "飲まない",
+            "register",
+        );
         almost_seed("shika-negative", "読めません", "読めない", "register");
         almost_seed("kai-mo", "見ました", "見た", "register");
     }
@@ -9671,7 +9713,12 @@ mod tests {
             ),
             "から must stay Correct on もらう/借りる/習う source blanks"
         );
-        assert_seed_correct("te-kureru", "てくれました", &["てくれました"]);
+        assert_seed_correct(
+            "te-kureru",
+            "てくれました",
+            &["てくれました", "て呉れました"],
+        );
+        assert_seed_correct("te-kureru", "てくれた", &["てくれた", "て呉れた"]);
         assert_seed_correct(
             "te-ageru-morau",
             "てもらいました",
