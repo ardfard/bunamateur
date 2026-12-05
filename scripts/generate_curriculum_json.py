@@ -134,7 +134,7 @@ UNITS: list[dict] = [
     ["kadouka", "〜か / 〜かどうか", "Questions inside sentences: 何時か分からない", "ka-question,plain-past", "keep"],
   ], "contrasts": ["contrast-intention: つもり vs (よ)うと思う vs 予定", "contrast-koto-ni-suru-naru: ことにする vs ことになる"], "dojo": "Volitional form", "reading": "An email about weekend plans" },
   { "n": 14, "level": "N4", "title": "Conditions", "goal": "The four conditionals, regret, hope and even-if.", "points": [
-    ["to-conditional", "〜と (whenever)", "Automatic results; directions", "plain-nonpast", "new"],
+    ["to-conditional", "〜と (whenever)", "Automatic results; directions", "plain-nonpast", "keep"],
     ["tara-conditional", "〜たら", "If / when; the widest conditional", "plain-past", "keep"],
     ["ba-conditional", "〜ば", "If (hypothetical, general condition)", "plain-nonpast", "keep"],
     ["ba-ii", "〜ばいい / どうしたらいいですか", "Advice with ばいい, and asking what one should do: どうしたらいいですか", "ba-conditional,tara-conditional", "new"],
@@ -265,6 +265,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-giving": "keep",
     "contrast-intention": "keep",
     "contrast-koto-ni-suru-naru": "keep",
+    "contrast-conditionals": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

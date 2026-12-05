@@ -414,7 +414,7 @@ mod tests {
         assert_eq!(order.len(), 216);
 
         let seeded = seeded_from_catalog();
-        assert_eq!(seeded.len(), 146);
+        assert_eq!(seeded.len(), 148);
 
         validate_curriculum(&curriculum, &seeded).unwrap_or_else(|errs| {
             panic!(
@@ -424,11 +424,11 @@ mod tests {
         });
 
         let existing = curriculum.existing_points();
-        assert_eq!(existing.len(), 140);
+        assert_eq!(existing.len(), 142);
         assert_eq!(curriculum.sketch_existing_slugs().len(), 6);
         assert_eq!(
             existing.len() + curriculum.sketch_existing_slugs().len(),
-            146
+            148
         );
     }
 

@@ -174,13 +174,13 @@
     },
     {
       "speaker": "A",
-      "ruby": "[雨|あめ]が[降|ふ]ったらどうしますか。",
-      "english": "What will you do if it rains?"
+      "ruby": "[雨|あめ]が[降|ふ]ったら[行|い]きません。",
+      "english": "If it rains, I won't go."
     },
     {
       "speaker": "B",
-      "ruby": "[雨|あめ]が[降|ふ]ったら[行|い]きません。[行|い]くなら[早|はや]く[出|で]てくださいね。",
-      "english": "If it rains, I won't go. If you are going, please leave early."
+      "ruby": "[行|い]くなら[早|はや]く[出|で]てくださいね。",
+      "english": "If you are going, please leave early."
     }
   ],
   "checks": [
