@@ -235,7 +235,7 @@
       "options": [
         "友達から本をあげました",
         "友達に本をあげました",
-        "友達が本をあげました"
+        "友達で本をあげました"
       ],
       "answer_idx": 1,
       "why": "Double を is wrong. Use 友達に本をあげました. から cannot mark the receiver."
