@@ -859,7 +859,7 @@ pub fn match_pattern_against_analysis(
 
     // Unit 13: volitional / (よ)うと思う / 予定 — before generic substring / reading matches.
     if VOLITIONAL_PATTERNS.contains(&cleaned) || VOLITIONAL_PATTERNS.contains(&pat_norm.as_str()) {
-        return match_volitional_plain(cleaned, plain_text, tokens);
+        return match_volitional_plain(cleaned, tokens);
     }
     if YOU_TO_OMOU_PATTERNS.contains(&cleaned) || YOU_TO_OMOU_PATTERNS.contains(&pat_norm.as_str())
     {
@@ -4246,6 +4246,10 @@ fn volitional_excluded_surface(surf: &str) -> bool {
         || surf.starts_with("出来よう")
 }
 
+fn volitional_excluded_lemma(lemma: &str) -> bool {
+    matches!(lemma, "できる" | "出来る" | "思う" | "おもう")
+}
+
 fn volitional_followed_by_to_omou_or_to_suru(tokens: &[AnalyzedToken], idx: usize) -> bool {
     if tokens.get(idx + 1).is_none_or(|n| n.surface != "と") {
         return false;
@@ -4267,11 +4271,38 @@ fn volitional_followed_by_to_omou_or_to_suru(tokens: &[AnalyzedToken], idx: usiz
     })
 }
 
+/// しようがない / しょうがない — fixed "can't be helped", not invitation.
+fn volitional_followed_by_ga_nai(tokens: &[AnalyzedToken], idx: usize) -> bool {
+    tokens.get(idx + 1).is_some_and(|n| n.surface == "が")
+        && tokens.get(idx + 2).is_some_and(|n| {
+            n.surface == "ない"
+                || n.surface == "無い"
+                || n.lemma == "ない"
+                || n.surface.starts_with("ない")
+                || n.surface.starts_with("ありませ")
+        })
+}
+
+/// みようじ (名字) — analyzer may split みよう|じ; reject kana continuation.
+fn volitional_has_kana_continuation(tokens: &[AnalyzedToken], idx: usize) -> bool {
+    tokens.get(idx + 1).is_some_and(|n| {
+        n.pos == "other"
+            && !n.surface.is_empty()
+            && n.surface.chars().all(|c| is_kana(c) || c == 'ー')
+    })
+}
+
+fn is_volitional_stem_token(tok: &AnalyzedToken) -> bool {
+    tok.pos == "verb"
+        || tok.pos == "noun"
+        || (tok.pos == "other" && tok.surface.chars().any(is_kanji))
+}
+
 /// Plain volitional verb — not ましょう, not before と思う, not ようだ/ように / ようとする.
 /// Generic: any volitional-glossed verb token (見よう / 寝よう / 頑張ろう / …),
-/// excluding potential できる (できようはずがない) and odd 思おう.
-/// Surface fallback covers Sudachi splits like 会+お+う → 会おう.
-fn match_volitional_plain(_cleaned: &str, plain_text: &str, tokens: &[AnalyzedToken]) -> Option<String> {
+/// excluding potential できる/出来る (できよう/出来ようはずがない) and odd 思おう.
+/// Boundary-safe joined fallback covers Sudachi splits like 会+お+う → 会おう only.
+fn match_volitional_plain(_cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
     for (idx, tok) in tokens.iter().enumerate() {
         if tok.pos != "verb" || !token_has_volitional_gloss(tok) {
             continue;
@@ -4280,73 +4311,87 @@ fn match_volitional_plain(_cleaned: &str, plain_text: &str, tokens: &[AnalyzedTo
             continue;
         }
         let surf = tok.surface.as_str();
-        // Literary / non-usable potential volitional — never tag.
-        if tok.lemma == "できる"
+        if volitional_excluded_lemma(tok.lemma.as_str())
             || volitional_excluded_surface(surf)
             || surf == "出来る"
+            || surf == "できる"
         {
             continue;
         }
-        // Odd 思う volitional is not taught as invitation/resolve.
-        if tok.lemma == "思う" || tok.lemma == "おもう" {
-            continue;
-        }
-        if volitional_followed_by_to_omou_or_to_suru(tokens, idx) {
+        if volitional_followed_by_to_omou_or_to_suru(tokens, idx)
+            || volitional_followed_by_ga_nai(tokens, idx)
+            || volitional_has_kana_continuation(tokens, idx)
+        {
             continue;
         }
         return Some(tok.surface.clone());
     }
 
-    // Fallback: join surfaces so mis-tokenized godan volitionals (会+お+う) still hit
-    // when listed in VOLITIONAL_PATTERNS. Skip できよう / 思おう and と思う / とする tails.
-    let joined: String = tokens
+    // Fallback for mis-tokenized godan volitionals (会+お+う): join non-punct surfaces,
+    // but only accept spans that start and end on token boundaries and begin with a
+    // verb/stem. No raw plain_text substring search (avoids 来よう⊂出来よう, みよう⊂みようじ).
+    let content: Vec<(usize, &AnalyzedToken)> = tokens
         .iter()
-        .filter(|t| t.pos != "punctuation")
-        .map(|t| t.surface.as_str())
+        .enumerate()
+        .filter(|(_, t)| t.pos != "punctuation")
         .collect();
+    let joined: String = content.iter().map(|(_, t)| t.surface.as_str()).collect();
     for pat in VOLITIONAL_PATTERNS {
         if volitional_excluded_surface(pat) {
             continue;
         }
-        if let Some(at) = joined.find(pat) {
-            // Map pattern start to token index by walking joined surfaces.
+        let mut search_from = 0usize;
+        while let Some(rel) = joined[search_from..].find(pat) {
+            let at = search_from + rel;
+            let end_at = at + pat.len();
+            // Map byte offsets → content indices; require exact token boundaries.
             let mut cursor = 0usize;
-            let mut end_idx = None;
-            for (i, tok) in tokens.iter().enumerate() {
-                if tok.pos == "punctuation" {
-                    continue;
-                }
+            let mut start_ci = None;
+            let mut end_ci = None;
+            for (ci, (_, tok)) in content.iter().enumerate() {
                 let next = cursor + tok.surface.len();
-                if at + pat.len() <= next {
-                    end_idx = Some(i);
+                if start_ci.is_none() && at == cursor {
+                    start_ci = Some(ci);
+                }
+                if end_at == next {
+                    end_ci = Some(ci);
+                    break;
+                }
+                if at < next && start_ci.is_none() {
+                    // Mid-token start (e.g. 来よう inside 出来よう).
                     break;
                 }
                 cursor = next;
             }
-            if let Some(end) = end_idx {
-                if volitional_followed_by_to_omou_or_to_suru(tokens, end) {
-                    continue;
-                }
-                // Also reject when the span is only the polite ましょう host (no gloss path).
-                if tokens
-                    .get(end)
-                    .is_some_and(token_has_polite_volitional_gloss)
-                {
-                    continue;
-                }
-                return Some((*pat).to_string());
+            // Advance by one Unicode scalar so UTF-8 multibyte stems stay aligned.
+            search_from = at + joined[at..]
+                .chars()
+                .next()
+                .map(|c| c.len_utf8())
+                .unwrap_or(1);
+            let (Some(start_ci), Some(end_ci)) = (start_ci, end_ci) else {
+                continue;
+            };
+            let start_tok = content[start_ci].1;
+            let end_tok_idx = content[end_ci].0;
+            if !is_volitional_stem_token(start_tok) {
+                continue;
             }
-            continue;
-        }
-        if let Some(at) = plain_text.find(pat) {
-            // plain_text hit (e.g. kana) — reject known non-volitional environments
-            let after = &plain_text[at + pat.len()..];
-            if after.starts_with("と思う")
-                || after.starts_with("とおも")
-                || after.starts_with("とは思")
-                || after.starts_with("とする")
-                || after.starts_with("とした")
-                || after.starts_with("として")
+            // Single-token hit must actually be a verb (not a noun that happens to match).
+            if start_ci == end_ci && start_tok.pos != "verb" {
+                continue;
+            }
+            if token_has_polite_volitional_gloss(content[end_ci].1) {
+                continue;
+            }
+            if volitional_followed_by_to_omou_or_to_suru(tokens, end_tok_idx)
+                || volitional_followed_by_ga_nai(tokens, end_tok_idx)
+                || volitional_has_kana_continuation(tokens, end_tok_idx)
+            {
+                continue;
+            }
+            if volitional_excluded_lemma(start_tok.lemma.as_str())
+                || volitional_excluded_surface(start_tok.surface.as_str())
             {
                 continue;
             }
@@ -12409,11 +12454,13 @@ mod tests {
             "みんなで頑張ろう。",
             "きょうはえいがをみよう。",
             "🙂今日は早く寝よう！",
+            "窓を開けよう。",
+            "一緒に出かけよう。",
         ] {
             hit("volitional", text);
         }
         // must NOT tag ましょう / ようだ / ように / ようと思う / ようとする /
-        // literary できよう / greetings
+        // literary できよう/出来よう / set phrases / greetings / false substrings
         for text in [
             "行きましょう。",
             "雨のようだ。",
@@ -12424,6 +12471,9 @@ mod tests {
             "食べようとしたら、電話が鳴った。",
             "寝ようとする。",
             "できようはずがない。",
+            "出来ようはずがない。",
+            "しようがない。",
+            "みようじを書いてください。",
             "ありがとう。",
             "おはよう。",
         ] {
@@ -12431,6 +12481,7 @@ mod tests {
         }
         hit("volitional", "待とう。");
         hit("volitional", "駅で少し待とう。");
+        hit("volitional", "宿題をしよう。");
 
         // you-to-omou hits
         for text in [
@@ -13105,3 +13156,5 @@ mod tests {
         }
     }
 }
+
+
