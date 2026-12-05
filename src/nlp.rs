@@ -5448,7 +5448,8 @@ fn to_ii_hope_continuation(tokens: &[AnalyzedToken], after: usize) -> bool {
     false
 }
 
-/// Permission tails that steal ても from even-if: いい / よろしい / 大丈夫 / かまわない.
+/// Permission tails that steal ても from even-if: いい / よろしい / 大丈夫 / かまわない /
+/// past permission よかった(です) (行かなくてもよかった / 来てもよかったです).
 fn te_mo_permission_continuation(tokens: &[AnalyzedToken], after: usize) -> bool {
     let Some(n) = tokens.get(after) else {
         return false;
@@ -5461,6 +5462,8 @@ fn te_mo_permission_continuation(tokens: &[AnalyzedToken], after: usize) -> bool
         || s == "良い"
         || s.starts_with("良い")
         || s.starts_with("よろしい")
+        || s.starts_with("よかった")
+        || s.starts_with("良かった")
     {
         return true;
     }
@@ -14511,9 +14514,11 @@ mod tests {
             "相談したらどう?",
             "行ってみたらどうですか。",
             "医者に行ったらいかがですか。",
+            "医者に行ったらどうでしょう。",
             "😀休んだらどうですか。",
             "😀行ってみたらどうですか。",
             "😀医者に行ったらいかがですか。",
+            "😀医者に行ったらどうでしょう。",
         ] {
             gate_hit("〈tara-dou〉", text);
         }
@@ -14536,8 +14541,12 @@ mod tests {
         miss_tara("😀休んだらどうですか。");
         miss_tara("相談したらどう?");
         miss_tara("医者に行ったらいかがですか。");
+        miss_tara("😀医者に行ったらいかがですか。");
+        miss_tara("医者に行ったらどうでしょう。");
         miss_tara("どうしたらいいですか。");
         miss_tara("😀どうしたらいいですか。");
+        miss_tara("行ったらいいよ。");
+        miss_tara("😀行ったらいいよ。");
 
         // --- ba-yokatta hits ---
         for text in [
@@ -14582,40 +14591,62 @@ mod tests {
         }
 
         // --- te-mo-even-if hits ---
-        // Verb/い-adj て・で hosts, plus na-adj + でも (noun + でも dropped to
-        // avoid お茶でも飲みませんか / 電車でも行けます / 誰でもできます).
+        // Verb/い-adj て・で hosts, plus na-adj + でも (noun + でも dropped).
         for text in [
             "雨が降っても行きます。",
             "高くても買います。",
+            "読んでもわかりません。",
             "静かでも聞こえる。",
-            "暇でも勉強します。",
-            "時間がなくてもやります。",
             "😀雨が降っても行きます。",
+            "😀高くても買います。",
+            "😀読んでもわかりません。",
             "😀静かでも聞こえる。",
-            "😀暇でも勉強します。",
         ] {
             gate_hit("〈te-mo-even-if〉", text);
         }
-        // Permission / soft permission — even-if must miss.
+        // Permission / soft permission / past permission — even-if must miss.
         for text in [
             "行ってもいいです。",
             "食べても大丈夫です。",
             "食べてもかまわない。",
             "食べてもよろしいですか。",
+            "行かなくてもよかった。",
+            "出さなくてもよかったです。",
+            "来てもよかったです。",
             "😀行ってもいいです。",
             "😀食べてもよろしいですか。",
+            "😀行かなくてもよかった。",
+            "😀出さなくてもよかったです。",
+            "😀来てもよかったです。",
         ] {
             gate_miss("〈te-mo-even-if〉", text);
         }
         // Noun/pronoun + でも offer / means / free-choice — not concessive even-if.
         for text in [
             "お茶でも飲みませんか。",
+            "コーヒーでも飲みましょう。",
+            "コーヒーでも飲みに行こう。",
             "東京でも雨が降っています。",
-            "誰でもできます。",
             "電車でも行けます。",
+            "日曜日でも開いています。",
+            "休みでも働きます。",
+            "雨の日でも行きます。",
+            "誰でもできます。",
+            "子供でも分かる。",
+            "家でも勉強しますか。",
+            "何でも食べます。",
             "😀お茶でも飲みませんか。",
-            "😀誰でもできます。",
+            "😀コーヒーでも飲みましょう。",
+            "😀コーヒーでも飲みに行こう。",
+            "😀東京でも雨が降っています。",
             "😀電車でも行けます。",
+            "😀日曜日でも開いています。",
+            "😀休みでも働きます。",
+            "😀雨の日でも行きます。",
+            "😀誰でもできます。",
+            "😀子供でも分かる。",
+            "😀家でも勉強しますか。",
+            "😀何でも食べます。",
         ] {
             gate_miss("〈te-mo-even-if〉", text);
         }
@@ -14631,13 +14662,15 @@ mod tests {
         ] {
             gate_hit("〈baai-wa〉", text);
         }
-        // Bare / decoy ばあい without host particle context; による is not に.
+        // Bare / decoy ばあい without host particle context; による/により is not に.
         for text in [
             "場合。",
             "ばあい。",
             "時と場合による。",
+            "時と場合によります。",
             "😀場合。",
             "😀時と場合による。",
+            "😀時と場合によります。",
         ] {
             gate_miss("〈baai-wa〉", text);
         }

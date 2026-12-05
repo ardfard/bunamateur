@@ -76,9 +76,9 @@
       "why": "む-verb past is 休んだ → 休んだら, not ×休みたら."
     },
     {
-      "wrong_ruby": "どうしたらいいですか。[医者|いしゃ]に[行|い]ったらどうですか。(Meaning: asking what I should do, said to myself as the only line.)",
-      "right_ruby": "どうしたらいいですか。",
-      "why": "たらどうですか suggests to the listener. To ask what you should do, use どうしたらいいですか / どうすればいいですか."
+      "wrong_ruby": "[医者|いしゃ]に[行|い]きったらどうですか。",
+      "right_ruby": "[医者|いしゃ]に[行|い]ったらどうですか。",
+      "why": "たら attaches to た-form 行った, not ×行きった."
     }
   ],
   "contrasts": [

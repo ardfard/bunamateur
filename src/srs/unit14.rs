@@ -485,6 +485,11 @@ fn is_malformed_conditional(built: &str) -> bool {
         return false;
     }
 
+    // Doubled onbin before たら: ×行っったら / ×飲んんだら.
+    if s.contains("っったら") || s.contains("んんだら") {
+        return true;
+    }
+
     // い-adj + ければ without dropping い: ×安いければ / ×いければ (よければ stem is よ).
     if let Some(stem) = s.strip_suffix("ければ")
         && stem.ends_with('い')
@@ -550,17 +555,14 @@ fn is_malformed_conditional(built: &str) -> bool {
     false
 }
 
-/// た/だ-form host for たら* suffix fills (…っ / …ん / …い / …し / ichidan stem).
+/// た/だ-form host for たら* suffix fills (…っ / …ん / …い / …し).
+/// Ichidan blanks (食べ+たら) are accepted as full-form answers, not via this stem check —
+/// e-row stems like 行け also form ichidan 行ける and must not count as たら hosts.
 fn looks_like_tara_compatible_host(host: &str) -> bool {
-    let h = strip_question_tail(host);
-    if h.is_empty() {
-        return false;
-    }
-    if matches!(last_char(h), Some('っ' | 'ん' | 'い' | 'し')) {
-        return true;
-    }
-    // Ichidan past stem: 食べ+たら, 開け+たら (dict is stem+る).
-    is_ichidan_verb_dict(&format!("{h}る"))
+    matches!(
+        last_char(strip_question_tail(host)),
+        Some('っ' | 'ん' | 'い' | 'し')
+    )
 }
 
 /// E-row host for ば* suffix fills (聞け+ばいい, 行け+ばよかった).
@@ -1141,6 +1143,20 @@ fn is_extra_formation_pair(norm_in: &str, targets: &[String]) -> bool {
         ("きれば", "来れば"),
         ("これば", "くれば"),
         ("これば", "来れば"),
+        ("行きっても", "行っても"),
+        ("いきっても", "いっても"),
+        ("高いても", "高くても"),
+        ("たかいても", "たかくても"),
+        ("しっても", "しても"),
+        ("こても", "来ても"),
+        ("こても", "きても"),
+        ("行きったらどうですか", "行ったらどうですか"),
+        ("いきったらどうですか", "いったらどうですか"),
+        ("行きったらどうです", "行ったらどうです"),
+        ("行っったら", "行ったら"),
+        ("いっったら", "いったら"),
+        ("飲んんだら", "飲んだら"),
+        ("のんんだら", "のんだら"),
         // Part 2 formation slips (行くばいい / 行くたらどう / 雨場合は / …) live in
         // is_part2_formation_error — keep only これば/きれば host pairs here.
     ];
@@ -2046,6 +2062,19 @@ fn looks_like_dou_shitara_ii(s: &str) -> bool {
     s.contains("どうしたらいい")
 }
 
+fn looks_like_dou_sureba_ii(s: &str) -> bool {
+    let s = strip_question_tail(s);
+    s.contains("どうすればいい")
+}
+
+fn looks_like_te_ite_mo(s: &str) -> bool {
+    let s = strip_question_tail(s);
+    s == "ていても"
+        || s == "でいても"
+        || s.ends_with("ていても")
+        || s.ends_with("でいても")
+}
+
 fn looks_like_tara_yokatta(s: &str) -> bool {
     let s = strip_question_tail(s);
     s.ends_with("たらよかったです")
@@ -2119,13 +2148,16 @@ fn is_part2_formation_error(norm_in: &str, targets: &[String], jp_before: &str) 
         }
     }
 
-    // たらどう: dictionary + たらどう (×行くたらどうですか).
+    // たらどう: dictionary / masu-stem + たらどう (×行くたらどう / ×行きったらどう).
     if let Some(host) = surf
         .strip_suffix("たらどうです")
         .or_else(|| surf.strip_suffix("たらどう"))
         .filter(|h| !h.is_empty())
         && targets_want_tara_dou(targets)
-        && looks_like_dict_verb_host(host)
+        && (looks_like_dict_verb_host(host)
+            || looks_like_masu_stem_tara_host(host)
+            || (host.ends_with('っ')
+                && looks_like_masu_stem_tara_host(host.trim_end_matches('っ'))))
     {
         return true;
     }
@@ -2146,10 +2178,27 @@ fn is_part2_formation_error(norm_in: &str, targets: &[String], jp_before: &str) 
         return true;
     }
 
-    // ても even-if: dictionary + ても; い-adj + でも; な-adj + ても.
+    // ても even-if: dictionary + ても; い-adj + でも; な-adj + ても;
+    // masu-stem / geminate / wrong kuru (×行きっても / ×高いても / ×しっても / ×こても).
     if targets_want_te_mo_even_if(targets) {
         if let Some(host) = surf.strip_suffix("ても").filter(|h| !h.is_empty()) {
             if looks_like_dict_verb_host(host) || is_na_adjective_dict(host) {
+                return true;
+            }
+            if host.ends_with('い') && !host.ends_with("ない") && !is_na_adjective_dict(host) {
+                return true;
+            }
+            if host == "こ" {
+                return true;
+            }
+            if let Some(before_tsu) = host.strip_suffix('っ')
+                && (looks_like_masu_stem_tara_host(before_tsu)
+                    || before_tsu == "し"
+                    || before_tsu.ends_with('し'))
+            {
+                return true;
+            }
+            if looks_like_masu_stem_tara_host(host) {
                 return true;
             }
         }
@@ -2211,6 +2260,8 @@ fn strip_tara_dou_family(s: &str) -> Option<&str> {
         .or_else(|| s.strip_suffix("だらどうですか"))
         .or_else(|| s.strip_suffix("たらどうです"))
         .or_else(|| s.strip_suffix("だらどうです"))
+        .or_else(|| s.strip_suffix("たらどうかな"))
+        .or_else(|| s.strip_suffix("だらどうかな"))
         .or_else(|| s.strip_suffix("たらどう"))
         .or_else(|| s.strip_suffix("だらどう"))
 }
@@ -2228,6 +2279,8 @@ fn is_tara_dou_register_variant(s: &str, targets: &[String]) -> bool {
             | "だらどうでしょう"
             | "たらいかがです"
             | "だらいかがです"
+            | "たらどうかな"
+            | "だらどうかな"
     ) {
         return true;
     }
@@ -2282,6 +2335,57 @@ fn try_part2_contrast_near_miss(
             "Almost! Right suggestion — casual たらどう / でしょうか / いかがですか are register variants of たらどうですか."
                 .into(),
             "register",
+        ));
+    }
+
+    // ばいいですよ soft particle register on ばいいです.
+    if (targets_want_ba_ii(targets) || grammar_slug == "ba-ii")
+        && (s.ends_with("ばいいですよ") || s == "ばいいですよ" || s == "ればいいですよ")
+    {
+        let base = s.strip_suffix('よ').unwrap_or(s);
+        if targets.iter().any(|t| {
+            let tt = strip_question_tail(t);
+            tt == base || tt == "ばいいです" || tt == "ればいいです" || tt.ends_with("ばいいです")
+        }) {
+            return Some((
+                "Almost! Right grammar, wrong register — trailing よ softens advice; this card cues ばいいです."
+                    .into(),
+                "register",
+            ));
+        }
+    }
+
+    // どうすればいい ↔ どうしたらいい (both ask-forms).
+    if targets_want_ba_ii(targets) || grammar_slug == "ba-ii" {
+        if looks_like_dou_sureba_ii(s)
+            && targets.iter().any(|t| looks_like_dou_shitara_ii(strip_question_tail(t)))
+        {
+            return Some((
+                "Almost! どうすればいいですか and どうしたらいいですか both ask what to do — this card cues one route."
+                    .into(),
+                "synonym",
+            ));
+        }
+        if looks_like_dou_shitara_ii(s)
+            && targets.iter().any(|t| looks_like_dou_sureba_ii(strip_question_tail(t)))
+        {
+            return Some((
+                "Almost! どうしたらいいですか and どうすればいいですか both ask what to do — this card cues one route."
+                    .into(),
+                "synonym",
+            ));
+        }
+    }
+
+    // 疲れていても progressive concession on even-if ても.
+    if (targets_want_te_mo_even_if(targets) || grammar_slug == "te-mo-even-if")
+        && looks_like_te_ite_mo(s)
+        && part2_contrast_stem_ok(s, jp_before)
+    {
+        return Some((
+            "Almost! ていても is progressive concession; this card wants plain even-if ても."
+                .into(),
+            "synonym",
         ));
     }
 

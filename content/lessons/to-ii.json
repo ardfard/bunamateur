@@ -21,7 +21,7 @@
       [
         "Noun / な-adjective",
         "N / な-adj + だといいですね",
-        "[晴|は]れだといいですね / [静|しず]かだといいですね"
+        "[日曜日|にちようび]だといいですね / [静|しず]かだといいですね"
       ],
       [
         "Negative hope",
@@ -162,8 +162,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "[日曜日|にちようび]だといいのに…。",
-      "english": "If only it were Sunday…"
+      "ruby": "[暖|あたた]かいといいですね。",
+      "english": "I hope it's warm."
     }
   ],
   "checks": [

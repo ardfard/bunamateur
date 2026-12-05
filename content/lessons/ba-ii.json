@@ -55,7 +55,7 @@
       "label": "Negative advice shape",
       "body": "なければいい for \"it'd be better not to…\" (light).",
       "example_ruby": "[無理|むり]をしなければいいですよ。",
-      "example_en": "You don't need to push yourself."
+      "example_en": "It's fine as long as you don't overdo it."
     }
   ],
   "register_context": "ばいいですよ is friendly polite advice. Casual: [行|い]けばいいよ. Asking: どうすればいいですか / どうしたらいいですか are everyday. Save ばよかった for regret and といいですね for hope.",
@@ -152,7 +152,7 @@
     },
     {
       "ruby": "[無理|むり]をしなければいいですよ。",
-      "english": "You don't need to push yourself.",
+      "english": "It's fine as long as you don't overdo it.",
       "note": "なければいい"
     },
     {
@@ -189,8 +189,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "はい。[医者|いしゃ]に[相談|そうだん]すればいいです。",
-      "english": "Yes. You should talk to a doctor."
+      "ruby": "そうですね。でも、まず[医者|いしゃ]に[相談|そうだん]すればいいですよ。",
+      "english": "Yes. But first, you should talk to a doctor."
     }
   ],
   "checks": [
