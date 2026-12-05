@@ -1,0 +1,255 @@
+{
+  "meaning": "〜てあげる / 〜てもらう",
+  "gist": "V-て + あげる means I / my side do a favor for someone: [弟|おとうと]の[宿題|しゅくだい]を[手伝|てつだ]ってあげました. V-て + もらう means I / my side receive a favor, and the doer takes に: [友達|ともだち]に[写真|しゃしん]を[撮|と]ってもらいました. Same viewpoint rules as あげる / もらう, but for actions.",
+  "formation": {
+    "columns": [
+      "Pattern",
+      "Role of に",
+      "Example"
+    ],
+    "rows": [
+      [
+        "V-て + あげる",
+        "beneficiary (when the verb takes person に)",
+        "[妹|いもうと]にケーキを[作|つく]ってあげました"
+      ],
+      [
+        "V-て + あげる",
+        "other case frames stay with the main verb",
+        "[弟|おとうと]の[宿題|しゅくだい]を[手伝|てつだ]ってあげました"
+      ],
+      [
+        "V-て + もらう",
+        "doer of the favor takes に",
+        "[先生|せんせい]に[作文|さくぶん]を[直|なお]してもらいました"
+      ],
+      [
+        "Transfer verbs + てもらう",
+        "に or から for the doer",
+        "[友達|ともだち]に[道|みち]を[教|おし]えてもらった / [友達|ともだち]から[荷物|にもつ]を[送|おく]ってもらった"
+      ]
+    ],
+    "note": "てあげる to a superior ([先生|せんせい]、[持|も]ってあげます) can sound condescending — offer [持|も]ちましょうか instead. てもらう + が on the doer ([友達|ともだち]が[手伝|てつだ]ってもらった) means the friend received help; it is grammatical but a different meaning. For non-transfer doers ([撮|と]る, [直|なお]す, [手伝|てつだ]う, [作|つく]る), use に — not から."
+  },
+  "explanation": "てあげる and てもらう wrap a favor around the て-form. てあげる: I / my side do something for someone — [妹|いもうと]にケーキを[作|つく]ってあげました, [友達|ともだち]に[駅|えき]までの[道|みち]を[教|おし]えてあげました. The person marker follows the main verb: [作|つく]る can take beneficiary に, while [手伝|てつだ]う often takes Nの / Nを ([弟|おとうと]の[宿題|しゅくだい]を[手伝|てつだ]ってあげました). てもらう: I / my side receive the favor, and the doer takes に — [友達|ともだち]に[写真|しゃしん]を[撮|と]ってもらいました. から with てもらう only fits transfer-like verbs ([教|おし]えてもらう, [荷物|にもつ]を[送|おく]ってもらう \"have someone send a package\"); with [撮|と]る / [直|なお]す / [手伝|てつだ]う / [作|つく]る, から is wrong. Saying 〜てあげる to a superior's face can sound condescending; use other phrasing such as [持|も]ちましょうか instead.",
+  "senses": [
+    {
+      "label": "てあげる — I do a favor",
+      "body": "V-て + あげる: my side helps or does something for someone else.",
+      "example_ruby": "[弟|おとうと]の[宿題|しゅくだい]を[手伝|てつだ]ってあげました。",
+      "example_en": "I helped my little brother with his homework."
+    },
+    {
+      "label": "てもらう — I get a favor",
+      "body": "V-て + もらう: my side receives the action; the doer takes に.",
+      "example_ruby": "[友達|ともだち]に[写真|しゃしん]を[撮|と]ってもらいました。",
+      "example_en": "I had my friend take a photo (for me)."
+    },
+    {
+      "label": "Teacher / parent as doer",
+      "body": "てもらう is natural when a superior or parent does something for you.",
+      "example_ruby": "[先生|せんせい]に[作文|さくぶん]を[直|なお]してもらいました。",
+      "example_en": "I had the teacher correct my composition."
+    },
+    {
+      "label": "Social note on てあげる",
+      "body": "てあげる to a superior can sound condescending; offer 〜ましょうか instead.",
+      "example_ruby": "[荷物|にもつ]を[持|も]ちましょうか。",
+      "example_en": "Shall I carry your bag? (safer than 持ってあげます to a teacher)"
+    }
+  ],
+  "register_context": "Polite: てあげました / てもらいました. Casual: てあげた / てもらった. Prefer てあげる among equals or toward juniors. Toward teachers and seniors, てもらう (I received help) or ましょうか (offer) usually sounds better than announcing てあげます.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[友達|ともだち]が[私|わたし]に[道|みち]を[教|おし]えてあげました。",
+      "right_ruby": "[友達|ともだち]が[道|みち]を[教|おし]えてくれました。",
+      "why": "Someone doing a favor toward me uses てくれる, not てあげる."
+    },
+    {
+      "wrong_ruby": "[友達|ともだち]から[写真|しゃしん]を[撮|と]ってもらいました。",
+      "right_ruby": "[友達|ともだち]に[写真|しゃしん]を[撮|と]ってもらいました。",
+      "why": "撮る is not a transfer verb here. The doer of てもらう takes に, not から."
+    },
+    {
+      "wrong_ruby": "[書|か]きてあげました。",
+      "right_ruby": "[書|か]いてあげました。",
+      "why": "Wrong te-form. 書く → 書いて, then あげました."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "contrast-giving",
+      "label": "Favor triad",
+      "summary": "てあげる / てくれる / てもらう follow the same viewpoint as the thing verbs.",
+      "ex_a_ruby": "[私|わたし]は[友達|ともだち]に[傘|かさ]を[貸|か]してあげました。",
+      "ex_a_en": "I lent my friend an umbrella.",
+      "ex_b_ruby": "[私|わたし]は[友達|ともだち]に[傘|かさ]を[貸|か]してもらいました。",
+      "ex_b_en": "I had my friend lend me an umbrella."
+    },
+    {
+      "other_slug": "te-kureru",
+      "label": "てあげる vs てくれる",
+      "summary": "てあげる is my side doing the favor. てくれる is someone doing it for me.",
+      "ex_a_ruby": "[妹|いもうと]にケーキを[作|つく]ってあげました。",
+      "ex_a_en": "I made a cake for my little sister.",
+      "ex_b_ruby": "[母|はは]がお[弁当|べんとう]を[作|つく]ってくれました。",
+      "ex_b_en": "Mom made a bento for me."
+    },
+    {
+      "other_slug": "ageru-kureru-morau",
+      "label": "Things vs て-favors",
+      "summary": "Bare あげる / もらう move things. てあげる / てもらう wrap actions.",
+      "ex_a_ruby": "[友達|ともだち]に[本|ほん]をあげました。",
+      "ex_a_en": "I gave my friend a book.",
+      "ex_b_ruby": "[友達|ともだち]に[道|みち]を[教|おし]えてあげました。",
+      "ex_b_en": "I showed my friend the way (as a favor)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[弟|おとうと]の[宿題|しゅくだい]を[手伝|てつだ]ってあげました。",
+      "english": "I helped my little brother with his homework.",
+      "note": "てあげる · 手伝う"
+    },
+    {
+      "ruby": "[妹|いもうと]にケーキを[作|つく]ってあげました。",
+      "english": "I made a cake for my little sister.",
+      "note": "てあげる · beneficiary に"
+    },
+    {
+      "ruby": "[友達|ともだち]に[駅|えき]までの[道|みち]を[教|おし]えてあげました。",
+      "english": "I showed my friend the way to the station.",
+      "note": "てあげる · 教える"
+    },
+    {
+      "ruby": "[友達|ともだち]に[写真|しゃしん]を[撮|と]ってもらいました。",
+      "english": "I had my friend take a photo.",
+      "note": "てもらう · doer に"
+    },
+    {
+      "ruby": "[先生|せんせい]に[作文|さくぶん]を[直|なお]してもらいました。",
+      "english": "I had the teacher correct my composition.",
+      "note": "てもらう · 直す"
+    },
+    {
+      "ruby": "[父|ちち]に[駅|えき]まで[送|おく]ってもらいました。",
+      "english": "I had my father drive me to the station.",
+      "note": "てもらう · 送る"
+    },
+    {
+      "ruby": "[姉|あね]に[荷物|にもつ]を[持|も]ってもらいました。",
+      "english": "I had my older sister carry the bags.",
+      "note": "てもらう"
+    },
+    {
+      "ruby": "[友達|ともだち]に[日本語|にほんご]を[教|おし]えてもらっています。",
+      "english": "I am having a friend teach me Japanese.",
+      "note": "てもらう · habitual"
+    },
+    {
+      "ruby": "[隣|となり]の[人|ひと]に[窓|まど]を[閉|し]めてもらった。",
+      "english": "I had the neighbor close the window.",
+      "note": "casual past"
+    },
+    {
+      "ruby": "[荷物|にもつ]を[持|も]ちましょうか。",
+      "english": "Shall I carry your bag?",
+      "note": "safer offer than てあげます to a superior"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[昨日|きのう]、[弟|おとうと]の[宿題|しゅくだい]を[手伝|てつだ]ってあげたよ。",
+      "english": "Yesterday I helped my little brother with his homework."
+    },
+    {
+      "speaker": "B",
+      "ruby": "えらいね。[私|わたし]は[先生|せんせい]に[作文|さくぶん]を[直|なお]してもらった。",
+      "english": "Good for you. I had the teacher correct my composition."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[写真|しゃしん]はだれに[撮|と]ってもらったの？",
+      "english": "Who did you have take the photo?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[友達|ともだち]に[撮|と]ってもらった。[駅|えき]までは[父|ちち]に[送|おく]ってもらったよ。",
+      "english": "A friend took it. And Dad drove me to the station."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[弟|おとうと]の[宿題|しゅくだい]を[手伝|てつだ]って（　）。 (I did it for him)",
+      "options": [
+        "くれました",
+        "あげました",
+        "もらいました"
+      ],
+      "answer_idx": 1,
+      "why": "I do a favor for someone → てあげました."
+    },
+    {
+      "prompt": "[友達|ともだち]（　）[写真|しゃしん]を[撮|と]ってもらいました。",
+      "options": [
+        "から",
+        "を",
+        "に"
+      ],
+      "answer_idx": 2,
+      "why": "Non-transfer doer of てもらう takes に, not から."
+    },
+    {
+      "prompt": "[先生|せんせい]に[作文|さくぶん]を[直|なお]して（　）。 (I received the favor)",
+      "options": [
+        "あげました",
+        "もらいました",
+        "くれました"
+      ],
+      "answer_idx": 1,
+      "why": "I receive a favor → てもらいました."
+    },
+    {
+      "prompt": "Fix: [書|か]きてあげました。",
+      "options": [
+        "書いてあげました",
+        "書きてあげました",
+        "書くてあげました"
+      ],
+      "answer_idx": 0,
+      "why": "書く → 書いて + あげました."
+    },
+    {
+      "prompt": "[友達|ともだち]が[私|わたし]に[道|みち]を[教|おし]えて（　）。 (did it for me)",
+      "options": [
+        "あげました",
+        "もらいました",
+        "くれました"
+      ],
+      "answer_idx": 2,
+      "why": "Someone doing a favor toward me → てくれました (see てくれる)."
+    },
+    {
+      "prompt": "[妹|いもうと]にケーキを[作|つく]って（　）。 (I did it for her)",
+      "options": [
+        "もらいました",
+        "あげました",
+        "くれました"
+      ],
+      "answer_idx": 1,
+      "why": "I make a cake for my sister → てあげました."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ageru-kureru-morau",
+      "te-form"
+    ],
+    "next": [
+      "te-kureru",
+      "contrast-giving"
+    ]
+  },
+  "lesson_version": 2
+}

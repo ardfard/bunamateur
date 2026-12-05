@@ -635,7 +635,7 @@ pub fn match_pattern_against_analysis(
                 tokens
                     .get(idx.wrapping_sub(1))
                     .filter(|_| idx > 0)
-                    .is_some_and(&allowed_prev_predicate)
+                    .is_some_and(allowed_prev_predicate)
             } else {
                 false
             };
@@ -799,6 +799,20 @@ pub fn match_pattern_against_analysis(
     }
     if cleaned == "とか" {
         return match_toka_listing(tokens);
+    }
+
+    // Unit 12 giving / receiving / favors: plain あげる/くれる/もらう vs V-て favors.
+    // Favor patterns win; plain giving tags only when NOT after a verb て/で-form.
+    if TE_AGERU_MORAU_PATTERNS.contains(&cleaned)
+        || TE_AGERU_MORAU_PATTERNS.contains(&pat_norm.as_str())
+    {
+        return match_te_ageru_morau(cleaned, plain_text, tokens);
+    }
+    if TE_KURERU_PATTERNS.contains(&cleaned) || TE_KURERU_PATTERNS.contains(&pat_norm.as_str()) {
+        return match_te_kureru(cleaned, tokens);
+    }
+    if is_plain_giving_pattern(cleaned) || is_plain_giving_pattern(&pat_norm) {
+        return match_ageru_kureru_morau(cleaned, tokens);
     }
 
     // Unit 9 すぎる: excess auxiliary (verb/adj + すぎ) — not clock すぎ (三時すぎ) and
@@ -2029,6 +2043,83 @@ const POTENTIAL_PATTERNS: &[&str] = &[
     "れません",
 ];
 
+/// Seed `match_patterns` for `ageru-kureru-morau` (things; not after V-て).
+const AGERU_KURERU_MORAU_PATTERNS: &[&str] = &[
+    "あげました",
+    "くれました",
+    "もらいました",
+    "あげます",
+    "くれます",
+    "もらいます",
+    "あげる",
+    "くれる",
+    "もらう",
+    "あげた",
+    "くれた",
+    "もらった",
+    "あげない",
+    "くれない",
+    "もらわない",
+    "あげません",
+    "くれません",
+    "もらいません",
+    "あげませんでした",
+    "くれませんでした",
+    "もらいませんでした",
+    "あげなかった",
+    "くれなかった",
+    "もらわなかった",
+];
+
+/// Seed `match_patterns` for `te-ageru-morau` (V-てあげる / V-てもらう).
+const TE_AGERU_MORAU_PATTERNS: &[&str] = &[
+    "てあげる",
+    "てあげます",
+    "てあげた",
+    "てあげました",
+    "であげる",
+    "であげます",
+    "であげた",
+    "であげました",
+    "てあげて",
+    "であげて",
+    "てあげない",
+    "てあげません",
+    "てもらう",
+    "てもらいます",
+    "てもらった",
+    "てもらいました",
+    "でもらう",
+    "でもらいます",
+    "でもらった",
+    "でもらいました",
+    "てもらって",
+    "でもらって",
+    "てもらわない",
+    "てもらいません",
+];
+
+/// Seed `match_patterns` for `te-kureru` (V-てくれる).
+const TE_KURERU_PATTERNS: &[&str] = &[
+    "てくれる",
+    "てくれます",
+    "てくれた",
+    "てくれました",
+    "でくれる",
+    "でくれた",
+    "でくれました",
+    "てくれて",
+    "でくれて",
+    "てくれません",
+    "てくれない",
+    "てくれませんでした",
+    "てくれなかった",
+    "でくれません",
+    "でくれない",
+    "でくれませんでした",
+    "でくれなかった",
+];
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
     /// 降りそう / おいしそう / よさそう / 元気そう — looks like.
@@ -3060,6 +3151,565 @@ fn match_you_ni_naru(tokens: &[AnalyzedToken]) -> Option<String> {
         }
     }
     None
+}
+
+// ---------------------------------------------------------------------------
+// Unit 12 giving / receiving / favors: あげる・くれる・もらう / てあげる・てもらう / てくれる
+// ---------------------------------------------------------------------------
+
+/// Kana giving/receiving lemma only — kanji 上げる ("raise") and compounds stay out.
+fn giving_family_lemma(cleaned: &str) -> Option<&'static str> {
+    if cleaned.contains("もら") {
+        Some("もらう")
+    } else if cleaned.contains("くれ") {
+        Some("くれる")
+    } else if cleaned.contains("あげ") {
+        Some("あげる")
+    } else {
+        None
+    }
+}
+
+/// Plain giving patterns (seed list plus extra conjugations like あげて/くれて) that are
+/// not V-て favor patterns.
+fn is_plain_giving_pattern(cleaned: &str) -> bool {
+    if TE_AGERU_MORAU_PATTERNS.contains(&cleaned) || TE_KURERU_PATTERNS.contains(&cleaned) {
+        return false;
+    }
+    if AGERU_KURERU_MORAU_PATTERNS.contains(&cleaned) {
+        return true;
+    }
+    // Catch conjugations absent from the seed list (あげて, くれて, もらって, …)
+    // without stealing てあげる / でくれる favor patterns.
+    giving_family_lemma(cleaned).is_some()
+        && !cleaned.starts_with('て')
+        && !cleaned.starts_with('で')
+}
+
+/// Real もらう conjugations (もらう/もらい/もらっ/もらわ/もらえ/もらお) — not もらす or まもら….
+fn is_morau_conjugation_surface(surface: &str) -> bool {
+    let Some(rest) = surface.strip_prefix("もら") else {
+        return false;
+    };
+    rest.starts_with('う')
+        || rest.starts_with('い')
+        || rest.starts_with('っ')
+        || rest.starts_with('わ')
+        || rest.starts_with('え')
+        || rest.starts_with('お')
+}
+
+fn is_kana_giving_verb_token(tok: &AnalyzedToken, family: &str) -> bool {
+    if tok.pos != "verb" || tok.lemma != family {
+        return false;
+    }
+    if family == "もらう" {
+        return is_morau_conjugation_surface(&tok.surface)
+            || is_morau_conjugation_surface(&tok.reading);
+    }
+    true
+}
+
+fn giving_conjugation_matches_pattern(tok: &AnalyzedToken, pattern_verb: &str) -> bool {
+    let pat_norm = normalize_grammar_form(pattern_verb);
+    if tok.surface == pattern_verb
+        || (!tok.reading.is_empty() && tok.reading == pattern_verb)
+        || normalize_grammar_form(&tok.surface) == pat_norm
+        || (!tok.reading.is_empty() && normalize_grammar_form(&tok.reading) == pat_norm)
+    {
+        return true;
+    }
+    // Dictionary-form pattern matches any conjugation (てもらう ↔ てもらえます),
+    // mirroring Strategy 2 lemma-tail matching for favor auxiliaries.
+    pattern_verb == tok.lemma.as_str() || pat_norm == tok.lemma
+}
+
+fn is_kanji_char(c: char) -> bool {
+    ('\u{4e00}'..='\u{9fff}').contains(&c)
+}
+
+fn token_has_kanji(tok: &AnalyzedToken) -> bool {
+    tok.surface.chars().any(is_kanji_char)
+}
+
+/// Onbin mora fragment left when the lexicon misses the verb (呼|ん, 頼|ん).
+/// Exact ん/っ/い only — not い-adjectives.
+fn is_te_form_stem_fragment(tok: &AnalyzedToken) -> bool {
+    if tok.pos == "i-adj" || is_i_adjective_dict_form(&tok.surface) {
+        return false;
+    }
+    matches!(tok.surface.as_str(), "ん" | "っ" | "い")
+}
+
+fn is_hiragana_token(tok: &AnalyzedToken) -> bool {
+    !tok.surface.is_empty()
+        && tok
+            .surface
+            .chars()
+            .all(|c| ('\u{3041}'..='\u{3096}').contains(&c))
+}
+
+fn is_all_hiragana(s: &str) -> bool {
+    !s.is_empty() && s.chars().all(|c| ('\u{3041}'..='\u{3096}').contains(&c))
+}
+
+/// Known kana verb onbin stems (呼んで / 喜んで / …) when the analyzer splits
+/// them without a kanji head. Joins up to 4 tokens before the ん/っ/い fragment.
+fn is_known_kana_onbin_stem(tokens: &[AnalyzedToken], frag_idx: usize) -> bool {
+    if frag_idx == 0 {
+        return false;
+    }
+    let frag = tokens[frag_idx].surface.as_str();
+    if !matches!(frag, "ん" | "っ" | "い") {
+        return false;
+    }
+    for n in 1..=4.min(frag_idx) {
+        let mut s = String::new();
+        for t in &tokens[frag_idx - n..frag_idx] {
+            s.push_str(&t.surface);
+        }
+        s.push_str(frag);
+        if matches!(
+            s.as_str(),
+            "よん"
+                | "のん"
+                | "あそん"
+                | "たのん"
+                | "はこん"
+                | "しん"
+                | "よろこん"
+                | "ころん"
+                | "えらん"
+                | "つつん"
+                | "およい"
+        ) {
+            return true;
+        }
+        // Sokuon: kana run ending in っ (かって / つくって / てつだって).
+        if frag == "っ" && s.chars().count() >= 2 && is_all_hiragana(&s) {
+            return true;
+        }
+    }
+    false
+}
+
+fn is_topic_tte_head(tok: &AnalyzedToken) -> bool {
+    tok.pos == "pronoun"
+        || (tok.pos == "noun" && token_has_kanji(tok))
+        || tok.surface == "だ"
+        || (tok.pos == "auxiliary" && tok.surface == "だ")
+}
+
+/// Topic/quote って (これって / だって / 彼って / 雨って), not verb sokuon って.
+fn is_topic_quote_tte(tokens: &[AnalyzedToken], te_idx: usize) -> bool {
+    if te_idx < 2 || tokens[te_idx].surface != "て" || tokens[te_idx - 1].surface != "っ" {
+        return false;
+    }
+    let before_tsu = &tokens[te_idx - 2];
+    // Bare だって — but てつだって has kana before だ.
+    if before_tsu.surface == "だ" {
+        if te_idx >= 3 {
+            let before_da = &tokens[te_idx - 3];
+            if is_hiragana_token(before_da) || before_da.surface == "て" {
+                return false;
+            }
+        }
+        return true;
+    }
+    is_topic_tte_head(before_tsu)
+}
+
+/// Onbin before shattered で/て/でも: require a kanji stem (or known verb /
+/// known kana onbin reading) right before the ん/っ/い fragment so kana nouns
+/// (にほん / かばん / おいわい) and topic って / だって do not false-positive.
+fn is_onbin_before_de(tokens: &[AnalyzedToken], frag_idx: usize) -> bool {
+    let tok = &tokens[frag_idx];
+    if !is_te_form_stem_fragment(tok) {
+        return false;
+    }
+    if frag_idx == 0 {
+        return false;
+    }
+    // Topic/quote って: never treat as verb onbin.
+    if tok.surface == "っ"
+        && frag_idx + 1 < tokens.len()
+        && is_topic_quote_tte(tokens, frag_idx + 1)
+    {
+        return false;
+    }
+    if is_known_kana_onbin_stem(tokens, frag_idx) {
+        return true;
+    }
+    // Verb sokuon っ after a kana/kanji stem when not topic.
+    if tok.surface == "っ" {
+        let stem = &tokens[frag_idx - 1];
+        if is_hiragana_token(stem) || token_has_kanji(stem) || stem.pos == "verb" {
+            return true;
+        }
+    }
+    let stem = &tokens[frag_idx - 1];
+    // Known verb lemma or a kanji stem fragment (呼|ん, 運|ん, 嗅|い).
+    if stem.pos == "verb" || token_has_kanji(stem) {
+        // 祝|い okurigana only — other single-kanji + い can be いで onbin (嗅い/研い).
+        if tok.surface == "い" && stem.pos == "noun" && stem.surface == "祝" {
+            return false;
+        }
+        return true;
+    }
+    false
+}
+
+fn is_negative_te_de_host(tokens: &[AnalyzedToken], de_idx: usize) -> bool {
+    // 言わない|で|くれた / 食べない|で|あげた — particle で after V-ない.
+    de_idx > 0
+        && matches!(tokens[de_idx].surface.as_str(), "で")
+        && tokens[de_idx - 1].pos == "verb"
+        && tokens[de_idx - 1].surface.ends_with("ない")
+}
+
+fn joined_surface_before(tokens: &[AnalyzedToken], end_idx: usize, max_chars: usize) -> String {
+    let mut out = String::new();
+    for tok in tokens[..end_idx].iter().rev() {
+        let next = format!("{}{}", tok.surface, out);
+        if next.chars().count() > max_chars {
+            break;
+        }
+        out = next;
+    }
+    out
+}
+
+fn is_non_verb_te_word(tokens: &[AnalyzedToken], te_idx: usize) -> bool {
+    // 初めて / はじめて ("for the first time") before もらう/あげる.
+    let joined = joined_surface_before(tokens, te_idx + 1, 6);
+    joined.ends_with("初めて") || joined.ends_with("はじめて")
+}
+
+fn is_plausible_unknown_verb_te_stem(tokens: &[AnalyzedToken], te_idx: usize) -> bool {
+    // Lone て/で after a short stem: 揚|げ|て, おし|え|て, き|て, ね|て, か|っ|て.
+    // Reject topic って / だって / 彼って and adverb はじめて / 初めて.
+    if te_idx == 0 {
+        return false;
+    }
+    if is_non_verb_te_word(tokens, te_idx) {
+        return false;
+    }
+    if is_topic_quote_tte(tokens, te_idx) {
+        return false;
+    }
+    let prev = &tokens[te_idx - 1];
+    // Verb sokuon っ (買って / 待って / 作って / 手伝って) — not topic って.
+    if prev.surface == "っ" {
+        return is_onbin_before_de(tokens, te_idx - 1);
+    }
+    // Single-kana verb stems (来て / 寝て / 出て) even if POS is particle.
+    if matches!(
+        prev.surface.as_str(),
+        "き" | "ね" | "で" | "な" | "み" | "し" | "い" | "り" | "ち" | "に" | "び" | "ぎ"
+    ) {
+        return true;
+    }
+    if prev.surface == "ない" {
+        // 泣いて (ない|て) — not V-ないで (handled separately).
+        return tokens[te_idx].surface == "て";
+    }
+    if prev.pos == "pronoun" || prev.pos == "auxiliary" {
+        return false;
+    }
+    if prev.pos == "particle" {
+        return false;
+    }
+    let s = prev.surface.as_str();
+    s.chars().count() <= 2
+        && (token_has_kanji(prev)
+            || matches!(
+                s,
+                "げ" | "せ"
+                    | "え"
+                    | "べ"
+                    | "け"
+                    | "め"
+                    | "ね"
+                    | "れ"
+                    | "い"
+                    | "し"
+                    | "み"
+                    | "ぎ"
+                    | "び"
+                    | "り"
+                    | "つ"
+                    | "く"
+                    | "か"
+                    | "ま"
+                    | "と"
+            ))
+}
+
+/// Verb (or shattered stem+) ending in て/で that can host a favor auxiliary.
+fn is_te_form_favor_host(tokens: &[AnalyzedToken], te_idx: usize, want_te: bool) -> bool {
+    let tok = &tokens[te_idx];
+    let ends_te = tok.surface.ends_with('て');
+    // V-ないで favors are valid (言わないでくれた); do not exclude ないで.
+    let ends_de = tok.surface.ends_with('で');
+    if want_te && !ends_te {
+        return false;
+    }
+    if !want_te && !ends_de {
+        return false;
+    }
+    if tok.pos == "verb" {
+        return true;
+    }
+    // 言わない|で|くれた — particle で after V-ない.
+    if !want_te && is_negative_te_de_host(tokens, te_idx) {
+        return true;
+    }
+    // Shattered te-form: て/で alone after kanji+onbin — 呼ん|で|くれた.
+    if matches!(tok.surface.as_str(), "て" | "で")
+        && te_idx > 0
+        && is_onbin_before_de(tokens, te_idx - 1)
+    {
+        return true;
+    }
+    // Unknown verbs sometimes shatter (揚|げ|て); lone て/で after a plausible stem.
+    matches!(tok.surface.as_str(), "て" | "で")
+        && tok.pos != "particle"
+        && tok.pos != "conjunction"
+        && is_plausible_unknown_verb_te_stem(tokens, te_idx)
+}
+
+fn prev_is_verb_te_form(tokens: &[AnalyzedToken], idx: usize) -> bool {
+    if idx == 0 {
+        return false;
+    }
+    let prev = &tokens[idx - 1];
+    // Include V-ないで (食べないで) as a real te-host for plain-giving suppression.
+    if prev.pos == "verb" && (prev.surface.ends_with('て') || prev.surface.ends_with('で')) {
+        return true;
+    }
+    // 言わない|で|くれる — particle で after V-ない.
+    if is_negative_te_de_host(tokens, idx - 1) {
+        return true;
+    }
+    // Shattered て/で after kanji+onbin — suppress plain giving.
+    if matches!(prev.surface.as_str(), "て" | "で")
+        && idx >= 2
+        && is_onbin_before_de(tokens, idx - 2)
+    {
+        return true;
+    }
+    // Last fallback: lone て/で after a plausible unknown verb stem
+    // (揚|げ|て|あげる) — not これって / だって.
+    if matches!(prev.surface.as_str(), "て" | "で")
+        && prev.pos != "particle"
+        && prev.pos != "conjunction"
+        && is_plausible_unknown_verb_te_stem(tokens, idx - 1)
+    {
+        return true;
+    }
+    false
+}
+
+/// Real もらう conjugation after a shattered `でも|ら|…` (not もらく).
+fn shattered_morau_form_after_demo(tokens: &[AnalyzedToken], demo_idx: usize) -> Option<String> {
+    let ra = tokens.get(demo_idx + 1)?;
+    if ra.surface != "ら" {
+        return None;
+    }
+    // Join surfaces after ら. もらっ/もらい/もらわ/もらえ/もらお — not もらく.
+    let mut rest = String::new();
+    for t in &tokens[demo_idx + 2..] {
+        rest.push_str(&t.surface);
+        // Stop once we have a plausible conjugation tail (avoid swallowing the next clause).
+        if rest.chars().count() >= 8 {
+            break;
+        }
+    }
+    if rest.is_empty() {
+        return None;
+    }
+    let first = rest.chars().next()?;
+    // もらく guard: ら + く is not a もらう form.
+    if first == 'く' {
+        return None;
+    }
+    if !matches!(first, 'う' | 'い' | 'っ' | 'わ' | 'え' | 'お') {
+        return None;
+    }
+    Some(format!("もら{rest}"))
+}
+
+/// Decision: kana あげる after 手を is "raise (your) hand", not give —
+/// do NOT tag as ageru-kureru-morau or te-ageru-morau.
+fn is_te_o_ageru_raise_hand(tokens: &[AnalyzedToken], idx: usize) -> bool {
+    idx >= 2 && tokens[idx - 2].surface == "手" && tokens[idx - 1].surface == "を"
+}
+
+/// くれる false friends the analyzer may lemma as くれる (かくれる, 日がくれる dusk).
+/// くれぐれも / おくれる / 暮れる usually shatter and never become lemma くれる.
+fn is_kureru_false_friend(tokens: &[AnalyzedToken], idx: usize) -> bool {
+    // かくれる / 隠れる → often か + くれる
+    if idx > 0 && tokens[idx - 1].surface == "か" {
+        return true;
+    }
+    // ひがくれる / 日がくれる (dusk) misread as くれる
+    if idx >= 2
+        && tokens[idx - 1].surface == "が"
+        && matches!(tokens[idx - 2].surface.as_str(), "日" | "ひ")
+    {
+        return true;
+    }
+    false
+}
+
+/// Plain あげる / くれる / もらう (things) — not after V-て, not raise/fry/dusk false friends.
+fn match_ageru_kureru_morau(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
+    let family = giving_family_lemma(cleaned)?;
+    for (idx, tok) in tokens.iter().enumerate() {
+        if !is_kana_giving_verb_token(tok, family) {
+            continue;
+        }
+        if !giving_conjugation_matches_pattern(tok, cleaned) {
+            continue;
+        }
+        // Precedence: V-てあげる/もらう/くれる belongs to the favor points only.
+        if prev_is_verb_te_form(tokens, idx) {
+            continue;
+        }
+        if family == "あげる" && is_te_o_ageru_raise_hand(tokens, idx) {
+            continue;
+        }
+        if family == "くれる" && is_kureru_false_friend(tokens, idx) {
+            continue;
+        }
+        return Some(tok.surface.clone());
+    }
+    // Analyzer often splits noun+でもらった as でも|ら|っ|た (no もらう verb token).
+    // When the host is not a favor te-form, tag plain もらう.
+    if family == "もらう" {
+        let pat_norm = normalize_grammar_form(cleaned);
+        for (i, tok) in tokens.iter().enumerate() {
+            if tok.surface != "でも" || i == 0 {
+                continue;
+            }
+            let favor_host = is_onbin_before_de(tokens, i - 1)
+                || (tokens[i - 1].pos == "verb" && tokens[i - 1].surface.ends_with("ない"));
+            if favor_host {
+                continue;
+            }
+            let Some(morau) = shattered_morau_form_after_demo(tokens, i) else {
+                continue;
+            };
+            if morau == cleaned
+                || normalize_grammar_form(&morau) == pat_norm
+                || cleaned == "もらう"
+                || pat_norm == "もらう"
+            {
+                return Some(morau);
+            }
+        }
+    }
+    None
+}
+
+fn match_te_giving_favor(cleaned: &str, tokens: &[AnalyzedToken], family: &str) -> Option<String> {
+    let want_te = cleaned.starts_with('て');
+    let want_de = cleaned.starts_with('で');
+    if !want_te && !want_de {
+        return None;
+    }
+    let verb_pat = &cleaned[cleaned.chars().next().unwrap().len_utf8()..];
+    for (idx, tok) in tokens.iter().enumerate() {
+        if idx == 0 {
+            continue;
+        }
+        if !is_kana_giving_verb_token(tok, family) {
+            continue;
+        }
+        if !giving_conjugation_matches_pattern(tok, verb_pat) {
+            continue;
+        }
+        if family == "あげる" && is_te_o_ageru_raise_hand(tokens, idx) {
+            continue;
+        }
+        if family == "くれる" && is_kureru_false_friend(tokens, idx) {
+            continue;
+        }
+        let prev = &tokens[idx - 1];
+        if !is_te_form_favor_host(tokens, idx - 1, want_te) {
+            continue;
+        }
+        let te_char = if prev.surface.ends_with('で') {
+            'で'
+        } else {
+            'て'
+        };
+        if want_te && te_char != 'て' {
+            continue;
+        }
+        if want_de && te_char != 'で' {
+            continue;
+        }
+        return Some(format!("{te_char}{}", tok.surface));
+    }
+    None
+}
+
+/// ん/い/っ + でも + ら + もらう-tail (analyzer misreads Vで + もら as conjunction でも).
+fn match_shattered_de_morau(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
+    if !cleaned.starts_with('で') {
+        return None;
+    }
+    let verb_pat = &cleaned[cleaned.chars().next().unwrap().len_utf8()..];
+    let pat_norm = normalize_grammar_form(verb_pat);
+    for (i, tok) in tokens.iter().enumerate() {
+        if tok.surface != "でも" || i == 0 {
+            continue;
+        }
+        let favor_host = is_onbin_before_de(tokens, i - 1)
+            || (tokens[i - 1].pos == "verb" && tokens[i - 1].surface.ends_with("ない"));
+        if !favor_host {
+            continue;
+        }
+        let Some(morau) = shattered_morau_form_after_demo(tokens, i) else {
+            continue;
+        };
+        if morau == verb_pat
+            || normalize_grammar_form(&morau) == pat_norm
+            || verb_pat == "もらう"
+            || pat_norm == "もらう"
+        {
+            return Some(format!("で{morau}"));
+        }
+    }
+    None
+}
+
+fn match_te_ageru_morau(
+    cleaned: &str,
+    _plain_text: &str,
+    tokens: &[AnalyzedToken],
+) -> Option<String> {
+    let family = giving_family_lemma(cleaned)?;
+    if family != "あげる" && family != "もらう" {
+        return None;
+    }
+    if let Some(hit) = match_te_giving_favor(cleaned, tokens, family) {
+        return Some(hit);
+    }
+    // Unknown-verb でもら… shatter (運んでもらった → ん|でも|ら|っ|た).
+    // Only で-patterns: raw onbin+で is never a て-host.
+    if family == "もらう"
+        && cleaned.starts_with('で')
+        && let Some(hit) = match_shattered_de_morau(cleaned, tokens)
+    {
+        return Some(hit);
+    }
+    None
+}
+
+fn match_te_kureru(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
+    match_te_giving_favor(cleaned, tokens, "くれる")
 }
 
 /// い-adjective the lexicon lacks as one token (うれしい → う·れ·し·い) right before `tokens[idx]`.
@@ -9969,6 +10619,55 @@ mod tests {
         check_match("日本語が話せます。", "れます");
         check_no_match("忘れました。", "れます");
         check_no_match("ここで写真を撮ってはいけません。", "れません");
+
+        // Unit 12 giving / receiving / favors (pattern-level; slug coverage in unit12_*)
+        check_match("友達に本をあげました。", "あげました");
+        check_match("父が時計をくれました。", "くれました");
+        check_match("田中さんから手紙をもらいました。", "もらいました");
+        check_match("何をもらいましたか。", "もらいました");
+        check_match("😀友達に本をあげました。", "あげました");
+        check_match("手伝ってあげました。", "てあげました");
+        check_match("作ってあげる。", "てあげる");
+        check_match("教えてあげてください。", "てあげて");
+        check_match("撮ってもらいました。", "てもらいました");
+        check_match("読んでもらう。", "でもらう");
+        check_match("直してもらえますか。", "てもらう");
+        check_match("手伝ってくれました。", "てくれました");
+        check_match("来てくれて。", "てくれて");
+        check_match("読んでくれた。", "でくれた");
+        check_match("手伝ってくれませんでした。", "てくれませんでした");
+        check_match("😀手伝ってくれました。", "てくれました");
+
+        // Plain giving must not fire on V-て favors (favor point only)
+        check_no_match("手伝ってあげました。", "あげました");
+        check_no_match("撮ってもらいました。", "もらいました");
+        check_no_match("手伝ってくれました。", "くれました");
+        check_no_match("来てくれて。", "くれて");
+        check_no_match("読んでくれた。", "くれた");
+
+        // Raise / fry / dusk / false friends
+        check_no_match("手を上げる。", "あげる");
+        check_no_match("値段を上げる。", "あげる");
+        check_no_match("上げました。", "あげました");
+        check_no_match("見上げる。", "あげる");
+        check_no_match("持ち上げる。", "あげる");
+        check_no_match("申し上げる。", "あげる");
+        // Decision: kana あげる after 手を is raise-hand, not give.
+        check_no_match("手をあげてください。", "あげて");
+        check_no_match("手をあげてください。", "てあげて");
+        check_no_match("天ぷらを揚げる。", "あげる");
+        check_no_match("揚げて。", "あげて");
+        check_no_match("天ぷらを揚げてください。", "てあげる");
+        check_no_match("日が暮れる。", "くれる");
+        check_no_match("くれぐれも。", "くれる");
+        check_no_match("かくれる。", "くれる");
+        check_no_match("ひがくれる。", "くれる");
+        check_no_match("日がくれて。", "くれて");
+        check_no_match("日がくれて。", "てくれて");
+        check_no_match("まもらない。", "もらう");
+        check_no_match("もらす。", "もらう");
+        check_no_match("練習してもらくになりません。", "てもらう");
+        check_no_match("練習してもらくになりません。", "もらう");
     }
 
     fn unit11_slug_hits(wk: &WkSubjectLookup, slug: &str, text: &str) -> Option<String> {
@@ -9981,6 +10680,235 @@ mod tests {
             .match_patterns
             .iter()
             .find_map(|pat| match_pattern_against_analysis(pat, text, &analysis))
+    }
+
+    fn unit12_slug_hits(wk: &WkSubjectLookup, slug: &str, text: &str) -> Option<String> {
+        unit11_slug_hits(wk, slug, text)
+    }
+
+
+    #[test]
+    fn unit12_reader_matchers_giving_receiving_favors() {
+        let wk = WkSubjectLookup::default();
+        let hit = |slug: &str, text: &str| {
+            assert!(
+                unit12_slug_hits(&wk, slug, text).is_some(),
+                "expected `{slug}` to tag `{text}` (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let miss = |slug: &str, text: &str| {
+            let got = unit12_slug_hits(&wk, slug, text);
+            assert!(
+                got.is_none(),
+                "expected `{slug}` NOT to tag `{text}`, matched {got:?} (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+
+        // ageru-kureru-morau (things)
+        for text in [
+            "友達に本をあげました。",
+            "父が時計をくれました。",
+            "田中さんから手紙をもらいました。",
+            "何をもらいましたか。",
+            "😀友達に本をあげました。",
+            "😀父が時計をくれました。",
+        ] {
+            hit("ageru-kureru-morau", text);
+        }
+        for text in [
+            "手を上げる。",
+            "値段を上げる。",
+            "上げました。",
+            "見上げる。",
+            "持ち上げる。",
+            "申し上げる。",
+            "天ぷらを揚げる。",
+            "例を挙げる。",
+            "日が暮れる。",
+            "暮れ。",
+            "夕暮れ。",
+            "年の暮れ。",
+            "ひがくれる。",
+            "くれぐれも。",
+            "かくれる。",
+            "おくれる。",
+            "まもらない。",
+            "もらす。",
+            // Decision: kana あげる after 手を is raise-hand, not give.
+            "手をあげてください。",
+            "😀手をあげてください。",
+            "手伝ってあげました。",
+            "撮ってもらいました。",
+            "手伝ってくれました。",
+        ] {
+            miss("ageru-kureru-morau", text);
+        }
+
+        // te-ageru-morau
+        for text in [
+            "手伝ってあげました。",
+            "作ってあげる。",
+            "教えてあげて。",
+            "教えてあげてください。",
+            "撮ってもらいました。",
+            "読んでもらう。",
+            "直してもらえますか。",
+            // Unknown-verb shatter: ん|で|あげる and ん|でも|ら|…
+            "頼んであげた。",
+            "運んでもらった。",
+            "包んでもらいました。",
+            "呼んでもらった。",
+            "よんでもらった。",
+            "泳いであげた。",
+            "😀手伝ってあげました。",
+            "😀撮ってもらいました。",
+            "😀運んでもらった。",
+        ] {
+            hit("te-ageru-morau", text);
+            miss("ageru-kureru-morau", text);
+        }
+        // Round 3 R2: kana/unknown te-hosts — favor only (no plain double-tag).
+        for text in [
+            "天ぷらを揚げてあげる。",
+            "揚げてあげた。",
+            "おしえてあげる。",
+            "たべてあげる。",
+            "見せてあげる。",
+            "みせてあげた。",
+        ] {
+            hit("te-ageru-morau", text);
+            miss("ageru-kureru-morau", text);
+        }
+        for text in [
+            "揚げて。",
+            "天ぷらを揚げてください。",
+            "手をあげて。",
+            "手をあげてください。",
+            "練習してもらくになりません。",
+            // Round 3 R1: place/tool で and い-adj / 祝い hosts are not te-favors.
+            "店でもらった。",
+            "日本でもらった。",
+            "駅でもらいました。",
+            "会社でもらいました。",
+            "学校でもらった。",
+            "駅であげた。",
+            "お祝いでもらった。",
+            "大きいでもらう。",
+            "かわいいでもらった。",
+            "😀手をあげてください。",
+        ] {
+            miss("te-ageru-morau", text);
+        }
+
+        // te-kureru
+        for text in [
+            "手伝ってくれました。",
+            "来てくれて。",
+            "読んでくれた。",
+            "手伝ってくれませんでした。",
+            // Unknown-verb shatter: ん|で|くれた
+            "呼んでくれた。",
+            "選んでくれた。",
+            "おしえてくれた。",
+            "😀手伝ってくれました。",
+            "😀来てくれて。",
+            "😀呼んでくれた。",
+        ] {
+            hit("te-kureru", text);
+            // Favor only — plain giving must not also fire on the same token.
+            miss("ageru-kureru-morau", text);
+        }
+        for text in ["日がくれて。", "暮れて。", "くれぐれも。", "😀日がくれて。"] {
+            miss("te-kureru", text);
+            miss("ageru-kureru-morau", text);
+        }
+        // Place で + くれる/あげる: not a favor te-form (plain giving may still tag).
+        for text in ["駅でくれた。", "病院でくれた。", "大学でくれた。"] {
+            miss("te-kureru", text);
+        }
+
+        // Round 4: topic って / だって — not te-favor; plain giving OK.
+        for text in ["これってあげた？", "だってあげたよ"] {
+            miss("te-ageru-morau", text);
+            hit("ageru-kureru-morau", text);
+        }
+        // Round 4: 初めて / はじめて + もらう — no favor tag
+        // (analyzer may shatter もら…; plain tag is optional).
+        for text in ["初めてもらいました。", "はじめてもらいました。"] {
+            miss("te-ageru-morau", text);
+            miss("te-kureru", text);
+        }
+        // Round 4: kana nouns + で before giving verbs — no favor tags.
+        for text in [
+            "にほんでもらった。",
+            "かばんでもらった。",
+            "おいわいでもらった。",
+            "おこづかいでもらった。",
+        ] {
+            miss("te-ageru-morau", text);
+        }
+        miss("te-kureru", "びょういんでくれた。");
+        // Round 4: V-ないで favors.
+        hit("te-kureru", "言わないでくれた。");
+        miss("ageru-kureru-morau", "言わないでくれた。");
+        hit("te-ageru-morau", "食べないであげた。");
+        miss("ageru-kureru-morau", "食べないであげた。");
+        hit("te-ageru-morau", "見ないでもらった。");
+        miss("ageru-kureru-morau", "見ないでもらった。");
+        // Round 4: noun+で + plain もらう (shatter でも|ら) — plain tag, not favor.
+        for text in ["駅でもらった。", "会社でもらいました。"] {
+            hit("ageru-kureru-morau", text);
+            miss("te-ageru-morau", text);
+        }
+        // 学校でもらった keeps plain giving; de-place is separate (pattern で).
+        hit("ageru-kureru-morau", "学校でもらった。");
+        miss("te-ageru-morau", "学校でもらった。");
+        // Dead raw_text_de_morau_hit removed: shattered path still tags real onbin favors.
+        hit("te-ageru-morau", "運んでもらった。");
+        hit("te-ageru-morau", "呼んでもらった。");
+        hit("te-kureru", "呼んでくれた。");
+
+        // Round 5 P2: kana te-forms are favor-only again.
+        for text in [
+            "てつだってくれた。",
+            "まってくれた。",
+            "とってくれた。",
+            "きてくれた。",
+            "ねてくれた。",
+            "でてくれた。",
+            "ないてくれた。",
+        ] {
+            hit("te-kureru", text);
+            miss("ageru-kureru-morau", text);
+        }
+        for text in ["つくってあげた。", "かってあげた。"] {
+            hit("te-ageru-morau", text);
+            miss("ageru-kureru-morau", text);
+        }
+        hit("te-ageru-morau", "よろこんでもらった。");
+        miss("ageru-kureru-morau", "よろこんでもらった。");
+        // Round 5 P2 nit: いで onbin with kanji stem.
+        hit("te-ageru-morau", "嗅いでもらう。");
+        miss("ageru-kureru-morau", "嗅いでもらう。");
+        hit("te-ageru-morau", "研いでもらった。");
+        miss("ageru-kureru-morau", "研いでもらった。");
+        // Round 5 P3: topic って after pronoun/noun — not favor.
+        for text in ["彼ってくれた。", "雨ってくれた。"] {
+            miss("te-kureru", text);
+        }
+        for text in ["私ってあげた。", "手ってあげた。"] {
+            miss("te-ageru-morau", text);
+        }
     }
 
     #[test]

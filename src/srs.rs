@@ -4,6 +4,10 @@ use std::sync::OnceLock;
 
 mod unit11;
 use unit11::{is_unit11_structural_error, try_unit11_near_miss};
+mod unit12;
+use unit12::{is_unit12_structural_error, try_unit12_near_miss};
+#[cfg(test)]
+use unit12::unit12_direction_hint;
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
 pub const MAX_NEAR_MISS_RETRIES: u32 = 2;
@@ -368,7 +372,7 @@ pub enum GradeOutcome {
     Incorrect,
 }
 
-const REGISTER_PAIRS: &[(&str, &str)] = &[
+pub(super) const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("なければなりません", "なければならない"),
     ("なければなりませんでした", "なければならなかった"),
     ("なくてはなりません", "なくてはいけない"),
@@ -477,7 +481,7 @@ const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("です", "だ"),
 ];
 
-const TENSE_PAIRS: &[(&str, &str)] = &[
+pub(super) const TENSE_PAIRS: &[(&str, &str)] = &[
     ("ています", "ていました"),
     ("ている", "ていた"),
     ("てる", "てた"),
@@ -529,7 +533,7 @@ const TENSE_PAIRS: &[(&str, &str)] = &[
     ("だ", "だった"),
 ];
 
-const POLARITY_PAIRS: &[(&str, &str)] = &[
+pub(super) const POLARITY_PAIRS: &[(&str, &str)] = &[
     ("ています", "ていません"),
     ("ている", "ていない"),
     ("ことができます", "ことができません"),
@@ -783,7 +787,7 @@ fn desu_copula_swap_blocked(prefix: &str) -> bool {
     prefix_ends_with_i_adj_dict_form(prefix)
 }
 
-fn try_pair_transform(norm_in: &str, targets: &[String], pairs: &[(&str, &str)]) -> Option<bool> {
+pub(super) fn try_pair_transform(norm_in: &str, targets: &[String], pairs: &[(&str, &str)]) -> Option<bool> {
     for &(a, b) in pairs {
         let na = normalize_jp(a);
         let nb = normalize_jp(b);
@@ -1445,7 +1449,7 @@ fn mashita_register_same_verb(polite: &str, plain: &str) -> bool {
 }
 
 /// Godan/ichidan/irregular polite↔plain register near-miss (after REGISTER_PAIRS).
-fn try_verb_register_transform(norm_in: &str, targets: &[String]) -> Option<bool> {
+pub(super) fn try_verb_register_transform(norm_in: &str, targets: &[String]) -> Option<bool> {
     // Polite → plain: candidates from polite_verb_plain_candidates are already
     // stem-class aware (including 行く).
     if let Some(cands) = polite_verb_plain_candidates(norm_in)
@@ -4092,6 +4096,13 @@ pub fn grade_answer(user_input: &str, primary: &str, alts: &[String], _hint: &st
         return GradeOutcome::AlmostRight { hint, category };
     }
 
+    // 0a2. Unit 12 honorific near-misses (くださる / いただく over-polite or register).
+    // Must run before structural Incorrect so matching-direction honorifics are AlmostRight
+    // on friend/family cards (senior cards already Correct via seed alts).
+    if let Some((hint, category)) = try_unit12_near_miss(&norm_in, &targets, _hint) {
+        return GradeOutcome::AlmostRight { hint, category };
+    }
+
     // 0b. Unit 9 obligation / なくてもいい / でしょ synonym transforms (after known_incorrect)
     if let Some(outcome) = try_unit9_obligation_synonym(&norm_in, &targets) {
         return outcome;
@@ -4121,6 +4132,7 @@ pub fn grade_answer(user_input: &str, primary: &str, alts: &[String], _hint: &st
     }) || is_unit10_connector_form_error(&norm_in, &targets)
         || is_unit10_stem_boundary_error(&norm_in, &targets)
         || is_unit11_structural_error(&norm_in, &targets, _hint)
+        || is_unit12_structural_error(&norm_in, &targets, _hint)
     {
         return GradeOutcome::Incorrect;
     }
@@ -4436,7 +4448,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 523);
+        assert_eq!(known_incorrect_pairs().len(), 532);
     }
 
     #[test]
@@ -7155,7 +7167,6 @@ mod tests {
 
     /// Alt answers must not share a non-empty prefix/suffix overlap with
     /// `jp_before` (the 高い + 高いけれど class of double-count bug).
-
     #[test]
     fn test_unit10_seed_alt_no_jp_before_overlap() {
         const UNIT10_SLUGS: &[&str] = &[
@@ -9621,6 +9632,473 @@ mod tests {
                     "{slug}/{answer}: junk {input:?} must not be Correct"
                 );
             }
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Unit 12: あげる / くれる / もらう / てあげる / てくれる / てもらう
+    // ---------------------------------------------------------------------
+
+    fn seed_card_hint(slug: &str, answer: &str) -> &'static str {
+        let g = crate::seed_data_extra::all_seed_grammar()
+            .into_iter()
+            .find(|g| g.slug == slug)
+            .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+        crate::seed_data_extra::sentences_for_grammar(g)
+            .into_iter()
+            .find(|s| s.answer == answer)
+            .unwrap_or_else(|| panic!("missing {slug} card with answer {answer}"))
+            .hint
+    }
+
+    fn assert_unit12_incorrect_with_hint(
+        slug: &str,
+        answer: &str,
+        input: &str,
+        expected_hint: &str,
+    ) {
+        assert_eq!(
+            grade_seed_card(slug, answer, input),
+            GradeOutcome::Incorrect,
+            "{slug}/{answer}: {input} must be hard Incorrect"
+        );
+        let hint = seed_card_hint(slug, answer);
+        let targets = {
+            let g = crate::seed_data_extra::all_seed_grammar()
+                .into_iter()
+                .find(|g| g.slug == slug)
+                .unwrap();
+            let s = crate::seed_data_extra::sentences_for_grammar(g)
+                .into_iter()
+                .find(|s| s.answer == answer)
+                .unwrap();
+            let mut t = vec![normalize_jp(s.answer)];
+            for alt in s.alt_answers {
+                let n = normalize_jp(alt);
+                if !n.is_empty() && !t.contains(&n) {
+                    t.push(n);
+                }
+            }
+            t
+        };
+        assert_eq!(
+            unit12_direction_hint(&normalize_jp(input), &targets, hint),
+            Some(expected_hint),
+            "{slug}/{answer}: {input} direction hint"
+        );
+    }
+
+    #[test]
+    fn test_unit12_correct_forms_stay_correct() {
+        assert_seed_correct(
+            "ageru-kureru-morau",
+            "あげました",
+            &["あげました", "上げました"],
+        );
+        assert_seed_correct(
+            "ageru-kureru-morau",
+            "くれました",
+            &["くれました", "呉れました"],
+        );
+        assert_seed_correct(
+            "ageru-kureru-morau",
+            "もらいました",
+            &["もらいました", "貰いました"],
+        );
+        // 友達から on もらう source blank (に with alt から) — use direct grade so we
+        // hit the source card alts, not the first receiver-に blank.
+        assert_seed_correct("ni-recipient", "に", &["に"]);
+        assert!(
+            matches!(
+                grade_answer(
+                    "から",
+                    "に",
+                    &["から".into()],
+                    "particle in blank • source (I received)"
+                ),
+                GradeOutcome::Correct { .. }
+            ),
+            "から must stay Correct on もらう/借りる/習う source blanks"
+        );
+        assert_seed_correct(
+            "te-kureru",
+            "てくれました",
+            &["てくれました", "て呉れました"],
+        );
+        assert_seed_correct("te-kureru", "てくれた", &["てくれた", "て呉れた"]);
+        assert_seed_correct(
+            "te-ageru-morau",
+            "てもらいました",
+            &["てもらいました", "て貰いました"],
+        );
+        assert_seed_correct(
+            "te-ageru-morau",
+            "てあげました",
+            &["てあげました", "て上げました"],
+        );
+        // Descriptive constructions from the unit brief stay Correct on their blanks.
+        assert_seed_correct("te-kureru", "てくれます", &["てくれます"]); // 手伝ってくれます host
+        assert_seed_correct("te-ageru-morau", "てもらいました", &["てもらいました"]); // 撮ってもらいました
+        assert_seed_correct("te-ageru-morau", "てあげました", &["てあげました"]); // 作ってあげました
+    }
+
+    #[test]
+    fn test_unit12_direction_swaps_hard_incorrect_with_hints() {
+        assert_unit12_incorrect_with_hint(
+            "ageru-kureru-morau",
+            "くれました",
+            "あげました",
+            "toward me or my side: くれる",
+        );
+        assert_unit12_incorrect_with_hint(
+            "te-kureru",
+            "てくれました",
+            "てあげました",
+            "toward me or my side: くれる",
+        );
+        assert_unit12_incorrect_with_hint(
+            "te-kureru",
+            "てくれました",
+            "あげました",
+            "toward me or my side: くれる",
+        );
+        assert_unit12_incorrect_with_hint(
+            "ageru-kureru-morau",
+            "あげました",
+            "くれました",
+            "I give outward: あげる; くれる is never used for the speaker giving",
+        );
+        assert_unit12_incorrect_with_hint(
+            "te-ageru-morau",
+            "てあげました",
+            "てくれました",
+            "I give outward: あげる; くれる is never used for the speaker giving",
+        );
+        assert_unit12_incorrect_with_hint(
+            "ageru-kureru-morau",
+            "もらいました",
+            "くれました",
+            "私は…に/から → もらう; くれる needs the giver as subject",
+        );
+        assert_unit12_incorrect_with_hint(
+            "contrast-giving",
+            "もらいました",
+            "くれました",
+            "私は…に/から → もらう; くれる needs the giver as subject",
+        );
+        // もらう ↔ あげる on から / (I received) frame
+        assert_seed_incorrect("ageru-kureru-morau", "もらいました", &["あげました"]);
+        assert_seed_incorrect("contrast-giving", "もらいました", &["あげました"]);
+        assert_seed_incorrect("ni-recipient", "もらいました", &["あげました"]);
+    }
+
+    #[test]
+    fn test_unit12_particle_blanks() {
+        // Source blanks: に and から both Correct (alt path) — structural must not reject.
+        for hint in [
+            "particle in blank • source (I borrowed)",
+            "particle in blank • source (I received)",
+            "particle in blank • source (I am learning)",
+        ] {
+            assert!(
+                matches!(
+                    grade_answer("から", "に", &["から".into()], hint),
+                    GradeOutcome::Correct { .. }
+                ),
+                "から must stay Correct on source blank ({hint})"
+            );
+            assert!(
+                !is_unit12_structural_error("から", &["に".into(), "から".into()], hint),
+                "structural must not reject から on source blank ({hint})"
+            );
+        }
+        // Recipient に: から / へ / を → Incorrect (first に card is receiver (I gave)).
+        assert_unit12_incorrect_with_hint(
+            "ni-recipient",
+            "に",
+            "から",
+            "から marks the giver, not the receiver",
+        );
+        assert_seed_incorrect("ni-recipient", "に", &["へ", "を"]);
+        // てもらう non-transfer doer blank: から → Incorrect
+        assert_unit12_incorrect_with_hint(
+            "te-ageru-morau",
+            "に",
+            "から",
+            "the person doing the favor takes に",
+        );
+        assert_seed_correct("te-ageru-morau", "に", &["に"]);
+    }
+
+    #[test]
+    fn test_unit12_conjugation_mistakes_hard_incorrect() {
+        assert_seed_incorrect("ageru-kureru-morau", "あげます", &["あげります"]);
+        assert_seed_incorrect("ageru-kureru-morau", "くれました", &["くれります"]);
+        // Direct targets for forms that may not appear as seed answers:
+        assert_direct_incorrect("もらいます", "(I received)", &["もらいります"]);
+        assert_direct_incorrect("もらった", "(I received)", &["もらた", "もらいた"]);
+        assert_direct_incorrect("あげて", "(I give)", &["あげって"]);
+        assert_direct_incorrect("くれて", "(gave to me)", &["くれって"]);
+        // ×てくれります stays with the existing masu-stem guard (not duplicated poorly).
+        assert_direct_incorrect("てくれる", "for me", &["てくれります"]);
+        assert_direct_incorrect("てくれます", "for me", &["てくれります"]);
+    }
+
+    #[test]
+    fn test_unit12_known_incorrect_te_form_before_favor() {
+        for (wrong, correct) in [
+            ("書きてあげる", "書いてあげる"),
+            ("書きてあげます", "書いてあげます"),
+            ("書きてあげました", "書いてあげました"),
+            ("読みてもらう", "読んでもらう"),
+            ("読みてもらいます", "読んでもらいます"),
+            ("読みてもらいました", "読んでもらいました"),
+            ("行いてくれる", "行ってくれる"),
+            ("行いてくれます", "行ってくれます"),
+            ("行いてくれました", "行ってくれました"),
+        ] {
+            assert!(
+                is_known_incorrect_form(&normalize_jp(wrong), &[normalize_jp(correct)]),
+                "{wrong} → {correct} must be in known_incorrect.json"
+            );
+            assert_eq!(
+                grade_answer(wrong, correct, &[], "favor"),
+                GradeOutcome::Incorrect,
+                "{wrong} vs {correct}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_unit12_register_polite_plain_almost_right() {
+        let h = almost_seed("ageru-kureru-morau", "あげました", "あげた", "register");
+        assert!(
+            h.to_lowercase().contains("register")
+                || h.contains("polite")
+                || h.contains("casual")
+                || h.contains("plain")
+                || !h.is_empty()
+        );
+        almost_seed("ageru-kureru-morau", "くれました", "くれた", "register");
+        almost_seed("ageru-kureru-morau", "もらいました", "もらった", "register");
+        almost_seed("te-kureru", "てくれました", "てくれた", "register");
+        almost_seed("te-ageru-morau", "てあげました", "てあげた", "register");
+        // Plain honorific on polite くれる card → register (not Incorrect).
+        almost_seed("ageru-kureru-morau", "くれました", "くださった", "register");
+    }
+
+    /// Like `grade_seed_card`, but picks the sentence whose `jp_before` contains `needle`
+    /// (needed when several Unit 12 cards share the same answer).
+    fn grade_seed_card_matching(
+        slug: &str,
+        answer: &str,
+        jp_needle: &str,
+        input: &str,
+    ) -> GradeOutcome {
+        let g = crate::seed_data_extra::all_seed_grammar()
+            .into_iter()
+            .find(|g| g.slug == slug)
+            .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+        let s = crate::seed_data_extra::sentences_for_grammar(g)
+            .into_iter()
+            .find(|s| s.answer == answer && s.jp_before.contains(jp_needle))
+            .unwrap_or_else(|| {
+                panic!("missing {slug} card with answer {answer} and jp_before containing {jp_needle}")
+            });
+        let alts: Vec<String> = s.alt_answers.iter().map(|a| (*a).to_string()).collect();
+        grade_answer(input, s.answer, &alts, s.hint)
+    }
+
+    #[test]
+    fn test_unit12_honorific_senior_correct_and_friend_over_polite() {
+        // Senior cards: honorific alts are Correct.
+        assert!(
+            matches!(
+                grade_seed_card_matching(
+                    "ageru-kureru-morau",
+                    "くれました",
+                    "先生",
+                    "くださいました"
+                ),
+                GradeOutcome::Correct { .. }
+            ),
+            "senior くれました + くださいました must be Correct"
+        );
+        assert!(
+            matches!(
+                grade_seed_card_matching(
+                    "ageru-kureru-morau",
+                    "くれました",
+                    "先生",
+                    "下さいました"
+                ),
+                GradeOutcome::Correct { .. }
+            ),
+            "senior くれました + 下さいました must be Correct"
+        );
+        assert!(
+            matches!(
+                grade_seed_card_matching(
+                    "te-ageru-morau",
+                    "てもらいました",
+                    "先生",
+                    "ていただきました"
+                ),
+                GradeOutcome::Correct { .. }
+            ),
+            "senior てもらいました + ていただきました must be Correct"
+        );
+        assert!(
+            matches!(
+                grade_seed_card_matching(
+                    "te-ageru-morau",
+                    "てもらいました",
+                    "先生",
+                    "て頂きました"
+                ),
+                GradeOutcome::Correct { .. }
+            ),
+            "senior てもらいました + て頂きました must be Correct"
+        );
+        assert!(
+            matches!(
+                grade_seed_card_matching(
+                    "contrast-giving",
+                    "もらいました",
+                    "先輩",
+                    "いただきました"
+                ),
+                GradeOutcome::Correct { .. }
+            ),
+            "senior もらいました + いただきました must be Correct"
+        );
+        assert!(
+            matches!(
+                grade_seed_card_matching("contrast-giving", "もらいました", "先輩", "頂きました"),
+                GradeOutcome::Correct { .. }
+            ),
+            "senior もらいました + 頂きました must be Correct"
+        );
+
+        // Friend/family: matching-form honorific → AlmostRight (more polite than needed).
+        let h = almost_seed(
+            "ageru-kureru-morau",
+            "くれました",
+            "くださいました",
+            "synonym",
+        );
+        assert!(
+            h.contains("more polite"),
+            "friend matching honorific should be neutral more-polite note, got {h}"
+        );
+        let h = almost_seed("te-kureru", "てくれました", "てくださいました", "synonym");
+        assert!(
+            h.contains("more polite"),
+            "matching てくださいました on てくれました friend card, got {h}"
+        );
+
+        // Mismatched tense / polarity must NOT be treated as Correct over-polite.
+        assert!(matches!(
+            grade_seed_card("te-kureru", "てくれませんでした", "てくださいました"),
+            GradeOutcome::AlmostRight { category, .. } if category == "polarity"
+        ));
+        assert!(matches!(
+            grade_seed_card("te-kureru", "てくれました", "てくださいます"),
+            GradeOutcome::AlmostRight { category, .. } if category == "tense"
+        ));
+        assert!(matches!(
+            grade_seed_card("te-kureru", "てくれました", "てくださいませんでした"),
+            GradeOutcome::AlmostRight { category, .. } if category == "polarity"
+        ));
+        // てくださいませんか → てくれませんか vs てくれました: not synonym Correct.
+        let out = grade_seed_card("te-kureru", "てくれました", "てくださいませんか");
+        assert!(
+            !matches!(out, GradeOutcome::Correct { .. }),
+            "てくださいませんか must not be Correct on てくれました, got {out:?}"
+        );
+        assert!(
+            !matches!(
+                out,
+                GradeOutcome::AlmostRight { category, .. } if category == "synonym"
+            ),
+            "てくださいませんか must not be over-polite synonym, got {out:?}"
+        );
+        assert!(matches!(
+            grade_seed_card_matching("ageru-kureru-morau", "くれました", "弟", "くださいます"),
+            GradeOutcome::AlmostRight { category, .. } if category == "tense"
+        ));
+        assert!(matches!(
+            grade_seed_card_matching(
+                "ageru-kureru-morau",
+                "くれました",
+                "弟",
+                "くださいませんでした"
+            ),
+            GradeOutcome::AlmostRight { category, .. } if category == "polarity"
+        ));
+        assert!(matches!(
+            grade_seed_card("ageru-kureru-morau", "もらいました", "いただきます"),
+            GradeOutcome::AlmostRight { category, .. } if category == "tense"
+        ));
+        let out = grade_seed_card("te-kureru", "てくれた", "てください");
+        assert!(
+            !matches!(out, GradeOutcome::Correct { .. }),
+            "てください must not be Correct on てくれた, got {out:?}"
+        );
+        assert!(
+            !matches!(
+                out,
+                GradeOutcome::AlmostRight { category, .. } if category == "synonym"
+            ),
+            "てください must not be over-polite synonym on てくれた, got {out:?}"
+        );
+
+        // Direction swaps stay hard Incorrect.
+        assert_seed_incorrect("ageru-kureru-morau", "あげました", &["くださいました"]);
+        assert_seed_incorrect("ageru-kureru-morau", "くれました", &["いただきました"]);
+        assert_seed_incorrect("ageru-kureru-morau", "あげました", &["さしあげました"]);
+        assert_seed_incorrect("ageru-kureru-morau", "くれました", &["さしあげました"]);
+    }
+
+    #[test]
+    fn test_unit12_multibyte_emoji_inputs_never_panic() {
+        let junk = [
+            "😀",
+            "🎁友達にあげました",
+            "🎁くれました",
+            "🎁もらいました",
+            "🎁てくれました",
+            "くれぐれも",
+            "🎁くれぐれも",
+            "👨‍👩‍👧‍👦あげます",
+        ];
+        let cards = [
+            ("ageru-kureru-morau", "あげました"),
+            ("ageru-kureru-morau", "くれました"),
+            ("ageru-kureru-morau", "もらいました"),
+            ("te-kureru", "てくれました"),
+            ("te-ageru-morau", "てあげました"),
+            ("te-ageru-morau", "てもらいました"),
+            ("ni-recipient", "に"),
+            ("contrast-giving", "もらいました"),
+        ];
+        for (slug, answer) in cards {
+            for input in junk {
+                let out = grade_seed_card(slug, answer, input);
+                assert!(
+                    !matches!(out, GradeOutcome::Correct { .. }),
+                    "{slug}/{answer}: junk {input:?} must not be Correct"
+                );
+            }
+        }
+        for target in [
+            "🎁あげました",
+            "🎁くれました",
+            "🎁もらいました",
+            "🎁てくれました",
+        ] {
+            let _ = grade_answer("あげました", target, &[], "(I gave)");
+            let _ = grade_answer("🎁あげります", target, &[], "(I gave)");
         }
     }
 }

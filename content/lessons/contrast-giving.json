@@ -1,0 +1,258 @@
+{
+  "meaning": "あげる vs くれる vs もらう (viewpoint)",
+  "gist": "One transfer, three viewpoints. あげる: the thing or favor moves away from my side — [私|わたし]は[友達|ともだち]に[本|ほん]をあげました. くれる: it moves toward me or my side with the giver as subject — [友達|ともだち]が[私|わたし]に[本|ほん]をくれました. もらう: I am the receiver-subject — [私|わたし]は[友達|ともだち]に（から）[本|ほん]をもらいました.",
+  "formation": {
+    "columns": [
+      "Viewpoint",
+      "Things",
+      "Favors"
+    ],
+    "rows": [
+      [
+        "Out from my side → あげる",
+        "[私|わたし]は[友達|ともだち]に[本|ほん]をあげました",
+        "[私|わたし]は[友達|ともだち]に[傘|かさ]を[貸|か]してあげました"
+      ],
+      [
+        "Toward me (giver subject) → くれる",
+        "[友達|ともだち]が[私|わたし]に[本|ほん]をくれました",
+        "[友達|ともだち]が[傘|かさ]を[貸|か]してくれました"
+      ],
+      [
+        "I receive (receiver subject) → もらう",
+        "[私|わたし]は[友達|ともだち]に（から）[本|ほん]をもらいました",
+        "[私|わたし]は[友達|ともだち]に[傘|かさ]を[貸|か]してもらいました"
+      ],
+      [
+        "Same event, two views",
+        "[友達|ともだち]が[本|ほん]をくれました ＝ [私|わたし]は[友達|ともだち]に[本|ほん]をもらいました",
+        "[友達|ともだち]が[貸|か]してくれました ＝ [私|わたし]は[友達|ともだち]に[貸|か]してもらいました"
+      ]
+    ],
+    "note": "Decision chart: Who receives? Me or my side, and the giver is the subject → くれる / てくれる. Me or my side, and I am the subject → もらう / てもらう. Someone outside my side receives → あげる / てあげる. Alone, 「[私|わたし]は[友達|ともだち]に[本|ほん]を___」 can be either あげました or もらいました, because に marks the other person in both; add から or more context to make who gave it clear."
+  },
+  "explanation": "This contrast is about the うち / そと choice. First ask who receives. If the receiver is outside my side, use あげる / てあげる: [私|わたし]は[友達|ともだち]に[本|ほん]をあげました / [傘|かさ]を[貸|か]してあげました. If the receiver is me or my side and the giver is the subject, use くれる / てくれる: [友達|ともだち]が[私|わたし]に[本|ほん]をくれました / [傘|かさ]を[貸|か]してくれました. If I am the subject naming what I received, use もらう / てもらう: [私|わたし]は[友達|ともだち]に（から）[本|ほん]をもらいました / [傘|かさ]を[貸|か]してもらいました. くれる and もらう can describe the same event: only the viewpoint changes. Alone, 「[私|わたし]は[友達|ともだち]に[本|ほん]を___」 can be either あげました or もらいました, because に marks the other person in both. Add から (receiving) or が + [私|わたし]に (giving toward you), or rely on context, so the direction is clear.",
+  "senses": [
+    {
+      "label": "あげる / てあげる",
+      "body": "Outward from my side, or outsider to outsider.",
+      "example_ruby": "[私|わたし]は[友達|ともだち]に[本|ほん]をあげました。",
+      "example_en": "I gave a book to my friend."
+    },
+    {
+      "label": "くれる / てくれる",
+      "body": "Toward me or my side; giver is the subject.",
+      "example_ruby": "[友達|ともだち]が[私|わたし]に[本|ほん]をくれました。",
+      "example_en": "My friend gave me a book."
+    },
+    {
+      "label": "もらう / てもらう",
+      "body": "I / my side as receiver-subject; giver takes に or から (things) / に (most favors).",
+      "example_ruby": "[私|わたし]は[友達|ともだち]に[本|ほん]をもらいました。",
+      "example_en": "I received a book from my friend."
+    },
+    {
+      "label": "One event, two sentences",
+      "body": "くれる (giver subject) and もらう (receiver subject) can match the same transfer.",
+      "example_ruby": "[友達|ともだち]が[傘|かさ]を[貸|か]してくれました。＝[私|わたし]は[友達|ともだち]に[傘|かさ]を[貸|か]してもらいました。",
+      "example_en": "My friend lent me an umbrella. = I had my friend lend me an umbrella."
+    }
+  ],
+  "register_context": "Keep the three directions in the same polite layer: あげました / くれました / もらいました and てあげました / てくれました / てもらいました. Casual shorts (あげた / くれた / もらった) keep the same viewpoint rules. You'll meet くださる / いただく / さしあげる later.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[友達|ともだち]が[私|わたし]に[本|ほん]をあげました。",
+      "right_ruby": "[友達|ともだち]が[私|わたし]に[本|ほん]をくれました。",
+      "why": "Toward me with giver as subject → くれる, not あげる."
+    },
+    {
+      "wrong_ruby": "[私|わたし]は[友達|ともだち]に[本|ほん]をくれました。",
+      "right_ruby": "[私|わたし]は[友達|ともだち]に[本|ほん]をあげました。",
+      "why": "Speaker giving outward → あげる. くれる never has the speaker as giver."
+    },
+    {
+      "wrong_ruby": "[私|わたし]は[友達|ともだち]から[本|ほん]をあげました。",
+      "right_ruby": "[私|わたし]は[友達|ともだち]から[本|ほん]をもらいました。",
+      "why": "から marks the giver, so the verb is もらう, not あげる."
+    },
+    {
+      "wrong_ruby": "[私|わたし]が[友達|ともだち]の[荷物|にもつ]を[持|も]ってくれました。",
+      "right_ruby": "[私|わたし]が[友達|ともだち]の[荷物|にもつ]を[持|も]ってあげました。",
+      "why": "I do the favor → てあげる, not てくれる."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "ageru-kureru-morau",
+      "label": "Thing verbs in detail",
+      "summary": "Full うち / そと teaching for bare あげる / くれる / もらう.",
+      "ex_a_ruby": "[私|わたし]は[友達|ともだち]に[花|はな]をあげました。",
+      "ex_a_en": "I gave flowers to my friend.",
+      "ex_b_ruby": "[友達|ともだち]が[私|わたし]にチョコレートをくれました。",
+      "ex_b_en": "My friend gave me chocolate."
+    },
+    {
+      "other_slug": "te-ageru-morau",
+      "label": "てあげる / てもらう",
+      "summary": "Favor forms with the same outward / receive viewpoints.",
+      "ex_a_ruby": "[妹|いもうと]にケーキを[作|つく]ってあげました。",
+      "ex_a_en": "I made a cake for my little sister.",
+      "ex_b_ruby": "[友達|ともだち]に[写真|しゃしん]を[撮|と]ってもらいました。",
+      "ex_b_en": "I had my friend take a photo."
+    },
+    {
+      "other_slug": "te-kureru",
+      "label": "てくれる",
+      "summary": "Favor toward me with the doer as subject.",
+      "ex_a_ruby": "[母|はは]がお[弁当|べんとう]を[作|つく]ってくれました。",
+      "ex_a_en": "Mom made a bento for me.",
+      "ex_b_ruby": "[私|わたし]は[母|はは]にお[弁当|べんとう]を[作|つく]ってもらいました。",
+      "ex_b_en": "I had Mom make a bento for me."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[私|わたし]は[友達|ともだち]に[本|ほん]をあげました。",
+      "english": "I gave a book to my friend.",
+      "note": "things · あげる"
+    },
+    {
+      "ruby": "[友達|ともだち]が[私|わたし]に[本|ほん]をくれました。",
+      "english": "My friend gave me a book.",
+      "note": "things · くれる"
+    },
+    {
+      "ruby": "[私|わたし]は[友達|ともだち]に[本|ほん]をもらいました。",
+      "english": "I received a book from my friend.",
+      "note": "things · もらう"
+    },
+    {
+      "ruby": "[私|わたし]は[友達|ともだち]に[傘|かさ]を[貸|か]してあげました。",
+      "english": "I lent my friend an umbrella.",
+      "note": "favor · てあげる"
+    },
+    {
+      "ruby": "[友達|ともだち]が[傘|かさ]を[貸|か]してくれました。",
+      "english": "My friend lent me an umbrella.",
+      "note": "favor · てくれる"
+    },
+    {
+      "ruby": "[私|わたし]は[友達|ともだち]に[傘|かさ]を[貸|か]してもらいました。",
+      "english": "I had my friend lend me an umbrella.",
+      "note": "favor · てもらう"
+    },
+    {
+      "ruby": "[友達|ともだち]が[本|ほん]をくれました。＝[私|わたし]は[友達|ともだち]に[本|ほん]をもらいました。",
+      "english": "Same gift, two viewpoints.",
+      "note": "same event"
+    },
+    {
+      "ruby": "[先生|せんせい]が[弟|おとうと]に[本|ほん]をくれました。",
+      "english": "The teacher gave my little brother a book.",
+      "note": "toward うち"
+    },
+    {
+      "ruby": "[田中|たなか]さんは[山田|やまだ]さんにケーキをあげました。",
+      "english": "Tanaka-san gave Yamada-san a cake.",
+      "note": "outsider → outsider"
+    },
+    {
+      "ruby": "[私|わたし]は[友達|ともだち]から[手紙|てがみ]をもらいました。",
+      "english": "I received a letter from my friend.",
+      "note": "から marks the giver, so the verb is もらう"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "この[本|ほん]、だれがくれたの？",
+      "english": "Who gave you this book?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[友達|ともだち]がくれた。[私|わたし]は[友達|ともだち]にチョコレートをあげたんだ。",
+      "english": "My friend did. I gave my friend chocolate."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[傘|かさ]は？",
+      "english": "What about the umbrella?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[隣|となり]の[人|ひと]が[貸|か]してくれた。[雨|あめ]の[日|ひ]に[貸|か]してもらって、すごく[助|たす]かった。",
+      "english": "The neighbor lent it to me. Having them lend it on a rainy day really saved me."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[友達|ともだち]が[私|わたし]に[本|ほん]を（　）。 (gave to me)",
+      "options": [
+        "あげました",
+        "くれました",
+        "もらいました"
+      ],
+      "answer_idx": 1,
+      "why": "が + 私に → only くれました."
+    },
+    {
+      "prompt": "[私|わたし]は[友達|ともだち]から[本|ほん]を（　）。 (I received)",
+      "options": [
+        "もらいました",
+        "あげました",
+        "くれました"
+      ],
+      "answer_idx": 0,
+      "why": "から marks the giver → もらいました."
+    },
+    {
+      "prompt": "[私|わたし]は[友達|ともだち]に[本|ほん]を（　）。 (I gave)",
+      "options": [
+        "くれました",
+        "あげました",
+        "もらいました"
+      ],
+      "answer_idx": 1,
+      "why": "With (I gave), this is あげました. Alone, 私は友達に本を〜 could also be もらいました, because に marks the other person in both."
+    },
+    {
+      "prompt": "[友達|ともだち]が[傘|かさ]を[貸|か]して（　）。 (did the favor for me)",
+      "options": [
+        "あげました",
+        "もらいました",
+        "くれました"
+      ],
+      "answer_idx": 2,
+      "why": "Doer が + favor toward me → てくれました."
+    },
+    {
+      "prompt": "[私|わたし]は[友達|ともだち]に[傘|かさ]を[貸|か]して（　）。 (I did it for them)",
+      "options": [
+        "あげました",
+        "くれました",
+        "もらいました"
+      ],
+      "answer_idx": 0,
+      "why": "I lend outward as a favor → てあげました."
+    },
+    {
+      "prompt": "[私|わたし]は[友達|ともだち]に[写真|しゃしん]を[撮|と]って（　）。 (I received the favor)",
+      "options": [
+        "くれました",
+        "あげました",
+        "もらいました"
+      ],
+      "answer_idx": 2,
+      "why": "I as subject receiving a favor → てもらいました."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ageru-kureru-morau",
+      "te-ageru-morau",
+      "te-kureru"
+    ],
+    "next": []
+  },
+  "lesson_version": 2
+}
