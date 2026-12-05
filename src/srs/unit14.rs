@@ -483,13 +483,12 @@ fn is_malformed_conditional(built: &str) -> bool {
     }
 
     // Dict-form / masu-stem / mid-mora + たら.
-    if let Some(host) = s.strip_suffix("たら").filter(|h| !h.is_empty()) {
-        if looks_like_dict_verb_host(host)
+    if let Some(host) = s.strip_suffix("たら").filter(|h| !h.is_empty())
+        && (looks_like_dict_verb_host(host)
             || looks_like_masu_stem_tara_host(host)
-            || mid_mora_incomplete_host(host)
-        {
-            return true;
-        }
+            || mid_mora_incomplete_host(host))
+    {
+        return true;
     }
     false
 }
@@ -1036,10 +1035,7 @@ pub(super) fn is_unit14_structural_error(
     // Malformed conditional surfaces (dict+たら, mid-mora, 安いければ, 帰りたら, …).
     // Checked on both the typed string and jp_before+bare-fill so they cannot fall through to typo.
     let built = built_conditional_form(norm_in, jp_before);
-    if is_malformed_conditional(strip_question_tail(norm_in)) || is_malformed_conditional(&built) {
-        return true;
-    }
-    false
+    is_malformed_conditional(strip_question_tail(norm_in)) || is_malformed_conditional(&built)
 }
 
 // ---------------------------------------------------------------------------
