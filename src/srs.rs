@@ -240,9 +240,73 @@ fn fold_kanji_to_kana(s: &str) -> String {
     out
 }
 
+fn fold_fullwidth_digits(s: &str) -> String {
+    s.chars()
+        .map(|c| {
+            if ('０'..='９').contains(&c) {
+                char::from_u32('0' as u32 + (c as u32 - '０' as u32)).unwrap_or(c)
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
+fn arabic_to_kanji_numeral(n: u32) -> Option<&'static str> {
+    Some(match n {
+        1 => "一",
+        2 => "二",
+        3 => "三",
+        4 => "四",
+        5 => "五",
+        6 => "六",
+        7 => "七",
+        8 => "八",
+        9 => "九",
+        10 => "十",
+        _ => return None,
+    })
+}
+
+/// Fold ASCII/full-width digit + 回 into kanji numeral + 回 (3回 / ３回 → 三回, 1回も → 一回も).
+/// Only rewrites when digits are immediately followed by 回; bare digits are left alone.
+fn fold_digit_kai(s: &str) -> String {
+    let s = fold_fullwidth_digits(s);
+    let chars: Vec<char> = s.chars().collect();
+    let mut out = String::with_capacity(s.len());
+    let mut i = 0;
+    while i < chars.len() {
+        if chars[i].is_ascii_digit() {
+            let start = i;
+            while i < chars.len() && chars[i].is_ascii_digit() {
+                i += 1;
+            }
+            if i < chars.len() && chars[i] == '回' {
+                let num: String = chars[start..i].iter().collect();
+                if let Ok(n) = num.parse::<u32>()
+                    && let Some(kanji) = arabic_to_kanji_numeral(n)
+                {
+                    out.push_str(kanji);
+                    out.push('回');
+                    i += 1;
+                    continue;
+                }
+            }
+            for &c in &chars[start..i] {
+                out.push(c);
+            }
+            continue;
+        }
+        out.push(chars[i]);
+        i += 1;
+    }
+    out
+}
+
 /// Normalize Japanese answer text for forgiving yet accurate grading.
 /// Strips whitespace/punctuation, folds katakana→hiragana, lowercases, then
 /// maps known grammar-kanji into kana so と思います and とおもいます match.
+/// Also folds digit+回 (3回 / ３回) to kanji+回 (三回) so written Japanese digits grade Correct.
 pub fn normalize_jp(input: &str) -> String {
     let stripped: String = input
         .trim()
@@ -265,7 +329,7 @@ pub fn normalize_jp(input: &str) -> String {
         })
         .collect::<String>()
         .to_lowercase();
-    fold_kanji_to_kana(&stripped)
+    fold_kanji_to_kana(&fold_digit_kai(&stripped))
 }
 
 /// True iff `normalize_jp(answer)` contains no residual CJK kanji (U+4E00–U+9FFF).
@@ -2036,7 +2100,7 @@ pub fn init_known_incorrect() -> anyhow::Result<()> {
     Ok(())
 }
 
-fn known_incorrect_pairs() -> &'static [(String, String)] {
+pub(super) fn known_incorrect_pairs() -> &'static [(String, String)] {
     KNOWN_INCORRECT.get_or_init(|| {
         parse_known_incorrect(KNOWN_INCORRECT_JSON)
             .expect("known_incorrect.json validated at startup via init_known_incorrect")
@@ -9385,6 +9449,37 @@ mod tests {
             ),
             GradeOutcome::Correct { .. }
         ));
+    }
+
+    #[test]
+    fn test_unit11p2_digit_kai_accepted_on_frequency_cards() {
+        // 3回 / ３回 on 三回 → Correct; wrong digit stays Incorrect.
+        assert_seed_correct("kai-mo", "三回", &["三回", "3回", "３回", "さんかい"]);
+        assert_seed_incorrect("kai-mo", "三回", &["2回", "２回"]);
+        assert_seed_correct("kai-mo", "二回", &["二回", "2回", "２回", "にかい"]);
+        assert_seed_correct("kai-mo", "一回", &["一回", "1回", "１回", "いっかい"]);
+        // Embedded 1回も / 3回も fold to 一回も / 三回も.
+        assert!(matches!(
+            grade_answer("1回も", "一回も", &[], "一回も (not even once)"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer("３回も", "三回も", &[], "三回も (as many as)"),
+            GradeOutcome::Correct { .. }
+        ));
+        // 何回 has no digit form — leave alone (3回 must not match 何回).
+        assert_seed_incorrect("kai-mo", "何回", &["3回"]);
+    }
+
+    #[test]
+    fn test_unit11p2_nando_mo_is_synonym_almost_right() {
+        let hint = almost_seed("kai-mo", "何回も", "何度も", "synonym");
+        assert!(
+            hint.contains("何度も") && hint.contains("何回も"),
+            "{hint}"
+        );
+        // Exact 何回も stays Correct.
+        assert_seed_correct("kai-mo", "何回も", &["何回も", "なんかいも"]);
     }
 
     #[test]

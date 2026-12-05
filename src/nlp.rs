@@ -773,7 +773,7 @@ pub fn match_pattern_against_analysis(
         return match_hitori_mo(tokens);
     }
     if cleaned == "とか" {
-        return match_toka_listing(tokens, plain_text);
+        return match_toka_listing(tokens);
     }
 
     // Unit 9 すぎる: excess auxiliary (verb/adj + すぎ) — not clock すぎ (三時すぎ) and
@@ -2721,17 +2721,17 @@ fn toka_false_friend_tail(tokens: &[AnalyzedToken], after_idx: usize) -> bool {
 }
 
 /// Casual listing とか — not なんとか, とかす, とかい, とかげ.
-fn match_toka_listing(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+fn match_toka_listing(tokens: &[AnalyzedToken]) -> Option<String> {
     for (idx, tok) in tokens.iter().enumerate() {
         if tok.surface == "とか" {
             if toka_prev_is_nanto(tokens, idx) || toka_false_friend_tail(tokens, idx + 1) {
                 continue;
             }
-            // Listing needs a host (noun/verb/…) before とか; reject sentence-initial false friends.
+            // Listing needs a host (noun/verb/い-adj/…) before とか.
             if idx > 0
                 && matches!(
                     tokens[idx - 1].pos.as_str(),
-                    "noun" | "verb" | "number" | "pronoun" | "na-adj" | "other"
+                    "noun" | "verb" | "number" | "pronoun" | "na-adj" | "i-adj" | "other"
                 )
             {
                 return Some("とか".to_string());
@@ -2746,14 +2746,13 @@ fn match_toka_listing(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Stri
             if idx > 0
                 && matches!(
                     tokens[idx - 1].pos.as_str(),
-                    "noun" | "verb" | "number" | "pronoun" | "na-adj"
+                    "noun" | "verb" | "number" | "pronoun" | "na-adj" | "i-adj"
                 )
             {
                 return Some("とか".to_string());
             }
         }
     }
-    let _ = plain_text; // reserved for kana-only hosts if tokenization ever drops とか
     None
 }
 
@@ -10054,11 +10053,14 @@ mod tests {
         check_no_match("何回も行きました", "何も");
         check_no_match("何か食べます", "何も");
 
-        // とか
+        // とか (incl. い-adjective hosts)
         check_match("りんごとかバナナとか", "とか");
         check_match("映画を見るとか", "とか");
         check_match("本とか雑誌とか", "とか");
         check_match("😀本とか雑誌とか", "とか");
+        check_match("高いとか安いとか", "とか");
+        check_match("寒いとか暑いとか言う", "とか");
+        check_match("高かったとか", "とか");
         check_no_match("なんとか", "とか");
         check_no_match("とかす", "とか");
         check_no_match("とかい", "とか");

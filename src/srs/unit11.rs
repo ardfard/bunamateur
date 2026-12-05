@@ -1055,21 +1055,37 @@ fn is_shika_dake_existence_swap(norm_in: &str, target: &str) -> bool {
     }
 }
 
-/// Wrong 回 readings that must hard-fail even inside a longer answer (not typo).
-const KAI_WRONG_READINGS: &[(&str, &[&str])] = &[
-    ("いちかい", &["いっかい", "一回"]),
-    ("ろくかい", &["ろっかい", "六回"]),
-    ("じゅうかい", &["じゅっかい", "十回"]),
-];
+/// Kana 〜かい reading → kanji numeral + 回 (for embedded misreading fixes).
+fn kai_kana_to_kanji(kana: &str) -> Option<&'static str> {
+    Some(match kana {
+        "いっかい" => "一回",
+        "にかい" => "二回",
+        "さんかい" => "三回",
+        "よんかい" => "四回",
+        "ごかい" => "五回",
+        "ろっかい" => "六回",
+        "ななかい" => "七回",
+        "はっかい" | "はちかい" => "八回",
+        "きゅうかい" => "九回",
+        "じゅっかい" | "じっかい" => "十回",
+        _ => return None,
+    })
+}
 
-/// If `norm_in` contains a wrong 回 reading and replacing the first occurrence with
-/// either correct form yields a target, that is hard Incorrect (not typo AlmostRight).
+/// If `norm_in` contains a wrong 回 reading from `known_incorrect` (correct ends in かい)
+/// and replacing the first occurrence with the correct kana or its kanji form yields a
+/// target, that is hard Incorrect (not typo AlmostRight). Stays in sync with
+/// `content/known_incorrect.json` (includes にっかい → にかい).
 fn has_embedded_kai_misreading(norm_in: &str, targets: &[String]) -> bool {
-    for &(wrong, rights) in KAI_WRONG_READINGS {
-        if !norm_in.contains(wrong) {
+    for (wrong, correct) in super::known_incorrect_pairs() {
+        if !correct.ends_with("かい") || !norm_in.contains(wrong.as_str()) {
             continue;
         }
-        for &right in rights {
+        let mut rights = vec![correct.as_str()];
+        if let Some(kanji) = kai_kana_to_kanji(correct) {
+            rights.push(kanji);
+        }
+        for right in rights {
             if let Some(fixed) = replace_first_str(norm_in, wrong, right)
                 && targets.iter().any(|t| t == &fixed)
             {
@@ -1078,6 +1094,26 @@ fn has_embedded_kai_misreading(norm_in: &str, targets: &[String]) -> bool {
         }
     }
     false
+}
+
+/// 何度も ↔ 何回も (same "many times" meaning). Card practises 回, so synonym AlmostRight.
+fn nando_mo_synonym_hint(norm_in: &str, targets: &[String]) -> Option<String> {
+    for t in targets {
+        if !t.contains("何回も") && !t.contains("なんかいも") {
+            continue;
+        }
+        let swapped = if t.contains("何回も") {
+            t.replacen("何回も", "何度も", 1)
+        } else {
+            t.replacen("なんかいも", "なんども", 1)
+        };
+        if norm_in == swapped {
+            return Some(
+                "何度も also means 'many times'. This card practises 回: 何回も.".to_string(),
+            );
+        }
+    }
+    None
 }
 
 /// Hard-`Incorrect` limit mistakes that must beat polarity AlmostRight.
@@ -1189,6 +1225,9 @@ pub(super) fn try_unit11_near_miss(
     if let Some(h) = shi_register_hint(norm_in, targets) {
         return Some((h, "register"));
     }
+    if let Some(h) = nando_mo_synonym_hint(norm_in, targets) {
+        return Some((h, "synonym"));
+    }
     None
 }
 
@@ -1245,6 +1284,15 @@ mod tests {
             "いちかいも行ったことがありません",
             &["一回も行ったことがありません".into()]
         ));
+        // C4: にっかい from known_incorrect is covered (no dedicated 二回も seed card).
+        assert!(has_embedded_kai_misreading(
+            "にっかいも見ました",
+            &["二回も見ました".into()]
+        ));
+        assert!(has_embedded_kai_misreading(
+            "にっかいもみました",
+            &["にかいもみました".into()]
+        ));
         // Emoji-prefixed / emoji-hosted strings must not panic mid-codepoint.
         for junk in ["😀", "😀しか", "しか😀", "😀だけ", "を😀しか", "一回も😀", "いち😀かい"] {
             let _ = is_unit11_limits_structural_error(junk, &targets, "nothing but");
@@ -1257,6 +1305,7 @@ mod tests {
             let _ = is_affirmative_polarity_of(junk, "😀飲みません");
             let _ = looks_negative_predicate(junk);
             let _ = has_embedded_kai_misreading(junk, &["いっかい".into()]);
+            let _ = nando_mo_synonym_hint(junk, &["何回も".into()]);
         }
         assert_eq!(
             swap_dake_shika("😀水だけ"),
