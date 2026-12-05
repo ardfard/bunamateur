@@ -54,6 +54,7 @@ const KANJI_TO_KANA: &[(&str, &str)] = &[
     ("関", "かか"),
     ("誰", "だれ"),
     ("予定", "よてい"),
+    ("場合", "ばあい"),
     // 来る past / conditional readings (きたら on 来たら cards; くれば on 来れば cards).
     ("来たら", "きたら"),
     ("来た", "きた"),

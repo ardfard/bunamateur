@@ -229,11 +229,11 @@
   ],
   "related": {
     "prerequisites": [
-      "ba-conditional"
+      "ba-conditional",
+      "ba-ii"
     ],
     "next": [
-      "to-ii",
-      "ba-ii"
+      "to-ii"
     ]
   },
   "lesson_version": 1

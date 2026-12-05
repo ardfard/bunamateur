@@ -221,10 +221,10 @@
   "related": {
     "prerequisites": [
       "plain-past",
-      "no-noun-link"
+      "no-noun-link",
+      "tara-conditional"
     ],
     "next": [
-      "tara-conditional",
       "contrast-conditionals"
     ]
   },
