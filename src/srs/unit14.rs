@@ -111,6 +111,10 @@ fn is_decorative_prefix(pre: &str) -> bool {
 }
 
 /// Drop leading emoji / decorative marks so suffix fills still see the bare grammar form.
+pub(super) fn strip_decorative_prefix_for_grade(s: &str) -> &str {
+    strip_decorative_prefix(s)
+}
+
 fn strip_decorative_prefix(s: &str) -> &str {
     for (i, c) in s.char_indices() {
         if is_kana_char(c) || is_cjk_char(c) {
@@ -2289,7 +2293,14 @@ fn strip_tara_dou_family(s: &str) -> Option<&str> {
 }
 
 fn is_tara_dou_register_variant(s: &str, targets: &[String]) -> bool {
-    let s = strip_question_tail(s);
+    let s = strip_decorative_prefix(strip_question_tail(s));
+    // Accepted primary/alt forms (incl. たらいかがですか seed alts) are Correct, not register.
+    if targets
+        .iter()
+        .any(|t| strip_question_tail(t) == s || matches_exact_or_emoji_prefix(s, strip_question_tail(t)))
+    {
+        return false;
+    }
     // After strip_question_tail, ですか→です and でしょうか→でしょう.
     if matches!(
         s,
@@ -2309,9 +2320,6 @@ fn is_tara_dou_register_variant(s: &str, targets: &[String]) -> bool {
     let Some(uh) = strip_tara_dou_family(s) else {
         return false;
     };
-    if targets.iter().any(|t| strip_question_tail(t) == s) {
-        return false;
-    }
     for t in targets {
         let tt = strip_question_tail(t);
         if let Some(th) = strip_tara_dou_family(tt)

@@ -4137,6 +4137,18 @@ pub fn grade_answer(
         }
     }
 
+    // Decorative emoji/punct prefix: 😀たらいかがですか == alt たらいかがですか → Correct.
+    {
+        let stripped = unit14::strip_decorative_prefix_for_grade(&norm_in);
+        if stripped != norm_in.as_str()
+            && targets.iter().any(|t| t == stripped)
+        {
+            return GradeOutcome::Correct {
+                matched: stripped.to_string(),
+            };
+        }
+    }
+
     // 0. Pedagogical near-misses (counter sound changes, etc.) → hard Incorrect
     if is_known_incorrect_form(&norm_in, &targets) {
         return GradeOutcome::Incorrect;
@@ -12112,6 +12124,20 @@ mod tests {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
             other => panic!("たらどう must be register: {other:?}"),
         }
+        assert!(
+            matches!(
+                grade_answer(
+                    "たらいかがですか",
+                    "たらどうですか",
+                    &["たらいかがですか".into()],
+                    "suggestion",
+                    "tara-dou",
+                    "",
+                    "行っ",
+                ),
+                GradeOutcome::Correct { .. }
+            )
+        );
         assert!(
             matches!(
                 grade_answer(
