@@ -12016,6 +12016,25 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 english: "I want someone to help me with the luggage.",
                 nuance_note: "Verb-in-blank: full てほしいです chunk.",
             },
+            // Full negative-wish chunks so known_incorrect ×ないてほしい hosts are not orphans.
+            SeedSentence {
+                jp_before: "[早|はや]く",
+                jp_after: "。",
+                answer: "来ないでほしい",
+                alt_answers: &["こないでほしい", "来ないで欲しい", "こないで欲しい"],
+                hint: "(don't want them to) • come",
+                english: "I don't want them to come early.",
+                nuance_note: "Full ないでほしい chunk — not ×ないてほしい.",
+            },
+            SeedSentence {
+                jp_before: "[秘密|ひみつ]を",
+                jp_after: "。",
+                answer: "言わないでほしい",
+                alt_answers: &["いわないでほしい", "言わないで欲しい", "いわないで欲しい"],
+                hint: "(don't want them to) • tell",
+                english: "I don't want you to tell the secret.",
+                nuance_note: "Full ないでほしい chunk for negative wish.",
+            },
         ],
     },
     SeedGrammar {
