@@ -10,6 +10,8 @@ use unit12::{is_unit12_structural_error_raw, try_unit12_near_miss_raw};
 use unit12::{is_unit12_structural_error, unit12_direction_hint_raw};
 mod unit13;
 use unit13::{is_unit13_structural_error, try_unit13_near_miss};
+mod unit14;
+use unit14::{is_unit14_structural_error, try_unit14_near_miss};
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
 pub const MAX_NEAR_MISS_RETRIES: u32 = 2;
@@ -4122,6 +4124,12 @@ pub fn grade_answer(user_input: &str, primary: &str, alts: &[String], _hint: &st
         return GradeOutcome::AlmostRight { hint, category };
     }
 
+    // 0a4. Unit 14 conditionals (と / ば / たら / なら) — grammatical cross-conditional swaps,
+    // ばいい/ばよかった on core ば cards. Must run before structural Incorrect.
+    if let Some((hint, category)) = try_unit14_near_miss(&norm_in, &targets, _hint) {
+        return GradeOutcome::AlmostRight { hint, category };
+    }
+
     // 0b. Unit 9 obligation / なくてもいい / でしょ synonym transforms (after known_incorrect)
     if let Some(outcome) = try_unit9_obligation_synonym(&norm_in, &targets) {
         return outcome;
@@ -4153,6 +4161,7 @@ pub fn grade_answer(user_input: &str, primary: &str, alts: &[String], _hint: &st
         || is_unit11_structural_error(&norm_in, &targets, _hint)
         || is_unit12_structural_error_raw(&norm_in, &targets, _hint, primary)
         || is_unit13_structural_error(&norm_in, &targets, _hint)
+        || is_unit14_structural_error(&norm_in, &targets, _hint)
     {
         return GradeOutcome::Incorrect;
     }
@@ -4468,7 +4477,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 580);
+        assert_eq!(known_incorrect_pairs().len(), 595);
     }
 
     #[test]
@@ -10965,5 +10974,189 @@ mod tests {
             grade_seed_card("volitional", "行こう", "😀"),
             GradeOutcome::Correct { .. }
         ));
+    }
+
+    // -----------------------------------------------------------------------
+    // Unit 14: と / ば / たら / なら conditionals (part 1)
+    // -----------------------------------------------------------------------
+
+    #[test]
+    fn test_unit14_conditional_correct_forms_stay_correct() {
+        assert_seed_correct("to-conditional", "と", &["と"]);
+        assert_seed_correct("tara-conditional", "たら", &["たら"]);
+        assert_seed_correct("ba-conditional", "れば", &["れば"]);
+        assert_seed_correct("ba-conditional", "ければ", &["ければ"]);
+        assert_seed_correct("nara-conditional", "なら", &["なら", "のなら"]);
+        assert_seed_correct("contrast-conditionals", "と", &["と"]);
+        assert_seed_correct("contrast-conditionals", "たら", &["たら"]);
+        assert_seed_correct("contrast-conditionals", "ければ", &["ければ"]);
+        assert_seed_correct("contrast-conditionals", "なら", &["なら", "のなら"]);
+        // Full conjugation-style targets
+        assert!(matches!(
+            grade_answer("書けば", "書けば", &[], "ば-form"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer("安かったら", "安かったら", &[], "たら-form"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer("学生なら", "学生なら", &[], "なら"),
+            GradeOutcome::Correct { .. }
+        ));
+    }
+
+    #[test]
+    fn test_unit14_formation_hard_incorrect() {
+        assert_direct_incorrect(
+            "書けば",
+            "ば-form",
+            &["書くば", "書きますば", "😀書くば"],
+        );
+        assert_direct_incorrect(
+            "食べれば",
+            "ば-form",
+            &["食べればった", "食べるば", "たべればった"],
+        );
+        assert_direct_incorrect("すれば", "ば-form", &["するば", "しますば", "練習するば", "練習しますば"]);
+        assert_direct_incorrect("安ければ", "ば-form", &["安いば", "安くば"]);
+        assert_direct_incorrect("よければ", "ば-form", &["いければ"]);
+        assert_direct_incorrect(
+            "安かったら",
+            "たら-form",
+            &["安いだったら", "安くたら"],
+        );
+        assert_direct_incorrect("着いたら", "たら-form", &["着きますたら"]);
+        assert_direct_incorrect("開けたら", "たら-form", &["開けるたら"]);
+        assert_direct_incorrect("学生なら", "なら", &["学生だなら"]);
+        assert_direct_incorrect("静かなら", "なら", &["静かければ"]);
+        assert_direct_incorrect("静かであれば", "なら", &["静かければ"]);
+        // Blank fills on seed cards
+        assert_seed_incorrect("ba-conditional", "れば", &["るば", "ますば", "するば"]);
+        assert_seed_incorrect("ba-conditional", "ければ", &["いば", "くば"]);
+        assert_seed_incorrect("tara-conditional", "たら", &["ますたら", "るたら"]);
+        assert_seed_incorrect("nara-conditional", "なら", &["だなら"]);
+    }
+
+    #[test]
+    fn test_unit14_to_plus_request_hard_incorrect() {
+        // たら request card: bare と is Incorrect (not AlmostRight).
+        assert_eq!(
+            grade_seed_card("tara-conditional", "たら", "と"),
+            GradeOutcome::Incorrect,
+            "と on tara request card must be hard Incorrect"
+        );
+        // Full ungrammatical と + request
+        assert_eq!(
+            grade_answer(
+                "行くと早く行ってください",
+                "なら",
+                &["のなら".into()],
+                "(if that's the plan) • if you're going, go early"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "家に帰ると電話してください",
+                "たら",
+                &[],
+                "request after completion"
+            ),
+            GradeOutcome::Incorrect
+        );
+    }
+
+    #[test]
+    fn test_unit14_grammatical_cross_conditional_almost_right() {
+        // たら on automatic と card → AlmostRight
+        let h = almost_seed(
+            "to-conditional",
+            "と",
+            "たら",
+            "synonym",
+        );
+        assert!(
+            h.contains('と') || h.contains("automatic") || h.contains("seasonal") || h.contains("habitual"),
+            "hint should prefer と: {h}"
+        );
+        // Full sentence shape
+        let h2 = almost_direct(
+            "春になると",
+            "automatic seasonal result",
+            "春になったら",
+            "synonym",
+        );
+        assert!(
+            h2.contains('と') || h2.contains("automatic") || h2.contains("たら"),
+            "hint={h2}"
+        );
+        // ば blank + たら
+        almost_seed("ba-conditional", "れば", "たら", "synonym");
+        // Discovery たら: と can be AlmostRight (shared discovery), not Incorrect
+        almost_direct(
+            "たら",
+            "past discovery • when I opened",
+            "と",
+            "synonym",
+        );
+    }
+
+    #[test]
+    fn test_unit14_ba_yokatta_not_correct_on_ba_cards() {
+        // Core ば practice must not accept ばよかった / ばいい as Correct.
+        for input in ["ばよかった", "ばいい", "ばよかったです", "ばいいです"] {
+            let out = grade_seed_card("ba-conditional", "れば", input);
+            assert!(
+                !matches!(out, GradeOutcome::Correct { .. }),
+                "{input} must not be Correct on ba card: {out:?}"
+            );
+            match out {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(category, "synonym");
+                    assert!(
+                        hint.contains("ばいい")
+                            || hint.contains("ばよかった")
+                            || hint.contains("core"),
+                        "hint={hint}"
+                    );
+                }
+                GradeOutcome::Incorrect => {}
+                other => panic!("unexpected grade for {input}: {other:?}"),
+            }
+        }
+        let out = grade_answer("書けばよかった", "書けば", &[], "ば-form");
+        assert!(
+            !matches!(out, GradeOutcome::Correct { .. }),
+            "書けばよかった must not be Correct: {out:?}"
+        );
+    }
+
+    #[test]
+    fn test_unit14_emoji_prefixed_grading_safe() {
+        for input in [
+            "😀と",
+            "😀たら",
+            "😀れば",
+            "😀書くば",
+            "😀安いだったら",
+            "😀ばよかった",
+            "😀春になったら",
+        ] {
+            let _ = grade_seed_card("to-conditional", "と", input);
+            let _ = grade_seed_card("tara-conditional", "たら", input);
+            let _ = grade_seed_card("ba-conditional", "れば", input);
+            let _ = grade_answer(input, "書けば", &[], "ば-form");
+            let _ = grade_answer(input, "安かったら", &[], "たら-form");
+        }
+        assert_eq!(
+            grade_answer("😀書くば", "書けば", &[], "ば-form"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_seed_card("tara-conditional", "たら", "😀と"),
+            GradeOutcome::Incorrect
+        );
+        almost_seed("to-conditional", "と", "😀たら", "synonym");
     }
 }

@@ -2578,6 +2578,71 @@
           "correct": "ておきます"
         }
       ]
+    },
+    {
+      "label": "Unit 14 conditionals: cloze formation mistakes for と / ば / たら / なら blanks (×るば, ×ますば, ×いば, ×ますたら, ×だなら, ×ますと). Full-form slips like ×書くば / ×安いだったら / ×学生だなら are host-checked in unit14.rs.",
+      "pairs": [
+        {
+          "wrong": "るば",
+          "correct": "れば"
+        },
+        {
+          "wrong": "ますば",
+          "correct": "れば"
+        },
+        {
+          "wrong": "するば",
+          "correct": "れば"
+        },
+        {
+          "wrong": "しますば",
+          "correct": "れば"
+        },
+        {
+          "wrong": "いば",
+          "correct": "ければ"
+        },
+        {
+          "wrong": "くば",
+          "correct": "ければ"
+        },
+        {
+          "wrong": "いければ",
+          "correct": "ければ"
+        },
+        {
+          "wrong": "ますたら",
+          "correct": "たら"
+        },
+        {
+          "wrong": "るたら",
+          "correct": "たら"
+        },
+        {
+          "wrong": "くたら",
+          "correct": "たら"
+        },
+        {
+          "wrong": "いだったら",
+          "correct": "たら"
+        },
+        {
+          "wrong": "だなら",
+          "correct": "なら"
+        },
+        {
+          "wrong": "ば",
+          "correct": "なら"
+        },
+        {
+          "wrong": "ますと",
+          "correct": "と"
+        },
+        {
+          "wrong": "ですと",
+          "correct": "と"
+        }
+      ]
     }
   ]
 }
