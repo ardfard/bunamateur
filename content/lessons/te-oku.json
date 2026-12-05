@@ -1,0 +1,236 @@
+{
+  "meaning": "〜ておく / 〜ておきます · do in advance; leave in a state on purpose",
+  "gist": "V-て + おく / おきます does two jobs. (1) Do something in advance / as preparation: [予約|よやく]をしておきます. (2) Leave something in a state on purpose: [窓|まど]を[開|あ]けておきます. する → しておく. Speaker preparatory action — not the same as てある (resulting state left by someone).",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb て-form",
+        "V-て + おく / おきます",
+        "[先|さき]に[言|い]っておきます"
+      ],
+      [
+        "する verbs",
+        "して + おく / おきます",
+        "[予約|よやく]をしておきます"
+      ],
+      [
+        "Leave a state",
+        "V-て + おく (keep it that way)",
+        "[窓|まど]を[開|あ]けておく"
+      ],
+      [
+        "Past / polite",
+        "ておきました / ておいた",
+        "[宿題|しゅくだい]をしておきました"
+      ]
+    ],
+    "note": "Attach おく to the て-form: [予約|よやく]をしておく, not ×[予約|よやく]しおく. Casual speech shortens ておく → とく and でおく → どく ([言|い]っとく, [読|よ]んどく) — colloquial only; checks expect full ておく. ておく is the speaker's preparatory action; てある describes a resulting state — do not treat them as the same blank."
+  },
+  "explanation": "ておく packages a preparatory action you take now for later: [明日|あした]の[会議|かいぎ]の[前|まえ]に[資料|しりょう]を[読|よ]んでおきます, [旅行|りょこう]の[前|まえ]にホテルを[予約|よやく]しておきます. The same form also means you leave something in a chosen state on purpose: [部屋|へや]の[窓|まど]を[開|あ]けておきます, ビールを[冷|ひ]やしておきます. Build it from the て-form you already know (する → しておく). Casual とく / どく is common in speech but is a shortening of ておく / でおく, not a different grammar point. Keep ておく apart from てある: ておく highlights your prep or intentional leave-as-is; てある focuses on the resulting state.",
+  "senses": [
+    {
+      "label": "Do in advance / prepare",
+      "body": "V-ておく for preparation before a later event.",
+      "example_ruby": "[旅行|りょこう]の[前|まえ]にホテルを[予約|よやく]しておきます。",
+      "example_en": "I'll reserve a hotel before the trip."
+    },
+    {
+      "label": "Tell / arrange ahead",
+      "body": "[先|さき]に[言|い]っておく and similar \"do it now so it's settled.\"",
+      "example_ruby": "[大事|だいじ]なことを[先|さき]に[言|い]っておきます。",
+      "example_en": "I'll tell you the important thing in advance."
+    },
+    {
+      "label": "Leave in a state on purpose",
+      "body": "Keep a door, window, or food in the state you chose.",
+      "example_ruby": "[窓|まど]を[開|あ]けておきます。",
+      "example_en": "I'll leave the window open."
+    },
+    {
+      "label": "Prepare a thing for later",
+      "body": "Cool, leave, or set something aside for later use.",
+      "example_ruby": "ビールを[冷|ひ]やしておきます。",
+      "example_en": "I'll chill the beer (ahead of time)."
+    }
+  ],
+  "register_context": "ておきます / ておきました is neutral-polite; ておく / ておいた is plain. Casual speech often shortens ておく → とく and でおく → どく ([予約|よやく]しとく, [読|よ]んどく). Use the full ておく form in careful writing and in these checks. ておく reports your preparatory action; てある is a different state pattern taught later.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[予約|よやく]しおきます。",
+      "right_ruby": "[予約|よやく]をしておきます。",
+      "why": "おく attaches to the て-form. する → しておく, not ×しおく."
+    },
+    {
+      "wrong_ruby": "[窓|まど]を[開|あ]けておきますした。",
+      "right_ruby": "[窓|まど]を[開|あ]けておきました。",
+      "why": "Past is ておきました / ておいた — do not stack ますした after おきます."
+    },
+    {
+      "wrong_ruby": "ビールを[冷|ひ]えておく。",
+      "right_ruby": "ビールを[冷|ひ]やしておく。",
+      "why": "冷える is intransitive. You cool the beer with transitive 冷やす → 冷やしておく."
+    },
+    {
+      "wrong_ruby": "[宿題|しゅくだい]をしときます。(Meaning: careful / polite prep)",
+      "right_ruby": "[宿題|しゅくだい]をしておきます。",
+      "why": "しとく is casual shortening of しておく. Polite / careful form is しておきます."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "ておく vs てある",
+      "summary": "ておく is the speaker's preparatory action or intentional leave-as-is. てある focuses on a resulting state (often already done).",
+      "ex_a_ruby": "[窓|まど]を[開|あ]けておきます。",
+      "ex_a_en": "I'll leave the window open. (my prep / intention)",
+      "ex_b_ruby": "[窓|まど]が[開|あ]けてあります。",
+      "ex_b_en": "The window has been left open. (resulting state)"
+    },
+    {
+      "other_slug": null,
+      "label": "Prep vs leave-as-is",
+      "summary": "Same ておく form: prepare ahead, or keep a chosen state.",
+      "ex_a_ruby": "[予約|よやく]をしておきます。",
+      "ex_a_en": "I'll make a reservation in advance.",
+      "ex_b_ruby": "[電気|でんき]をつけておきます。",
+      "ex_b_en": "I'll leave the light on."
+    },
+    {
+      "other_slug": null,
+      "label": "ておく builds on て-form",
+      "summary": "おく rides on the て-form you already know (する → しておく).",
+      "ex_a_ruby": "[宿題|しゅくだい]をして、ねます。",
+      "ex_a_en": "I'll do homework and then sleep.",
+      "ex_b_ruby": "[宿題|しゅくだい]をしておきます。",
+      "ex_b_en": "I'll do the homework in advance."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[旅行|りょこう]の[前|まえ]にホテルを[予約|よやく]しておきます。",
+      "english": "I'll reserve a hotel before the trip.",
+      "note": "prep · polite"
+    },
+    {
+      "ruby": "[大事|だいじ]なことを[先|さき]に[言|い]っておきます。",
+      "english": "I'll tell you the important thing in advance.",
+      "note": "say ahead"
+    },
+    {
+      "ruby": "[窓|まど]を[開|あ]けておきます。",
+      "english": "I'll leave the window open.",
+      "note": "leave in a state"
+    },
+    {
+      "ruby": "ビールを[冷|ひ]やしておきました。",
+      "english": "I chilled the beer ahead of time.",
+      "note": "past prep"
+    },
+    {
+      "ruby": "[ご飯|ごはん]を[少|すこ]し[残|のこ]しておきます。",
+      "english": "I'll leave a little rice (for later).",
+      "note": "leave / set aside"
+    },
+    {
+      "ruby": "[明日|あした]の[会議|かいぎ]の[資料|しりょう]を[読|よ]んでおきます。",
+      "english": "I'll read tomorrow's meeting materials in advance.",
+      "note": "prep · read ahead"
+    },
+    {
+      "ruby": "[靴|くつ]を[玄関|げんかん]に[脱|ぬ]いでおいてください。",
+      "english": "Please leave your shoes off at the entrance.",
+      "note": "leave in a state · request"
+    },
+    {
+      "ruby": "[週末|しゅうまつ]の[前|まえ]に[宿題|しゅくだい]をしておいた。",
+      "english": "I did the homework ahead of the weekend.",
+      "note": "casual past"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[明日|あした]のパーティー、[何|なに]をしておきますか。",
+      "english": "For tomorrow's party, what should we do in advance?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ビールを[冷|ひ]やしておきます。[窓|まど]も[開|あ]けておきますね。",
+      "english": "I'll chill the beer. I'll leave the windows open too."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[お店|みせ]も[予約|よやく]しておきましたか。",
+      "english": "Did you reserve the restaurant too?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ、きのう[予約|よやく]しておきました。",
+      "english": "Yes, I reserved it yesterday."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[旅行|りょこう]の[前|まえ]にホテルを（　）。 (in advance)",
+      "options": [
+        "予約しおきます",
+        "予約をしておきます",
+        "予約してあります"
+      ],
+      "answer_idx": 1,
+      "why": "Prep in advance → ておく. Need して + おく, not ×しおく or てある."
+    },
+    {
+      "prompt": "[窓|まど]を（　）。 (leave it open on purpose)",
+      "options": [
+        "開けておきます",
+        "開いておきます",
+        "開けてあります"
+      ],
+      "answer_idx": 0,
+      "why": "Speaker leaves the window open on purpose → transitive 開けておく. てある is a different state pattern."
+    },
+    {
+      "prompt": "ビールを（　）。 (chill it ahead of time)",
+      "options": [
+        "冷えておきます",
+        "冷やしときます",
+        "冷やしておきます"
+      ],
+      "answer_idx": 2,
+      "why": "Transitive 冷やす + ておく. ×冷える is intransitive; ときます is casual shortening."
+    },
+    {
+      "prompt": "Fix: [宿題|しゅくだい]をしておきますした。",
+      "options": [
+        "宿題をしておきました。",
+        "宿題をしおきました。",
+        "宿題をしてありますした。"
+      ],
+      "answer_idx": 0,
+      "why": "Past of ておく is ておきました."
+    },
+    {
+      "prompt": "[大事|だいじ]なことを[先|さき]に（　）。 (in advance)",
+      "options": [
+        "言ってあります",
+        "言っとくです",
+        "言っておきます"
+      ],
+      "answer_idx": 2,
+      "why": "Say it in advance → ておきます. とく is casual; てある is not the preparatory blank."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-form"
+    ],
+    "next": []
+  },
+  "lesson_version": 2
+}

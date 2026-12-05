@@ -1,0 +1,238 @@
+{
+  "meaning": "〜ことになる · it has been decided / arranged; 〜ことになっている · standing rule",
+  "gist": "Plain nonpast / ない + ことになる marks a decision from outside the speaker — company, school, circumstance: [来月|らいげつ][転勤|てんきん]することになりました. ことになっている = a standing rule or arrangement. Speaker's own choice uses ことにする instead.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb (plain nonpast)",
+        "V[辞書形|じしょけい] + ことになる / ことになった",
+        "[来月|らいげつ][大阪|おおさか]に[行|い]くことになりました"
+      ],
+      [
+        "Negative arrangement",
+        "Vない + ことになる",
+        "[今年|ことし]は[旅行|りょこう]しないことになりました"
+      ],
+      [
+        "Standing rule",
+        "V + ことになっている / ことになっています",
+        "[靴|くつ]を[脱|ぬ]ぐことになっています"
+      ],
+      [
+        "Announce change",
+        "ことになりました (polite)",
+        "[会議|かいぎ]は[明日|あした]になることになりました"
+      ]
+    ],
+    "note": "Host is plain — never ×[行|い]きますことになる or ×[行|い]くことなる. ことにする is the speaker's decision; ことになる is external / arranged. Swapping them is incorrect pedagogy, not a near miss."
+  },
+  "explanation": "ことになる frames a decision that lands on you from outside: company, school, family arrangement, or circumstance. [来月|らいげつ][大阪|おおさか]に[転勤|てんきん]することになりました reports an arranged outcome, not \"I chose it.\" English sometimes says \"it turns out,\" but the core taught here is decided / arranged. ことになっている paints a standing rule still in force: ここでは[靴|くつ]を[脱|ぬ]ぐことになっています, [週末|しゅうまつ]は[宿題|しゅくだい]を[出|だ]すことになっています. Keep the host plain. When you are the decider, use ことにする — do not treat the two as interchangeable.",
+  "senses": [
+    {
+      "label": "External decision",
+      "body": "ことになりました: it has been decided / arranged for me.",
+      "example_ruby": "[来月|らいげつ][大阪|おおさか]に[転勤|てんきん]することになりました。",
+      "example_en": "It's been decided that I'll transfer to Osaka next month."
+    },
+    {
+      "label": "Schedule / arrangement change",
+      "body": "Meetings, trips, and class plans that get set from outside.",
+      "example_ruby": "[会議|かいぎ]は[来週|らいしゅう]になることになりました。",
+      "example_en": "It's been decided the meeting will be next week."
+    },
+    {
+      "label": "Standing rule (ことになっている)",
+      "body": "ことになっている = the rule / arrangement in force.",
+      "example_ruby": "この[部屋|へや]では[靴|くつ]を[脱|ぬ]ぐことになっています。",
+      "example_en": "In this room, you're supposed to take off your shoes."
+    },
+    {
+      "label": "School / work rule",
+      "body": "Rules that apply whether you chose them or not.",
+      "example_ruby": "[学校|がっこう]では[毎日|まいにち][宿題|しゅくだい]を[出|だ]すことになっています。",
+      "example_en": "At school, we are supposed to hand in homework every day."
+    }
+  ],
+  "register_context": "ことになりました is the usual polite report of an external decision; casual is ことになった. ことになっています / ことになっている states a standing rule. Soft announcements at work often prefer ことになる even about your own move, because it sounds less self-centered than ことにする — but the core contrast for learners is still speaker decision vs external decision.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[大阪|おおさか]に[行|い]くことなる。",
+      "right_ruby": "[大阪|おおさか]に[行|い]くことになる。",
+      "why": "Need ことになる — ×ことなる drops に."
+    },
+    {
+      "wrong_ruby": "[大阪|おおさか]に[行|い]きますことになる。",
+      "right_ruby": "[大阪|おおさか]に[行|い]くことになる。",
+      "why": "Host is plain nonpast, never the ます-form."
+    },
+    {
+      "wrong_ruby": "[会社|かいしゃ]で[転勤|てんきん]することにしました。(Meaning: it's been decided)",
+      "right_ruby": "[会社|かいしゃ]で[転勤|てんきん]することになりました。",
+      "why": "Cue is external decision → ことになる. Using ことにする here is incorrect pedagogy."
+    },
+    {
+      "wrong_ruby": "[規則|きそく]で[靴|くつ]を[脱|ぬ]ぐことにします。(Meaning: standing rule)",
+      "right_ruby": "[規則|きそく]で[靴|くつ]を[脱|ぬ]ぐことになっています。",
+      "why": "Standing external rule → ことになっている, not speaker ことにする."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "koto-ni-suru",
+      "label": "ことになる vs ことにする",
+      "summary": "ことになる = decided for me / arranged. ことにする = I decide. Not near-synonyms.",
+      "ex_a_ruby": "[毎日|まいにち][走|はし]ることになりました。",
+      "ex_a_en": "It's been arranged that I'll run every day.",
+      "ex_b_ruby": "[毎日|まいにち][走|はし]ることにしました。",
+      "ex_b_en": "I decided to run every day."
+    },
+    {
+      "other_slug": "contrast-koto-ni-suru-naru",
+      "label": "Decision contrast lesson",
+      "summary": "Practice the same verb scene with both endings.",
+      "ex_a_ruby": "[来月|らいげつ][転勤|てんきん]することになりました。",
+      "ex_a_en": "It's been decided I'll transfer next month.",
+      "ex_b_ruby": "[来月|らいげつ][転勤|てんきん]することにしました。",
+      "ex_b_en": "I decided to transfer next month."
+    },
+    {
+      "other_slug": null,
+      "label": "ことになった vs ことになっている",
+      "summary": "ことになった reports a decision that happened. ことになっている is the standing rule still in force.",
+      "ex_a_ruby": "[会議|かいぎ]は[明日|あした]になることになりました。",
+      "ex_a_en": "It's been decided the meeting will be tomorrow.",
+      "ex_b_ruby": "[会議|かいぎ]の[前|まえ]に[資料|しりょう]を[読|よ]むことになっています。",
+      "ex_b_en": "We're supposed to read the materials before the meeting."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[来月|らいげつ][大阪|おおさか]に[転勤|てんきん]することになりました。",
+      "english": "It's been decided that I'll transfer to Osaka next month.",
+      "note": "external · polite"
+    },
+    {
+      "ruby": "[会議|かいぎ]は[来週|らいしゅう]の[月曜|げつよう]になることになりました。",
+      "english": "It's been decided the meeting will be next Monday.",
+      "note": "schedule change"
+    },
+    {
+      "ruby": "この[部屋|へや]では[靴|くつ]を[脱|ぬ]ぐことになっています。",
+      "english": "In this room, you're supposed to take off your shoes.",
+      "note": "standing rule"
+    },
+    {
+      "ruby": "[学校|がっこう]の[規則|きそく]で、[毎日|まいにち][宿題|しゅくだい]を[出|だ]すことになっています。",
+      "english": "By school rules, we are supposed to hand in homework every day.",
+      "note": "rule · ことになっている"
+    },
+    {
+      "ruby": "[今年|ことし]は[一緒|いっしょ]に[旅行|りょこう]しないことになりました。",
+      "english": "It's been decided we won't travel together this year.",
+      "note": "negative arrangement"
+    },
+    {
+      "ruby": "[週末|しゅうまつ]に[会社|かいしゃ]のイベントに[出|で]ることになりました。",
+      "english": "It's been arranged that I'll attend a company event this weekend.",
+      "note": "work arrangement"
+    },
+    {
+      "ruby": "[来年|らいねん]から[新|あたら]しい[教室|きょうしつ]を[使|つか]うことになっています。",
+      "english": "From next year, we're supposed to use a new classroom.",
+      "note": "standing future rule"
+    },
+    {
+      "ruby": "[二人|ふたり]で[発表|はっぴょう]することになりました。",
+      "english": "It's been decided that the two of us will present.",
+      "note": "casual past"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[来月|らいげつ]も[東京|とうきょう]にいますか。",
+      "english": "Will you still be in Tokyo next month?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ。[大阪|おおさか]に[転勤|てんきん]することになりました。",
+      "english": "No. It's been decided I'll transfer to Osaka."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうですか。[新|あたら]しい[会社|かいしゃ]では[何|なに]をしますか。",
+      "english": "I see. What will you do at the new office?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[毎日|まいにち][会議|かいぎ]に[出|で]ることになっています。",
+      "english": "I'm supposed to attend meetings every day."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[会社|かいしゃ]で[来月|らいげつ][転勤|てんきん]する（　）。 (it's been decided)",
+      "options": [
+        "つもりになりました",
+        "ことにしました",
+        "ことになりました"
+      ],
+      "answer_idx": 2,
+      "why": "External decision → ことになりました. ことにする is the speaker's own choice."
+    },
+    {
+      "prompt": "ここでは[靴|くつ]を[脱|ぬ]ぐ（　）。 (standing rule)",
+      "options": [
+        "ことになっています",
+        "ことにしています",
+        "ことにします"
+      ],
+      "answer_idx": 0,
+      "why": "Standing external rule → ことになっている."
+    },
+    {
+      "prompt": "Fix: [大阪|おおさか]に[行|い]くことなる。",
+      "options": [
+        "大阪に行きますことになる。",
+        "大阪に行くことになる。",
+        "大阪に行ったことになる。"
+      ],
+      "answer_idx": 1,
+      "why": "Need ことになる with plain nonpast host."
+    },
+    {
+      "prompt": "[会議|かいぎ]は[明日|あした]になる（　）。 (it's been decided)",
+      "options": [
+        "ことにしました",
+        "ことにあります",
+        "ことになりました"
+      ],
+      "answer_idx": 2,
+      "why": "Arranged outcome → ことになりました."
+    },
+    {
+      "prompt": "Which means \"It's been decided I won't travel this year\"?",
+      "options": [
+        "今年は旅行しないことにしました。",
+        "今年は旅行しないことになりました。",
+        "今年は旅行しませんことになる。"
+      ],
+      "answer_idx": 1,
+      "why": "External / arranged negative → ない + ことになりました."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "koto-ni-suru"
+    ],
+    "next": [
+      "contrast-koto-ni-suru-naru"
+    ]
+  },
+  "lesson_version": 2
+}

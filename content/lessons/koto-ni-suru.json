@@ -1,103 +1,118 @@
 {
-  "meaning": "decide to do / decide not to do (my own decision) · (〜ことにしている) make it a personal rule",
-  "gist": "こと (\"the matter\") + に (\"into\") + する (\"make/settle\"): I settle the matter as \"V\". The speaker is the decider. If the decision was imposed or arranged by someone else, Japanese switches to ことになる (\"it came to be that…\").",
+  "meaning": "〜ことにする · decide to do (speaker's decision); 〜ことにしている · personal rule",
+  "gist": "Plain nonpast / ない + ことにする marks a decision the speaker makes: [毎日|まいにち][走|はし]ることにしました. ことにした = already decided. ことにしている = a personal rule. Not for external / company decisions — that is ことになる.",
   "formation": {
-    "columns": ["Host", "Pattern", "Example"],
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
     "rows": [
       [
-        "Verb (dictionary)",
-        "V辞書形 + ことにする / ことにした / ことにしました",
-        "[行|い]くことにしました"
+        "Verb (plain nonpast)",
+        "V[辞書形|じしょけい] + ことにする / ことにした",
+        "[京都|きょうと]に[行|い]くことにしました"
       ],
       [
-        "Verb (negative)",
+        "Negative decision",
         "Vない + ことにする",
-        "[行|い]かないことにしました"
+        "[今日|きょう]は[出|で]かけないことにした"
       ],
       [
-        "Standing rule/habit",
+        "Personal rule",
         "V + ことにしている / ことにしています",
-        "[食|た]べないことにしている"
+        "[夜|よる]は[甘|あま]いものを[食|た]べないことにしている"
       ],
       [
-        "Noun (choose an item)",
-        "N + にする (no こと)",
+        "Noun choice (no こと)",
+        "N + にする",
         "ラーメンにします"
       ]
     ],
-    "note": "Use the dictionary or ない form before ことにする, never the た-form (行ったことにする means \"treat it as if I had gone\")."
+    "note": "Host is plain nonpast or ない — never ます-form (×[行|い]きますことにする) and never bare ことする (×[行|い]くことする). Do not teach V-た + ことにする as \"decide\" ([行|い]ったことにする is a different \"treat it as if\" pattern)."
   },
-  "explanation": "ことにする marks a decision you make. ことにした/ことにしました (past) reports that you made it (\"I've decided to…\"); ことにします (non-past) announces a decision as you make it (\"I'll go with…\"). With ている it becomes a standing rule: 夜は甘いものを食べないことにしている = \"I make it a rule not to eat sweets at night.\" It sounds more settled than つもり (\"I plan to…\"), which can still be revised.",
+  "explanation": "ことにする is your own decision. Plain verb + ことにしました reports a settled choice: [今日|きょう]から[毎日|まいにち][日本語|にほんご]を[勉強|べんきょう]することにしました. Nonpast ことにします can announce the choice as you make it. Put ない inside for \"decided not to\": [買|か]わないことにします. With ている it becomes a personal standing rule: [朝|あさ]はコーヒーを[飲|の]むことにしています. It feels more settled than つもり (intention that can still change). When the decision is external — company, school, circumstance — Japanese uses ことになる instead; swapping them is the wrong teaching, not a near miss.",
   "senses": [
     {
-      "label": "Decision made / announced",
-      "body": "",
+      "label": "Decision already made",
+      "body": "ことにしました / ことにした: \"I've decided to…\"",
       "example_ruby": "[今日|きょう]から[毎日|まいにち]、[日本語|にほんご]を[勉強|べんきょう]することにしました。",
       "example_en": "I've decided to study Japanese every day starting today."
     },
     {
-      "label": "Decision at the moment of speaking",
-      "body": "",
+      "label": "Decision as you speak",
+      "body": "ことにします can announce the choice in the moment.",
       "example_ruby": "[迷|まよ]いましたが、[京都|きょうと]に[行|い]くことにします。",
-      "example_en": "I was torn, but I'll go to Kyoto."
+      "example_en": "I was torn, but I'll go with Kyoto."
     },
     {
-      "label": "Personal rule",
-      "body": "",
+      "label": "Decide not to",
+      "body": "ない + ことにする: the negative sits inside the decision.",
+      "example_ruby": "[暑|あつ]いので、[今日|きょう]は[出|で]かけないことにした。",
+      "example_en": "It's hot, so I decided not to go out today."
+    },
+    {
+      "label": "Personal rule (ことにしている)",
+      "body": "ことにしている = a rule you keep for yourself.",
       "example_ruby": "[私|わたし]は[夜|よる]は[甘|あま]いものを[食|た]べないことにしている。",
       "example_en": "I make it a rule not to eat sweets at night."
     }
   ],
-  "register_context": "ことにしました is neutral-polite and the normal way to announce a decision. Casual: ことにした / ことにする. In conversation use it for your own decisions; report someone else's with そうだ/と言っていた: [先生|せんせい]は[来月|らいげつ][結婚|けっこん]することにしたそうです。",
+  "register_context": "ことにしました is neutral-polite for announcing your own decision; casual is ことにした / ことにする. ことにしています / ことにしている marks a personal rule. Use ことにする for decisions you make; external arrangements belong with ことになる.",
   "mistakes": [
     {
-      "wrong_ruby": "[日本|にほん]へ[行|い]ったことにしました。",
+      "wrong_ruby": "[日本|にほん]へ[行|い]くことする。",
+      "right_ruby": "[日本|にほん]へ[行|い]くことにする。",
+      "why": "Need ことにする — ×ことする drops に."
+    },
+    {
+      "wrong_ruby": "[日本|にほん]へ[行|い]きますことにする。",
+      "right_ruby": "[日本|にほん]へ[行|い]くことにする。",
+      "why": "Host is plain nonpast, never the ます-form."
+    },
+    {
+      "wrong_ruby": "[日本|にほん]へ[行|い]ったことにしました。(Meaning: I've decided to go)",
       "right_ruby": "[日本|にほん]へ[行|い]くことにしました。",
-      "why": "Dictionary form (decision about a future action), not た-form."
+      "why": "For \"decide to…,\" use dictionary / ない form. V-た + ことにする is not the decide pattern."
     },
     {
-      "wrong_ruby": "[行|い]くことにしませんでした。",
-      "right_ruby": "[行|い]かないことにしました。",
-      "why": "\"Didn't decide to go\" ≠ \"decided not to go\"; put ない inside."
-    },
-    {
-      "wrong_ruby": "[私|わたし]は[会社|かいしゃ]の[命令|めいれい]で[来月|らいげつ][転勤|てんきん]することにしました。",
-      "right_ruby": "[私|わたし]は[会社|かいしゃ]の[命令|めいれい]で[来月|らいげつ][転勤|てんきん]することになりました。",
-      "why": "When you aren't the decider, use ことになる."
+      "wrong_ruby": "[会社|かいしゃ]で[来月|らいげつ][転勤|てんきん]することにしました。(Meaning: it's been decided by the company)",
+      "right_ruby": "[会社|かいしゃ]で[来月|らいげつ][転勤|てんきん]することになりました。",
+      "why": "External / company decision → ことになる. ことにする is the speaker's own choice — wrong pedagogy to swap them."
     },
     {
       "wrong_ruby": "[昼|ひる]ごはんはラーメンのことにします。",
       "right_ruby": "[昼|ひる]ごはんはラーメンにします。",
-      "why": "To choose a noun use N + にする."
+      "why": "Choosing a noun uses N + にする, without こと."
     }
   ],
   "contrasts": [
     {
       "other_slug": "koto-ni-naru",
       "label": "ことにする vs ことになる",
-      "summary": "My choice vs an external / arranged decision (also the humble way to announce your own plans).",
+      "summary": "ことにする = I decide. ことになる = decided for me / arranged. Do not treat them as near-synonyms.",
       "ex_a_ruby": "[来月|らいげつ][大阪|おおさか]に[転勤|てんきん]することにしました。",
-      "ex_a_en": "I decided to transfer to Osaka (my choice)",
+      "ex_a_en": "I decided to transfer to Osaka. (my choice)",
       "ex_b_ruby": "[来月|らいげつ][大阪|おおさか]に[転勤|てんきん]することになりました。",
-      "ex_b_en": "It's been decided I'll transfer (company's decision)"
+      "ex_b_en": "It's been decided I'll transfer to Osaka. (company / external)"
+    },
+    {
+      "other_slug": "contrast-koto-ni-suru-naru",
+      "label": "Decision contrast lesson",
+      "summary": "Side-by-side: speaker decision vs external decision.",
+      "ex_a_ruby": "[毎日|まいにち][走|はし]ることにしました。",
+      "ex_a_en": "I decided to run every day.",
+      "ex_b_ruby": "[毎日|まいにち][走|はし]ることになりました。",
+      "ex_b_en": "It's been arranged that I'll run every day."
     },
     {
       "other_slug": "tsumori",
-      "label": "ことにする vs つもりだ",
-      "summary": "Settled decision vs intention that can still change.",
-      "ex_a_ruby": "[日本|にほん]へ[行|い]くつもりです。",
-      "ex_a_en": "I'm planning to go (intention, can change)",
-      "ex_b_ruby": "[日本|にほん]へ[行|い]くことにしました。",
-      "ex_b_en": "I've decided to go (settled)"
-    },
-    {
-      "other_slug": "you-ni-suru",
-      "label": "ことにする vs ようにする",
-      "summary": "One decision vs trying to make something a habit.",
-      "ex_a_ruby": "[野菜|やさい]を[食|た]べることにする。",
-      "ex_a_en": "I'll (decide to) eat vegetables (one decision)",
-      "ex_b_ruby": "[野菜|やさい]を[食|た]べるようにする。",
-      "ex_b_en": "I'll try to eat vegetables (as a habit)"
+      "label": "ことにする vs つもり",
+      "summary": "ことにする is a settled decision. つもり is intention that can still change.",
+      "ex_a_ruby": "[日本|にほん]へ[行|い]くことにしました。",
+      "ex_a_en": "I've decided to go to Japan.",
+      "ex_b_ruby": "[日本|にほん]へ[行|い]くつもりです。",
+      "ex_b_en": "I intend / plan to go to Japan."
     }
   ],
   "examples": [
@@ -155,32 +170,75 @@
     },
     {
       "speaker": "A",
-      "ruby": "いいですね。いつ[行|い]くんですか。",
-      "english": "Nice. When are you going?"
+      "ruby": "いいですね。[週末|しゅうまつ]も[勉強|べんきょう]するんですか。",
+      "english": "Nice. Will you study on weekends too?"
     },
     {
       "speaker": "B",
-      "ruby": "[来月|らいげつ]の[初|はじ]めです。",
-      "english": "At the beginning of next month."
+      "ruby": "はい。[毎日|まいにち][日本語|にほんご]を[勉強|べんきょう]することにしています。",
+      "english": "Yes. I make it a rule to study Japanese every day."
     }
   ],
   "checks": [
     {
-      "prompt": "会社の決定で来月転勤する（　）。",
-      "options": ["ことにしました", "ことになりました"],
+      "prompt": "[京都|きょうと]に[行|い]く（　）。 (I decided)",
+      "options": [
+        "ことになりました",
+        "ことにしました",
+        "つもりにしました"
+      ],
       "answer_idx": 1,
-      "why": "External decision → ことになる."
+      "why": "Speaker's own decision → ことにしました. External cue would need ことになる."
     },
     {
-      "prompt": "夜は甘いものを（　）ことにしている。",
-      "options": ["食べた", "食べない"],
+      "prompt": "[夜|よる]は[甘|あま]いものを（　）ことにしている。 (personal rule)",
+      "options": [
+        "食べた",
+        "食べます",
+        "食べない"
+      ],
+      "answer_idx": 2,
+      "why": "Host is plain nonpast or ない — never た-form or ます-form before ことにする."
+    },
+    {
+      "prompt": "Fix: [日本|にほん]へ[行|い]くことする。",
+      "options": [
+        "日本へ行きますことにする。",
+        "日本へ行くことにする。",
+        "日本へ行ったことにする。"
+      ],
       "answer_idx": 1,
-      "why": "Dictionary or ない form before ことにする — never た-form."
+      "why": "Need ことにする with plain nonpast host."
+    },
+    {
+      "prompt": "[今日|きょう]から[毎日|まいにち][走|はし]る（　）。 (I decided)",
+      "options": [
+        "ことにします",
+        "ことになります",
+        "ことにあります"
+      ],
+      "answer_idx": 0,
+      "why": "I decide → ことにする. ことになる is external."
+    },
+    {
+      "prompt": "Which means \"I've decided not to buy it\"?",
+      "options": [
+        "買わないことにしました。",
+        "買いましたことにする。",
+        "買うことになりません。"
+      ],
+      "answer_idx": 0,
+      "why": "Negative decision puts ない inside: 買わないことにしました."
     }
   ],
   "related": {
-    "prerequisites": ["tsumori"],
-    "next": ["koto-ni-naru", "you-ni-suru"]
+    "prerequisites": [
+      "plain-nonpast"
+    ],
+    "next": [
+      "koto-ni-naru",
+      "contrast-koto-ni-suru-naru"
+    ]
   },
-  "lesson_version": 1
+  "lesson_version": 2
 }

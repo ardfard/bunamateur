@@ -2481,6 +2481,103 @@
           "correct": "おきよう"
         }
       ]
+    },
+    {
+      "label": "Unit 13 part 2: ておく missing て; ことにする/なる missing に or polite host; WH+かどうか; ことにする↔ことになる swap — host-checked against real cards.",
+      "pairs": [
+        {
+          "wrong": "しおきます",
+          "correct": "ておきます"
+        },
+        {
+          "wrong": "しおく",
+          "correct": "ておく"
+        },
+        {
+          "wrong": "おきます",
+          "correct": "ておきます"
+        },
+        {
+          "wrong": "ことする",
+          "correct": "ことにする"
+        },
+        {
+          "wrong": "ことします",
+          "correct": "ことにします"
+        },
+        {
+          "wrong": "ことした",
+          "correct": "ことにした"
+        },
+        {
+          "wrong": "ことしました",
+          "correct": "ことにしました"
+        },
+        {
+          "wrong": "ことなる",
+          "correct": "ことになる"
+        },
+        {
+          "wrong": "ことなります",
+          "correct": "ことになります"
+        },
+        {
+          "wrong": "ことなった",
+          "correct": "ことになった"
+        },
+        {
+          "wrong": "ことなりました",
+          "correct": "ことになりました"
+        },
+        {
+          "wrong": "行きますことにしました",
+          "correct": "ことにしました"
+        },
+        {
+          "wrong": "行きますことにする",
+          "correct": "ことにする"
+        },
+        {
+          "wrong": "行きますことになりました",
+          "correct": "ことになりました"
+        },
+        {
+          "wrong": "行きますことになる",
+          "correct": "ことになる"
+        },
+        {
+          "wrong": "かどうか",
+          "correct": "か"
+        },
+        {
+          "wrong": "何時かどうか",
+          "correct": "か"
+        },
+        {
+          "wrong": "ことにしました",
+          "correct": "ことになりました"
+        },
+        {
+          "wrong": "ことになりました",
+          "correct": "ことにしました"
+        },
+        {
+          "wrong": "ことにする",
+          "correct": "ことになる"
+        },
+        {
+          "wrong": "ことになる",
+          "correct": "ことにする"
+        },
+        {
+          "wrong": "てある",
+          "correct": "ておく"
+        },
+        {
+          "wrong": "てあります",
+          "correct": "ておきます"
+        }
+      ]
     }
   ]
 }

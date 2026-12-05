@@ -1571,10 +1571,10 @@
             "ka-question",
             "plain-past"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 106
         },
         {
@@ -1600,10 +1600,10 @@
             "koto-ni-suru",
             "koto-ni-naru"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 108
         }
       ]
@@ -3261,7 +3261,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 144,
+    "seed_slug_count": 146,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3277,6 +3277,7 @@
       "contrast-giving",
       "contrast-intention",
       "contrast-kara-node",
+      "contrast-koto-ni-suru-naru",
       "contrast-mae-ato-tekara",
       "contrast-ni-de",
       "contrast-ni-he",
@@ -3302,6 +3303,7 @@
       "itadakemasenka",
       "ja-nai",
       "ka-question",
+      "kadouka",
       "kai-mo",
       "kamo-shirenai",
       "kara-made",

@@ -633,13 +633,18 @@ fn test_lesson_loader_validator_and_api_json_shape() {
         "you-to-omou",
         "yotei",
         "contrast-intention",
+        "te-oku",
+        "koto-ni-suru",
+        "koto-ni-naru",
+        "kadouka",
+        "contrast-koto-ni-suru-naru",
     ] {
         assert!(
             lessons.contains_key(slug),
             "missing embedded lesson '{slug}'"
         );
     }
-    assert_eq!(lessons.len(), 112);
+    assert_eq!(lessons.len(), 116);
 
     let known: HashSet<&str> = all_seed_grammar().iter().map(|g| g.slug).collect();
     for slug in lessons.keys() {
