@@ -110,6 +110,20 @@ fn is_decorative_prefix(pre: &str) -> bool {
     !pre.chars().any(|c| is_kana_char(c) || is_cjk_char(c))
 }
 
+/// Drop leading emoji / decorative marks so suffix fills still see the bare grammar form.
+fn strip_decorative_prefix(s: &str) -> &str {
+    for (i, c) in s.char_indices() {
+        if is_kana_char(c) || is_cjk_char(c) {
+            let pre = &s[..i];
+            if pre.is_empty() || is_decorative_prefix(pre) {
+                return &s[i..];
+            }
+            return s;
+        }
+    }
+    s
+}
+
 fn strip_question_tail(s: &str) -> &str {
     s.strip_suffix('か')
         .or_else(|| s.strip_suffix('？'))
@@ -645,6 +659,7 @@ fn part2_suffix_stem_kind(s: &str) -> Option<&'static str> {
 /// Cross-form part-2 near-misses: full-form answers must not be malformed; suffix fills
 /// need a compatible `jp_before` stem and a non-malformed `jp_before+input` surface.
 fn part2_contrast_stem_ok(s: &str, jp_before: &str) -> bool {
+    let s = strip_decorative_prefix(strip_question_tail(s));
     let Some(kind) = part2_suffix_stem_kind(s) else {
         return true;
     };
@@ -2257,7 +2272,7 @@ fn try_part2_contrast_near_miss(
     grammar_slug: &str,
     jp_before: &str,
 ) -> Option<(String, &'static str)> {
-    let s = strip_question_tail(norm_in);
+    let s = strip_decorative_prefix(strip_question_tail(norm_in));
 
     // たらどう polite / casual / keigo register (lesson teaches casual たらどう？).
     if (targets_want_tara_dou(targets) || grammar_slug == "tara-dou")
