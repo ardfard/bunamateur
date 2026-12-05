@@ -212,7 +212,7 @@ fn parse_volitional(s: &str) -> Option<VolitionalForm> {
         // Explicit kana allowlist for seed alts (いこう / まとう / …).
         const KANA_GODAN_VOL: &[&str] = &[
             "いこう", "かおう", "のもう", "はなそう", "およごう", "かえろう", "よもう", "きこう",
-            "まとう", "あそぼう", "たとう", "はしろう", "おもおう", "かこう", "うたおう",
+            "まとう", "あそぼう", "たとう", "はしろう", "かこう", "うたおう", "あおう", "がんばろう",
         ];
         if is_godan_verb_dict(&dict) || has_kanji || KANA_GODAN_VOL.contains(&s) {
             return Some(VolitionalForm {
@@ -778,27 +778,24 @@ fn try_yotei_no_yotei_frame_synonym(
         return None;
     }
     let s = strip_question_tail(norm_in);
-    // Nの予定です ↔ Nの予定があります (both natural; card cues one frame).
+    // Only Nの予定です ↔ Nの予定があります (both natural on noun frames).
+    // Do NOT swap bare 予定です ↔ 予定があります on verb cards
+    // (×電車は三時に着く予定があります is unnatural).
     let pairs = [
         ("の予定です", "の予定があります"),
         ("のよていです", "のよていがあります"),
         ("の予定だ", "の予定がある"),
         ("のよていだ", "のよていがある"),
-        ("予定です", "予定があります"),
-        ("よていです", "よていがあります"),
-        ("予定だ", "予定がある"),
-        ("よていだ", "よていがある"),
     ];
     for t in targets {
         let tt = strip_question_tail(t);
         for &(a, b) in &pairs {
             if (s == a && tt == b) || (s == b && tt == a) {
                 return Some((
-                    "Almost! Also natural; this card practices the other 予定 frame.".into(),
+                    "Almost! Also natural; this card practices Nの予定です.".into(),
                     "synonym",
                 ));
             }
-            // After a shared noun host already in jp_before: blank-only swap.
             if (s.ends_with(a) && tt.ends_with(b)) || (s.ends_with(b) && tt.ends_with(a)) {
                 let s_pre = if s.ends_with(a) {
                     s.strip_suffix(a).unwrap_or("")
@@ -812,7 +809,7 @@ fn try_yotei_no_yotei_frame_synonym(
                 };
                 if s_pre == t_pre {
                     return Some((
-                        "Almost! Also natural; this card practices the other 予定 frame.".into(),
+                        "Almost! Also natural; this card practices Nの予定です.".into(),
                         "synonym",
                     ));
                 }

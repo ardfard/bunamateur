@@ -10876,15 +10876,52 @@ mod tests {
         );
         almost_seed("yotei", "行く予定です", "行く予定だ", "register");
         almost_seed("yotei", "予定があります", "予定がある", "register");
-        // Nの予定です ↔ Nの予定があります (both natural)
+        // Nの予定です ↔ Nの予定があります (both natural on noun frames)
         almost_seed("yotei", "の予定です", "の予定があります", "synonym");
-        almost_seed("yotei", "予定があります", "予定です", "synonym");
         almost_seed(
             "contrast-intention",
             "の予定です",
             "の予定があります",
             "synonym",
         );
+        // Verb + 予定です cards: 予定があります is NOT "also natural"
+        // (電車は三時に着く予定があります is unnatural).
+        for input in ["予定があります", "よていがあります"] {
+            let out = grade_seed_card_matching("yotei", "予定です", "電車", input);
+            match out {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_ne!(
+                        category, "synonym",
+                        "train card must not give Also-natural synonym for {input}"
+                    );
+                    assert!(
+                        !hint.contains("Also natural"),
+                        "train card must not claim Also natural for {input}: {hint}"
+                    );
+                }
+                GradeOutcome::Incorrect | GradeOutcome::Correct { .. } => {}
+            }
+        }
+        // Bare existence ↔ schedule swap is no longer synonym AlmostRight.
+        for (answer, input) in [
+            ("予定があります", "予定です"),
+            ("予定です", "予定があります"),
+        ] {
+            let out = grade_seed_card("yotei", answer, input);
+            match out {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_ne!(
+                        category, "synonym",
+                        "{answer}/{input} must not be synonym AlmostRight"
+                    );
+                    assert!(
+                        !hint.contains("Also natural"),
+                        "{answer}/{input} must not claim Also natural: {hint}"
+                    );
+                }
+                GradeOutcome::Incorrect | GradeOutcome::Correct { .. } => {}
+            }
+        }
     }
 
     #[test]
