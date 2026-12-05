@@ -485,11 +485,6 @@ fn is_malformed_conditional(built: &str) -> bool {
         return false;
     }
 
-    // Doubled onbin before たら: ×行っったら / ×飲んんだら.
-    if s.contains("っったら") || s.contains("んんだら") {
-        return true;
-    }
-
     // い-adj + ければ without dropping い: ×安いければ / ×いければ (よければ stem is よ).
     if let Some(stem) = s.strip_suffix("ければ")
         && stem.ends_with('い')
@@ -680,7 +675,16 @@ fn part2_contrast_stem_ok(s: &str, jp_before: &str) -> bool {
         return match kind {
             "tara" => looks_like_tara_compatible_host(&before),
             "ba" => looks_like_ba_e_row_host(&before),
-            "temo" => looks_like_te_de_host(&before),
+            "temo" => {
+                // ん takes で not て: 読ん+てもいい is malformed (読んでもいい).
+                if s.starts_with('で') {
+                    before.ends_with('ん') || before.ends_with('で')
+                } else if before.ends_with('ん') {
+                    false
+                } else {
+                    looks_like_te_de_host(&before)
+                }
+            }
             _ => true,
         };
     }
@@ -2095,6 +2099,24 @@ fn looks_like_tara_ii_advice(s: &str) -> bool {
 /// Part 2 hard-Incorrect formation (dict/masu leftovers, wrong の, adj host slips).
 fn is_part2_formation_error(norm_in: &str, targets: &[String], jp_before: &str) -> bool {
     let s = strip_question_tail(norm_in);
+    let before_host = plain_jp_before(jp_before);
+    // Doubled onbin blank fills on tara hosts: 行っ+ったら / 飲ん+んだら.
+    // (ba-card 会っ+ったら cross-swaps stay allowed via bare_ba_swap_well_formed.)
+    if targets_want_tara(targets) || targets_want_tara_dou(targets) {
+        if before_host.ends_with('っ')
+            && (s == "ったら" || s.starts_with("ったら"))
+        {
+            return true;
+        }
+        if before_host.ends_with('ん')
+            && (s == "んだら" || s.starts_with("んだら"))
+        {
+            return true;
+        }
+        if s.contains("っったら") || s.contains("んんだら") {
+            return true;
+        }
+    }
     let built = {
         let before = plain_jp_before(jp_before);
         if !before.is_empty()
