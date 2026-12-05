@@ -29,9 +29,9 @@
         "ラーメンにします"
       ]
     ],
-    "note": "Host is plain nonpast or ない — never ます-form (×[行|い]きますことにする) and never bare ことする (×[行|い]くことする). Do not teach V-た + ことにする as \"decide\" ([行|い]ったことにする is a different \"treat it as if\" pattern)."
+    "note": "Host is plain nonpast or ない — never ます-form (×[行|い]きますことにする) and never bare ことする (×[行|い]くことする). Use the dictionary or ない form before ことにする — [行|い]ったことにする means something else (treat it as if…)."
   },
-  "explanation": "ことにする is your own decision. Plain verb + ことにしました reports a settled choice: [今日|きょう]から[毎日|まいにち][日本語|にほんご]を[勉強|べんきょう]することにしました. Nonpast ことにします can announce the choice as you make it. Put ない inside for \"decided not to\": [買|か]わないことにします. With ている it becomes a personal standing rule: [朝|あさ]はコーヒーを[飲|の]むことにしています. It feels more settled than つもり (intention that can still change). When the decision is external — company, school, circumstance — Japanese uses ことになる instead; swapping them is the wrong teaching, not a near miss.",
+  "explanation": "ことにする is your own decision. Plain verb + ことにしました reports a settled choice: [今日|きょう]から[毎日|まいにち][日本語|にほんご]を[勉強|べんきょう]することにしました. Nonpast ことにします can announce the choice as you make it. Put ない inside for \"decided not to\": [買|か]わないことにします. With ている it becomes a personal standing rule: [朝|あさ]はコーヒーを[飲|の]むことにしています. It feels more settled than つもり (intention that can still change). When the decision is external — company, school, circumstance — Japanese uses ことになる instead. Don't swap them — they answer different questions (who decided?).",
   "senses": [
     {
       "label": "Decision already made",
@@ -73,12 +73,12 @@
     {
       "wrong_ruby": "[日本|にほん]へ[行|い]ったことにしました。(Meaning: I've decided to go)",
       "right_ruby": "[日本|にほん]へ[行|い]くことにしました。",
-      "why": "For \"decide to…,\" use dictionary / ない form. V-た + ことにする is not the decide pattern."
+      "why": "Use the dictionary or ない form before ことにする — 行ったことにする means something else (treat it as if…)."
     },
     {
-      "wrong_ruby": "[会社|かいしゃ]で[来月|らいげつ][転勤|てんきん]することにしました。(Meaning: it's been decided by the company)",
-      "right_ruby": "[会社|かいしゃ]で[来月|らいげつ][転勤|てんきん]することになりました。",
-      "why": "External / company decision → ことになる. ことにする is the speaker's own choice — wrong pedagogy to swap them."
+      "wrong_ruby": "[来月|らいげつ]、[大阪|おおさか]に[転勤|てんきん]することにしました。(Meaning: it's been decided by the company)",
+      "right_ruby": "[来月|らいげつ]、[大阪|おおさか]に[転勤|てんきん]することになりました。",
+      "why": "External / company decision → ことになる. Don't swap them — they answer different questions (who decided?)."
     },
     {
       "wrong_ruby": "[昼|ひる]ごはんはラーメンのことにします。",
@@ -90,7 +90,7 @@
     {
       "other_slug": "koto-ni-naru",
       "label": "ことにする vs ことになる",
-      "summary": "ことにする = I decide. ことになる = decided for me / arranged. Do not treat them as near-synonyms.",
+      "summary": "ことにする = I decide. ことになる = decided for me / arranged. Don't swap them — they answer different questions (who decided?).",
       "ex_a_ruby": "[来月|らいげつ][大阪|おおさか]に[転勤|てんきん]することにしました。",
       "ex_a_en": "I decided to transfer to Osaka. (my choice)",
       "ex_b_ruby": "[来月|らいげつ][大阪|おおさか]に[転勤|てんきん]することになりました。",
@@ -153,7 +153,7 @@
     },
     {
       "ruby": "[高|たか]すぎるので、このかばんは[買|か]わないことにします。",
-      "english": "It's too expensive, so I'll decide not to buy this bag.",
+      "english": "I've decided not to buy this bag.",
       "note": "non-past announce · negative"
     }
   ],
@@ -211,7 +211,7 @@
       "why": "Need ことにする with plain nonpast host."
     },
     {
-      "prompt": "[今日|きょう]から[毎日|まいにち][走|はし]る（　）。 (I decided)",
+      "prompt": "[今日|きょう]から[毎日|まいにち][走|はし]る（　）。 (I'm deciding now)",
       "options": [
         "ことにします",
         "ことになります",

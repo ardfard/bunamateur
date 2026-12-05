@@ -29,7 +29,7 @@
         "[宿題|しゅくだい]をしておきました"
       ]
     ],
-    "note": "Attach おく to the て-form: [予約|よやく]をしておく, not ×[予約|よやく]しおく. Casual speech shortens ておく → とく and でおく → どく ([言|い]っとく, [読|よ]んどく) — colloquial only; checks expect full ておく. ておく is the speaker's preparatory action; てある describes a resulting state — do not treat them as the same blank."
+    "note": "Attach おく to the て-form: [予約|よやく]をしておく, not ×[予約|よやく]しおく. Casual speech shortens ておく → とく and でおく → どく ([言|い]っとく, [読|よ]んどく) — colloquial only. Write the full ておく in polite or written Japanese. ておく is the speaker's preparatory action; てある describes a resulting state — they are not the same blank."
   },
   "explanation": "ておく packages a preparatory action you take now for later: [明日|あした]の[会議|かいぎ]の[前|まえ]に[資料|しりょう]を[読|よ]んでおきます, [旅行|りょこう]の[前|まえ]にホテルを[予約|よやく]しておきます. The same form also means you leave something in a chosen state on purpose: [部屋|へや]の[窓|まど]を[開|あ]けておきます, ビールを[冷|ひ]やしておきます. Build it from the て-form you already know (する → しておく). Casual とく / どく is common in speech but is a shortening of ておく / でおく, not a different grammar point. Keep ておく apart from てある: ておく highlights your prep or intentional leave-as-is; てある focuses on the resulting state.",
   "senses": [
@@ -58,7 +58,7 @@
       "example_en": "I'll chill the beer (ahead of time)."
     }
   ],
-  "register_context": "ておきます / ておきました is neutral-polite; ておく / ておいた is plain. Casual speech often shortens ておく → とく and でおく → どく ([予約|よやく]しとく, [読|よ]んどく). Use the full ておく form in careful writing and in these checks. ておく reports your preparatory action; てある is a different state pattern taught later.",
+  "register_context": "ておきます / ておきました is neutral-polite; ておく / ておいた is plain. Casual speech often shortens ておく → とく and でおく → どく ([予約|よやく]しとく, [読|よ]んどく). Write the full ておく in polite or written Japanese. ておく reports your preparatory action; てある is a different state pattern taught later.",
   "mistakes": [
     {
       "wrong_ruby": "[予約|よやく]しおきます。",
@@ -76,9 +76,9 @@
       "why": "冷える is intransitive. You cool the beer with transitive 冷やす → 冷やしておく."
     },
     {
-      "wrong_ruby": "[宿題|しゅくだい]をしときます。(Meaning: careful / polite prep)",
-      "right_ruby": "[宿題|しゅくだい]をしておきます。",
-      "why": "しとく is casual shortening of しておく. Polite / careful form is しておきます."
+      "wrong_ruby": "[資料|しりょう]を[読|よ]んておきます。",
+      "right_ruby": "[資料|しりょう]を[読|よ]んでおきます。",
+      "why": "読む is a む-verb: て-form is 読んで, not ×読んて."
     }
   ],
   "contrasts": [
@@ -102,12 +102,12 @@
     },
     {
       "other_slug": null,
-      "label": "ておく builds on て-form",
-      "summary": "おく rides on the て-form you already know (する → しておく).",
-      "ex_a_ruby": "[宿題|しゅくだい]をして、ねます。",
-      "ex_a_en": "I'll do homework and then sleep.",
-      "ex_b_ruby": "[宿題|しゅくだい]をしておきます。",
-      "ex_b_en": "I'll do the homework in advance."
+      "label": "Full ておく vs casual とく",
+      "summary": "とく / どく is casual shortening of ておく / でおく. Prefer full ておく in polite or written Japanese.",
+      "ex_a_ruby": "[宿題|しゅくだい]をしておきます。",
+      "ex_a_en": "I'll do the homework in advance. (full / polite)",
+      "ex_b_ruby": "[宿題|しゅくだい]をしとく。",
+      "ex_b_en": "I'll do the homework ahead. (casual shortening)"
     }
   ],
   "examples": [
@@ -132,7 +132,7 @@
       "note": "past prep"
     },
     {
-      "ruby": "[ご飯|ごはん]を[少|すこ]し[残|のこ]しておきます。",
+      "ruby": "ご[飯|はん]を[少|すこ]し[残|のこ]しておきます。",
       "english": "I'll leave a little rice (for later).",
       "note": "leave / set aside"
     },
@@ -142,8 +142,8 @@
       "note": "prep · read ahead"
     },
     {
-      "ruby": "[靴|くつ]を[玄関|げんかん]に[脱|ぬ]いでおいてください。",
-      "english": "Please leave your shoes off at the entrance.",
+      "ruby": "[電気|でんき]をつけておいてください。",
+      "english": "Please leave the light on.",
       "note": "leave in a state · request"
     },
     {
@@ -165,7 +165,7 @@
     },
     {
       "speaker": "A",
-      "ruby": "[お店|みせ]も[予約|よやく]しておきましたか。",
+      "ruby": "お[店|みせ]も[予約|よやく]しておきましたか。",
       "english": "Did you reserve the restaurant too?"
     },
     {
@@ -176,7 +176,7 @@
   ],
   "checks": [
     {
-      "prompt": "[旅行|りょこう]の[前|まえ]にホテルを（　）。 (in advance)",
+      "prompt": "[旅行|りょこう]の[前|まえ]にホテルを（　）。 (I'll do it in advance)",
       "options": [
         "予約しおきます",
         "予約をしておきます",
@@ -186,7 +186,7 @@
       "why": "Prep in advance → ておく. Need して + おく, not ×しおく or てある."
     },
     {
-      "prompt": "[窓|まど]を（　）。 (leave it open on purpose)",
+      "prompt": "[窓|まど]を（　）。 (I'll leave it open)",
       "options": [
         "開けておきます",
         "開いておきます",
@@ -196,14 +196,14 @@
       "why": "Speaker leaves the window open on purpose → transitive 開けておく. てある is a different state pattern."
     },
     {
-      "prompt": "ビールを（　）。 (chill it ahead of time)",
+      "prompt": "ビールを（　）。 (I'll chill it ahead of time)",
       "options": [
         "冷えておきます",
-        "冷やしときます",
+        "冷やしおきます",
         "冷やしておきます"
       ],
       "answer_idx": 2,
-      "why": "Transitive 冷やす + ておく. ×冷える is intransitive; ときます is casual shortening."
+      "why": "Transitive 冷やす + ておく. ×冷える is intransitive; ×冷やしおきます drops て."
     },
     {
       "prompt": "Fix: [宿題|しゅくだい]をしておきますした。",
@@ -216,7 +216,7 @@
       "why": "Past of ておく is ておきました."
     },
     {
-      "prompt": "[大事|だいじ]なことを[先|さき]に（　）。 (in advance)",
+      "prompt": "[大事|だいじ]なことを[先|さき]に（　）。 (I'll tell you in advance)",
       "options": [
         "言ってあります",
         "言っとくです",

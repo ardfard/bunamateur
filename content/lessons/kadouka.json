@@ -19,9 +19,9 @@
         "[彼|かれ]が[来|く]るかどうか[知|し]りません"
       ],
       [
-        "Past host",
-        "Plain past + か / かどうか",
-        "[何|なに]を[言|い]ったか[忘|わす]れました"
+        "Noun / な-adjective",
+        "N / な-stem + かどうか (だ drops)",
+        "[学生|がくせい]かどうか / [静|しず]かかどうか"
       ],
       [
         "Common predicates",
@@ -29,9 +29,9 @@
         "[行|い]くかどうか[教|おし]えてください"
       ]
     ],
-    "note": "WH-words already ask \"which/what/when,\" so use か only — never ×[何時|なんじ]かどうか. Yes/no uses かどうか. Bare か on a yes/no clause appears in casual speech but is less explicit; checks expect かどうか. Host is plain (×[行|い]きますかどうか, ×[行|い]くだかどうか)."
+    "note": "WH-words already ask \"which/what/when,\" so use か only — never ×[何時|なんじ]かどうか. Yes/no uses かどうか. Bare か on a yes/no clause appears in casual speech but is less explicit; in careful speech use かどうか. Host is plain (×[行|い]きますかどうか, ×[行|い]くだかどうか). Before か / かどうか, だ drops for nouns and な-adjectives (×[学生|がくせい]だかどうか)."
   },
-  "explanation": "Embedded questions let you park a question inside another sentence. For WH content ([何|なに], [誰|だれ], いつ, どこ, [何時|なんじ], どう, どうして), add か and then a thinking/saying verb: [会議|かいぎ]が[何時|なんじ]に[始|はじ]まるか[分|わ]かりません, [誰|だれ]が[来|く]るか[知|し]りません. For yes/no content, use かどうか: [週末|しゅうまつ][一緒|いっしょ]に[行|い]くかどうかまだ[決|き]めていません. Keep the clause before か in plain form. You will hear bare か on some yes/no clauses in casual talk, but かどうか is the clear taught form. Do not stack どう on WH (×[何時|なんじ]かどうか) or invent ×だかどうか / ×どうか.",
+  "explanation": "Embedded questions let you park a question inside another sentence. For WH content ([何|なに], [誰|だれ], いつ, どこ, [何時|なんじ], どう, どうして), add か and then a thinking/saying verb: [会議|かいぎ]が[何時|なんじ]に[始|はじ]まるか[分|わ]かりません, [誰|だれ]が[来|く]るか[知|し]りません. For yes/no content, use かどうか: [週末|しゅうまつ][一緒|いっしょ]に[行|い]くかどうかまだ[決|き]めていません. Nouns and な-adjectives work the same way — だ drops before か / かどうか: [学生|がくせい]かどうか[知|し]りません, [部屋|へや]が[静|しず]かかどうか[分|わ]かりません. Keep the clause before か in plain form. You will hear bare か on some yes/no clauses in casual talk, but in careful speech use かどうか. Do not stack どう on WH (×[何時|なんじ]かどうか) or invent ×だかどうか / ×どうか.",
   "senses": [
     {
       "label": "WH + か",
@@ -46,29 +46,34 @@
       "example_en": "I don't know whether he is coming."
     },
     {
+      "label": "Noun / な-adjective + かどうか",
+      "body": "だ drops before か / かどうか: [学生|がくせい]かどうか, [静|しず]かかどうか.",
+      "example_ruby": "[彼|かれ]が[学生|がくせい]かどうか[知|し]りません。",
+      "example_en": "I don't know whether he is a student."
+    },
+    {
       "label": "Ask / tell / remember",
       "body": "Same pattern with [聞|き]く, [教|おし]える, [覚|おぼ]える, [忘|わす]れる.",
       "example_ruby": "[行|い]くかどうか[教|おし]えてください。",
       "example_en": "Please tell me whether you're going."
-    },
-    {
-      "label": "Past inside the question",
-      "body": "Plain past hosts work the same way.",
-      "example_ruby": "[先生|せんせい]が[何|なに]を[言|い]ったか[忘|わす]れました。",
-      "example_en": "I forgot what the teacher said."
     }
   ],
-  "register_context": "Polite shell verbs are common: [分|わ]かりません, [知|し]りません, [教|おし]えてください. The embedded clause stays plain. Casual speech sometimes uses bare か for yes/no ([来|く]るか[知|し]らない), but かどうか is clearer and is what these checks want.",
+  "register_context": "Polite shell verbs are common: [分|わ]かりません, [知|し]りません, [教|おし]えてください. The embedded clause stays plain. Casual speech sometimes uses bare か for yes/no ([来|く]るか[知|し]らない), but in careful speech use かどうか.",
   "mistakes": [
     {
-      "wrong_ruby": "[会議|かいぎ]が[何時|なんじ]かどうか[分|わ]かりません。",
-      "right_ruby": "[会議|かいぎ]が[何時|なんじ]か[分|わ]かりません。",
+      "wrong_ruby": "[会議|かいぎ]が[何時|なんじ]に[始|はじ]まるかどうか[分|わ]かりません。",
+      "right_ruby": "[会議|かいぎ]が[何時|なんじ]に[始|はじ]まるか[分|わ]かりません。",
       "why": "WH-questions take か only — never ×何時かどうか."
     },
     {
       "wrong_ruby": "[行|い]くだかどうか[知|し]りません。",
       "right_ruby": "[行|い]くかどうか[知|し]りません。",
       "why": "No だ between the plain verb and かどうか."
+    },
+    {
+      "wrong_ruby": "[学生|がくせい]だかどうか[知|し]りません。",
+      "right_ruby": "[学生|がくせい]かどうか[知|し]りません。",
+      "why": "Before か / かどうか, だ drops for nouns and な-adjectives."
     },
     {
       "wrong_ruby": "[行|い]くどうか[知|し]りません。",
@@ -103,7 +108,7 @@
     {
       "other_slug": null,
       "label": "かどうか vs bare か (yes/no)",
-      "summary": "Bare か on yes/no appears casually; かどうか is the explicit taught form.",
+      "summary": "Bare か on yes/no appears casually; in careful speech use かどうか.",
       "ex_a_ruby": "[来|く]るかどうか[分|わ]かりません。",
       "ex_a_en": "I don't know whether (they'll) come. (explicit)",
       "ex_b_ruby": "[来|く]るか[分|わ]からない。",
@@ -127,14 +132,14 @@
       "note": "かどうか · decide"
     },
     {
-      "ruby": "[誰|だれ]が[宿題|しゅくだい]を[持|も]ってきたか[忘|わす]れました。",
-      "english": "I forgot who brought the homework.",
-      "note": "WH · past host"
+      "ruby": "[彼|かれ]が[学生|がくせい]かどうか[知|し]りません。",
+      "english": "I don't know whether he is a student.",
+      "note": "noun · だ drops"
     },
     {
-      "ruby": "[先生|せんせい]が[何|なに]を[言|い]ったか[覚|おぼ]えていますか。",
-      "english": "Do you remember what the teacher said?",
-      "note": "覚える"
+      "ruby": "[部屋|へや]が[静|しず]かかどうか[分|わ]かりません。",
+      "english": "I don't know whether the room is quiet.",
+      "note": "な-adj · だ drops"
     },
     {
       "ruby": "[行|い]くかどうか[友達|ともだち]に[聞|き]いてみます。",

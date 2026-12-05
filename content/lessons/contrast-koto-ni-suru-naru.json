@@ -29,9 +29,9 @@
         "[靴|くつ]を[脱|ぬ]ぐことになっている"
       ]
     ],
-    "note": "Ask who decided. If you did → ことにする. If company, school, or circumstance did → ことになる. Swapping them is incorrect pedagogy, not \"almost right.\""
+    "note": "Ask who decided. If you did → ことにする. If company, school, or circumstance did → ことになる. Don't swap them — they answer different questions (who decided?)."
   },
-  "explanation": "These two look similar and often share English \"decide,\" but Japanese splits the job by who decides. ことにする is your choice: [毎日|まいにち][走|はし]ることにしました. ことになる is decided for you or arranged around you: [毎日|まいにち][走|はし]ることになりました. Standing forms keep the same split: ことにしている = personal rule you keep; ことになっている = rule or arrangement still in force. Checks use cues like (I decided) and (it's been decided) so only one ending fits.",
+  "explanation": "These two look similar and often share English \"decide,\" but Japanese splits the job by who decides. ことにする is your choice: [毎日|まいにち][走|はし]ることにしました. ことになる is decided for you or arranged around you: [毎日|まいにち][走|はし]ることになりました. Standing forms keep the same split: ことにしている = personal rule you keep; ことになっている = rule or arrangement still in force. Cues like (I decided) and (it's been decided) pick exactly one ending.",
   "senses": [
     {
       "label": "ことにする — I decide",
@@ -58,12 +58,12 @@
       "example_en": "I decided to transfer / It's been decided I'll transfer."
     }
   ],
-  "register_context": "Compare both in the same polite layer: ことにしました / ことになりました and ことにしています / ことになっています. Work talk often softens personal news with ことになる, but learner checks still key off the cue (I decided) vs (it's been decided).",
+  "register_context": "Compare both in the same polite layer: ことにしました / ことになりました and ことにしています / ことになっています. Work talk often softens personal news with ことになる, but cues like (I decided) vs (it's been decided) still pick exactly one ending.",
   "mistakes": [
     {
-      "wrong_ruby": "[会社|かいしゃ]で[転勤|てんきん]することにしました。(Meaning: it's been decided)",
-      "right_ruby": "[会社|かいしゃ]で[転勤|てんきん]することになりました。",
-      "why": "External cue needs ことになる. Swapping to ことにする is incorrect pedagogy."
+      "wrong_ruby": "[来月|らいげつ]、[大阪|おおさか]に[転勤|てんきん]することにしました。(Meaning: it's been decided)",
+      "right_ruby": "[来月|らいげつ]、[大阪|おおさか]に[転勤|てんきん]することになりました。",
+      "why": "External cue needs ことになる. Don't swap them — they answer different questions (who decided?)."
     },
     {
       "wrong_ruby": "[自分|じぶん]で[決|き]めて、[毎日|まいにち][走|はし]ることになりました。(Meaning: I decided)",
@@ -161,8 +161,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "ええ。[学校|がっこう]のクラブで[走|はし]ることになりました。",
-      "english": "Yes. It's been arranged he'll run in the school club."
+      "ruby": "いいえ。[弟|おとうと]は[学校|がっこう]のクラブで[走|はし]ることになりました。",
+      "english": "No. It's been arranged that my little brother will run in the school club."
     }
   ],
   "checks": [
@@ -177,7 +177,7 @@
       "why": "Speaker decision cue → ことにしました."
     },
     {
-      "prompt": "[会社|かいしゃ]で[転勤|てんきん]する（　）。 (it's been decided)",
+      "prompt": "[来月|らいげつ]、[大阪|おおさか]に[転勤|てんきん]する（　）。 (it's been decided)",
       "options": [
         "ことになりました",
         "ことにしました",
