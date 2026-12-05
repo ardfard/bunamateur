@@ -1744,8 +1744,9 @@ fn split_sugiru_token_matches(surface: &str, kana_form: &str, is_sugiru_lemma: b
         return true;
     }
     // Pattern すぎる also tags inflected excess (すぎます / すぎました / すぎた / すぎて).
-    if kana_form == "すぎる" && is_sugiru_lemma && surface.starts_with("すぎ")
-        || (kana_form == "すぎる" && is_sugiru_lemma && surface.starts_with("過ぎ"))
+    if kana_form == "すぎる"
+        && is_sugiru_lemma
+        && (surface.starts_with("すぎ") || surface.starts_with("過ぎ"))
     {
         return true;
     }
@@ -3414,7 +3415,6 @@ fn is_topic_tte_head(tok: &AnalyzedToken) -> bool {
     tok.pos == "pronoun"
         || (tok.pos == "noun" && token_has_kanji(tok))
         || tok.surface == "だ"
-        || (tok.pos == "auxiliary" && tok.surface == "だ")
 }
 
 /// Topic/quote って (これって / だって / 彼って / 雨って), not verb sokuon って.
@@ -3898,9 +3898,7 @@ fn match_te_hoshii(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
     let want_naide = cleaned.starts_with("ないで");
     let want_te = cleaned.starts_with('て');
     let want_de = cleaned.starts_with('で');
-    let Some(pat_tail) = hoshii_pattern_tail(cleaned) else {
-        return None;
-    };
+    let pat_tail = hoshii_pattern_tail(cleaned)?;
     for (idx, tok) in tokens.iter().enumerate() {
         if idx == 0 || !is_hoshii_wish_inflection(&tok.surface) {
             continue;
@@ -3966,10 +3964,7 @@ fn match_itadakemasenka(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<Strin
     let q_mark = cleaned
         .chars()
         .next_back()
-        .filter(|c| matches!(c, 'か' | '？' | '?'));
-    let Some(q_mark) = q_mark else {
-        return None;
-    };
+        .filter(|c| matches!(c, 'か' | '？' | '?'))?;
     let core: String = cleaned.chars().take(cleaned.chars().count() - 1).collect();
     let want_te = core.starts_with('て');
     let want_de = core.starts_with('で');
@@ -3995,8 +3990,8 @@ fn match_itadakemasenka(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<Strin
         if is_kureru_false_friend(tokens, idx) {
             continue;
         }
-        if !is_te_form_favor_host(tokens, idx - 1, want_te)
-            && !(want_de && is_te_form_favor_host(tokens, idx - 1, false))
+        if !(is_te_form_favor_host(tokens, idx - 1, want_te)
+            || (want_de && is_te_form_favor_host(tokens, idx - 1, false)))
         {
             continue;
         }
@@ -4011,9 +4006,9 @@ fn match_itadakemasenka(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<Strin
         if !giving_conjugation_matches_pattern(tok, verb_pat) && tok.surface != verb_pat {
             continue;
         }
-        if !tokens
+        if tokens
             .get(idx + 1)
-            .is_some_and(|n| n.surface.chars().next() == Some(q_mark))
+            .is_none_or(|n| !n.surface.starts_with(q_mark))
         {
             continue;
         }
