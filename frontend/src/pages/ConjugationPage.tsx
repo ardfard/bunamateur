@@ -19,6 +19,7 @@ const FORM_FILTERS = [
   ['ta', 'た-form'],
   ['potential', 'Potential'],
   ['ba', 'ば-Conditional'],
+  ['tara', 'たら-Conditional'],
   ['passive', 'Passive'],
   ['causative', 'Causative'],
 ]
