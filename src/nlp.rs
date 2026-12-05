@@ -5377,12 +5377,12 @@ fn tara_followed_by_dou_suggestion(tokens: &[AnalyzedToken], after: usize) -> bo
         if s.starts_with("する") || s.starts_with("しよう") {
             return false;
         }
-        if s == "し" {
-            if let Some(n2) = tokens.get(i + 1) {
-                let s2 = n2.surface.as_str();
-                if s2.starts_with("よう") || s2 == "よ" || s2.starts_with("よる") {
-                    return false;
-                }
+        if s == "し"
+            && let Some(n2) = tokens.get(i + 1)
+        {
+            let s2 = n2.surface.as_str();
+            if s2.starts_with("よう") || s2 == "よ" || s2.starts_with("よる") {
+                return false;
             }
         }
     }
