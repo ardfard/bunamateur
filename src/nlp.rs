@@ -4928,6 +4928,43 @@ fn is_indefinite_ka_host(tokens: &[AnalyzedToken], ka_idx: usize) -> bool {
     true
 }
 
+/// Soft adverbs allowed between embedded か and a cognition verb (かまだ分かりません).
+fn is_kadouka_soft_adverb(tok: &AnalyzedToken) -> bool {
+    matches!(
+        tok.surface.as_str(),
+        "まだ" | "よく" | "ぜんぜん" | "全然" | "もう" | "ちょっと"
+    ) || (tok.pos == "adverb"
+        && matches!(
+            tok.lemma.as_str(),
+            "まだ" | "よく" | "ぜんぜん" | "全然" | "もう" | "ちょっと"
+        ))
+}
+
+/// After WH/yes-no か, skip at most one 、 and up to two soft adverbs before the cognize verb.
+fn kadouka_cognize_after(tokens: &[AnalyzedToken], after_ka: usize) -> Option<usize> {
+    let mut i = after_ka;
+    if tokens
+        .get(i)
+        .is_some_and(|t| t.pos == "punctuation" && (t.surface == "、" || t.surface == ","))
+    {
+        i += 1;
+    }
+    let mut skipped_adv = 0usize;
+    while skipped_adv < 2 && tokens.get(i).is_some_and(is_kadouka_soft_adverb) {
+        i += 1;
+        skipped_adv += 1;
+    }
+    let cog = tokens.get(i)?;
+    // Sentence-final か + 。 must not tag via a later cognize in another clause.
+    if cog.pos == "punctuation" {
+        return None;
+    }
+    if is_kadouka_cognize_token(cog) {
+        return Some(i);
+    }
+    None
+}
+
 /// Embedded かどうか / WH+か before 分かる・知る・聞く… — not sentence-final か, not 何か.
 fn match_kadouka(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
     let want_kadouka = cleaned.starts_with("かどうか");
@@ -4962,22 +4999,16 @@ fn match_kadouka(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
         let Some(next) = tokens.get(idx + 1) else {
             continue;
         };
-        if next.pos == "punctuation" {
-            continue;
-        }
-        let cognize_idx = if matches!(next.surface.as_str(), "を" | "は" | "も") {
+        // Optional object/topic particle before the skip window.
+        let after_particle = if matches!(next.surface.as_str(), "を" | "は" | "も") {
             idx + 2
         } else {
             idx + 1
         };
-        let Some(cog) = tokens.get(cognize_idx) else {
-            continue;
-        };
-        if !is_kadouka_cognize_token(cog) {
-            continue;
+        if kadouka_cognize_after(tokens, after_particle).is_some() {
+            // Pattern gate already selected a か+cognize seed form — tagging the embed is enough.
+            return Some(cleaned.to_string());
         }
-        // Pattern gate already selected a か+cognize seed form — tagging the embed is enough.
-        return Some(cleaned.to_string());
     }
     None
 }
@@ -13061,6 +13092,11 @@ mod tests {
             "誰が来るか知っていますか。",
             "😀来るかどうか分かりません。",
             "😀何時か分からない。",
+            // 、 / soft adverb between か and cognize
+            "何時に集まるかまだ分かりません。",
+            "試験が何時から始まるか、知っていますか。",
+            "駅がどこにあるか、教えてください。",
+            "😀何時に集まるかまだ分かりません。",
         ] {
             hit("kadouka", text);
         }
@@ -13081,6 +13117,9 @@ mod tests {
             "どうか教えてください。",
             "いつか分かると思う。",
             "どこか知らない町へ行きたい。",
+            // comma after indefinite WH+か still not an embed
+            "何か、分かりますか。",
+            "誰か、知っていますか。",
         ] {
             miss("kadouka", text);
         }

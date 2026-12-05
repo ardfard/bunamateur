@@ -584,7 +584,7 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
             jp_before: "[旅行|りょこう]の[前|まえ]にホテルを[予約|よやく]し",
             jp_after: "。",
             answer: "ておきます",
-            alt_answers: &["ておく"],
+            alt_answers: &[],
             hint: "polite • do in advance",
             english: "I will book the hotel in advance before the trip.",
             nuance_note: "予約して + おきます emphasizes doing it ahead of time.",
