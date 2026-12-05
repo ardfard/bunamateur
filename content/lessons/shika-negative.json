@@ -1,0 +1,263 @@
+{
+  "meaning": "nothing but / only (with a negative)",
+  "gist": "しか〜ない means \"nothing but / only,\" and it always needs a negative predicate: [水|みず]しか[飲|の]みません, [千円|せんえん]しかありません. It often feels like \"less than expected.\" だけ is the neutral \"only\" and does not force a negative.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Noun (object / subject)",
+        "N + しか + NEGATIVE",
+        "[水|みず]しか[飲|の]みません"
+      ],
+      [
+        "Amount",
+        "amount + しか + NEGATIVE",
+        "[千円|せんえん]しかありません / [一人|ひとり]しか[来|き]ませんでした"
+      ],
+      [
+        "Place + に",
+        "Nに + しか + NEGATIVE",
+        "[東京|とうきょう]にしか[行|い]きません"
+      ],
+      [
+        "Companion + と",
+        "Nと + しか + NEGATIVE",
+        "[友達|ともだち]としか[話|はな]しません"
+      ],
+      [
+        "Ability / potential",
+        "N + しか + potential NEGATIVE",
+        "ひらがなしか[読|よ]めません"
+      ]
+    ],
+    "note": "しか replaces が / を. Other particles stay before しか: [東京|とうきょう]にしか, [友達|ともだち]としか. The predicate must be negative: ×[水|みず]しか[飲|の]みます. ×をしか is ungrammatical."
+  },
+  "explanation": "しか picks out the one thing that remains and pairs it with a negative verb or adjective. [財布|さいふ]に[千円|せんえん]しかありません says you have nothing but 1,000 yen — it feels scarce. [昨日|きのう]は[三時間|さんじかん]しか[寝|ね]ませんでした stresses that three hours was not enough sleep. Drop が / を before しか, but keep に / と / で before it. Compared with だけ, しか is more restrictive and must ride with a negative form.",
+  "senses": [
+    {
+      "label": "Nothing but this thing",
+      "body": "Nしか + negative says that thing is all there is, often with a \"too little\" feel.",
+      "example_ruby": "[財布|さいふ]に[千円|せんえん]しかありません。",
+      "example_en": "I have nothing but 1,000 yen in my wallet."
+    },
+    {
+      "label": "Nothing but this amount of time",
+      "body": "Time amounts + しか + negative stress that the amount was short.",
+      "example_ruby": "[昨日|きのう]は[三時間|さんじかん]しか[寝|ね]ませんでした。",
+      "example_en": "Yesterday I slept only three hours. (too little)"
+    },
+    {
+      "label": "Nothing but this many people",
+      "body": "People counters work the same way with a negative verb.",
+      "example_ruby": "パーティーには[五人|ごにん]しか[来|き]ませんでした。",
+      "example_en": "Only five people came to the party. (fewer than expected)"
+    },
+    {
+      "label": "Ability limited by しか",
+      "body": "Potential negatives with しか mark a narrow ability.",
+      "example_ruby": "ひらがなしか[読|よ]めません。",
+      "example_en": "I can read nothing but hiragana."
+    }
+  ],
+  "register_context": "しか〜ない is everyday polite and casual speech: [水|みず]しか[飲|の]みません / [水|みず]しか[飲|の]まない. It often sounds like a complaint or limitation. Keep one register: do not mix しか with an affirmative polite verb.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[水|みず]しか[飲|の]みます。",
+      "right_ruby": "[水|みず]しか[飲|の]みません。",
+      "why": "しか requires a negative predicate. ×飲みます is ungrammatical after しか."
+    },
+    {
+      "wrong_ruby": "[水|みず]をしか[飲|の]みません。",
+      "right_ruby": "[水|みず]しか[飲|の]みません。",
+      "why": "をしか is ungrammatical. しか replaces を: 水しか飲みません."
+    },
+    {
+      "wrong_ruby": "[千円|せんえん]しかあります。",
+      "right_ruby": "[千円|せんえん]しかありません。",
+      "why": "しか needs the negative existence form: ありません, not ×あります."
+    },
+    {
+      "wrong_ruby": "[東京|とうきょう]しかに[行|い]きません。",
+      "right_ruby": "[東京|とうきょう]にしか[行|い]きません。",
+      "why": "Keep に before しか: 東京にしか, not ×東京しかに."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "contrast-shika-dake",
+      "label": "しか〜ない vs だけ",
+      "summary": "しか〜ない needs a negative and often feels scarce. だけ is neutral \"only.\"",
+      "ex_a_ruby": "[水|みず]しか[飲|の]みません。",
+      "ex_a_en": "I drink nothing but water.",
+      "ex_b_ruby": "[水|みず]だけ[飲|の]みます。",
+      "ex_b_en": "I only drink water. (neutral)"
+    },
+    {
+      "other_slug": "dake",
+      "label": "千円しかありません vs 千円だけあります",
+      "summary": "Same amount, different feel and polarity.",
+      "ex_a_ruby": "[千円|せんえん]しかありません。",
+      "ex_a_en": "I have nothing but 1,000 yen. (too little)",
+      "ex_b_ruby": "[千円|せんえん]だけあります。",
+      "ex_b_en": "I have only 1,000 yen. (neutral fact)"
+    },
+    {
+      "other_slug": null,
+      "label": "ひらがなしか読めません vs ひらがなだけ読めます",
+      "summary": "Both limit ability to hiragana; しか uses a negative potential, だけ uses an affirmative one.",
+      "ex_a_ruby": "ひらがなしか[読|よ]めません。",
+      "ex_a_en": "I can read nothing but hiragana.",
+      "ex_b_ruby": "ひらがなだけ[読|よ]めます。",
+      "ex_b_en": "I can only read hiragana. (neutral)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[財布|さいふ]に[千円|せんえん]しかありません。",
+      "english": "I have nothing but 1,000 yen in my wallet.",
+      "note": "amount · scarce"
+    },
+    {
+      "ruby": "[昨日|きのう]は[三時間|さんじかん]しか[寝|ね]ませんでした。",
+      "english": "Yesterday I slept only three hours.",
+      "note": "time · too little"
+    },
+    {
+      "ruby": "パーティーには[五人|ごにん]しか[来|き]ませんでした。",
+      "english": "Only five people came to the party.",
+      "note": "people · fewer than expected"
+    },
+    {
+      "ruby": "ひらがなしか[読|よ]めません。",
+      "english": "I can read nothing but hiragana.",
+      "note": "potential negative"
+    },
+    {
+      "ruby": "[日本語|にほんご]は[少|すこ]ししか[話|はな]せません。",
+      "english": "I can speak only a little Japanese.",
+      "note": "すこししか · potential"
+    },
+    {
+      "ruby": "[水|みず]しか[飲|の]みません。",
+      "english": "I drink nothing but water.",
+      "note": "Nしか + negative"
+    },
+    {
+      "ruby": "[東京|とうきょう]にしか[行|い]きませんでした。",
+      "english": "I went nowhere but Tokyo.",
+      "note": "にしか"
+    },
+    {
+      "ruby": "[一人|ひとり]しか[来|き]ませんでした。",
+      "english": "Only one person came.",
+      "note": "ひとりしか"
+    },
+    {
+      "ruby": "[今日|きょう]は[野菜|やさい]しか[食|た]べませんでした。",
+      "english": "Today I ate nothing but vegetables.",
+      "note": "food · restrictive"
+    },
+    {
+      "ruby": "[友達|ともだち]としか[話|はな]しません。",
+      "english": "I talk with no one but friends.",
+      "note": "としか"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[財布|さいふ]にいくらありますか。",
+      "english": "How much do you have in your wallet?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[千円|せんえん]しかありません。",
+      "english": "I have nothing but 1,000 yen."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[昨日|きのう]はよく[寝|ね]ましたか。",
+      "english": "Did you sleep well yesterday?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ。[三時間|さんじかん]しか[寝|ね]ませんでした。",
+      "english": "No. I slept only three hours."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[水|みず]しか（　）。 (nothing but)",
+      "options": [
+        "飲みません",
+        "飲みます",
+        "飲んで"
+      ],
+      "answer_idx": 0,
+      "why": "しか requires a negative: 飲みません."
+    },
+    {
+      "prompt": "[千円|せんえん]しか（　）。",
+      "options": [
+        "あります",
+        "でした",
+        "ありません"
+      ],
+      "answer_idx": 2,
+      "why": "しか + existence negative: ありません."
+    },
+    {
+      "prompt": "Fix: [水|みず]をしか[飲|の]みません。",
+      "options": [
+        "水をだけ飲みません",
+        "水しか飲みません",
+        "水がしか飲みません"
+      ],
+      "answer_idx": 1,
+      "why": "をしか is ungrammatical. Use 水しか飲みません."
+    },
+    {
+      "prompt": "ひらがな（　）[読|よ]めません。 (nothing but)",
+      "options": [
+        "だけ",
+        "とか",
+        "しか"
+      ],
+      "answer_idx": 2,
+      "why": "Negative potential + \"nothing but\" → しか."
+    },
+    {
+      "prompt": "[昨日|きのう]は[三時間|さんじかん]（　）[寝|ね]ませんでした。 (nothing but / too little)",
+      "options": [
+        "しか",
+        "だけ",
+        "も"
+      ],
+      "answer_idx": 0,
+      "why": "Negative verb and a \"too little\" feel → しか."
+    },
+    {
+      "prompt": "パーティーには[五人|ごにん]しか（　）。",
+      "options": [
+        "来ました",
+        "来てください",
+        "来ませんでした"
+      ],
+      "answer_idx": 2,
+      "why": "しか needs the negative past: 来ませんでした."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "dake"
+    ],
+    "next": [
+      "contrast-shika-dake"
+    ]
+  },
+  "lesson_version": 2
+}

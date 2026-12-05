@@ -604,13 +604,18 @@ mod tests {
             "you-ni-naru",
             "sou-appearance",
             "te-miru",
+            "dake",
+            "kai-mo",
+            "shika-negative",
+            "toka-toka",
+            "contrast-shika-dake",
         ] {
             assert!(
                 lessons.contains_key(slug),
                 "missing embedded lesson '{slug}'"
             );
         }
-        assert_eq!(lessons.len(), 95);
+        assert_eq!(lessons.len(), 100);
     }
 
     #[test]
@@ -627,7 +632,7 @@ mod tests {
     #[test]
     fn all_embedded_lessons_plain_text_fields_have_no_ruby_markup() {
         let lessons = load_embedded_lessons().expect("load lessons");
-        assert_eq!(lessons.len(), 95);
+        assert_eq!(lessons.len(), 100);
         for (slug, lesson) in &lessons {
             validate_plain_fields(slug, lesson).unwrap_or_else(|e| {
                 panic!("embedded lesson '{slug}' failed plain-text check: {e}")

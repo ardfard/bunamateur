@@ -110,10 +110,10 @@ UNITS: list[dict] = [
     ["sou-appearance", "〜そう (looks like)", "おいしそう, 雨が降りそう: judging from appearance", "i-adjective,masu-form", "keep"],
     ["te-miru", "〜てみる", "Try doing and see", "te-form", "keep"],
     ["shi-listing", "〜し、〜し", "Listing reasons", "plain-past", "keep:N5→N4"],
-    ["toka-toka", "〜とか〜とか", "Casual example listing", "ya-nado,casual-speech", "new"],
-    ["dake", "だけ", "Only, just", "numbers-counters", "new"],
-    ["kai-mo", "〜に〜回 / 〜も", "Frequency (〜回) and emphatic も (as many as)", "dake", "new"],
-    ["shika-negative", "〜しか〜ない", "Nothing but / only, with a negative", "dake", "new"],
+    ["toka-toka", "〜とか〜とか", "Casual example listing", "ya-nado,casual-speech", "keep"],
+    ["dake", "だけ", "Only, just", "numbers-counters", "keep"],
+    ["kai-mo", "〜に〜回 / 〜も", "Frequency (〜回) and emphatic も (as many as)", "dake", "keep"],
+    ["shika-negative", "〜しか〜ない", "Nothing but / only, with a negative", "dake", "keep"],
   ], "contrasts": ["contrast-shika-dake: しか〜ない vs だけ"], "dojo": "Potential form; ら-dropped 見れる flagged as casual", "reading": "What I can and can't do at my new job" },
   { "n": 12, "level": "N4", "title": "Giving, receiving and favors", "goal": "Get the viewpoint of giving verbs right.", "points": [
     ["ni-recipient", "に (person: to / from)", "に marks the person receiving with あげる/教える/貸す and the source with もらう/借りる/習う, and から can replace に for the source: 友達に本をあげます / 友達に（から）本をもらいました.", "ni-destination,masu-form", "new"],
@@ -261,6 +261,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-permission-obligation": "keep",
     "contrast-kara-node": "keep",
     "contrast-wa-ga-2": "keep",
+    "contrast-shika-dake": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

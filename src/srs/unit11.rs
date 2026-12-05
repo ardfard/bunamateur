@@ -1,4 +1,5 @@
-//! Unit 11 grading: potential, ようになる, そう (appearance), てみる, し-listing.
+//! Unit 11 grading: potential, ようになる, そう (appearance), てみる, し-listing,
+//! and Unit 11 part 2 limits (だけ / しか / 一〜も / counters).
 //!
 //! Same contract as Unit 10: structural `Incorrect` checks run in `grade_answer`
 //! step 1 and never fire on an ending alone; the host must match a target. All
@@ -951,6 +952,213 @@ fn shi_register_hint(norm_in: &str, targets: &[String]) -> Option<String> {
 }
 
 // ---------------------------------------------------------------------------
+// Unit 11 part 2: だけ / しか / 一〜も limits
+// ---------------------------------------------------------------------------
+
+fn hint_has_shika_cue(hint: &str) -> bool {
+    hint.contains("しか") || hint.to_ascii_lowercase().contains("nothing but")
+}
+
+fn hint_has_dake_cue(hint: &str) -> bool {
+    hint.contains("だけ")
+        || hint.to_ascii_lowercase().contains("(only, neutral)")
+        || hint.to_ascii_lowercase().contains("only, neutral")
+}
+
+fn is_shika_card(targets: &[String], hint: &str) -> bool {
+    targets.iter().any(|t| t.contains("しか")) || hint_has_shika_cue(hint)
+}
+
+fn is_dake_card(targets: &[String], hint: &str) -> bool {
+    targets.iter().any(|t| t.contains("だけ")) || hint_has_dake_cue(hint)
+}
+
+fn is_ichi_x_mo_card(targets: &[String], hint: &str) -> bool {
+    // 何回も + affirmative is grammatical — do NOT include it here.
+    const MARKERS: &[&str] = &["一回も", "一人も", "一度も"];
+    MARKERS.iter().any(|m| {
+        targets.iter().any(|t| t.contains(m)) || hint.contains(m)
+    })
+}
+
+fn looks_negative_predicate(s: &str) -> bool {
+    s.ends_with("ませんでした")
+        || s.ends_with("ません")
+        || s.ends_with("なかった")
+        || s.ends_with("ないです")
+        || (s.ends_with("ない") && !s.ends_with("なさい"))
+}
+
+/// Affirmative where the target is negative via shared `POLARITY_PAIRS`
+/// (must hard-fail on しか / 一回も cards instead of polarity AlmostRight).
+fn is_affirmative_polarity_of(norm_in: &str, targets: &[String]) -> bool {
+    targets.iter().any(|t| looks_negative_predicate(t))
+        && super::try_pair_transform(norm_in, targets, super::POLARITY_PAIRS) == Some(true)
+}
+
+fn replace_first_str(haystack: &str, from: &str, to: &str) -> Option<String> {
+    let idx = haystack.find(from)?;
+    let mut out = String::with_capacity(haystack.len() - from.len() + to.len());
+    out.push_str(&haystack[..idx]);
+    out.push_str(to);
+    out.push_str(&haystack[idx + from.len()..]);
+    Some(out)
+}
+
+fn swap_dake_shika(s: &str) -> Option<String> {
+    if s.contains("だけ") && !s.contains("しか") {
+        return replace_first_str(s, "だけ", "しか");
+    }
+    if s.contains("しか") && !s.contains("だけ") {
+        return replace_first_str(s, "しか", "だけ");
+    }
+    None
+}
+
+/// しかありません ↔ だけあります (contrast existence pair).
+fn is_shika_dake_existence_swap(norm_in: &str, target: &str) -> bool {
+    matches!(
+        (norm_in, target),
+        ("しかありません", "だけあります")
+            | ("だけあります", "しかありません")
+            | ("しかない", "だけある")
+            | ("だけある", "しかない")
+    ) || {
+        // Same host prefix: 千円しかありません ↔ 千円だけあります
+        if let Some(stem) = target.strip_suffix("しかありません")
+            && norm_in == format!("{stem}だけあります")
+        {
+            true
+        } else if let Some(stem) = target.strip_suffix("だけあります")
+            && norm_in == format!("{stem}しかありません")
+        {
+            true
+        } else {
+            false
+        }
+    }
+}
+
+/// Kana 〜かい reading → kanji numeral + 回 (for embedded misreading fixes).
+fn kai_kana_to_kanji(kana: &str) -> Option<&'static str> {
+    Some(match kana {
+        "いっかい" => "一回",
+        "にかい" => "二回",
+        "さんかい" => "三回",
+        "よんかい" => "四回",
+        "ごかい" => "五回",
+        "ろっかい" => "六回",
+        "ななかい" => "七回",
+        "はっかい" | "はちかい" => "八回",
+        "きゅうかい" => "九回",
+        "じゅっかい" | "じっかい" => "十回",
+        _ => return None,
+    })
+}
+
+/// If `norm_in` contains a wrong 回 reading from `known_incorrect` (correct ends in かい)
+/// and replacing the first occurrence with the correct kana or its kanji form yields a
+/// target, that is hard Incorrect (not typo AlmostRight). Stays in sync with
+/// `content/known_incorrect.json` (includes にっかい → にかい).
+fn has_embedded_kai_misreading(norm_in: &str, targets: &[String]) -> bool {
+    for (wrong, correct) in super::known_incorrect_pairs() {
+        if !correct.ends_with("かい") || !norm_in.contains(wrong.as_str()) {
+            continue;
+        }
+        let mut rights = vec![correct.as_str()];
+        if let Some(kanji) = kai_kana_to_kanji(correct) {
+            rights.push(kanji);
+        }
+        for right in rights {
+            if let Some(fixed) = replace_first_str(norm_in, wrong, right)
+                && targets.iter().any(|t| t == &fixed)
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// 何度も ↔ 何回も (same "many times" meaning). Card practises 回, so synonym AlmostRight.
+fn nando_mo_synonym_hint(norm_in: &str, targets: &[String]) -> Option<String> {
+    for t in targets {
+        if !t.contains("何回も") && !t.contains("なんかいも") {
+            continue;
+        }
+        let swapped = if t.contains("何回も") {
+            t.replacen("何回も", "何度も", 1)
+        } else {
+            t.replacen("なんかいも", "なんども", 1)
+        };
+        if norm_in == swapped {
+            return Some(
+                "何度も also means 'many times'. This card practises 回: 何回も.".to_string(),
+            );
+        }
+    }
+    None
+}
+
+/// Hard-`Incorrect` limit mistakes that must beat polarity AlmostRight.
+pub(super) fn is_unit11_limits_structural_error(
+    norm_in: &str,
+    targets: &[String],
+    hint: &str,
+) -> bool {
+    // ×をしか / ×をだけ against particle-blank しか / だけ.
+    if matches!(norm_in, "をしか" | "をだけ")
+        && targets.iter().any(|t| t == "しか" || t == "だけ")
+    {
+        return true;
+    }
+
+    // Particle-blank meaning swap: だけ ↔ しか.
+    if targets.iter().any(|t| t == "だけ") && norm_in == "しか" {
+        return true;
+    }
+    if targets.iter().any(|t| t == "しか") && norm_in == "だけ" {
+        return true;
+    }
+
+    // Contrast existence: しかありません ↔ だけあります.
+    if targets
+        .iter()
+        .any(|t| is_shika_dake_existence_swap(norm_in, t))
+    {
+        return true;
+    }
+
+    // Longer answer strings that only differ by だけ↔しか on a limits card.
+    if (is_dake_card(targets, hint) || is_shika_card(targets, hint))
+        && targets.iter().any(|t| {
+            swap_dake_shika(t).is_some_and(|swapped| swapped == norm_in)
+        })
+    {
+        return true;
+    }
+
+    // Wrong 回 reading embedded in a longer answer (いちかいも行った… etc.).
+    if has_embedded_kai_misreading(norm_in, targets) {
+        return true;
+    }
+
+    // しか card: affirmative verb where the target is negative → hard Incorrect
+    // (must not become polarity AlmostRight).
+    if is_shika_card(targets, hint) && is_affirmative_polarity_of(norm_in, targets) {
+        return true;
+    }
+
+    // 一回も / 一人も / 一度も + affirmative vs a negative target.
+    // 何回も + affirmative stays Correct (not covered by is_ichi_x_mo_card).
+    if is_ichi_x_mo_card(targets, hint) && is_affirmative_polarity_of(norm_in, targets) {
+        return true;
+    }
+
+    false
+}
+
+// ---------------------------------------------------------------------------
 // Entry points used by grade_answer
 // ---------------------------------------------------------------------------
 
@@ -961,6 +1169,7 @@ pub(super) fn is_unit11_structural_error(norm_in: &str, targets: &[String], hint
         || is_unit11_sou_error(norm_in, targets, hint)
         || is_unit11_te_miru_error(norm_in, targets)
         || is_unit11_shi_listing_error(norm_in, targets)
+        || is_unit11_limits_structural_error(norm_in, targets, hint)
 }
 
 /// Unit 11 near-misses → `(hint, category)`. Runs after known_incorrect, before step 1.
@@ -992,6 +1201,9 @@ pub(super) fn try_unit11_near_miss(
     if let Some(h) = shi_register_hint(norm_in, targets) {
         return Some((h, "register"));
     }
+    if let Some(h) = nando_mo_synonym_hint(norm_in, targets) {
+        return Some((h, "synonym"));
+    }
     None
 }
 
@@ -1009,5 +1221,118 @@ mod tests {
         assert_eq!(kind("読めます"), Some(PotKind::Godan));
         assert_eq!(kind("帰れますか"), Some(PotKind::Godan));
         assert_eq!(kind("切れます"), Some(PotKind::Godan));
+    }
+
+    #[test]
+    fn limits_helpers_are_multibyte_safe_with_emoji_hosts() {
+        let targets = vec!["飲みません".into()];
+        assert!(is_unit11_limits_structural_error(
+            "飲みます",
+            &targets,
+            "nothing but"
+        ));
+        assert!(is_unit11_limits_structural_error(
+            "しか",
+            &["だけ".into()],
+            "(only, neutral)"
+        ));
+        assert!(is_unit11_limits_structural_error(
+            "だけ",
+            &["しか".into()],
+            "しか / nothing but"
+        ));
+        assert!(is_unit11_limits_structural_error(
+            "をしか",
+            &["しか".into()],
+            "particle"
+        ));
+        assert!(is_unit11_limits_structural_error(
+            "をだけ",
+            &["だけ".into()],
+            "particle"
+        ));
+        assert!(is_unit11_limits_structural_error(
+            "一回も行ったことがあります",
+            &["一回も行ったことがありません".into()],
+            "一回も"
+        ));
+        assert!(has_embedded_kai_misreading(
+            "いちかいも行ったことがありません",
+            &["一回も行ったことがありません".into()]
+        ));
+        // C4: にっかい from known_incorrect is covered (no dedicated 二回も seed card).
+        assert!(has_embedded_kai_misreading(
+            "にっかいも見ました",
+            &["二回も見ました".into()]
+        ));
+        assert!(has_embedded_kai_misreading(
+            "にっかいもみました",
+            &["にかいもみました".into()]
+        ));
+        // Emoji-prefixed / emoji-hosted strings must not panic mid-codepoint.
+        for junk in ["😀", "😀しか", "しか😀", "😀だけ", "を😀しか", "一回も😀", "いち😀かい"] {
+            let _ = is_unit11_limits_structural_error(junk, &targets, "nothing but");
+            let _ = is_unit11_limits_structural_error(
+                junk,
+                &["😀しか".into(), "😀だけ".into()],
+                "😀nothing but",
+            );
+            let _ = swap_dake_shika(junk);
+            let _ = is_affirmative_polarity_of(junk, &["😀飲みません".into()]);
+            let _ = looks_negative_predicate(junk);
+            let _ = has_embedded_kai_misreading(junk, &["いっかい".into()]);
+            let _ = nando_mo_synonym_hint(junk, &["何回も".into()]);
+        }
+        assert_eq!(
+            swap_dake_shika("😀水だけ"),
+            Some("😀水しか".to_string())
+        );
+        assert_eq!(
+            swap_dake_shika("😀水しか"),
+            Some("😀水だけ".to_string())
+        );
+    }
+
+    #[test]
+    fn limits_polarity_pairs_catch_missed_affirmatives() {
+        // C10: polarity pairs that used to AlmostRight must hard-fail structurally.
+        for (input, target, hint) in [
+            (
+                "ひらがなしか読むことができる",
+                "ひらがなしか読むことができない",
+                "しか / nothing but",
+            ),
+            ("水しか飲みたい", "水しか飲みたくない", "しか / nothing but"),
+            (
+                "水しか飲みたいです",
+                "水しか飲みたくないです",
+                "しか / nothing but",
+            ),
+            ("一回も見ている", "一回も見ていない", "一回も"),
+            ("一回も行きたい", "一回も行きたくない", "一回も"),
+            ("彼しか来るはずだ", "彼しか来るはずがない", "しか / nothing but"),
+            (
+                "ひらがなしか読むことができます",
+                "ひらがなしか読むことができません",
+                "しか / nothing but",
+            ),
+            (
+                "一回も行ったことがある",
+                "一回も行ったことがない",
+                "一回も",
+            ),
+            ("水しか飲みます", "水しか飲みません", "しか / nothing but"),
+        ] {
+            assert!(
+                is_unit11_limits_structural_error(input, &[target.into()], hint),
+                "{input} vs {target} must be structural Incorrect"
+            );
+        }
+        // Register still AlmostRight path outside structural (飲んでいません on plain card).
+        assert!(!is_unit11_limits_structural_error(
+            "水しか飲んでいません",
+            &["水しか飲んでいない".into()],
+            "しか / nothing but"
+        ));
     }
 }

@@ -1291,10 +1291,10 @@
             "ya-nado",
             "casual-speech"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 87
         },
         {
@@ -1304,10 +1304,10 @@
           "prerequisites": [
             "numbers-counters"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 88
         },
         {
@@ -1317,10 +1317,10 @@
           "prerequisites": [
             "dake"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 89
         },
         {
@@ -1330,10 +1330,10 @@
           "prerequisites": [
             "dake"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 90
         },
         {
@@ -1344,10 +1344,10 @@
             "shika-negative",
             "dake"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 91
         }
       ]
@@ -3261,7 +3261,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 128,
+    "seed_slug_count": 133,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3278,9 +3278,11 @@
       "contrast-ni-de",
       "contrast-ni-he",
       "contrast-permission-obligation",
+      "contrast-shika-dake",
       "contrast-to-ya",
       "contrast-wa-ga-1",
       "contrast-wa-ga-2",
+      "dake",
       "de-means",
       "de-place",
       "demo-suggestion",
@@ -3296,6 +3298,7 @@
       "ippou-da",
       "ja-nai",
       "ka-question",
+      "kai-mo",
       "kamo-shirenai",
       "kara-made",
       "kara-reason",
@@ -3346,6 +3349,7 @@
       "potential",
       "sei-de",
       "shi-listing",
+      "shika-negative",
       "soshite-sorekara",
       "sou-appearance",
       "sou-da-hearsay",
@@ -3372,6 +3376,7 @@
       "to-omou",
       "to-shitara",
       "to-with",
+      "toka-toka",
       "toki",
       "tsumori",
       "uchi-ni",

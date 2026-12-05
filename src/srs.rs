@@ -240,9 +240,73 @@ fn fold_kanji_to_kana(s: &str) -> String {
     out
 }
 
+fn fold_fullwidth_digits(s: &str) -> String {
+    s.chars()
+        .map(|c| {
+            if ('０'..='９').contains(&c) {
+                char::from_u32('0' as u32 + (c as u32 - '０' as u32)).unwrap_or(c)
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
+fn arabic_to_kanji_numeral(n: u32) -> Option<&'static str> {
+    Some(match n {
+        1 => "一",
+        2 => "二",
+        3 => "三",
+        4 => "四",
+        5 => "五",
+        6 => "六",
+        7 => "七",
+        8 => "八",
+        9 => "九",
+        10 => "十",
+        _ => return None,
+    })
+}
+
+/// Fold ASCII/full-width digit + 回 into kanji numeral + 回 (3回 / ３回 → 三回, 1回も → 一回も).
+/// Only rewrites when digits are immediately followed by 回; bare digits are left alone.
+fn fold_digit_kai(s: &str) -> String {
+    let s = fold_fullwidth_digits(s);
+    let chars: Vec<char> = s.chars().collect();
+    let mut out = String::with_capacity(s.len());
+    let mut i = 0;
+    while i < chars.len() {
+        if chars[i].is_ascii_digit() {
+            let start = i;
+            while i < chars.len() && chars[i].is_ascii_digit() {
+                i += 1;
+            }
+            if i < chars.len() && chars[i] == '回' {
+                let num: String = chars[start..i].iter().collect();
+                if let Ok(n) = num.parse::<u32>()
+                    && let Some(kanji) = arabic_to_kanji_numeral(n)
+                {
+                    out.push_str(kanji);
+                    out.push('回');
+                    i += 1;
+                    continue;
+                }
+            }
+            for &c in &chars[start..i] {
+                out.push(c);
+            }
+            continue;
+        }
+        out.push(chars[i]);
+        i += 1;
+    }
+    out
+}
+
 /// Normalize Japanese answer text for forgiving yet accurate grading.
 /// Strips whitespace/punctuation, folds katakana→hiragana, lowercases, then
 /// maps known grammar-kanji into kana so と思います and とおもいます match.
+/// Also folds digit+回 (3回 / ３回) to kanji+回 (三回) so written Japanese digits grade Correct.
 pub fn normalize_jp(input: &str) -> String {
     let stripped: String = input
         .trim()
@@ -265,7 +329,7 @@ pub fn normalize_jp(input: &str) -> String {
         })
         .collect::<String>()
         .to_lowercase();
-    fold_kanji_to_kana(&stripped)
+    fold_kanji_to_kana(&fold_digit_kai(&stripped))
 }
 
 /// True iff `normalize_jp(answer)` contains no residual CJK kanji (U+4E00–U+9FFF).
@@ -2036,7 +2100,7 @@ pub fn init_known_incorrect() -> anyhow::Result<()> {
     Ok(())
 }
 
-fn known_incorrect_pairs() -> &'static [(String, String)] {
+pub(super) fn known_incorrect_pairs() -> &'static [(String, String)] {
     KNOWN_INCORRECT.get_or_init(|| {
         parse_known_incorrect(KNOWN_INCORRECT_JSON)
             .expect("known_incorrect.json validated at startup via init_known_incorrect")
@@ -4372,7 +4436,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 519);
+        assert_eq!(known_incorrect_pairs().len(), 523);
     }
 
     #[test]
@@ -9221,6 +9285,342 @@ mod tests {
             ("食べることができる", "食べられる"),
         ] {
             almost_direct(target, "can do (ことができる)", input, "synonym");
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Unit 11 part 2: だけ / しか / 回も / とか limits
+    // ---------------------------------------------------------------------
+
+    #[test]
+    fn test_unit11p2_correct_forms_stay_correct() {
+        assert_seed_correct("dake", "だけ", &["だけ"]);
+        assert_seed_correct(
+            "shika-negative",
+            "しかありません",
+            &["しかありません"],
+        );
+        assert_seed_correct(
+            "kai-mo",
+            "行ったことがありません",
+            &["行ったことがありません", "いったことがありません"],
+        );
+        assert_seed_correct("kai-mo", "見ました", &["見ました", "みました"]);
+        assert_seed_correct("kai-mo", "何回も", &["何回も", "なんかいも"]);
+        assert_seed_correct("kai-mo", "じゅっかい", &["じゅっかい", "じっかい"]);
+        assert_seed_correct("kai-mo", "はっかい", &["はっかい", "はちかい"]);
+        assert_seed_correct("toka-toka", "とか", &["とか"]);
+        // Full-phrase answers that learners may type as a single blank.
+        assert!(matches!(
+            grade_answer("水だけ", "水だけ", &[], "(only, neutral)"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer(
+                "本とか雑誌とか",
+                "本とか雑誌とか",
+                &[],
+                "casual open list"
+            ),
+            GradeOutcome::Correct { .. }
+        ));
+        // Contrast だけあります cards stay Correct; しかあります hard-fails.
+        assert_seed_correct(
+            "contrast-shika-dake",
+            "だけあります",
+            &["だけあります"],
+        );
+        assert_seed_incorrect(
+            "contrast-shika-dake",
+            "だけあります",
+            &["しかあります"],
+        );
+    }
+
+    #[test]
+    fn test_unit11p2_shika_affirmative_is_hard_incorrect_not_polarity() {
+        // Target negative on a しか card — affirmative must NOT be polarity AlmostRight.
+        assert_seed_incorrect("shika-negative", "飲みません", &["飲みます"]);
+        assert_seed_incorrect("shika-negative", "寝ませんでした", &["寝ました"]);
+        assert_seed_incorrect("shika-negative", "来ませんでした", &["来ました"]);
+        assert_seed_incorrect("shika-negative", "話せません", &["話せます"]);
+        assert_seed_incorrect(
+            "shika-negative",
+            "しかありません",
+            &["しかあります"],
+        );
+        // Loop: every shika-negative seed ending in ません / ませんでした.
+        let g = crate::seed_data_extra::all_seed_grammar()
+            .into_iter()
+            .find(|g| g.slug == "shika-negative")
+            .expect("shika-negative");
+        for s in crate::seed_data_extra::sentences_for_grammar(g) {
+            let aff = s
+                .answer
+                .strip_suffix("ませんでした")
+                .map(|stem| format!("{stem}ました"))
+                .or_else(|| {
+                    s.answer
+                        .strip_suffix("ません")
+                        .map(|stem| format!("{stem}ます"))
+                });
+            if let Some(aff) = aff {
+                assert_eq!(
+                    grade_seed_card("shika-negative", s.answer, &aff),
+                    GradeOutcome::Incorrect,
+                    "shika-negative/{}: {} must be hard Incorrect",
+                    s.answer,
+                    aff
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_unit11p2_dake_shika_particle_swaps_and_wo_stacking() {
+        assert_seed_incorrect("dake", "だけ", &["しか", "をだけ"]);
+        // C12: だけを is accepted; をだけ stays Incorrect.
+        assert_seed_correct("dake", "だけ", &["だけを"]);
+        assert_seed_incorrect("shika-negative", "しか", &["だけ", "をしか"]);
+        assert_seed_incorrect("contrast-shika-dake", "だけ", &["しか"]);
+        assert_seed_incorrect("contrast-shika-dake", "しか", &["だけ"]);
+        assert_seed_incorrect(
+            "contrast-shika-dake",
+            "しかありません",
+            &["だけあります"],
+        );
+        assert_seed_incorrect(
+            "contrast-shika-dake",
+            "だけあります",
+            &["しかありません"],
+        );
+    }
+
+    #[test]
+    fn test_unit11p2_c10_polarity_pair_affirmatives_hard_incorrect() {
+        // Full-sentence affirmatives that polarity AlmostRight used to forgive.
+        assert_eq!(
+            grade_answer(
+                "ひらがなしか読むことができる",
+                "ひらがなしか読むことができない",
+                &[],
+                "しか / nothing but"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "水しか飲みたい",
+                "水しか飲みたくない",
+                &[],
+                "しか / nothing but"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "水しか飲みたいです",
+                "水しか飲みたくないです",
+                &[],
+                "しか / nothing but"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "一回も見ている",
+                "一回も見ていない",
+                &[],
+                "一回も (not even once)"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "一回も行きたい",
+                "一回も行きたくない",
+                &[],
+                "一回も (not even once)"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "彼しか来るはずだ",
+                "彼しか来るはずがない",
+                &[],
+                "しか / nothing but"
+            ),
+            GradeOutcome::Incorrect
+        );
+        // Already Incorrect cases stay Incorrect.
+        for (input, target) in [
+            ("水しか飲んでいる", "水しか飲んでいない"),
+            ("水しか飲んでいます", "水しか飲んでいません"),
+            (
+                "ひらがなしか読むことができます",
+                "ひらがなしか読むことができません",
+            ),
+            ("一回も行ったことがある", "一回も行ったことがない"),
+            ("水しか飲む", "水しか飲まない"),
+            ("水しか飲みます", "水しか飲みません"),
+        ] {
+            let hint = if target.contains("一回も") {
+                "一回も (not even once)"
+            } else {
+                "しか / nothing but"
+            };
+            assert_eq!(
+                grade_answer(input, target, &[], hint),
+                GradeOutcome::Incorrect,
+                "{input} vs {target}"
+            );
+        }
+        // Register: polite negative on a plain-negative card stays AlmostRight(register).
+        almost_direct(
+            "水しか飲んでいない",
+            "しか / nothing but",
+            "水しか飲んでいません",
+            "register",
+        );
+    }
+
+    #[test]
+    fn test_unit11p2_ichi_mo_affirmative_hard_incorrect() {
+        assert_seed_incorrect(
+            "kai-mo",
+            "行ったことがありません",
+            &["行ったことがあります"],
+        );
+        // 何回も + affirmative stays Correct.
+        assert_seed_correct("kai-mo", "何回も", &["何回も"]);
+        assert_seed_correct("kai-mo", "見ました", &["見ました"]);
+    }
+
+    #[test]
+    fn test_unit11p2_counter_misreadings_known_incorrect() {
+        assert_seed_incorrect("kai-mo", "いっかい", &["いちかい"]);
+        assert_seed_incorrect("kai-mo", "ろっかい", &["ろくかい"]);
+        assert_seed_incorrect("kai-mo", "じゅっかい", &["じゅうかい"]);
+        assert_seed_incorrect("kai-mo", "二回", &["にっかい"]);
+        // Wrong reading inside a longer answer (not typo AlmostRight).
+        let long = "一回も行ったことがありません";
+        let alts: Vec<String> = [
+            "いっかいもいったことがありません",
+            "いっかいも行ったことがありません",
+            "一回もいったことがありません",
+        ]
+        .into_iter()
+        .map(str::to_string)
+        .collect();
+        assert_eq!(
+            grade_answer(
+                "いちかいも行ったことがありません",
+                long,
+                &alts,
+                "一回も (not even once)"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "いちかいもいったことがありません",
+                long,
+                &alts,
+                "一回も (not even once)"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert!(matches!(
+            grade_answer(
+                "いっかいも行ったことがありません",
+                long,
+                &alts,
+                "一回も (not even once)"
+            ),
+            GradeOutcome::Correct { .. }
+        ));
+    }
+
+    #[test]
+    fn test_unit11p2_digit_kai_accepted_on_frequency_cards() {
+        // 3回 / ３回 on 三回 → Correct; wrong digit stays Incorrect.
+        assert_seed_correct("kai-mo", "三回", &["三回", "3回", "３回", "さんかい"]);
+        assert_seed_incorrect("kai-mo", "三回", &["2回", "２回"]);
+        assert_seed_correct("kai-mo", "二回", &["二回", "2回", "２回", "にかい"]);
+        assert_seed_correct("kai-mo", "一回", &["一回", "1回", "１回", "いっかい"]);
+        // Embedded 1回も / 3回も fold to 一回も / 三回も.
+        assert!(matches!(
+            grade_answer("1回も", "一回も", &[], "一回も (not even once)"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer("３回も", "三回も", &[], "三回も (as many as)"),
+            GradeOutcome::Correct { .. }
+        ));
+        // 何回 has no digit form — leave alone (3回 must not match 何回).
+        assert_seed_incorrect("kai-mo", "何回", &["3回"]);
+    }
+
+    #[test]
+    fn test_unit11p2_nando_mo_is_synonym_almost_right() {
+        let hint = almost_seed("kai-mo", "何回も", "何度も", "synonym");
+        assert!(
+            hint.contains("何度も") && hint.contains("何回も"),
+            "{hint}"
+        );
+        // Exact 何回も stays Correct.
+        assert_seed_correct("kai-mo", "何回も", &["何回も", "なんかいも"]);
+    }
+
+    #[test]
+    fn test_unit11p2_register_polite_plain_almost_right() {
+        almost_seed(
+            "shika-negative",
+            "しかありません",
+            "しかない",
+            "register",
+        );
+        almost_seed(
+            "shika-negative",
+            "飲みません",
+            "飲まない",
+            "register",
+        );
+        almost_seed("shika-negative", "読めません", "読めない", "register");
+        almost_seed("kai-mo", "見ました", "見た", "register");
+    }
+
+    #[test]
+    fn test_unit11p2_multibyte_emoji_inputs_never_panic() {
+        let junk = [
+            "😀",
+            "😀しか",
+            "しか😀",
+            "😀だけ",
+            "を😀しか",
+            "😀一回も",
+            "いち😀かい",
+            "😀とか",
+        ];
+        let cards = [
+            ("dake", "だけ"),
+            ("shika-negative", "しか"),
+            ("shika-negative", "飲みません"),
+            ("shika-negative", "しかありません"),
+            ("kai-mo", "行ったことがありません"),
+            ("kai-mo", "いっかい"),
+            ("toka-toka", "とか"),
+            ("contrast-shika-dake", "だけ"),
+        ];
+        for (slug, answer) in cards {
+            for input in junk {
+                let out = grade_seed_card(slug, answer, input);
+                assert!(
+                    !matches!(out, GradeOutcome::Correct { .. }),
+                    "{slug}/{answer}: junk {input:?} must not be Correct"
+                );
+            }
         }
     }
 }
