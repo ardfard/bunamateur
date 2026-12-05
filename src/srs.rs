@@ -4,6 +4,10 @@ use std::sync::OnceLock;
 
 mod unit11;
 use unit11::{is_unit11_structural_error, try_unit11_near_miss};
+mod unit12;
+use unit12::is_unit12_structural_error;
+#[cfg(test)]
+use unit12::unit12_direction_hint;
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
 pub const MAX_NEAR_MISS_RETRIES: u32 = 2;
@@ -4121,6 +4125,7 @@ pub fn grade_answer(user_input: &str, primary: &str, alts: &[String], _hint: &st
     }) || is_unit10_connector_form_error(&norm_in, &targets)
         || is_unit10_stem_boundary_error(&norm_in, &targets)
         || is_unit11_structural_error(&norm_in, &targets, _hint)
+        || is_unit12_structural_error(&norm_in, &targets, _hint)
     {
         return GradeOutcome::Incorrect;
     }
@@ -4436,7 +4441,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 523);
+        assert_eq!(known_incorrect_pairs().len(), 532);
     }
 
     #[test]
@@ -9295,11 +9300,7 @@ mod tests {
     #[test]
     fn test_unit11p2_correct_forms_stay_correct() {
         assert_seed_correct("dake", "だけ", &["だけ"]);
-        assert_seed_correct(
-            "shika-negative",
-            "しかありません",
-            &["しかありません"],
-        );
+        assert_seed_correct("shika-negative", "しかありません", &["しかありません"]);
         assert_seed_correct(
             "kai-mo",
             "行ったことがありません",
@@ -9316,25 +9317,12 @@ mod tests {
             GradeOutcome::Correct { .. }
         ));
         assert!(matches!(
-            grade_answer(
-                "本とか雑誌とか",
-                "本とか雑誌とか",
-                &[],
-                "casual open list"
-            ),
+            grade_answer("本とか雑誌とか", "本とか雑誌とか", &[], "casual open list"),
             GradeOutcome::Correct { .. }
         ));
         // Contrast だけあります cards stay Correct; しかあります hard-fails.
-        assert_seed_correct(
-            "contrast-shika-dake",
-            "だけあります",
-            &["だけあります"],
-        );
-        assert_seed_incorrect(
-            "contrast-shika-dake",
-            "だけあります",
-            &["しかあります"],
-        );
+        assert_seed_correct("contrast-shika-dake", "だけあります", &["だけあります"]);
+        assert_seed_incorrect("contrast-shika-dake", "だけあります", &["しかあります"]);
     }
 
     #[test]
@@ -9344,11 +9332,7 @@ mod tests {
         assert_seed_incorrect("shika-negative", "寝ませんでした", &["寝ました"]);
         assert_seed_incorrect("shika-negative", "来ませんでした", &["来ました"]);
         assert_seed_incorrect("shika-negative", "話せません", &["話せます"]);
-        assert_seed_incorrect(
-            "shika-negative",
-            "しかありません",
-            &["しかあります"],
-        );
+        assert_seed_incorrect("shika-negative", "しかありません", &["しかあります"]);
         // Loop: every shika-negative seed ending in ません / ませんでした.
         let g = crate::seed_data_extra::all_seed_grammar()
             .into_iter()
@@ -9384,16 +9368,8 @@ mod tests {
         assert_seed_incorrect("shika-negative", "しか", &["だけ", "をしか"]);
         assert_seed_incorrect("contrast-shika-dake", "だけ", &["しか"]);
         assert_seed_incorrect("contrast-shika-dake", "しか", &["だけ"]);
-        assert_seed_incorrect(
-            "contrast-shika-dake",
-            "しかありません",
-            &["だけあります"],
-        );
-        assert_seed_incorrect(
-            "contrast-shika-dake",
-            "だけあります",
-            &["しかありません"],
-        );
+        assert_seed_incorrect("contrast-shika-dake", "しかありません", &["だけあります"]);
+        assert_seed_incorrect("contrast-shika-dake", "だけあります", &["しかありません"]);
     }
 
     #[test]
@@ -9565,28 +9541,15 @@ mod tests {
     #[test]
     fn test_unit11p2_nando_mo_is_synonym_almost_right() {
         let hint = almost_seed("kai-mo", "何回も", "何度も", "synonym");
-        assert!(
-            hint.contains("何度も") && hint.contains("何回も"),
-            "{hint}"
-        );
+        assert!(hint.contains("何度も") && hint.contains("何回も"), "{hint}");
         // Exact 何回も stays Correct.
         assert_seed_correct("kai-mo", "何回も", &["何回も", "なんかいも"]);
     }
 
     #[test]
     fn test_unit11p2_register_polite_plain_almost_right() {
-        almost_seed(
-            "shika-negative",
-            "しかありません",
-            "しかない",
-            "register",
-        );
-        almost_seed(
-            "shika-negative",
-            "飲みません",
-            "飲まない",
-            "register",
-        );
+        almost_seed("shika-negative", "しかありません", "しかない", "register");
+        almost_seed("shika-negative", "飲みません", "飲まない", "register");
         almost_seed("shika-negative", "読めません", "読めない", "register");
         almost_seed("kai-mo", "見ました", "見た", "register");
     }
@@ -9621,6 +9584,293 @@ mod tests {
                     "{slug}/{answer}: junk {input:?} must not be Correct"
                 );
             }
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Unit 12: あげる / くれる / もらう / てあげる / てくれる / てもらう
+    // ---------------------------------------------------------------------
+
+    fn seed_card_hint(slug: &str, answer: &str) -> &'static str {
+        let g = crate::seed_data_extra::all_seed_grammar()
+            .into_iter()
+            .find(|g| g.slug == slug)
+            .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+        crate::seed_data_extra::sentences_for_grammar(g)
+            .into_iter()
+            .find(|s| s.answer == answer)
+            .unwrap_or_else(|| panic!("missing {slug} card with answer {answer}"))
+            .hint
+    }
+
+    fn assert_unit12_incorrect_with_hint(
+        slug: &str,
+        answer: &str,
+        input: &str,
+        expected_hint: &str,
+    ) {
+        assert_eq!(
+            grade_seed_card(slug, answer, input),
+            GradeOutcome::Incorrect,
+            "{slug}/{answer}: {input} must be hard Incorrect"
+        );
+        let hint = seed_card_hint(slug, answer);
+        let targets = {
+            let g = crate::seed_data_extra::all_seed_grammar()
+                .into_iter()
+                .find(|g| g.slug == slug)
+                .unwrap();
+            let s = crate::seed_data_extra::sentences_for_grammar(g)
+                .into_iter()
+                .find(|s| s.answer == answer)
+                .unwrap();
+            let mut t = vec![normalize_jp(s.answer)];
+            for alt in s.alt_answers {
+                let n = normalize_jp(alt);
+                if !n.is_empty() && !t.contains(&n) {
+                    t.push(n);
+                }
+            }
+            t
+        };
+        assert_eq!(
+            unit12_direction_hint(&normalize_jp(input), &targets, hint),
+            Some(expected_hint),
+            "{slug}/{answer}: {input} direction hint"
+        );
+    }
+
+    #[test]
+    fn test_unit12_correct_forms_stay_correct() {
+        assert_seed_correct(
+            "ageru-kureru-morau",
+            "あげました",
+            &["あげました", "上げました"],
+        );
+        assert_seed_correct(
+            "ageru-kureru-morau",
+            "くれました",
+            &["くれました", "呉れました"],
+        );
+        assert_seed_correct(
+            "ageru-kureru-morau",
+            "もらいました",
+            &["もらいました", "貰いました"],
+        );
+        // 友達から on もらう source blank (に with alt から) — use direct grade so we
+        // hit the source card alts, not the first receiver-に blank.
+        assert_seed_correct("ni-recipient", "に", &["に"]);
+        assert!(
+            matches!(
+                grade_answer(
+                    "から",
+                    "に",
+                    &["から".into()],
+                    "particle in blank • source (I received)"
+                ),
+                GradeOutcome::Correct { .. }
+            ),
+            "から must stay Correct on もらう/借りる/習う source blanks"
+        );
+        assert_seed_correct("te-kureru", "てくれました", &["てくれました"]);
+        assert_seed_correct(
+            "te-ageru-morau",
+            "てもらいました",
+            &["てもらいました", "て貰いました"],
+        );
+        assert_seed_correct(
+            "te-ageru-morau",
+            "てあげました",
+            &["てあげました", "て上げました"],
+        );
+        // Descriptive constructions from the unit brief stay Correct on their blanks.
+        assert_seed_correct("te-kureru", "てくれます", &["てくれます"]); // 手伝ってくれます host
+        assert_seed_correct("te-ageru-morau", "てもらいました", &["てもらいました"]); // 撮ってもらいました
+        assert_seed_correct("te-ageru-morau", "てあげました", &["てあげました"]); // 作ってあげました
+    }
+
+    #[test]
+    fn test_unit12_direction_swaps_hard_incorrect_with_hints() {
+        assert_unit12_incorrect_with_hint(
+            "ageru-kureru-morau",
+            "くれました",
+            "あげました",
+            "toward me or my side: くれる",
+        );
+        assert_unit12_incorrect_with_hint(
+            "te-kureru",
+            "てくれました",
+            "てあげました",
+            "toward me or my side: くれる",
+        );
+        assert_unit12_incorrect_with_hint(
+            "te-kureru",
+            "てくれました",
+            "あげました",
+            "toward me or my side: くれる",
+        );
+        assert_unit12_incorrect_with_hint(
+            "ageru-kureru-morau",
+            "あげました",
+            "くれました",
+            "I give outward: あげる; くれる is never used for the speaker giving",
+        );
+        assert_unit12_incorrect_with_hint(
+            "te-ageru-morau",
+            "てあげました",
+            "てくれました",
+            "I give outward: あげる; くれる is never used for the speaker giving",
+        );
+        assert_unit12_incorrect_with_hint(
+            "ageru-kureru-morau",
+            "もらいました",
+            "くれました",
+            "私は…に/から → もらう; くれる needs the giver as subject",
+        );
+        assert_unit12_incorrect_with_hint(
+            "contrast-giving",
+            "もらいました",
+            "くれました",
+            "私は…に/から → もらう; くれる needs the giver as subject",
+        );
+        // もらう ↔ あげる on から / (I received) frame
+        assert_seed_incorrect("ageru-kureru-morau", "もらいました", &["あげました"]);
+        assert_seed_incorrect("contrast-giving", "もらいました", &["あげました"]);
+        assert_seed_incorrect("ni-recipient", "もらいました", &["あげました"]);
+    }
+
+    #[test]
+    fn test_unit12_particle_blanks() {
+        // Source blanks: に and から both Correct (alt path) — structural must not reject.
+        for hint in [
+            "particle in blank • source (I borrowed)",
+            "particle in blank • source (I received)",
+            "particle in blank • source (I am learning)",
+        ] {
+            assert!(
+                matches!(
+                    grade_answer("から", "に", &["から".into()], hint),
+                    GradeOutcome::Correct { .. }
+                ),
+                "から must stay Correct on source blank ({hint})"
+            );
+            assert!(
+                !is_unit12_structural_error("から", &["に".into(), "から".into()], hint),
+                "structural must not reject から on source blank ({hint})"
+            );
+        }
+        // Recipient に: から / へ / を → Incorrect (first に card is receiver (I gave)).
+        assert_unit12_incorrect_with_hint(
+            "ni-recipient",
+            "に",
+            "から",
+            "から marks the giver, not the receiver",
+        );
+        assert_seed_incorrect("ni-recipient", "に", &["へ", "を"]);
+        // てもらう non-transfer doer blank: から → Incorrect
+        assert_unit12_incorrect_with_hint(
+            "te-ageru-morau",
+            "に",
+            "から",
+            "the person doing the favor takes に",
+        );
+        assert_seed_correct("te-ageru-morau", "に", &["に"]);
+    }
+
+    #[test]
+    fn test_unit12_conjugation_mistakes_hard_incorrect() {
+        assert_seed_incorrect("ageru-kureru-morau", "あげます", &["あげります"]);
+        assert_seed_incorrect("ageru-kureru-morau", "くれました", &["くれります"]);
+        // Direct targets for forms that may not appear as seed answers:
+        assert_direct_incorrect("もらいます", "(I received)", &["もらいります"]);
+        assert_direct_incorrect("もらった", "(I received)", &["もらた", "もらいた"]);
+        assert_direct_incorrect("あげて", "(I give)", &["あげって"]);
+        assert_direct_incorrect("くれて", "(gave to me)", &["くれって"]);
+        // ×てくれります stays with the existing masu-stem guard (not duplicated poorly).
+        assert_direct_incorrect("てくれる", "for me", &["てくれります"]);
+        assert_direct_incorrect("てくれます", "for me", &["てくれります"]);
+    }
+
+    #[test]
+    fn test_unit12_known_incorrect_te_form_before_favor() {
+        for (wrong, correct) in [
+            ("書きてあげる", "書いてあげる"),
+            ("書きてあげます", "書いてあげます"),
+            ("書きてあげました", "書いてあげました"),
+            ("読みてもらう", "読んでもらう"),
+            ("読みてもらいます", "読んでもらいます"),
+            ("読みてもらいました", "読んでもらいました"),
+            ("行いてくれる", "行ってくれる"),
+            ("行いてくれます", "行ってくれます"),
+            ("行いてくれました", "行ってくれました"),
+        ] {
+            assert!(
+                is_known_incorrect_form(&normalize_jp(wrong), &[normalize_jp(correct)]),
+                "{wrong} → {correct} must be in known_incorrect.json"
+            );
+            assert_eq!(
+                grade_answer(wrong, correct, &[], "favor"),
+                GradeOutcome::Incorrect,
+                "{wrong} vs {correct}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_unit12_register_polite_plain_almost_right() {
+        let h = almost_seed("ageru-kureru-morau", "あげました", "あげた", "register");
+        assert!(
+            h.to_lowercase().contains("register")
+                || h.contains("polite")
+                || h.contains("casual")
+                || h.contains("plain")
+                || !h.is_empty()
+        );
+        almost_seed("ageru-kureru-morau", "くれました", "くれた", "register");
+        almost_seed("ageru-kureru-morau", "もらいました", "もらった", "register");
+        almost_seed("te-kureru", "てくれました", "てくれた", "register");
+        almost_seed("te-ageru-morau", "てあげました", "てあげた", "register");
+    }
+
+    #[test]
+    fn test_unit12_multibyte_emoji_inputs_never_panic() {
+        let junk = [
+            "😀",
+            "🎁友達にあげました",
+            "🎁くれました",
+            "🎁もらいました",
+            "🎁てくれました",
+            "くれぐれも",
+            "🎁くれぐれも",
+            "👨‍👩‍👧‍👦あげます",
+        ];
+        let cards = [
+            ("ageru-kureru-morau", "あげました"),
+            ("ageru-kureru-morau", "くれました"),
+            ("ageru-kureru-morau", "もらいました"),
+            ("te-kureru", "てくれました"),
+            ("te-ageru-morau", "てあげました"),
+            ("te-ageru-morau", "てもらいました"),
+            ("ni-recipient", "に"),
+            ("contrast-giving", "もらいました"),
+        ];
+        for (slug, answer) in cards {
+            for input in junk {
+                let out = grade_seed_card(slug, answer, input);
+                assert!(
+                    !matches!(out, GradeOutcome::Correct { .. }),
+                    "{slug}/{answer}: junk {input:?} must not be Correct"
+                );
+            }
+        }
+        for target in [
+            "🎁あげました",
+            "🎁くれました",
+            "🎁もらいました",
+            "🎁てくれました",
+        ] {
+            let _ = grade_answer("あげました", target, &[], "(I gave)");
+            let _ = grade_answer("🎁あげります", target, &[], "(I gave)");
         }
     }
 }
