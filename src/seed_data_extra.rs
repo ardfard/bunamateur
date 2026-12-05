@@ -11913,7 +11913,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
         jlpt_level: "N4",
         study_path: "Genki II",
         structure: "Personに + V-て + ほしいです; V-ないで + ほしい; Thing/weatherが + V-て + ほしいです",
-        nuance: "てほしい is a wish that someone else act. Mark the person with に. Negative wishes use ないでほしい. Things and weather often take が. ほしい conjugates like an い-adjective: ほしくない / ほしかった. ほしい behaves like an い-adjective; attach it to the て-form host.",
+        nuance: "てほしい is a wish that someone else act. Mark the person with に. Negative wishes use ないでほしい. Things and weather often take が. ほしい conjugates like an い-adjective: ほしくない / ほしかった.",
         caution: "たい is your own wish to act — wanting someone else to come is てほしい, not ×来たい. Negative wish is ないでほしい, not ×ないてほしい. Toward a superior, てほしい is blunt — soften with ていただけませんか.",
         confusable_with: "がほしい (want a thing) — see hoshii; たい (want to do myself) — see tai; てくれる (favor already done) — see te-kureru; soft request — see itadakemasenka.",
         pitch_note: "",
@@ -12180,7 +12180,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
         nuance: "てよかった packages relief or happiness that something happened. なくてよかった is glad it did not. てくれてありがとう thanks someone for a favor toward you.",
         caution: "てよかった ≠ てもよかった (permission). Prefer なくてよかった; ないでよかった is heard in speech but non-standard. Thanks for a favor toward you uses てくれる, not ×てあげてありがとう.",
         confusable_with: "てもいい / てもよかった (permission) — see te-mo-ii; てくれる (favor report) — see te-kureru.",
-        pitch_note: "よかった is the past of いい; てくれてありがとう keeps くれる gratitude.",
+        pitch_note: "",
         match_patterns: &[
             "てよかった",
             "でよかった",

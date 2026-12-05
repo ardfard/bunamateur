@@ -181,12 +181,12 @@
       "english": "Sure, go ahead."
     },
     {
-      "speaker": "A",
+      "speaker": "C",
       "ruby": "[明日|あした]、[電話|でんわ]してもらえませんか。",
-      "english": "Could you call me tomorrow?"
+      "english": "(At work) Could you call me tomorrow?"
     },
     {
-      "speaker": "B",
+      "speaker": "D",
       "ruby": "はい、いいですよ。",
       "english": "Yes, that's fine."
     }

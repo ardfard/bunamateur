@@ -5,9 +5,9 @@ use std::sync::OnceLock;
 mod unit11;
 use unit11::{is_unit11_structural_error, try_unit11_near_miss};
 mod unit12;
-use unit12::{is_unit12_structural_error, try_unit12_near_miss};
+use unit12::{is_unit12_structural_error_raw, try_unit12_near_miss_raw};
 #[cfg(test)]
-use unit12::unit12_direction_hint;
+use unit12::{is_unit12_structural_error, unit12_direction_hint_raw};
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
 pub const MAX_NEAR_MISS_RETRIES: u32 = 2;
@@ -4102,7 +4102,8 @@ pub fn grade_answer(user_input: &str, primary: &str, alts: &[String], _hint: &st
     // 0a2. Unit 12 honorific near-misses (くださる / いただく over-polite or register).
     // Must run before structural Incorrect so matching-direction honorifics are AlmostRight
     // on friend/family cards (senior cards already Correct via seed alts).
-    if let Some((hint, category)) = try_unit12_near_miss(&norm_in, &targets, _hint) {
+    if let Some((hint, category)) = try_unit12_near_miss_raw(&norm_in, &targets, _hint, primary)
+    {
         return GradeOutcome::AlmostRight { hint, category };
     }
 
@@ -4135,7 +4136,7 @@ pub fn grade_answer(user_input: &str, primary: &str, alts: &[String], _hint: &st
     }) || is_unit10_connector_form_error(&norm_in, &targets)
         || is_unit10_stem_boundary_error(&norm_in, &targets)
         || is_unit11_structural_error(&norm_in, &targets, _hint)
-        || is_unit12_structural_error(&norm_in, &targets, _hint)
+        || is_unit12_structural_error_raw(&norm_in, &targets, _hint, primary)
     {
         return GradeOutcome::Incorrect;
     }
@@ -9666,7 +9667,7 @@ mod tests {
             "{slug}/{answer}: {input} must be hard Incorrect"
         );
         let hint = seed_card_hint(slug, answer);
-        let targets = {
+        let (targets, raw_primary) = {
             let g = crate::seed_data_extra::all_seed_grammar()
                 .into_iter()
                 .find(|g| g.slug == slug)
@@ -9682,10 +9683,10 @@ mod tests {
                     t.push(n);
                 }
             }
-            t
+            (t, s.answer)
         };
         assert_eq!(
-            unit12_direction_hint(&normalize_jp(input), &targets, hint),
+            unit12_direction_hint_raw(&normalize_jp(input), &targets, hint, raw_primary),
             Some(expected_hint),
             "{slug}/{answer}: {input} direction hint"
         );
@@ -10199,9 +10200,9 @@ mod tests {
                 || h.to_lowercase().contains("register")
                 || !h.is_empty()
         );
-        // grade_seed_card picks the first ていただけませんか card (stranger) — also high polite.
-        almost_seed("itadakemasenka", "てくれる？", "ていただけませんか", "register");
-        almost_seed("itadakemasenka", "てくれない？", "ていただけませんか", "register");
+        // High polite on casual friend card → over-polite synonym.
+        almost_seed("itadakemasenka", "てくれる？", "ていただけませんか", "synonym");
+        almost_seed("itadakemasenka", "てくれない？", "ていただけませんか", "synonym");
     }
 
     #[test]
@@ -10285,21 +10286,21 @@ mod tests {
             "itadakemasenka",
             "てくれませんか",
             "ていただけませんか",
-            "register",
+            "synonym",
         );
         assert!(h.contains("more polite"), "{h}");
         let h = almost_seed(
             "itadakemasenka",
             "てくれませんか",
             "てくださいませんか",
-            "register",
+            "synonym",
         );
         assert!(h.contains("more polite"), "{h}");
         let h = almost_seed(
             "itadakemasenka",
             "てくれませんか",
             "てもらえませんか",
-            "register",
+            "synonym",
         );
         assert!(h.contains("more polite"), "{h}");
         // Soft polite card.
@@ -10307,7 +10308,7 @@ mod tests {
             "itadakemasenka",
             "てもらえませんか",
             "ていただけませんか",
-            "register",
+            "synonym",
         );
         assert!(h.contains("more polite"), "{h}");
         let h = almost_seed(
@@ -10319,7 +10320,7 @@ mod tests {
         assert!(h.contains("rung") || h.contains("listener") || h.contains("polite"), "{h}");
         // Casual on polite / polite on casual.
         almost_seed("itadakemasenka", "ていただけませんか", "てくれる？", "register");
-        let h = almost_seed("itadakemasenka", "てくれる？", "てくれませんか", "register");
+        let h = almost_seed("itadakemasenka", "てくれる？", "てくれませんか", "synonym");
         assert!(h.contains("more polite"), "{h}");
         // Affirmative ますか same rung → softer synonym.
         let h = almost_seed(
@@ -10408,6 +10409,122 @@ mod tests {
             "てくれてありがとう",
             "てくれてありがとうございます",
             "register",
+        );
+    }
+
+
+    #[test]
+    fn test_unit12_round3_thanks_statement_host_rung() {
+        // P0-A thanks.
+        assert_seed_incorrect(
+            "te-yokatta",
+            "てくれてありがとうございました",
+            &["てあげてありがとう", "てくれありがとう"],
+        );
+        let h = almost_seed(
+            "te-yokatta",
+            "てくれてありがとう",
+            "てくれてありがとうございました",
+            "register",
+        );
+        assert!(h.contains("casual") || h.contains("plain"), "{h}");
+        let h = almost_seed(
+            "te-yokatta",
+            "てくれてありがとうございました",
+            "てくださってありがとう",
+            "register",
+        );
+        assert!(h.contains("polite"), "{h}");
+        // Keep polite-card Correct alts / casual over-polite.
+        assert_seed_correct(
+            "te-yokatta",
+            "てくれてありがとうございました",
+            &[
+                "てくれてありがとうございます",
+                "てくださってありがとうございました",
+                "てくださってありがとうございます",
+            ],
+        );
+        let h = almost_seed(
+            "te-yokatta",
+            "てくれてありがとう",
+            "てくださってありがとう",
+            "synonym",
+        );
+        assert!(h.contains("more polite"), "{h}");
+
+        // P0-B statement te-kureru card.
+        almost_seed("te-kureru", "てくれる", "てくれます", "register");
+        almost_seed("te-kureru", "てくれる", "て呉れます", "register");
+        assert_seed_incorrect(
+            "te-kureru",
+            "てくれる",
+            &[
+                "てくれませんか",
+                "てくださいますか",
+                "てくださいませんか",
+                "ていただけませんか",
+            ],
+        );
+        // Casual request cards still reject statement てくれます.
+        assert_seed_incorrect("itadakemasenka", "てくれる？", &["てくれます"]);
+
+        // P1-A host-check near-misses.
+        assert_seed_incorrect(
+            "te-hoshii",
+            "てほしいです",
+            &["でもらいたいです", "持ってもらいたいです", "来ないでもらいたいです"],
+        );
+        assert_seed_incorrect("te-hoshii", "言わないでほしい", &["来てほしくない"]);
+        assert_seed_incorrect(
+            "te-hoshii",
+            "持ってほしいです",
+            &["来ないでもらいたいです", "てもらいたいです"],
+        );
+        almost_seed(
+            "te-hoshii",
+            "持ってほしいです",
+            "持ってもらいたいです",
+            "synonym",
+        );
+        almost_seed("te-hoshii", "てほしいです", "てもらいたいです", "synonym");
+        almost_seed("te-hoshii", "来ないでほしい", "来てほしくない", "synonym");
+        assert_seed_incorrect(
+            "itadakemasenka",
+            "てくれませんか",
+            &["撮ってもらえませんか", "撮りていただけませんか", "撮るていただけませんか"],
+        );
+
+        // P1-B もらえる？ on polite cards → lower-rung register.
+        let h = almost_seed(
+            "itadakemasenka",
+            "ていただけませんか",
+            "てもらえる？",
+            "register",
+        );
+        assert!(h.contains("rung") || h.contains("listener"), "{h}");
+        let h = almost_seed("itadakemasenka", "てくれませんか", "てもらえない？", "register");
+        assert!(h.contains("rung") || h.contains("listener"), "{h}");
+        almost_seed("itadakemasenka", "てくれる？", "てもらえる？", "synonym");
+
+        // Nit: can-form across rungs.
+        assert_unit12_incorrect_with_hint(
+            "itadakemasenka",
+            "てくれませんか",
+            "ていただきませんか",
+            "use the can-form: いただけませんか / もらえませんか",
+        );
+        assert_unit12_incorrect_with_hint(
+            "itadakemasenka",
+            "てくれる？",
+            "てもらいませんか",
+            "use the can-form: いただけませんか / もらえませんか",
+        );
+        assert_unit12_incorrect_with_hint(
+            "itadakemasenka",
+            "ていただけませんか",
+            "てもらいませんか",
+            "use the can-form: いただけませんか / もらえませんか",
         );
     }
 
