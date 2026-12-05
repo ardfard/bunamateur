@@ -1053,6 +1053,13 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         content_ruby: "[先月|せんげつ]から、[駅|えき]の[近|ちか]くのパン[屋|や]で[働|はたら]いています。[店|みせ]の[窓|まど]から[公園|こうえん]が[見|み]えて、とてもいいところです。[最初|さいしょ]は[何|なに]もできませんでしたが、[今|いま]はレジが[使|つか]えるようになりました。[毎朝|まいあさ][五時|ごじ]に[起|お]きられるようになりましたし、パンの[名前|なまえ]も[全部|ぜんぶ][覚|おぼ]えました。でも、パンはまだ[作|つく]れません。[店長|てんちょう]が[作|つく]るパンは、とてもおいしそうです。[今度|こんど]、[私|わたし]も[作|つく]ってみたいです。[店長|てんちょう]はいつも[忙|いそが]しそうですが、[優|やさ]しいし、おもしろいです。[来月|らいげつ]は、[日本語|にほんご]で[電話|でんわ]に[出|で]られるようになりたいです。",
         english: "I've been working at a bakery near the station since last month. You can see the park from the shop window, and it's a really nice place. At first I couldn't do anything, but now I can use the register. I've become able to get up at five every morning, and I've learned the names of all the breads too. But I still can't make bread. The bread the manager makes looks really delicious. Next time, I'd like to try making some too. The manager always looks busy, but is kind and fun. Next month, I want to be able to answer the phone in Japanese.",
     },
+    SeedPassage {
+        title: "ホストファミリーへのお礼 (Thank-you note after a homestay)",
+        jlpt_level: "N4",
+        topic: "Travel & Culture",
+        content_ruby: "ホストファミリーのみなさんへ。[二週間|にしゅうかん]、[本当|ほんとう]にお[世話|せわ]になりました。お[母|かあ]さんは[毎朝|まいあさ]おいしい[朝|あさ]ご[飯|はん]を[作|つく]ってくれました。お[父|とう]さんは[雨|あめ]の[日|ひ]に[駅|えき]まで[車|くるま]で[送|おく]ってくれました。[週末|しゅうまつ]には、ゆいちゃんに[町|まち]を[案内|あんない]してもらいました。[私|わたし]はインドネシアのお[菓子|かし]をあげましたが、みなさんが[喜|よろこ]んでくれて、うれしかったです。[帰|かえ]る[日|ひ]には、きれいな[箸|はし]をくれましたね。[大切|たいせつ]に[使|つか]います。みなさんに[会|あ]えてよかったです。[私|わたし]のことを[忘|わす]れないでほしいです。[最後|さいご]の[夜|よる]の[写真|しゃしん]を[送|おく]っていただけませんか。[本当|ほんとう]にありがとうございました。",
+        english: "To everyone in my host family: For two weeks, you truly took care of me. Mom made delicious breakfast for me every morning. Dad drove me to the station on rainy days. On the weekend, Yui showed me around town. I gave everyone Indonesian sweets, and I was happy that you all enjoyed them. On the day I left, you gave me a beautiful pair of chopsticks — I'll take good care of them. I'm so glad I could meet you all. Please don't forget me. Could you send me the photos from the last night? Thank you so much.",
+    },
 ];
 
 pub static SEED_CONJUGATIONS: &[SeedConjugation] = &[
