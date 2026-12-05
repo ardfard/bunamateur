@@ -1,0 +1,256 @@
+{
+  "meaning": "〜てくれる",
+  "gist": "V-て + くれる means someone else does something for me or my side, and I feel grateful: [友達|ともだち]が[引|ひ]っ[越|こ]しを[手伝|てつだ]ってくれました. The doer takes が; [私|わたし]に is usually left out. Negative てくれない / てくれませんでした shows disappointment: [誰|だれ]も[手伝|てつだ]ってくれませんでした.",
+  "formation": {
+    "columns": [
+      "Form",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Affirmative",
+        "doerが （[私|わたし]に） V-てくれる",
+        "[母|はは]がお[弁当|べんとう]を[作|つく]ってくれました"
+      ],
+      [
+        "Past polite",
+        "V-てくれました",
+        "[先輩|せんぱい]が[駅|えき]まで[迎|むか]えに[来|き]てくれました"
+      ],
+      [
+        "Negative",
+        "V-てくれない / てくれませんでした",
+        "[誰|だれ]も[手伝|てつだ]ってくれませんでした"
+      ],
+      [
+        "Ichidan note",
+        "くれる → くれます / くれて (not ×くれります)",
+        "[教|おし]えてくれます"
+      ]
+    ],
+    "note": "Requests like てくれませんか / てくれない？ belong in part 2 (itadakemasenka). This lesson focuses on describing favors already done (or refused). Honorific くださる is only a prose note for later."
+  },
+  "explanation": "てくれる is the favor version of くれる: someone outside does an action for me or my うち, and the sentence often feels thankful. [友達|ともだち]が[引|ひ]っ[越|こ]しを[手伝|てつだ]ってくれました, [隣|となり]の[人|ひと]が[傘|かさ]を[貸|か]してくれました, [店|みせ]の[人|ひと]が[使|つか]い[方|かた]を[説明|せつめい]してくれました. Mark the doer with が; you rarely say [私|わたし]に. Do not put yourself as the giver: ×[私|わたし]が[友達|ともだち]の[荷物|にもつ]を[持|も]ってくれました → [持|も]ってあげました. Negative forms mean they would not do it for me: [連絡|れんらく]したのに、[返事|へんじ]をしてくれませんでした / [誰|だれ]も[手伝|てつだ]ってくれませんでした. Conjugation stays ichidan: [教|おし]えてくれます, never ×[教|おし]えてくれります. Soft requests (てくれませんか) wait for the next unit chunk.",
+  "senses": [
+    {
+      "label": "Someone helps me",
+      "body": "Doer が + V-てくれる: a favor toward me or my side.",
+      "example_ruby": "[友達|ともだち]が[引|ひ]っ[越|こ]しを[手伝|てつだ]ってくれました。",
+      "example_en": "My friend helped me with the move."
+    },
+    {
+      "label": "Family kindness",
+      "body": "Parents and family still use てくれる when the favor is toward me.",
+      "example_ruby": "[母|はは]がお[弁当|べんとう]を[作|つく]ってくれました。",
+      "example_en": "Mom made a bento for me."
+    },
+    {
+      "label": "Negative disappointment",
+      "body": "てくれない / てくれませんでした: they would not do it for me.",
+      "example_ruby": "[誰|だれ]も[手伝|てつだ]ってくれませんでした。",
+      "example_en": "Nobody helped me."
+    },
+    {
+      "label": "Requests come later",
+      "body": "てくれませんか / てくれない？ are taught with polite requests in part 2.",
+      "example_ruby": "[手伝|てつだ]ってくれますか。",
+      "example_en": "Will you help me? (seed only here; full request lesson later)"
+    }
+  ],
+  "register_context": "Polite story-telling: てくれました. Casual: てくれた. Negative disappointment: てくれなかった / てくれませんでした. Honorific くださる ([先生|せんせい]が[教|おし]えてくださいました) is a later register upgrade, not a check target here.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[私|わたし]は[友達|ともだち]に[手伝|てつだ]ってくれました。",
+      "right_ruby": "[友達|ともだち]が[手伝|てつだ]ってくれました。",
+      "why": "Doer of てくれる takes が. Or switch to 友達に手伝ってもらいました."
+    },
+    {
+      "wrong_ruby": "[私|わたし]が[友達|ともだち]の[荷物|にもつ]を[持|も]ってくれました。",
+      "right_ruby": "[私|わたし]が[友達|ともだち]の[荷物|にもつ]を[持|も]ってあげました。",
+      "why": "Speaker doing a favor uses てあげる, never てくれる."
+    },
+    {
+      "wrong_ruby": "[教|おし]えてくれります。",
+      "right_ruby": "[教|おし]えてくれます。",
+      "why": "くれる is ichidan: くれます, not ×くれります."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "te-ageru-morau",
+      "label": "てくれる vs てあげる / てもらう",
+      "summary": "てくれる: someone → me. てあげる: me → someone. てもらう: I receive the favor as subject.",
+      "ex_a_ruby": "[友達|ともだち]が[手伝|てつだ]ってくれました。",
+      "ex_a_en": "My friend helped me.",
+      "ex_b_ruby": "[私|わたし]は[友達|ともだち]に[手伝|てつだ]ってもらいました。",
+      "ex_b_en": "I had my friend help me."
+    },
+    {
+      "other_slug": "contrast-giving",
+      "label": "Favor viewpoint chart",
+      "summary": "Same favor can be てくれる (doer subject) or てもらう (I subject).",
+      "ex_a_ruby": "[友達|ともだち]が[傘|かさ]を[貸|か]してくれました。",
+      "ex_a_en": "My friend lent me an umbrella.",
+      "ex_b_ruby": "[私|わたし]は[友達|ともだち]に[傘|かさ]を[貸|か]してもらいました。",
+      "ex_b_en": "I had my friend lend me an umbrella."
+    },
+    {
+      "other_slug": null,
+      "label": "Affirmative thanks vs negative letdown",
+      "summary": "てくれました feels grateful. てくれませんでした sounds disappointed.",
+      "ex_a_ruby": "[隣|となり]の[人|ひと]が[傘|かさ]を[貸|か]してくれました。",
+      "ex_a_en": "The neighbor lent me an umbrella.",
+      "ex_b_ruby": "[誰|だれ]も[傘|かさ]を[貸|か]してくれませんでした。",
+      "ex_b_en": "Nobody would lend me an umbrella."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[友達|ともだち]が[引|ひ]っ[越|こ]しを[手伝|てつだ]ってくれました。",
+      "english": "My friend helped me move.",
+      "note": "てくれる · help"
+    },
+    {
+      "ruby": "[母|はは]がお[弁当|べんとう]を[作|つく]ってくれました。",
+      "english": "Mom made a bento for me.",
+      "note": "family → me"
+    },
+    {
+      "ruby": "[先輩|せんぱい]が[駅|えき]まで[迎|むか]えに[来|き]てくれました。",
+      "english": "My senpai came to meet me at the station.",
+      "note": "迎えに来る"
+    },
+    {
+      "ruby": "[隣|となり]の[人|ひと]が[傘|かさ]を[貸|か]してくれました。",
+      "english": "The neighbor lent me an umbrella.",
+      "note": "てくれる · 貸す"
+    },
+    {
+      "ruby": "[店|みせ]の[人|ひと]が[使|つか]い[方|かた]を[説明|せつめい]してくれました。",
+      "english": "The store clerk explained how to use it for me.",
+      "note": "説明してくれる"
+    },
+    {
+      "ruby": "[誰|だれ]も[手伝|てつだ]ってくれませんでした。",
+      "english": "Nobody helped me.",
+      "note": "negative disappointment"
+    },
+    {
+      "ruby": "[雨|あめ]の[日|ひ]に[傘|かさ]を[貸|か]してくれました。",
+      "english": "They lent me an umbrella on a rainy day.",
+      "note": "seed-style"
+    },
+    {
+      "ruby": "[日本語|にほんご]を[教|おし]えてくれました。",
+      "english": "They kindly taught me Japanese.",
+      "note": "teach for me"
+    },
+    {
+      "ruby": "[連絡|れんらく]したのに、[返事|へんじ]をしてくれませんでした。",
+      "english": "Even though I contacted them, they did not reply.",
+      "note": "negative past"
+    },
+    {
+      "ruby": "[車|くるま]で[駅|えき]まで[送|おく]ってくれた。",
+      "english": "They drove me to the station.",
+      "note": "casual past"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[引|ひ]っ[越|こ]し、だいじょうぶだった？",
+      "english": "Was the move okay?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。[友達|ともだち]が[手伝|てつだ]ってくれた。[母|はは]がお[弁当|べんとう]も[作|つく]ってくれたよ。",
+      "english": "Yeah. A friend helped me. Mom made bentos too."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[先輩|せんぱい]も[駅|えき]まで[迎|むか]えに[来|き]てくれたんでしょ？",
+      "english": "Your senpai came to meet you at the station too, right?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "そう。[前|まえ]の[時|とき]は[誰|だれ]も[手伝|てつだ]ってくれなかったから、[今回|こんかい]はすごく[助|たす]かった。",
+      "english": "Yeah. Last time nobody helped, so this time I was really saved."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[友達|ともだち]が[引|ひ]っ[越|こ]しを[手伝|てつだ]って（　）。 (did it for me)",
+      "options": [
+        "あげました",
+        "くれました",
+        "もらいました"
+      ],
+      "answer_idx": 1,
+      "why": "Someone → me favor with doer が → てくれました."
+    },
+    {
+      "prompt": "[私|わたし]が[友達|ともだち]の[荷物|にもつ]を[持|も]って（　）。 (I did it for them)",
+      "options": [
+        "くれました",
+        "もらいました",
+        "あげました"
+      ],
+      "answer_idx": 2,
+      "why": "Speaker doing the favor → てあげました, not てくれました."
+    },
+    {
+      "prompt": "[誰|だれ]も[手伝|てつだ]って（　）。 (nobody would help me)",
+      "options": [
+        "くれませんでした",
+        "あげませんでした",
+        "もらいませんでした"
+      ],
+      "answer_idx": 0,
+      "why": "Disappointed \"wouldn't do it for me\" → てくれませんでした."
+    },
+    {
+      "prompt": "Fix: [教|おし]えてくれります。",
+      "options": [
+        "教えてくれります",
+        "教えてくれます",
+        "教えてくれあります"
+      ],
+      "answer_idx": 1,
+      "why": "Ichidan: 教えてくれます."
+    },
+    {
+      "prompt": "[母|はは]がお[弁当|べんとう]を[作|つく]って（　）。 (did it for me)",
+      "options": [
+        "もらいました",
+        "あげました",
+        "くれました"
+      ],
+      "answer_idx": 2,
+      "why": "Mom が + favor toward me → てくれました."
+    },
+    {
+      "prompt": "Pick the grammatical line. (friend helped me)",
+      "options": [
+        "私は友達に手伝ってくれました。",
+        "友達が手伝ってくれました。",
+        "私が友達に手伝ってくれました。"
+      ],
+      "answer_idx": 1,
+      "why": "Doer of てくれる is が: 友達が手伝ってくれました."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-ageru-morau"
+    ],
+    "next": [
+      "contrast-giving",
+      "te-hoshii",
+      "itadakemasenka",
+      "te-yokatta"
+    ]
+  },
+  "lesson_version": 2
+}

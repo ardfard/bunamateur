@@ -1,0 +1,254 @@
+{
+  "meaning": "に (person: to / from)",
+  "gist": "Person + に marks the receiver with giving and telling verbs: [友達|ともだち]に[本|ほん]をあげます, [妹|いもうと]に[貸|か]します, [山田|やまだ]さんに[見|み]せます. With receiving verbs (もらう, [借|か]りる, [習|なら]う), the same に marks the source, and から can replace it: [先生|せんせい]に / から[辞書|じしょ]を[借|か]りました.",
+  "formation": {
+    "columns": [
+      "Role",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Receiver (give / tell)",
+        "person + に + あげる / [貸|か]す / [教|おし]える / [見|み]せる / [電話|でんわ]する / [手紙|てがみ]を[書|か]く",
+        "[友達|ともだち]に[本|ほん]をあげました"
+      ],
+      [
+        "Source (receive)",
+        "person + に / から + もらう / [借|か]りる / [習|なら]う",
+        "[先生|せんせい]に[辞書|じしょ]を[借|か]りました"
+      ],
+      [
+        "Source with から",
+        "person + から + もらう",
+        "[田中|たなか]さんから[手紙|てがみ]をもらいました"
+      ],
+      [
+        "Org / place source",
+        "org / place + から (not に)",
+        "[会社|かいしゃ]からお[金|かね]をもらいました / [図書館|としょかん]から[本|ほん]を[借|か]りました"
+      ]
+    ],
+    "note": "With あげる / [貸|か]す / [教|おし]える / [見|み]せる, に marks the person who receives. With もらう / [借|か]りる / [習|なら]う, に marks the person you get it from, and から is the same meaning. Organizations and places take から, not に: [会社|かいしゃ]からお[金|かね]をもらいました."
+  },
+  "explanation": "に on a person is not only \"to a place.\" With giving and telling verbs, person + に names the receiver: [友達|ともだち]に[本|ほん]をあげました, [妹|いもうと]に[自転車|じてんしゃ]を[貸|か]しました, [山田|やまだ]さんに[写真|しゃしん]を[見|み]せました. With receiving verbs, the same slot names the source: [先生|せんせい]に[辞書|じしょ]を[借|か]りました, [母|はは]に[料理|りょうり]を[習|なら]っています. For people, から can replace に on the source: [田中|たなか]さんから[手紙|てがみ]をもらいました. Places and organizations stay with から: [図書館|としょかん]から[本|ほん]を[借|か]りました — do not use ×[図書館|としょかん]に[本|ほん]を[借|か]りました for borrowing from a library.",
+  "senses": [
+    {
+      "label": "Receiver with give / tell",
+      "body": "Person + に before あげる, [貸|か]す, [教|おし]える, [見|み]せる, [電話|でんわ]する, or [手紙|てがみ]を[書|か]く.",
+      "example_ruby": "[友達|ともだち]に[本|ほん]をあげました。",
+      "example_en": "I gave a book to my friend."
+    },
+    {
+      "label": "Source with receive",
+      "body": "Person + に before もらう, [借|か]りる, or [習|なら]う names who you get it from.",
+      "example_ruby": "[先生|せんせい]に[辞書|じしょ]を[借|か]りました。",
+      "example_en": "I borrowed a dictionary from the teacher."
+    },
+    {
+      "label": "から also marks the source",
+      "body": "For people, から can replace に with the same meaning on receiving verbs.",
+      "example_ruby": "[田中|たなか]さんから[手紙|てがみ]をもらいました。",
+      "example_en": "I received a letter from Tanaka-san."
+    },
+    {
+      "label": "Orgs and places take から",
+      "body": "Companies, libraries, and other places use から, not person-style に.",
+      "example_ruby": "[図書館|としょかん]から[本|ほん]を[借|か]りました。",
+      "example_en": "I borrowed a book from the library."
+    }
+  ],
+  "register_context": "Classroom polite forms are fine: [友達|ともだち]にあげます / [先生|せんせい]に[借|か]ります. から on a person sounds a little more \"from\"-focused but is the same grammar: [友達|ともだち]から / に もらいました. Keep へ for direction of movement, not for these person slots.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[友達|ともだち]を[本|ほん]をあげました。",
+      "right_ruby": "[友達|ともだち]に[本|ほん]をあげました。",
+      "why": "Double を is ungrammatical. The person takes に: 友達に本をあげました."
+    },
+    {
+      "wrong_ruby": "[友達|ともだち]から[本|ほん]をあげました。",
+      "right_ruby": "[友達|ともだち]に[本|ほん]をあげました。",
+      "why": "から cannot mark the receiver of あげる. Use に."
+    },
+    {
+      "wrong_ruby": "[先生|せんせい]へ[辞書|じしょ]を[借|か]りました。",
+      "right_ruby": "[先生|せんせい]に[辞書|じしょ]を[借|か]りました。",
+      "why": "へ is direction of movement, not a source person. Use に (or から)."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "ni-destination",
+      "label": "Person に vs place に",
+      "summary": "Place に is where you go. Person に is who receives or who you get something from.",
+      "ex_a_ruby": "[学校|がっこう]に[行|い]きます。",
+      "ex_a_en": "I go to school. (place destination)",
+      "ex_b_ruby": "[友達|ともだち]に[本|ほん]をあげます。",
+      "ex_b_en": "I give a book to my friend. (person receiver)"
+    },
+    {
+      "other_slug": "ageru-kureru-morau",
+      "label": "に with あげる / もらう",
+      "summary": "に marks the receiver with あげる, and the source with もらう (から also OK there).",
+      "ex_a_ruby": "[私|わたし]は[友達|ともだち]に[本|ほん]をあげます。",
+      "ex_a_en": "I give a book to my friend.",
+      "ex_b_ruby": "[私|わたし]は[友達|ともだち]に[本|ほん]をもらいます。",
+      "ex_b_en": "I receive a book from my friend."
+    },
+    {
+      "other_slug": null,
+      "label": "に vs から on a person source",
+      "summary": "Both are fine with もらう / 借りる / 習う. Orgs and places stay with から.",
+      "ex_a_ruby": "[先生|せんせい]に[辞書|じしょ]を[借|か]りました。",
+      "ex_a_en": "I borrowed a dictionary from the teacher. (に)",
+      "ex_b_ruby": "[先生|せんせい]から[辞書|じしょ]を[借|か]りました。",
+      "ex_b_en": "I borrowed a dictionary from the teacher. (から)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[友達|ともだち]に[本|ほん]をあげました。",
+      "english": "I gave a book to my friend.",
+      "note": "receiver · あげる"
+    },
+    {
+      "ruby": "[妹|いもうと]に[自転車|じてんしゃ]を[貸|か]しました。",
+      "english": "I lent a bicycle to my little sister.",
+      "note": "receiver · 貸す"
+    },
+    {
+      "ruby": "[山田|やまだ]さんに[写真|しゃしん]を[見|み]せました。",
+      "english": "I showed Yamada-san the photos.",
+      "note": "receiver · 見せる"
+    },
+    {
+      "ruby": "[先生|せんせい]に[日本語|にほんご]を[教|おし]えました。",
+      "english": "I taught Japanese to the teacher. / I taught the teacher Japanese.",
+      "note": "receiver · 教える"
+    },
+    {
+      "ruby": "[母|はは]に[電話|でんわ]しました。",
+      "english": "I called my mother.",
+      "note": "receiver · 電話する"
+    },
+    {
+      "ruby": "[友達|ともだち]に[手紙|てがみ]を[書|か]きました。",
+      "english": "I wrote a letter to my friend.",
+      "note": "receiver · 手紙を書く"
+    },
+    {
+      "ruby": "[先生|せんせい]に[辞書|じしょ]を[借|か]りました。",
+      "english": "I borrowed a dictionary from the teacher.",
+      "note": "source · 借りる · から also OK"
+    },
+    {
+      "ruby": "[田中|たなか]さんから[手紙|てがみ]をもらいました。",
+      "english": "I received a letter from Tanaka-san.",
+      "note": "source · から"
+    },
+    {
+      "ruby": "[母|はは]に[料理|りょうり]を[習|なら]っています。",
+      "english": "I am learning cooking from my mother.",
+      "note": "source · 習う"
+    },
+    {
+      "ruby": "[図書館|としょかん]から[本|ほん]を[借|か]りました。",
+      "english": "I borrowed a book from the library.",
+      "note": "place · から only"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "その[辞書|じしょ]は、だれに[借|か]りましたか。",
+      "english": "Who did you borrow that dictionary from?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[先生|せんせい]に[借|か]りました。[田中|たなか]さんから[手紙|てがみ]ももらいました。",
+      "english": "I borrowed it from the teacher. I also got a letter from Tanaka-san."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[妹|いもうと]には[何|なに]をあげますか。",
+      "english": "What will you give your little sister?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[自転車|じてんしゃ]を[貸|か]します。[写真|しゃしん]も[見|み]せます。",
+      "english": "I'll lend her a bicycle. I'll show her photos too."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[友達|ともだち]（　）[本|ほん]をあげました。",
+      "options": [
+        "を",
+        "に",
+        "が"
+      ],
+      "answer_idx": 1,
+      "why": "Receiver of あげる takes に."
+    },
+    {
+      "prompt": "[妹|いもうと]（　）[自転車|じてんしゃ]を[貸|か]しました。",
+      "options": [
+        "へ",
+        "を",
+        "に"
+      ],
+      "answer_idx": 2,
+      "why": "Person who receives the loan takes に, not へ or を."
+    },
+    {
+      "prompt": "[山田|やまだ]さん（　）[写真|しゃしん]を[見|み]せました。",
+      "options": [
+        "に",
+        "を",
+        "が"
+      ],
+      "answer_idx": 0,
+      "why": "Person you show something to takes に."
+    },
+    {
+      "prompt": "[先生|せんせい]（　）[辞書|じしょ]を[借|か]りました。 (from the teacher)",
+      "options": [
+        "を",
+        "へ",
+        "に"
+      ],
+      "answer_idx": 2,
+      "why": "Source of 借りる takes に. から also works, but it is not an option here."
+    },
+    {
+      "prompt": "[母|はは]（　）[料理|りょうり]を[習|なら]っています。 (from Mom)",
+      "options": [
+        "が",
+        "に",
+        "を"
+      ],
+      "answer_idx": 1,
+      "why": "Source of 習う takes に. から is also fine outside this check."
+    },
+    {
+      "prompt": "Fix: [友達|ともだち]を[本|ほん]をあげました。",
+      "options": [
+        "友達へ本をあげました",
+        "友達に本をあげました",
+        "友達が本をあげました"
+      ],
+      "answer_idx": 1,
+      "why": "Double を is wrong. Use 友達に本をあげました."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ni-destination",
+      "masu-form"
+    ],
+    "next": [
+      "ageru-kureru-morau"
+    ]
+  },
+  "lesson_version": 2
+}

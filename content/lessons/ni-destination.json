@@ -114,6 +114,15 @@
       "ex_a_en": "I go to school.",
       "ex_b_ruby": "[学校|がっこう]へ[行|い]きます。",
       "ex_b_en": "I go to school. (へ = え)"
+    },
+    {
+      "other_slug": "ni-recipient",
+      "label": "Place に vs person に",
+      "summary": "Place に is where you go. Person に is who receives something or who you get it from.",
+      "ex_a_ruby": "[学校|がっこう]に[行|い]きます。",
+      "ex_a_en": "I go to school.",
+      "ex_b_ruby": "[友達|ともだち]に[本|ほん]をあげます。",
+      "ex_b_en": "I give a book to my friend."
     }
   ],
   "examples": [
