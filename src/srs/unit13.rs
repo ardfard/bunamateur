@@ -1,4 +1,5 @@
-//! Unit 13 grading: volitional 〜(よ)う, 〜(よ)うと思う, 予定, contrast-intention.
+//! Unit 13 grading: volitional 〜(よ)う, 〜(よ)うと思う, 予定, contrast-intention,
+//! plus part 2: ておく, かどうか, ことにする / ことになる.
 //!
 //! Same contract as Unit 11/12: structural `Incorrect` checks run in `grade_answer`
 //! step 1 and never fire on an ending alone — the host must match a target. All
@@ -10,12 +11,17 @@
 //! - ×食べおう / ×食べようう (ichidan)
 //! - ×しろう / ×しようう (する)
 //! - ×きよう / ×来おう / ×こようう (来る only — 起きよう stays Correct)
+//! - ×しおきます / missing て on ておく; ×ことする / ×ことなる (missing に)
+//! - ×行きますことにする / ×行きますことになる (polite before こと)
+//! - ×何時かどうか (WH + かどうか); ことにする ↔ ことになる swap; ておく ↔ てある
 //!
 //! Near-miss AlmostRight:
 //! - Register: 行きましょう ↔ 行こう (plain invitation vs polite ましょう)
 //! - Prediction: 行くと思う on a 行こうと思う intention card
 //! - Aspect: 思う ↔ 思っている on you-to-omou cards
 //! - Odd ましょうと思う is not Correct (falls through / Incorrect)
+//! - Colloquial とく/どく on a ておく card; bare か on a かどうか card;
+//!   ×行きますかどうか register on kadouka cards
 
 use crate::nlp::{is_godan_verb_dict, is_ichidan_verb_dict};
 
@@ -93,7 +99,15 @@ struct VolitionalForm {
 }
 
 /// Strip trailing か / ？ used on invitation cards.
+/// Keep bare answer `か` and any `…どうか` (かどうか) intact — that か is grammar, not a
+/// sentence-final question particle.
 fn strip_question_tail(s: &str) -> &str {
+    if s == "か" || s.ends_with("どうか") {
+        return s
+            .strip_suffix('？')
+            .or_else(|| s.strip_suffix('?'))
+            .unwrap_or(s);
+    }
     s.strip_suffix('か')
         .or_else(|| s.strip_suffix('？'))
         .or_else(|| s.strip_suffix('?'))
@@ -753,6 +767,360 @@ fn is_bad_volitional_inside_to_omou(norm_in: &str, targets: &[String]) -> bool {
     host.ends_with("ます") || host.ends_with("ました")
 }
 
+fn is_te_oku_target(target: &str) -> bool {
+    let t = strip_question_tail(target);
+    t.contains("ておく")
+        || t.contains("でおく")
+        || t.contains("ておき")
+        || t.contains("でおき")
+        || t.contains("ておい")
+        || t.contains("でおい")
+        || t.ends_with("ておく")
+        || t.ends_with("でおく")
+        || matches!(
+            t,
+            "ておく"
+                | "ておきます"
+                | "ておいた"
+                | "ておきました"
+                | "ておいて"
+                | "でおく"
+                | "でおきます"
+                | "でおいた"
+                | "でおきました"
+        )
+}
+
+fn is_koto_ni_suru_target(target: &str) -> bool {
+    let t = strip_question_tail(target);
+    t.contains("ことにす")
+        || t.contains("ことにし")
+        || matches!(
+            t,
+            "ことにする"
+                | "ことにします"
+                | "ことにした"
+                | "ことにしました"
+                | "ことにしている"
+                | "ことにしています"
+        )
+}
+
+fn is_koto_ni_naru_target(target: &str) -> bool {
+    let t = strip_question_tail(target);
+    t.contains("ことにな")
+        || matches!(
+            t,
+            "ことになる"
+                | "ことになります"
+                | "ことになった"
+                | "ことになりました"
+                | "ことになっている"
+                | "ことになっています"
+        )
+}
+
+fn is_kadouka_target(target: &str) -> bool {
+    let t = strip_question_tail(target);
+    t.contains("かどうか") || t == "か"
+}
+
+fn has_te_oku_form(s: &str) -> bool {
+    s.contains("ておく")
+        || s.contains("でおく")
+        || s.contains("ておき")
+        || s.contains("でおき")
+        || s.contains("ておい")
+        || s.contains("でおい")
+}
+
+fn has_te_aru_form(s: &str) -> bool {
+    s.contains("てある")
+        || s.contains("でてある")
+        || s.contains("てあります")
+        || s.contains("であります")
+        || s.ends_with("てある")
+        || s.ends_with("てあります")
+}
+
+fn has_koto_ni_suru_form(s: &str) -> bool {
+    s.contains("ことにする")
+        || s.contains("ことにします")
+        || s.contains("ことにした")
+        || s.contains("ことにしました")
+        || s.contains("ことにしている")
+        || s.contains("ことにしています")
+}
+
+fn has_koto_ni_naru_form(s: &str) -> bool {
+    s.contains("ことになる")
+        || s.contains("ことになります")
+        || s.contains("ことになった")
+        || s.contains("ことになりました")
+        || s.contains("ことになっている")
+        || s.contains("ことになっています")
+}
+
+/// ×しおきます / ×予約しおく — おく present without て/で (or colloquial と/ど) before it.
+fn is_missing_te_before_oku(norm_in: &str, targets: &[String]) -> bool {
+    if !targets.iter().any(|t| is_te_oku_target(t)) {
+        return false;
+    }
+    let s = strip_question_tail(norm_in);
+    if has_te_oku_form(s) {
+        return false;
+    }
+    // Colloquial contraction handled as AlmostRight, not structural.
+    if has_toku_doku_contraction(s) {
+        return false;
+    }
+    for suf in [
+        "おきました",
+        "おきます",
+        "おいた",
+        "おいて",
+        "おく",
+    ] {
+        if let Some(pre) = s.strip_suffix(suf) {
+            let last = pre.chars().next_back();
+            if matches!(last, Some('て') | Some('で') | Some('と') | Some('ど')) {
+                return false;
+            }
+            // Input looks like an おく attempt on a ておく card.
+            return true;
+        }
+        if s.contains(suf) {
+            // Full-sentence: …しおきます…
+            if let Some(idx) = s.find(suf) {
+                let pre = &s[..idx];
+                let last = pre.chars().next_back();
+                if !matches!(last, Some('て') | Some('で') | Some('と') | Some('ど')) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+/// Stem kana that can sit before colloquial とく (godan + ichidan て-stems).
+fn is_toku_contraction_stem_char(c: char) -> bool {
+    matches!(
+        c,
+        // Godan / common: しとく・書いとく・買っとく・見とく・借りとく…
+        'し' | 'い' | 'っ' | 'み' | 'り' | 'き' | 'ぎ' | 'ち' | 'に' | 'ひ' | 'び' | 'ぴ' | 'じ'
+        // Ichidan e-row (and て/で-final stems like 捨てとく): 食べとく・開けとく・調べとく…
+            | 'え' | 'け' | 'げ' | 'せ' | 'ぜ' | 'て' | 'で' | 'ね' | 'べ' | 'め' | 'れ'
+    )
+}
+
+fn is_cjk_char(c: char) -> bool {
+    ('\u{4e00}'..='\u{9fff}').contains(&c) || ('\u{3400}'..='\u{4dbf}').contains(&c)
+}
+
+fn is_kana_char(c: char) -> bool {
+    ('\u{3040}'..='\u{309f}').contains(&c) || ('\u{30a0}'..='\u{30ff}').contains(&c)
+}
+
+/// Prefix with no kana/kanji (emoji / punctuation) — treat like a bare ending on real cards.
+fn is_decorative_prefix(pre: &str) -> bool {
+    !pre.chars().any(|c| is_kana_char(c) || is_cjk_char(c))
+}
+
+const TOKU_CONTRACTION_TAILS: &[&str] = &["ときました", "ときます", "といた", "といて", "とく"];
+const DOKU_CONTRACTION_TAILS: &[&str] = &["どきました", "どきます", "どいた", "どいて", "どく"];
+
+fn target_uses_te_oku(targets: &[String]) -> bool {
+    targets.iter().any(|t| {
+        let t = strip_question_tail(t);
+        t.contains("ておく") || t.contains("ておき") || t.contains("ておい")
+    })
+}
+
+fn target_uses_de_oku(targets: &[String]) -> bool {
+    targets.iter().any(|t| {
+        let t = strip_question_tail(t);
+        t.contains("でおく") || t.contains("でおき") || t.contains("でおい")
+    })
+}
+
+/// Bare とく/どく (or emoji-only prefix) agreeing with the card's て/で.
+fn is_bare_toku_doku_for_targets(s: &str, targets: &[String]) -> bool {
+    for suf in TOKU_CONTRACTION_TAILS {
+        if let Some(pre) = s.strip_suffix(suf)
+            && (pre.is_empty() || is_decorative_prefix(pre))
+        {
+            return target_uses_te_oku(targets);
+        }
+    }
+    for suf in DOKU_CONTRACTION_TAILS {
+        if let Some(pre) = s.strip_suffix(suf)
+            && (pre.is_empty() || is_decorative_prefix(pre))
+        {
+            return target_uses_de_oku(targets);
+        }
+    }
+    false
+}
+
+fn has_toku_doku_contraction(s: &str) -> bool {
+    for suf in TOKU_CONTRACTION_TAILS
+        .iter()
+        .chain(DOKU_CONTRACTION_TAILS.iter())
+    {
+        if let Some(pre) = s.strip_suffix(suf)
+            && let Some(c) = pre.chars().next_back()
+            && !is_decorative_prefix(pre)
+        {
+            let doku = suf.starts_with('ど');
+            if doku {
+                return c == 'ん';
+            }
+            return is_toku_contraction_stem_char(c);
+        }
+        // Also mid-string (emoji / longer answers).
+        if s.contains(suf) && s.chars().count() > suf.chars().count() {
+            let chars: Vec<char> = s.chars().collect();
+            let suf_chars: Vec<char> = suf.chars().collect();
+            if chars.len() < suf_chars.len() + 1 {
+                continue;
+            }
+            for i in 0..=chars.len() - suf_chars.len() {
+                if chars[i..i + suf_chars.len()] != suf_chars[..] {
+                    continue;
+                }
+                if i == 0 {
+                    continue;
+                }
+                let c = chars[i - 1];
+                // Decorative run before a trailing contraction is handled as bare elsewhere.
+                if i == chars.len() - suf_chars.len() {
+                    let pre: String = chars[..i].iter().collect();
+                    if is_decorative_prefix(&pre) {
+                        continue;
+                    }
+                }
+                let doku = suf.starts_with('ど');
+                if doku && c == 'ん' {
+                    return true;
+                }
+                if !doku && is_toku_contraction_stem_char(c) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+fn is_missing_ni_before_koto_verb(norm_in: &str, targets: &[String]) -> bool {
+    let s = strip_question_tail(norm_in);
+    let suru_card = targets.iter().any(|t| is_koto_ni_suru_target(t));
+    let naru_card = targets.iter().any(|t| is_koto_ni_naru_target(t));
+    if !suru_card && !naru_card {
+        return false;
+    }
+    if has_koto_ni_suru_form(s) || has_koto_ni_naru_form(s) {
+        return false;
+    }
+    // ×ことする / ×ことなる (dropped に)
+    (suru_card
+        && (s.contains("ことする")
+            || s.contains("ことします")
+            || s.contains("ことした")
+            || s.contains("ことしました")
+            || s.contains("ことしている")
+            || s.contains("ことしています")))
+        || (naru_card
+            && (s.contains("ことなる")
+                || s.contains("ことなります")
+                || s.contains("ことなった")
+                || s.contains("ことなりました")
+                || s.contains("ことなっている")
+                || s.contains("ことなっています")))
+}
+
+fn is_masu_before_koto_ni(norm_in: &str, targets: &[String]) -> bool {
+    let s = strip_question_tail(norm_in);
+    let cares = targets
+        .iter()
+        .any(|t| is_koto_ni_suru_target(t) || is_koto_ni_naru_target(t));
+    if !cares {
+        return false;
+    }
+    s.contains("ますことにする")
+        || s.contains("ますことにします")
+        || s.contains("ますことにした")
+        || s.contains("ますことにしました")
+        || s.contains("ますことになる")
+        || s.contains("ますことになります")
+        || s.contains("ますことになった")
+        || s.contains("ますことになりました")
+        || s.contains("ますことにしている")
+        || s.contains("ますことになっている")
+}
+
+fn is_suru_naru_swap(norm_in: &str, targets: &[String]) -> bool {
+    let s = strip_question_tail(norm_in);
+    let t_suru = targets.iter().any(|t| is_koto_ni_suru_target(t));
+    let t_naru = targets.iter().any(|t| is_koto_ni_naru_target(t));
+    // Contrast cards may list both — do not hard-fail a swap there.
+    if t_suru && t_naru {
+        return false;
+    }
+    if t_suru && has_koto_ni_naru_form(s) && !has_koto_ni_suru_form(s) {
+        return true;
+    }
+    if t_naru && has_koto_ni_suru_form(s) && !has_koto_ni_naru_form(s) {
+        return true;
+    }
+    false
+}
+
+fn is_te_oku_te_aru_swap(norm_in: &str, targets: &[String]) -> bool {
+    if !targets.iter().any(|t| is_te_oku_target(t)) {
+        return false;
+    }
+    let s = strip_question_tail(norm_in);
+    has_te_aru_form(s) && !has_te_oku_form(s)
+}
+
+fn is_wh_kadouka_error(norm_in: &str, targets: &[String]) -> bool {
+    let s = strip_question_tail(norm_in);
+    if !s.contains("かどうか") {
+        return false;
+    }
+    // WH embed cards teach bare か (not かどうか).
+    let bare_ka = targets.iter().any(|t| strip_question_tail(t) == "か");
+    let kadouka = targets
+        .iter()
+        .any(|t| strip_question_tail(t).contains("かどうか"));
+    if bare_ka && !kadouka {
+        return true;
+    }
+    // Full-sentence ×何時かどうか / ×誰かどうか … (char-safe).
+    if !targets.iter().any(|t| is_kadouka_target(t)) {
+        return false;
+    }
+    let chars: Vec<char> = s.chars().collect();
+    for wh in ["何時", "なんじ", "誰", "だれ", "どこ", "いつ", "何", "なに", "どうして"] {
+        let whc: Vec<char> = wh.chars().collect();
+        if chars.len() < whc.len() {
+            continue;
+        }
+        for i in 0..=chars.len() - whc.len() {
+            if chars[i..i + whc.len()] != whc[..] {
+                continue;
+            }
+            let after: String = chars[i + whc.len()..].iter().collect();
+            if after.starts_with("かどうか") {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 /// Unit 13 hard-`Incorrect` structural checks (grade_answer step 1).
 pub(super) fn is_unit13_structural_error(norm_in: &str, targets: &[String], _hint: &str) -> bool {
     if targets.iter().any(|t| t == norm_in) {
@@ -767,7 +1135,19 @@ pub(super) fn is_unit13_structural_error(norm_in: &str, targets: &[String], _hin
     if is_bad_volitional_inside_to_omou(norm_in, targets) {
         return true;
     }
-    is_unit13_yotei_structural(norm_in, targets)
+    if is_unit13_yotei_structural(norm_in, targets) {
+        return true;
+    }
+    if is_missing_te_before_oku(norm_in, targets)
+        || is_missing_ni_before_koto_verb(norm_in, targets)
+        || is_masu_before_koto_ni(norm_in, targets)
+        || is_suru_naru_swap(norm_in, targets)
+        || is_te_oku_te_aru_swap(norm_in, targets)
+        || is_wh_kadouka_error(norm_in, targets)
+    {
+        return true;
+    }
+    false
 }
 
 fn try_yotei_no_yotei_frame_synonym(
@@ -819,6 +1199,87 @@ fn try_yotei_no_yotei_frame_synonym(
     None
 }
 
+fn try_toku_doku_near_miss(
+    norm_in: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    if !targets.iter().any(|t| is_te_oku_target(t)) {
+        return None;
+    }
+    let s = strip_question_tail(norm_in);
+    if has_te_oku_form(s) {
+        return None;
+    }
+    if !has_toku_doku_contraction(s) && !is_bare_toku_doku_for_targets(s, targets) {
+        return None;
+    }
+    Some((
+        "Almost! とく/どく is the colloquial contraction of ておく/でおく — use the full form on this card.".into(),
+        "register",
+    ))
+}
+
+fn try_bare_ka_on_kadouka_card(
+    norm_in: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    let s = strip_question_tail(norm_in);
+    let wants_kadouka = targets
+        .iter()
+        .any(|t| strip_question_tail(t).contains("かどうか"));
+    if !wants_kadouka {
+        return None;
+    }
+    // Bare か (yes/no embed without どう) → AlmostRight, not Correct.
+    if s == "か" {
+        return Some((
+            "Almost! Yes/no embedded questions want かどうか — bare か is less explicit.".into(),
+            "synonym",
+        ));
+    }
+    None
+}
+
+fn is_i_row_masu_stem_char(c: char) -> bool {
+    matches!(
+        c,
+        'い' | 'き' | 'し' | 'ち' | 'に' | 'ひ' | 'み' | 'り' | 'ぎ' | 'じ' | 'び' | 'ぴ'
+    )
+}
+
+fn is_dict_form_ending_before_masu(c: char) -> bool {
+    matches!(c, 'る' | 'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む')
+}
+
+fn try_masu_kadouka_register(
+    norm_in: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    if !targets.iter().any(|t| is_kadouka_target(t)) {
+        return None;
+    }
+    let s = strip_question_tail(norm_in);
+    let marker = "ますかどうか";
+    let idx = s.find(marker)?;
+    let pre = &s[..idx];
+    // Exactly ますかどうか (or decorative/emoji prefix only).
+    let last_jp = pre
+        .chars()
+        .rev()
+        .find(|c| is_kana_char(*c) || is_cjk_char(*c));
+    match last_jp {
+        None => {}
+        // ×るますかどうか / dict-form + ます — not a polite-clause near-miss.
+        Some(c) if is_dict_form_ending_before_masu(c) => return None,
+        Some(c) if is_i_row_masu_stem_char(c) || is_cjk_char(c) => {}
+        Some(_) => return None,
+    }
+    Some((
+        "Almost! Keep the clause before か / かどうか in plain form (not ます).".into(),
+        "register",
+    ))
+}
+
 /// Unit 13 near-misses → `(hint, category)`. Runs after known_incorrect, before step 1.
 pub(super) fn try_unit13_near_miss(
     norm_in: &str,
@@ -828,6 +1289,12 @@ pub(super) fn try_unit13_near_miss(
     if is_bad_volitional_formation(norm_in, targets)
         || is_bad_volitional_inside_to_omou(norm_in, targets)
         || is_odd_mashou_to_omou(norm_in, targets)
+        || is_missing_te_before_oku(norm_in, targets)
+        || is_missing_ni_before_koto_verb(norm_in, targets)
+        || is_masu_before_koto_ni(norm_in, targets)
+        || is_suru_naru_swap(norm_in, targets)
+        || is_te_oku_te_aru_swap(norm_in, targets)
+        || is_wh_kadouka_error(norm_in, targets)
     {
         return None;
     }
@@ -841,6 +1308,15 @@ pub(super) fn try_unit13_near_miss(
         return Some(r);
     }
     if let Some(r) = try_yotei_no_yotei_frame_synonym(norm_in, targets) {
+        return Some(r);
+    }
+    if let Some(r) = try_toku_doku_near_miss(norm_in, targets) {
+        return Some(r);
+    }
+    if let Some(r) = try_bare_ka_on_kadouka_card(norm_in, targets) {
+        return Some(r);
+    }
+    if let Some(r) = try_masu_kadouka_register(norm_in, targets) {
         return Some(r);
     }
     None
@@ -1025,6 +1501,15 @@ mod tests {
             "😀行きましょう",
             "😀行くと思う",
             "😀予定です",
+            "😀ておきます",
+            "😀しとく",
+            "😀とく",
+            "😀ときます",
+            "😀ことにしました",
+            "😀ことになる",
+            "😀かどうか",
+            "😀行きますかどうか",
+            "😀ますかどうか",
         ] {
             let n = super::super::normalize_jp(s);
             let _ = parse_volitional(&n);
@@ -1032,6 +1517,201 @@ mod tests {
             let _ = try_unit13_near_miss(&n, &["行こう".into()], "");
             let _ = is_unit13_structural_error(&n, &["行こう".into()], "");
             let _ = is_unit13_structural_error(&n, &["こよう".into()], "");
+            let _ = is_unit13_structural_error(&n, &["ておきます".into()], "");
+            let _ = try_unit13_near_miss(&n, &["ておきます".into()], "");
+            let _ = is_unit13_structural_error(&n, &["ことにしました".into()], "");
+            let _ = is_unit13_structural_error(&n, &["かどうか".into()], "");
+            let _ = try_unit13_near_miss(&n, &["かどうか".into()], "");
         }
+        // Bare contraction / masu-kadouka with emoji prefix still grade as near-miss.
+        let teoku = vec![super::super::normalize_jp("ておきます")];
+        assert_eq!(
+            try_unit13_near_miss(&super::super::normalize_jp("😀とく"), &teoku, "")
+                .map(|(_, c)| c),
+            Some("register")
+        );
+        let kadouka = vec![super::super::normalize_jp("かどうか")];
+        assert_eq!(
+            try_unit13_near_miss(
+                &super::super::normalize_jp("😀行きますかどうか"),
+                &kadouka,
+                ""
+            )
+            .map(|(_, c)| c),
+            Some("register")
+        );
+    }
+
+    #[test]
+    fn part2_te_oku_structural_and_toku_near_miss() {
+        let teoku = vec![super::super::normalize_jp("ておきます")];
+        assert!(is_unit13_structural_error(
+            &super::super::normalize_jp("しおきます"),
+            &teoku,
+            ""
+        ));
+        assert!(is_unit13_structural_error(
+            &super::super::normalize_jp("予約しおきます"),
+            &teoku,
+            ""
+        ));
+        assert!(is_unit13_structural_error(
+            &super::super::normalize_jp("開けてある"),
+            &teoku,
+            ""
+        ));
+        assert!(try_unit13_near_miss(
+            &super::super::normalize_jp("しおきます"),
+            &teoku,
+            ""
+        )
+        .is_none());
+        let (h, cat) = try_unit13_near_miss(
+            &super::super::normalize_jp("しとく"),
+            &teoku,
+            "",
+        )
+        .expect("toku near-miss");
+        assert_eq!(cat, "register");
+        assert!(h.contains("とく") || h.contains("colloquial") || h.contains("ておく"));
+
+        // Real card shape: jp_before holds the stem; learner types only the ending.
+        for bare in ["とく", "ときます"] {
+            let (h, cat) = try_unit13_near_miss(
+                &super::super::normalize_jp(bare),
+                &teoku,
+                "",
+            )
+            .unwrap_or_else(|| panic!("bare {bare} near-miss"));
+            assert_eq!(cat, "register", "{bare}");
+            assert!(h.contains("とく") || h.contains("colloquial") || h.contains("ておく"));
+        }
+        let teoku_past = vec![super::super::normalize_jp("ておいた")];
+        let (h, cat) = try_unit13_near_miss(
+            &super::super::normalize_jp("といた"),
+            &teoku_past,
+            "",
+        )
+        .expect("bare といた on past te-oku");
+        assert_eq!(cat, "register");
+        assert!(h.contains("とく") || h.contains("colloquial") || h.contains("ておく"));
+
+        // Whole-word ichidan contractions (stem + とく).
+        for whole in ["調べとく", "食べとく", "開けとく"] {
+            let (h, cat) = try_unit13_near_miss(
+                &super::super::normalize_jp(whole),
+                &teoku,
+                "",
+            )
+            .unwrap_or_else(|| panic!("{whole} near-miss"));
+            assert_eq!(cat, "register", "{whole}");
+            assert!(h.contains("とく") || h.contains("colloquial") || h.contains("ておく"));
+        }
+
+        // Wrong voicing on a て card stays Incorrect (not AlmostRight).
+        assert!(
+            try_unit13_near_miss(&super::super::normalize_jp("どく"), &teoku, "").is_none(),
+            "bare どく must not match ておく card"
+        );
+    }
+
+    #[test]
+    fn part2_koto_ni_structural_and_swap() {
+        let suru = vec![super::super::normalize_jp("ことにしました")];
+        let naru = vec![super::super::normalize_jp("ことになりました")];
+        assert!(is_unit13_structural_error(
+            &super::super::normalize_jp("ことしました"),
+            &suru,
+            ""
+        ));
+        assert!(is_unit13_structural_error(
+            &super::super::normalize_jp("行くことする"),
+            &suru,
+            ""
+        ));
+        assert!(is_unit13_structural_error(
+            &super::super::normalize_jp("行くことなる"),
+            &naru,
+            ""
+        ));
+        assert!(is_unit13_structural_error(
+            &super::super::normalize_jp("行きますことにする"),
+            &suru,
+            ""
+        ));
+        assert!(is_unit13_structural_error(
+            &super::super::normalize_jp("行きますことになる"),
+            &naru,
+            ""
+        ));
+        // Swap is Incorrect, not AlmostRight.
+        assert!(is_unit13_structural_error(
+            &super::super::normalize_jp("ことになりました"),
+            &suru,
+            ""
+        ));
+        assert!(is_unit13_structural_error(
+            &super::super::normalize_jp("ことにしました"),
+            &naru,
+            ""
+        ));
+        assert!(try_unit13_near_miss(
+            &super::super::normalize_jp("ことになりました"),
+            &suru,
+            ""
+        )
+        .is_none());
+    }
+
+    #[test]
+    fn part2_kadouka_structural_and_near_miss() {
+        let kadouka = vec![super::super::normalize_jp("かどうか")];
+        let wh_ka = vec![super::super::normalize_jp("か")];
+        assert!(is_unit13_structural_error(
+            &super::super::normalize_jp("かどうか"),
+            &wh_ka,
+            ""
+        ));
+        assert!(is_unit13_structural_error(
+            &super::super::normalize_jp("何時かどうか"),
+            &wh_ka,
+            ""
+        ));
+        let (h, cat) = try_unit13_near_miss(
+            &super::super::normalize_jp("か"),
+            &kadouka,
+            "",
+        )
+        .expect("bare ka");
+        assert_eq!(cat, "synonym");
+        assert!(h.contains("かどうか") || h.contains("か"));
+        let (h2, cat2) = try_unit13_near_miss(
+            &super::super::normalize_jp("行きますかどうか"),
+            &kadouka,
+            "",
+        )
+        .expect("masu kadouka");
+        assert_eq!(cat2, "register");
+        assert!(h2.contains("plain") || h2.contains("ます"));
+
+        // Malformed dict-form + ます must not get the polite-clause register hint.
+        assert!(
+            try_unit13_near_miss(
+                &super::super::normalize_jp("るますかどうか"),
+                &kadouka,
+                ""
+            )
+            .is_none(),
+            "るますかどうか must not be AlmostRight"
+        );
+        // Exact polite marker alone is still a register near-miss.
+        let (h3, cat3) = try_unit13_near_miss(
+            &super::super::normalize_jp("ますかどうか"),
+            &kadouka,
+            "",
+        )
+        .expect("exact ますかどうか");
+        assert_eq!(cat3, "register");
+        assert!(h3.contains("plain") || h3.contains("ます"));
     }
 }

@@ -131,7 +131,7 @@ UNITS: list[dict] = [
     ["koto-ni-suru", "〜ことにする", "Deciding to do", "plain-nonpast", "keep"],
     ["koto-ni-naru", "〜ことになる", "It has been decided; it turns out", "koto-ni-suru", "keep:N3→N4"],
     ["yotei", "〜予定だ", "Scheduled plans", "noun-modifier", "keep"],
-    ["kadouka", "〜か / 〜かどうか", "Questions inside sentences: 何時か分からない", "ka-question,plain-past", "new"],
+    ["kadouka", "〜か / 〜かどうか", "Questions inside sentences: 何時か分からない", "ka-question,plain-past", "keep"],
   ], "contrasts": ["contrast-intention: つもり vs (よ)うと思う vs 予定", "contrast-koto-ni-suru-naru: ことにする vs ことになる"], "dojo": "Volitional form", "reading": "An email about weekend plans" },
   { "n": 14, "level": "N4", "title": "Conditions", "goal": "The four conditionals, regret, hope and even-if.", "points": [
     ["to-conditional", "〜と (whenever)", "Automatic results; directions", "plain-nonpast", "new"],
@@ -264,6 +264,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-shika-dake": "keep",
     "contrast-giving": "keep",
     "contrast-intention": "keep",
+    "contrast-koto-ni-suru-naru": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

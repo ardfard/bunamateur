@@ -1,0 +1,228 @@
+{
+  "meaning": "ことにする vs ことになる",
+  "gist": "ことにする = I decide. ことになる = decided for me / arranged. Same verb scene, different decider: [毎日|まいにち][走|はし]ることにしました / [毎日|まいにち][走|はし]ることになりました. English cues pick exactly one.",
+  "formation": {
+    "columns": [
+      "Pattern",
+      "Decider",
+      "Example"
+    ],
+    "rows": [
+      [
+        "V[辞書形|じしょけい] + ことにする",
+        "speaker decides",
+        "[毎日|まいにち][走|はし]ることにしました"
+      ],
+      [
+        "V[辞書形|じしょけい] + ことになる",
+        "external / arranged",
+        "[毎日|まいにち][走|はし]ることになりました"
+      ],
+      [
+        "ことにしている",
+        "my personal rule",
+        "[朝|あさ]コーヒーを[飲|の]むことにしている"
+      ],
+      [
+        "ことになっている",
+        "standing rule / arrangement",
+        "[靴|くつ]を[脱|ぬ]ぐことになっている"
+      ]
+    ],
+    "note": "Ask who decided. If you did → ことにする. If company, school, or circumstance did → ことになる. Don't swap them — they answer different questions (who decided?)."
+  },
+  "explanation": "These two look similar and often share English \"decide,\" but Japanese splits the job by who decides. ことにする is your choice: [毎日|まいにち][走|はし]ることにしました. ことになる is decided for you or arranged around you: [毎日|まいにち][走|はし]ることになりました. Standing forms keep the same split: ことにしている = personal rule you keep; ことになっている = rule or arrangement still in force. Cues like (I decided) and (it's been decided) pick exactly one ending.",
+  "senses": [
+    {
+      "label": "ことにする — I decide",
+      "body": "Speaker is the decider.",
+      "example_ruby": "[毎日|まいにち][走|はし]ることにしました。",
+      "example_en": "I decided to run every day."
+    },
+    {
+      "label": "ことになる — decided for me",
+      "body": "External / arranged decision.",
+      "example_ruby": "[毎日|まいにち][走|はし]ることになりました。",
+      "example_en": "It's been arranged that I'll run every day."
+    },
+    {
+      "label": "Personal rule vs standing rule",
+      "body": "ことにしている = my rule. ことになっている = the rule in force.",
+      "example_ruby": "[夜|よる][勉強|べんきょう]することにしている / [学校|がっこう]で[宿題|しゅくだい]を[出|だ]すことになっている。",
+      "example_en": "I make it a rule to study at night / We're supposed to hand in homework at school."
+    },
+    {
+      "label": "One scene, two readings",
+      "body": "Same verb; cue picks the ending.",
+      "example_ruby": "[来月|らいげつ][転勤|てんきん]することにしました / ことになりました。",
+      "example_en": "I decided to transfer / It's been decided I'll transfer."
+    }
+  ],
+  "register_context": "Compare both in the same polite layer: ことにしました / ことになりました and ことにしています / ことになっています. Work talk often softens personal news with ことになる, but cues like (I decided) vs (it's been decided) still pick exactly one ending.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[来月|らいげつ]、[大阪|おおさか]に[転勤|てんきん]することにしました。(Meaning: it's been decided)",
+      "right_ruby": "[来月|らいげつ]、[大阪|おおさか]に[転勤|てんきん]することになりました。",
+      "why": "External cue needs ことになる. Don't swap them — they answer different questions (who decided?)."
+    },
+    {
+      "wrong_ruby": "[自分|じぶん]で[決|き]めて、[毎日|まいにち][走|はし]ることになりました。(Meaning: I decided)",
+      "right_ruby": "[自分|じぶん]で[決|き]めて、[毎日|まいにち][走|はし]ることにしました。",
+      "why": "Speaker's own decision → ことにする."
+    },
+    {
+      "wrong_ruby": "[行|い]きますことにしました。",
+      "right_ruby": "[行|い]くことにしました。",
+      "why": "Both patterns take a plain host, never ます-form."
+    },
+    {
+      "wrong_ruby": "[行|い]くことしました / [行|い]くことなりました。",
+      "right_ruby": "[行|い]くことにしました / [行|い]くことになりました。",
+      "why": "Keep に: ことにする / ことになる."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "koto-ni-suru",
+      "label": "ことにする — speaker decision",
+      "summary": "I settle the matter. Use with cues like (I decided).",
+      "ex_a_ruby": "[京都|きょうと]に[行|い]くことにしました。",
+      "ex_a_en": "I decided to go to Kyoto.",
+      "ex_b_ruby": "[京都|きょうと]に[行|い]くことになりました。",
+      "ex_b_en": "It's been decided I'll go to Kyoto."
+    },
+    {
+      "other_slug": "koto-ni-naru",
+      "label": "ことになる — external decision",
+      "summary": "Arranged / decided for me. Use with cues like (it's been decided).",
+      "ex_a_ruby": "[転勤|てんきん]することになりました。",
+      "ex_a_en": "It's been decided I'll transfer.",
+      "ex_b_ruby": "[転勤|てんきん]することにしました。",
+      "ex_b_en": "I decided to transfer."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[毎日|まいにち][走|はし]ることにしました。",
+      "english": "I decided to run every day.",
+      "note": "speaker decision"
+    },
+    {
+      "ruby": "[毎日|まいにち][走|はし]ることになりました。",
+      "english": "It's been arranged that I'll run every day.",
+      "note": "external decision"
+    },
+    {
+      "ruby": "[来月|らいげつ][大阪|おおさか]に[転勤|てんきん]することにしました。",
+      "english": "I decided to transfer to Osaka next month.",
+      "note": "ことにする"
+    },
+    {
+      "ruby": "[来月|らいげつ][大阪|おおさか]に[転勤|てんきん]することになりました。",
+      "english": "It's been decided I'll transfer to Osaka next month.",
+      "note": "ことになる"
+    },
+    {
+      "ruby": "[夜|よる]は[甘|あま]いものを[食|た]べないことにしている。",
+      "english": "I make it a rule not to eat sweets at night.",
+      "note": "personal rule"
+    },
+    {
+      "ruby": "[規則|きそく]で[靴|くつ]を[脱|ぬ]ぐことになっている。",
+      "english": "By rule, you're supposed to take off your shoes.",
+      "note": "standing rule"
+    },
+    {
+      "ruby": "[週末|しゅうまつ]は[家|いえ]で[勉強|べんきょう]することにしました。",
+      "english": "I decided to study at home this weekend.",
+      "note": "speaker"
+    },
+    {
+      "ruby": "[週末|しゅうまつ]は[会社|かいしゃ]のイベントに[出|で]ることになりました。",
+      "english": "It's been arranged that I'll attend a company event this weekend.",
+      "note": "external"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[毎日|まいにち][走|はし]ることにしたんですか。",
+      "english": "Did you decide to run every day?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[自分|じぶん]で[決|き]めて、[走|はし]ることにしました。",
+      "english": "Yes. I decided on my own to run."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[弟|おとうと]も[一緒|いっしょ]に[走|はし]るんですか。",
+      "english": "Will your little brother run with you too?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ。[弟|おとうと]は[学校|がっこう]のクラブで[走|はし]ることになりました。",
+      "english": "No. It's been arranged that my little brother will run in the school club."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[毎日|まいにち][走|はし]る（　）。 (I decided)",
+      "options": [
+        "ことになりました",
+        "ことにしました",
+        "つもりになりました"
+      ],
+      "answer_idx": 1,
+      "why": "Speaker decision cue → ことにしました."
+    },
+    {
+      "prompt": "[来月|らいげつ]、[大阪|おおさか]に[転勤|てんきん]する（　）。 (it's been decided)",
+      "options": [
+        "ことになりました",
+        "ことにしました",
+        "ことにしています"
+      ],
+      "answer_idx": 0,
+      "why": "External decision cue → ことになりました."
+    },
+    {
+      "prompt": "[夜|よる]コーヒーを[飲|の]まない（　）。 (my personal rule)",
+      "options": [
+        "ことになっています",
+        "ことになります",
+        "ことにしています"
+      ],
+      "answer_idx": 2,
+      "why": "Personal rule → ことにしている."
+    },
+    {
+      "prompt": "ここでは[靴|くつ]を[脱|ぬ]ぐ（　）。 (standing rule)",
+      "options": [
+        "ことにしています",
+        "ことになっています",
+        "ことにしました"
+      ],
+      "answer_idx": 1,
+      "why": "Standing external rule → ことになっている."
+    },
+    {
+      "prompt": "Pick the line that means \"I decided to go to Kyoto.\"",
+      "options": [
+        "京都に行くことになりました。",
+        "京都に行くことにしました。",
+        "京都に行きますことにしました。"
+      ],
+      "answer_idx": 1,
+      "why": "I decided → ことにしました with plain host."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "koto-ni-suru",
+      "koto-ni-naru"
+    ],
+    "next": []
+  },
+  "lesson_version": 2
+}
