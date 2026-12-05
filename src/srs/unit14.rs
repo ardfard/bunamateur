@@ -2211,7 +2211,13 @@ fn is_part2_formation_error(norm_in: &str, targets: &[String], jp_before: &str) 
             if looks_like_dict_verb_host(host) || is_na_adjective_dict(host) {
                 return true;
             }
-            if host.ends_with('い') && !host.ends_with("ない") && !is_na_adjective_dict(host) {
+            // ×高いても (bare い-adj). Keep てい/でい progressive hosts (疲れていても).
+            if host.ends_with('い')
+                && !host.ends_with("ない")
+                && !host.ends_with("てい")
+                && !host.ends_with("でい")
+                && !is_na_adjective_dict(host)
+            {
                 return true;
             }
             if host == "こ" {
