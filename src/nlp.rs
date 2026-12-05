@@ -2446,29 +2446,83 @@ fn lex_entry_matches_reading_class(lemma_or_reading: &str, cls: TargetClass) -> 
     })
 }
 
-/// Content-word lexicon hit by kana reading (帰る is stored as kanji surface, reading かえる).
-fn lex_entry_by_kana_reading(slice: &str) -> Option<&'static LexEntry> {
+fn is_verb_or_adj_kind(kind: WordKind) -> bool {
+    matches!(
+        kind,
+        WordKind::Godan
+            | WordKind::Ichidan
+            | WordKind::SuruVerb
+            | WordKind::KuruVerb
+            | WordKind::IAdj
+            | WordKind::NaAdj
+    )
+}
+
+/// Verb / i-/na-adj lexicon hit by kana reading (帰る is kanji surface, reading かえる).
+fn lex_verb_adj_by_kana_reading(slice: &str) -> Option<&'static LexEntry> {
     if !slice.chars().all(is_hiragana) || slice.chars().count() < 2 {
         return None;
     }
-    EMBEDDED_LEXICON.iter().find(|e| {
-        e.reading == slice
-            && matches!(
-                e.kind,
-                WordKind::Godan
-                    | WordKind::Ichidan
-                    | WordKind::SuruVerb
-                    | WordKind::KuruVerb
-                    | WordKind::IAdj
-                    | WordKind::NaAdj
-                    | WordKind::Adverb
-                    | WordKind::Noun
-            )
-    })
+    EMBEDDED_LEXICON
+        .iter()
+        .find(|e| e.reading == slice && is_verb_or_adj_kind(e.kind))
 }
 
-/// When longest-match would take とか, look for a longer kana word starting at か
-/// (かわいい, かえる / かえります, …). Length must be ≥ 2 so it spans past とか.
+fn ka_candidate_ends_at_boundary(
+    plain: &str,
+    char_offsets: &[usize],
+    end_pos: usize,
+    total_chars: usize,
+) -> bool {
+    if end_pos >= total_chars {
+        return true;
+    }
+    let next = plain[char_offsets[end_pos]..].chars().next().unwrap();
+    if is_jp_punctuation(next) || is_kanji(next) || is_katakana(next) {
+        return true;
+    }
+    // Single-kana particle after the candidate is a boundary; mid-hiragana run is not.
+    if is_hiragana(next) {
+        const PARTICLES: &[char] =
+            &['が', 'を', 'に', 'で', 'は', 'も', 'の', 'と', 'や', 'へ', 'か'];
+        return PARTICLES.contains(&next);
+    }
+    // ASCII / digits / other scripts count as boundaries.
+    !is_hiragana(next)
+}
+
+/// Longest lexicon / deconjugation match starting at `start_pos` (any word kind).
+fn longest_match_end_from(
+    plain: &str,
+    char_offsets: &[usize],
+    start_pos: usize,
+    total_chars: usize,
+    lex: &LexiconIndex,
+) -> Option<usize> {
+    if start_pos >= total_chars {
+        return None;
+    }
+    let start_byte = char_offsets[start_pos];
+    let max_len = (total_chars - start_pos).min(16);
+    for len in (1..=max_len).rev() {
+        let end_byte = char_offsets[start_pos + len];
+        let slice = &plain[start_byte..end_byte];
+        if slice.chars().any(is_jp_punctuation) {
+            continue;
+        }
+        if lex.by_surface.contains_key(slice) {
+            return Some(start_pos + len);
+        }
+        let next_text = &plain[end_byte..];
+        if deconjugate_for_segmenter(slice, next_text, lex).is_some() {
+            return Some(start_pos + len);
+        }
+    }
+    None
+}
+
+/// When longest-match would take とか, look for a longer *verb/adj* starting at か
+/// (かわいい, かえる / かえります, …). Nouns like かみ/かさ/かお must not win.
 fn find_longer_word_from_ka(
     plain: &str,
     char_offsets: &[usize],
@@ -2481,33 +2535,46 @@ fn find_longer_word_from_ka(
     if ka_pos >= total_chars {
         return None;
     }
+    let after_toka = to_pos + 2;
+    let rival_end = longest_match_end_from(plain, char_offsets, after_toka, total_chars, lex);
     let ka_start_byte = char_offsets[ka_pos];
     let max_len = (total_chars - ka_pos).min(16);
     for len in (2..=max_len).rev() {
-        let end_byte = char_offsets[ka_pos + len];
+        let end_pos = ka_pos + len;
+        let end_byte = char_offsets[end_pos];
         let slice = &plain[ka_start_byte..end_byte];
         if slice.chars().any(is_jp_punctuation) {
+            continue;
+        }
+        if !ka_candidate_ends_at_boundary(plain, char_offsets, end_pos, total_chars) {
+            continue;
+        }
+        // Coverage: a word starting right after とか that reaches at least as far
+        // means とか is the better split (テレビとかみる → keep とか, not 紙).
+        if rival_end.is_some_and(|r| r >= end_pos) {
             continue;
         }
         let next_text = &plain[end_byte..];
 
         if let Some(entries) = lex.by_surface.get(slice) {
-            let entry = entries[0];
-            let lemma = entry.lemma.unwrap_or(entry.surface);
-            let token = build_lex_token(slice, lemma, entry.reading, entry, None, wk);
-            return Some((ka_pos + len, token));
+            let entry = entries.iter().copied().find(|e| is_verb_or_adj_kind(e.kind));
+            if let Some(entry) = entry {
+                let lemma = entry.lemma.unwrap_or(entry.surface);
+                let token = build_lex_token(slice, lemma, entry.reading, entry, None, wk);
+                return Some((end_pos, token));
+            }
         }
-        if let Some(entry) = lex_entry_by_kana_reading(slice) {
+        if let Some(entry) = lex_verb_adj_by_kana_reading(slice) {
             let lemma = entry.lemma.unwrap_or(entry.surface);
             let token = build_lex_token(slice, lemma, entry.reading, entry, None, wk);
-            return Some((ka_pos + len, token));
+            return Some((end_pos, token));
         }
         // Deconjugate, matching lemma by surface or by reading (かえります → かえる → 帰る).
         let step1 = generate_single_step_candidates(slice);
         for (lemma, label, cls) in &step1 {
             let entry = find_lex_entry_with_class(lemma, *cls, lex)
                 .or_else(|| lex_entry_matches_reading_class(lemma, *cls));
-            if let Some(entry) = entry {
+            if let Some(entry) = entry.filter(|e| is_verb_or_adj_kind(e.kind)) {
                 let derived_reading =
                     derive_inflected_reading(slice, entry.surface, entry.reading);
                 let lemma_s = entry.lemma.unwrap_or(entry.surface);
@@ -2519,11 +2586,12 @@ fn find_longer_word_from_ka(
                     Some(*label),
                     wk,
                 );
-                let _ = next_text;
-                return Some((ka_pos + len, token));
+                return Some((end_pos, token));
             }
         }
-        if let Some(dm) = deconjugate_for_segmenter(slice, next_text, lex) {
+        if let Some(dm) = deconjugate_for_segmenter(slice, next_text, lex)
+            && is_verb_or_adj_kind(dm.entry.kind)
+        {
             let lemma = dm.entry.lemma.unwrap_or(dm.entry.surface);
             let token = build_lex_token(
                 slice,
@@ -2533,7 +2601,7 @@ fn find_longer_word_from_ka(
                 Some(dm.label),
                 wk,
             );
-            return Some((ka_pos + len, token));
+            return Some((end_pos, token));
         }
     }
     None
@@ -2591,13 +2659,11 @@ fn clause_has_negative_after(tokens: &[AnalyzedToken], start: usize) -> bool {
 }
 
 fn shika_host_ok(prev: &AnalyzedToken) -> bool {
-    // Lone kana `other` fragments (た+しか from unlisted たしか) are not hosts.
-    if prev.pos == "other" && prev.surface.chars().count() == 1 {
-        return false;
-    }
+    // `other` allowed: unlisted kana nouns (りんご/すし) host しか. たしか(に) is
+    // in the lexicon, so the old lone-fragment reject is no longer needed.
     matches!(
         prev.pos.as_str(),
-        "noun" | "number" | "pronoun" | "adverb" | "particle"
+        "noun" | "number" | "pronoun" | "adverb" | "particle" | "other"
     )
 }
 
@@ -2905,32 +2971,45 @@ fn toka_prev_is_host(tokens: &[AnalyzedToken], toka_idx: usize) -> bool {
     toka_idx > 0 && TOKA_HOSTS.contains(&tokens[toka_idx - 1].pos.as_str())
 }
 
-/// After とか: end of text, punctuation, listing particle, or a real content word.
-/// Rejects single-kana `other` fragments (とかす/とかい…) and particle わ (かわいい leftovers).
+fn toka_after_is_boundary(tok: &AnalyzedToken) -> bool {
+    tok.pos == "punctuation"
+        || matches!(tok.surface.as_str(), "。" | "、" | "！" | "？" | "」")
+        || matches!(
+            tok.surface.as_str(),
+            "に" | "を" | "が" | "で" | "は" | "も" | "の"
+        )
+}
+
+/// After とか: end of text, punctuation, listing particle, content word, or unlisted kana.
+/// Only rejects specific false friends とかす / とかい / とかげ (す/い/げ + boundary).
 fn toka_after_ok(tokens: &[AnalyzedToken], after_idx: usize) -> bool {
     let Some(next) = tokens.get(after_idx) else {
         return true;
     };
+    // とかす / とかい / とかげ — and mid-sentence 山とかいに / 本とかすを
+    if matches!(next.surface.as_str(), "す" | "い" | "げ") {
+        let after = tokens.get(after_idx + 1);
+        if after.is_none_or(toka_after_is_boundary) {
+            return false;
+        }
+    }
     if next.pos == "punctuation"
         || matches!(next.surface.as_str(), "。" | "、" | "！" | "？" | "」")
     {
         return true;
     }
-    if matches!(
-        next.surface.as_str(),
-        "が" | "を" | "に" | "で" | "は" | "も" | "の" | "と" | "や"
-    ) {
+    // Particles (listing が/を/…, and false ね from unlisted ねこ) are fine after とか.
+    if next.pos == "particle"
+        || matches!(
+            next.surface.as_str(),
+            "が" | "を" | "に" | "で" | "は" | "も" | "の" | "と" | "や"
+        )
+    {
         return true;
-    }
-    if next.surface == "わ" && next.pos == "particle" {
-        return false;
-    }
-    if next.pos == "other" && next.surface.chars().count() == 1 {
-        return false;
     }
     matches!(
         next.pos.as_str(),
-        "noun" | "verb" | "i-adj" | "na-adj" | "number" | "pronoun" | "adverb"
+        "noun" | "verb" | "i-adj" | "na-adj" | "number" | "pronoun" | "adverb" | "other"
     )
 }
 
@@ -10250,6 +10329,10 @@ mod tests {
         check_match("千円しかありません", "しか");
         check_match("駅しか危なくない", "しか");
         check_match("😀水しか飲みません", "しか");
+        // P3: unlisted kana noun hosts still tag
+        check_match("りんごしかない", "しか");
+        check_match("りんごしかありません", "しか");
+        check_match("すししかない", "しか");
         check_no_match("しかし", "しか");
         check_no_match("しかも", "しか");
         check_no_match("しかたがない", "しか");
@@ -10315,6 +10398,18 @@ mod tests {
         check_match("ゲームとかアニメとかが好きです。", "とか");
         check_match("駅とかコンビニとかに行きます。", "とか");
         check_match("すしとか", "とか");
+        // P1: unlisted kana after とか still tags
+        check_match("犬とかねこが好き", "とか");
+        check_match("犬とかねことか", "とか");
+        check_match("いぬとかねことか", "とか");
+        check_match("日曜日とかひまです", "とか");
+        check_match("パンとかたべます", "とか");
+        check_match("本とかかいました", "とか");
+        // P2: noun か-reads must not steal とか (紙/傘/顔)
+        check_match("テレビとかみる", "とか");
+        check_match("映画とかみました", "とか");
+        check_match("肉とかさかなとか", "とか");
+        check_match("パンとかおにぎりとか", "とか");
         check_no_match("なんとか", "とか");
         check_no_match("とかす", "とか");
         check_no_match("とかい", "とか");
@@ -10326,6 +10421,27 @@ mod tests {
         check_no_match("友達とかえる。", "とか");
         check_no_match("山とかいに住む", "とか");
         check_no_match("本とかすを", "とか");
+        // P2: no 紙/傘/顔 tokens when とか is kept
+        for text in [
+            "テレビとかみる",
+            "映画とかみました",
+            "肉とかさかなとか",
+            "パンとかおにぎりとか",
+            "りんごとかみかんとか",
+        ] {
+            let analysis = analyze_japanese_text(text, &wk);
+            for bad in ["紙", "傘", "顔"] {
+                assert!(
+                    analysis.tokens.iter().all(|t| t.surface != bad && t.lemma != bad),
+                    "{text}: must not emit {bad} (tokens: {:?})",
+                    analysis
+                        .tokens
+                        .iter()
+                        .map(|t| (&t.surface, &t.pos, &t.lemma))
+                        .collect::<Vec<_>>()
+                );
+            }
+        }
 
         // Slug-level once seeds expose match_patterns.
         unit11_check(&wk, "dake", "水だけ飲みます。", true);
