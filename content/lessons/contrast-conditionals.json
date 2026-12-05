@@ -1,0 +1,253 @@
+{
+  "meaning": "と / ば / たら / なら · four conditionals compared",
+  "gist": "Same English \"if/when,\" four Japanese jobs. と = automatic result ([春|はる]になると[暖|あたた]かくなります). ば = general/hypothetical ([安|やす]ければ[買|か]います). たら = widest if/when, free requests ([雨|あめ]が[降|ふ]ったら[行|い]きません). なら = given that / if that's the case ([行|い]くなら[早|はや]く[行|い]ってください). English cues pick exactly one.",
+  "formation": {
+    "columns": [
+      "Pattern",
+      "Job",
+      "Example"
+    ],
+    "rows": [
+      [
+        "V[辞書形|じしょけい] + と",
+        "automatic / habitual / directions",
+        "[春|はる]になると[暖|あたた]かくなります"
+      ],
+      [
+        "Vば / い-adjければ",
+        "general / hypothetical",
+        "[安|やす]ければ[買|か]います"
+      ],
+      [
+        "Vたら / かったら / だったら",
+        "widest if/when · requests OK",
+        "[雨|あめ]が[降|ふ]ったら[行|い]きません"
+      ],
+      [
+        "[普通形|ふつうけい] + なら (Nなら)",
+        "given that / topic",
+        "[行|い]くなら[早|はや]く[行|い]ってください"
+      ]
+    ],
+    "note": "Ask: automatic law or directions (と)? Clear hypothetical/condition spotlight (ば)? Once-done / free request or decision (たら)? Reacting to a plan or topic already on the table (なら)? と cannot take request/volition main clauses; same-subject action ば + request is awkward."
+  },
+  "explanation": "These four often share English \"if\" or \"when,\" but Japanese splits the job. と packages a reliable automatic link: [春|はる]になると[暖|あたた]かくなります / [右|みぎ]に[曲|ま]がると…があります — and refuses request/volition mains. ば spotlights the condition: [安|やす]ければ[買|か]います; stative ば can invite, but action ば + request is awkward. たら is the widest everyday if/when: [雨|あめ]が[降|ふ]ったら[行|い]きません / [着|つ]いたら[連絡|れんらく]してください. なら picks up a plan or topic: [行|い]くなら[早|はや]く[行|い]ってください. Cued English picks exactly one ending.",
+  "senses": [
+    {
+      "label": "と — automatic result",
+      "body": "Law-like, habitual, directions, machines. No request/volition main clause.",
+      "example_ruby": "[春|はる]になると[暖|あたた]かくなります。",
+      "example_en": "When spring comes, it gets warm."
+    },
+    {
+      "label": "ば — general / hypothetical",
+      "body": "Condition-focused. Stative ば + invitation OK.",
+      "example_ruby": "[安|やす]ければ[買|か]います。",
+      "example_en": "If it's cheap, I'll buy it."
+    },
+    {
+      "label": "たら — widest if/when",
+      "body": "Completion, decisions, requests, discovery.",
+      "example_ruby": "[雨|あめ]が[降|ふ]ったら[行|い]きません。",
+      "example_en": "If it rains, I won't go."
+    },
+    {
+      "label": "なら — given that",
+      "body": "React to a plan or topic already mentioned.",
+      "example_ruby": "[行|い]くなら[早|はや]く[行|い]ってください。",
+      "example_en": "If you're going, please go early."
+    }
+  ],
+  "register_context": "Compare all four in the same polite layer when possible. Directions and manuals favor と; explanations favor ば; everyday plans and requests favor たら; advice reacting to someone's plan favors なら. Mixing them without a cue change usually means you picked the wrong job, not a \"politeness\" issue.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[春|はる]になったら[暖|あたた]かくなります。(Meaning: automatic seasonal law)",
+      "right_ruby": "[春|はる]になると[暖|あたた]かくなります。",
+      "why": "Automatic seasonal result → と. たら is grammatical but the cue here is law-like と."
+    },
+    {
+      "wrong_ruby": "[雨|あめ]が[降|ふ]ると[行|い]きません。(Meaning: my decision if it rains)",
+      "right_ruby": "[雨|あめ]が[降|ふ]ったら[行|い]きません。",
+      "why": "Personal decision / refusal after a condition → たら. と wants an automatic result, not a willful plan."
+    },
+    {
+      "wrong_ruby": "[行|い]ったら[早|はや]く[行|い]ってください。(Meaning: if you're going, go early)",
+      "right_ruby": "[行|い]くなら[早|はや]く[行|い]ってください。",
+      "why": "Given that you are going → なら. 行ったら means after you have gone."
+    },
+    {
+      "wrong_ruby": "[安|やす]いと[買|か]います。(Meaning: hypothetical \"if cheap, I'll buy\")",
+      "right_ruby": "[安|やす]ければ[買|か]います。",
+      "why": "Clear hypothetical purchase decision → ば. と leans automatic/habitual."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "to-conditional",
+      "label": "と — automatic",
+      "summary": "Automatic / habitual / directions. Main clause cannot be request, command, invitation, or volition.",
+      "ex_a_ruby": "[春|はる]になると[暖|あたた]かくなります。",
+      "ex_a_en": "When spring comes, it gets warm.",
+      "ex_b_ruby": "[右|みぎ]に[曲|ま]がると[郵便局|ゆうびんきょく]があります。",
+      "ex_b_en": "If you turn right, there is a post office."
+    },
+    {
+      "other_slug": "ba-conditional",
+      "label": "ば — hypothetical",
+      "summary": "Condition spotlight. Stative ば can take invitations; same-subject action ば + request is awkward.",
+      "ex_a_ruby": "[安|やす]ければ[買|か]います。",
+      "ex_a_en": "If it's cheap, I'll buy it.",
+      "ex_b_ruby": "[時間|じかん]があれば[行|い]きます。",
+      "ex_b_en": "If I have time, I'll go."
+    },
+    {
+      "other_slug": "tara-conditional",
+      "label": "たら — widest if/when",
+      "summary": "Completion + request, decisions, past discovery. Freest main-clause types of the four.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]ったら[行|い]きません。",
+      "ex_a_en": "If it rains, I won't go.",
+      "ex_b_ruby": "[駅|えき]に[着|つ]いたら[連絡|れんらく]してください。",
+      "ex_b_en": "Please contact me once you arrive."
+    },
+    {
+      "other_slug": "nara-conditional",
+      "label": "なら — given that",
+      "summary": "Picks up a plan or topic. Advice often comes before the planned action. Nouns: Nなら (no だ).",
+      "ex_a_ruby": "[行|い]くなら[早|はや]く[行|い]ってください。",
+      "ex_a_en": "If you're going, please go early.",
+      "ex_b_ruby": "[寿司|すし]なら、この[店|みせ]がいいよ。",
+      "ex_b_en": "If it's sushi, this shop is good."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[春|はる]になると[暖|あたた]かくなります。",
+      "english": "When spring comes, it gets warm.",
+      "note": "と · automatic"
+    },
+    {
+      "ruby": "[安|やす]ければ[買|か]います。",
+      "english": "If it's cheap, I'll buy it.",
+      "note": "ば · hypothetical"
+    },
+    {
+      "ruby": "[雨|あめ]が[降|ふ]ったら[行|い]きません。",
+      "english": "If it rains, I won't go.",
+      "note": "たら · decision"
+    },
+    {
+      "ruby": "[行|い]くなら[早|はや]く[行|い]ってください。",
+      "english": "If you're going, please go early.",
+      "note": "なら · contextual"
+    },
+    {
+      "ruby": "[右|みぎ]に[曲|ま]がると[郵便局|ゆうびんきょく]があります。",
+      "english": "If you turn right, there is a post office.",
+      "note": "と · directions"
+    },
+    {
+      "ruby": "[時間|じかん]があれば[行|い]きます。",
+      "english": "If I have time, I'll go.",
+      "note": "ば · stative"
+    },
+    {
+      "ruby": "[駅|えき]に[着|つ]いたら[連絡|れんらく]してください。",
+      "english": "Please contact me once you arrive at the station.",
+      "note": "たら · request"
+    },
+    {
+      "ruby": "[寿司|すし]なら、この[店|みせ]がいいよ。",
+      "english": "If it's sushi, this shop is good.",
+      "note": "なら · noun topic"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[春|はる]になると、どんな[感|かん]じですか。",
+      "english": "When spring comes, what's it like?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[暖|あたた]かくなります。[安|やす]ければ、[新|あたら]しいシャツも[買|か]います。",
+      "english": "It gets warm. If it's cheap, I'll buy a new shirt too."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[雨|あめ]が[降|ふ]ったらどうしますか。",
+      "english": "What will you do if it rains?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[雨|あめ]が[降|ふ]ったら[行|い]きません。[行|い]くなら[早|はや]く[出|で]てくださいね。",
+      "english": "If it rains, I won't go. If you are going, please leave early."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[春|はる]に（　）[暖|あたた]かくなります。 (automatic seasonal result)",
+      "options": [
+        "なると",
+        "なれば",
+        "なったら",
+        "なるなら"
+      ],
+      "answer_idx": 0,
+      "why": "Automatic seasonal law → になると."
+    },
+    {
+      "prompt": "（　）[買|か]います。 (hypothetical: if it's cheap, I'll buy it)",
+      "options": [
+        "安いと",
+        "安ければ",
+        "安かったら",
+        "安いなら"
+      ],
+      "answer_idx": 1,
+      "why": "Clear hypothetical condition spotlight → 安ければ."
+    },
+    {
+      "prompt": "[雨|あめ]が（　）[行|い]きません。 (my decision if it rains)",
+      "options": [
+        "降ると",
+        "降れば",
+        "降ったら",
+        "降るなら"
+      ],
+      "answer_idx": 2,
+      "why": "Personal decision after a rain condition → 降ったら."
+    },
+    {
+      "prompt": "（　）[早|はや]く[行|い]ってください。 (given that you're going)",
+      "options": [
+        "行くと",
+        "行けば",
+        "行ったら",
+        "行くなら"
+      ],
+      "answer_idx": 3,
+      "why": "Contextual \"if you're going\" + advice about going → 行くなら."
+    },
+    {
+      "prompt": "[駅|えき]に（　）[連絡|れんらく]してください。 (once you arrive — request)",
+      "options": [
+        "着くと",
+        "着けば",
+        "着いたら",
+        "着くなら"
+      ],
+      "answer_idx": 2,
+      "why": "Completion + request → 着いたら. と cannot take a request; action ば + request is awkward; なら is not \"once arrived\"."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "to-conditional",
+      "ba-conditional",
+      "tara-conditional",
+      "nara-conditional"
+    ],
+    "next": []
+  },
+  "lesson_version": 2
+}
