@@ -5171,7 +5171,7 @@ fn to_conditional_host_ok(cleaned: &str, tokens: &[AnalyzedToken], to_idx: usize
 
     // Split okurigana (このボタンを押|す|と): short trailing fragment + stem before it.
     if prev.surface.chars().count() <= 2
-        && prev.surface.chars().next_back() == Some(want)
+        && prev.surface.ends_with(want)
         && to_idx >= 2
     {
         let stem = &tokens[to_idx - 2];

@@ -1014,12 +1014,9 @@ fn same_host_conditional_swap(
 
         let th = strip_cond(tt, tk)?;
         let uh = match uk {
-            "tara" => {
-                // なったら vs なると → compare なっ vs なる (past vs nonpast).
-                let raw = strip_cond(s, "tara")?;
-                // Soft match: prefix equality or past/nonpast pair.
-                raw
-            }
+            // なったら vs なると → compare なっ vs なる (past vs nonpast).
+            // Soft match: prefix equality or past/nonpast pair.
+            "tara" => strip_cond(s, "tara")?,
             _ => strip_cond(s, uk)?,
         };
 
@@ -1037,9 +1034,7 @@ fn same_host_conditional_swap(
                     || uhn.starts_with(&thn)
             } else if uk == "ba" && tk == "to" {
                 // なれば ↔ なると
-                thn == format!("{uhn}")
-                    || thn.strip_suffix('る') == uhn.strip_suffix('る')
-                    || thn == uhn
+                thn.strip_suffix('る') == uhn.strip_suffix('る')
             } else {
                 thn.starts_with(&uhn)
                     || uhn.starts_with(&thn)
