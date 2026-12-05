@@ -1069,8 +1069,8 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         title: "週末の予定のメール (An email about weekend plans)",
         jlpt_level: "N4",
         topic: "Daily Life & Plans",
-        content_ruby: "たけしさんへ。[元気|げんき]ですか。[今週末|こんしゅうまつ]の[予定|よてい]について[書|か]きます。[土曜日|どようび]は[友達|ともだち]と[映画|えいが]を[見|み]るつもりです。[日曜日|にちようび]は[公園|こうえん]でピクニックをする[予定|よてい]です。[雨|あめ]が[降|ふ]ったら、[家|いえ]で[勉強|べんきょう]しようと[思|おも]っています。[出|で]かける[前|まえ]に、お[弁当|べんとう]を[作|つく]っておきます。[今週|こんしゅう]は[早|はや]く[寝|ね]ることにしました。[月曜日|げつようび]の[朝|あさ]は[八時|はちじ]に[会社|かいしゃ]に[行|い]くことになっています。たけしさんも[一緒|いっしょ]に[来|こ]ませんか。[良|よ]かったら、[連絡|れんらく]してください。よろしくお[願|ねが]いします。ゆいより",
-        english: "Dear Takeshi, How are you? I'm writing about my plans for this weekend. On Saturday I intend to see a movie with friends. On Sunday I'm scheduled to have a picnic in the park. If it rains, I'm thinking of studying at home. Before I go out, I'll make a boxed lunch in advance. I've decided to go to bed early this week. On Monday morning I'm supposed to go to the office at eight. Won't you come along too, Takeshi? If that works for you, please get in touch. Best regards, Yui",
+        content_ruby: "たけしさんへ。[元気|げんき]ですか。[今週末|こんしゅうまつ]の[予定|よてい]について[書|か]きます。[土曜日|どようび]は[友達|ともだち]と[映画|えいが]を[見|み]るつもりです。[日曜日|にちようび]は[公園|こうえん]でピクニックをする[予定|よてい]です。でも、[雨|あめ]が[降|ふ]るかどうか、まだ[分|わ]かりません。[雨|あめ]の[日|ひ]は[家|いえ]で[勉強|べんきょう]しようと[思|おも]っています。[出|で]かける[前|まえ]に、お[弁当|べんとう]を[作|つく]っておきます。[今週|こんしゅう]は[早|はや]く[寝|ね]ることにしました。[月曜日|げつようび]の[朝|あさ]は[八時|はちじ]に[会社|かいしゃ]に[行|い]くことになっています。たけしさんも[一緒|いっしょ]に[来|き]ませんか。[連絡|れんらく]を[待|ま]っています。よろしくお[願|ねが]いします。ゆいより",
+        english: "Dear Takeshi, How are you? I'm writing about my plans for this weekend. On Saturday I intend to see a movie with friends. On Sunday I'm scheduled to have a picnic in the park. But I don't know yet whether it will rain. On a rainy day I'm thinking of studying at home. Before I go out, I'll make a boxed lunch in advance. I've decided to go to bed early this week. On Monday morning I'm supposed to go to the office at eight. Won't you come along too, Takeshi? I'll wait to hear from you. Best regards, Yui",
     },
 ];
 
