@@ -1,5 +1,6 @@
 //! Unit 12 grading: あげる / くれる / もらう viewpoint, てあげる / てくれる / てもらう
-//! favors, recipient/source particles, and giving-verb conjugation mistakes.
+//! favors, recipient/source particles, giving-verb conjugation mistakes, and
+//! honorific near-misses (くださる / いただく / さしあげる).
 //!
 //! Same contract as Unit 11: structural `Incorrect` checks run in `grade_answer`
 //! step 1 and never fire on an ending alone — the host verb (or particle blank)
@@ -17,6 +18,14 @@
 //!   `"私は…に/から → もらう; くれる needs the giver as subject"`
 //! - recipient に blank + から → `"から marks the giver, not the receiver"`
 //! - てもらう doer に blank + から → `"the person doing the favor takes に"`
+//!
+//! Honorifics (seed alts make senior-card matches Correct before this module):
+//! - Matching-direction くださる/いただく on friend/family cards → AlmostRight
+//!   synonym ("over-polite") via `try_unit12_near_miss`.
+//! - Plain honorific on a polite card (くださった vs くれました) → register
+//!   AlmostRight via the same near-miss path.
+//! - Direction swaps (くださる on あげる/もらう; いただく on くれる/あげる) and
+//!   さしあげる anywhere → hard Incorrect.
 
 /// Ichidan conjugation tails after あげ / くれ (longest first).
 const ICHIDAN_TAILS: &[&str] = &[
@@ -64,11 +73,69 @@ const MORAU_TAILS: &[&str] = &[
     "って",
 ];
 
+/// Godan く-verb tails after いただ / 頂 (longest first).
+const ITADAKU_TAILS: &[&str] = &[
+    "きませんでした",
+    "きませんか",
+    "きましたか",
+    "きましょうか",
+    "きましょう",
+    "きました",
+    "きません",
+    "きますか",
+    "きます",
+    "かなかった",
+    "かなくて",
+    "かないで",
+    "かない",
+    "ける",
+    "こう",
+    "くな",
+    "く",
+    "いた",
+    "いて",
+];
+
+/// くださる polite る→い stems + plain godan tails (longest first).
+const KUDASARU_POLITE_TAILS: &[&str] = &[
+    "いませんでした",
+    "いませんか",
+    "いましたか",
+    "いましょうか",
+    "いましょう",
+    "いました",
+    "いません",
+    "いますか",
+    "います",
+];
+
+const KUDASARU_PLAIN_TAILS: &[&str] = &[
+    "らなかった",
+    "らなくて",
+    "らないで",
+    "らない",
+    "れば",
+    "れる",
+    "ろう",
+    "るな",
+    "る",
+    "った",
+    "って",
+    "い", // ください (imperative / request stem fragment)
+];
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum GivingFamily {
     Ageru,
     Kureru,
     Morau,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct HonorificForm {
+    family: GivingFamily,
+    is_te: bool,
+    is_polite: bool,
 }
 
 /// Strip a leading favor て/で only when what follows is a giving-verb stem.
@@ -90,6 +157,12 @@ fn is_giving_stem_start(s: &str) -> bool {
         || s.starts_with("呉れ")
         || s.starts_with("もら")
         || s.starts_with("貰")
+        || s.starts_with("くださ")
+        || s.starts_with("下さ")
+        || s.starts_with("いただ")
+        || s.starts_with('頂')
+        || s.starts_with("さしあげ")
+        || s.starts_with("差し上げ")
 }
 
 fn has_ichidan_tail(after_stem: &str) -> bool {
@@ -100,8 +173,19 @@ fn has_morau_tail(after_stem: &str) -> bool {
     MORAU_TAILS.contains(&after_stem)
 }
 
+fn has_itadaku_tail(after_stem: &str) -> bool {
+    ITADAKU_TAILS.contains(&after_stem)
+}
+
+fn has_kudasaru_tail(after_stem: &str) -> bool {
+    KUDASARU_POLITE_TAILS.contains(&after_stem) || KUDASARU_PLAIN_TAILS.contains(&after_stem)
+}
+
 /// あげる / てあげる / であげる / 上げ… conjugations (blank-sized or full).
 fn is_ageru_form(s: &str) -> bool {
+    if is_sashiageru_form(s) {
+        return false;
+    }
     let core = strip_favor_te_prefix(s);
     if let Some(rest) = core.strip_prefix("あげ") {
         return has_ichidan_tail(rest);
@@ -112,10 +196,10 @@ fn is_ageru_form(s: &str) -> bool {
     false
 }
 
-/// くれる / てくれる conjugations only — never くれぐれも, never 暮れる.
+/// くれる / てくれる conjugations only — never くれぐれも, never 暮れる / くださる.
 fn is_kureru_form(s: &str) -> bool {
     let core = strip_favor_te_prefix(s);
-    if core.starts_with("くれぐれ") {
+    if core.starts_with("くれぐれ") || core.starts_with("くださ") || core.starts_with("下さ") {
         return false;
     }
     if let Some(rest) = core.strip_prefix("くれ") {
@@ -140,8 +224,88 @@ fn is_morau_form(s: &str) -> bool {
     false
 }
 
+/// くださる / てくださる (honorific of くれる).
+fn is_kudasaru_form(s: &str) -> bool {
+    let core = strip_favor_te_prefix(s);
+    if let Some(rest) = core.strip_prefix("くださ") {
+        return has_kudasaru_tail(rest);
+    }
+    if let Some(rest) = core.strip_prefix("下さ") {
+        return has_kudasaru_tail(rest);
+    }
+    false
+}
+
+/// いただく / ていただく (honorific of もらう).
+fn is_itadaku_form(s: &str) -> bool {
+    let core = strip_favor_te_prefix(s);
+    if let Some(rest) = core.strip_prefix("いただ") {
+        return has_itadaku_tail(rest);
+    }
+    if let Some(rest) = core.strip_prefix("頂") {
+        return has_itadaku_tail(rest);
+    }
+    false
+}
+
+/// さしあげる / てさしあげる — always hard Incorrect on Unit 12 cards.
+fn is_sashiageru_form(s: &str) -> bool {
+    let core = strip_favor_te_prefix(s);
+    if let Some(rest) = core.strip_prefix("さしあげ") {
+        return has_ichidan_tail(rest);
+    }
+    if let Some(rest) = core.strip_prefix("差し上げ") {
+        return has_ichidan_tail(rest);
+    }
+    false
+}
+
+fn form_has_favor_te(s: &str) -> bool {
+    let rest = strip_favor_te_prefix(s);
+    rest != s && is_giving_stem_start(rest)
+}
+
+fn form_is_polite(s: &str) -> bool {
+    let core = strip_favor_te_prefix(s);
+    // ました / ません do not contain the substring ます — check each polite piece.
+    core.contains("ました")
+        || core.contains("ません")
+        || core.contains("ます")
+        || core.ends_with("です")
+}
+
+fn parse_honorific(s: &str) -> Option<HonorificForm> {
+    let is_te = form_has_favor_te(s);
+    let is_polite = form_is_polite(s);
+    if is_kudasaru_form(s) {
+        return Some(HonorificForm {
+            family: GivingFamily::Kureru,
+            is_te,
+            is_polite,
+        });
+    }
+    if is_itadaku_form(s) {
+        return Some(HonorificForm {
+            family: GivingFamily::Morau,
+            is_te,
+            is_polite,
+        });
+    }
+    if is_sashiageru_form(s) {
+        return Some(HonorificForm {
+            family: GivingFamily::Ageru,
+            is_te,
+            is_polite,
+        });
+    }
+    None
+}
+
 fn giving_family(s: &str) -> Option<GivingFamily> {
-    // Prefer longer / more specific matches: te-favor blanks start with て/で.
+    // Honorifics first so くださる is not confused with くれる, etc.
+    if let Some(h) = parse_honorific(s) {
+        return Some(h.family);
+    }
     if is_kureru_form(s) {
         return Some(GivingFamily::Kureru);
     }
@@ -158,27 +322,12 @@ fn target_family(targets: &[String]) -> Option<GivingFamily> {
     targets.iter().find_map(|t| giving_family(t))
 }
 
-fn is_te_favor_form(s: &str) -> bool {
-    matches!(s.chars().next(), Some('て') | Some('で')) && {
-        let rest = strip_favor_te_prefix(s);
-        rest != s && is_giving_stem_start(rest)
-    }
+fn target_is_te_favor(targets: &[String]) -> bool {
+    targets.iter().any(|t| form_has_favor_te(t))
 }
 
-fn is_te_favor_kureru(s: &str) -> bool {
-    is_te_favor_form(s) && is_kureru_form(s)
-}
-
-fn is_te_favor_ageru(s: &str) -> bool {
-    is_te_favor_form(s) && is_ageru_form(s)
-}
-
-fn is_plain_kureru(s: &str) -> bool {
-    is_kureru_form(s) && !is_te_favor_form(s)
-}
-
-fn is_plain_ageru(s: &str) -> bool {
-    is_ageru_form(s) && !is_te_favor_form(s)
+fn target_is_polite(targets: &[String]) -> bool {
+    targets.iter().any(|t| form_is_polite(t))
 }
 
 /// から-framed / speaker-as-receiver もらう cues on the card hint.
@@ -361,16 +510,7 @@ pub(super) fn unit12_direction_hint(
     }
 
     let tf = target_family(targets)?;
-    let Some(inf) = giving_family(norm_in) else {
-        // Non-te あげる on a てくれる card (and the reverse).
-        if targets.iter().any(|t| is_te_favor_kureru(t)) && is_plain_ageru(norm_in) {
-            return Some("toward me or my side: くれる");
-        }
-        if targets.iter().any(|t| is_te_favor_ageru(t)) && is_plain_kureru(norm_in) {
-            return Some("I give outward: あげる; くれる is never used for the speaker giving");
-        }
-        return None;
-    };
+    let inf = giving_family(norm_in)?;
     if tf == inf {
         return None;
     }
@@ -380,9 +520,17 @@ pub(super) fn unit12_direction_hint(
         (GivingFamily::Ageru, GivingFamily::Kureru) => {
             Some("I give outward: あげる; くれる is never used for the speaker giving")
         }
-        // もらう-family (or から / (I received) / 私は cues) + くれる
+        // もらう-family (or から / (I received) / 私は cues) + くれる / くださる
         (GivingFamily::Morau, GivingFamily::Kureru) => {
             Some("私は…に/から → もらう; くれる needs the giver as subject")
+        }
+        // くれる card + いただく (receive-direction honorific)
+        (GivingFamily::Kureru, GivingFamily::Morau) => {
+            Some("toward me or my side: くれる")
+        }
+        // あげる card + いただく
+        (GivingFamily::Ageru, GivingFamily::Morau) => {
+            Some("I give outward: あげる; くれる is never used for the speaker giving")
         }
         _ => None,
     }
@@ -393,10 +541,60 @@ pub(super) fn is_unit12_structural_error(norm_in: &str, targets: &[String], hint
     if targets.iter().any(|t| t == norm_in) {
         return false;
     }
+    // さしあげる is never accepted on Unit 12 blanks.
+    if is_sashiageru_form(norm_in) {
+        return true;
+    }
     is_unit12_particle_error(norm_in, targets, hint)
         || is_unit12_conjugation_error(norm_in, targets)
         || unit12_direction_hint(norm_in, targets, hint).is_some()
         || is_morau_ageru_kara_swap(norm_in, targets, hint)
+}
+
+/// Unit 12 near-misses → `(hint, category)`. Runs after known_incorrect, before step 1.
+///
+/// Matching-direction honorifics on a non-senior (no alt) くれる/もらう card are
+/// AlmostRight — over-polite synonym, or register when politeness also differs.
+pub(super) fn try_unit12_near_miss(
+    norm_in: &str,
+    targets: &[String],
+    _hint: &str,
+) -> Option<(String, &'static str)> {
+    let hon = parse_honorific(norm_in)?;
+    // さしあげる is hard Incorrect, never a near-miss.
+    if hon.family == GivingFamily::Ageru {
+        return None;
+    }
+    let tf = target_family(targets)?;
+    if hon.family != tf {
+        return None;
+    }
+    // Require the same te-favor shape as the card (てくれる ↔ てくださる).
+    if hon.is_te != target_is_te_favor(targets) {
+        return None;
+    }
+    // Targets must be ordinary くれる/もらう (not already an honorific alt card
+    // graded Correct earlier). If the primary family matches, treat as near-miss.
+    let polite_card = target_is_polite(targets);
+    if hon.is_polite == polite_card {
+        let note = match tf {
+            GivingFamily::Kureru => {
+                "Correct but over-polite for a friend; this card practises くれる"
+            }
+            GivingFamily::Morau => {
+                "Correct but over-polite for a friend; this card practises もらう"
+            }
+            GivingFamily::Ageru => return None,
+        };
+        return Some((note.to_string(), "synonym"));
+    }
+    // Politeness mismatch (くださった vs くれました, or polite honorific on plain card).
+    let msg = if hon.is_polite {
+        "Almost! Right grammar, wrong register — try the casual / plain form."
+    } else {
+        "Almost! Right grammar, wrong register — try the polite (〜ます / 〜です) form."
+    };
+    Some((msg.to_string(), "register"))
 }
 
 #[cfg(test)]
@@ -414,6 +612,7 @@ mod tests {
         assert!(!is_kureru_form("暮れる"));
         assert!(!is_kureru_form("くれ"));
         assert!(!is_kureru_form("たべる"));
+        assert!(!is_kureru_form("くださいました"));
     }
 
     #[test]
@@ -427,6 +626,14 @@ mod tests {
         assert!(is_morau_form("もらった"));
         assert!(is_morau_form("もらって"));
         assert!(is_morau_form("もらわない"));
+        assert!(is_kudasaru_form("くださいました"));
+        assert!(is_kudasaru_form("下さった"));
+        assert!(is_kudasaru_form("てくださいました"));
+        assert!(is_itadaku_form("いただきました"));
+        assert!(is_itadaku_form("頂きました"));
+        assert!(is_itadaku_form("ていただきました"));
+        assert!(is_sashiageru_form("さしあげました"));
+        assert!(!is_ageru_form("さしあげました"));
     }
 
     #[test]
@@ -443,11 +650,19 @@ mod tests {
             "🎁あげります",
             "くれぐれも🎁",
             "🎁くれぐれも",
+            "🎁くださいました",
+            "🎁いただきました",
+            "🎁さしあげました",
         ] {
             let _ = is_ageru_form(s);
             let _ = is_kureru_form(s);
             let _ = is_morau_form(s);
+            let _ = is_kudasaru_form(s);
+            let _ = is_itadaku_form(s);
+            let _ = is_sashiageru_form(s);
             let _ = giving_family(s);
+            let _ = parse_honorific(s);
+            let _ = try_unit12_near_miss(s, &["くれました".into()], "(gave to me)");
             let _ = is_unit12_structural_error(s, &["くれました".into()], "(gave to me)");
             let _ = unit12_direction_hint(s, &["くれました".into()], "(gave to me)");
         }
@@ -506,6 +721,22 @@ mod tests {
                 "particle in blank • doer of てもらう (not から)"
             ),
             Some("the person doing the favor takes に")
+        );
+        assert_eq!(
+            unit12_direction_hint(
+                "くださいました",
+                &["あげました".into()],
+                "(verb in blank) polite past • (I gave)"
+            ),
+            Some("I give outward: あげる; くれる is never used for the speaker giving")
+        );
+        assert_eq!(
+            unit12_direction_hint(
+                "いただきました",
+                &["くれました".into()],
+                "(verb in blank) polite past • (gave to me)"
+            ),
+            Some("toward me or my side: くれる")
         );
     }
 
@@ -594,5 +825,37 @@ mod tests {
             &["もらいました".into()],
             "(I received)"
         ));
+        assert!(!is_unit12_structural_error(
+            "くださった",
+            &["くれました".into()],
+            "(gave to me)"
+        ));
     }
+
+    #[test]
+    fn honorific_near_miss_and_sashiageru_structural() {
+        let (hint, cat) =
+            try_unit12_near_miss("くださいました", &["くれました".into()], "(gave to me)")
+                .expect("over-polite near-miss");
+        assert_eq!(cat, "synonym");
+        assert!(hint.contains("over-polite"));
+        let (_, cat) =
+            try_unit12_near_miss("くださった", &["くれました".into()], "(gave to me)")
+                .expect("register near-miss");
+        assert_eq!(cat, "register");
+        assert!(
+            try_unit12_near_miss("くださいました", &["あげました".into()], "(I gave)").is_none()
+        );
+        assert!(is_unit12_structural_error(
+            "さしあげました",
+            &["あげました".into()],
+            "(I gave)"
+        ));
+        assert!(is_unit12_structural_error(
+            "さしあげました",
+            &["くれました".into()],
+            "(gave to me)"
+        ));
+    }
+
 }

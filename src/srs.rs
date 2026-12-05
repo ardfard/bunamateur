@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 mod unit11;
 use unit11::{is_unit11_structural_error, try_unit11_near_miss};
 mod unit12;
-use unit12::is_unit12_structural_error;
+use unit12::{is_unit12_structural_error, try_unit12_near_miss};
 #[cfg(test)]
 use unit12::unit12_direction_hint;
 
@@ -4093,6 +4093,13 @@ pub fn grade_answer(user_input: &str, primary: &str, alts: &[String], _hint: &st
     // 0a. Unit 11 near-misses (potential ら抜き / ことができる, そう hearsay, てみる kanji, し register).
     // Exact host-checked transforms of a target, so they cannot overlap the structural checks below.
     if let Some((hint, category)) = try_unit11_near_miss(&norm_in, &targets, _hint) {
+        return GradeOutcome::AlmostRight { hint, category };
+    }
+
+    // 0a2. Unit 12 honorific near-misses (くださる / いただく over-polite or register).
+    // Must run before structural Incorrect so matching-direction honorifics are AlmostRight
+    // on friend/family cards (senior cards already Correct via seed alts).
+    if let Some((hint, category)) = try_unit12_near_miss(&norm_in, &targets, _hint) {
         return GradeOutcome::AlmostRight { hint, category };
     }
 
@@ -9876,6 +9883,120 @@ mod tests {
         almost_seed("ageru-kureru-morau", "もらいました", "もらった", "register");
         almost_seed("te-kureru", "てくれました", "てくれた", "register");
         almost_seed("te-ageru-morau", "てあげました", "てあげた", "register");
+        // Plain honorific on polite くれる card → register (not Incorrect).
+        almost_seed("ageru-kureru-morau", "くれました", "くださった", "register");
+    }
+
+    /// Like `grade_seed_card`, but picks the sentence whose `jp_before` contains `needle`
+    /// (needed when several Unit 12 cards share the same answer).
+    fn grade_seed_card_matching(
+        slug: &str,
+        answer: &str,
+        jp_needle: &str,
+        input: &str,
+    ) -> GradeOutcome {
+        let g = crate::seed_data_extra::all_seed_grammar()
+            .into_iter()
+            .find(|g| g.slug == slug)
+            .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+        let s = crate::seed_data_extra::sentences_for_grammar(g)
+            .into_iter()
+            .find(|s| s.answer == answer && s.jp_before.contains(jp_needle))
+            .unwrap_or_else(|| {
+                panic!("missing {slug} card with answer {answer} and jp_before containing {jp_needle}")
+            });
+        let alts: Vec<String> = s.alt_answers.iter().map(|a| (*a).to_string()).collect();
+        grade_answer(input, s.answer, &alts, s.hint)
+    }
+
+    #[test]
+    fn test_unit12_honorific_senior_correct_and_friend_over_polite() {
+        // Senior cards: honorific alts are Correct.
+        assert!(
+            matches!(
+                grade_seed_card_matching(
+                    "ageru-kureru-morau",
+                    "くれました",
+                    "先生",
+                    "くださいました"
+                ),
+                GradeOutcome::Correct { .. }
+            ),
+            "senior くれました + くださいました must be Correct"
+        );
+        assert!(
+            matches!(
+                grade_seed_card_matching(
+                    "ageru-kureru-morau",
+                    "くれました",
+                    "先生",
+                    "下さいました"
+                ),
+                GradeOutcome::Correct { .. }
+            ),
+            "senior くれました + 下さいました must be Correct"
+        );
+        assert!(
+            matches!(
+                grade_seed_card_matching(
+                    "te-ageru-morau",
+                    "てもらいました",
+                    "先生",
+                    "ていただきました"
+                ),
+                GradeOutcome::Correct { .. }
+            ),
+            "senior てもらいました + ていただきました must be Correct"
+        );
+        assert!(
+            matches!(
+                grade_seed_card_matching(
+                    "te-ageru-morau",
+                    "てもらいました",
+                    "先生",
+                    "て頂きました"
+                ),
+                GradeOutcome::Correct { .. }
+            ),
+            "senior てもらいました + て頂きました must be Correct"
+        );
+        assert!(
+            matches!(
+                grade_seed_card_matching(
+                    "contrast-giving",
+                    "もらいました",
+                    "先輩",
+                    "いただきました"
+                ),
+                GradeOutcome::Correct { .. }
+            ),
+            "senior もらいました + いただきました must be Correct"
+        );
+        assert!(
+            matches!(
+                grade_seed_card_matching("contrast-giving", "もらいました", "先輩", "頂きました"),
+                GradeOutcome::Correct { .. }
+            ),
+            "senior もらいました + 頂きました must be Correct"
+        );
+
+        // Friend/family: matching-direction honorific → AlmostRight (over-polite).
+        let h = almost_seed(
+            "ageru-kureru-morau",
+            "くれました",
+            "くださいました",
+            "synonym",
+        );
+        assert!(
+            h.contains("over-polite") || h.contains("くれる"),
+            "friend over-polite hint should mention over-polite / くれる, got {h}"
+        );
+
+        // Direction swaps stay hard Incorrect.
+        assert_seed_incorrect("ageru-kureru-morau", "あげました", &["くださいました"]);
+        assert_seed_incorrect("ageru-kureru-morau", "くれました", &["いただきました"]);
+        assert_seed_incorrect("ageru-kureru-morau", "あげました", &["さしあげました"]);
+        assert_seed_incorrect("ageru-kureru-morau", "くれました", &["さしあげました"]);
     }
 
     #[test]

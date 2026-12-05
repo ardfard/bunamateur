@@ -29,9 +29,9 @@
         "[先生|せんせい]が[弟|おとうと]に[本|ほん]をくれました"
       ]
     ],
-    "note": "あげる and くれる are ichidan: あげます / くれます, あげて / くれて — never ×あげります / ×くれります. もらう is godan: もらいます, もらって, もらわない. やる / さしあげる / くださる / いただく appear only in the prose note below; they are not graded here."
+    "note": "あげる and くれる are ichidan: あげます / くれます, あげて / くれて — never ×あげります / ×くれります. もらう is godan: もらいます, もらって, もらわない. You'll meet やる / さしあげる / くださる / いただく later."
   },
-  "explanation": "Think in terms of うち (my side: me, my family, my close group) and そと (everyone else). あげる: the thing moves away from my side, or between two outsiders — [私|わたし]は[友達|ともだち]に[花|はな]をあげました / [田中|たなか]さんは[山田|やまだ]さんにケーキをあげました. あげる cannot have me or my in-group as the receiver: ×[友達|ともだち]が[私|わたし]にあげました. くれる: the thing moves toward me or my side from someone else — [友達|ともだち]が（[私|わたし]に）くれました / [先生|せんせい]が[弟|おとうと]にくれました. The speaker can never be the giver of くれる: ×[私|わたし]は[友達|ともだち]にくれました. Even a family member giving to me uses くれる: [父|ちち]が[時計|とけい]をくれました — relative to me, father is the other person. もらう: the receiver is the subject, and the giver takes に or から. The receiver must be at least as close to me as the giver: [私|わたし]は[友達|ともだち]にもらいました is fine; ×[友達|ともだち]は[私|わたし]にもらいました is not (say [私|わたし]が[友達|ともだち]にあげました instead). Same event, two views: [友達|ともだち]が[本|ほん]をくれました = [私|わたし]は[友達|ともだち]に[本|ほん]をもらいました. Variants (prose only): やる for giving down to a younger family member, animal, or plant ([犬|いぬ]にえさをやる, [花|はな]に[水|みず]をやる — many speakers now say [花|はな]に[水|みず]をあげる); さしあげる is humble あげる toward a superior; くださる is honorific くれる; いただく is humble もらう. Part 2 covers the request form ていただけませんか.",
+  "explanation": "Think in terms of うち (my side: me, my family, my close group) and そと (everyone else). あげる: the thing moves away from my side, or between two outsiders — [私|わたし]は[友達|ともだち]に[花|はな]をあげました / [田中|たなか]さんは[山田|やまだ]さんにケーキをあげました. あげる cannot have me or my in-group as the receiver: ×[友達|ともだち]が[私|わたし]にあげました. くれる: the thing moves toward me or my side from someone else — [友達|ともだち]が（[私|わたし]に）くれました / [先生|せんせい]が[弟|おとうと]にくれました. The speaker can never be the giver of くれる: ×[私|わたし]は[友達|ともだち]にくれました. Even a family member giving to me uses くれる: [父|ちち]が[時計|とけい]をくれました — relative to me, father is the other person. もらう: the receiver is the subject, and the giver takes に or から. The receiver must be at least as close to me as the giver: [私|わたし]は[友達|ともだち]にもらいました is fine; ×[友達|ともだち]は[私|わたし]にもらいました is not (say [私|わたし]が[友達|ともだち]にあげました instead). Same event, two views: [友達|ともだち]が[本|ほん]をくれました = [私|わたし]は[友達|ともだち]に[本|ほん]をもらいました. You'll also meet variants later: やる for giving down to a younger family member, animal, or plant ([犬|いぬ]にえさをやる, [花|はな]に[水|みず]をやる — many speakers now say [花|はな]に[水|みず]をあげる); さしあげる is humble あげる toward a superior; くださる is honorific くれる; いただく is humble もらう. Soft requests like ていただけませんか come in a later lesson.",
   "senses": [
     {
       "label": "あげる — away from my side",
@@ -64,7 +64,7 @@
       "example_en": "My friend gave me a book. = I received a book from my friend."
     }
   ],
-  "register_context": "Polite classroom: あげました / くれました / もらいました. Casual: あげた / くれた / もらった. Keep やる / さしあげる / くださる / いただく for later; do not force them into checks here. Asking [誕生日|たんじょうび]に[何|なに]をもらいましたか is a natural conversation opener.",
+  "register_context": "Polite classroom: あげました / くれました / もらいました. Casual: あげた / くれた / もらった. You'll meet the humble and honorific forms やる / さしあげる / くださる / いただく later. Asking [誕生日|たんじょうび]に[何|なに]をもらいましたか is a natural conversation opener.",
   "mistakes": [
     {
       "wrong_ruby": "[友達|ともだち]が[私|わたし]にチョコレートをあげました。",
@@ -79,7 +79,7 @@
     {
       "wrong_ruby": "[友達|ともだち]は[私|わたし]に[本|ほん]をもらいました。",
       "right_ruby": "[私|わたし]は[友達|ともだち]に[本|ほん]をあげました。",
-      "why": "もらう needs a receiver as close as or closer than the giver. Say 私は友達にあげました / 友達が私にくれました."
+      "why": "もらう needs a receiver as close as or closer than the giver. Say 私が友達にあげました."
     },
     {
       "wrong_ruby": "[先生|せんせい]が[弟|おとうと]に[本|ほん]をあげました。",

@@ -29,9 +29,9 @@
         "[友達|ともだち]が[貸|か]してくれました ＝ [私|わたし]は[友達|ともだち]に[貸|か]してもらいました"
       ]
     ],
-    "note": "Decision chart: Who receives? Me or my side, and the giver is the subject → くれる / てくれる. Me or my side, and I am the subject → もらう / てもらう. Someone outside my side receives → あげる / てあげる. Never blank a bare 「[私|わたし]は[友達|ともだち]にNを___」 without から, が+[私|わたし]に, or an English cue — both あげました and もらいました can fit."
+    "note": "Decision chart: Who receives? Me or my side, and the giver is the subject → くれる / てくれる. Me or my side, and I am the subject → もらう / てもらう. Someone outside my side receives → あげる / てあげる. Alone, 「[私|わたし]は[友達|ともだち]に[本|ほん]を___」 can be either あげました or もらいました, because に marks the other person in both; add から or more context to make who gave it clear."
   },
-  "explanation": "This contrast locks the うち / そと choice. First ask who receives. If the receiver is outside my side, use あげる / てあげる: [私|わたし]は[友達|ともだち]に[本|ほん]をあげました / [傘|かさ]を[貸|か]してあげました. If the receiver is me or my side and the giver is the subject, use くれる / てくれる: [友達|ともだち]が[私|わたし]に[本|ほん]をくれました / [傘|かさ]を[貸|か]してくれました. If I am the subject naming what I received, use もらう / てもらう: [私|わたし]は[友達|ともだち]に（から）[本|ほん]をもらいました / [傘|かさ]を[貸|か]してもらいました. くれる and もらう can describe the same event: only the viewpoint changes. Disambiguate practice blanks with から (→ もらう), が + [私|わたし]に (→ くれる), or English cues like (I gave) / (gave to me) / (I received).",
+  "explanation": "This contrast locks the うち / そと choice. First ask who receives. If the receiver is outside my side, use あげる / てあげる: [私|わたし]は[友達|ともだち]に[本|ほん]をあげました / [傘|かさ]を[貸|か]してあげました. If the receiver is me or my side and the giver is the subject, use くれる / てくれる: [友達|ともだち]が[私|わたし]に[本|ほん]をくれました / [傘|かさ]を[貸|か]してくれました. If I am the subject naming what I received, use もらう / てもらう: [私|わたし]は[友達|ともだち]に（から）[本|ほん]をもらいました / [傘|かさ]を[貸|か]してもらいました. くれる and もらう can describe the same event: only the viewpoint changes. Alone, 「[私|わたし]は[友達|ともだち]に[本|ほん]を___」 can be either あげました or もらいました, because に marks the other person in both. Add から (receiving) or が + [私|わたし]に (giving toward you), or rely on context, so the direction is clear.",
   "senses": [
     {
       "label": "あげる / てあげる",
@@ -58,7 +58,7 @@
       "example_en": "My friend lent me an umbrella. = I had my friend lend me an umbrella."
     }
   ],
-  "register_context": "Keep the three directions in the same polite layer for drills: あげました / くれました / もらいました and てあげました / てくれました / てもらいました. Casual shorts (あげた / くれた / もらった) keep the same viewpoint rules. くださる / いただく / さしあげる stay in prose notes, not in these checks.",
+  "register_context": "Keep the three directions in the same polite layer: あげました / くれました / もらいました and てあげました / てくれました / てもらいました. Casual shorts (あげた / くれた / もらった) keep the same viewpoint rules. You'll meet くださる / いただく / さしあげる later.",
   "mistakes": [
     {
       "wrong_ruby": "[友達|ともだち]が[私|わたし]に[本|ほん]をあげました。",
@@ -213,7 +213,7 @@
         "もらいました"
       ],
       "answer_idx": 1,
-      "why": "English cue (I gave) locks あげました on the bare に frame."
+      "why": "With (I gave), this is あげました. Alone, 私は友達に本を〜 could also be もらいました, because に marks the other person in both."
     },
     {
       "prompt": "[友達|ともだち]が[傘|かさ]を[貸|か]して（　）。 (did the favor for me)",
