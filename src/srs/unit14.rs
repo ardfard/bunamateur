@@ -20,6 +20,7 @@
 //! - Grammatical full-form cross-conditional swaps; bare blanks only when well-formed
 //! - ばいい / ばよかった on a core ば card (separate patterns — not Correct)
 //! - んなら / のなら stylistic register variants
+//! - …ましたら (polite past + たら) register on たら cards; bare ますたら / ×きますたら stay Incorrect
 //! - Register polite↔plain left to existing REGISTER_PAIRS machinery
 
 use crate::nlp::is_ichidan_verb_dict;
@@ -509,7 +510,7 @@ fn dict_forms_from_ta(past: &str) -> Vec<String> {
     if let Some(stem) = past.strip_suffix("いだ") {
         return vec![format!("{stem}ぐ")];
     }
-    if let Some(stem) = past.strip_suffix('んだ') {
+    if let Some(stem) = past.strip_suffix("んだ") {
         return vec![
             format!("{stem}む"),
             format!("{stem}ぶ"),
@@ -787,23 +788,24 @@ fn is_to_on_request_card(norm_in: &str, targets: &[String], hint: &str, jp_after
         return true;
     }
 
-    if looks_like_to_plus_request_clause(s) {
-        if requestish || targets.iter().any(|t| {
-            let tt = strip_question_tail(t);
-            is_bare_tara(tt)
-                || is_bare_nara(tt)
-                || tt.ends_with("たら")
-                || tt.ends_with("だら")
-                || tt.ends_with("なら")
-        }) {
-            if is_tara_conditional_target(s) || is_nara_conditional_target(s) {
-                return false;
-            }
-            if s.contains("たら") || s.contains("だら") || s.contains("なら") {
-                return false;
-            }
-            return true;
+    if looks_like_to_plus_request_clause(s)
+        && (requestish
+            || targets.iter().any(|t| {
+                let tt = strip_question_tail(t);
+                is_bare_tara(tt)
+                    || is_bare_nara(tt)
+                    || tt.ends_with("たら")
+                    || tt.ends_with("だら")
+                    || tt.ends_with("なら")
+            }))
+    {
+        if is_tara_conditional_target(s) || is_nara_conditional_target(s) {
+            return false;
         }
+        if s.contains("たら") || s.contains("だら") || s.contains("なら") {
+            return false;
+        }
+        return true;
     }
     false
 }
@@ -905,7 +907,7 @@ fn short_or_full_swap_hint(
     match (target_kind, user_kind) {
         ("to", "tara") => Some((
             if hint_suggests_automatic_to(hint) {
-                "Almost! For an automatic seasonal result, と is the usual choice.".into()
+                "Almost! This sentence wants the automatic / directions と.".into()
             } else {
                 "Almost! たら can work as if/when, but this sentence wants automatic/habitual と."
                     .into()
@@ -1185,6 +1187,28 @@ fn try_bare_conditional_swap(
     None
 }
 
+/// …ましたら (very polite past + たら) on a たら card → register AlmostRight.
+/// Bare ますたら and ×…きますたら stay structural Incorrect (exact formation matches).
+fn try_mashitara_register_variant(
+    norm_in: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    if !targets_want_tara(targets) {
+        return None;
+    }
+    let s = strip_question_tail(norm_in);
+    // Real polite-past host + たら only. Bare ましたら is excluded; …ますたら / …きますたら
+    // do not end in ましたら so they stay on the structural Incorrect path.
+    if s.strip_suffix("ましたら").filter(|h| !h.is_empty()).is_none() {
+        return None;
+    }
+    Some((
+        "Almost! …ましたら is a very polite (ます) register of たら — this card wants the plain たら form."
+            .into(),
+        "register",
+    ))
+}
+
 /// のなら ↔ なら / ならば ↔ であれば stylistic register; んなら colloquial of のなら.
 fn try_nara_register_variant(
     norm_in: &str,
@@ -1192,17 +1216,17 @@ fn try_nara_register_variant(
 ) -> Option<(String, &'static str)> {
     let s = strip_question_tail(norm_in);
 
-    if matches!(s, "んなら") || matches_exact_or_emoji_prefix(s, "んなら") {
-        if targets.iter().any(|t| {
+    if (matches!(s, "んなら") || matches_exact_or_emoji_prefix(s, "んなら"))
+        && targets.iter().any(|t| {
             let tt = strip_question_tail(t);
             matches!(tt, "なら" | "のなら") || matches_exact_or_emoji_prefix(tt, "なら")
-        }) {
-            return Some((
-                "Almost! んなら is the colloquial contraction of のなら — use なら/のなら on this card."
-                    .into(),
-                "register",
-            ));
-        }
+        })
+    {
+        return Some((
+            "Almost! んなら is the colloquial contraction of のなら — use なら/のなら on this card."
+                .into(),
+            "register",
+        ));
     }
 
     for t in targets {
@@ -1214,16 +1238,15 @@ fn try_nara_register_variant(
                 tt.strip_suffix("なら")
                     .filter(|h| !h.ends_with('の') && !h.ends_with('ん'))
             })
+            .filter(|h| !h.is_empty())
         {
-            if !th.is_empty() {
-                let nnara = format!("{th}んなら");
-                if matches_exact_or_emoji_prefix(s, &nnara) {
-                    return Some((
-                        "Almost! んなら is the colloquial contraction of のなら — use なら/のなら on this card."
-                            .into(),
-                        "register",
-                    ));
-                }
+            let nnara = format!("{th}んなら");
+            if matches_exact_or_emoji_prefix(s, &nnara) {
+                return Some((
+                    "Almost! んなら is the colloquial contraction of のなら — use なら/のなら on this card."
+                        .into(),
+                    "register",
+                ));
             }
         }
 
@@ -1296,6 +1319,9 @@ pub(super) fn try_unit14_near_miss(
     }
     if is_unit14_structural_error(norm_in, targets, hint, grammar_slug, jp_after) {
         return None;
+    }
+    if let Some(r) = try_mashitara_register_variant(norm_in, targets) {
+        return Some(r);
     }
     if let Some(r) = try_nara_register_variant(norm_in, targets) {
         return Some(r);
@@ -1654,7 +1680,11 @@ mod tests {
         )
         .expect("full tara on to");
         assert_eq!(cat2, "synonym");
-        assert!(h2.contains('と') || h2.contains("automatic") || h2.contains("たら"));
+        assert!(
+            h2.contains("This sentence wants the automatic / directions と"),
+            "hint={h2}"
+        );
+        assert!(!h2.contains("automatic seasonal result"));
 
         let reba = vec![n("れば")];
         assert!(
@@ -1670,6 +1700,64 @@ mod tests {
         )
         .expect("ったら on ba");
         assert_eq!(cat3, "synonym");
+    }
+
+    #[test]
+    fn mashitara_is_almost_right_register_not_structural() {
+        let ittara = vec![n("行ったら")];
+        assert!(!is_unit14_structural_error(
+            &n("行きましたら"),
+            &ittara,
+            "",
+            "tara-conditional",
+            ""
+        ));
+        let (h, cat) = try_unit14_near_miss(
+            &n("行きましたら"),
+            &ittara,
+            "after completion",
+            "tara-conditional",
+            "",
+        )
+        .expect("行きましたら");
+        assert_eq!(cat, "register");
+        assert!(h.contains("ましたら") || h.contains("polite") || h.contains("register"));
+
+        let bare = vec![n("たら")];
+        let (h2, cat2) = try_unit14_near_miss(
+            &n("行きましたら"),
+            &bare,
+            "",
+            "tara-conditional",
+            "",
+        )
+        .expect("行きましたら on bare たら");
+        assert_eq!(cat2, "register");
+        assert!(h2.contains("ましたら") || h2.contains("polite"));
+
+        // Bare ますたら and ×着きますたら stay structural Incorrect.
+        assert!(is_unit14_structural_error(
+            &n("ますたら"),
+            &bare,
+            "",
+            "tara-conditional",
+            ""
+        ));
+        assert!(
+            try_unit14_near_miss(&n("ますたら"), &bare, "", "tara-conditional", "").is_none()
+        );
+        let tsuitara = vec![n("着いたら")];
+        assert!(is_unit14_structural_error(
+            &n("着きますたら"),
+            &tsuitara,
+            "",
+            "tara-conditional",
+            ""
+        ));
+        assert!(
+            try_unit14_near_miss(&n("着きますたら"), &tsuitara, "", "tara-conditional", "")
+                .is_none()
+        );
     }
 
     #[test]
