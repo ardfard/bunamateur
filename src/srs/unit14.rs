@@ -111,10 +111,6 @@ fn is_decorative_prefix(pre: &str) -> bool {
 }
 
 /// Drop leading emoji / decorative marks so suffix fills still see the bare grammar form.
-pub(super) fn strip_decorative_prefix_for_grade(s: &str) -> &str {
-    strip_decorative_prefix(s)
-}
-
 fn strip_decorative_prefix(s: &str) -> &str {
     for (i, c) in s.char_indices() {
         if is_kana_char(c) || is_cjk_char(c) {

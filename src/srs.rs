@@ -4137,18 +4137,6 @@ pub fn grade_answer(
         }
     }
 
-    // Decorative emoji/punct prefix: 😀たらいかがですか == alt たらいかがですか → Correct.
-    {
-        let stripped = unit14::strip_decorative_prefix_for_grade(&norm_in);
-        if stripped != norm_in.as_str()
-            && targets.iter().any(|t| t == stripped)
-        {
-            return GradeOutcome::Correct {
-                matched: stripped.to_string(),
-            };
-        }
-    }
-
     // 0. Pedagogical near-misses (counter sound changes, etc.) → hard Incorrect
     if is_known_incorrect_form(&norm_in, &targets) {
         return GradeOutcome::Incorrect;
@@ -12152,20 +12140,23 @@ mod tests {
                 GradeOutcome::Correct { .. }
             )
         );
-        assert!(
-            matches!(
-                grade_answer(
-                    "😀たらいかがですか",
-                    "たらどうですか",
-                    &["たらいかがですか".into()],
-                    "suggestion",
-                    "tara-dou",
-                    "",
-                    "行っ",
-                ),
-                GradeOutcome::Correct { .. }
-            )
-        );
+        // Emoji-prefixed いかが must not be Correct (multibyte junk contract) and must not
+        // fall through to register once seed alts are excluded from the tara-dou register path.
+        match grade_answer(
+            "😀たらいかがですか",
+            "たらどうですか",
+            &["たらいかがですか".into()],
+            "suggestion",
+            "tara-dou",
+            "",
+            "行っ",
+        ) {
+            GradeOutcome::Correct { .. } => panic!("emoji+いかが must not be Correct"),
+            GradeOutcome::AlmostRight { category, .. } => {
+                assert_ne!(category, "register", "emoji+いかが must not be register");
+            }
+            GradeOutcome::Incorrect => {}
+        }
         match grade_answer(
             "行ったらどう",
             "行ったらどうですか",
