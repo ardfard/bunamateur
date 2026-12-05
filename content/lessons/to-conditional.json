@@ -213,22 +213,22 @@
     {
       "prompt": "[右|みぎ]に（　）[郵便局|ゆうびんきょく]があります。 (directions: turn and you'll find…)",
       "options": [
-        "曲がりますと",
+        "曲がったと",
         "曲がると",
         "曲がれば"
       ],
       "answer_idx": 1,
-      "why": "Directions \"turn and there is…\" → 曲がると. Everyday と wants the plain host, not ますと."
+      "why": "Directions \"turn and there is…\" → 曲がると. ×曲がったと is the wrong tense/host for と."
     },
     {
       "prompt": "このボタンを（　）[窓|まど]が[開|あ]きます。 (press and it opens)",
       "options": [
-        "押しますと",
+        "押したと",
         "押せば",
         "押すと"
       ],
       "answer_idx": 2,
-      "why": "Machine/procedure automatic result → 押すと. Everyday と wants the plain host."
+      "why": "Machine/procedure automatic result → 押すと. ×押したと is ungrammatical with と."
     },
     {
       "prompt": "[駅|えき]を（　）[雨|あめ]が[降|ふ]っていた。 (past discovery)",

@@ -2365,24 +2365,17 @@ const KADOUKA_PATTERNS: &[&str] = &[
 ];
 
 /// Seed `match_patterns` for Unit 14 〜と (conditional).
-/// `ないと` omitted so ないといけない stays with obligation; `〈to-cond〉` covers any valid host.
-const TO_CONDITIONAL_PATTERNS: &[&str] = &[
-    "ると", "うと", "くと", "ぐと", "すと", "つと", "ぬと", "ぶと", "むと", "いと", "だと",
-    "〈to-cond〉",
-];
+/// Dedicated gate key only — short と endings (ると/いと/だと/…) are forbidden.
+const TO_CONDITIONAL_PATTERNS: &[&str] = &["〈to-cond〉"];
 
-/// Seed `match_patterns` for Unit 14 〜たら (`〈tara-cond〉` = any たら-form host).
-const TARA_CONDITIONAL_PATTERNS: &[&str] = &[
-    "かったら", "だったら", "なかったら", "たら", "だら", "〈tara-cond〉",
-];
+/// Seed `match_patterns` for Unit 14 〜たら (dedicated key only; no bare たら/だら).
+const TARA_CONDITIONAL_PATTERNS: &[&str] = &["〈tara-cond〉"];
 
-/// Seed `match_patterns` for Unit 14 〜ば (no bare なければ — obligation keeps that).
-const BA_CONDITIONAL_PATTERNS: &[&str] = &[
-    "すれば", "くれば", "あれば", "よければ", "ければ", "れば", "えば", "〈ba-cond〉",
-];
+/// Seed `match_patterns` for Unit 14 〜ば (dedicated key only; no bare れば/えば).
+const BA_CONDITIONAL_PATTERNS: &[&str] = &["〈ba-cond〉"];
 
-/// Seed `match_patterns` for Unit 14 〜なら.
-const NARA_CONDITIONAL_PATTERNS: &[&str] = &["なら", "のなら", "〈nara-cond〉"];
+/// Seed `match_patterns` for Unit 14 〜なら (dedicated key only; no bare なら).
+const NARA_CONDITIONAL_PATTERNS: &[&str] = &["〈nara-cond〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -5473,15 +5466,16 @@ fn tara_match_split(cleaned: &str, tokens: &[AnalyzedToken], ra_idx: usize) -> O
         }
         "たら" => {
             if ps == "た" {
-                // Standalone た (は|た|ら|く, ぐ|う|た|ら, 来|た|ら): require a real
-                // verb/い-adj stem or kanji-bearing fragment before た; reject when ら is
-                // still inside a kana word (next token is single-kana other).
+                // Standalone た (は|た|ら|く, ぐ|う|た|ら, 来|た|ら / き|た|ら):
+                // require a real verb/い-adj stem, kanji fragment, or 来る kana stem
+                // (き / く / 来). Reject when ら is still inside a kana word.
                 if ra_idx < 2 {
                     false
                 } else {
                     let stem = &tokens[ra_idx - 2];
                     let stem_ok = matches!(stem.pos.as_str(), "verb" | "i-adj")
-                        || stem.surface.chars().any(is_kanji);
+                        || stem.surface.chars().any(is_kanji)
+                        || matches!(stem.surface.as_str(), "き" | "く" | "来");
                     let continues_kana_word = tokens.get(ra_idx + 1).is_some_and(|n| {
                         n.pos == "other"
                             && n.surface.chars().count() == 1
@@ -13890,6 +13884,10 @@ mod tests {
             "食べたら寝る。",
             "学生だったら困る。",
             "😀来たら連絡して。",
+            // kana きたら (来る) must hit — not blocked by はたらく guards
+            "きたら",
+            "春がきたら旅行しよう。",
+            "😀春がきたら旅行しよう。",
             // たらどうする is a real conditional question (not soft suggestion)
             "雨だったらどうする？",
             "😀雨だったらどうする？",
@@ -13907,6 +13905,7 @@ mod tests {
             "毎日はたらいている。",
             "ぼくはたらこが好きだ。",
             "彼はぐうたらだ。",
+            "😀はたらく人が多い。",
         ] {
             miss("tara-conditional", text);
         }
@@ -13922,6 +13921,8 @@ mod tests {
             "書けば上手になる。",
             "😀時間があれば行く。",
             "😀食べればわかる。",
+            "静かであれば、ここで勉強できます。",
+            "😀静かであれば、ここで勉強できます。",
         ] {
             hit("ba-conditional", text);
         }
@@ -13982,6 +13983,36 @@ mod tests {
         ] {
             miss("nara-conditional", text);
         }
+    }
+
+    #[test]
+    fn unit14_conditional_patterns_forbid_short_keys() {
+        const FORBIDDEN: &[&str] = &[
+            "と", "ば", "たら", "だら", "なら", "れば", "えば", "なければ", "ないと", "ると",
+            "うと", "くと", "ぐと", "すと", "つと", "ぬと", "ぶと", "むと", "いと", "だと",
+        ];
+        for key in FORBIDDEN {
+            assert!(
+                !TO_CONDITIONAL_PATTERNS.contains(key),
+                "to-conditional const must not list forbidden `{key}`"
+            );
+            assert!(
+                !TARA_CONDITIONAL_PATTERNS.contains(key),
+                "tara-conditional const must not list forbidden `{key}`"
+            );
+            assert!(
+                !BA_CONDITIONAL_PATTERNS.contains(key),
+                "ba-conditional const must not list forbidden `{key}`"
+            );
+            assert!(
+                !NARA_CONDITIONAL_PATTERNS.contains(key),
+                "nara-conditional const must not list forbidden `{key}`"
+            );
+        }
+        assert_eq!(TO_CONDITIONAL_PATTERNS, &["〈to-cond〉"]);
+        assert_eq!(TARA_CONDITIONAL_PATTERNS, &["〈tara-cond〉"]);
+        assert_eq!(BA_CONDITIONAL_PATTERNS, &["〈ba-cond〉"]);
+        assert_eq!(NARA_CONDITIONAL_PATTERNS, &["〈nara-cond〉"]);
     }
 
     #[test]

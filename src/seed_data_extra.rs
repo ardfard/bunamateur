@@ -3281,7 +3281,6 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
         // Dedicated gate keys (not bare と / ないと). "ないと" omitted so ないといけない
         // stays with nakereba-naranai; host-anchored matcher handles real …ないと→result.
         match_patterns: &[
-            "ると", "うと", "くと", "ぐと", "すと", "つと", "ぬと", "ぶと", "むと", "いと", "だと",
             "〈to-cond〉",
         ],
         initial_srs: 0,
@@ -3356,7 +3355,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
         caution: "Unlike と or ば, たら can freely take requests, commands, and volitions in the second clause.",
         confusable_with: "〜たら (versatile if/when) vs 〜ば (hypothetical) vs 〜と (automatic) vs 〜なら (given that / contextual topic).",
         pitch_note: "Attaches smoothly to た-form.",
-        match_patterns: &["かったら", "だったら", "なかったら", "〈tara-cond〉"],
+        match_patterns: &["〈tara-cond〉"],
         initial_srs: 0,
         initial_due_offset_hours: None,
         initial_ghost: 0,
@@ -3429,7 +3428,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
         caution: "Avoid same-subject action + request/volition in the second clause (×早く行けば連絡してください). State verbs like あれば / わからなければ are fine with requests. Forms like ばいい / ばよかった are separate patterns.",
         confusable_with: "〜ば (hypothetical / condition-focused) vs 〜たら (completion/event-focused) vs 〜と (automatic) vs 〜なら (contextual).",
         pitch_note: "Typically drops right before ば.",
-        match_patterns: &["すれば", "くれば", "あれば", "よければ", "ければ", "〈ba-cond〉"],
+        match_patterns: &["〈ba-cond〉"],
         initial_srs: 0,
         initial_due_offset_hours: None,
         initial_ghost: 0,
@@ -3502,7 +3501,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
         caution: "Attach なら to the noun or plain clause — not ×だなら. Unlike たら, the second-clause advice often happens before the first-clause plan (行くなら、早く行ってください).",
         confusable_with: "〜たら (after A happens, do B) vs 〜なら (given you plan A / if that's so, do B) vs 〜と / 〜ば.",
         pitch_note: "Low-level attachment なら.",
-        match_patterns: &["のなら", "〈nara-cond〉"],
+        match_patterns: &["〈nara-cond〉"],
         initial_srs: 0,
         initial_due_offset_hours: None,
         initial_ghost: 0,

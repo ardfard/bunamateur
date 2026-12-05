@@ -451,7 +451,7 @@ fn test_crypto_and_srs_nuance_grading_end_to_end() {
     assert!(cipher.decrypt_for_user(102, &enc).is_err());
 
     // Register nuance produces non-penalizing AlmostRight shake hint
-    let grade = grade_answer("ている", "ています", &[], "polite progressive", "", "");
+    let grade = grade_answer("ている", "ています", &[], "polite progressive", "", "", "");
     assert!(matches!(grade, GradeOutcome::AlmostRight { .. }));
 
     // Heavy ghost intensity spawns ghost level 4 on first miss
