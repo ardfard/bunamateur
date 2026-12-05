@@ -10577,6 +10577,62 @@ mod tests {
     }
 
     #[test]
+    fn test_unit12_round5_naide_polarity_kuru_conj() {
+        // P0-A: affirmative てもらいたい on negative-wish card → Incorrect.
+        assert_seed_incorrect(
+            "te-hoshii",
+            "来ないでほしい",
+            &[
+                "来てもらいたい",
+                "きてもらいたい",
+                "来てもらいたいです",
+                "来ていただきたい",
+            ],
+        );
+        // Negative ないでもらいたい stays AlmostRight synonym (kana + kanji).
+        for input in ["来ないでもらいたい", "こないでもらいたい"] {
+            let h = almost_seed("te-hoshii", "来ないでほしい", input, "synonym");
+            assert!(h.contains("てほしい"), "{input} → {h}");
+        }
+        // てほしくない synonym still works (Round 4).
+        for input in ["来てほしくない", "きてほしくない", "来て欲しくない", "きて欲しくない"] {
+            let h = almost_seed("te-hoshii", "来ないでほしい", input, "synonym");
+            assert!(h.contains("ないでほしい"), "{input} → {h}");
+        }
+        // Affirmative person-wish cards unchanged.
+        almost_seed("te-hoshii", "てほしいです", "てもらいたいです", "synonym");
+        almost_seed("te-hoshii", "てほしいです", "ていただきたいです", "synonym");
+        assert_unit12_incorrect_with_hint(
+            "te-hoshii",
+            "でほしいです",
+            "でもらいたいです",
+            "Rain can't do you a favor; use てほしい for things you want to happen.",
+        );
+
+        // P0-B: bad 来る allomorphs → Incorrect (not synonym/typo/register).
+        assert_seed_incorrect(
+            "te-hoshii",
+            "来ないでほしい",
+            &[
+                "こてほしくない",
+                "こて欲しくない",
+                "こてもらいたいです",
+                "きないでほしい",
+            ],
+        );
+        // Valid allomorphs.
+        assert_seed_correct("te-hoshii", "来ないでほしい", &["こないでほしい"]);
+        almost_seed("te-hoshii", "来ないでほしい", "こないでもらいたい", "synonym");
+        almost_seed("te-hoshii", "来ないでほしい", "きてほしくない", "synonym");
+        // Wrong verb + bad kuru still Incorrect.
+        assert_seed_incorrect(
+            "te-hoshii",
+            "言わないでほしい",
+            &["来てほしくない", "きてほしくない", "こてほしくない"],
+        );
+    }
+
+    #[test]
     fn test_unit12_multibyte_emoji_inputs_never_panic() {
         let junk = [
             "😀",

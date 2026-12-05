@@ -2864,9 +2864,29 @@ fn match_dake_limit(tokens: &[AnalyzedToken]) -> Option<String> {
 }
 
 /// いただけ / いただき / いただい around a だけ token (ていただけませんか).
+/// Progressive ていた + limit だけ (`寝ていただけです`) must still tag だけ.
 fn is_itadake_dake_false_friend(tokens: &[AnalyzedToken], dake_idx: usize) -> bool {
     let joined = joined_surface_before(tokens, dake_idx + 1, 8);
-    joined.contains("いただ") || joined.contains("頂")
+    if !(joined.contains("いただ") || joined.contains("頂")) {
+        return false;
+    }
+    dake_continues_as_itadakeru_verb(tokens, dake_idx)
+}
+
+/// True when `だけ` continues as いただける inflection (ます/ません/る/ない/た),
+/// not limit だけです / だけだ / だけ。
+fn dake_continues_as_itadakeru_verb(tokens: &[AnalyzedToken], dake_idx: usize) -> bool {
+    let Some(next) = tokens.get(dake_idx + 1) else {
+        return false; // end of text → limit だけ
+    };
+    let s = next.surface.as_str();
+    if next.pos == "punctuation"
+        || matches!(s, "です" | "だ" | "。" | "、" | "！" | "？" | "." | "!" | "?")
+    {
+        return false;
+    }
+    // いただけます / いただけません / いただける / いただけない / いただけた
+    s.starts_with('ま') || s == "る" || s == "ない" || s.starts_with("ない") || s == "た"
 }
 
 fn token_looks_negative_predicate(tok: &AnalyzedToken) -> bool {
@@ -3972,12 +3992,14 @@ fn span_looks_like_itadaku_request(span: &str) -> bool {
 
 /// Tokenizer splits ていただけ → いた+だけ, ていただきました → いた+だ+きました,
 /// and ていただいて → いた+だ+いて. Those are いただける / いただいた, not progressive ていた.
+/// Progressive ていた + limit だけ (`寝ていただけです`) must still tag te-iru.
 fn te_iru_followed_by_itadaku_dake(tokens: &[AnalyzedToken], end_idx: usize) -> bool {
     let Some(next) = tokens.get(end_idx + 1) else {
         return false;
     };
     if next.surface == "だけ" || next.lemma == "だけ" {
-        return true;
+        // Only いただける (だけ + verb inflection), not ていた + limit だけ.
+        return dake_continues_as_itadakeru_verb(tokens, end_idx + 1);
     }
     // いた + だ + き/け/い… → いただい / いただき / いただけ / いただいて
     if next.surface == "だ" {
@@ -11902,6 +11924,20 @@ mod tests {
         miss("dake", "先生に教えていただいて、うれしかった。");
         miss("te-iru", "先生にほめていただいて、うれしかった。");
         miss("dake", "先生にほめていただいて、うれしかった。");
+        // Round 5: progressive ていた + limit だけ must tag both again.
+        for text in [
+            "寝ていただけです。",
+            "見ていただけだ。",
+            "本を読んでいただけです。",
+            "待っていただけ。",
+        ] {
+            hit("te-iru", text);
+            hit("dake", text);
+        }
+        // Non-blocking: ていたんだ / ていただろう / plain ていた still tag te-iru.
+        hit("te-iru", "食べていただろう。");
+        hit("te-iru", "見ていたんだ。");
+        hit("te-iru", "本を読んでいた。");
         miss("masenka-mashou", "手伝ってくれませんか。");
         // Both statement te-kureru and request itadakemasenka in one text.
         let both = "友達が手伝ってくれました。でも、もう一度手伝ってくれませんか。";

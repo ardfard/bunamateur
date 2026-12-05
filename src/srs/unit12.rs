@@ -1374,10 +1374,87 @@ fn part2_te_de_polarity(s: &str) -> Option<char> {
     s.chars().find(|&ch| ch == 'て' || ch == 'で')
 }
 
-/// 来る hosts: て-form き / ないで-form こ / kanji 来 are the same verb.
-fn kuru_hosts_compatible(a: &str, b: &str) -> bool {
+/// 来る allomorphs: kanji 来 is always fine; き only before て/た/ます; こ only before ない/よう.
+fn kuru_allomorph_ok(host: &str, rest: &str) -> bool {
+    match host {
+        "来" => true,
+        "き" => {
+            rest.starts_with('て')
+                || rest.starts_with('た')
+                || rest.starts_with("ます")
+                || rest.starts_with("まし")
+                || rest.starts_with("ませ")
+        }
+        "こ" => rest.starts_with("ない") || rest.starts_with("よう") || rest.starts_with('ぬ'),
+        _ => false,
+    }
+}
+
+/// 来る hosts: て-form き / ないで-form こ / kanji 来 — form-aware (not bare き≡こ).
+fn kuru_hosts_compatible(in_host: &str, t_host: &str, norm_in: &str, target: &str) -> bool {
     const KURU: &[&str] = &["来", "き", "こ"];
-    KURU.contains(&a) && KURU.contains(&b)
+    if !(KURU.contains(&in_host) && KURU.contains(&t_host)) {
+        return false;
+    }
+    let in_rest = norm_in.strip_prefix(in_host).unwrap_or(norm_in);
+    let t_rest = target.strip_prefix(t_host).unwrap_or(target);
+    kuru_allomorph_ok(in_host, in_rest) && kuru_allomorph_ok(t_host, t_rest)
+}
+
+/// Ungrammatical 来る: ×こて / ×こた / ×きない(で) / ×くるて — hard Incorrect before near-miss/typo.
+fn is_bad_kuru_conjugation(s: &str) -> bool {
+    // ×こて… (て-form of 来る is きて)
+    if s.contains("こてほし")
+        || s.contains("こて欲し")
+        || s.contains("こてよか")
+        || s.contains("こてくれ")
+        || s.contains("こて呉れ")
+        || s.contains("こてもらい")
+        || s.contains("こて貰い")
+        || s.contains("こていただ")
+        || s.contains("こて頂")
+        || s.contains("こたほし")
+        || s.contains("こたよか")
+    {
+        return true;
+    }
+    // ×きない / ×きないで… (negative of 来る is こない)
+    if s.contains("きないでほし")
+        || s.contains("きないで欲し")
+        || s.contains("きないでもらい")
+        || s.contains("きないで貰い")
+        || s.contains("きないでいただ")
+        || s.contains("きないで頂")
+        || s == "きないでほしい"
+        || s == "きないで欲しい"
+        || s.ends_with("きないでほしい")
+        || s.ends_with("きないで欲しい")
+    {
+        return true;
+    }
+    // ×くるて… (dictionary leftover, same class as Round 2 来るてよかった)
+    s.contains("くるてほし")
+        || s.contains("くるて欲し")
+        || s.contains("くるてよか")
+        || s.contains("くるてくれ")
+        || s.contains("くるてもらい")
+        || s.contains("くるていただ")
+}
+
+fn target_is_naide_hoshii(targets: &[String]) -> bool {
+    targets
+        .iter()
+        .any(|t| t.contains("ないでほし") || t.contains("ないで欲し"))
+}
+
+fn is_naide_temoraitai(norm_in: &str) -> bool {
+    let Some(host) = strip_tai_tail(norm_in) else {
+        return false;
+    };
+    host.contains("ないでもらい")
+        || host.contains("ないで貰い")
+        || host.contains("ないでいただき")
+        || host.contains("ないで頂き")
 }
 
 /// Near-misses require the same verb host (and て/で polarity on ending blanks).
@@ -1386,7 +1463,8 @@ fn part2_near_miss_hosts_compatible(norm_in: &str, targets: &[String]) -> bool {
         // No recognizable chunk — let other paths decide.
         return true;
     };
-    let in_pol = part2_te_de_polarity(norm_in.strip_prefix(in_host).unwrap_or(norm_in));
+    let in_rest = norm_in.strip_prefix(in_host).unwrap_or(norm_in);
+    let in_pol = part2_te_de_polarity(in_rest);
     for t in targets {
         let Some(t_host) = strip_part2_chunk_host(t) else {
             continue;
@@ -1404,7 +1482,7 @@ fn part2_near_miss_hosts_compatible(norm_in: &str, targets: &[String]) -> bool {
         }
         if in_host == t_host
             || tehoshii_tai_hosts_related(t_host, in_host)
-            || kuru_hosts_compatible(in_host, t_host)
+            || kuru_hosts_compatible(in_host, t_host, norm_in, t)
         {
             return true;
         }
@@ -1422,6 +1500,10 @@ fn try_temoraitai_near_miss(
     }
     if tehoshii_card_is_non_person(hint, targets) {
         // Unnatural on weather/thing cards — structural Incorrect with a dedicated hint.
+        return None;
+    }
+    // Negative-wish cards: only ないでもらいたい / ないでいただきたい near-miss.
+    if target_is_naide_hoshii(targets) && !is_naide_temoraitai(norm_in) {
         return None;
     }
     if !part2_near_miss_hosts_compatible(norm_in, targets) {
@@ -1655,6 +1737,10 @@ pub(super) fn is_unit12_structural_error_raw(
     if is_sashiageru_form(norm_in) {
         return true;
     }
+    // ×こて / ×きないで / ×くるて — before typo AlmostRight.
+    if is_bad_kuru_conjugation(norm_in) {
+        return true;
+    }
     is_unit12_particle_error(norm_in, targets, hint)
         || is_unit12_conjugation_error(norm_in, targets)
         || is_unit12_verb_blank_te_error(norm_in, targets)
@@ -1684,6 +1770,10 @@ pub(super) fn try_unit12_near_miss_raw(
     hint: &str,
     raw_primary: &str,
 ) -> Option<(String, &'static str)> {
+    // Bad 来る allomorphs are hard Incorrect (structural), never AlmostRight.
+    if is_bad_kuru_conjugation(norm_in) {
+        return None;
+    }
     if let Some(r) = try_unit12_part2_near_miss(norm_in, targets, hint, raw_primary) {
         return Some(r);
     }
