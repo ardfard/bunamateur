@@ -1,6 +1,6 @@
 {
-  "meaning": "if that's the case / if it is… / speaking of… (contextual conditional)",
-  "gist": "なら picks up a topic or assumption from the conversation — \"if that's what you mean / if you're going to…\". Nouns attach without だ. Advice after なら often happens before the planned action (time can reverse).",
+  "meaning": "〜なら · if that's the case / if it is… / speaking of… (contextual conditional)",
+  "gist": "なら picks up a topic or assumption from the conversation — \"if that's what you mean / if you're going to…\". Nouns attach without だ ([寿司|すし]なら — ×[寿司|すし]だなら). Advice after なら often happens before the planned action (time can reverse): [行|い]くなら[早|はや]く[行|い]ってください.",
   "formation": {
     "columns": [
       "Host",
@@ -20,22 +20,22 @@
       ],
       [
         "Verb / い-adj (plain)",
-        "普通形 + なら",
+        "[普通形|ふつうけい] + なら",
         "[日本|にほん]へ[行|い]くなら"
       ],
       [
         "Plain clause + の",
-        "普通形 + のなら",
+        "[普通形|ふつうけい] + のなら",
         "[行|い]きたくないのなら"
       ]
     ],
-    "note": "Nouns take bare なら (*雨だなら is wrong — contrast 雨だったら for たら). のなら softens or clarifies \"if it is the case that…\". Do not use ます before なら (*行きますなら)."
+    "note": "Nouns take bare なら (×[雨|あめ]だなら is wrong — contrast [雨|あめ]だったら for たら). のなら softens or clarifies \"if it is the case that…\". Do not use ます before なら (×[行|い]きますなら)."
   },
-  "explanation": "なら reacts to something already on the table — the listener's plan, a mentioned noun, or an assumed fact. 日本へ行くなら、京都がおすすめです offers advice given that plan. Time order can reverse: 日本へ行くなら、JRパスを買ったほうがいい — you buy the pass before going. Nouns attach directly (寿司なら…); *寿司だなら is ungrammatical. Past clauses work too: もう食べたなら、片付けてね. Compared with たら (\"after A, then B\") and ば (condition-focused), なら is the \"given that / speaking of\" conditional.",
+  "explanation": "なら reacts to something already on the table — the listener's plan, a mentioned noun, or an assumed fact. [日本|にほん]へ[行|い]くなら、[京都|きょうと]がおすすめです offers advice given that plan. Time order can reverse: [行|い]くなら[早|はや]く[行|い]ってください — go early given that you are going. Nouns attach directly ([寿司|すし]なら…); ×[寿司|すし]だなら is ungrammatical. Past + なら reacts to a stated fact (\"if that's the case\"), not \"once you finish\" — for completion + next action, prefer たら. Compared with たら (\"after A, then B\") and ば (condition-focused), なら is the \"given that / speaking of\" conditional.",
   "senses": [
     {
       "label": "Given your plan / topic",
-      "body": "Also: [彼|かれ]が[来|く]るなら、[私|わたし]も[参加|さんか]します。",
+      "body": "React to the listener's stated plan with advice or a decision.",
       "example_ruby": "[日本|にほん]へ[行|い]くなら、[京都|きょうと]がおすすめです。",
       "example_en": "If you are going to Japan, I recommend Kyoto."
     },
@@ -47,33 +47,44 @@
     },
     {
       "label": "Time-reversed advice",
-      "body": "Advice or preparation often comes before the なら action — unlike たら's \"after completion\" order.",
-      "example_ruby": "[日本|にほん]へ[行|い]くなら、JRパスを[買|か]ったほうがいい。",
-      "example_en": "If you're going to Japan, you'd better buy a JR Pass (buy before going)."
+      "body": "Advice or urgency often comes before the なら action — unlike たら's \"after completion\" order.",
+      "example_ruby": "[行|い]くなら[早|はや]く[行|い]ってください。",
+      "example_en": "If you're going, please go early."
     },
     {
-      "label": "Reacting to a stated feeling / fact",
+      "label": "Reacting to a stated fact (contextual)",
+      "body": "Given what was just said — not \"once finished.\" Dialogue cue matters.",
+      "example_ruby": "もう[昼|ひる]ご[飯|はん]を[食|た]べたなら、コーヒーでも[飲|の]みに[行|い]こう。",
+      "example_en": "If you've already had lunch, let's go get coffee."
+    },
+    {
+      "label": "のなら — soft clarification",
       "body": "のなら often clarifies \"if that's the case\".",
       "example_ruby": "[行|い]きたくないのなら、[無理|むり]をしなくてもいいよ。",
       "example_en": "If you don't want to go (if that's the case), you don't have to force yourself."
     }
   ],
-  "register_context": "なら is everyday in advice and topic-picking replies. のなら can sound a bit more explanatory or soft. Casual noun なら is very common (寿司なら…). だったら can also pick up a topic in colloquial speech (寿司だったら…); なら is the standard topic-picking form and だったら is a casual alternative. For \"call me when you arrive,\" use たら, not なら.",
+  "register_context": "なら is everyday in advice and topic-picking replies. のなら can sound a bit more explanatory or soft. Casual noun なら is very common ([寿司|すし]なら…). だったら can also pick up a topic in colloquial speech ([寿司|すし]だったら…); なら is the standard topic-picking form. For \"call me when you arrive,\" use たら, not なら.",
   "mistakes": [
+    {
+      "wrong_ruby": "[寿司|すし]だなら、[駅|えき]の[前|まえ]の[店|みせ]がおいしいよ。",
+      "right_ruby": "[寿司|すし]なら、[駅|えき]の[前|まえ]の[店|みせ]がおいしいよ。",
+      "why": "Nouns attach to なら without だ (×寿司だなら)."
+    },
     {
       "wrong_ruby": "[雨|あめ]だなら、ピクニックは[中止|ちゅうし]です。",
       "right_ruby": "[雨|あめ]なら、ピクニックは[中止|ちゅうし]です。",
-      "why": "Nouns attach to なら without だ (*雨だなら). For たら, use 雨だったら instead."
+      "why": "Nouns take bare なら. For たら, use あめだったら instead."
     },
     {
       "wrong_ruby": "[日本|にほん]へ[行|い]きますなら、[京都|きょうと]がおすすめです。",
       "right_ruby": "[日本|にほん]へ[行|い]くなら、[京都|きょうと]がおすすめです。",
-      "why": "なら follows the plain form (行くなら), never ます (*行きますなら)."
+      "why": "なら follows the plain form (いくなら), never ます."
     },
     {
-      "wrong_ruby": "[日本|にほん]へ[行|い]ったら、JRパスを[買|か]ったほうがいい。",
-      "right_ruby": "[日本|にほん]へ[行|い]くなら、JRパスを[買|か]ったほうがいい。",
-      "why": "(Meaning \"Buy a JR Pass before going.\") Time-reversed prep advice uses なら; 行ったら means after you have gone."
+      "wrong_ruby": "[日本|にほん]へ[行|い]ったら、[早|はや]く[行|い]ってください。",
+      "right_ruby": "[日本|にほん]へ[行|い]くなら、[早|はや]く[行|い]ってください。",
+      "why": "Given that you are going (advice about going) → なら. いったら means after you have gone."
     }
   ],
   "contrasts": [
@@ -81,74 +92,69 @@
       "other_slug": "tara-conditional",
       "label": "なら vs たら",
       "summary": "なら: given the plan/topic, advice may come first. たら: B after A is completed; also past discovery.",
-      "ex_a_ruby": "[日本|にほん]へ[行|い]くなら、JRパスを[買|か]ったほうがいい。",
-      "ex_a_en": "If you're going, you'd better buy a JR Pass first (なら)",
+      "ex_a_ruby": "[行|い]くなら[早|はや]く[行|い]ってください。",
+      "ex_a_en": "If you're going, please go early (なら · given the plan)",
       "ex_b_ruby": "[日本|にほん]へ[行|い]ったら、[京都|きょうと]に[寄|よ]ってください。",
       "ex_b_en": "When you go to Japan, please stop by Kyoto (たら · after going)"
     },
     {
       "other_slug": "ba-conditional",
       "label": "なら vs ば",
-      "summary": "なら picks up conversational context; ば states a general/hypothetical condition (and regret ばよかった).",
+      "summary": "なら picks up conversational context; ば states a general/hypothetical condition.",
       "ex_a_ruby": "[寿司|すし]なら、[駅|えき]の[前|まえ]の[店|みせ]がおいしいよ。",
       "ex_a_en": "If it's sushi, that shop is good (なら · topic)",
-      "ex_b_ruby": "もっと[早|はや]く[出発|しゅっぱつ]すればよかった。",
-      "ex_b_en": "I wish I had left earlier (ばよかった)"
+      "ex_b_ruby": "[毎日|まいにち][練習|れんしゅう]すれば、[上手|じょうず]になります。",
+      "ex_b_en": "If you practice every day, you'll improve (ば · general)"
     },
     {
-      "other_slug": null,
+      "other_slug": "to-conditional",
       "label": "なら vs と",
-      "summary": "と cannot take a volitional, request, command, or invitation main clause; it marks automatic/habitual results (including past habituals and past discovery). なら is contextual advice/topic, not a law-like consequence.",
+      "summary": "と marks automatic/habitual results; it cannot take a request main clause. なら is contextual advice/topic, not a law-like consequence.",
       "ex_a_ruby": "[週末|しゅうまつ]なら、[時間|じかん]があります。",
       "ex_a_en": "If it's the weekend, I have time (なら · topic)",
-      "ex_b_ruby": "[春|はる]になると、[桜|さくら]が[咲|さ]いた。",
-      "ex_b_en": "When spring came, the cherries bloomed (と · past habitual)"
+      "ex_b_ruby": "[春|はる]になると[暖|あたた]かくなります。",
+      "ex_b_en": "When spring comes, it gets warm (と · automatic)"
     },
     {
-      "other_slug": null,
-      "label": "Noun なら vs だったら",
-      "summary": "なら is the standard topic-picking form. だったら (たら pattern) is a natural casual alternative for the same topic-picking job, and also covers \"if it turns out to be…\".",
-      "ex_a_ruby": "[寿司|すし]なら、[駅|えき]の[前|まえ]の[店|みせ]がおいしいよ。",
-      "ex_a_en": "If it's sushi (standard topic なら)",
-      "ex_b_ruby": "[寿司|すし]だったら、[駅|えき]の[前|まえ]の[店|みせ]がおいしいよ。",
-      "ex_b_en": "If it's sushi (casual topic だったら — also fine)"
+      "other_slug": "contrast-conditionals",
+      "label": "なら in the four-way split",
+      "summary": "Among と / ば / たら / なら, なら is the \"given that / if that's the case\" slot.",
+      "ex_a_ruby": "[行|い]くなら[早|はや]く[行|い]ってください。",
+      "ex_a_en": "If you're going, please go early (なら)",
+      "ex_b_ruby": "[安|やす]ければ[買|か]います。",
+      "ex_b_en": "If it's cheap, I'll buy it (ば)"
     }
   ],
   "examples": [
     {
       "ruby": "[日本|にほん]へ[行|い]くなら、[京都|きょうと]がおすすめです。",
       "english": "If you are going to Japan, I recommend Kyoto.",
-      "note": "plan + recommendation · seed"
+      "note": "plan + recommendation"
     },
     {
       "ruby": "[寿司|すし]なら、[駅|えき]の[前|まえ]の[店|みせ]がおいしいよ。",
       "english": "If you want sushi, the shop in front of the station is delicious.",
-      "note": "noun なら · seed"
+      "note": "noun なら"
+    },
+    {
+      "ruby": "[行|い]くなら[早|はや]く[行|い]ってください。",
+      "english": "If you're going, please go early.",
+      "note": "contextual · request"
     },
     {
       "ruby": "[行|い]きたくないなら、[無理|むり]をしなくてもいいよ。",
       "english": "If you don't want to go, you don't have to force yourself.",
-      "note": "feeling + soft advice · seed"
+      "note": "feeling + soft advice"
     },
     {
       "ruby": "[彼|かれ]が[来|く]るなら、[私|わたし]も[参加|さんか]します。",
       "english": "If he is coming, I will participate too.",
-      "note": "contingent on another's plan · seed"
+      "note": "contingent on another's plan"
     },
     {
       "ruby": "[週末|しゅうまつ]なら、[時間|じかん]があります。",
       "english": "If it's the weekend, I have time.",
-      "note": "noun topic · seed"
-    },
-    {
-      "ruby": "もう[食|た]べたなら、[片付|かたづ]けてね。",
-      "english": "If you've already eaten, please clean up.",
-      "note": "past clause · seed"
-    },
-    {
-      "ruby": "[日本|にほん]へ[行|い]くなら、JRパスを[買|か]ったほうがいい。",
-      "english": "If you're going to Japan, you'd better buy a JR Pass.",
-      "note": "time-reversed advice"
+      "note": "noun topic"
     },
     {
       "ruby": "[車|くるま]で[行|い]くのなら、[高速|こうそく]のほうが[早|はや]いよ。",
@@ -164,6 +170,11 @@
       "ruby": "[英語|えいご]なら、[私|わたし]が[説明|せつめい]できます。",
       "english": "If it's English, I can explain.",
       "note": "noun topic · offer"
+    },
+    {
+      "ruby": "もう[昼|ひる]ご[飯|はん]を[食|た]べたなら、コーヒーでも[飲|の]みに[行|い]こう。",
+      "english": "If you've already had lunch, let's go get coffee.",
+      "note": "contextual reaction to a stated fact"
     }
   ],
   "dialogue": [
@@ -174,8 +185,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "[日本|にほん]へ[行|い]くなら、JRパスを[買|か]ったほうがいいよ。",
-      "english": "If you're going to Japan, you'd better buy a JR Pass."
+      "ruby": "[日本|にほん]へ[行|い]くなら、[早|はや]くチケットを[買|か]ってください。",
+      "english": "If you're going to Japan, please buy the ticket early."
     },
     {
       "speaker": "A",
@@ -190,7 +201,7 @@
   ],
   "checks": [
     {
-      "prompt": "日本へ（　）、JRパスを買ったほうがいい。",
+      "prompt": "[日本|にほん]へ（　）、[早|はや]く[行|い]ってください。 (given that you're going — go early)",
       "options": [
         "行ったら",
         "行けば",
@@ -198,27 +209,47 @@
         "行くと"
       ],
       "answer_idx": 2,
-      "why": "Prep advice before the trip (time-reversed) → 行くなら. 行ったら means after going; ば/と don't fit this contextual advice."
+      "why": "Contextual \"if you're going\" + advice about going → 行くなら. 行ったら means after going; と cannot take a request."
     },
     {
-      "prompt": "（　）、駅の前の店がおいしいよ。",
+      "prompt": "（　）、[駅|えき]の[前|まえ]の[店|みせ]がおいしいよ。 (if it's sushi)",
       "options": [
         "寿司だなら",
         "寿司なら",
         "寿司だば"
       ],
       "answer_idx": 1,
-      "why": "Noun topic-picking → bare 寿司なら (seed). *寿司だなら and *寿司だば are ungrammatical."
+      "why": "Noun topic-picking → bare 寿司なら. ×寿司だなら and ×寿司だば are ungrammatical."
     },
     {
-      "prompt": "もう（　）、片付けてね。",
+      "prompt": "A: もう[昼|ひる]ご[飯|はん]を[食|た]べたよ。 B: （　）、コーヒーでも[飲|の]みに[行|い]こう。 (if that's the case — since you've already eaten)",
       "options": [
+        "食べたら",
         "食べたなら",
-        "食べると",
-        "食べれば"
+        "食べると"
       ],
-      "answer_idx": 0,
-      "why": "Reacting to an assumed past fact → 食べたなら (seed). と cannot take a request; 食べれば doesn't fit this topic-reaction after もう."
+      "answer_idx": 1,
+      "why": "Reacting to A's stated fact (\"you've already eaten\") → 食べたなら. 食べたら would mean \"once you eat\"; と cannot take a volitional main clause."
+    },
+    {
+      "prompt": "[週末|しゅうまつ]（　）、[時間|じかん]があります。 (if it's the weekend)",
+      "options": [
+        "だなら",
+        "なら",
+        "れば"
+      ],
+      "answer_idx": 1,
+      "why": "Noun topic → 週末なら. ×だなら and ×れば are ungrammatical here."
+    },
+    {
+      "prompt": "Fix: [寿司|すし]だなら、この[店|みせ]がいいよ。",
+      "options": [
+        "寿司のなら、この店がいいよ。",
+        "寿司なら、この店がいいよ。",
+        "寿司ば、この店がいいよ。"
+      ],
+      "answer_idx": 1,
+      "why": "Noun + なら drops だ. ×寿司のなら and ×寿司ば are wrong."
     }
   ],
   "related": {
@@ -228,7 +259,9 @@
       "dictionary form (Dojo)",
       "plain forms"
     ],
-    "next": []
+    "next": [
+      "contrast-conditionals"
+    ]
   },
-  "lesson_version": 1
+  "lesson_version": 2
 }

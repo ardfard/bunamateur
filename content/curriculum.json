@@ -1625,10 +1625,10 @@
           "prerequisites": [
             "plain-nonpast"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 109
         },
         {
@@ -1760,10 +1760,10 @@
             "tara-conditional",
             "nara-conditional"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 119
         }
       ]
@@ -3261,7 +3261,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 146,
+    "seed_slug_count": 148,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3274,6 +3274,7 @@
       "bakari",
       "beki-da",
       "casual-speech",
+      "contrast-conditionals",
       "contrast-giving",
       "contrast-intention",
       "contrast-kara-node",
@@ -3381,6 +3382,7 @@
       "te-wa-ikenai",
       "te-yokatta",
       "to-and",
+      "to-conditional",
       "to-itte-ita",
       "to-iu-koto-da",
       "to-omou",

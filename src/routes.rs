@@ -686,14 +686,22 @@ async fn submit_review(
         );
     }
 
-    let (primary, alts, sentence_hint) =
+    let (primary, alts, sentence_hint, jp_after, grammar_slug, jp_before) =
         match get_sentence_answers(&state.pool, req.sentence_id, req.grammar_id).await {
             Ok(Some(v)) => v,
             Ok(None) => return err_response(StatusCode::NOT_FOUND, "Sentence not found"),
             Err(e) => return internal_err("submit_review.get_sentence_answers", e),
         };
 
-    let grade = grade_answer(&req.user_input, &primary, &alts, &sentence_hint);
+    let grade = grade_answer(
+        &req.user_input,
+        &primary,
+        &alts,
+        &sentence_hint,
+        &grammar_slug,
+        &jp_after,
+        &jp_before,
+    );
     state.metrics.inc_reviews_submitted();
     let now = Utc::now();
 

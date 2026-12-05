@@ -884,6 +884,28 @@ pub fn match_pattern_against_analysis(
         return match_kadouka(cleaned, tokens);
     }
 
+    // Unit 14 conditionals: host-anchored — never bare と/ば/たら/なら substring.
+    if TO_CONDITIONAL_PATTERNS.contains(&cleaned)
+        || TO_CONDITIONAL_PATTERNS.contains(&pat_norm.as_str())
+    {
+        return match_to_conditional(cleaned, tokens, plain_text);
+    }
+    if TARA_CONDITIONAL_PATTERNS.contains(&cleaned)
+        || TARA_CONDITIONAL_PATTERNS.contains(&pat_norm.as_str())
+    {
+        return match_tara_conditional(cleaned, tokens, plain_text);
+    }
+    if BA_CONDITIONAL_PATTERNS.contains(&cleaned)
+        || BA_CONDITIONAL_PATTERNS.contains(&pat_norm.as_str())
+    {
+        return match_ba_conditional(cleaned, tokens, plain_text);
+    }
+    if NARA_CONDITIONAL_PATTERNS.contains(&cleaned)
+        || NARA_CONDITIONAL_PATTERNS.contains(&pat_norm.as_str())
+    {
+        return match_nara_conditional(cleaned, tokens, plain_text);
+    }
+
     // Unit 9 すぎる: excess auxiliary (verb/adj + すぎ) — not clock すぎ (三時すぎ) and
     // not bare motion 過ぎる ("pass by") without a host stem.
     if matches!(
@@ -2341,6 +2363,19 @@ const KADOUKA_PATTERNS: &[&str] = &[
     "か覚えていません",
     "か覚えている",
 ];
+
+/// Seed `match_patterns` for Unit 14 〜と (conditional).
+/// Dedicated gate key only — short と endings (ると/いと/だと/…) are forbidden.
+const TO_CONDITIONAL_PATTERNS: &[&str] = &["〈to-cond〉"];
+
+/// Seed `match_patterns` for Unit 14 〜たら (dedicated key only; no bare たら/だら).
+const TARA_CONDITIONAL_PATTERNS: &[&str] = &["〈tara-cond〉"];
+
+/// Seed `match_patterns` for Unit 14 〜ば (dedicated key only; no bare れば/えば).
+const BA_CONDITIONAL_PATTERNS: &[&str] = &["〈ba-cond〉"];
+
+/// Seed `match_patterns` for Unit 14 〜なら (dedicated key only; no bare なら).
+const NARA_CONDITIONAL_PATTERNS: &[&str] = &["〈nara-cond〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -5009,6 +5044,635 @@ fn match_kadouka(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
             // Pattern gate already selected a か+cognize seed form — tagging the embed is enough.
             return Some(cleaned.to_string());
         }
+    }
+    None
+}
+
+// ---------------------------------------------------------------------------
+// Unit 14 conditionals — host-anchored matchers (never bare と/ば/たら/なら)
+// ---------------------------------------------------------------------------
+
+fn is_to_conditional_volitional_host(tok: &AnalyzedToken) -> bool {
+    token_has_volitional_gloss(tok)
+        || tok.surface.ends_with("よう")
+        || tok.surface.ends_with("おう")
+}
+
+fn to_conditional_quotation_lemma(lemma: &str) -> bool {
+    matches!(
+        lemma,
+        "思う"
+            | "おもう"
+            | "言う"
+            | "いう"
+            | "聞く"
+            | "きく"
+            | "答える"
+            | "こたえる"
+            | "答え"
+            | "約束する"
+            | "約束"
+            | "やくそく"
+            | "書く"
+            | "かく"
+            | "決める"
+            | "きめる"
+            | "伝える"
+            | "つたえる"
+            | "考える"
+            | "かんがえる"
+            | "呼ぶ"
+            | "よぶ"
+            | "叫ぶ"
+            | "さけぶ"
+            | "頼む"
+            | "たのむ"
+            | "話す"
+            | "はなす"
+            | "一緒"
+            | "いっしょ"
+            | "という"
+            | "か"
+            | "も"
+    )
+}
+
+fn to_conditional_quotation_surface(surface: &str) -> bool {
+    // Kanji stems + long kana stems. Avoid short ambiguous prefixes (はな→花, い alone).
+    // 答え is often noun-tokenised (答え|ま|した) — surface prefix required.
+    surface.starts_with("思")
+        || surface.starts_with("おも")
+        || surface.starts_with("言")
+        || matches!(
+            surface,
+            "いう" | "いって" | "いった" | "いいます" | "いえ" | "いえば" | "いおう"
+        )
+        || surface.starts_with("聞")
+        || surface.starts_with("きい")
+        || surface.starts_with("きく")
+        || surface.starts_with("答")
+        || surface.starts_with("答え")
+        || surface.starts_with("こたえ")
+        || surface.starts_with("約束")
+        || surface.starts_with("やくそく")
+        || surface.starts_with("書")
+        || surface.starts_with("かい")
+        || surface.starts_with("かく")
+        || surface.starts_with("かいて")
+        || surface.starts_with("決")
+        || surface.starts_with("きめ")
+        || surface.starts_with("伝")
+        || surface.starts_with("つたえ")
+        || surface.starts_with("考")
+        || surface.starts_with("かんがえ")
+        || surface.starts_with("呼")
+        || surface.starts_with("よん")
+        || surface.starts_with("よぶ")
+        || surface.starts_with("叫")
+        || surface.starts_with("さけ")
+        || surface.starts_with("頼")
+        || surface.starts_with("たの")
+        || surface.starts_with("話")
+        || surface.starts_with("はなし")
+        || surface.starts_with("はなす")
+        || surface.starts_with("一緒")
+        || surface.starts_with("いっしょ")
+        || surface.starts_with("という")
+        || surface == "か"
+        || surface == "も"
+}
+
+fn to_conditional_obligation_follower(surface: &str) -> bool {
+    matches!(
+        surface,
+        "いけない"
+            | "いけません"
+            | "だめ"
+            | "駄目"
+            | "ならない"
+            | "なりません"
+            | "いけなかった"
+            | "ならなかった"
+    ) || surface.starts_with("いけな")
+        || surface.starts_with("いけませ")
+        || surface.starts_with("ならな")
+        || surface.starts_with("なりません")
+        || surface.starts_with("駄目")
+        || surface.starts_with("だめ")
+}
+
+fn to_conditional_bad_follower(tokens: &[AnalyzedToken], start: usize) -> bool {
+    let Some(next) = tokens.get(start) else {
+        return true;
+    };
+    let s = next.surface.as_str();
+    // 〜ないといけない / ならない / だめ — obligation, not conditional result.
+    if to_conditional_obligation_follower(s) {
+        return true;
+    }
+    // とか / とも remnants if ever split; とても is a single adverb token.
+    if to_conditional_quotation_surface(s) || to_conditional_quotation_lemma(next.lemma.as_str()) {
+        return true;
+    }
+    if is_omou_lemma(next) {
+        return true;
+    }
+    // Analyzer often splits という as と + い + う.
+    if s == "い"
+        && tokens
+            .get(start + 1)
+            .is_some_and(|t| t.surface == "う" || t.surface.starts_with('う'))
+    {
+        return true;
+    }
+    false
+}
+
+fn to_conditional_result_surface_ok(joined: &str) -> bool {
+    joined.ends_with("ます")
+        || joined.ends_with("ました")
+        || joined.ends_with("ません")
+        || joined.ends_with("です")
+        || joined.ends_with("でした")
+        || joined.ends_with("じゃない")
+        || joined.ends_with("ではない")
+        || joined.ends_with("だった")
+        || (joined.ends_with('る') && joined.chars().count() >= 2)
+        || (joined.ends_with('た') && joined.chars().count() >= 2)
+        || joined.ends_with('だ')
+}
+
+/// After と, require a result-like predicate (verb / い-adj / だ・です) in the clause.
+fn to_conditional_has_result_predicate(tokens: &[AnalyzedToken], start: usize) -> bool {
+    let mut joined = String::new();
+    for t in tokens.iter().skip(start) {
+        if t.pos == "punctuation" {
+            if t.surface == "、" || t.surface == "," {
+                continue;
+            }
+            break;
+        }
+        if matches!(t.pos.as_str(), "verb" | "i-adj") {
+            return true;
+        }
+        if matches!(
+            t.surface.as_str(),
+            "だ" | "です" | "だった" | "でした" | "じゃない" | "ではない"
+        ) {
+            return true;
+        }
+        // Shattered conjugations (見|え|ま|す) lose verb POS — join surfaces as fallback.
+        joined.push_str(&t.surface);
+        if to_conditional_result_surface_ok(&joined) {
+            return true;
+        }
+    }
+    false
+}
+
+fn to_conditional_dict_ending_host(tokens: &[AnalyzedToken], to_idx: usize, want: char) -> bool {
+    let prev = &tokens[to_idx - 1];
+    if prev.pos == "verb" {
+        return prev
+            .surface
+            .chars()
+            .next_back()
+            .is_some_and(|c| c == want);
+    }
+    // Split okurigana (このボタンを押|す|と): short trailing fragment + stem before it.
+    // Require a kanji-bearing stem so kana scraps like ぼ|く|と / い|ぬ|と do not hit.
+    if prev.surface.chars().count() <= 2
+        && prev.surface.ends_with(want)
+        && to_idx >= 2
+    {
+        let stem = &tokens[to_idx - 2];
+        if matches!(stem.pos.as_str(), "noun" | "verb" | "other" | "suffix")
+            && stem.pos != "particle"
+            && stem.pos != "punctuation"
+            && stem.surface.chars().any(is_kanji)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn to_conditional_nai_host(tokens: &[AnalyzedToken], to_idx: usize) -> bool {
+    let prev = &tokens[to_idx - 1];
+    matches!(prev.pos.as_str(), "verb" | "i-adj" | "auxiliary") && prev.surface.ends_with("ない")
+}
+
+/// Plain nonpast host immediately before particle と (verb dict/ない, い-adj, or noun/na-adj+だ).
+fn to_conditional_host_ok(cleaned: &str, tokens: &[AnalyzedToken], to_idx: usize) -> bool {
+    if to_idx == 0 {
+        return false;
+    }
+    let prev = &tokens[to_idx - 1];
+    if is_to_conditional_volitional_host(prev) {
+        return false;
+    }
+
+    // Gate key: any valid plain-nonpast host (union of specific keys + ない hosts).
+    if cleaned == "〈to-cond〉" {
+        if prev.surface == "だ" && to_idx >= 2 {
+            let host = &tokens[to_idx - 2];
+            if matches!(
+                host.pos.as_str(),
+                "noun" | "na-adj" | "pronoun" | "suffix" | "number"
+            ) {
+                return true;
+            }
+        }
+        if prev.pos == "i-adj" && prev.surface.ends_with('い') && !prev.surface.ends_with("ない")
+        {
+            return true;
+        }
+        if to_conditional_nai_host(tokens, to_idx) {
+            return true;
+        }
+        const ENDINGS: &[char] = &['る', 'う', 'く', 'ぐ', 'す', 'つ', 'ぬ', 'ぶ', 'む'];
+        return ENDINGS
+            .iter()
+            .any(|&want| to_conditional_dict_ending_host(tokens, to_idx, want));
+    }
+
+    if cleaned == "だと" {
+        if prev.surface != "だ" {
+            return false;
+        }
+        if to_idx < 2 {
+            return false;
+        }
+        let host = &tokens[to_idx - 2];
+        return matches!(
+            host.pos.as_str(),
+            "noun" | "na-adj" | "pronoun" | "suffix" | "number"
+        );
+    }
+
+    if cleaned == "いと" {
+        // い-adj plain only — verb 〜ない is covered by 〈to-cond〉, not this key.
+        return prev.pos == "i-adj"
+            && prev.surface.ends_with('い')
+            && !prev.surface.ends_with("ない");
+    }
+
+    // Xと where X is a single dictionary-form ending kana (る/う/く/…).
+    let Some(want) = cleaned.chars().next() else {
+        return false;
+    };
+    if cleaned.chars().count() != 2 {
+        return false;
+    }
+
+    to_conditional_dict_ending_host(tokens, to_idx, want)
+}
+
+/// 〜と conditional: plain nonpast host + と + result clause (not と思う / という / と一緒 / listing).
+fn match_to_conditional(
+    cleaned: &str,
+    tokens: &[AnalyzedToken],
+    _plain_text: &str,
+) -> Option<String> {
+    for (idx, tok) in tokens.iter().enumerate() {
+        if tok.surface != "と" {
+            continue;
+        }
+        if to_conditional_bad_follower(tokens, idx + 1) {
+            continue;
+        }
+        if !to_conditional_has_result_predicate(tokens, idx + 1) {
+            continue;
+        }
+        if !to_conditional_host_ok(cleaned, tokens, idx) {
+            continue;
+        }
+        return Some(cleaned.to_string());
+    }
+    None
+}
+
+/// Skip たらどう only for suggestion forms (どうです / ですか / でしょうか / ？ / 。).
+/// Keep hits for 〜たらどうする / 〜たらどうしよう.
+fn tara_followed_by_dou_suggestion(tokens: &[AnalyzedToken], after: usize) -> bool {
+    let Some(dou) = tokens.get(after) else {
+        return false;
+    };
+    if dou.surface != "どう" && !dou.surface.starts_with("どう") {
+        return false;
+    }
+    // どうする / どうしよう → real conditional question, not a soft suggestion.
+    for (i, n) in tokens.iter().enumerate().skip(after + 1) {
+        if n.pos == "punctuation" {
+            break;
+        }
+        let s = n.surface.as_str();
+        if s.starts_with("する") || s.starts_with("しよう") {
+            return false;
+        }
+        if s == "し"
+            && let Some(n2) = tokens.get(i + 1)
+        {
+            let s2 = n2.surface.as_str();
+            if s2.starts_with("よう") || s2 == "よ" || s2.starts_with("よる") {
+                return false;
+            }
+        }
+    }
+    let Some(next) = tokens.get(after + 1) else {
+        // Bare …たらどう
+        return true;
+    };
+    if matches!(next.surface.as_str(), "？" | "?" | "。" | "！") {
+        return true;
+    }
+    if next.surface.starts_with("です")
+        || next.surface.starts_with("でしょうか")
+        || next.surface.starts_with("ですか")
+    {
+        return true;
+    }
+    // Split で|す|か / で|しょ|う|か
+    if next.surface == "で"
+        || next.surface.starts_with("でし")
+        || next.surface == "です"
+    {
+        return true;
+    }
+    false
+}
+
+/// Reject 〜たらしい (らしい hearsay/semblance), including split し|い / し|く / し|かっ.
+fn tara_followed_by_rashii(tokens: &[AnalyzedToken], after: usize) -> bool {
+    let Some(n) = tokens.get(after) else {
+        return false;
+    };
+    let s = n.surface.as_str();
+    if s.starts_with("らしい")
+        || s.starts_with("しい")
+        || s.starts_with("しく")
+        || s.starts_with("しかっ")
+    {
+        return true;
+    }
+    if s == "し" {
+        return tokens.get(after + 1).is_some_and(|n2| {
+            let s2 = n2.surface.as_str();
+            s2.starts_with('い') || s2.starts_with('く') || s2.starts_with("かっ")
+        });
+    }
+    false
+}
+
+fn tara_surface_matches(cleaned: &str, surface: &str) -> bool {
+    match cleaned {
+        "かったら" => surface.ends_with("かったら"),
+        "だったら" => surface.ends_with("だったら"),
+        "なかったら" => surface.ends_with("なかったら"),
+        "だら" => surface.ends_with("だら"),
+        "たら" | "〈tara-cond〉" => surface.ends_with("たら") || surface.ends_with("だら"),
+        _ => false,
+    }
+}
+
+/// Split た/だ/なかった/だった/かった + ら (and poorly split き|た|ら).
+fn tara_match_split(cleaned: &str, tokens: &[AnalyzedToken], ra_idx: usize) -> Option<String> {
+    if cleaned == "〈tara-cond〉" {
+        for key in ["なかったら", "だったら", "かったら", "だら", "たら"] {
+            if tara_match_split(key, tokens, ra_idx).is_some() {
+                return Some(cleaned.to_string());
+            }
+        }
+        return None;
+    }
+    if ra_idx == 0 || tokens[ra_idx].surface != "ら" {
+        return None;
+    }
+    let prev = &tokens[ra_idx - 1];
+    let ps = prev.surface.as_str();
+
+    let ok = match cleaned {
+        "なかったら" => ps.ends_with("なかった"),
+        "だったら" => ps == "だった" || ps.ends_with("だった"),
+        "かったら" => ps.ends_with("かった") && !ps.ends_with("なかった"),
+        "だら" => {
+            (ps.ends_with('だ') && ps != "だ" && !ps.ends_with("だった"))
+                || (ps == "だ"
+                    && ra_idx >= 2
+                    && matches!(
+                        tokens[ra_idx - 2].pos.as_str(),
+                        "verb" | "i-adj" | "noun" | "na-adj"
+                    ))
+        }
+        "たら" => {
+            if ps == "た" {
+                // Standalone た (は|た|ら|く, ぐ|う|た|ら, 来|た|ら / き|た|ら):
+                // require a real verb/い-adj stem, kanji fragment, or 来る kana stem
+                // (き / く / 来). Reject when ら is still inside a kana word.
+                if ra_idx < 2 {
+                    false
+                } else {
+                    let stem = &tokens[ra_idx - 2];
+                    let stem_ok = matches!(stem.pos.as_str(), "verb" | "i-adj")
+                        || stem.surface.chars().any(is_kanji)
+                        || matches!(stem.surface.as_str(), "き" | "く" | "来");
+                    let continues_kana_word = tokens.get(ra_idx + 1).is_some_and(|n| {
+                        n.pos == "other"
+                            && n.surface.chars().count() == 1
+                            && n.surface.chars().next().is_some_and(is_kana)
+                    });
+                    stem_ok && !continues_kana_word
+                }
+            } else {
+                ps.ends_with('た')
+                    && !ps.ends_with("だった")
+                    && !ps.ends_with("なかった")
+                    && !ps.ends_with("かった")
+            }
+        }
+        _ => false,
+    };
+    if ok {
+        Some(cleaned.to_string())
+    } else {
+        None
+    }
+}
+
+fn tara_should_skip_hit(tokens: &[AnalyzedToken], after: usize) -> bool {
+    tara_followed_by_dou_suggestion(tokens, after) || tara_followed_by_rashii(tokens, after)
+}
+
+/// 〜たら after a real た-form host; reject suggestion たらどう and たらしい.
+fn match_tara_conditional(
+    cleaned: &str,
+    tokens: &[AnalyzedToken],
+    _plain_text: &str,
+) -> Option<String> {
+    for (idx, tok) in tokens.iter().enumerate() {
+        if matches!(tok.pos.as_str(), "verb" | "i-adj")
+            && tara_surface_matches(cleaned, &tok.surface)
+        {
+            if tara_should_skip_hit(tokens, idx + 1) {
+                continue;
+            }
+            return Some(cleaned.to_string());
+        }
+        if tok.surface == "ら"
+            && let Some(hit) = tara_match_split(cleaned, tokens, idx)
+        {
+            if tara_should_skip_hit(tokens, idx + 1) {
+                continue;
+            }
+            return Some(hit);
+        }
+    }
+    None
+}
+
+fn ba_obligation_continuation(tokens: &[AnalyzedToken], after: usize) -> bool {
+    let Some(n) = tokens.get(after) else {
+        return false;
+    };
+    let s = n.surface.as_str();
+    s.starts_with("ならな")
+        || s.starts_with("なりません")
+        || s.starts_with("ならなか")
+        || s.starts_with("いけな")
+        || s.starts_with("いけませ")
+        || matches!(
+            s,
+            "ならない"
+                | "なりません"
+                | "ならなかった"
+                | "いけない"
+                | "いけません"
+                | "いけなかった"
+        )
+}
+
+fn ba_surface_matches(cleaned: &str, surface: &str) -> bool {
+    match cleaned {
+        "すれば" => surface.ends_with("すれば"),
+        "くれば" => surface.ends_with("くれば"),
+        "あれば" => surface.ends_with("あれば"),
+        "よければ" => surface.ends_with("よければ"),
+        "ければ" => surface.ends_with("ければ"),
+        "れば" => surface.ends_with("れば"),
+        // Seed "えば" stands for godan e-stem + ば (書けば / 話せば / 言えば…),
+        // not only the literal kana sequence えば.
+        "えば" => {
+            surface.ends_with("えば")
+                || surface.ends_with("けば")
+                || surface.ends_with("げば")
+                || surface.ends_with("せば")
+                || surface.ends_with("ぜば")
+                || surface.ends_with("てば")
+                || surface.ends_with("でば")
+                || surface.ends_with("ねば")
+                || surface.ends_with("へば")
+                || surface.ends_with("べば")
+                || surface.ends_with("めば")
+        }
+        "〈ba-cond〉" => {
+            ba_surface_matches("すれば", surface)
+                || ba_surface_matches("くれば", surface)
+                || ba_surface_matches("あれば", surface)
+                || ba_surface_matches("よければ", surface)
+                || ba_surface_matches("ければ", surface)
+                || ba_surface_matches("れば", surface)
+                || ba_surface_matches("えば", surface)
+        }
+        _ => false,
+    }
+}
+
+/// 〜ば conditional — verb/い-adj hosts only; never obligation なければ + ならない/いけない.
+fn match_ba_conditional(
+    cleaned: &str,
+    tokens: &[AnalyzedToken],
+    _plain_text: &str,
+) -> Option<String> {
+    for (idx, tok) in tokens.iter().enumerate() {
+        if !matches!(tok.pos.as_str(), "verb" | "i-adj") {
+            continue;
+        }
+        if !ba_surface_matches(cleaned, &tok.surface) {
+            continue;
+        }
+        if ba_obligation_continuation(tokens, idx + 1) {
+            continue;
+        }
+        return Some(cleaned.to_string());
+    }
+    None
+}
+
+fn nara_single_kana_other(tok: &AnalyzedToken) -> bool {
+    tok.pos == "other"
+        && tok.surface.chars().count() == 1
+        && tok.surface.chars().next().is_some_and(is_kana)
+}
+
+fn nara_host_ok(prev: &AnalyzedToken) -> bool {
+    // Never treat object-marking を as a なら host (漢字をならう / 本をならべる).
+    if prev.surface == "を" {
+        return false;
+    }
+    matches!(
+        prev.pos.as_str(),
+        "noun" | "na-adj" | "pronoun" | "verb" | "i-adj" | "auxiliary"
+    ) || matches!(prev.surface.as_str(), "の" | "ん")
+}
+
+/// 〜なら after a plain host; nouns/na-adj without だ. Reject だなら / bare なら.
+fn match_nara_conditional(
+    cleaned: &str,
+    tokens: &[AnalyzedToken],
+    _plain_text: &str,
+) -> Option<String> {
+    let accept_no = cleaned == "のなら" || cleaned == "〈nara-cond〉";
+    let accept_bare = cleaned == "なら" || cleaned == "〈nara-cond〉";
+    for (idx, tok) in tokens.iter().enumerate() {
+        if tok.surface != "なら" {
+            continue;
+        }
+        // Ungrammatical だなら — do not teach as a hit.
+        if idx > 0 && tokens[idx - 1].surface == "だ" {
+            continue;
+        }
+        // さようなら — previous tokens spell さよう.
+        if idx >= 3
+            && tokens[idx - 3].surface == "さ"
+            && tokens[idx - 2].surface == "よ"
+            && tokens[idx - 1].surface == "う"
+        {
+            continue;
+        }
+        // ならう / ならべる / ならん / ならび — word continues after なら.
+        if tokens.get(idx + 1).is_some_and(nara_single_kana_other) {
+            continue;
+        }
+        if accept_no && idx > 0 && tokens[idx - 1].surface == "の" {
+            return Some(cleaned.to_string());
+        }
+        if cleaned == "のなら" {
+            continue;
+        }
+        // cleaned == "なら" / 〈nara-cond〉: need a real host (それなら is fine; bare ならいい is not).
+        if !accept_bare {
+            continue;
+        }
+        if idx == 0 {
+            continue;
+        }
+        let prev = &tokens[idx - 1];
+        if prev.pos == "punctuation" || !nara_host_ok(prev) {
+            continue;
+        }
+        // Prefer not treating のなら hosts as bare なら when pattern is specifically のなら —
+        // 〈nara-cond〉 already returned above for の.
+        return Some(cleaned.to_string());
     }
     None
 }
@@ -12426,6 +13090,10 @@ mod tests {
         unit11_slug_hits(wk, slug, text)
     }
 
+    fn unit14_slug_hits(wk: &WkSubjectLookup, slug: &str, text: &str) -> Option<String> {
+        unit11_slug_hits(wk, slug, text)
+    }
+
 
     #[test]
     fn unit12_reader_matchers_giving_receiving_favors() {
@@ -13126,6 +13794,228 @@ mod tests {
     }
 
     #[test]
+    fn unit14_reader_matchers_conditionals() {
+        let wk = WkSubjectLookup::default();
+        let hit = |slug: &str, text: &str| {
+            assert!(
+                unit14_slug_hits(&wk, slug, text).is_some(),
+                "expected `{slug}` to tag `{text}` (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let miss = |slug: &str, text: &str| {
+            let got = unit14_slug_hits(&wk, slug, text);
+            assert!(
+                got.is_none(),
+                "expected `{slug}` NOT to tag `{text}`, matched {got:?} (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+
+        // --- to-conditional hits ---
+        for text in [
+            "春になると暖かくなります。",
+            "右に曲がると郵便局があります。",
+            "このボタンを押すと窓が開きます。",
+            "駅を出ると雨が降っていた。",
+            "毎日歩くと健康になる。",
+            "安いとすぐ売れる。",
+            "信号を右に曲がると学校が見えます。",
+            "😀春になると暖かくなります。",
+            "😀信号を右に曲がると学校が見えます。",
+        ] {
+            hit("to-conditional", text);
+        }
+        // --- to-conditional misses ---
+        for text in [
+            "行こうと思います。",
+            "😀行こうと思います。",
+            "日本という国。",
+            "パンとご飯。",
+            "友達と一緒に行きます。",
+            "そのとき。",
+            "とても大きい。",
+            "行くと思う。",
+            // Quotation / reporting と (Round 2 READER)
+            "明日行くと答えました。",
+            "行くと聞きました。",
+            "彼は先生だと聞いた。",
+            "来ると約束した。",
+            "😀来ると約束した。",
+            "来ると約束したのに…",
+            "😀来ると約束したのに…",
+            "行くと書いてある。",
+            "早く寝ると決めた。",
+            "😀行くと聞きました。",
+            // Obligation ないと… (must not steal from nakereba-naranai)
+            "明日までに本を返さないといけない。",
+            "😀明日までに本を返さないといけない。",
+            "勉強しないといけない。",
+            "😀勉強しないといけない。",
+            // Split-okurigana kana scraps (ぼくと / いぬと)
+            "今日ぼくと遊ぶ。",
+            "昨日いぬとさんぽした。",
+            // らしい (no と-conditional)
+            "したらしい。",
+            "😀したらしい。",
+        ] {
+            miss("to-conditional", text);
+        }
+
+        // --- tara-conditional hits ---
+        for text in [
+            "駅に着いたら連絡してください。",
+            "安かったら買うつもりだ。",
+            "雨だったらピクニックは中止にしよう。",
+            "薬を飲まなかったらもっと悪くなっていたよ。",
+            "窓を開けたら雪が降っていた。",
+            "書いたら教えて。",
+            "遊んだら寝る。",
+            "来たら連絡して。",
+            "😀安かったら買う。",
+            "食べたら寝る。",
+            "学生だったら困る。",
+            "😀来たら連絡して。",
+            // kana きたら (来る) must hit — not blocked by はたらく guards
+            "きたら",
+            "春がきたら旅行しよう。",
+            "😀春がきたら旅行しよう。",
+            // たらどうする is a real conditional question (not soft suggestion)
+            "雨だったらどうする？",
+            "😀雨だったらどうする？",
+        ] {
+            hit("tara-conditional", text);
+        }
+        // Prefer missing suggestion たらどうです* ; keep したらしい out (らしい).
+        miss("tara-conditional", "したらどうですか。");
+        miss("tara-conditional", "😀したらどうですか。");
+        miss("tara-conditional", "したらしい。");
+        miss("tara-conditional", "😀したらしい。");
+        // たら inside kana words (はたらく / たらこ / ぐうたら)
+        for text in [
+            "はたらく人が多い。",
+            "毎日はたらいている。",
+            "ぼくはたらこが好きだ。",
+            "彼はぐうたらだ。",
+            "😀はたらく人が多い。",
+        ] {
+            miss("tara-conditional", text);
+        }
+
+        // --- ba-conditional hits ---
+        for text in [
+            "毎日練習すれば上手になります。",
+            "時間があれば行きます。",
+            "わからなければ質問してください。",
+            "天気がよければ山が見える。",
+            "安ければ買いましょう。",
+            "食べればわかる。",
+            "書けば上手になる。",
+            "😀時間があれば行く。",
+            "😀食べればわかる。",
+            "静かであれば、ここで勉強できます。",
+            "😀静かであれば、ここで勉強できます。",
+        ] {
+            hit("ba-conditional", text);
+        }
+        // --- ba-conditional misses (incl. obligation must win) ---
+        for text in [
+            "ばかり。",
+            "ばあい。",
+            "場合。",
+            "ばら。",
+            "ばかな。",
+            "行かなければならない。",
+            "食べなければいけない。",
+            "行かなければなりません。",
+            "食べなければいけません。",
+            "😀行かなければならない。",
+            "😀食べなければいけない。",
+        ] {
+            miss("ba-conditional", text);
+        }
+        // Obligation still tags via なければならない (regression); ba must not steal it.
+        for text in ["行かなければならない。", "行かなければなりません。"] {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                match_pattern_against_analysis("なければならない", text, &analysis).is_some(),
+                "obligation must still match なければならない in `{text}`"
+            );
+            miss("ba-conditional", text);
+        }
+        // なければいけない is also obligation-shaped — ba must miss even if
+        // the long なければならない pattern does not fold いけない.
+        miss("ba-conditional", "食べなければいけない。");
+        miss("ba-conditional", "食べなければいけません。");
+
+        // --- nara-conditional hits ---
+        for text in [
+            "日本へ行くなら京都がおすすめです。",
+            "寿司なら駅の前の店がおいしいよ。",
+            "行きたくないなら無理をしなくてもいいよ。",
+            "元気なら大丈夫。",
+            "それなら私も行く。",
+            "😀寿司なら食べる。",
+            "そうするのならいい。",
+            "行くんなら教える。",
+            "😀行くなら京都。",
+        ] {
+            hit("nara-conditional", text);
+        }
+        // --- nara-conditional misses ---
+        for text in [
+            "ならない。",
+            "ならいい。",
+            "学生だなら。",
+            "😀学生だなら困る。",
+            "漢字をならう。",
+            "本をならべる。",
+            "さようなら。",
+            "さようならと言った。",
+        ] {
+            miss("nara-conditional", text);
+        }
+    }
+
+    #[test]
+    fn unit14_conditional_patterns_forbid_short_keys() {
+        const FORBIDDEN: &[&str] = &[
+            "と", "ば", "たら", "だら", "なら", "れば", "えば", "なければ", "ないと", "ると",
+            "うと", "くと", "ぐと", "すと", "つと", "ぬと", "ぶと", "むと", "いと", "だと",
+        ];
+        for key in FORBIDDEN {
+            assert!(
+                !TO_CONDITIONAL_PATTERNS.contains(key),
+                "to-conditional const must not list forbidden `{key}`"
+            );
+            assert!(
+                !TARA_CONDITIONAL_PATTERNS.contains(key),
+                "tara-conditional const must not list forbidden `{key}`"
+            );
+            assert!(
+                !BA_CONDITIONAL_PATTERNS.contains(key),
+                "ba-conditional const must not list forbidden `{key}`"
+            );
+            assert!(
+                !NARA_CONDITIONAL_PATTERNS.contains(key),
+                "nara-conditional const must not list forbidden `{key}`"
+            );
+        }
+        assert_eq!(TO_CONDITIONAL_PATTERNS, &["〈to-cond〉"]);
+        assert_eq!(TARA_CONDITIONAL_PATTERNS, &["〈tara-cond〉"]);
+        assert_eq!(BA_CONDITIONAL_PATTERNS, &["〈ba-cond〉"]);
+        assert_eq!(NARA_CONDITIONAL_PATTERNS, &["〈nara-cond〉"]);
+    }
+
+    #[test]
     fn unit11_reader_matchers_disambiguate_potential_sou_shi_and_you_ni_naru() {
         let wk = WkSubjectLookup::default();
         let hit = |slug: &str, text: &str| {
@@ -13749,6 +14639,5 @@ mod tests {
             );
         }
     }
+
 }
-
-
