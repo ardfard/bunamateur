@@ -3970,8 +3970,8 @@ fn span_looks_like_itadaku_request(span: &str) -> bool {
         || span.contains("下さ")
 }
 
-/// Tokenizer splits ていただけ → いた+だけ and ていただきました → いた+だ+きました.
-/// Those are いただける / いただいた, not progressive ていた.
+/// Tokenizer splits ていただけ → いた+だけ, ていただきました → いた+だ+きました,
+/// and ていただいて → いた+だ+いて. Those are いただける / いただいた, not progressive ていた.
 fn te_iru_followed_by_itadaku_dake(tokens: &[AnalyzedToken], end_idx: usize) -> bool {
     let Some(next) = tokens.get(end_idx + 1) else {
         return false;
@@ -3979,11 +3979,12 @@ fn te_iru_followed_by_itadaku_dake(tokens: &[AnalyzedToken], end_idx: usize) -> 
     if next.surface == "だけ" || next.lemma == "だけ" {
         return true;
     }
-    // いた + だ + き… → いただい / いただき
+    // いた + だ + き/け/い… → いただい / いただき / いただけ / いただいて
     if next.surface == "だ" {
         return tokens.get(end_idx + 2).is_some_and(|t| {
             t.surface.starts_with('き')
                 || t.surface.starts_with('け')
+                || t.surface.starts_with('い') // いて (いただいて)
                 || t.surface.contains("き")
                 || t.lemma.contains("いただく")
                 || t.lemma.contains("頂く")
@@ -11896,6 +11897,11 @@ mod tests {
         miss("dake", "先生に教えていただきました。");
         miss("te-iru", "先生にほめていただきました。");
         miss("dake", "先生にほめていただきました。");
+        // Round 4: ていただいて (te-form) must not tag te-iru / dake either.
+        miss("te-iru", "先生に教えていただいて、うれしかった。");
+        miss("dake", "先生に教えていただいて、うれしかった。");
+        miss("te-iru", "先生にほめていただいて、うれしかった。");
+        miss("dake", "先生にほめていただいて、うれしかった。");
         miss("masenka-mashou", "手伝ってくれませんか。");
         // Both statement te-kureru and request itadakemasenka in one text.
         let both = "友達が手伝ってくれました。でも、もう一度手伝ってくれませんか。";
@@ -12568,7 +12574,4 @@ mod tests {
             );
         }
     }
-
-
-
 }

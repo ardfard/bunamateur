@@ -919,16 +919,26 @@ fn is_missing_potential_request(
     targets: &[String],
     raw_primary: &str,
 ) -> bool {
-    if !target_is_any_request(targets, raw_primary) {
-        return false;
-    }
     let missing_itadake = (norm_in.contains("いただきませんか") || norm_in.contains("頂きませんか"))
         && !norm_in.contains("いただけませんか")
         && !norm_in.contains("頂けませんか");
     let missing_morae = (norm_in.contains("もらいませんか") || norm_in.contains("貰いませんか"))
         && !norm_in.contains("もらえませんか")
         && !norm_in.contains("貰えませんか");
-    missing_itadake || missing_morae
+    if !(missing_itadake || missing_morae) {
+        return false;
+    }
+    if target_is_any_request(targets, raw_primary) {
+        return true;
+    }
+    // Casual てくれる？ / てくれない？ normalize by stripping ？. Prefer can-form over
+    // the Morau→Kureru direction hint when the blank is that casual くれる shape.
+    targets.iter().any(|t| {
+        let core = strip_request_te_prefix(t);
+        matches!(core, "くれる" | "くれない" | "呉れる" | "呉れない")
+            && !t.contains("ます")
+            && !t.contains("ません")
+    })
 }
 
 fn is_ageru_request_error(norm_in: &str, targets: &[String], raw_primary: &str) -> bool {
@@ -1257,6 +1267,9 @@ fn try_temoratte_arigatou_near_miss(
     if !wants {
         return None;
     }
+    if !part2_near_miss_hosts_compatible(norm_in, targets) {
+        return None;
+    }
     if norm_in.contains("てもらってありがとう")
         || norm_in.contains("て貰ってありがとう")
         || norm_in.contains("ていただいてありがとう")
@@ -1293,8 +1306,27 @@ fn strip_part2_chunk_host(s: &str) -> Option<&str> {
             }
         }
     }
-    // Request ladder suffixes (longest first).
+    // Thanks / request ladder suffixes (longest first).
     for suf in [
+        "てくれてありがとうございました",
+        "でくれてありがとうございました",
+        "て呉れてありがとうございました",
+        "てくださってありがとうございました",
+        "て下さってありがとうございました",
+        "てくれてありがとうございます",
+        "でくれてありがとうございます",
+        "て呉れてありがとうございます",
+        "てくださってありがとうございます",
+        "て下さってありがとうございます",
+        "てもらってありがとう",
+        "て貰ってありがとう",
+        "ていただいてありがとう",
+        "て頂いてありがとう",
+        "てくれてありがとう",
+        "でくれてありがとう",
+        "て呉れてありがとう",
+        "てくださってありがとう",
+        "て下さってありがとう",
         "ていただけませんか",
         "でいただけませんか",
         "てくださいませんか",
@@ -1342,6 +1374,12 @@ fn part2_te_de_polarity(s: &str) -> Option<char> {
     s.chars().find(|&ch| ch == 'て' || ch == 'で')
 }
 
+/// 来る hosts: て-form き / ないで-form こ / kanji 来 are the same verb.
+fn kuru_hosts_compatible(a: &str, b: &str) -> bool {
+    const KURU: &[&str] = &["来", "き", "こ"];
+    KURU.contains(&a) && KURU.contains(&b)
+}
+
 /// Near-misses require the same verb host (and て/で polarity on ending blanks).
 fn part2_near_miss_hosts_compatible(norm_in: &str, targets: &[String]) -> bool {
     let Some(in_host) = strip_part2_chunk_host(norm_in) else {
@@ -1364,7 +1402,10 @@ fn part2_near_miss_hosts_compatible(norm_in: &str, targets: &[String]) -> bool {
             }
             return true;
         }
-        if in_host == t_host || tehoshii_tai_hosts_related(t_host, in_host) {
+        if in_host == t_host
+            || tehoshii_tai_hosts_related(t_host, in_host)
+            || kuru_hosts_compatible(in_host, t_host)
+        {
             return true;
         }
     }
@@ -1450,6 +1491,10 @@ fn try_thanks_register_near_miss(
     }
     // Direction / conjugation mistakes are structural Incorrect — not register.
     if is_kure_arigatou_error(norm_in, targets) {
+        return None;
+    }
+    // Ending blank てくれて… rejects a repeated verb host (来てくれて… after 来[).
+    if !part2_near_miss_hosts_compatible(norm_in, targets) {
         return None;
     }
 
@@ -1807,20 +1852,24 @@ mod tests {
 
     #[test]
     fn round3_missing_potential_on_casual() {
-        assert_eq!(
-            unit12_direction_hint_raw(
-                "てもらいませんか",
-                &["てくれる".into()],
-                "(casual)",
-                "てくれる？",
-            ),
-            Some("use the can-form: いただけませんか / もらえませんか")
-        );
-        assert!(is_missing_potential_request(
-            "てもらいませんか",
-            &["てくれる".into()],
-            "てくれる？"
-        ));
+        for input in ["てもらいませんか", "ていただきませんか"] {
+            assert_eq!(
+                unit12_direction_hint_raw(
+                    input,
+                    &["てくれる".into()],
+                    "(casual)",
+                    "てくれる？",
+                ),
+                Some("use the can-form: いただけませんか / もらえませんか"),
+                "{input}"
+            );
+            // ？ stripped from normalized primary — still prefer can-form over direction.
+            assert_eq!(
+                unit12_direction_hint(input, &["てくれる".into()], "(casual, to a friend)"),
+                Some("use the can-form: いただけませんか / もらえませんか"),
+                "no-raw {input}"
+            );
+        }
     }
 
     #[test]

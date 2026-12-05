@@ -10529,6 +10529,54 @@ mod tests {
     }
 
     #[test]
+    fn test_unit12_round4_kuru_host_canform_thanks() {
+        // P0: 来る host fold — kana きてほしくない on 来ないでほしい.
+        for input in ["きてほしくない", "きて欲しくない", "来てほしくない", "来て欲しくない"] {
+            let h = almost_seed("te-hoshii", "来ないでほしい", input, "synonym");
+            assert!(h.contains("ないでほしい"), "{input} → {h}");
+        }
+        // Wrong verb still Incorrect.
+        assert_seed_incorrect("te-hoshii", "言わないでほしい", &["来てほしくない", "きてほしくない"]);
+
+        // Nit: can-form on both casual request cards (not direction くれる).
+        for answer in ["てくれる？", "てくれない？"] {
+            for input in ["ていただきませんか", "てもらいませんか"] {
+                assert_unit12_incorrect_with_hint(
+                    "itadakemasenka",
+                    answer,
+                    input,
+                    "use the can-form: いただけませんか / もらえませんか",
+                );
+            }
+        }
+
+        // Nit: verb repeated into ending thanks blank → Incorrect.
+        assert_eq!(
+            grade_seed_card(
+                "te-yokatta",
+                "てくれてありがとうございました",
+                "来てくれて、ありがとう"
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_seed_card(
+                "te-yokatta",
+                "てくれてありがとうございました",
+                "来てくれてありがとう"
+            ),
+            GradeOutcome::Incorrect
+        );
+        // Plain thanks without repeated host still register AlmostRight.
+        almost_seed(
+            "te-yokatta",
+            "てくれてありがとうございました",
+            "てくれてありがとう",
+            "register",
+        );
+    }
+
+    #[test]
     fn test_unit12_multibyte_emoji_inputs_never_panic() {
         let junk = [
             "😀",
