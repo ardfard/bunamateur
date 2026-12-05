@@ -2392,6 +2392,95 @@
           "correct": "いわないでほしい"
         }
       ]
+    },
+    {
+      "label": "Unit 13 volitional formation: ×行きよう / ×食べおう / ×しろう / ×きよう (来る) / ×こようう / ×来おう / ×行こうう — host-checked against the real volitional cards.",
+      "pairs": [
+        {
+          "wrong": "行きよう",
+          "correct": "行こう"
+        },
+        {
+          "wrong": "いきよう",
+          "correct": "いこう"
+        },
+        {
+          "wrong": "行こうう",
+          "correct": "行こう"
+        },
+        {
+          "wrong": "いこうう",
+          "correct": "いこう"
+        },
+        {
+          "wrong": "食べおう",
+          "correct": "食べよう"
+        },
+        {
+          "wrong": "たべおう",
+          "correct": "たべよう"
+        },
+        {
+          "wrong": "しろう",
+          "correct": "しよう"
+        },
+        {
+          "wrong": "きよう",
+          "correct": "こよう"
+        },
+        {
+          "wrong": "きよう",
+          "correct": "来よう"
+        },
+        {
+          "wrong": "来おう",
+          "correct": "来よう"
+        },
+        {
+          "wrong": "来おう",
+          "correct": "こよう"
+        },
+        {
+          "wrong": "こようう",
+          "correct": "こよう"
+        },
+        {
+          "wrong": "こようう",
+          "correct": "来よう"
+        },
+        {
+          "wrong": "来ようう",
+          "correct": "来よう"
+        },
+        {
+          "wrong": "食べようう",
+          "correct": "食べよう"
+        },
+        {
+          "wrong": "たべようう",
+          "correct": "たべよう"
+        },
+        {
+          "wrong": "しようう",
+          "correct": "しよう"
+        },
+        {
+          "wrong": "買おうう",
+          "correct": "買おう"
+        },
+        {
+          "wrong": "かおうう",
+          "correct": "かおう"
+        },
+        {
+          "wrong": "起きおう",
+          "correct": "起きよう"
+        },
+        {
+          "wrong": "おきおう",
+          "correct": "おきよう"
+        }
+      ]
     }
   ]
 }

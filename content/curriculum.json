@@ -1491,10 +1491,10 @@
           "prerequisites": [
             "plain-nonpast"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 100
         },
         {
@@ -1505,10 +1505,10 @@
             "volitional",
             "to-omou"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 101
         },
         {
@@ -1557,10 +1557,10 @@
           "prerequisites": [
             "noun-modifier"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 105
         },
         {
@@ -1586,10 +1586,10 @@
             "you-to-omou",
             "yotei"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 107
         },
         {
@@ -3261,7 +3261,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 140,
+    "seed_slug_count": 144,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3275,6 +3275,7 @@
       "beki-da",
       "casual-speech",
       "contrast-giving",
+      "contrast-intention",
       "contrast-kara-node",
       "contrast-mae-ato-tekara",
       "contrast-ni-de",
@@ -3387,6 +3388,7 @@
       "toki",
       "tsumori",
       "uchi-ni",
+      "volitional",
       "wa-topic",
       "wake-dewa-nai",
       "wake-niwa-ikanai",
@@ -3396,9 +3398,11 @@
       "yasui-nikui",
       "yo-ne",
       "yori-hou-ga",
+      "yotei",
       "you-da",
       "you-ni-naru",
-      "you-ni-suru"
+      "you-ni-suru",
+      "you-to-omou"
     ],
     "seeded_in_sketch": [
       "mono-no",

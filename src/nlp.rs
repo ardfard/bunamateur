@@ -857,6 +857,18 @@ pub fn match_pattern_against_analysis(
         return match_hoshii_thing(cleaned, tokens);
     }
 
+    // Unit 13: volitional / (よ)うと思う / 予定 — before generic substring / reading matches.
+    if VOLITIONAL_PATTERNS.contains(&cleaned) || VOLITIONAL_PATTERNS.contains(&pat_norm.as_str()) {
+        return match_volitional_plain(tokens);
+    }
+    if YOU_TO_OMOU_PATTERNS.contains(&cleaned) || YOU_TO_OMOU_PATTERNS.contains(&pat_norm.as_str())
+    {
+        return match_you_to_omou(cleaned, tokens);
+    }
+    if YOTEI_PATTERNS.contains(&cleaned) || YOTEI_PATTERNS.contains(&pat_norm.as_str()) {
+        return match_yotei(cleaned, tokens);
+    }
+
     // Unit 9 すぎる: excess auxiliary (verb/adj + すぎ) — not clock すぎ (三時すぎ) and
     // not bare motion 過ぎる ("pass by") without a host stem.
     if matches!(
@@ -2196,6 +2208,57 @@ const TE_YOKATTA_PATTERNS: &[&str] = &[
 
 /// Seed `match_patterns` for thing-want `hoshii` (Nがほしい) — not V-てほしい.
 const HOSHII_THING_PATTERNS: &[&str] = &["がほしい", "ほしくない", "ほしかった", "が欲しい"];
+
+/// Seed `match_patterns` for Unit 13 plain volitional (not ましょう / ようだ / ように / ようと思う).
+const VOLITIONAL_PATTERNS: &[&str] = &[
+    "行こう",
+    "食べよう",
+    "しよう",
+    "来よう",
+    "こよう",
+    "起きよう",
+    "買おう",
+    "飲もう",
+    "話そう",
+    "泳ごう",
+    "帰ろう",
+    "読もう",
+    "書こう",
+    "聞こう",
+    "待とう",
+    "遊ぼう",
+    "できよう",
+    "立とう",
+    "走ろう",
+    "思おう",
+];
+
+/// Seed `match_patterns` for Unit 13 〜(よ)うと思う.
+const YOU_TO_OMOU_PATTERNS: &[&str] = &[
+    "ようと思います",
+    "ようと思う",
+    "おうと思います",
+    "おうと思う",
+    "ようと思っています",
+    "ようと思っている",
+    "おうと思っています",
+    "おうと思っている",
+    "ようと思いました",
+    "ようと思った",
+    "おうと思いました",
+    "おうと思った",
+];
+
+/// Seed `match_patterns` for Unit 13 予定.
+const YOTEI_PATTERNS: &[&str] = &[
+    "予定です",
+    "予定だ",
+    "の予定",
+    "予定があります",
+    "予定がある",
+    "予定でした",
+    "予定だった",
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -4140,6 +4203,189 @@ fn request_ladder_before_masenka(tokens: &[AnalyzedToken], idx: usize) -> bool {
         || joined.contains("て頂")
         || joined.contains("て貰")
         || joined.contains("てくださ")
+}
+
+fn token_has_volitional_gloss(tok: &AnalyzedToken) -> bool {
+    tok.glosses.iter().any(|g| g == "(volitional)")
+}
+
+fn token_has_polite_volitional_gloss(tok: &AnalyzedToken) -> bool {
+    tok.glosses.iter().any(|g| g == "(polite-volitional)")
+}
+
+fn is_omou_lemma(tok: &AnalyzedToken) -> bool {
+    matches!(tok.lemma.as_str(), "思う" | "おもう")
+        || tok.surface.starts_with("思")
+        || tok.surface.starts_with("おも")
+}
+
+/// Plain volitional verb — not ましょう, not before と思う, not ようだ/ように debris.
+fn match_volitional_plain(tokens: &[AnalyzedToken]) -> Option<String> {
+    for (idx, tok) in tokens.iter().enumerate() {
+        if tok.pos != "verb" || !token_has_volitional_gloss(tok) {
+            continue;
+        }
+        if token_has_polite_volitional_gloss(tok) {
+            continue;
+        }
+        // 行こうと思う belongs to you-to-omou, not bare volitional.
+        if tokens.get(idx + 1).is_some_and(|n| n.surface == "と")
+            && tokens.get(idx + 2).is_some_and(is_omou_lemma)
+        {
+            continue;
+        }
+        return Some(tok.surface.clone());
+    }
+    None
+}
+
+fn omou_tail_matches_pattern(pat: &str, tokens: &[AnalyzedToken], omou_idx: usize) -> bool {
+    let want_prog = pat.contains("ている") || pat.contains("ています");
+    let want_past = pat.contains("た") && !want_prog;
+    let want_polite = pat.contains("ます") || pat.contains("ました");
+    let tok = &tokens[omou_idx];
+    let surf = tok.surface.as_str();
+    let next = tokens.get(omou_idx + 1).map(|t| t.surface.as_str());
+
+    if want_prog {
+        // 思って + います / いる, or surface 思っている
+        if surf.contains("って") || surf.ends_with("って") {
+            return next.is_some_and(|n| {
+                n.starts_with("い") || n == "る" || n.starts_with("ます") || n.starts_with("る")
+            }) || surf.contains("いる")
+                || surf.contains("います");
+        }
+        return surf.contains("ている") || surf.contains("ています") || surf.contains("てる");
+    }
+    if want_past {
+        return surf.contains("った")
+            || surf.contains("いました")
+            || next.is_some_and(|n| n.contains("ました") || n == "た");
+    }
+    if want_polite {
+        return surf.ends_with("ます")
+            || surf.ends_with("います")
+            || next.is_some_and(|n| n.starts_with("ます"));
+    }
+    // Plain 思う
+    surf == "思う"
+        || surf == "おもう"
+        || (surf.starts_with("思") && !surf.contains("って") && !surf.contains("った"))
+}
+
+/// Volitional + と思う / 思います / 思っている …
+fn match_you_to_omou(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
+    let want_ou = cleaned.starts_with("おう");
+    let want_you = cleaned.starts_with("よう");
+    for (idx, tok) in tokens.iter().enumerate() {
+        if tok.pos != "verb" || !token_has_volitional_gloss(tok) {
+            continue;
+        }
+        let vol = tok.surface.as_str();
+        let ends_ou = vol.ends_with("おう")
+            || (vol.ends_with('う')
+                && vol
+                    .chars()
+                    .nth_back(1)
+                    .is_some_and(|c| matches!(c, 'お' | 'こ' | 'ご' | 'そ' | 'と' | 'の' | 'ぼ' | 'も' | 'ろ')));
+        let ends_you = vol.ends_with("よう");
+        if want_ou && !ends_ou {
+            continue;
+        }
+        if want_you && !ends_you {
+            continue;
+        }
+        if tokens.get(idx + 1).is_none_or(|n| n.surface != "と") {
+            continue;
+        }
+        let Some(omou_idx) = (idx + 2..tokens.len()).find(|&j| is_omou_lemma(&tokens[j])) else {
+            continue;
+        };
+        if !omou_tail_matches_pattern(cleaned, tokens, omou_idx) {
+            // Still accept if pattern is a broad ようと思う / おうと思う family.
+            if !(cleaned.ends_with("と思う")
+                || cleaned.ends_with("と思います")
+                || cleaned.ends_with("と思っている")
+                || cleaned.ends_with("と思っています")
+                || cleaned.ends_with("と思った")
+                || cleaned.ends_with("と思いました"))
+            {
+                continue;
+            }
+        }
+        let mut hit = vol.to_string();
+        hit.push('と');
+        for t in &tokens[omou_idx..] {
+            if t.pos == "punctuation" {
+                break;
+            }
+            hit.push_str(&t.surface);
+            // Stop after a complete 思う chunk.
+            if hit.ends_with("思います")
+                || hit.ends_with("思う")
+                || hit.ends_with("思っています")
+                || hit.ends_with("思っている")
+                || hit.ends_with("思った")
+                || hit.ends_with("思いました")
+                || hit.ends_with("おもいます")
+                || hit.ends_with("おもう")
+            {
+                break;
+            }
+            if hit.chars().count() > vol.chars().count() + 12 {
+                break;
+            }
+        }
+        return Some(hit);
+    }
+    None
+}
+
+/// 予定だ / です / の予定 / 予定がある — require the 予定 noun; skip bare よてい readings elsewhere.
+fn match_yotei(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
+    for (idx, tok) in tokens.iter().enumerate() {
+        let is_yotei = tok.surface == "予定"
+            || tok.lemma == "予定"
+            || tok.surface == "よてい"
+            || tok.reading == "よてい";
+        if !is_yotei {
+            continue;
+        }
+        if cleaned == "の予定" {
+            if idx > 0 && tokens[idx - 1].surface == "の" {
+                return Some("の予定".into());
+            }
+            continue;
+        }
+        if cleaned.contains("がある") || cleaned.contains("があります") {
+            // 予定 + が + ある/あります
+            if tokens.get(idx + 1).is_some_and(|n| n.surface == "が")
+                && tokens.get(idx + 2).is_some_and(|n| {
+                    matches!(n.lemma.as_str(), "ある")
+                        || matches!(n.surface.as_str(), "ある" | "あります" | "あった" | "ありました")
+                })
+            {
+                let mut hit = tok.surface.clone();
+                hit.push('が');
+                hit.push_str(&tokens[idx + 2].surface);
+                return Some(hit);
+            }
+            continue;
+        }
+        // 予定だ / です / だった / でした
+        let next = tokens.get(idx + 1).map(|t| t.surface.as_str());
+        let ok = match cleaned {
+            "予定だ" => next == Some("だ"),
+            "予定です" => next == Some("です"),
+            "予定だった" => next == Some("だった"),
+            "予定でした" => next == Some("でした"),
+            _ => next.is_some_and(|n| matches!(n, "だ" | "です" | "だった" | "でした")),
+        };
+        if ok {
+            return Some(format!("{}{}", tok.surface, next.unwrap_or("")));
+        }
+    }
+    None
 }
 
 fn match_te_hoshii(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
@@ -11551,6 +11797,10 @@ mod tests {
         unit11_slug_hits(wk, slug, text)
     }
 
+    fn unit13_slug_hits(wk: &WkSubjectLookup, slug: &str, text: &str) -> Option<String> {
+        unit11_slug_hits(wk, slug, text)
+    }
+
 
     #[test]
     fn unit12_reader_matchers_giving_receiving_favors() {
@@ -11985,6 +12235,90 @@ mod tests {
         }
     }
 
+
+    #[test]
+    fn unit13_reader_matchers_volitional_you_to_omou_yotei() {
+        let wk = WkSubjectLookup::default();
+        let hit = |slug: &str, text: &str| {
+            assert!(
+                unit13_slug_hits(&wk, slug, text).is_some(),
+                "expected `{slug}` to tag `{text}` (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let miss = |slug: &str, text: &str| {
+            let got = unit13_slug_hits(&wk, slug, text);
+            assert!(
+                got.is_none(),
+                "expected `{slug}` NOT to tag `{text}`, matched {got:?} (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+
+        // volitional hits
+        for text in [
+            "行こう。",
+            "食べよう。",
+            "しよう。",
+            "来よう。",
+            "こよう。",
+            "起きよう。",
+            "買おう。",
+            "😀行こう。",
+            "😀起きよう。",
+        ] {
+            hit("volitional", text);
+        }
+        // must NOT tag ましょう / ようだ / ように / ようと思う
+        for text in [
+            "行きましょう。",
+            "雨のようだ。",
+            "忘れないように。",
+            "先生のように話しません。",
+            "行こうと思います。",
+            "買おうと思っています。",
+        ] {
+            miss("volitional", text);
+        }
+
+        // you-to-omou hits
+        for text in [
+            "行こうと思います。",
+            "食べようと思う。",
+            "買おうと思っています。",
+            "しようと思った。",
+            "😀行こうと思います。",
+        ] {
+            hit("you-to-omou", text);
+        }
+        // prediction / bare と思う — not you-to-omou
+        for text in ["行くと思う。", "行くと思います。", "雨だと思います。"] {
+            miss("you-to-omou", text);
+        }
+        // bare volitional without と思う stays on volitional
+        hit("volitional", "行こう。");
+        miss("you-to-omou", "行こう。");
+
+        // yotei
+        for text in [
+            "行く予定です。",
+            "会議の予定だ。",
+            "予定があります。",
+            "予定がある。",
+            "😀行く予定です。",
+        ] {
+            hit("yotei", text);
+        }
+        miss("yotei", "予定がない。");
+    }
 
     #[test]
     fn unit11_reader_matchers_disambiguate_potential_sou_shi_and_you_ni_naru() {

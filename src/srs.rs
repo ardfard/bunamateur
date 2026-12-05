@@ -8,6 +8,8 @@ mod unit12;
 use unit12::{is_unit12_structural_error_raw, try_unit12_near_miss_raw};
 #[cfg(test)]
 use unit12::{is_unit12_structural_error, unit12_direction_hint_raw};
+mod unit13;
+use unit13::{is_unit13_structural_error, try_unit13_near_miss};
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
 pub const MAX_NEAR_MISS_RETRIES: u32 = 2;
@@ -49,6 +51,7 @@ const KANJI_TO_KANA: &[(&str, &str)] = &[
     ("訳", "わけ"),
     ("関", "かか"),
     ("誰", "だれ"),
+    ("予定", "よてい"),
 ];
 
 /// Particles / grammatical morphemes — a 1-char edit involving these is not a "typo".
@@ -443,6 +446,13 @@ pub(super) const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("ないほうがいいです", "ないほうがいい"),
     ("つもりです", "つもりだ"),
     ("つもりでした", "つもりだった"),
+    // Unit 13 intention / schedule register
+    ("予定です", "予定だ"),
+    ("予定でした", "予定だった"),
+    ("予定があります", "予定がある"),
+    ("予定がありました", "予定があった"),
+    ("行こうと思います", "行こうと思う"),
+    ("行こうと思っています", "行こうと思っている"),
     ("はずです", "はずだ"),
     ("はずでした", "はずだった"),
     ("はずがありません", "はずがない"),
@@ -4107,6 +4117,11 @@ pub fn grade_answer(user_input: &str, primary: &str, alts: &[String], _hint: &st
         return GradeOutcome::AlmostRight { hint, category };
     }
 
+    // 0a3. Unit 13 volitional / (よ)うと思う / 予定 near-misses (register, prediction).
+    if let Some((hint, category)) = try_unit13_near_miss(&norm_in, &targets, _hint) {
+        return GradeOutcome::AlmostRight { hint, category };
+    }
+
     // 0b. Unit 9 obligation / なくてもいい / でしょ synonym transforms (after known_incorrect)
     if let Some(outcome) = try_unit9_obligation_synonym(&norm_in, &targets) {
         return outcome;
@@ -4137,6 +4152,7 @@ pub fn grade_answer(user_input: &str, primary: &str, alts: &[String], _hint: &st
         || is_unit10_stem_boundary_error(&norm_in, &targets)
         || is_unit11_structural_error(&norm_in, &targets, _hint)
         || is_unit12_structural_error_raw(&norm_in, &targets, _hint, primary)
+        || is_unit13_structural_error(&norm_in, &targets, _hint)
     {
         return GradeOutcome::Incorrect;
     }
@@ -4452,7 +4468,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 536);
+        assert_eq!(known_incorrect_pairs().len(), 557);
     }
 
     #[test]
@@ -10630,6 +10646,19 @@ mod tests {
             "言わないでほしい",
             &["来てほしくない", "きてほしくない", "こてほしくない"],
         );
+        // Host-boundary: き inside 起きる / できる must not be graded as ×きないで.
+        almost_direct(
+            "起きないでほしい",
+            "(want someone to)",
+            "起きないでほしいです",
+            "register",
+        );
+        almost_direct(
+            "できないでほしくない",
+            "(want someone to)",
+            "できないでほしくないです",
+            "register",
+        );
     }
 
     #[test]
@@ -10678,5 +10707,171 @@ mod tests {
             let _ = grade_answer("あげました", target, &[], "(I gave)");
             let _ = grade_answer("🎁あげります", target, &[], "(I gave)");
         }
+    }
+
+    // -----------------------------------------------------------------------
+    // Unit 13: volitional / (よ)うと思う / 予定 / contrast-intention
+    // -----------------------------------------------------------------------
+
+    #[test]
+    fn test_unit13_volitional_correct_forms_stay_correct() {
+        assert_seed_correct("volitional", "行こう", &["行こう", "いこう"]);
+        assert_seed_correct("volitional", "食べよう", &["食べよう", "たべよう"]);
+        assert_seed_correct("volitional", "しよう", &["しよう"]);
+        assert_seed_correct("volitional", "来よう", &["来よう", "こよう"]);
+        assert_seed_correct("volitional", "起きよう", &["起きよう", "おきよう"]);
+        assert_seed_correct("volitional", "買おう", &["買おう", "かおう"]);
+        assert_seed_correct("volitional", "できよう", &["できよう"]);
+        // 起きよう must never be graded as ×きよう Incorrect
+        assert!(matches!(
+            grade_seed_card("volitional", "起きよう", "起きよう"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_seed_card("volitional", "起きよう", "おきよう"),
+            GradeOutcome::Correct { .. }
+        ));
+    }
+
+    #[test]
+    fn test_unit13_volitional_formation_hard_incorrect() {
+        assert_seed_incorrect("volitional", "行こう", &["行きよう", "いきよう", "行こうう", "いこうう"]);
+        assert_seed_incorrect("volitional", "食べよう", &["食べおう", "たべおう", "食べようう"]);
+        assert_seed_incorrect("volitional", "しよう", &["しろう", "しようう"]);
+        assert_seed_incorrect("volitional", "来よう", &["きよう", "来おう", "こようう", "来ようう"]);
+        assert_seed_incorrect("volitional", "買おう", &["買おうう", "かおうう"]);
+        // 起きよう stays Correct; ×起きおう is formation Incorrect. Bare きよう is a
+        // typo near-miss vs おきよう — not the 来る ×きよう structural path.
+        assert_seed_incorrect("volitional", "起きよう", &["起きおう"]);
+        assert!(matches!(
+            grade_seed_card("volitional", "起きよう", "起きよう"),
+            GradeOutcome::Correct { .. }
+        ));
+    }
+
+    #[test]
+    fn test_unit13_volitional_mashou_register_almost_right() {
+        almost_seed("volitional", "行こう", "行きましょう", "register");
+        almost_seed("volitional", "食べよう", "食べましょう", "register");
+        almost_seed("volitional", "しよう", "しましょう", "register");
+    }
+
+    #[test]
+    fn test_unit13_you_to_omou_correct_and_prediction_near_miss() {
+        assert_seed_correct(
+            "you-to-omou",
+            "行こうと思います",
+            &["行こうと思います", "いこうと思います", "行こうとおもいます"],
+        );
+        assert_seed_correct(
+            "you-to-omou",
+            "買おうと思っています",
+            &["買おうと思っています", "かおうと思っています"],
+        );
+        assert_seed_correct(
+            "you-to-omou",
+            "来ようと思います",
+            &["来ようと思います", "こようと思います"],
+        );
+        // Prediction 行くと思う → AlmostRight, not Incorrect
+        let h = almost_seed(
+            "you-to-omou",
+            "行こうと思います",
+            "行くと思います",
+            "synonym",
+        );
+        assert!(
+            h.contains("prediction") || h.contains("行こう") || h.contains("volitional"),
+            "hint should explain prediction vs intention: {h}"
+        );
+        almost_seed(
+            "you-to-omou",
+            "行こうと思います",
+            "行くと思う",
+            "synonym",
+        );
+        // ましょうと思う is odd → Incorrect
+        assert_seed_incorrect(
+            "you-to-omou",
+            "行こうと思います",
+            &["行きましょうと思います", "行きましょうと思う"],
+        );
+        // Register / aspect
+        almost_seed(
+            "you-to-omou",
+            "行こうと思います",
+            "行こうと思う",
+            "register",
+        );
+        almost_seed(
+            "you-to-omou",
+            "しようと思っています",
+            "しようと思います",
+            "tense",
+        );
+    }
+
+    #[test]
+    fn test_unit13_yotei_correct_and_register() {
+        assert_seed_correct(
+            "yotei",
+            "行く予定です",
+            &["行く予定です", "いく予定です", "いくよていです"],
+        );
+        assert_seed_correct(
+            "yotei",
+            "の予定です",
+            &["の予定です", "のよていです"],
+        );
+        assert_seed_correct(
+            "yotei",
+            "予定があります",
+            &["予定があります", "よていがあります"],
+        );
+        almost_seed("yotei", "行く予定です", "行く予定だ", "register");
+        almost_seed("yotei", "予定があります", "予定がある", "register");
+    }
+
+    #[test]
+    fn test_unit13_contrast_intention_cued_answers() {
+        assert_seed_correct(
+            "contrast-intention",
+            "つもりです",
+            &["つもりです"],
+        );
+        assert_seed_correct(
+            "contrast-intention",
+            "行こうと思います",
+            &["行こうと思います", "いこうと思います"],
+        );
+        assert_seed_correct(
+            "contrast-intention",
+            "予定です",
+            &["予定です", "よていです"],
+        );
+    }
+
+    #[test]
+    fn test_unit13_emoji_prefixed_grading_safe() {
+        for input in [
+            "😀行こう",
+            "😀行きよう",
+            "😀きよう",
+            "😀行こうと思います",
+            "😀行くと思います",
+            "😀予定です",
+        ] {
+            let _ = grade_seed_card("volitional", "行こう", input);
+            let _ = grade_seed_card("volitional", "来よう", input);
+            let _ = grade_seed_card("volitional", "起きよう", input);
+            let _ = grade_seed_card("you-to-omou", "行こうと思います", input);
+            let _ = grade_seed_card("yotei", "行く予定です", input);
+        }
+        // Emoji-prefixed Correct still works after normalize strips? emoji remains —
+        // not Correct unless exact; just must not panic / must not false Correct on junk.
+        assert!(!matches!(
+            grade_seed_card("volitional", "行こう", "😀"),
+            GradeOutcome::Correct { .. }
+        ));
     }
 }

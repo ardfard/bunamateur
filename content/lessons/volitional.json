@@ -51,13 +51,13 @@
       "example_en": "Let's head home already. I'll go to bed early today."
     },
     {
-      "label": "[五段|ごだん] formation",
+      "label": "五段 formation",
       "body": "う-row ending → matching お-row + う.",
       "example_ruby": "[飲|の]もう / [行|い]こう / [買|か]おう / [読|よ]もう。",
       "example_en": "Let's drink / go / buy / read."
     },
     {
-      "label": "[一段|いちだん] and irregular",
+      "label": "一段 and irregular",
       "body": "る→よう; する→しよう; [来|く]る→こよう.",
       "example_ruby": "[食|た]べよう / しよう / [来|こ]よう。",
       "example_en": "Let's eat / do it / come."

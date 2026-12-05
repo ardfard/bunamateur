@@ -125,12 +125,12 @@ UNITS: list[dict] = [
     ["te-yokatta", "〜てよかった / 〜てくれてありがとう", "Relief, and thanks for an action", "te-kureru", "keep"],
   ], "contrasts": ["contrast-giving: あげる vs くれる vs もらう (viewpoint)"], "dojo": "", "reading": "Thank-you note after a homestay" },
   { "n": 13, "level": "N4", "title": "Intentions and decisions", "goal": "Plans, decisions, and questions inside sentences.", "points": [
-    ["volitional", "Volitional 〜よう / 〜おう", "Let's, in plain speech", "plain-nonpast", "new"],
-    ["you-to-omou", "〜(よ)うと思う", "Thinking of doing", "volitional,to-omou", "new"],
+    ["volitional", "Volitional 〜よう / 〜おう", "Let's, in plain speech", "plain-nonpast", "keep"],
+    ["you-to-omou", "〜(よ)うと思う", "Thinking of doing", "volitional,to-omou", "keep"],
     ["te-oku", "〜ておく", "Doing in advance; leaving as is", "te-form", "keep"],
     ["koto-ni-suru", "〜ことにする", "Deciding to do", "plain-nonpast", "keep"],
     ["koto-ni-naru", "〜ことになる", "It has been decided; it turns out", "koto-ni-suru", "keep:N3→N4"],
-    ["yotei", "〜予定だ", "Scheduled plans", "noun-modifier", "new"],
+    ["yotei", "〜予定だ", "Scheduled plans", "noun-modifier", "keep"],
     ["kadouka", "〜か / 〜かどうか", "Questions inside sentences: 何時か分からない", "ka-question,plain-past", "new"],
   ], "contrasts": ["contrast-intention: つもり vs (よ)うと思う vs 予定", "contrast-koto-ni-suru-naru: ことにする vs ことになる"], "dojo": "Volitional form", "reading": "An email about weekend plans" },
   { "n": 14, "level": "N4", "title": "Conditions", "goal": "The four conditionals, regret, hope and even-if.", "points": [
@@ -263,6 +263,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-wa-ga-2": "keep",
     "contrast-shika-dake": "keep",
     "contrast-giving": "keep",
+    "contrast-intention": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.
