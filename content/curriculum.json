@@ -1665,10 +1665,10 @@
             "ba-conditional",
             "tara-conditional"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 112
         },
         {
@@ -1678,10 +1678,10 @@
           "prerequisites": [
             "tara-conditional"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 113
         },
         {
@@ -1704,10 +1704,10 @@
           "prerequisites": [
             "ba-conditional"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 115
         },
         {
@@ -1717,10 +1717,10 @@
           "prerequisites": [
             "to-conditional"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 116
         },
         {
@@ -1730,10 +1730,10 @@
           "prerequisites": [
             "te-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 117
         },
         {
@@ -1744,10 +1744,10 @@
             "plain-past",
             "no-noun-link"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 118
         },
         {
@@ -3261,7 +3261,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 148,
+    "seed_slug_count": 154,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3271,6 +3271,9 @@
       "aru-iru",
       "ato-de",
       "ba-conditional",
+      "ba-ii",
+      "ba-yokatta",
+      "baai-wa",
       "bakari",
       "beki-da",
       "casual-speech",
@@ -3367,6 +3370,7 @@
       "tai",
       "tame-ni",
       "tara-conditional",
+      "tara-dou",
       "tari-tari",
       "te-ageru-morau",
       "te-form",
@@ -3376,6 +3380,7 @@
       "te-kudasai",
       "te-kureru",
       "te-miru",
+      "te-mo-even-if",
       "te-mo-ii",
       "te-oku",
       "te-shimau",
@@ -3383,6 +3388,7 @@
       "te-yokatta",
       "to-and",
       "to-conditional",
+      "to-ii",
       "to-itte-ita",
       "to-iu-koto-da",
       "to-omou",

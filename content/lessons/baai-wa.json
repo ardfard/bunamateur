@@ -31,7 +31,7 @@
     ],
     "note": "Nouns need の: [雨|あめ]の[場合|ばあい]は, not ×[雨|あめ][場合|ばあい]は. Verbs take plain + [場合|ばあい]は ([遅|おく]れる[場合|ばあい]は), not ×[遅|おく]れるの[場合|ばあい]は. [場合|ばあい]に also appears; this lesson focuses on [場合|ばあい]は."
   },
-  "explanation": "[場合|ばあい]は sets up a case for what to do next: [遅|おく]れる[場合|ばあい]は[電話|でんわ]してください = \"If you will be late, please call.\" Verb hosts stay plain (dictionary, た, or ない). Noun hosts need の: [雨|あめ]の[場合|ばあい]はピクニックを[キャンセル]します. It often pairs with instructions and plans, overlapping with たら but sounding a bit more formal or procedural. Do not stack の after a verb (×[遅|おく]れるの[場合|ばあい]は) or drop の after a noun (×[雨|あめ][場合|ばあい]は).",
+  "explanation": "[場合|ばあい]は sets up a case for what to do next: [遅|おく]れる[場合|ばあい]は[電話|でんわ]してください = \"If you will be late, please call.\" Verb hosts stay plain (dictionary, た, or ない). Noun hosts need の: [雨|あめ]の[場合|ばあい]はピクニックをキャンセルします. It often pairs with instructions and plans, overlapping with たら but sounding a bit more formal or procedural. Do not stack の after a verb (×[遅|おく]れるの[場合|ばあい]は) or drop の after a noun (×[雨|あめ][場合|ばあい]は).",
   "senses": [
     {
       "label": "Verb + 場合は",
@@ -42,7 +42,7 @@
     {
       "label": "Noun + の場合は",
       "body": "Nouns need の before [場合|ばあい]は.",
-      "example_ruby": "[雨|あめ]の[場合|ばあい]は、ピクニックを[キャンセル]します。",
+      "example_ruby": "[雨|あめ]の[場合|ばあい]は、ピクニックをキャンセルします。",
       "example_en": "In case of rain, we will cancel the picnic."
     },
     {
@@ -61,8 +61,8 @@
   "register_context": "[場合|ばあい]は is common in polite instructions, school notices, and travel plans. Everyday chat may prefer たら; [場合|ばあい]は feels a bit more written or formal. [場合|ばあい]に also exists; practice [場合|ばあい]は here.",
   "mistakes": [
     {
-      "wrong_ruby": "[雨|あめ][場合|ばあい]は、ピクニックを[キャンセル]します。",
-      "right_ruby": "[雨|あめ]の[場合|ばあい]は、ピクニックを[キャンセル]します。",
+      "wrong_ruby": "[雨|あめ][場合|ばあい]は、ピクニックをキャンセルします。",
+      "right_ruby": "[雨|あめ]の[場合|ばあい]は、ピクニックをキャンセルします。",
       "why": "Nouns need の: 雨の場合は, not ×雨場合は."
     },
     {
@@ -99,7 +99,7 @@
       "note": "verb + 場合は"
     },
     {
-      "ruby": "[雨|あめ]の[場合|ばあい]は、ピクニックを[キャンセル]します。",
+      "ruby": "[雨|あめ]の[場合|ばあい]は、ピクニックをキャンセルします。",
       "english": "In case of rain, we will cancel the picnic.",
       "note": "noun の場合は"
     },
@@ -134,7 +134,7 @@
       "note": "た場合は"
     },
     {
-      "ruby": "[キャンセル]する[場合|ばあい]は、[早|はや]く[言|い]ってください。",
+      "ruby": "キャンセルする[場合|ばあい]は、[早|はや]く[言|い]ってください。",
       "english": "If you cancel, please say so early.",
       "note": "katakana"
     },
@@ -152,7 +152,7 @@
     },
     {
       "speaker": "B",
-      "ruby": "[雨|あめ]の[場合|ばあい]は、[キャンセル]します。",
+      "ruby": "[雨|あめ]の[場合|ばあい]は、キャンセルします。",
       "english": "In case of rain, we'll cancel."
     },
     {
@@ -178,7 +178,7 @@
       "why": "Verb → 遅れる場合は (no の)."
     },
     {
-      "prompt": "[雨|あめ]（　）、ピクニックを[キャンセル]します。",
+      "prompt": "[雨|あめ]（　）、ピクニックをキャンセルします。",
       "options": [
         "場合は",
         "だ場合は",
