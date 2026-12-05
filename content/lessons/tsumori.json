@@ -117,6 +117,33 @@
       "ex_a_en": "I plan to go to the library this afternoon.",
       "ex_b_ruby": "[図書館|としょかん]へ[行|い]ったつもりでした。",
       "ex_b_en": "I thought I had gone to the library."
+    },
+    {
+      "other_slug": "you-to-omou",
+      "label": "つもり vs (よ)うと思う",
+      "summary": "つもり is a firmer personal intention. (よ)うと思う is softer \"thinking of doing.\"",
+      "ex_a_ruby": "[日本|にほん]へ[行|い]くつもりです。",
+      "ex_a_en": "I intend to go to Japan.",
+      "ex_b_ruby": "[日本|にほん]へ[行|い]こうと[思|おも]います。",
+      "ex_b_en": "I'm thinking of going to Japan."
+    },
+    {
+      "other_slug": "yotei",
+      "label": "つもり vs 予定",
+      "summary": "つもり is personal intention. 予定 is a scheduled / objective plan.",
+      "ex_a_ruby": "[日本|にほん]へ[行|い]くつもりです。",
+      "ex_a_en": "I intend to go to Japan.",
+      "ex_b_ruby": "[日本|にほん]へ[行|い]く[予定|よてい]です。",
+      "ex_b_en": "I'm scheduled to go to Japan."
+    },
+    {
+      "other_slug": "contrast-intention",
+      "label": "Intention trio",
+      "summary": "つもり (firm) vs (よ)うと思う (softer) vs 予定 (scheduled).",
+      "ex_a_ruby": "[日本|にほん]へ[行|い]くつもりです。",
+      "ex_a_en": "I intend to go to Japan.",
+      "ex_b_ruby": "[日本|にほん]へ[行|い]く[予定|よてい]です。",
+      "ex_b_en": "I'm scheduled to go to Japan."
     }
   ],
   "examples": [
@@ -256,7 +283,8 @@
       "ない-form (Dojo)"
     ],
     "next": [
-      "koto-ni-suru"
+      "koto-ni-suru",
+      "contrast-intention"
     ]
   },
   "lesson_version": 2

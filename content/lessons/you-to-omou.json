@@ -1,0 +1,257 @@
+{
+  "meaning": "〜(よ)うと思う / 〜(よ)うと思っています · thinking of doing / intending to",
+  "gist": "Volitional + と[思|おも]う / と[思|おも]っています marks a first-person intention: [日本|にほん]へ[行|い]こうと[思|おも]います. Softer / less settled than つもり, less scheduled than [予定|よてい]. [思|おも]っている = standing intention; [思|おも]う can be forming now. Dictionary form + と[思|おも]う ([行|い]くと[思|おも]う) is prediction, not intention.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Volitional + と[思|おも]う",
+        "Vよう / Vおう + と[思|おも]う / [思|おも]います",
+        "[日本|にほん]へ[行|い]こうと[思|おも]います"
+      ],
+      [
+        "Standing intention",
+        "Vよう + と[思|おも]っている / [思|おも]っています",
+        "[来年|らいねん][留学|りゅうがく]しようと[思|おも]っています"
+      ],
+      [
+        "Forming now vs held",
+        "と[思|おも]う can be forming; と[思|おも]っている is held",
+        "[今日|きょう]は[早|はや]く[帰|かえ]ろうと[思|おも]う / [思|おも]っている"
+      ],
+      [
+        "NOT intention",
+        "V[辞書形|じしょけい] + と[思|おも]う = prediction",
+        "[行|い]くと[思|おも]う（I think someone will go）"
+      ]
+    ],
+    "note": "Build from the volitional you already know, then add と[思|おも]う. Never ×しましょうと[思|おも]う — volitional is plain before と. Dictionary-form + と[思|おも]う ([雨|あめ]が[降|ふ]ると[思|おも]う) predicts; it does not mean \"I intend to.\""
+  },
+  "explanation": "(よ)うと[思|おも]う packages a personal intention that is still softer than つもり and less calendar-fixed than [予定|よてい]: [週末|しゅうまつ]は[家|いえ]で[勉強|べんきょう]しようと[思|おも]います. [思|おも]っています often paints a standing plan you already hold; bare [思|おも]います can sound like the intention is forming as you speak. Keep the volitional plain: [行|い]こうと[思|おも]います — not ×[行|い]きましょうと[思|おも]います. Crucial contrast: [行|い]くと[思|おも]う means \"I think (someone) will go\" (prediction), while [行|い]こうと[思|おも]う means \"I'm thinking of going\" (intention). First person is the default for intention readings.",
+  "senses": [
+    {
+      "label": "Soft personal intention",
+      "body": "Volitional + と[思|おも]います: \"I'm thinking of …\" — less firm than つもり.",
+      "example_ruby": "[日本|にほん]へ[行|い]こうと[思|おも]います。",
+      "example_en": "I'm thinking of going to Japan."
+    },
+    {
+      "label": "Standing intention (思っている)",
+      "body": "と[思|おも]っています for an intention you already hold.",
+      "example_ruby": "[来年|らいねん][留学|りゅうがく]しようと[思|おも]っています。",
+      "example_en": "I'm thinking of studying abroad next year. (held plan)"
+    },
+    {
+      "label": "Decision forming now",
+      "body": "Bare と[思|おも]う can sound like the idea is taking shape as you speak.",
+      "example_ruby": "[今日|きょう]は[早|はや]く[帰|かえ]ろうと[思|おも]う。",
+      "example_en": "I think I'll head home early today."
+    },
+    {
+      "label": "Prediction is different",
+      "body": "Dictionary form + と[思|おも]う predicts; it is not \"I intend to.\"",
+      "example_ruby": "[彼|かれ]は[行|い]くと[思|おも]います。",
+      "example_en": "I think he will go. (not: I intend to go)"
+    }
+  ],
+  "register_context": "と[思|おも]います is neutral-polite; と[思|おも]う is casual. と[思|おも]っています / と[思|おも]っている often marks a held intention. Keep the verb before と in plain volitional — polite ましょう does not feed this pattern (×しましょうと[思|おも]います).",
+  "mistakes": [
+    {
+      "wrong_ruby": "[行|い]きましょうと[思|おも]います。",
+      "right_ruby": "[行|い]こうと[思|おも]います。",
+      "why": "Use plain volitional before と思う. ×ましょうと思う is not the intention pattern."
+    },
+    {
+      "wrong_ruby": "[日本|にほん]へ[行|い]くと[思|おも]います。(Meaning: I intend to go to Japan.)",
+      "right_ruby": "[日本|にほん]へ[行|い]こうと[思|おも]います。",
+      "why": "Dictionary + と思う is prediction (\"I think I'll/they'll go\"). Intention needs volitional + と思う."
+    },
+    {
+      "wrong_ruby": "[食|た]べおうと[思|おも]う。",
+      "right_ruby": "[食|た]べようと[思|おも]う。",
+      "why": "Ichidan volitional is 食べよう, not ×食べおう."
+    },
+    {
+      "wrong_ruby": "しようと[思|おも]いますです。",
+      "right_ruby": "しようと[思|おも]います。",
+      "why": "思います already carries politeness. Do not add another です."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "to-omou",
+      "label": "(よ)うと思う vs 辞書形と思う",
+      "summary": "Volitional + と思う = intention. Dictionary + と思う = prediction / opinion.",
+      "ex_a_ruby": "[行|い]こうと[思|おも]います。",
+      "ex_a_en": "I'm thinking of going. (intention)",
+      "ex_b_ruby": "[行|い]くと[思|おも]います。",
+      "ex_b_en": "I think (someone) will go. (prediction)"
+    },
+    {
+      "other_slug": "tsumori",
+      "label": "(よ)うと思う vs つもり",
+      "summary": "(よ)うと思う is softer / still considering. つもり is a firmer personal intention.",
+      "ex_a_ruby": "[日本|にほん]へ[行|い]こうと[思|おも]います。",
+      "ex_a_en": "I'm thinking of going to Japan.",
+      "ex_b_ruby": "[日本|にほん]へ[行|い]くつもりです。",
+      "ex_b_en": "I intend / plan to go to Japan."
+    },
+    {
+      "other_slug": "yotei",
+      "label": "(よ)うと思う vs 予定",
+      "summary": "(よ)うと思う is personal considering. 予定 is a scheduled / objective plan.",
+      "ex_a_ruby": "[来週|らいしゅう][旅行|りょこう]しようと[思|おも]います。",
+      "ex_a_en": "I'm thinking of traveling next week.",
+      "ex_b_ruby": "[来週|らいしゅう][旅行|りょこう]する[予定|よてい]です。",
+      "ex_b_en": "I'm scheduled to travel next week."
+    },
+    {
+      "other_slug": "contrast-intention",
+      "label": "Intention trio",
+      "summary": "つもり (firm) vs (よ)うと思う (softer) vs 予定 (scheduled).",
+      "ex_a_ruby": "[日本|にほん]へ[行|い]こうと[思|おも]います。",
+      "ex_a_en": "I'm thinking of going to Japan.",
+      "ex_b_ruby": "[日本|にほん]へ[行|い]くつもりです。",
+      "ex_b_en": "I plan to go to Japan."
+    },
+    {
+      "other_slug": "volitional",
+      "label": "(よ)うと思う vs bare volitional",
+      "summary": "Bare 行こう invites or decides now. 行こうと思う reports a softer intention.",
+      "ex_a_ruby": "[早|はや]く[帰|かえ]ろう。",
+      "ex_a_en": "Let's / I'll go home early.",
+      "ex_b_ruby": "[早|はや]く[帰|かえ]ろうと[思|おも]います。",
+      "ex_b_en": "I'm thinking of going home early."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[日本|にほん]へ[行|い]こうと[思|おも]います。",
+      "english": "I'm thinking of going to Japan.",
+      "note": "polite · soft intention"
+    },
+    {
+      "ruby": "[来年|らいねん][留学|りゅうがく]しようと[思|おも]っています。",
+      "english": "I'm thinking of studying abroad next year.",
+      "note": "standing intention"
+    },
+    {
+      "ruby": "[今日|きょう]は[早|はや]く[寝|ね]ようと[思|おも]う。",
+      "english": "I think I'll go to bed early today.",
+      "note": "casual · forming now"
+    },
+    {
+      "ruby": "[週末|しゅうまつ]は[友達|ともだち]と[遊|あそ]ぼうと[思|おも]います。",
+      "english": "I'm thinking of hanging out with a friend this weekend.",
+      "note": "polite"
+    },
+    {
+      "ruby": "[来月|らいげつ]、[車|くるま]を[買|か]おうと[思|おも]っています。",
+      "english": "I'm thinking of buying a car next month.",
+      "note": "held plan"
+    },
+    {
+      "ruby": "[彼|かれ]は[行|い]くと[思|おも]います。",
+      "english": "I think he will go.",
+      "note": "prediction · dictionary + と思う"
+    },
+    {
+      "ruby": "[明日|あした][早|はや]く[起|お]きようと[思|おも]います。",
+      "english": "I'm thinking of getting up early tomorrow.",
+      "note": "ichidan volitional + と思う"
+    },
+    {
+      "ruby": "[今夜|こんや]は[外|そと]で[食|た]べようと[思|おも]う。",
+      "english": "I think I'll eat out tonight.",
+      "note": "casual"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[夏休み|なつやすみ]は[何|なに]をしようと[思|おも]っていますか。",
+      "english": "What are you thinking of doing for summer vacation?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[日本|にほん]へ[旅行|りょこう]しようと[思|おも]っています。",
+      "english": "I'm thinking of traveling to Japan."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[一人|ひとり]で[行|い]くと[思|おも]いますか。",
+      "english": "Do you think you'll go alone? (prediction)"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ。[友達|ともだち]と[行|い]こうと[思|おも]います。",
+      "english": "No. I'm thinking of going with a friend. (intention)"
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[日本|にほん]へ（　）と[思|おも]います。 (I'm thinking of going — intention)",
+      "options": [
+        "行く",
+        "行こう",
+        "行きましょう"
+      ],
+      "answer_idx": 1,
+      "why": "Intention needs volitional + と思う. Dictionary 行くと思う is prediction; ×ましょうと思う is wrong."
+    },
+    {
+      "prompt": "Which means \"I think he will go\" (prediction), not \"I'm thinking of going\"?",
+      "options": [
+        "行こうと思います。",
+        "行くつもりです。",
+        "行くと思います。"
+      ],
+      "answer_idx": 2,
+      "why": "Dictionary + と思う predicts. Volitional + と思う is intention."
+    },
+    {
+      "prompt": "Fix: [行|い]きましょうと[思|おも]います。",
+      "options": [
+        "行こうと思います。",
+        "行きますと思います。",
+        "行くでしょうと思います。"
+      ],
+      "answer_idx": 0,
+      "why": "Plain volitional before と: 行こうと思います."
+    },
+    {
+      "prompt": "[来年|らいねん][留学|りゅうがく]しようと（　）。 (standing intention I already hold)",
+      "options": [
+        "思います",
+        "思っています",
+        "思ったです"
+      ],
+      "answer_idx": 1,
+      "why": "Held / standing intention often uses と思っています."
+    },
+    {
+      "prompt": "Pick the soft intention (not firm つもり, not scheduled [予定|よてい]).",
+      "options": [
+        "日本へ行くつもりです。",
+        "日本へ行こうと思います。",
+        "日本へ行く予定です。"
+      ],
+      "answer_idx": 1,
+      "why": "(よ)うと思う is the softer \"thinking of doing\" pattern."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "volitional",
+      "to-omou"
+    ],
+    "next": [
+      "contrast-intention"
+    ]
+  },
+  "lesson_version": 2
+}
