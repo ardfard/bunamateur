@@ -10721,14 +10721,15 @@ mod tests {
         assert_seed_correct("volitional", "来よう", &["来よう", "こよう"]);
         assert_seed_correct("volitional", "起きよう", &["起きよう", "おきよう"]);
         assert_seed_correct("volitional", "買おう", &["買おう", "かおう"]);
-        assert_seed_correct("volitional", "できよう", &["できよう"]);
-        // 起きよう must never be graded as ×きよう Incorrect
+        assert_seed_correct("volitional", "待とう", &["待とう", "まとう"]);
+        assert_seed_correct("volitional", "話そう", &["話そう", "はなそう"]);
+        // 起きよう / できよう must never be graded as ×きよう Incorrect (grader-only for できよう).
         assert!(matches!(
             grade_seed_card("volitional", "起きよう", "起きよう"),
             GradeOutcome::Correct { .. }
         ));
         assert!(matches!(
-            grade_seed_card("volitional", "起きよう", "おきよう"),
+            grade_answer("できよう", "できよう", &[], "plain volitional"),
             GradeOutcome::Correct { .. }
         ));
     }
@@ -10736,7 +10737,7 @@ mod tests {
     #[test]
     fn test_unit13_volitional_formation_hard_incorrect() {
         assert_seed_incorrect("volitional", "行こう", &["行きよう", "いきよう", "行こうう", "いこうう"]);
-        assert_seed_incorrect("volitional", "食べよう", &["食べおう", "たべおう", "食べようう"]);
+        assert_seed_incorrect("volitional", "食べよう", &["食べおう", "たべおう", "食べようう", "食べるよう"]);
         assert_seed_incorrect("volitional", "しよう", &["しろう", "しようう"]);
         assert_seed_incorrect("volitional", "来よう", &["きよう", "来おう", "こようう", "来ようう"]);
         assert_seed_incorrect("volitional", "買おう", &["買おうう", "かおうう"]);
@@ -10754,6 +10755,9 @@ mod tests {
         almost_seed("volitional", "行こう", "行きましょう", "register");
         almost_seed("volitional", "食べよう", "食べましょう", "register");
         almost_seed("volitional", "しよう", "しましょう", "register");
+        // す-row godan: 話す → 話そう ↔ 話しましょう
+        almost_seed("volitional", "話そう", "話しましょう", "register");
+        almost_direct("話しましょう", "(invitation)", "話そう", "register");
     }
 
     #[test]
@@ -10789,6 +10793,48 @@ mod tests {
             "行こうと思います",
             "行くと思う",
             "synonym",
+        );
+        // Wrong-verb predictions must NOT get the prediction AlmostRight hint.
+        for input in ["行くと思う", "来ると思う"] {
+            let out = grade_seed_card("you-to-omou", "食べようと思う", input);
+            match out {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_ne!(
+                        category, "synonym",
+                        "{input} must not be prediction synonym AlmostRight (got {hint})"
+                    );
+                    assert!(
+                        !hint.contains("prediction") && !hint.contains("Intention"),
+                        "{input} must not use the prediction hint: {hint}"
+                    );
+                }
+                GradeOutcome::Incorrect => {}
+                other => panic!("unexpected grade for {input}: {other:?}"),
+            }
+        }
+        let rain = grade_seed_card("you-to-omou", "行こうと思います", "雨が降ると思います");
+        match rain {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_ne!(category, "synonym", "rain sentence must not be prediction synonym");
+                assert!(!hint.contains("prediction"), "hint: {hint}");
+            }
+            GradeOutcome::Incorrect => {}
+            other => panic!("unexpected grade for rain sentence: {other:?}"),
+        }
+        // Formation errors inside と思う are hard Incorrect (not typo / prediction).
+        assert_seed_incorrect(
+            "you-to-omou",
+            "来ようと思います",
+            &["きようと思います"],
+        );
+        assert_seed_incorrect(
+            "you-to-omou",
+            "行こうと思います",
+            &[
+                "行きようと思います",
+                "行こううと思います",
+                "行きますと思います",
+            ],
         );
         // ましょうと思う is odd → Incorrect
         assert_seed_incorrect(
@@ -10830,6 +10876,15 @@ mod tests {
         );
         almost_seed("yotei", "行く予定です", "行く予定だ", "register");
         almost_seed("yotei", "予定があります", "予定がある", "register");
+        // Nの予定です ↔ Nの予定があります (both natural)
+        almost_seed("yotei", "の予定です", "の予定があります", "synonym");
+        almost_seed("yotei", "予定があります", "予定です", "synonym");
+        almost_seed(
+            "contrast-intention",
+            "の予定です",
+            "の予定があります",
+            "synonym",
+        );
     }
 
     #[test]

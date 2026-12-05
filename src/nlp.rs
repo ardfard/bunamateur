@@ -859,7 +859,7 @@ pub fn match_pattern_against_analysis(
 
     // Unit 13: volitional / (よ)うと思う / 予定 — before generic substring / reading matches.
     if VOLITIONAL_PATTERNS.contains(&cleaned) || VOLITIONAL_PATTERNS.contains(&pat_norm.as_str()) {
-        return match_volitional_plain(tokens);
+        return match_volitional_plain(cleaned, tokens);
     }
     if YOU_TO_OMOU_PATTERNS.contains(&cleaned) || YOU_TO_OMOU_PATTERNS.contains(&pat_norm.as_str())
     {
@@ -2227,10 +2227,8 @@ const VOLITIONAL_PATTERNS: &[&str] = &[
     "聞こう",
     "待とう",
     "遊ぼう",
-    "できよう",
     "立とう",
     "走ろう",
-    "思おう",
 ];
 
 /// Seed `match_patterns` for Unit 13 〜(よ)うと思う.
@@ -2250,12 +2248,15 @@ const YOU_TO_OMOU_PATTERNS: &[&str] = &[
 ];
 
 /// Seed `match_patterns` for Unit 13 予定.
+/// Affirmative existence only (が/は + ある); negatives stay untagged.
 const YOTEI_PATTERNS: &[&str] = &[
     "予定です",
     "予定だ",
     "の予定",
     "予定があります",
     "予定がある",
+    "予定はあります",
+    "予定はある",
     "予定でした",
     "予定だった",
 ];
@@ -4219,8 +4220,10 @@ fn is_omou_lemma(tok: &AnalyzedToken) -> bool {
         || tok.surface.starts_with("おも")
 }
 
-/// Plain volitional verb — not ましょう, not before と思う, not ようだ/ように debris.
-fn match_volitional_plain(tokens: &[AnalyzedToken]) -> Option<String> {
+/// Plain volitional verb — not ましょう, not before と思う, not ようだ/ように / ようとする.
+/// The seed pattern (`cleaned`) must match this token (e.g. 行こう), so literary
+/// できようはずがない is not tagged by an unrelated pattern like 行こう.
+fn match_volitional_plain(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
     for (idx, tok) in tokens.iter().enumerate() {
         if tok.pos != "verb" || !token_has_volitional_gloss(tok) {
             continue;
@@ -4228,9 +4231,26 @@ fn match_volitional_plain(tokens: &[AnalyzedToken]) -> Option<String> {
         if token_has_polite_volitional_gloss(tok) {
             continue;
         }
+        let surf = tok.surface.as_str();
+        let norm = normalize_grammar_form(surf);
+        if surf != cleaned && norm != cleaned && norm != normalize_grammar_form(cleaned) {
+            continue;
+        }
         // 行こうと思う belongs to you-to-omou, not bare volitional.
         if tokens.get(idx + 1).is_some_and(|n| n.surface == "と")
             && tokens.get(idx + 2).is_some_and(is_omou_lemma)
+        {
+            continue;
+        }
+        // 〜ようとする / とした is a separate "try to" pattern — not bare volitional.
+        if tokens.get(idx + 1).is_some_and(|n| n.surface == "と")
+            && tokens.get(idx + 2).is_some_and(|n| {
+                n.lemma == "する"
+                    || matches!(
+                        n.surface.as_str(),
+                        "する" | "した" | "して" | "します" | "しない" | "しよう"
+                    )
+            })
         {
             continue;
         }
@@ -4274,6 +4294,7 @@ fn omou_tail_matches_pattern(pat: &str, tokens: &[AnalyzedToken], omou_idx: usiz
 }
 
 /// Volitional + と思う / 思います / 思っている …
+/// Requires 思う immediately after と (optional single は: 行こうとは思わない).
 fn match_you_to_omou(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
     let want_ou = cleaned.starts_with("おう");
     let want_you = cleaned.starts_with("よう");
@@ -4298,23 +4319,24 @@ fn match_you_to_omou(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> 
         if tokens.get(idx + 1).is_none_or(|n| n.surface != "と") {
             continue;
         }
-        let Some(omou_idx) = (idx + 2..tokens.len()).find(|&j| is_omou_lemma(&tokens[j])) else {
+        // Adjacent 思う only — do not search the rest of the sentence.
+        let omou_idx = if tokens.get(idx + 2).is_some_and(is_omou_lemma) {
+            idx + 2
+        } else if tokens.get(idx + 2).is_some_and(|n| n.surface == "は")
+            && tokens.get(idx + 3).is_some_and(is_omou_lemma)
+        {
+            idx + 3
+        } else {
             continue;
         };
         if !omou_tail_matches_pattern(cleaned, tokens, omou_idx) {
-            // Still accept if pattern is a broad ようと思う / おうと思う family.
-            if !(cleaned.ends_with("と思う")
-                || cleaned.ends_with("と思います")
-                || cleaned.ends_with("と思っている")
-                || cleaned.ends_with("と思っています")
-                || cleaned.ends_with("と思った")
-                || cleaned.ends_with("と思いました"))
-            {
-                continue;
-            }
+            continue;
         }
         let mut hit = vol.to_string();
         hit.push('と');
+        if omou_idx == idx + 3 {
+            hit.push('は');
+        }
         for t in &tokens[omou_idx..] {
             if t.pos == "punctuation" {
                 break;
@@ -4329,10 +4351,12 @@ fn match_you_to_omou(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> 
                 || hit.ends_with("思いました")
                 || hit.ends_with("おもいます")
                 || hit.ends_with("おもう")
+                || hit.ends_with("思わない")
+                || hit.ends_with("おもわない")
             {
                 break;
             }
-            if hit.chars().count() > vol.chars().count() + 12 {
+            if hit.chars().count() > vol.chars().count() + 14 {
                 break;
             }
         }
@@ -4357,16 +4381,24 @@ fn match_yotei(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
             }
             continue;
         }
-        if cleaned.contains("がある") || cleaned.contains("があります") {
-            // 予定 + が + ある/あります
-            if tokens.get(idx + 1).is_some_and(|n| n.surface == "が")
-                && tokens.get(idx + 2).is_some_and(|n| {
-                    matches!(n.lemma.as_str(), "ある")
-                        || matches!(n.surface.as_str(), "ある" | "あります" | "あった" | "ありました")
-                })
-            {
+        if cleaned.contains("がある")
+            || cleaned.contains("があります")
+            || cleaned.contains("はある")
+            || cleaned.contains("はあります")
+        {
+            // Affirmative existence only: 予定 + が/は + ある/あります (not ない).
+            let particle_ok = tokens
+                .get(idx + 1)
+                .is_some_and(|n| n.surface == "が" || n.surface == "は");
+            let aru_ok = tokens.get(idx + 2).is_some_and(|n| {
+                matches!(
+                    n.surface.as_str(),
+                    "ある" | "あります" | "あった" | "ありました"
+                )
+            });
+            if particle_ok && aru_ok {
                 let mut hit = tok.surface.clone();
-                hit.push('が');
+                hit.push_str(&tokens[idx + 1].surface);
                 hit.push_str(&tokens[idx + 2].surface);
                 return Some(hit);
             }
@@ -12277,7 +12309,7 @@ mod tests {
         ] {
             hit("volitional", text);
         }
-        // must NOT tag ましょう / ようだ / ように / ようと思う
+        // must NOT tag ましょう / ようだ / ように / ようと思う / ようとする / literary できよう
         for text in [
             "行きましょう。",
             "雨のようだ。",
@@ -12285,9 +12317,13 @@ mod tests {
             "先生のように話しません。",
             "行こうと思います。",
             "買おうと思っています。",
+            "食べようとしたら、電話が鳴った。",
+            "寝ようとする。",
+            "できようはずがない。",
         ] {
             miss("volitional", text);
         }
+        hit("volitional", "待とう。");
 
         // you-to-omou hits
         for text in [
@@ -12303,21 +12339,38 @@ mod tests {
         for text in ["行くと思う。", "行くと思います。", "雨だと思います。"] {
             miss("you-to-omou", text);
         }
+        // Quoted volitional + later unrelated と思う must not stitch into you-to-omou.
+        for text in [
+            "行こうと言ったけど、重いと思う。",
+            "一緒に行こうと誘われたが、無理だと思う。",
+        ] {
+            miss("you-to-omou", text);
+        }
         // bare volitional without と思う stays on volitional
         hit("volitional", "行こう。");
         miss("you-to-omou", "行こう。");
 
-        // yotei
+        // yotei: affirmative が/は + ある only; negatives stay untagged
         for text in [
             "行く予定です。",
             "会議の予定だ。",
             "予定があります。",
             "予定がある。",
+            "予定はありますか。",
+            "来年の予定はありますか。",
             "😀行く予定です。",
         ] {
             hit("yotei", text);
         }
-        miss("yotei", "予定がない。");
+        for text in [
+            "予定がない。",
+            "週末は予定がない。",
+            "今日は何も予定がありません。",
+            "予定外のニュース。",
+            "予定表を見てください。",
+        ] {
+            miss("yotei", text);
+        }
     }
 
     #[test]

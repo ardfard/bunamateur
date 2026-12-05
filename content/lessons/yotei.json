@@ -29,9 +29,9 @@
         "[今日|きょう]は[会|あ]わない[予定|よてい]です"
       ]
     ],
-    "note": "[予定|よてい]だ and [予定|よてい]がある are related but not swap-in blanks: [会議|かいぎ]の[予定|よてい]があります = \"there is a meeting on the schedule\"; [会議|かいぎ]の[予定|よてい]です = \"(it / tomorrow) is a meeting schedule.\" Attach [予定|よてい] to the plain dictionary form — never ×[行|い]きます[予定|よてい]です."
+    "note": "[予定|よてい]があります = \"have plans\" (existence frame — works with [何|なに]も…ありません, たくさん, [予定|よてい]はありますか). 〜[予定|よてい]です = \"is scheduled to / the plan is…\" ([行|い]く[予定|よてい]です, [会議|かいぎ]の[予定|よてい]です). Attach [予定|よてい] to the plain dictionary form — never ×[行|い]きます[予定|よてい]です."
   },
-  "explanation": "[予定|よてい] frames a plan as scheduled or objective — something on a calendar, itinerary, or arrangement: [来週|らいしゅう][日本|にほん]へ[行|い]く[予定|よてい]です. Put the plain nonpast verb before [予定|よてい]; nouns take の: [会議|かいぎ]の[予定|よてい]があります (there is a meeting scheduled) vs [明日|あした]は[会議|かいぎ]の[予定|よてい]です (tomorrow is scheduled as a meeting). Do not treat those two noun patterns as interchangeable on the same blank. Compared with つもり (firm personal intention) and (よ)うと[思|おも]う (softer considering), [予定|よてい] sounds more fixed by schedule or arrangement.",
+  "explanation": "[予定|よてい] frames a plan as scheduled or objective — something on a calendar, itinerary, or arrangement: [来週|らいしゅう][日本|にほん]へ[行|い]く[予定|よてい]です. Put the plain nonpast verb before [予定|よてい]; nouns take の. Two noun patterns do different jobs: [予定|よてい]があります is an existence frame (\"have plans\" — [何|なに]も[予定|よてい]がありません, [予定|よてい]がたくさんあります, [予定|よてい]はありますか), while 〜[予定|よてい]です means \"is scheduled to / the plan is…\" ([明日|あした]は[会議|かいぎ]の[予定|よてい]です). Compared with つもり (firm personal intention) and (よ)うと[思|おも]う (softer considering), [予定|よてい] sounds more fixed by schedule or arrangement.",
   "senses": [
     {
       "label": "Verb + 予定です",
@@ -41,15 +41,15 @@
     },
     {
       "label": "Noun + の予定がある",
-      "body": "There is something on the schedule.",
+      "body": "Existence frame: \"have plans\" ([何|なに]もありません, たくさん, ありますか).",
       "example_ruby": "[午後|ごご]に[会議|かいぎ]の[予定|よてい]があります。",
-      "example_en": "I have a meeting scheduled in the afternoon."
+      "example_en": "I have a meeting planned in the afternoon."
     },
     {
       "label": "Noun + の予定だ",
-      "body": "Identifies what is scheduled (often with a time topic).",
+      "body": "〜[予定|よてい]です: \"is scheduled to / the plan is…\" (often with a time topic).",
       "example_ruby": "[明日|あした]は[会議|かいぎ]の[予定|よてい]です。",
-      "example_en": "Tomorrow is scheduled as a meeting. / I have a meeting tomorrow."
+      "example_en": "Tomorrow's plan is a meeting. / I'm scheduled for a meeting tomorrow."
     },
     {
       "label": "Objective / scheduled feel",
@@ -71,9 +71,9 @@
       "why": "Nouns need の before 予定: 会議の予定."
     },
     {
-      "wrong_ruby": "[明日|あした]は[会議|かいぎ]の[予定|よてい]があります。(forced as the only \"is scheduled as\" line)",
+      "wrong_ruby": "[明日|あした]は[会議|かいぎ][予定|よてい]です。",
       "right_ruby": "[明日|あした]は[会議|かいぎ]の[予定|よてい]です。",
-      "why": "With a time topic naming what the day is scheduled as, 〜の予定です fits. 予定があります means \"there is a … on the schedule\" — related, not a free swap."
+      "why": "A noun needs の before 予定."
     },
     {
       "wrong_ruby": "[行|い]こう[予定|よてい]です。",
@@ -112,11 +112,11 @@
     {
       "other_slug": null,
       "label": "予定がある vs 予定だ",
-      "summary": "がある = there is a … scheduled. だ/です often names what a time slot is scheduled as.",
+      "summary": "がある = have plans (existence). だ/です = is scheduled to / the plan is…",
       "ex_a_ruby": "[会議|かいぎ]の[予定|よてい]があります。",
-      "ex_a_en": "I have a meeting on the schedule.",
+      "ex_a_en": "I have a meeting planned.",
       "ex_b_ruby": "[明日|あした]は[会議|かいぎ]の[予定|よてい]です。",
-      "ex_b_en": "Tomorrow is scheduled as a meeting."
+      "ex_b_en": "Tomorrow's plan is a meeting."
     }
   ],
   "examples": [
@@ -137,7 +137,7 @@
     },
     {
       "ruby": "[明日|あした]は[会議|かいぎ]の[予定|よてい]です。",
-      "english": "Tomorrow is scheduled as a meeting.",
+      "english": "Tomorrow's plan is a meeting.",
       "note": "noun · 予定です"
     },
     {
@@ -188,31 +188,31 @@
       "prompt": "[来週|らいしゅう][日本|にほん]へ[行|い]く（　）。 (scheduled plan)",
       "options": [
         "つもりをします",
-        "予定です",
-        "ましょうと思います"
+        "ましょうと思います",
+        "予定です"
       ],
-      "answer_idx": 1,
+      "answer_idx": 2,
       "why": "Scheduled plan → dictionary form + 予定です."
     },
     {
-      "prompt": "[午後|ごご]に[会議|かいぎ]の（　）。 (there is a meeting on the schedule)",
+      "prompt": "[午後|ごご]に[会議|かいぎ]の（　）。 (I have a meeting planned)",
       "options": [
-        "予定です",
         "予定があります",
+        "予定です",
         "予定します"
       ],
-      "answer_idx": 1,
-      "why": "\"There is a … scheduled\" → 予定があります, not a free swap with 予定です."
+      "answer_idx": 0,
+      "why": "Existence frame \"have plans\" → 予定があります."
     },
     {
-      "prompt": "[明日|あした]は[会議|かいぎ]の（　）。 (tomorrow is scheduled as a meeting)",
+      "prompt": "[明日|あした]は[何|なに]も（　）。 (I have nothing planned tomorrow.)",
       "options": [
-        "予定があります",
         "予定です",
+        "予定がありません",
         "予定します"
       ],
       "answer_idx": 1,
-      "why": "Time topic naming what the day is scheduled as → 〜の予定です."
+      "why": "何も…ありません uses the existence frame 予定がある. 予定です names what is scheduled."
     },
     {
       "prompt": "Fix: [来週|らいしゅう][日本|にほん]へ[行|い]きます[予定|よてい]です。",

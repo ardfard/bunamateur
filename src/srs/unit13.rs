@@ -185,7 +185,8 @@ fn parse_volitional(s: &str) -> Option<VolitionalForm> {
         }
     }
 
-    // Godan: o-stem + う (行こう / 買おう / 読もう)
+    // Godan: o-stem + う (行こう / 買おう / 読もう / 待とう).
+    // Require lexicon hit or a kanji host — do not accept every お-row+う string (×ありがとう).
     if let Some(stem_o) = s.strip_suffix('う').filter(|st| !st.is_empty()) {
         let o = last_char(stem_o)?;
         let u = match o {
@@ -201,19 +202,19 @@ fn parse_volitional(s: &str) -> Option<VolitionalForm> {
             _ => return None,
         };
         let prefix = drop_last_char(stem_o);
-        let dict = format!("{prefix}{u}");
         if prefix.is_empty() {
             return None;
         }
-        if is_godan_verb_dict(&dict) || prefix.chars().any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c)) {
-            return Some(VolitionalForm {
-                dict,
-                class: VolClass::Godan,
-                stem: stem_o.to_string(),
-            });
-        }
-        // Kana-only godan hosts used in seeds (いこう etc.)
-        if is_godan_verb_dict(&dict) || !prefix.is_empty() {
+        let dict = format!("{prefix}{u}");
+        let has_kanji = prefix
+            .chars()
+            .any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c));
+        // Explicit kana allowlist for seed alts (いこう / まとう / …).
+        const KANA_GODAN_VOL: &[&str] = &[
+            "いこう", "かおう", "のもう", "はなそう", "およごう", "かえろう", "よもう", "きこう",
+            "まとう", "あそぼう", "たとう", "はしろう", "おもおう", "かこう", "うたおう",
+        ];
+        if is_godan_verb_dict(&dict) || has_kanji || KANA_GODAN_VOL.contains(&s) {
             return Some(VolitionalForm {
                 dict,
                 class: VolClass::Godan,
@@ -297,10 +298,14 @@ fn bad_volitional_variants(v: &VolitionalForm) -> Vec<String> {
                 let prefix = drop_last_char(&v.dict);
                 out.push(format!("{prefix}{i}よう"));
             }
+            // ×行くよう: dictionary form + よう
+            out.push(format!("{}よう", v.dict));
         }
         VolClass::Ichidan => {
             out.push(format!("{}おう", v.stem));
             out.push(format!("{}ろう", v.stem));
+            // ×食べるよう: dictionary form + よう (same class as ×行くよう / ×するよう)
+            out.push(format!("{}よう", v.dict));
         }
         VolClass::Suru => {
             out.push("しろう".into());
@@ -333,7 +338,6 @@ fn is_bad_volitional_formation(norm_in: &str, targets: &[String]) -> bool {
     }
     // Valid volitional (including 来よう ↔ こよう via alts) is not structural —
     // unless it is a listed bad variant of a *different* target host below.
-    let input_is_valid_vol = parse_volitional(s).is_some();
     for t in targets {
         let Some(v) = parse_volitional(strip_question_tail(t)) else {
             continue;
@@ -368,10 +372,6 @@ fn is_bad_volitional_formation(norm_in: &str, targets: &[String]) -> bool {
             return true;
         }
     }
-    // Valid volitional that didn't match a bad variant of any target → not structural.
-    if input_is_valid_vol {
-        return false;
-    }
     false
 }
 
@@ -397,7 +397,21 @@ fn volitional_from_mashou(s: &str) -> Option<String> {
     if stem == "き" || stem == "来" {
         return Some("来よう".into());
     }
-    if stem == "し" || stem.ends_with('し') {
+    // Godan i-stem first — 話す → 話し + ましょう must not be read as Suru (〜し).
+    if let Some(i) = last_char(stem)
+        && let Some(u) = i_to_u(i)
+    {
+        let godan = format!("{}{u}", drop_last_char(stem));
+        if is_godan_verb_dict(&godan) {
+            let o = u_to_o(u)?;
+            return Some(format!("{}{o}う", drop_last_char(stem)));
+        }
+    }
+    if stem == "し" {
+        return Some("しよう".into());
+    }
+    // Compound する: 勉強しましょう → 勉強しよう (stem ends with し, not a godan す-verb).
+    if stem.ends_with('し') {
         return Some(format!("{stem}よう"));
     }
     // Ichidan masu-stem == volitional stem
@@ -405,7 +419,7 @@ fn volitional_from_mashou(s: &str) -> Option<String> {
     if is_ichidan_verb_dict(&ichidan_dict) {
         return Some(format!("{stem}よう"));
     }
-    // Godan: i-stem → o-stem + う
+    // Remaining godan-shaped i-stems (unknown lexicon entries with kanji).
     let i = last_char(stem)?;
     let u = i_to_u(i)?;
     let o = u_to_o(u)?;
@@ -576,11 +590,18 @@ fn is_you_to_omou_target(target: &str) -> bool {
 }
 
 fn is_prediction_to_omou(norm_in: &str) -> bool {
-    // Dictionary / plain nonpast host + と思う (not volitional).
+    // Dictionary / plain nonpast host + と思う (not volitional / not ます / not ×よう forms).
     let Some((host, _)) = split_to_omou(norm_in) else {
         return false;
     };
     if parse_volitional(host).is_some() {
+        return false;
+    }
+    if host.ends_with("ます") || host.ends_with("ました") {
+        return false;
+    }
+    // ×行きよう / ×食べるよう / ×きよう — formation errors, not predictions.
+    if host.ends_with("よう") || host.ends_with("ようう") || host.ends_with("おうう") {
         return false;
     }
     // Host looks like a plain verb ending (う-row / る).
@@ -598,6 +619,7 @@ fn try_prediction_near_miss(
         return None;
     }
     let (in_host, _) = split_to_omou(norm_in)?;
+    let in_n = super::normalize_jp(in_host);
     for t in targets {
         let Some((t_host, _)) = split_to_omou(strip_question_tail(t)) else {
             continue;
@@ -605,35 +627,22 @@ fn try_prediction_near_miss(
         let Some(tv) = parse_volitional(t_host) else {
             continue;
         };
-        // Same verb: 行く vs 行こう / いく vs いこう
+        // Same verb only: 行くと思う on a 行こうと思う card — not any other verb/sentence.
         let dict_n = super::normalize_jp(&tv.dict);
-        let in_n = super::normalize_jp(in_host);
         if in_n == dict_n
             || (tv.class == VolClass::Kuru
                 && (in_n == super::normalize_jp("来る") || in_n == super::normalize_jp("くる")))
             || (tv.class == VolClass::Suru
                 && (in_n == super::normalize_jp("する")
-                    || in_n.ends_with("する") && dict_n.ends_with("する")))
+                    || (in_n.ends_with("する") && dict_n.ends_with("する") && in_n == dict_n)))
         {
             return Some((
                 "Almost! 行くと思う is a prediction ('I think I'll go / I think X goes'). Intention uses the volitional: 行こうと思う.".into(),
                 "synonym",
             ));
         }
-        // Also accept when input host matches dict after stripping polite
-        if in_n == super::normalize_jp(&tv.dict) {
-            return Some((
-                "Almost! That is prediction with と思う; intention needs the volitional: 〜(よ)うと思う.".into(),
-                "synonym",
-            ));
-        }
     }
-    // Soft: any prediction と思う on an intention card
-    Some((
-        "Almost! 〜と思う after a dictionary verb is prediction; intention is 〜(よ)うと思う."
-            .into(),
-        "synonym",
-    ))
+    None
 }
 
 fn omou_aspect_pair(a: &str, b: &str) -> bool {
@@ -715,6 +724,35 @@ fn is_unit13_yotei_structural(norm_in: &str, targets: &[String]) -> bool {
     s.contains("ます予定") || s.contains("ますよてい")
 }
 
+/// You-to-omou target hosts (volitional before と) for nested formation checks.
+fn you_to_omou_target_hosts(targets: &[String]) -> Vec<String> {
+    targets
+        .iter()
+        .filter_map(|t| {
+            split_to_omou(strip_question_tail(t)).and_then(|(h, _)| {
+                parse_volitional(h)?;
+                Some(h.to_string())
+            })
+        })
+        .collect()
+}
+
+/// Formation / ます errors inside 〜と思う on a you-to-omou card.
+fn is_bad_volitional_inside_to_omou(norm_in: &str, targets: &[String]) -> bool {
+    let hosts = you_to_omou_target_hosts(targets);
+    if hosts.is_empty() {
+        return false;
+    }
+    let Some((host, _)) = split_to_omou(strip_question_tail(norm_in)) else {
+        return false;
+    };
+    if is_bad_volitional_formation(host, &hosts) {
+        return true;
+    }
+    // ×行きますと思います — polite leftover before と is ungrammatical here.
+    host.ends_with("ます") || host.ends_with("ました")
+}
+
 /// Unit 13 hard-`Incorrect` structural checks (grade_answer step 1).
 pub(super) fn is_unit13_structural_error(norm_in: &str, targets: &[String], _hint: &str) -> bool {
     if targets.iter().any(|t| t == norm_in) {
@@ -723,7 +761,65 @@ pub(super) fn is_unit13_structural_error(norm_in: &str, targets: &[String], _hin
     if is_odd_mashou_to_omou(norm_in, targets) {
         return true;
     }
-    is_bad_volitional_formation(norm_in, targets) || is_unit13_yotei_structural(norm_in, targets)
+    if is_bad_volitional_formation(norm_in, targets) {
+        return true;
+    }
+    if is_bad_volitional_inside_to_omou(norm_in, targets) {
+        return true;
+    }
+    is_unit13_yotei_structural(norm_in, targets)
+}
+
+fn try_yotei_no_yotei_frame_synonym(
+    norm_in: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    if !targets.iter().any(|t| is_yotei_target(t)) {
+        return None;
+    }
+    let s = strip_question_tail(norm_in);
+    // Nの予定です ↔ Nの予定があります (both natural; card cues one frame).
+    let pairs = [
+        ("の予定です", "の予定があります"),
+        ("のよていです", "のよていがあります"),
+        ("の予定だ", "の予定がある"),
+        ("のよていだ", "のよていがある"),
+        ("予定です", "予定があります"),
+        ("よていです", "よていがあります"),
+        ("予定だ", "予定がある"),
+        ("よていだ", "よていがある"),
+    ];
+    for t in targets {
+        let tt = strip_question_tail(t);
+        for &(a, b) in &pairs {
+            if (s == a && tt == b) || (s == b && tt == a) {
+                return Some((
+                    "Almost! Also natural; this card practices the other 予定 frame.".into(),
+                    "synonym",
+                ));
+            }
+            // After a shared noun host already in jp_before: blank-only swap.
+            if (s.ends_with(a) && tt.ends_with(b)) || (s.ends_with(b) && tt.ends_with(a)) {
+                let s_pre = if s.ends_with(a) {
+                    s.strip_suffix(a).unwrap_or("")
+                } else {
+                    s.strip_suffix(b).unwrap_or("")
+                };
+                let t_pre = if tt.ends_with(a) {
+                    tt.strip_suffix(a).unwrap_or("")
+                } else {
+                    tt.strip_suffix(b).unwrap_or("")
+                };
+                if s_pre == t_pre {
+                    return Some((
+                        "Almost! Also natural; this card practices the other 予定 frame.".into(),
+                        "synonym",
+                    ));
+                }
+            }
+        }
+    }
+    None
 }
 
 /// Unit 13 near-misses → `(hint, category)`. Runs after known_incorrect, before step 1.
@@ -732,7 +828,9 @@ pub(super) fn try_unit13_near_miss(
     targets: &[String],
     _hint: &str,
 ) -> Option<(String, &'static str)> {
-    if is_bad_volitional_formation(norm_in, targets) || is_odd_mashou_to_omou(norm_in, targets)
+    if is_bad_volitional_formation(norm_in, targets)
+        || is_bad_volitional_inside_to_omou(norm_in, targets)
+        || is_odd_mashou_to_omou(norm_in, targets)
     {
         return None;
     }
@@ -743,6 +841,9 @@ pub(super) fn try_unit13_near_miss(
         return Some(r);
     }
     if let Some(r) = try_you_to_omou_aspect(norm_in, targets) {
+        return Some(r);
+    }
+    if let Some(r) = try_yotei_no_yotei_frame_synonym(norm_in, targets) {
         return Some(r);
     }
     None
@@ -761,8 +862,11 @@ mod tests {
         assert_eq!(parse_volitional("来よう").unwrap().class, VolClass::Kuru);
         assert_eq!(parse_volitional("起きよう").unwrap().class, VolClass::Ichidan);
         assert_eq!(parse_volitional("買おう").unwrap().class, VolClass::Godan);
+        assert_eq!(parse_volitional("待とう").unwrap().dict, "待つ");
         assert!(parse_volitional("ようだ").is_none());
         assert!(parse_volitional("ましょう").is_none());
+        // Over-broad godan parse must not accept ありがとう as ありがつ.
+        assert!(parse_volitional("ありがとう").is_none());
     }
 
     #[test]
@@ -772,6 +876,16 @@ mod tests {
         assert!(!is_unit13_structural_error(
             &super::super::normalize_jp("起きよう"),
             &targets,
+            ""
+        ));
+        // できよう is not a taught card, but must never be ×きよう.
+        assert!(!is_bad_kuru_volitional(
+            "できよう",
+            &[super::super::normalize_jp("こよう")]
+        ));
+        assert!(!is_unit13_structural_error(
+            &super::super::normalize_jp("できよう"),
+            &[super::super::normalize_jp("こよう")],
             ""
         ));
         let kuru = vec![super::super::normalize_jp("こよう")];
@@ -807,12 +921,42 @@ mod tests {
             &tabeyou,
             ""
         ));
+        assert!(is_unit13_structural_error(
+            &super::super::normalize_jp("食べるよう"),
+            &tabeyou,
+            ""
+        ));
         let shiyou = vec![super::super::normalize_jp("しよう")];
         assert!(is_unit13_structural_error(
             &super::super::normalize_jp("しろう"),
             &shiyou,
             ""
         ));
+    }
+
+    #[test]
+    fn formation_errors_inside_to_omou_are_structural() {
+        let kuru = vec![super::super::normalize_jp("来ようと思います")];
+        assert!(is_unit13_structural_error(
+            &super::super::normalize_jp("きようと思います"),
+            &kuru,
+            ""
+        ));
+        let ikou = vec![super::super::normalize_jp("行こうと思います")];
+        for bad in [
+            "行きようと思います",
+            "行こううと思います",
+            "行きますと思います",
+        ] {
+            assert!(
+                is_unit13_structural_error(&super::super::normalize_jp(bad), &ikou, ""),
+                "{bad} must be hard Incorrect"
+            );
+            assert!(
+                try_unit13_near_miss(&super::super::normalize_jp(bad), &ikou, "").is_none(),
+                "{bad} must not be AlmostRight"
+            );
+        }
     }
 
     #[test]
@@ -826,6 +970,25 @@ mod tests {
         .expect("register");
         assert_eq!(cat, "register");
         assert!(h.contains("register") || h.contains("plain") || h.contains("casual"));
+
+        // す-row godan 話す must not be misread as Suru 〜し.
+        let hanasou = vec![super::super::normalize_jp("話そう")];
+        let (h2, cat2) = try_unit13_near_miss(
+            &super::super::normalize_jp("話しましょう"),
+            &hanasou,
+            "(invitation)",
+        )
+        .expect("hanasu register");
+        assert_eq!(cat2, "register");
+        assert!(h2.contains("plain") || h2.contains("casual") || h2.contains("register"));
+        let mashou = vec![super::super::normalize_jp("話しましょう")];
+        let (_, cat3) = try_unit13_near_miss(
+            &super::super::normalize_jp("話そう"),
+            &mashou,
+            "(invitation)",
+        )
+        .expect("reverse register");
+        assert_eq!(cat3, "register");
     }
 
     #[test]
@@ -839,6 +1002,21 @@ mod tests {
         .expect("prediction");
         assert_eq!(cat, "synonym");
         assert!(h.contains("prediction") || h.contains("volitional") || h.contains("行こう"));
+
+        // Other verbs / sentences must not get the prediction hint.
+        let tabeyou = vec![super::super::normalize_jp("食べようと思う")];
+        assert!(try_unit13_near_miss(
+            &super::super::normalize_jp("行くと思う"),
+            &tabeyou,
+            ""
+        )
+        .is_none());
+        assert!(try_unit13_near_miss(
+            &super::super::normalize_jp("雨が降ると思います"),
+            &targets,
+            ""
+        )
+        .is_none());
     }
 
     #[test]

@@ -66,9 +66,9 @@
       "why": "Intention needs volitional + と思う. Dictionary + と思う predicts."
     },
     {
-      "wrong_ruby": "[会議|かいぎ]の[予定|よてい]です。(Meaning: I firmly intend to hold a meeting — personal つもり)",
-      "right_ruby": "[会議|かいぎ]をするつもりです。",
-      "why": "予定 is schedule language. Firm personal intention is つもり."
+      "wrong_ruby": "[行|い]きます[予定|よてい]です。",
+      "right_ruby": "[行|い]く[予定|よてい]です。",
+      "why": "予定 takes the plain dictionary form, not the ます-form."
     },
     {
       "wrong_ruby": "[行|い]こう[予定|よてい]です。",
@@ -104,8 +104,8 @@
       "other_slug": "yotei",
       "label": "予定 — scheduled plan",
       "summary": "Objective / calendar schedule. Not the same blank as つもり or (よ)うと思う.",
-      "ex_a_ruby": "[来週|らいしゅう][会議|かいぎ]がある[予定|よてい]です。",
-      "ex_a_en": "A meeting is scheduled for next week.",
+      "ex_a_ruby": "[来週|らいしゅう][会議|かいぎ]の[予定|よてい]があります。",
+      "ex_a_en": "I have a meeting planned next week.",
       "ex_b_ruby": "[来週|らいしゅう][会議|かいぎ]をするつもりです。",
       "ex_b_en": "I intend to hold a meeting next week."
     }
@@ -165,23 +165,23 @@
   "dialogue": [
     {
       "speaker": "A",
-      "ruby": "[夏休み|なつやすみ]、[日本|にほん]へ[行|い]くつもりですか。",
+      "ruby": "[夏休|なつやす]み、[日本|にほん]へ[行|い]くつもりですか。",
       "english": "Do you intend to go to Japan for summer vacation?"
     },
     {
       "speaker": "B",
-      "ruby": "まだ[決|き]めていませんが、[行|い]こうと[思|おも]っています。",
-      "english": "I haven't decided yet, but I'm thinking of going."
+      "ruby": "はい、[行|い]くつもりです。[友達|ともだち]の[家|いえ]に[泊|と]まろうと[思|おも]っています。",
+      "english": "Yes, I intend to go. I'm thinking of staying at a friend's place."
     },
     {
       "speaker": "A",
-      "ruby": "[飛行機|ひこうき]の[予定|よてい]はありますか。",
-      "english": "Do you have a flight scheduled?"
+      "ruby": "いつ[出発|しゅっぱつ]するんですか。",
+      "english": "When are you leaving?"
     },
     {
       "speaker": "B",
-      "ruby": "ええ。[八月|はちがつ]に[出|で]る[予定|よてい]です。",
-      "english": "Yes. I'm scheduled to leave in August."
+      "ruby": "[八月|はちがつ][三日|みっか]に[出|で]る[予定|よてい]です。もうチケットを[買|か]いました。",
+      "english": "I'm scheduled to leave on August 3rd. I already bought the ticket."
     }
   ],
   "checks": [

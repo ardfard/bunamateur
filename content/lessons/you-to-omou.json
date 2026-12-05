@@ -66,19 +66,14 @@
       "why": "Use plain volitional before と思う. ×ましょうと思う is not the intention pattern."
     },
     {
-      "wrong_ruby": "[日本|にほん]へ[行|い]くと[思|おも]います。(Meaning: I intend to go to Japan.)",
-      "right_ruby": "[日本|にほん]へ[行|い]こうと[思|おも]います。",
-      "why": "Dictionary + と思う is prediction (\"I think I'll/they'll go\"). Intention needs volitional + と思う."
-    },
-    {
       "wrong_ruby": "[食|た]べおうと[思|おも]う。",
       "right_ruby": "[食|た]べようと[思|おも]う。",
       "why": "Ichidan volitional is 食べよう, not ×食べおう."
     },
     {
-      "wrong_ruby": "しようと[思|おも]いますです。",
-      "right_ruby": "しようと[思|おも]います。",
-      "why": "思います already carries politeness. Do not add another です."
+      "wrong_ruby": "[行|い]こうと[思|おも]いましょう。",
+      "right_ruby": "[行|い]こうと[思|おも]います。",
+      "why": "Use と思います after the volitional. ×と思いましょう is not the intention pattern."
     }
   ],
   "contrasts": [
@@ -173,7 +168,7 @@
   "dialogue": [
     {
       "speaker": "A",
-      "ruby": "[夏休み|なつやすみ]は[何|なに]をしようと[思|おも]っていますか。",
+      "ruby": "[夏休|なつやす]みは[何|なに]をしようと[思|おも]っていますか。",
       "english": "What are you thinking of doing for summer vacation?"
     },
     {
@@ -183,13 +178,13 @@
     },
     {
       "speaker": "A",
-      "ruby": "[一人|ひとり]で[行|い]くと[思|おも]いますか。",
-      "english": "Do you think you'll go alone? (prediction)"
+      "ruby": "[一人|ひとり]で[行|い]くつもりですか。",
+      "english": "Do you intend to go alone?"
     },
     {
       "speaker": "B",
       "ruby": "いいえ。[友達|ともだち]と[行|い]こうと[思|おも]います。",
-      "english": "No. I'm thinking of going with a friend. (intention)"
+      "english": "No. I'm thinking of going with a friend."
     }
   ],
   "checks": [

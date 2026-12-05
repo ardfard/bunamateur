@@ -34,7 +34,7 @@
         "もう[帰|かえ]ろう / [今日|きょう]は[早|はや]く[寝|ね]よう"
       ]
     ],
-    "note": "Polite \"let's\" is already ましょう — volitional is the plain register twin. Common × forms: ×[行|い]きよう, ×[行|い]こうう, ×[食|た]べおう, ×しろう, ×きよう (for [来|く]る), ×こようう, ×[来|こ]おう. Do not learn 〜まい, 〜ようではないか, or 〜ように here."
+    "note": "Polite \"let's\" is already ましょう — volitional is the plain register twin. Common × forms: ×[行|い]きよう, ×[行|い]こうう, ×[食|た]べおう, ×しろう, ×きよう (for [来|く]る), ×こようう, ×[来|こ]おう."
   },
   "explanation": "Volitional is how you say \"let's…\" or \"I'll…\" in plain speech. [五段|ごだん] verbs shift the final う-row sound to the お-row and add う: [飲|の]む→[飲|の]もう, [行|い]く→[行|い]こう, [買|か]う→[買|か]おう. [一段|いちだん] drop る and add よう: [食|た]べる→[食|た]べよう, [見|み]る→[見|み]よう. Irregulars: する→しよう, [来|く]る→こよう (written [来|こ]よう). With friends: [一緒|いっしょ]に[映画|えいが]を[見|み]よう. Alone as a decision: もう[帰|かえ]ろう, [今日|きょう]は[早|はや]く[寝|ね]よう. Polite situations still use ましょう — the meaning overlaps; the register differs. This lesson stops at plain invitation and speaker decision.",
   "senses": [
@@ -63,7 +63,7 @@
       "example_en": "Let's eat / do it / come."
     }
   ],
-  "register_context": "Volitional is plain-casual: friends, family, self-talk. Polite \"let's\" stays ましょう — same job, higher register. Do not mix ×しましょうう or ×[見|み]ましょうと[思|おも]う patterns from later lessons. Avoid teaching 〜まい / 〜ようではないか / 〜ように here.",
+  "register_context": "Plain volitional ([行|い]こう) is for friends and family. With teachers or coworkers, use ましょう ([行|い]きましょう).",
   "mistakes": [
     {
       "wrong_ruby": "[行|い]きよう。",
@@ -98,7 +98,7 @@
     {
       "wrong_ruby": "[来|こ]おう。",
       "right_ruby": "[来|こ]よう。",
-      "why": "来る takes よう like ichidan irregular, not ×来おう."
+      "why": "来る is irregular: こよう (来よう), not ×来おう."
     }
   ],
   "contrasts": [
@@ -186,8 +186,8 @@
     },
     {
       "speaker": "A",
-      "ruby": "いいね。[駅|えき]で[待|ま]とう。",
-      "english": "Nice. Let's wait at the station."
+      "ruby": "いいね。[駅|えき]で[会|あ]おう。",
+      "english": "Nice. Let's meet at the station."
     },
     {
       "speaker": "B",
