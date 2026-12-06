@@ -1,6 +1,6 @@
 {
-  "meaning": "might / maybe / possibly (~50% certainty)",
-  "gist": "Plain clause + かもしれない / かもしれません marks ~50% possibility — \"it might be that…\". Nouns and な-adjectives drop だ (学生かもしれない, not *学生だかもしれない). Casual speech often shortens to かも.",
+  "meaning": "かもしれない / かもしれません / かも · might / possibly",
+  "gist": "Plain clause + かもしれない / かもしれません marks uncertain possibility — \"it might…\". Nouns and な-adjectives take NO だ (×[学生|がくせい]だかもしれない is wrong). Never attach after ます (×[行|い]きますかもしれない) or make ×かもです. Softer than でしょう; not the same job as はずだ.",
   "formation": {
     "columns": [
       "Host",
@@ -10,8 +10,8 @@
     "rows": [
       [
         "Verb (plain)",
-        "V普通形 + かもしれない / かもしれません",
-        "[雨|あめ]が[降|ふ]るかもしれません"
+        "V[普通形|ふつうけい] + かもしれない / かもしれません",
+        "[今日|きょう]は[雨|あめ]が[降|ふ]るかもしれません"
       ],
       [
         "い-adjective",
@@ -20,110 +20,111 @@
       ],
       [
         "な-adjective / Noun",
-        "な-adj / N + かもしれない (NO だ)",
+        "stem / N + かもしれない (NO だ)",
         "[本当|ほんとう]かもしれません / [学生|がくせい]かもしれない"
       ],
       [
         "Casual shorten",
         "plain clause + かも",
-        "[来|こ]ないかも"
+        "もう[着|つ]いたかも"
       ]
     ],
-    "note": "Attach to the plain form. Never insert だ after nouns or な-adjectives before かもしれない (*雨だかもしれない). Polite: かもしれません; casual: かもしれない or bare かも."
+    "note": "Attach to the plain form only. Nouns and な-adjectives drop だ (×[学生|がくせい]だかもしれない). Polite: かもしれません; plain: かもしれない; casual: かも. Avoid ×[行|い]きますかもしれない and ×かもです."
   },
-  "explanation": "かもしれない expresses uncertain possibility — roughly fifty-fifty, not a strong prediction. 午後から雨が降るかもしれません = \"It might rain from this afternoon.\" Affirmative, negative, and past plain forms all work: 来ないかもしれない / 忘れたかもしれない. Strength sits below でしょう (probable) and well below はずだ (logical expectation) or に違いない (strong conviction). Soften a polite guess with かもしれません; among friends, かも is enough.",
+  "explanation": "かもしれない packages ~50% possibility — a soft \"might,\" not a confident prediction. [今日|きょう]は[雨|あめ]が[降|ふ]るかもしれません。あの[人|ひと]は[学生|がくせい]かもしれない。もう[着|つ]いたかもしれません。 Affirmative, negative, and past plain hosts all work: [来|こ]ないかもしれない / [忘|わす]れたかもしれない. Strength sits below でしょう (more probable) and is a different job from はずだ (logical expectation). Soften politely with かもしれません; among friends, かも is enough.",
   "senses": [
     {
-      "label": "Uncertain possibility (~50%)",
-      "body": "Also: この[問題|もんだい]はちょっと[難|むずか]しいかもしれません。",
-      "example_ruby": "[午後|ごご]から[雨|あめ]が[降|ふ]るかもしれません。",
-      "example_en": "It might rain from this afternoon."
-    },
-    {
-      "label": "Negative / past possibility",
-      "body": "Past: [電車|でんしゃ]に[財布|さいふ]を[忘|わす]れたかもしれない。",
-      "example_ruby": "[彼|かれ]は[今日|きょう][来|こ]ないかもしれない。",
-      "example_en": "He might not come today."
+      "label": "Uncertain possibility (might)",
+      "body": "Roughly fifty-fifty — softer than でしょう.",
+      "example_ruby": "[今日|きょう]は[雨|あめ]が[降|ふ]るかもしれません。",
+      "example_en": "It might rain today."
     },
     {
       "label": "Noun / な-adjective (no だ)",
-      "body": "Nouns and な-adjectives attach directly — drop だ.",
-      "example_ruby": "その[話|はなし]は[本当|ほんとう]かもしれません。",
-      "example_en": "That story might be true."
+      "body": "Attach the bare stem — drop だ.",
+      "example_ruby": "あの[人|ひと]は[学生|がくせい]かもしれない。",
+      "example_en": "That person might be a student."
+    },
+    {
+      "label": "Past / negative possibility",
+      "body": "Past and negative plain forms attach the same way.",
+      "example_ruby": "もう[着|つ]いたかもしれません。",
+      "example_en": "They might already have arrived."
     },
     {
       "label": "Casual かも",
-      "body": "Shortening かもしれない to かも is very common in casual speech.",
-      "example_ruby": "[昨日|きのう]の[試験|しけん]は[合格|ごうかく]できなかったかも。",
-      "example_en": "I might not have passed yesterday's exam."
+      "body": "Shortening to かも is everyday among friends. Not ×かもです.",
+      "example_ruby": "[彼|かれ]は[今日|きょう][来|こ]ないかも。",
+      "example_en": "He might not come today."
     }
   ],
-  "register_context": "かもしれません is neutral-polite; かもしれない is plain; かも is casual and often sentence-final. Softens assertions without claiming high probability. Prefer でしょう when you want a more confident guess, and はずだ when logic or a schedule backs the expectation.",
+  "register_context": "かもしれません is neutral-polite; かもしれない is plain; かも is casual and often sentence-final. Softens an assertion without claiming high probability. Prefer でしょう for a more confident guess; prefer はずだ when a schedule or logic backs the expectation.",
   "mistakes": [
     {
-      "wrong_ruby": "[彼|かれ]は[学生|がくせい]だかもしれない。",
-      "right_ruby": "[彼|かれ]は[学生|がくせい]かもしれない。",
-      "why": "Nouns and な-adjectives take NO だ before かもしれない — 学生かもしれない, not *学生だかもしれない."
+      "wrong_ruby": "あの[人|ひと]は[学生|がくせい]だかもしれない。",
+      "right_ruby": "あの[人|ひと]は[学生|がくせい]かもしれない。",
+      "why": "Nouns and な-adjectives take NO だ before かもしれない — 学生かもしれない, not ×学生だかもしれない."
     },
     {
       "wrong_ruby": "[雨|あめ]が[降|ふ]りますかもしれない。",
       "right_ruby": "[雨|あめ]が[降|ふ]るかもしれない。",
-      "why": "Attach to the plain form (降る), not the ます-form (*降りますかもしれない)."
+      "why": "Attach to the plain form (降る), not the ます-form (×降りますかもしれない)."
     },
     {
       "wrong_ruby": "ここは[静|しず]かなかもしれない。",
       "right_ruby": "ここは[静|しず]かかもしれない。",
-      "why": "な-adjectives take NO な before かもしれない — 静かかもしれない, not *静かなかもしれない. (Explanatory のかもしれない after a clause is fine and different.)"
+      "why": "な-adjectives take NO な before かもしれない — 静かかもしれない, not ×静かなかもしれない."
     },
     {
-      "wrong_ruby": "[彼|かれ]はもう[駅|えき]に[着|つ]いているはずです。（Meaning \"He might already be at the station.\"）",
-      "right_ruby": "[彼|かれ]はもう[駅|えき]に[着|つ]いているかもしれません。",
-      "why": "(Meaning \"He might already be at the station.\") ~50% possibility is かもしれない; はずだ is a stronger logical expectation."
+      "wrong_ruby": "[行|い]くかもです。",
+      "right_ruby": "[行|い]くかもしれません。",
+      "why": "×かもです is wrong. Polite form is かもしれません; casual short form is bare かも."
     }
   ],
   "contrasts": [
     {
-      "other_slug": "hazu-da",
-      "label": "かもしれない vs はずだ",
-      "summary": "Roughly 50% possibility vs strong logical expectation based on facts or a schedule.",
-      "ex_a_ruby": "[彼|かれ]はもう[駅|えき]に[着|つ]いているかもしれない。",
-      "ex_a_en": "He might already be at the station (uncertain guess)",
-      "ex_b_ruby": "[彼|かれ]はもう[駅|えき]に[着|つ]いているはずです。",
-      "ex_b_en": "He should already be at the station (logical expectation)"
-    },
-    {
       "other_slug": "deshou",
       "label": "かもしれない vs でしょう",
-      "summary": "かもしれない ≈ 50% \"might\"; でしょう is a more confident probability / speaker's prediction.",
+      "summary": "かもしれない ≈ 50% \"might\"; でしょう is a more confident probability / soft prediction.",
       "ex_a_ruby": "[明日|あした]は[雨|あめ]が[降|ふ]るかもしれません。",
-      "ex_a_en": "It might rain tomorrow (~50%)",
+      "ex_a_en": "It might rain tomorrow (~50%).",
       "ex_b_ruby": "[明日|あした]は[雨|あめ]が[降|ふ]るでしょう。",
-      "ex_b_en": "It will probably rain tomorrow (more confident)"
+      "ex_b_en": "It will probably rain tomorrow (more confident)."
     },
     {
-      "other_slug": "ni-chigainai",
-      "label": "かもしれない vs に違いない",
-      "summary": "Weak possibility vs strong conviction (\"must be / no doubt\").",
-      "ex_a_ruby": "[彼|かれ]は[来|こ]ないかもしれない。",
-      "ex_a_en": "He might not come",
-      "ex_b_ruby": "[彼|かれ]は[来|こ]ないに[違|ちが]いない。",
-      "ex_b_en": "He definitely won't come / must not be coming"
+      "other_slug": "hazu-da",
+      "label": "かもしれない vs はずだ",
+      "summary": "Roughly 50% possibility vs stronger logical expectation from facts or a schedule.",
+      "ex_a_ruby": "[彼|かれ]はもう[駅|えき]に[着|つ]いているかもしれない。",
+      "ex_a_en": "He might already be at the station (uncertain guess).",
+      "ex_b_ruby": "[彼|かれ]はもう[駅|えき]に[着|つ]いているはずです。",
+      "ex_b_en": "He should already be at the station (logical expectation)."
     },
     {
       "other_slug": null,
-      "label": "Certainty scale",
-      "summary": "Strength roughly: かもしれない (~50%) < でしょう (probable) < はずだ (logical expectation) < に違いない (strong conviction).",
+      "label": "Certainty scale (preview)",
+      "summary": "Strength roughly: かもしれない (~50%) < でしょう (probable) < はずだ (logical expectation).",
       "ex_a_ruby": "[合格|ごうかく]できなかったかもしれない。",
-      "ex_a_en": "I might not have passed (uncertain)",
+      "ex_a_en": "I might not have passed (uncertain).",
       "ex_b_ruby": "[合格|ごうかく]できたはずだ。",
-      "ex_b_en": "I should have passed (based on how I studied)"
+      "ex_b_en": "I should have passed (based on how I studied)."
     }
   ],
   "examples": [
     {
-      "ruby": "[午後|ごご]から[雨|あめ]が[降|ふ]るかもしれません。",
-      "english": "It might rain from this afternoon.",
+      "ruby": "[今日|きょう]は[雨|あめ]が[降|ふ]るかもしれません。",
+      "english": "It might rain today.",
       "note": "polite · plain verb"
+    },
+    {
+      "ruby": "あの[人|ひと]は[学生|がくせい]かもしれない。",
+      "english": "That person might be a student.",
+      "note": "casual · noun, no だ"
+    },
+    {
+      "ruby": "もう[着|つ]いたかもしれません。",
+      "english": "They might already have arrived.",
+      "note": "polite · past"
     },
     {
       "ruby": "[彼|かれ]は[今日|きょう][来|こ]ないかもしれない。",
@@ -143,12 +144,7 @@
     {
       "ruby": "この[問題|もんだい]はちょっと[難|むずか]しいかもしれません。",
       "english": "This problem might be a bit difficult.",
-      "note": "polite · い-adj softener"
-    },
-    {
-      "ruby": "[昨日|きのう]の[試験|しけん]は[合格|ごうかく]できなかったかもしれない。",
-      "english": "I might not have passed yesterday's exam.",
-      "note": "casual · past negative"
+      "note": "polite · い-adj"
     },
     {
       "ruby": "[彼|かれ]はもう[家|いえ]に[帰|かえ]ったかも。",
@@ -159,11 +155,6 @@
       "ruby": "[明日|あした]は[忙|いそが]しいかもしれません。",
       "english": "I might be busy tomorrow.",
       "note": "polite · い-adj"
-    },
-    {
-      "ruby": "あの[人|ひと]は[先生|せんせい]かもしれない。",
-      "english": "That person might be a teacher.",
-      "note": "casual · noun, no だ"
     },
     {
       "ruby": "[鍵|かぎ]をどこかに[落|お]としたかもしれません。",
@@ -195,46 +186,65 @@
   ],
   "checks": [
     {
-      "prompt": "午後から雨が（　）。",
+      "prompt": "[今日|きょう]は[雨|あめ]が（　）。 (might)",
       "options": [
-        "降るだかもしれません",
+        "降りますかもしれない",
         "降るかもしれません",
-        "降りますかもしれません"
+        "降るだかもしれません"
       ],
       "answer_idx": 1,
-      "why": "Plain verb + かもしれません (seed). No だ after the verb; do not use the ます-form (*降りますかもしれません)."
+      "why": "Plain verb + かもしれません. Avoid ×降りますかもしれない and ×降るだ…."
     },
     {
-      "prompt": "その話は（　）。",
+      "prompt": "あの[人|ひと]は（　）。 (might · noun)",
       "options": [
-        "本当だかもしれません",
-        "本当なかもしれません",
-        "本当かもしれません"
+        "学生だかもしれない",
+        "学生なかもしれない",
+        "学生かもしれない"
       ],
       "answer_idx": 2,
-      "why": "Noun + かもしれない — no だ (本当かもしれません)."
+      "why": "Noun + かもしれない — no だ (学生かもしれない)."
     },
     {
-      "prompt": "彼は今日（　）。（casual · might not）",
+      "prompt": "もう（　）。 (might · past)",
       "options": [
-        "来ないかもしれない",
-        "来ないだかもしれない",
-        "来ませんかもしれない"
+        "着いたかもしれません",
+        "着きますかもしれない",
+        "着いたかもです"
       ],
       "answer_idx": 0,
-      "why": "Plain negative + かもしれない (seed). No だ after a verb; do not use polite ません before かもしれない."
+      "why": "Past plain + かもしれません. Avoid ×ます…かもしれない and ×かもです."
+    },
+    {
+      "prompt": "[彼|かれ]は[今日|きょう]（　）。 (might not · casual)",
+      "options": [
+        "来ませんかもしれない",
+        "来ないだかもしれない",
+        "来ないかもしれない"
+      ],
+      "answer_idx": 2,
+      "why": "Plain negative + かもしれない. No だ after a verb; do not use ません before かもしれない."
+    },
+    {
+      "prompt": "ここは（　）。 (might · な-adj)",
+      "options": [
+        "静かかもしれない",
+        "静かだかもしれない",
+        "静かなかもしれない"
+      ],
+      "answer_idx": 0,
+      "why": "な-adj stem + かもしれない — no だ and no な."
     }
   ],
   "related": {
     "prerequisites": [
-      "plain form (Dojo)",
-      "い-adjectives / な-adjectives"
+      "plain-past",
+      "plain-nonpast"
     ],
     "next": [
       "sou-da-hearsay",
-      "you-da",
       "hazu-da"
     ]
   },
-  "lesson_version": 1
+  "lesson_version": 2
 }

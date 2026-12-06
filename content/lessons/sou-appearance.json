@@ -133,6 +133,15 @@
       "ex_a_en": "This cake is delicious. (I have tried it)",
       "ex_b_ruby": "このケーキはおいしそうです。",
       "ex_b_en": "This cake looks delicious. (judging by sight)"
+    },
+    {
+      "other_slug": "contrast-evidential",
+      "label": "Appearance そう in the evidential map",
+      "summary": "Compare stem + そう with hearsay そうだ, ようだ, らしい, and みたい.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]りそうだ。",
+      "ex_a_en": "It looks like it's about to rain.",
+      "ex_b_ruby": "[雨|あめ]が[降|ふ]るそうだ。",
+      "ex_b_en": "I heard it will rain."
     }
   ],
   "examples": [
@@ -277,7 +286,8 @@
       "masu-form"
     ],
     "next": [
-      "sou-da-hearsay"
+      "sou-da-hearsay",
+      "contrast-evidential"
     ]
   },
   "lesson_version": 2

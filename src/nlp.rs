@@ -761,8 +761,27 @@ pub fn match_pattern_against_analysis(
         return Some("なにか".to_string());
     }
 
+    // Unit 15 evidentials (gate keys): more-specific host-anchored readers before generics.
+    // 〈sou-da-hearsay〉 reuses Unit 11 hearsay classification but returns the gate key.
+    if SOU_DA_HEARSAY_GATE_PATTERNS.contains(&cleaned) {
+        return match_sou_da_hearsay_gate(tokens);
+    }
+    if YOU_DA_PATTERNS.contains(&cleaned) {
+        return match_you_da(tokens, plain_text);
+    }
+    if MITAI_PATTERNS.contains(&cleaned) {
+        return match_mitai(tokens, plain_text);
+    }
+    if RASHII_PATTERNS.contains(&cleaned) {
+        return match_rashii(tokens, plain_text);
+    }
+    if KAMO_SHIRENAI_PATTERNS.contains(&cleaned) {
+        return match_kamo_shirenai(tokens, plain_text);
+    }
+
     // Unit 11 そう: one classifier on the token before そう routes each pattern to its slug —
     // appearance (降りそう / 元気そう) vs hearsay (降るそうです), never standalone そう.
+    // Keep SOU_HEARSAY_PATTERNS for backward-compat tests that still pass "そうです" etc.
     if SOU_APPEARANCE_PATTERNS.contains(&cleaned) {
         return match_sou(SouClass::Appearance, cleaned, tokens);
     }
@@ -852,7 +871,8 @@ pub fn match_pattern_against_analysis(
         return match_ageru_kureru_morau(cleaned, tokens);
     }
     // Thing-want がほしい — reject when immediately after a verb て/で wish (てほしい).
-    if HOSHII_THING_PATTERNS.contains(&cleaned) || HOSHII_THING_PATTERNS.contains(&pat_norm.as_str())
+    if HOSHII_THING_PATTERNS.contains(&cleaned)
+        || HOSHII_THING_PATTERNS.contains(&pat_norm.as_str())
     {
         return match_hoshii_thing(cleaned, tokens);
     }
@@ -872,11 +892,13 @@ pub fn match_pattern_against_analysis(
     if TE_OKU_PATTERNS.contains(&cleaned) || TE_OKU_PATTERNS.contains(&pat_norm.as_str()) {
         return match_te_oku(cleaned, tokens);
     }
-    if KOTO_NI_SURU_PATTERNS.contains(&cleaned) || KOTO_NI_SURU_PATTERNS.contains(&pat_norm.as_str())
+    if KOTO_NI_SURU_PATTERNS.contains(&cleaned)
+        || KOTO_NI_SURU_PATTERNS.contains(&pat_norm.as_str())
     {
         return match_koto_ni_suru(cleaned, tokens);
     }
-    if KOTO_NI_NARU_PATTERNS.contains(&cleaned) || KOTO_NI_NARU_PATTERNS.contains(&pat_norm.as_str())
+    if KOTO_NI_NARU_PATTERNS.contains(&cleaned)
+        || KOTO_NI_NARU_PATTERNS.contains(&pat_norm.as_str())
     {
         return match_koto_ni_naru(cleaned, tokens);
     }
@@ -892,8 +914,7 @@ pub fn match_pattern_against_analysis(
     if TARA_DOU_PATTERNS.contains(&cleaned) || TARA_DOU_PATTERNS.contains(&pat_norm.as_str()) {
         return match_tara_dou(cleaned, tokens, plain_text);
     }
-    if BA_YOKATTA_PATTERNS.contains(&cleaned) || BA_YOKATTA_PATTERNS.contains(&pat_norm.as_str())
-    {
+    if BA_YOKATTA_PATTERNS.contains(&cleaned) || BA_YOKATTA_PATTERNS.contains(&pat_norm.as_str()) {
         return match_ba_yokatta(cleaned, tokens, plain_text);
     }
     if TO_II_PATTERNS.contains(&cleaned) || TO_II_PATTERNS.contains(&pat_norm.as_str()) {
@@ -2238,33 +2259,67 @@ const TE_KURERU_PATTERNS: &[&str] = &[
 
 /// Seed `match_patterns` for `te-hoshii` (V-てほしい wish).
 const TE_HOSHII_PATTERNS: &[&str] = &[
-    "てほしい", "でほしい", "てほしいです", "でほしいです",
-    "ないでほしい", "ないでほしいです",
-    "てほしくない", "てほしくないです", "でほしくない", "でほしくないです",
-    "てほしかった", "てほしかったです", "でほしかった", "でほしかったです",
-    "てほしくなかった", "てほしくなかったです",
-    "て欲しい", "て欲しいです", "ないで欲しい", "て欲しくない", "て欲しかった",
+    "てほしい",
+    "でほしい",
+    "てほしいです",
+    "でほしいです",
+    "ないでほしい",
+    "ないでほしいです",
+    "てほしくない",
+    "てほしくないです",
+    "でほしくない",
+    "でほしくないです",
+    "てほしかった",
+    "てほしかったです",
+    "でほしかった",
+    "でほしかったです",
+    "てほしくなかった",
+    "てほしくなかったです",
+    "て欲しい",
+    "て欲しいです",
+    "ないで欲しい",
+    "て欲しくない",
+    "て欲しかった",
 ];
 
 /// Seed `match_patterns` for `itadakemasenka` (request ladder; か/？ required for てくれ*).
 const ITADAKE_MASENKA_PATTERNS: &[&str] = &[
-    "ていただけませんか", "でいただけませんか",
-    "てくださいませんか", "でくださいませんか",
-    "てもらえませんか", "でもらえませんか",
-    "てくれませんか", "でくれませんか",
-    "てくれる？", "てくれる?", "でくれる？", "でくれる?",
-    "てくれない？", "てくれない?", "でくれない？", "でくれない?",
+    "ていただけませんか",
+    "でいただけませんか",
+    "てくださいませんか",
+    "でくださいませんか",
+    "てもらえませんか",
+    "でもらえませんか",
+    "てくれませんか",
+    "でくれませんか",
+    "てくれる？",
+    "てくれる?",
+    "でくれる？",
+    "でくれる?",
+    "てくれない？",
+    "てくれない?",
+    "でくれない？",
+    "でくれない?",
 ];
 
 /// Seed `match_patterns` for `te-yokatta`.
 /// Decision: い-adj て + よかった (安くてよかった) is the same "glad" pattern — tag it.
 const TE_YOKATTA_PATTERNS: &[&str] = &[
-    "てよかった", "でよかった", "てよかったです", "でよかったです",
-    "なくてよかった", "なくてよかったです",
-    "てくれてありがとう", "でくれてありがとう",
-    "てくれてありがとうございました", "でくれてありがとうございました",
-    "て良かった", "て良かったです", "なくて良かった",
-    "て呉れてありがとう", "て呉れてありがとうございました",
+    "てよかった",
+    "でよかった",
+    "てよかったです",
+    "でよかったです",
+    "なくてよかった",
+    "なくてよかったです",
+    "てくれてありがとう",
+    "でくれてありがとう",
+    "てくれてありがとうございました",
+    "でくれてありがとうございました",
+    "て良かった",
+    "て良かったです",
+    "なくて良かった",
+    "て呉れてありがとう",
+    "て呉れてありがとうございました",
 ];
 
 /// Seed `match_patterns` for thing-want `hoshii` (Nがほしい) — not V-てほしい.
@@ -2418,6 +2473,21 @@ const TE_MO_EVEN_IF_PATTERNS: &[&str] = &["〈te-mo-even-if〉"];
 
 /// Seed `match_patterns` for Unit 14 part 2 〜場合は / 場合に.
 const BAAI_WA_PATTERNS: &[&str] = &["〈baai-wa〉"];
+
+/// Seed `match_patterns` for Unit 15 〜かもしれない.
+const KAMO_SHIRENAI_PATTERNS: &[&str] = &["〈kamo-shirenai〉"];
+
+/// Seed `match_patterns` for Unit 15 〜そうだ (hearsay).
+const SOU_DA_HEARSAY_GATE_PATTERNS: &[&str] = &["〈sou-da-hearsay〉"];
+
+/// Seed `match_patterns` for Unit 15 〜ようだ.
+const YOU_DA_PATTERNS: &[&str] = &["〈you-da〉"];
+
+/// Seed `match_patterns` for Unit 15 〜みたい.
+const MITAI_PATTERNS: &[&str] = &["〈mitai〉"];
+
+/// Seed `match_patterns` for Unit 15 〜らしい.
+const RASHII_PATTERNS: &[&str] = &["〈rashii〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -2659,6 +2729,557 @@ fn match_sou(want: SouClass, cleaned: &str, tokens: &[AnalyzedToken]) -> Option<
     None
 }
 
+/// Unit 15 gate key 〈sou-da-hearsay〉: same hearsay span logic as `match_sou`, but always
+/// returns the gate key and never applies the `cleaned.starts_with('だ')` seed-pattern filter.
+fn match_sou_da_hearsay_gate(tokens: &[AnalyzedToken]) -> Option<String> {
+    for (start, end) in sou_spans(tokens) {
+        if classify_sou(tokens, start, end) != SouClass::Hearsay {
+            continue;
+        }
+        let Some(next) = tokens.get(end) else {
+            continue;
+        };
+        if !matches!(next.surface.as_str(), "です" | "だ" | "でした" | "だった") {
+            continue;
+        }
+        return Some("〈sou-da-hearsay〉".into());
+    }
+    None
+}
+
+/// `(start, end)` token ranges of each よう split as よ + う (evidential, not ように expression).
+fn you_spans(tokens: &[AnalyzedToken]) -> Vec<(usize, usize)> {
+    let mut spans = Vec::new();
+    let mut i = 0;
+    while i < tokens.len() {
+        if tokens[i].surface == "よう" {
+            spans.push((i, i + 1));
+            i += 1;
+        } else if tokens[i].surface == "よ" && tokens.get(i + 1).is_some_and(|t| t.surface == "う")
+        {
+            spans.push((i, i + 2));
+            i += 2;
+        } else {
+            i += 1;
+        }
+    }
+    spans
+}
+
+fn reconstructed_before_surface(tokens: &[AnalyzedToken], idx: usize) -> String {
+    tokens[..idx].iter().map(|t| t.surface.as_str()).collect()
+}
+
+fn looks_like_shii_i_adj_host_surface(surface: &str) -> bool {
+    // Tokenizer may shatter おかしい → お|か|し|い; accept lemma/surface ending in しい / い
+    // when the reconstructed host looks like an i-adj.
+    if surface.ends_with("しい") || surface.ends_with("い") {
+        if is_i_adjective_dict_form(surface) {
+            return true;
+        }
+        // Common 〜しい adjectives even when not in lexicon under this exact surface.
+        if surface.ends_with("しい") && surface.chars().count() >= 3 {
+            return true;
+        }
+    }
+    false
+}
+
+fn you_da_host_ok(tokens: &[AnalyzedToken], you_start: usize) -> bool {
+    if you_start == 0 {
+        return false;
+    }
+    let prev = &tokens[you_start - 1];
+    // Noun/pronoun + の + よう
+    if prev.surface == "の" {
+        if you_start < 2 {
+            return false;
+        }
+        return matches!(
+            tokens[you_start - 2].pos.as_str(),
+            "noun" | "pronoun" | "na-adj"
+        );
+    }
+    // な-adj + な + よう
+    if prev.surface == "な" {
+        if you_start < 2 {
+            return false;
+        }
+        return tokens[you_start - 2].pos == "na-adj"
+            || is_na_adjective_dict(&tokens[you_start - 2].surface);
+    }
+    // Verb / い-adj plain (including ている / past / negative surfaces).
+    if matches!(prev.pos.as_str(), "verb" | "i-adj") {
+        return true;
+    }
+    // Shattered い-adj host ending in しい / い (おかしいようです).
+    let before = reconstructed_before_surface(tokens, you_start);
+    looks_like_shii_i_adj_host_surface(&before) || looks_like_shii_i_adj_host_surface(&prev.surface)
+}
+
+fn you_da_continuation_forbidden(tokens: &[AnalyzedToken], after_you: usize) -> bool {
+    let Some(next) = tokens.get(after_you) else {
+        return true;
+    };
+    // ようと思う / ようとする
+    if next.surface == "と" {
+        return true;
+    }
+    // Predicative evidential tails only.
+    !matches!(next.surface.as_str(), "だ" | "です" | "だった" | "でした")
+}
+
+/// Host-anchored ようだ / ようです / ようだった. Rejects purpose ように, ようと思う, ようになる.
+fn match_you_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    // Reject sentences whose only よう-like hit is the expression ように (purpose / simile path
+    // that is not predicative ようだ). のようになり is covered by the expression token too.
+    for (start, end) in you_spans(tokens) {
+        if !you_da_host_ok(tokens, start) {
+            continue;
+        }
+        if you_da_continuation_forbidden(tokens, end) {
+            continue;
+        }
+        return Some("〈you-da〉".into());
+    }
+    // Plain-text fallback for shattered い-adj + ようです (おかしいようです).
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let ending = if rest.starts_with("ようです") {
+            "ようです"
+        } else if rest.starts_with("ようだった") {
+            "ようだった"
+        } else if rest.starts_with("ようだ") {
+            "ようだ"
+        } else {
+            continue;
+        };
+        let before = &plain_text[..i];
+        let after = &plain_text[i + ending.len()..];
+        if after.starts_with('に') || after.starts_with('と') {
+            continue;
+        }
+        if looks_like_shii_i_adj_host_surface(before) {
+            return Some("〈you-da〉".into());
+        }
+    }
+    None
+}
+
+fn mitai_host_ok(tokens: &[AnalyzedToken], idx: usize) -> bool {
+    if idx == 0 {
+        return false;
+    }
+    let prev = &tokens[idx - 1];
+    // ×見てみたい / ×作ってみたい: て-form + みたい is てみる+たい, not evidential みたい.
+    if prev.surface.ends_with('て') || prev.surface.ends_with('で') {
+        return false;
+    }
+    if matches!(
+        prev.pos.as_str(),
+        "verb" | "i-adj" | "noun" | "pronoun" | "na-adj"
+    ) {
+        return true;
+    }
+    // Shattered い-adj host (おかしい → …|い) before みたい.
+    let before = reconstructed_before_surface(tokens, idx);
+    looks_like_shii_i_adj_host_surface(&before)
+        || looks_like_shii_i_adj_host_surface(&prev.surface)
+        || (prev.surface == "い" && looks_like_shii_i_adj_host_surface(&before))
+}
+
+/// Host-anchored みたい / みたいだ / みたいです. Rejects 見た・見て・見てみた / てみたい.
+fn match_mitai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (idx, tok) in tokens.iter().enumerate() {
+        if tok.surface != "みたい" && tok.lemma != "みたい" {
+            continue;
+        }
+        if !mitai_host_ok(tokens, idx) {
+            continue;
+        }
+        return Some("〈mitai〉".into());
+    }
+    // Plain-text fallback when みたい is present after an い-adj ending in しい
+    // (tokenizer may shatter おかしい so token POS never becomes i-adj).
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        if !(rest.starts_with("みたいです")
+            || rest.starts_with("みたいだ")
+            || rest.starts_with("みたい"))
+        {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if before.ends_with('て') || before.ends_with('で') {
+            continue;
+        }
+        if looks_like_shii_i_adj_host_surface(before)
+            || before.chars().any(|c| is_kanji(c) || is_kana(c))
+                && (before.ends_with('い')
+                    || before.ends_with('る')
+                    || before.ends_with('た')
+                    || before.ends_with("ない"))
+        {
+            // Require a contentful host (not bare みたい).
+            if before.chars().any(|c| is_kanji(c) || is_kana(c)) {
+                return Some("〈mitai〉".into());
+            }
+        }
+    }
+    None
+}
+
+/// True when `before` + しい is a lexical i-adjective (珍しい, 新しい, …), not evidential らしい.
+fn is_lexical_shii_adjective_prefix(before: &str) -> bool {
+    // Common stems where しい (not らしい) is the adjective ending.
+    // Include kana stems (めずら / いやら / あたら / うらやま / ただ / すば).
+    const STEMS: &[&str] = &[
+        "珍",
+        "新",
+        "羨ま",
+        "正し",
+        "楽し",
+        "嬉し",
+        "悲し",
+        "厳し",
+        "優し",
+        "美し",
+        "詳",
+        "著",
+        "面白",
+        "美味し",
+        "怖",
+        "酷",
+        "凄",
+        "眩",
+        "騒が",
+        "懐か",
+        "痒",
+        "恥ずかし",
+        "めずら",
+        "いやら",
+        "あたら",
+        "うらやま",
+        "ただ",
+        "すば",
+    ];
+    for stem in STEMS {
+        if before.ends_with(stem) {
+            return true;
+        }
+    }
+    is_i_adjective_dict_form(&format!("{before}しい"))
+}
+
+/// Lexical i-adjectives whose kana (or kanji) form embeds the substring らしい
+/// (…ら + しい). Not in every embed path for 珍しい, so keep an explicit list.
+const LEXICAL_RASHII_SUBSTRING_ADJECTIVES: &[&str] = &[
+    "めずらしい",
+    "あたらしい",
+    "いやらしい",
+    "うらやましい",
+    "ただしい",
+    "すばらしい",
+    "かわいらしい",
+    "わざとらしい",
+    "あいらしい",
+    "ばからしい",
+    "あほらしい",
+    "きたならしい",
+    "にくらしい",
+    "もっともらしい",
+    "しおらしい",
+    "バカらしい",
+    "アホらしい",
+    "珍しい",
+    "新しい",
+    "羨ましい",
+    "正しい",
+    "素晴らしい",
+    "可愛らしい",
+    "愛らしい",
+    "馬鹿らしい",
+    "阿呆らしい",
+    "汚らしい",
+    "憎らしい",
+    "尤もらしい",
+];
+
+/// True when the らしい starting at `rashii_start` is the …ら+しい tail of a
+/// lexical i-adjective (めずらしい / あたらしい), not evidential らしい.
+fn is_lexical_rashii_substring_at(plain_text: &str, rashii_start: usize) -> bool {
+    let Some(adj_end) = plain_text.get(rashii_start..).and_then(|rest| {
+        if rest.starts_with("らしい") {
+            Some(rashii_start + "らしい".len())
+        } else {
+            None
+        }
+    }) else {
+        return false;
+    };
+    let head = &plain_text[..adj_end];
+    for word in LEXICAL_RASHII_SUBSTRING_ADJECTIVES {
+        if head.ends_with(word) {
+            return true;
+        }
+    }
+    // Any lexicon i-adj ending exactly at adj_end (covers あたらしい via reading).
+    for (i, _) in head.char_indices() {
+        let candidate = &head[i..];
+        if is_i_adjective_dict_form(candidate) {
+            return true;
+        }
+    }
+    false
+}
+
+fn rashii_host_ok_before_text(before: &str) -> bool {
+    let before = before.trim_end_matches(|c: char| {
+        matches!(c, '。' | '、' | '！' | '？' | '!' | '?' | ' ' | '\u{3000}')
+    });
+    if before.is_empty() {
+        return false;
+    }
+    if is_lexical_shii_adjective_prefix(before) {
+        return false;
+    }
+    before.chars().any(|c| is_kanji(c) || is_kana(c))
+}
+
+fn rashii_plain_hit(plain_text: &str) -> bool {
+    // Multibyte-safe scan for らしい / らしいです / らしかった / らしく / らしくない with a host.
+    // Inflected markers are probed as dictionary らしい so lexical …ら+しい adjectives
+    // (めずらしく / あたらしかった / すばらしかった) are rejected, not only bare らしい.
+    let markers = [
+        "らしくない",
+        "らしかった",
+        "らしいです",
+        "らしいね",
+        "らしく",
+        "らしい",
+    ];
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let Some(_marker) = markers.iter().find(|m| rest.starts_with(**m)) else {
+            continue;
+        };
+        // Treat every marker as dictionary らしい for the lexical-adjective check.
+        let dict_probe = format!("{}らしい", &plain_text[..i]);
+        if is_lexical_rashii_substring_at(&dict_probe, i) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if !rashii_host_ok_before_text(before) {
+            continue;
+        }
+        return true;
+    }
+    false
+}
+
+/// Host-anchored らしい / らしいです / らしかった / らしく. Rejects lexical しい adjectives.
+fn match_rashii(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    // Prefer token-level auxiliary らしい when the analyzer keeps it together.
+    // Lexical …らしい adjectives (めずらしい / いやらしい) are rejected via plain-text
+    // and reconstructed-before checks so shattered tokens cannot false-positive.
+    for (idx, tok) in tokens.iter().enumerate() {
+        if tok.surface != "らしい" && tok.lemma != "らしい" {
+            continue;
+        }
+        if idx == 0 {
+            continue;
+        }
+        let prev = &tokens[idx - 1];
+        // Lexical i-adj ending in しい should not appear as auxiliary らしい.
+        if prev.pos == "i-adj" && prev.surface.ends_with("しい") {
+            continue;
+        }
+        let before: String = tokens[..idx].iter().map(|t| t.surface.as_str()).collect();
+        if is_lexical_shii_adjective_prefix(&before)
+            || is_lexical_rashii_substring_at(&format!("{before}らしい"), before.len())
+        {
+            continue;
+        }
+        if prev.surface == "だ" || prev.surface == "です" {
+            continue;
+        }
+        if !matches!(
+            prev.pos.as_str(),
+            "verb" | "i-adj" | "noun" | "pronoun" | "na-adj" | "auxiliary"
+        ) {
+            continue;
+        }
+        // Require plain-text non-lexical hit, or a solid multi-mora content host token.
+        let solid_host = matches!(
+            prev.pos.as_str(),
+            "verb" | "i-adj" | "noun" | "pronoun" | "na-adj"
+        ) && prev.surface.chars().count() >= 2;
+        if rashii_plain_hit(plain_text) || solid_host {
+            return Some("〈rashii〉".into());
+        }
+    }
+    // Fallback for shattered ら|し|く / ら|しか|っ|た etc.
+    if rashii_plain_hit(plain_text) {
+        return Some("〈rashii〉".into());
+    }
+    None
+}
+
+fn kamo_host_ok_before(before: &str) -> bool {
+    let before = before.trim_end_matches(|c: char| {
+        matches!(c, '。' | '、' | '！' | '？' | '!' | '?' | ' ' | '\u{3000}')
+    });
+    if before.is_empty() {
+        return false;
+    }
+    before.chars().any(|c| is_kanji(c) || is_kana(c))
+}
+
+fn is_kamo_terminal_char(c: char) -> bool {
+    c.is_whitespace()
+        || matches!(
+            c,
+            '。' | '！' | '？' | '!' | '?' | '、' | '」' | '』' | '）' | ')' | '…' | '・'
+        )
+}
+
+fn is_kamo_terminal_or_eof(s: &str) -> bool {
+    s.chars().next().is_none_or(is_kamo_terminal_char)
+}
+
+/// Bare かも is only evidential when clause-final: EOF, punctuation, or
+/// sentence-final particle (`ね` / `よ` / `な` / `よね` / `よな` / `なあ` / `ねえ` / `けど`)
+/// followed by EOF, punctuation, or another valid sentence-final particle.
+fn kamo_clause_final_after(after: &str) -> bool {
+    let after = after.trim_start_matches(char::is_whitespace);
+    if is_kamo_terminal_or_eof(after) {
+        return true;
+    }
+    for sfp in [
+        "よね",
+        "よな",
+        "なあ",
+        "なぁ",
+        "ねえ",
+        "ねぇ",
+        "けども",
+        "よ",
+        "ね",
+        "な",
+        "わ",
+        "ぞ",
+        "ぜ",
+        "けど",
+    ] {
+        if let Some(rest) = after.strip_prefix(sfp) {
+            if is_kamo_terminal_or_eof(rest) {
+                return true;
+            }
+            if matches!(sfp, "けど" | "わ")
+                && (rest.starts_with('ね') || rest.starts_with('よ'))
+                && rest.chars().nth(1).is_none_or(is_kamo_terminal_char)
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Plain host for bare かも: verb / i-adj / noun / na-adj-looking.
+/// Rejects particle か alone and conjunction しかも (host ending in し).
+fn kamo_bare_host_ok(before: &str) -> bool {
+    let before = before.trim_end_matches(|c: char| {
+        matches!(c, '。' | '、' | '！' | '？' | '!' | '?' | ' ' | '\u{3000}')
+    });
+    if before.is_empty() || before == "か" {
+        return false;
+    }
+    // し + かも = しかも (conjunction), not evidential.
+    if before.ends_with('し') {
+        return false;
+    }
+    if !before.chars().any(|c| is_kanji(c) || is_kana(c)) {
+        return false;
+    }
+    if before.ends_with("ない")
+        || before.ends_with("たい")
+        || before.ends_with("だ")
+        || before.ends_with("です")
+    {
+        return true;
+    }
+    let Some(last) = before.chars().last() else {
+        return false;
+    };
+    // Verb dictionary / i-adj / past-looking endings.
+    if matches!(
+        last,
+        'る' | 'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'い' | 'た' | 'ん'
+    ) {
+        return true;
+    }
+    // Particle-looking tails are not plain hosts.
+    if matches!(
+        last,
+        'は' | 'が' | 'を' | 'に' | 'で' | 'と' | 'へ' | 'も' | 'や' | 'の' | 'ね' | 'よ'
+    ) {
+        return false;
+    }
+    // Noun / na-adj-looking content (本当, 学生, 静か…).
+    before.chars().any(is_kanji) || is_na_adjective_dict(before) || before.chars().count() >= 2
+}
+
+fn is_nanimo_kamo_before(before: &str) -> bool {
+    before.ends_with("なにも")
+        || before.ends_with("何も")
+        || before.ends_with("なに")
+        || before.ends_with("何")
+}
+
+/// Host-anchored かもしれない / かもしれません / (host)かも.
+fn match_kamo_shirenai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    // Expression tokens first.
+    for (idx, tok) in tokens.iter().enumerate() {
+        if tok.surface == "かもしれない"
+            || tok.surface == "かもしれません"
+            || tok.lemma == "かもしれない"
+            || tok.lemma == "かもしれません"
+        {
+            if idx == 0 {
+                continue;
+            }
+            return Some("〈kamo-shirenai〉".into());
+        }
+    }
+    // Char-safe scan — require a host; never tag bare 知れない or hostless かも.
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        if rest.starts_with("かもしれません") || rest.starts_with("かもしれない") {
+            let before = &plain_text[..i];
+            if kamo_host_ok_before(before) {
+                return Some("〈kamo-shirenai〉".into());
+            }
+            continue;
+        }
+        if let Some(after) = rest.strip_prefix("かも") {
+            // Skip the かも prefix inside かもしれない / かもしれません (handled above).
+            if after.starts_with("しれない") || after.starts_with("しれません") {
+                continue;
+            }
+            let before = &plain_text[..i];
+            if !kamo_clause_final_after(after) {
+                continue;
+            }
+            if !kamo_bare_host_ok(before) || is_nanimo_kamo_before(before) {
+                continue;
+            }
+            return Some("〈kamo-shirenai〉".into());
+        }
+    }
+    None
+}
+
 /// Lexical -れる verbs (切れる "be sharp", 売れる "sell well" …) are their own intransitives,
 /// not taught as potentials; `match_potential` skips them on purpose.
 const LEXICAL_RERU_ICHIDAN: &[&str] = &[
@@ -2881,7 +3502,10 @@ fn match_shattered_godan_u_potential(tokens: &[AnalyzedToken]) -> Option<String>
         } else if rest.starts_with("れば") {
             "れば".to_string()
         } else {
-            rest.chars().next().map(|c| c.to_string()).unwrap_or_default()
+            rest.chars()
+                .next()
+                .map(|c| c.to_string())
+                .unwrap_or_default()
         };
         return Some(format!("{}え{ending}", tokens[i].surface));
     }
@@ -2892,12 +3516,14 @@ fn match_shattered_godan_u_potential(tokens: &[AnalyzedToken]) -> Option<String>
 // Unit 11 part 2 limits: だけ / しか / 回 / とか
 // ---------------------------------------------------------------------------
 
-
 /// だけ "only" — not だけど / だけれど(も) (copula だ + けど), and not bare たけ/竹.
-fn lex_entry_matches_reading_class(lemma_or_reading: &str, cls: TargetClass) -> Option<&'static LexEntry> {
-    EMBEDDED_LEXICON.iter().find(|e| {
-        e.reading == lemma_or_reading && cls.matches(e.kind)
-    })
+fn lex_entry_matches_reading_class(
+    lemma_or_reading: &str,
+    cls: TargetClass,
+) -> Option<&'static LexEntry> {
+    EMBEDDED_LEXICON
+        .iter()
+        .find(|e| e.reading == lemma_or_reading && cls.matches(e.kind))
 }
 
 fn is_verb_or_adj_kind(kind: WordKind) -> bool {
@@ -2937,8 +3563,9 @@ fn ka_candidate_ends_at_boundary(
     }
     // Single-kana particle after the candidate is a boundary; mid-hiragana run is not.
     if is_hiragana(next) {
-        const PARTICLES: &[char] =
-            &['が', 'を', 'に', 'で', 'は', 'も', 'の', 'と', 'や', 'へ', 'か'];
+        const PARTICLES: &[char] = &[
+            'が', 'を', 'に', 'で', 'は', 'も', 'の', 'と', 'や', 'へ', 'か',
+        ];
         return PARTICLES.contains(&next);
     }
     // ASCII / digits / other scripts count as boundaries.
@@ -3011,7 +3638,10 @@ fn find_longer_word_from_ka(
         let next_text = &plain[end_byte..];
 
         if let Some(entries) = lex.by_surface.get(slice) {
-            let entry = entries.iter().copied().find(|e| is_verb_or_adj_kind(e.kind));
+            let entry = entries
+                .iter()
+                .copied()
+                .find(|e| is_verb_or_adj_kind(e.kind));
             if let Some(entry) = entry {
                 let lemma = entry.lemma.unwrap_or(entry.surface);
                 let token = build_lex_token(slice, lemma, entry.reading, entry, None, wk);
@@ -3029,17 +3659,10 @@ fn find_longer_word_from_ka(
             let entry = find_lex_entry_with_class(lemma, *cls, lex)
                 .or_else(|| lex_entry_matches_reading_class(lemma, *cls));
             if let Some(entry) = entry.filter(|e| is_verb_or_adj_kind(e.kind)) {
-                let derived_reading =
-                    derive_inflected_reading(slice, entry.surface, entry.reading);
+                let derived_reading = derive_inflected_reading(slice, entry.surface, entry.reading);
                 let lemma_s = entry.lemma.unwrap_or(entry.surface);
-                let token = build_lex_token(
-                    slice,
-                    lemma_s,
-                    &derived_reading,
-                    entry,
-                    Some(*label),
-                    wk,
-                );
+                let token =
+                    build_lex_token(slice, lemma_s, &derived_reading, entry, Some(*label), wk);
                 return Some((end_pos, token));
             }
         }
@@ -3103,7 +3726,10 @@ fn dake_continues_as_itadakeru_verb(tokens: &[AnalyzedToken], dake_idx: usize) -
     };
     let s = next.surface.as_str();
     if next.pos == "punctuation"
-        || matches!(s, "です" | "だ" | "。" | "、" | "！" | "？" | "." | "!" | "?")
+        || matches!(
+            s,
+            "です" | "だ" | "。" | "、" | "！" | "？" | "." | "!" | "?"
+        )
     {
         return false;
     }
@@ -3185,7 +3811,17 @@ fn is_kai_number_host(tok: &AnalyzedToken) -> bool {
     tok.pos == "number"
         || matches!(
             tok.surface.as_str(),
-            "何" | "なん" | "幾" | "一" | "二" | "三" | "四" | "五" | "六" | "七" | "八" | "九"
+            "何" | "なん"
+                | "幾"
+                | "一"
+                | "二"
+                | "三"
+                | "四"
+                | "五"
+                | "六"
+                | "七"
+                | "八"
+                | "九"
                 | "十"
         )
 }
@@ -3371,17 +4007,7 @@ fn is_jikan_number_prefix(host: &str) -> bool {
         && (host.chars().all(|c| c.is_ascii_digit())
             || matches!(
                 host,
-                "一" | "二"
-                    | "三"
-                    | "四"
-                    | "五"
-                    | "六"
-                    | "七"
-                    | "八"
-                    | "九"
-                    | "十"
-                    | "何"
-                    | "なん"
+                "一" | "二" | "三" | "四" | "五" | "六" | "七" | "八" | "九" | "十" | "何" | "なん"
             ))
 }
 
@@ -3412,18 +4038,17 @@ fn match_jikan_mo(tokens: &[AnalyzedToken]) -> Option<String> {
 /// 一人も + negative predicate later in the clause (一人も来ませんでした).
 fn match_hitori_mo(tokens: &[AnalyzedToken]) -> Option<String> {
     for (idx, tok) in tokens.iter().enumerate() {
-        let mo_idx = if tok.surface == "一人"
-            && tokens.get(idx + 1).is_some_and(|n| n.surface == "も")
-        {
-            Some(idx + 1)
-        } else if tok.surface == "一"
-            && tokens.get(idx + 1).is_some_and(|n| n.surface == "人")
-            && tokens.get(idx + 2).is_some_and(|n| n.surface == "も")
-        {
-            Some(idx + 2)
-        } else {
-            None
-        };
+        let mo_idx =
+            if tok.surface == "一人" && tokens.get(idx + 1).is_some_and(|n| n.surface == "も") {
+                Some(idx + 1)
+            } else if tok.surface == "一"
+                && tokens.get(idx + 1).is_some_and(|n| n.surface == "人")
+                && tokens.get(idx + 2).is_some_and(|n| n.surface == "も")
+            {
+                Some(idx + 2)
+            } else {
+                None
+            };
         if let Some(mo) = mo_idx
             && clause_has_negative_after(tokens, mo + 1)
         {
@@ -3446,9 +4071,7 @@ fn toka_prev_is_nanto(tokens: &[AnalyzedToken], toka_idx: usize) -> bool {
     if matches!(prev.surface.as_str(), "なん" | "何") {
         return true;
     }
-    toka_idx >= 2
-        && tokens[toka_idx - 2].surface == "な"
-        && tokens[toka_idx - 1].surface == "ん"
+    toka_idx >= 2 && tokens[toka_idx - 2].surface == "な" && tokens[toka_idx - 1].surface == "ん"
 }
 
 fn toka_prev_is_host(tokens: &[AnalyzedToken], toka_idx: usize) -> bool {
@@ -3688,9 +4311,7 @@ fn is_known_kana_onbin_stem(tokens: &[AnalyzedToken], frag_idx: usize) -> bool {
 }
 
 fn is_topic_tte_head(tok: &AnalyzedToken) -> bool {
-    tok.pos == "pronoun"
-        || (tok.pos == "noun" && token_has_kanji(tok))
-        || tok.surface == "だ"
+    tok.pos == "pronoun" || (tok.pos == "noun" && token_has_kanji(tok)) || tok.surface == "だ"
 }
 
 /// Topic/quote って (これって / だって / 彼って / 雨って), not verb sokuon って.
@@ -3763,10 +4384,7 @@ fn is_negative_te_de_host(tokens: &[AnalyzedToken], de_idx: usize) -> bool {
         return true;
     }
     // Shatter: いわ|な|い|で or な|い|で
-    if prev.surface == "い"
-        && de_idx >= 2
-        && tokens[de_idx - 2].surface.ends_with('な')
-    {
+    if prev.surface == "い" && de_idx >= 2 && tokens[de_idx - 2].surface.ends_with('な') {
         return true;
     }
     false
@@ -4204,7 +4822,6 @@ fn hoshii_tail_matches(pat_tail: &str, surface: &str) -> bool {
         || (pat.starts_with('欲') && surf.starts_with('欲'))
 }
 
-
 fn span_looks_like_itadaku_request(span: &str) -> bool {
     span.contains("いただ")
         || span.contains("頂")
@@ -4282,18 +4899,15 @@ fn match_te_iru_not_itadaku(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<S
                     extract_verb_inflection_suffix(&tokens[i].surface, &tokens[i].lemma)
             {
                 let rest = &span[tokens[i].surface.len()..];
-                for cand in [
-                    format!("{suf}{rest}"),
-                    {
-                        let mut c = String::new();
-                        if suf.ends_with('て') {
-                            c = format!("て{rest}");
-                        } else if suf.ends_with('で') {
-                            c = format!("で{rest}");
-                        }
-                        c
-                    },
-                ] {
+                for cand in [format!("{suf}{rest}"), {
+                    let mut c = String::new();
+                    if suf.ends_with('て') {
+                        c = format!("て{rest}");
+                    } else if suf.ends_with('で') {
+                        c = format!("で{rest}");
+                    }
+                    c
+                }] {
                     if span_looks_like_itadaku_request(&cand)
                         || te_iru_followed_by_itadaku_dake(tokens, j)
                     {
@@ -4334,7 +4948,9 @@ fn match_masenka_mashou_invite(cleaned: &str, tokens: &[AnalyzedToken]) -> Optio
             "ましょうか" => {
                 surface.ends_with("ましょうか") || (surface.ends_with("ましょう") && next_ka)
             }
-            "ましょう" => surface.ends_with("ましょう") && !surface.ends_with("ましょうか") && !next_ka,
+            "ましょう" => {
+                surface.ends_with("ましょう") && !surface.ends_with("ましょうか") && !next_ka
+            }
             _ => false,
         };
         if !hit {
@@ -4381,12 +4997,7 @@ fn is_omou_lemma(tok: &AnalyzedToken) -> bool {
 fn volitional_excluded_surface(surf: &str) -> bool {
     matches!(
         surf,
-        "できよう"
-            | "出来よう"
-            | "思おう"
-            | "おもおう"
-            | "ましょう"
-            | "ましょうか"
+        "できよう" | "出来よう" | "思おう" | "おもおう" | "ましょう" | "ましょうか"
     ) || surf.starts_with("できよう")
         || surf.starts_with("出来よう")
 }
@@ -4509,11 +5120,12 @@ fn match_volitional_plain(_cleaned: &str, tokens: &[AnalyzedToken]) -> Option<St
                 cursor = next;
             }
             // Advance by one Unicode scalar so UTF-8 multibyte stems stay aligned.
-            search_from = at + joined[at..]
-                .chars()
-                .next()
-                .map(|c| c.len_utf8())
-                .unwrap_or(1);
+            search_from = at
+                + joined[at..]
+                    .chars()
+                    .next()
+                    .map(|c| c.len_utf8())
+                    .unwrap_or(1);
             let (Some(start_ci), Some(end_ci)) = (start_ci, end_ci) else {
                 continue;
             };
@@ -4592,10 +5204,12 @@ fn match_you_to_omou(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> 
         let vol = tok.surface.as_str();
         let ends_ou = vol.ends_with("おう")
             || (vol.ends_with('う')
-                && vol
-                    .chars()
-                    .nth_back(1)
-                    .is_some_and(|c| matches!(c, 'お' | 'こ' | 'ご' | 'そ' | 'と' | 'の' | 'ぼ' | 'も' | 'ろ')));
+                && vol.chars().nth_back(1).is_some_and(|c| {
+                    matches!(
+                        c,
+                        'お' | 'こ' | 'ご' | 'そ' | 'と' | 'の' | 'ぼ' | 'も' | 'ろ'
+                    )
+                }));
         let ends_you = vol.ends_with("よう");
         if want_ou && !ends_ou {
             continue;
@@ -4767,10 +5381,7 @@ fn match_te_oku(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
 fn match_te_oku_contraction(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
     let want_toku = cleaned.starts_with('て');
     let want_doku = cleaned.starts_with('で');
-    let content: Vec<&AnalyzedToken> = tokens
-        .iter()
-        .filter(|t| t.pos != "punctuation")
-        .collect();
+    let content: Vec<&AnalyzedToken> = tokens.iter().filter(|t| t.pos != "punctuation").collect();
     if content.is_empty() {
         return None;
     }
@@ -4801,11 +5412,12 @@ fn match_te_oku_contraction(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<S
             let at = search_from + rel;
             let end_at = at + tail.len();
             // Advance by one Unicode scalar (multibyte-safe).
-            search_from = at + joined[at..]
-                .chars()
-                .next()
-                .map(|c| c.len_utf8())
-                .unwrap_or(1);
+            search_from = at
+                + joined[at..]
+                    .chars()
+                    .next()
+                    .map(|c| c.len_utf8())
+                    .unwrap_or(1);
             if at == 0 {
                 // Bare とく/どく — never tag.
                 continue;
@@ -4864,7 +5476,10 @@ fn match_te_oku_contraction(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<S
 
 fn is_suru_decision_verb(tok: &AnalyzedToken) -> bool {
     tok.lemma == "する"
-        && !matches!(tok.surface.as_str(), "なる" | "なります" | "なった" | "なりました" | "なって")
+        && !matches!(
+            tok.surface.as_str(),
+            "なる" | "なります" | "なった" | "なりました" | "なって"
+        )
 }
 
 fn is_naru_decision_verb(tok: &AnalyzedToken) -> bool {
@@ -4964,14 +5579,7 @@ fn match_koto_ni_naru(_cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String
 fn is_kadouka_cognize_token(tok: &AnalyzedToken) -> bool {
     matches!(
         tok.lemma.as_str(),
-        "分かる"
-            | "わかる"
-            | "知る"
-            | "聞く"
-            | "教える"
-            | "覚える"
-            | "忘れる"
-            | "決める"
+        "分かる" | "わかる" | "知る" | "聞く" | "教える" | "覚える" | "忘れる" | "決める"
     ) || tok.surface.starts_with("分か")
         || tok.surface.starts_with("わか")
         || tok.surface.starts_with("知")
@@ -5275,18 +5883,11 @@ fn to_conditional_has_result_predicate(tokens: &[AnalyzedToken], start: usize) -
 fn to_conditional_dict_ending_host(tokens: &[AnalyzedToken], to_idx: usize, want: char) -> bool {
     let prev = &tokens[to_idx - 1];
     if prev.pos == "verb" {
-        return prev
-            .surface
-            .chars()
-            .next_back()
-            .is_some_and(|c| c == want);
+        return prev.surface.chars().next_back().is_some_and(|c| c == want);
     }
     // Split okurigana (このボタンを押|す|と): short trailing fragment + stem before it.
     // Require a kanji-bearing stem so kana scraps like ぼ|く|と / い|ぬ|と do not hit.
-    if prev.surface.chars().count() <= 2
-        && prev.surface.ends_with(want)
-        && to_idx >= 2
-    {
+    if prev.surface.chars().count() <= 2 && prev.surface.ends_with(want) && to_idx >= 2 {
         let stem = &tokens[to_idx - 2];
         if matches!(stem.pos.as_str(), "noun" | "verb" | "other" | "suffix")
             && stem.pos != "particle"
@@ -5430,11 +6031,7 @@ fn to_ii_hope_continuation(tokens: &[AnalyzedToken], after: usize) -> bool {
         return true;
     }
     // いいね / よいな / いいなあ
-    if s1 == "ね"
-        || s1.starts_with('ね')
-        || s1 == "な"
-        || s1 == "なあ"
-        || s1.starts_with("なあ")
+    if s1 == "ね" || s1.starts_with('ね') || s1 == "な" || s1 == "なあ" || s1.starts_with("なあ")
     {
         return true;
     }
@@ -5548,8 +6145,7 @@ fn te_mo_even_if_host_ok(tokens: &[AnalyzedToken], te_idx: usize) -> bool {
     {
         return true;
     }
-    if is_te_form_favor_host(tokens, te_idx, true) || is_te_form_favor_host(tokens, te_idx, false)
-    {
+    if is_te_form_favor_host(tokens, te_idx, true) || is_te_form_favor_host(tokens, te_idx, false) {
         return true;
     }
     if is_i_adj_kute_host(tokens, te_idx) {
@@ -5611,11 +6207,7 @@ fn match_tara_dou(cleaned: &str, tokens: &[AnalyzedToken], _plain_text: &str) ->
 }
 
 /// 〜ばよかった regret. Never tags てよかった (no ば host).
-fn match_ba_yokatta(
-    cleaned: &str,
-    tokens: &[AnalyzedToken],
-    _plain_text: &str,
-) -> Option<String> {
+fn match_ba_yokatta(cleaned: &str, tokens: &[AnalyzedToken], _plain_text: &str) -> Option<String> {
     for (idx, tok) in tokens.iter().enumerate() {
         if !matches!(tok.pos.as_str(), "verb" | "i-adj") {
             continue;
@@ -5785,7 +6377,9 @@ fn tara_ikaga_span_end(tokens: &[AnalyzedToken], after: usize) -> Option<usize> 
     // Shattered い|か|が (and packed いか|が).
     if n0.surface == "い"
         && tokens.get(after + 1).is_some_and(|t| t.surface == "か")
-        && tokens.get(after + 2).is_some_and(|t| t.surface == "が" || t.surface.starts_with('が'))
+        && tokens
+            .get(after + 2)
+            .is_some_and(|t| t.surface == "が" || t.surface.starts_with('が'))
     {
         return Some(after + 3);
     }
@@ -5848,10 +6442,7 @@ fn tara_followed_by_dou_suggestion(tokens: &[AnalyzedToken], after: usize) -> bo
         return true;
     }
     // Split で|す|か / で|しょ|う|か
-    if next.surface == "で"
-        || next.surface.starts_with("でし")
-        || next.surface == "です"
-    {
+    if next.surface == "で" || next.surface.starts_with("でし") || next.surface == "です" {
         return true;
     }
     false
@@ -5947,11 +6538,7 @@ fn tara_match_split(cleaned: &str, tokens: &[AnalyzedToken], ra_idx: usize) -> O
         }
         _ => false,
     };
-    if ok {
-        Some(cleaned.to_string())
-    } else {
-        None
-    }
+    if ok { Some(cleaned.to_string()) } else { None }
 }
 
 fn tara_should_skip_hit(tokens: &[AnalyzedToken], after: usize) -> bool {
@@ -5999,12 +6586,7 @@ fn ba_obligation_continuation(tokens: &[AnalyzedToken], after: usize) -> bool {
         || s.starts_with("いけませ")
         || matches!(
             s,
-            "ならない"
-                | "なりません"
-                | "ならなかった"
-                | "いけない"
-                | "いけません"
-                | "いけなかった"
+            "ならない" | "なりません" | "ならなかった" | "いけない" | "いけません" | "いけなかった"
         )
 }
 
@@ -6168,7 +6750,8 @@ fn match_te_hoshii(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<String> {
         } else {
             format!("{te_char}{}", tok.surface)
         };
-        if cleaned.ends_with("です") && tokens.get(idx + 1).is_some_and(|n| n.surface == "です") {
+        if cleaned.ends_with("です") && tokens.get(idx + 1).is_some_and(|n| n.surface == "です")
+        {
             hit.push_str("です");
         }
         return Some(hit);
@@ -6281,9 +6864,7 @@ fn match_itadake_span(
             span.push_str(&t.surface);
             let first = &tokens[i];
             // Topic って (この本っていただけませんか) is not a request host.
-            if is_topic_quote_tte(tokens, i)
-                || (i > 0 && is_topic_quote_tte(tokens, i - 1))
-            {
+            if is_topic_quote_tte(tokens, i) || (i > 0 && is_topic_quote_tte(tokens, i - 1)) {
                 continue;
             }
             let host_ok = (want_te
@@ -6326,7 +6907,8 @@ fn is_yokatta_surface(surface: &str) -> bool {
 
 fn is_i_adj_kute_host(tokens: &[AnalyzedToken], host_idx: usize) -> bool {
     let host = &tokens[host_idx];
-    if !(host.surface.ends_with("くて") || (host.surface == "て" && host_idx > 0 && tokens[host_idx - 1].surface.ends_with('く')))
+    if !(host.surface.ends_with("くて")
+        || (host.surface == "て" && host_idx > 0 && tokens[host_idx - 1].surface.ends_with('く')))
     {
         return false;
     }
@@ -6340,9 +6922,10 @@ fn is_i_adj_kute_host(tokens: &[AnalyzedToken], host_idx: usize) -> bool {
     host_idx > 0
         && (tokens[host_idx - 1].pos == "i-adj"
             || tokens[host_idx - 1].surface.ends_with('く')
-            || is_i_adjective_dict_form(
-                &format!("{}い", tokens[host_idx - 1].surface.trim_end_matches('く')),
-            ))
+            || is_i_adjective_dict_form(&format!(
+                "{}い",
+                tokens[host_idx - 1].surface.trim_end_matches('く')
+            )))
 }
 
 fn is_na_adj_de_yokatta_host(tokens: &[AnalyzedToken], host_idx: usize) -> bool {
@@ -6358,14 +6941,46 @@ fn is_na_adj_de_yokatta_host(tokens: &[AnalyzedToken], host_idx: usize) -> bool 
         return tokens[host_idx - 1].pos == "na-adj"
             || matches!(
                 tokens[host_idx - 1].surface.as_str(),
-                "元気" | "げんき" | "静か" | "しずか" | "有名" | "ゆうめい" | "便利" | "べんり" | "きれい" | "好き" | "すき" | "嫌い" | "きらい" | "大変" | "たいへん" | "大丈夫" | "だいじょうぶ"
+                "元気"
+                    | "げんき"
+                    | "静か"
+                    | "しずか"
+                    | "有名"
+                    | "ゆうめい"
+                    | "便利"
+                    | "べんり"
+                    | "きれい"
+                    | "好き"
+                    | "すき"
+                    | "嫌い"
+                    | "きらい"
+                    | "大変"
+                    | "たいへん"
+                    | "大丈夫"
+                    | "だいじょうぶ"
             );
     }
     // Single token 元気で
     let stem = host.surface.trim_end_matches('で');
     matches!(
         stem,
-        "元気" | "げんき" | "静か" | "しずか" | "有名" | "ゆうめい" | "便利" | "べんり" | "きれい" | "好き" | "すき" | "嫌い" | "きらい" | "大変" | "たいへん" | "大丈夫" | "だいじょうぶ"
+        "元気"
+            | "げんき"
+            | "静か"
+            | "しずか"
+            | "有名"
+            | "ゆうめい"
+            | "便利"
+            | "べんり"
+            | "きれい"
+            | "好き"
+            | "すき"
+            | "嫌い"
+            | "きらい"
+            | "大変"
+            | "たいへん"
+            | "大丈夫"
+            | "だいじょうぶ"
     ) || host.pos == "na-adj"
 }
 
@@ -6375,7 +6990,8 @@ fn is_te_yokatta_host_ok(tokens: &[AnalyzedToken], host_idx: usize) -> bool {
         return false;
     }
     // Real verb / onbin / V-ないで te-hosts.
-    if is_te_form_favor_host(tokens, host_idx, true) || is_te_form_favor_host(tokens, host_idx, false)
+    if is_te_form_favor_host(tokens, host_idx, true)
+        || is_te_form_favor_host(tokens, host_idx, false)
     {
         return true;
     }
@@ -6492,7 +7108,6 @@ fn match_te_yokatta_arigatou(cleaned: &str, tokens: &[AnalyzedToken]) -> Option<
 
 /// い-adjective the lexicon lacks as one token (うれしい → う·れ·し·い) right before `tokens[idx]`.
 fn is_shattered_i_adj_before(tokens: &[AnalyzedToken], idx: usize) -> bool {
-
     if tokens[idx - 1].pos != "other" || tokens[idx - 1].surface != "い" {
         return false;
     }
@@ -13530,7 +14145,6 @@ mod tests {
         );
     }
 
-
     fn unit11_slug_hits(wk: &WkSubjectLookup, slug: &str, text: &str) -> Option<String> {
         let analysis = analyze_japanese_text(text, wk);
         let grammar = crate::seed_data_extra::all_seed_grammar()
@@ -13555,6 +14169,9 @@ mod tests {
         unit11_slug_hits(wk, slug, text)
     }
 
+    fn unit15_slug_hits(wk: &WkSubjectLookup, slug: &str, text: &str) -> Option<String> {
+        unit11_slug_hits(wk, slug, text)
+    }
 
     #[test]
     fn unit12_reader_matchers_giving_receiving_favors() {
@@ -13697,7 +14314,8 @@ mod tests {
             // Favor only — plain giving must not also fire on the same token.
             miss("ageru-kureru-morau", text);
         }
-        for text in ["日がくれて。", "暮れて。", "くれぐれも。", "😀日がくれて。"] {
+        for text in ["日がくれて。", "暮れて。", "くれぐれも。", "😀日がくれて。"]
+        {
             miss("te-kureru", text);
             miss("ageru-kureru-morau", text);
         }
@@ -13898,7 +14516,12 @@ mod tests {
                 "expected `{slug}` NOT to tag `{text}`"
             );
         };
-        for text in ["いわないでほしい。", "たべないでほしい。", "わすれないでほしいです。", "😀いわないでほしい。"] {
+        for text in [
+            "いわないでほしい。",
+            "たべないでほしい。",
+            "わすれないでほしいです。",
+            "😀いわないでほしい。",
+        ] {
             hit("te-hoshii", text);
         }
         for text in [
@@ -13947,7 +14570,11 @@ mod tests {
         let both = "友達が手伝ってくれました。でも、もう一度手伝ってくれませんか。";
         hit("te-kureru", both);
         hit("itadakemasenka", both);
-        for text in ["あえて言わない。", "ほうれん草をあえて食べる。", "あえる料理です。"] {
+        for text in [
+            "あえて言わない。",
+            "ほうれん草をあえて食べる。",
+            "あえる料理です。",
+        ] {
             miss("potential", text);
         }
         hit("potential", "会えてよかったです。");
@@ -13988,7 +14615,6 @@ mod tests {
             );
         }
     }
-
 
     #[test]
     fn unit13_reader_matchers_volitional_you_to_omou_yotei() {
@@ -14507,12 +15133,19 @@ mod tests {
             gate_hit("〈ba-ii〉", text);
         }
         // Core ば without いい must miss ba-ii.
-        for text in ["行けば分かります。", "安ければ買います。", "😀時間があれば行く。"] {
+        for text in [
+            "行けば分かります。",
+            "安ければ買います。",
+            "😀時間があれば行く。",
+        ] {
             gate_miss("〈ba-ii〉", text);
         }
         // Obligation stays nakereba — not ba-ii.
-        for text in ["行かなければならない。", "食べなければいけない。", "😀行かなければならない。"]
-        {
+        for text in [
+            "行かなければならない。",
+            "食べなければいけない。",
+            "😀行かなければならない。",
+        ] {
             gate_miss("〈ba-ii〉", text);
         }
 
@@ -14568,7 +15201,8 @@ mod tests {
             gate_hit("〈ba-yokatta〉", text);
         }
         // Must not tag てよかった (relief).
-        for text in ["来てよかった。", "会えてよかったです。", "😀来てよかった。"] {
+        for text in ["来てよかった。", "会えてよかったです。", "😀来てよかった。"]
+        {
             gate_miss("〈ba-yokatta〉", text);
         }
         gate_miss("〈ba-yokatta〉", "行けば分かります。");
@@ -14706,8 +15340,26 @@ mod tests {
     #[test]
     fn unit14_conditional_patterns_forbid_short_keys() {
         const FORBIDDEN: &[&str] = &[
-            "と", "ば", "たら", "だら", "なら", "れば", "えば", "なければ", "ないと", "ると",
-            "うと", "くと", "ぐと", "すと", "つと", "ぬと", "ぶと", "むと", "いと", "だと",
+            "と",
+            "ば",
+            "たら",
+            "だら",
+            "なら",
+            "れば",
+            "えば",
+            "なければ",
+            "ないと",
+            "ると",
+            "うと",
+            "くと",
+            "ぐと",
+            "すと",
+            "つと",
+            "ぬと",
+            "ぶと",
+            "むと",
+            "いと",
+            "だと",
         ];
         for key in FORBIDDEN {
             assert!(
@@ -15206,7 +15858,10 @@ mod tests {
             let analysis = analyze_japanese_text(text, &wk);
             for bad in ["紙", "傘", "顔"] {
                 assert!(
-                    analysis.tokens.iter().all(|t| t.surface != bad && t.lemma != bad),
+                    analysis
+                        .tokens
+                        .iter()
+                        .all(|t| t.surface != bad && t.lemma != bad),
                     "{text}: must not emit {bad} (tokens: {:?})",
                     analysis
                         .tokens
@@ -15382,4 +16037,262 @@ mod tests {
         }
     }
 
+    #[test]
+    fn unit15_reader_matchers_evidentials() {
+        let wk = WkSubjectLookup::default();
+        let hit = |slug: &str, text: &str| {
+            assert!(
+                unit15_slug_hits(&wk, slug, text).is_some(),
+                "expected `{slug}` to tag `{text}` (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let miss = |slug: &str, text: &str| {
+            let got = unit15_slug_hits(&wk, slug, text);
+            assert!(
+                got.is_none(),
+                "expected `{slug}` NOT to tag `{text}`, matched {got:?} (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_hit = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                match_pattern_against_analysis(pat, text, &analysis).is_some(),
+                "expected `{pat}` to match `{text}` (tokens: {:?})",
+                analysis
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_miss = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            let got = match_pattern_against_analysis(pat, text, &analysis);
+            assert!(
+                got.is_none(),
+                "expected `{pat}` NOT to match `{text}`, got {got:?} (tokens: {:?})",
+                analysis
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos))
+                    .collect::<Vec<_>>()
+            );
+        };
+
+        assert_eq!(KAMO_SHIRENAI_PATTERNS, &["〈kamo-shirenai〉"]);
+        assert_eq!(SOU_DA_HEARSAY_GATE_PATTERNS, &["〈sou-da-hearsay〉"]);
+        assert_eq!(YOU_DA_PATTERNS, &["〈you-da〉"]);
+        assert_eq!(MITAI_PATTERNS, &["〈mitai〉"]);
+        assert_eq!(RASHII_PATTERNS, &["〈rashii〉"]);
+
+        // --- kamo-shirenai ---
+        for text in [
+            "雨が降るかもしれない。",
+            "本当かもしれません。",
+            "彼は来ないかも。",
+            "雨が降るかもね。",
+            "本当かもよ。",
+            "そうかもよね。",
+            "雨かもなあ。",
+            "😀雨が降るかもしれない。",
+            "😀本当かも。",
+            "🌸明日は雨かもよ。",
+        ] {
+            hit("kamo-shirenai", text);
+            gate_hit("〈kamo-shirenai〉", text);
+        }
+        for text in [
+            "知れない。",
+            "😀知れない。",
+            "かも。",
+            "なにもかも。",
+            // Bare かも must not fire inside nouns / conjunctions / mid-clause.
+            "かもめ。",
+            "しかも。",
+            "誰かもう。",
+            "誰かもよく知らない。",
+            "🌸誰かもよく知らない。",
+            "誰かもなく。",
+            "誰かもない。",
+            "誰かもねむい。",
+            "ばかもの。",
+            "てよかった。",
+            "行けばいい。",
+        ] {
+            miss("kamo-shirenai", text);
+            gate_miss("〈kamo-shirenai〉", text);
+        }
+
+        // --- sou-da-hearsay (gate key + Unit 11 regression) ---
+        for text in [
+            "明日は雨が降るそうです。",
+            "あの人は学生だそうです。",
+            "😀明日は雨が降るそうです。",
+        ] {
+            hit("sou-da-hearsay", text);
+            gate_hit("〈sou-da-hearsay〉", text);
+            // Backward-compat seed patterns still work.
+            gate_hit("そうです", text);
+        }
+        for text in [
+            "雨が降りそうです。",
+            "そうですね、明日にしましょう。",
+            "そうですか。",
+            "😀そうですね。",
+            "かわいそうですね。",
+        ] {
+            miss("sou-da-hearsay", text);
+            gate_miss("〈sou-da-hearsay〉", text);
+        }
+
+        // --- you-da ---
+        for text in [
+            "外は雨が降っているようです。",
+            "彼は風邪をひいたようだ。",
+            "学生のようだ。",
+            "静かなようです。",
+            "😀外は雨が降っているようです。",
+            "😀学生のようだ。",
+        ] {
+            hit("you-da", text);
+            gate_hit("〈you-da〉", text);
+        }
+        for text in [
+            "行こうと思う。",
+            "忘れないようにする。",
+            "合格するように勉強する。",
+            "先生のようになりたい。",
+            "そういう人。",
+            "どのようにしますか。",
+            "😀行こうと思う。",
+            "😀先生のようになりたい。",
+            "てよかった。",
+            "行けばいい。",
+            "ようだ。",
+        ] {
+            miss("you-da", text);
+            gate_miss("〈you-da〉", text);
+        }
+
+        // --- mitai ---
+        for text in [
+            "雨が降るみたいです。",
+            "子供みたいだ。",
+            "静かみたい。",
+            "😀雨が降るみたいです。",
+            "😀子供みたいだ。",
+        ] {
+            hit("mitai", text);
+            gate_hit("〈mitai〉", text);
+        }
+        for text in [
+            "見た。",
+            "見て。",
+            "見てみた。",
+            "作ってみたいです。",
+            "読んでみたい。",
+            "😀見てみた。",
+            "😀作ってみたいです。",
+            "みたいです。",
+        ] {
+            miss("mitai", text);
+            gate_miss("〈mitai〉", text);
+        }
+
+        // --- rashii ---
+        for text in [
+            "明日は雪が降るらしいです。",
+            "彼は学生らしい。",
+            "おいしいらしいよ。",
+            "学生らしい",
+            "降るらしい",
+            "雪が降るらしいです",
+            "😀彼は学生らしい。",
+            "😀明日は雪が降るらしいです。",
+        ] {
+            hit("rashii", text);
+            gate_hit("〈rashii〉", text);
+        }
+        for text in [
+            "珍しい本。",
+            "新しい車。",
+            "羨ましい。",
+            "正しい答え。",
+            "楽しい。",
+            "嬉しい。",
+            // Kana lexical …ら+しい must not tag (substring らしい), including inflected.
+            "めずらしい本。",
+            "あたらしい車。",
+            "めずらしいですね。",
+            "めずらしく雪が降った。",
+            "あたらしかった。",
+            "すばらしかった。",
+            "いやらしい人だ。",
+            "めずらしいですね",
+            "いやらしい。",
+            "かわいらしい。",
+            "わざとらしい。",
+            "可愛らしい犬",
+            "可愛らしかった。",
+            "愛らしい。",
+            "ばからしい",
+            "ばからしくなった。",
+            "馬鹿らしい。",
+            "あほらしい",
+            "汚らしい",
+            "汚らしく",
+            "憎らしい。",
+            "もっともらしい。",
+            "しおらしい。",
+            "😀めずらしい本。",
+            "😀あたらしい車。",
+            "😀めずらしいですね",
+            "😀いやらしい。",
+            "😀珍しい本。",
+            "😀新しい車。",
+            "🌸可愛らしい犬",
+            "🌸ばからしい",
+            "🌸汚らしい",
+            "🌸愛らしい",
+            "🌸馬鹿らしい",
+            "🌸あほらしい",
+            "🌸憎らしい",
+            "🌸もっともらしい",
+            "🌸しおらしい",
+            "らしい。",
+        ] {
+            miss("rashii", text);
+            gate_miss("〈rashii〉", text);
+        }
+        // Nested evidential after lexical あたらしい / 可愛らしい must still tag the second らしい.
+        hit("rashii", "あたらしいらしい");
+        gate_hit("〈rashii〉", "あたらしいらしい");
+        hit("rashii", "🌸可愛らしいらしい");
+        gate_hit("〈rashii〉", "🌸可愛らしいらしい");
+        // Shattered い-adj hosts should still tag mitai / you-da.
+        hit("mitai", "おかしいみたいです");
+        gate_hit("〈mitai〉", "おかしいみたいです");
+        hit("you-da", "おかしいようです");
+        gate_hit("〈you-da〉", "おかしいようです");
+
+        // contrast-evidential has empty match_patterns — no reader hits expected.
+        assert!(
+            crate::seed_data_extra::all_seed_grammar()
+                .into_iter()
+                .find(|g| g.slug == "contrast-evidential")
+                .unwrap()
+                .match_patterns
+                .is_empty()
+        );
+    }
 }

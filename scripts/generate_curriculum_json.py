@@ -147,10 +147,10 @@ UNITS: list[dict] = [
   ], "contrasts": ["contrast-conditionals: と / ば / たら / なら"], "dojo": "ば-form and たら-form", "reading": "Directions to a friend's house" },
   { "n": 15, "level": "N4", "title": "Guessing, hearsay and feelings", "goal": "Mark how sure you are and where you heard it.", "points": [
     ["kamo-shirenai", "〜かもしれない", "Might", "plain-past", "keep"],
-    ["sou-da-hearsay", "〜そうだ (hearsay)", "I heard that", "plain-past", "keep"],
+    ["sou-da-hearsay", "〜そうだ (hearsay)", "I heard that", "plain-past,sou-appearance", "keep"],
     ["you-da", "〜ようだ", "It seems, from evidence", "plain-past,noun-modifier", "keep"],
-    ["mitai", "〜みたい", "Seems; like (casual)", "you-da,casual-speech", "new"],
-    ["rashii", "〜らしい", "Apparently; typical of", "sou-da-hearsay", "new"],
+    ["mitai", "〜みたい", "Seems; like (casual)", "you-da,casual-speech", "keep"],
+    ["rashii", "〜らしい", "Apparently; typical of", "sou-da-hearsay", "keep"],
     ["hazu-da", "〜はずだ", "Should be (logical expectation)", "plain-past", "keep"],
     ["hazu-ga-nai", "〜はずがない", "Can't possibly be", "hazu-da", "new"],
     ["tte", "〜って", "Casual quoting and topic marking", "to-itte-ita,casual-speech", "new"],
@@ -266,6 +266,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-intention": "keep",
     "contrast-koto-ni-suru-naru": "keep",
     "contrast-conditionals": "keep",
+    "contrast-evidential": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

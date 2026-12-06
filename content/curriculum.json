@@ -1796,7 +1796,8 @@
           "title": "〜そうだ (hearsay)",
           "summary": "I heard that",
           "prerequisites": [
-            "plain-past"
+            "plain-past",
+            "sou-appearance"
           ],
           "status": "existing",
           "level": "N4",
@@ -1826,10 +1827,10 @@
             "you-da",
             "casual-speech"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 123
         },
         {
@@ -1839,10 +1840,10 @@
           "prerequisites": [
             "sou-da-hearsay"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 124
         },
         {
@@ -1910,10 +1911,10 @@
             "rashii",
             "mitai"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 129
         },
         {
@@ -3261,7 +3262,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 154,
+    "seed_slug_count": 157,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3278,6 +3279,7 @@
       "beki-da",
       "casual-speech",
       "contrast-conditionals",
+      "contrast-evidential",
       "contrast-giving",
       "contrast-intention",
       "contrast-kara-node",
@@ -3324,6 +3326,7 @@
       "mae-ni",
       "masenka-mashou",
       "masu-form",
+      "mitai",
       "mo-also",
       "mou-mada",
       "n-desu",
@@ -3358,6 +3361,7 @@
       "plain-past",
       "position-nouns",
       "potential",
+      "rashii",
       "sei-de",
       "shi-listing",
       "shika-negative",

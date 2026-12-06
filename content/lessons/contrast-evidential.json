@@ -1,0 +1,279 @@
+{
+  "meaning": "そう (looks) / そうだ (hearsay) / ようだ / らしい / みたい · evidentials compared",
+  "gist": "Same English \"seems / looks / I heard,\" five Japanese jobs. Stem + そう = (it looks like… / about to). Plain + そうだ = (I heard…). ようだ = (from what I can see…). らしい = (apparently…) or (typical of…). みたい = casual ようだ. English cues pick exactly one.",
+  "formation": {
+    "columns": [
+      "Pattern",
+      "Job",
+      "Example"
+    ],
+    "rows": [
+      [
+        "stem + そう",
+        "(it looks like…) / about to",
+        "[降|ふ]りそう / おいしそう"
+      ],
+      [
+        "plain + そうだ",
+        "(I heard…)",
+        "[降|ふ]るそうだ / おいしいそうです"
+      ],
+      [
+        "plain + ようだ",
+        "(from what I can see…) seems",
+        "[降|ふ]るようだ / [静|しず]かなようだ"
+      ],
+      [
+        "plain + らしい",
+        "(apparently…) / (typical of…)",
+        "[降|ふ]るらしい / [学生|がくせい]らしい"
+      ],
+      [
+        "plain + みたい",
+        "casual \"seems\"",
+        "[降|ふ]るみたい / [学生|がくせい]みたい"
+      ]
+    ],
+    "note": "Ask: visual impression / about to (stem + そう)? Secondhand report (plain + そうだ)? Your own evidence (ようだ)? Apparent rumor or \"typical of\" (らしい)? Casual \"seems\" (みたい)? おいしそう ≠ おいしいそうです; [降|ふ]りそう ≠ [降|ふ]るそうだ."
+  },
+  "explanation": "These five often share English \"seems\" or \"looks,\" but Japanese splits the job. Stem + そう packages how something looks right now: [雨|あめ]が[降|ふ]りそう / おいしそう. Plain + そうだ reports hearsay: [雨|あめ]が[降|ふ]るそうだ / おいしいそうです. ようだ is your evidence-based inference: [雨|あめ]が[降|ふ]るようだ. らしい leans \"apparently…\" or \"typical of…\": [雨|あめ]が[降|ふ]るらしい / [学生|がくせい]らしい[態度|たいど]. みたい is casual ようだ: [雨|あめ]が[降|ふ]るみたい. Cued English picks exactly one ending.",
+  "senses": [
+    {
+      "label": "stem + そう — looks / about to",
+      "body": "Your visual impression. Verbs use the ます-stem; い-adj drop い.",
+      "example_ruby": "[空|そら]が[暗|くら]い。[雨|あめ]が[降|ふ]りそうだ。",
+      "example_en": "The sky is dark. It looks like it's about to rain."
+    },
+    {
+      "label": "plain + そうだ — I heard…",
+      "body": "Secondhand report. Keep full plain form; nouns need だ.",
+      "example_ruby": "[天気予報|てんきよほう]によると[雨|あめ]が[降|ふ]るそうだ。",
+      "example_en": "According to the forecast, I heard it will rain."
+    },
+    {
+      "label": "ようだ — from what I can see…",
+      "body": "Speaker evidence / sensory inference.",
+      "example_ruby": "[傘|かさ]が[濡|ぬ]れている。[雨|あめ]が[降|ふ]っているようだ。",
+      "example_en": "The umbrellas are wet. It seems to be raining."
+    },
+    {
+      "label": "らしい — apparently… / typical of…",
+      "body": "Apparent rumor tone, or characteristic-of adjective.",
+      "example_ruby": "[明日|あした]は[雨|あめ]らしい。／[学生|がくせい]らしい[態度|たいど]。",
+      "example_en": "Apparently it'll rain tomorrow. / A student-like attitude."
+    },
+    {
+      "label": "みたい — casual seems",
+      "body": "Same job as ようだ, flatter attachment, casual register.",
+      "example_ruby": "[今日|きょう]は[雪|ゆき]が[降|ふ]るみたい。",
+      "example_en": "It seems like it'll snow today."
+    }
+  ],
+  "register_context": "Compare all five in the same polite or casual layer when possible. Weather talk and [様子|ようす] descriptions are a [典型的|てんけいてき] drill field: [降|ふ]りそう / [降|ふ]るそうだ / [降|ふ]るようだ / [降|ふ]るらしい / [降|ふ]るみたい. Mixing them without a cue change usually means you picked the wrong job.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[雨|あめ]が[降|ふ]りそうです。（Meaning: I heard it will rain.）",
+      "right_ruby": "[雨|あめ]が[降|ふ]るそうです。",
+      "why": "(I heard…) needs plain 降るそうだ. 降りそうだ is well-formed appearance \"(it looks like…) about to rain,\" but the wrong job for hearsay."
+    },
+    {
+      "wrong_ruby": "あのケーキはおいしいそうです。（Meaning: It looks delicious.）",
+      "right_ruby": "あのケーキはおいしそうです。",
+      "why": "(it looks like…) drops い: おいしそう. おいしいそうだ is well-formed hearsay, but the wrong job for appearance."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]ようだ。",
+      "right_ruby": "[彼|かれ]は[学生|がくせい]のようだ。",
+      "why": "ようだ needs の after nouns. (みたい would be 学生みたい with no の.)"
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]だらしい。",
+      "right_ruby": "[彼|かれ]は[学生|がくせい]らしい。",
+      "why": "らしい takes NO だ after nouns/な-stems."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "sou-appearance",
+      "label": "stem + そう — looks / about to",
+      "summary": "Visual impression from what you see. Not hearsay.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]りそうだ。",
+      "ex_a_en": "It looks like it's about to rain.",
+      "ex_b_ruby": "おいしそうです。",
+      "ex_b_en": "It looks delicious."
+    },
+    {
+      "other_slug": "sou-da-hearsay",
+      "label": "plain + そうだ — I heard…",
+      "summary": "Secondhand report. Full plain form; nouns need だ.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]るそうだ。",
+      "ex_a_en": "I heard it will rain.",
+      "ex_b_ruby": "おいしいそうです。",
+      "ex_b_en": "I heard it's delicious."
+    },
+    {
+      "other_slug": "you-da",
+      "label": "ようだ — from what I can see…",
+      "summary": "Speaker evidence inference. Nouns take の; な-adj take な.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]るようだ。",
+      "ex_a_en": "It seems it will rain (from what I can see).",
+      "ex_b_ruby": "[静|しず]かなようです。",
+      "ex_b_en": "It seems quiet."
+    },
+    {
+      "other_slug": "rashii",
+      "label": "らしい — apparently… / typical of…",
+      "summary": "Apparent rumor tone, or characteristic-of adjective. No だ after nouns.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]るらしい。",
+      "ex_a_en": "Apparently it will rain.",
+      "ex_b_ruby": "[学生|がくせい]らしい[態度|たいど]。",
+      "ex_b_en": "A student-like attitude (typical of…)."
+    },
+    {
+      "other_slug": "mitai",
+      "label": "みたい — casual seems",
+      "summary": "Casual counterpart of ようだ. Direct attach; no の / な / だ.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]るみたい。",
+      "ex_a_en": "It seems it'll rain (casual).",
+      "ex_b_ruby": "[学生|がくせい]みたい。",
+      "ex_b_en": "Seems like a student (casual)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[雨|あめ]が[降|ふ]りそうだ。",
+      "english": "It looks like it's about to rain.",
+      "note": "appearance · stem + そう"
+    },
+    {
+      "ruby": "[雨|あめ]が[降|ふ]るそうだ。",
+      "english": "I heard it will rain.",
+      "note": "hearsay · plain + そうだ"
+    },
+    {
+      "ruby": "[雨|あめ]が[降|ふ]るようだ。",
+      "english": "It seems it will rain (from what I can see).",
+      "note": "ようだ · evidence"
+    },
+    {
+      "ruby": "[雨|あめ]が[降|ふ]るらしい。",
+      "english": "Apparently it will rain.",
+      "note": "らしい · apparently"
+    },
+    {
+      "ruby": "[雨|あめ]が[降|ふ]るみたい。",
+      "english": "It seems it'll rain (casual).",
+      "note": "みたい · casual"
+    },
+    {
+      "ruby": "おいしそうです。",
+      "english": "It looks delicious.",
+      "note": "appearance"
+    },
+    {
+      "ruby": "おいしいそうです。",
+      "english": "I heard it's delicious.",
+      "note": "hearsay"
+    },
+    {
+      "ruby": "[学生|がくせい]らしい[服装|ふくそう]だ。",
+      "english": "That's typical student clothing.",
+      "note": "らしい · typical of"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[空|そら]が[暗|くら]いですね。",
+      "english": "The sky is dark, isn't it?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ、[雨|あめ]が[降|ふ]りそうですね。[天気予報|てんきよほう]によると、[午後|ごご]から[降|ふ]るそうですよ。",
+      "english": "Yes, it looks like it's about to rain. According to the forecast, I heard it'll rain from the afternoon."
+    },
+    {
+      "speaker": "A",
+      "ruby": "あ、[入|はい]ってきた[人|ひと]の[傘|かさ]が[濡|ぬ]れています。もう[降|ふ]っているようです。",
+      "english": "Oh, the umbrella of the person who just came in is wet. It seems it's already raining."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[駅|えき]のほうは[大雨|おおあめ]らしいですよ。タクシーを[呼|よ]んだほうがいいかもしれませんね。",
+      "english": "Apparently it's pouring near the station. We might want to call a taxi."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[空|そら]が[暗|くら]い。[雨|あめ]が（　）。 (it looks like… / about to)",
+      "options": [
+        "降るそうだ",
+        "降りそうだ",
+        "降るようだ",
+        "降るらしい",
+        "降るみたい"
+      ],
+      "answer_idx": 1,
+      "why": "Visual \"about to\" → stem + そう: 降りそうだ."
+    },
+    {
+      "prompt": "[天気予報|てんきよほう]によると[雨|あめ]が（　）。 (I heard…)",
+      "options": [
+        "降りそうだ",
+        "降るようだ",
+        "降るみたい",
+        "降るらしい",
+        "降るそうだ"
+      ],
+      "answer_idx": 4,
+      "why": "Source によると → hearsay plain + そうだ: 降るそうだ."
+    },
+    {
+      "prompt": "[傘|かさ]が[濡|ぬ]れていますね。[雨|あめ]が（　）。 (from what I can see… · careful)",
+      "options": [
+        "降っているそうです",
+        "降りそうです",
+        "降っているようです",
+        "降っているらしいです",
+        "降っているのようです"
+      ],
+      "answer_idx": 2,
+      "why": "Careful speaker evidence → 降っているようです. そうです is hearsay; 降りそう is appearance; らしいです is apparently; ×のようです wrongly inserts の after a verb."
+    },
+    {
+      "prompt": "[噂|うわさ]では、あの[店|みせ]は[来月|らいげつ]（　）。 (apparently…)",
+      "options": [
+        "閉まりそうだ",
+        "閉まるだらしい",
+        "閉まるようだ",
+        "閉まるらしい",
+        "閉まりますらしい"
+      ],
+      "answer_idx": 3,
+      "why": "Cue \"apparently…\" / 噂では → 閉まるらしい. 閉まりそうだ is appearance; ようだ is speaker-evidence \"seems\"; ×閉まるだらしい and ×閉まりますらしい are wrong."
+    },
+    {
+      "prompt": "あのケーキは（　）。 (it looks like… · tasty)",
+      "options": [
+        "おいしそうです",
+        "おいしいそうです",
+        "おいしいようです",
+        "おいしいらしいです",
+        "おいしいみたいです"
+      ],
+      "answer_idx": 0,
+      "why": "Visual appearance → drop い: おいしそうです. おいしいそうです is hearsay."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "sou-appearance",
+      "sou-da-hearsay",
+      "you-da",
+      "mitai",
+      "rashii"
+    ],
+    "next": []
+  },
+  "lesson_version": 2
+}
