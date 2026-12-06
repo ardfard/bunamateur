@@ -184,23 +184,23 @@
   "dialogue": [
     {
       "speaker": "A",
-      "ruby": "[外|そと]、[雨|あめ]？[空|そら]が[暗|くら]いよ。",
-      "english": "Is it raining outside? The sky is dark."
+      "ruby": "[空|そら]が[暗|くら]いですね。",
+      "english": "The sky is dark, isn't it?"
     },
     {
       "speaker": "B",
-      "ruby": "[降|ふ]りそうだね。でも[天気予報|てんきよほう]では[午後|ごご]から[降|ふ]るそうだよ。",
-      "english": "It looks like it will. But I heard from the forecast it'll rain from the afternoon."
+      "ruby": "ええ、[雨|あめ]が[降|ふ]りそうですね。[天気予報|てんきよほう]によると、[午後|ごご]から[降|ふ]るそうですよ。",
+      "english": "Yes, it looks like it's about to rain. According to the forecast, I heard it'll rain from the afternoon."
     },
     {
       "speaker": "A",
-      "ruby": "[傘|かさ]がもう[濡|ぬ]れている。[降|ふ]っているようだ。",
-      "english": "The umbrellas are already wet. It seems to be raining."
+      "ruby": "あ、[入|はい]ってきた[人|ひと]の[傘|かさ]が[濡|ぬ]れています。もう[降|ふ]っているようです。",
+      "english": "Oh, the umbrella of the person who just came in is wet. It seems it's already raining."
     },
     {
       "speaker": "B",
-      "ruby": "[本当|ほんとう]らしいね。タクシー、[呼|よ]んだほうがいいみたい。",
-      "english": "Apparently so. Seems like we should call a taxi."
+      "ruby": "[駅|えき]のほうは[大雨|おおあめ]らしいですよ。タクシーを[呼|よ]んだほうがいいかもしれませんね。",
+      "english": "Apparently it's pouring near the station. We might want to call a taxi."
     }
   ],
   "checks": [
@@ -229,28 +229,27 @@
       "why": "Source によると → hearsay plain + そうだ: 降るそうだ."
     },
     {
-      "prompt": "[傘|かさ]が[濡|ぬ]れている。[雨|あめ]が（　）。 (from what I can see…)",
+      "prompt": "[傘|かさ]が[濡|ぬ]れていますね。[雨|あめ]が（　）。 (from what I can see… · careful)",
       "options": [
-        "降っているそうだ",
-        "降りそうだ",
-        "降っているらしい",
-        "降っているようだ",
-        "降っているみたい"
+        "降っているそうです",
+        "降りそうです",
+        "降っているようです",
+        "降っているらしいです",
+        "降っているのようです"
       ],
-      "answer_idx": 3,
-      "why": "Speaker evidence → ようだ: 降っているようだ."
+      "answer_idx": 2,
+      "why": "Careful speaker evidence → 降っているようです. そうです is hearsay; 降りそう is appearance; らしいです is apparently; ×のようです wrongly inserts の after a verb."
     },
     {
-      "prompt": "[噂|うわさ]では[明日|あした]は[雨|あめ]が（　）。 (apparently…)",
+      "prompt": "[噂|うわさ]では、あの[店|みせ]は[来月|らいげつ][閉|し]まる（　）。 (apparently…)",
       "options": [
-        "降るらしい",
-        "降りそうだ",
-        "降るようだ",
-        "おいしそうだ",
-        "降るみたい"
+        "閉まるらしい",
+        "閉まりそうだ",
+        "閉まるだらしい",
+        "閉まるようだ"
       ],
       "answer_idx": 0,
-      "why": "Cue \"apparently…\" / 噂では → 降るらしい."
+      "why": "Cue \"apparently…\" / 噂では → 閉まるらしい. 閉まりそうだ is appearance; ×閉まるだらしい is Incorrect; ようだ is speaker-evidence \"seems\"."
     },
     {
       "prompt": "あのケーキは（　）。 (it looks like… · tasty)",

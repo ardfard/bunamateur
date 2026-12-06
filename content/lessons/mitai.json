@@ -1,6 +1,6 @@
 {
-  "meaning": "みたい / みたいだ / みたいです · casual \"seems / looks like\"",
-  "gist": "みたい is the casual counterpart of ようだ — \"it seems…\". Attach directly: [学生|がくせい]みたい, [静|しず]かみたい (NO な / の / だ). ×[学生|がくせい]のみたい / ×[静|しず]かなみたい / ×[学生|がくせい]だみたい Incorrect. みたいです is colloquial polite and counts as Correct here.",
+  "meaning": "みたい / みたいだ / みたいです · seems / like (casual)",
+  "gist": "みたい is the casual counterpart of ようだ — \"it seems…\". Attach directly: [学生|がくせい]みたい, [静|しず]かみたい (NO な / の / だ). ×[学生|がくせい]のみたい / ×[静|しず]かなみたい / ×[学生|がくせい]だみたい Incorrect. みたいです is Correct only on colloquial-polite cued cards; elsewhere it is AlmostRight (register).",
   "formation": {
     "columns": [
       "Host",
@@ -29,9 +29,9 @@
         "[子供|こども]みたい / [学生|がくせい]みたい"
       ]
     ],
-    "note": "Direct attach only. Nouns: [学生|がくせい]みたい (×[学生|がくせい]のみたい / ×[学生|がくせい]だみたい). な-adjectives: [静|しず]かみたい (×[静|しず]かなみたい). みたいです is colloquial polite — treat as Correct on this lesson."
+    "note": "Direct attach only. Nouns: [学生|がくせい]みたい (×[学生|がくせい]のみたい / ×[学生|がくせい]だみたい). な-adjectives: [静|しず]かみたい (×[静|しず]かなみたい). みたいです is Correct only when the cue is colloquial polite; on casual cards it is AlmostRight (register)."
   },
-  "explanation": "みたい does the same \"seems\" job as ようだ, but sounds casual and conversational. [子供|こども]みたいね。もう[帰|かえ]ったみたいです。[今日|きょう]は[雪|ゆき]が[降|ふ]るみたい。 Attachment is flatter than ようだ: nouns and な-adjectives take bare stem with no の / な / だ. みたいです softens the casual form into colloquial polite — keep it as Correct here. Prefer ようだ in more careful or written speech; prefer みたい with friends.",
+  "explanation": "みたい does the same \"seems\" job as ようだ, but sounds casual and conversational. [子供|こども]みたいね。もう[帰|かえ]ったみたいです。[今日|きょう]は[雪|ゆき]が[降|ふ]るみたい。 Attachment is flatter than ようだ: nouns and な-adjectives take bare stem with no の / な / だ. みたいです softens the casual form into colloquial polite — Correct only on colloquial-polite cued cards; elsewhere AlmostRight (register). Prefer ようだ in more careful or written speech; prefer みたい with friends.",
   "senses": [
     {
       "label": "Casual \"seems\" (same job as ようだ)",
@@ -47,7 +47,7 @@
     },
     {
       "label": "みたいです (colloquial polite)",
-      "body": "Soft polite ending — Correct on this lesson.",
+      "body": "Soft polite ending — Correct only when the card cue is colloquial polite; on other cards, AlmostRight (register).",
       "example_ruby": "もう[帰|かえ]ったみたいです。",
       "example_en": "It seems they've already gone home."
     },
@@ -58,7 +58,7 @@
       "example_en": "It seems he isn't coming."
     }
   ],
-  "register_context": "みたい / みたいだ is casual. みたいです is colloquial polite and fine in everyday conversation. For careful writing or more formal speech, switch to ようだ / ようです. Do not mix ようだ's の / な attachment rules onto みたい.",
+  "register_context": "みたい / みたいだ is casual. みたいです is colloquial polite — Correct only on colloquial-polite cued cards; elsewhere AlmostRight (register). For careful writing or more formal speech, switch to ようだ / ようです. Do not mix ようだ's の / な attachment rules onto みたい.",
   "mistakes": [
     {
       "wrong_ruby": "[彼|かれ]は[学生|がくせい]のみたい。",
@@ -152,9 +152,9 @@
       "note": "casual · past い-adj"
     },
     {
-      "ruby": "[様子|ようす]がおかしいみたいです。",
-      "english": "Something seems off about the situation.",
-      "note": "colloquial polite"
+      "ruby": "[外|そと]は[寒|さむ]いみたいです。",
+      "english": "It seems cold outside.",
+      "note": "colloquial polite · い-adj"
     },
     {
       "ruby": "[本当|ほんとう]みたいね。",
@@ -175,13 +175,13 @@
     },
     {
       "speaker": "A",
-      "ruby": "[外|そと]は[雪|ゆき]？",
-      "english": "Is it snowing outside?"
+      "ruby": "[今日|きょう]、[雪|ゆき][降|ふ]るかな。",
+      "english": "I wonder if it'll snow today."
     },
     {
       "speaker": "B",
-      "ruby": "[降|ふ]るみたい。[空|そら]が[真|ま]っ[白|しろ]だよ。",
-      "english": "Seems like it will — the sky is pure white."
+      "ruby": "[降|ふ]るみたい。みんな[傘|かさ]を[持|も]ってるよ。",
+      "english": "Seems like it will — everyone's carrying an umbrella."
     }
   ],
   "checks": [
@@ -213,7 +213,7 @@
         "帰ったのようです"
       ],
       "answer_idx": 1,
-      "why": "Plain past + みたいです is Correct here. ×ますみたいです is Incorrect; のようです is the careful ようだ pattern."
+      "why": "Plain past + みたいです is Correct on this colloquial-polite cue. ×ますみたいです is Incorrect. ×帰ったのようです wrongly inserts の after a verb — verbs take ようだ directly (帰ったようだ)."
     },
     {
       "prompt": "[今日|きょう]は[雪|ゆき]が（　）。 (casual)",
@@ -233,7 +233,7 @@
         "だみたい"
       ],
       "answer_idx": 1,
-      "why": "子供みたい. のよう is the careful よう pattern; ×だみたい is Incorrect."
+      "why": "子供みたい. 子供のよう is the careful noun + の + よう pattern (different register/job); ×だみたい is Incorrect."
     }
   ],
   "related": {

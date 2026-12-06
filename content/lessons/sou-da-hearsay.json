@@ -48,8 +48,8 @@
     {
       "label": "Noun / な-adjective (need だ)",
       "body": "Nouns and な-adjectives require だ before hearsay そうだ.",
-      "example_ruby": "[田中|たなか]さんは[来月|らいげつ][結婚|けっこん]するそうです。",
-      "example_en": "I heard Tanaka-san is getting married next month."
+      "example_ruby": "[山田|やまだ]さんは[元気|げんき]だそうです。",
+      "example_en": "I heard Yamada-san is doing well."
     },
     {
       "label": "Negative / past hearsay",
@@ -179,13 +179,13 @@
     },
     {
       "speaker": "B",
-      "ruby": "[天気予報|てんきよほう]によると、[晴|は]れるそうだよ。それで、ハイキングは[行|い]くそうだ。",
-      "english": "According to the forecast, I heard it'll be sunny. And I heard the hike is on."
+      "ruby": "[天気予報|てんきよほう]によると、[晴|は]れるそうだよ。",
+      "english": "According to the weather forecast, I heard it'll be sunny."
     },
     {
       "speaker": "A",
-      "ruby": "え、[本当|ほんとう]？じゃあ、[田中|たなか]さんにも[連絡|れんらく]しないと。",
-      "english": "Really? Then I need to let Tanaka-san know too."
+      "ruby": "よかった！[田中|たなか]さんにも[連絡|れんらく]しないと。",
+      "english": "Great! I need to let Tanaka-san know too."
     },
     {
       "speaker": "B",
