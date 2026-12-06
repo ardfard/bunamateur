@@ -152,9 +152,9 @@ UNITS: list[dict] = [
     ["mitai", "〜みたい", "Seems; like (casual)", "you-da,casual-speech", "keep"],
     ["rashii", "〜らしい", "Apparently; typical of", "sou-da-hearsay", "keep"],
     ["hazu-da", "〜はずだ", "Should be (logical expectation)", "plain-past", "keep"],
-    ["hazu-ga-nai", "〜はずがない", "Can't possibly be", "hazu-da", "new"],
-    ["tte", "〜って", "Casual quoting and topic marking", "to-itte-ita,casual-speech", "new"],
-    ["garu", "〜がる / 〜たがる", "Other people's feelings and wishes", "tai,i-adjective", "new"],
+    ["hazu-ga-nai", "〜はずがない", "Can't possibly be", "hazu-da", "keep"],
+    ["tte", "〜って", "Casual quoting and topic marking", "to-itte-ita,casual-speech", "keep"],
+    ["garu", "〜がる / 〜たがる", "Other people's feelings and wishes", "tai,i-adjective", "keep"],
   ], "contrasts": ["contrast-evidential: そう (looks) / そうだ (heard) / ようだ / らしい / みたい", "contrast-certainty: はずだ vs でしょう vs かもしれない"], "dojo": "", "reading": "Office gossip: a casual dialogue" },
   { "n": 16, "level": "N4", "title": "Completion, states and change", "goal": "Finished actions, states left behind, change over time.", "points": [
     ["te-shimau", "〜てしまう", "Finish completely; regret; ちゃう", "te-form", "keep"],
@@ -267,6 +267,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-koto-ni-suru-naru": "keep",
     "contrast-conditionals": "keep",
     "contrast-evidential": "keep",
+    "contrast-certainty": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

@@ -1,0 +1,245 @@
+{
+  "meaning": "〜がる / 〜たがる · showing signs of feeling or wanting (3rd person)",
+  "gist": "〜がる turns an emotion/sensation adjective or たい into an observable verb for someone else's (3rd-person) feelings or desires: い-adj stem + がる ([寒|さむ]がる / [欲|ほ]しがる), な-adj stem + がる ([嫌|いや]がる), V-stem + たがる ([行|い]きたがる). Usually appears as 〜がっています / 〜たがっています, and takes を on the object ([車|くるま]を[欲|ほ]しがる). Never use bare 1st-person ×[私|わたし]は[行|い]きたがる for your own current feeling — use direct たい / [寒|さむ]い.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb (desire)",
+        "Vます-stem + たがる / たがっている",
+        "[行|い]きたがる / [行|い]きたがっています"
+      ],
+      [
+        "い-adjective (drop い)",
+        "い-adj stem + がる / がっている",
+        "[寒|さむ]がる / [怖|こわ]がっている / [欲|ほ]しがる"
+      ],
+      [
+        "な-adjective (drop な)",
+        "な-adj stem + がる / がっている",
+        "[嫌|いや]がる / [残念|ざんねん]がっている"
+      ],
+      [
+        "Conjugation (u-verb)",
+        "がります / がって / がった / がらない",
+        "[食|た]べたがらない / [欲|ほ]しがっていた"
+      ]
+    ],
+    "note": "Always drop final い on い-adjectives and たい ([欲|ほ]しがる, [寒|さむ]がる, [行|い]きたがる — never ×[欲|ほ]しいがる / ×[寒|さむ]いがる / ×[行|い]くたがる). Drop な on な-adjectives ([嫌|いや]がる, never ×[嫌|いや]ながる). 〜がる conjugates as a u-verb (がって, がらない, がっています), and marks its object with を ([本|ほん]を[欲|ほ]しがっている), not が."
+  },
+  "explanation": "In Japanese, direct feeling words like [寒|さむ]い, [怖|こわ]い, [欲|ほ]しい, and [行|い]きたい describe what you yourself feel (or ask the listener in a question). You cannot simply declare what a third person feels inside their head, so you attach 〜がる to report outward signs you can observe: [弟|おとうと]は[日本|にほん]に[行|い]きたがっています (\"My little brother seems to want to go to Japan / talks eagerly about going\"), [犬|いぬ]が[寒|さむ]がっている (\"The dog is acting cold / shivering\").\n\nBecause 〜がる builds a regular u-verb meaning \"show signs of feeling/wanting,\" it commonly takes 〜ている / 〜ています for a current ongoing state ([行|い]きたがっています), and takes the object particle を rather than が ([弟|おとうと]は[新|あたら]しいゲームを[欲|ほ]しがっている).\n\nFor yourself, declaring ×[私|わたし]は[行|い]きたがる or ×[私|わたし]は[寒|さむ]がっています is ungrammatical because it treats your own direct feeling as an outsider's guess — use [行|い]きたいです or [寒|さむ]いです instead. (Rare exceptions occur only in generic truths, conditionals, or looking back objectively at a past self, such as [子供|こども]のころはよく[怖|こわ]がっていた.)",
+  "senses": [
+    {
+      "label": "Third-person observable desire (V-stem + たがる)",
+      "body": "Usually used with 〜ている / 〜ています. Marks the desired object with を.",
+      "example_ruby": "[弟|おとうと]は[日本|にほん]に[行|い]きたがっています。",
+      "example_en": "My little brother wants to go to Japan (shows signs of wanting to)."
+    },
+    {
+      "label": "Third-person observable feeling (adj stem + がる)",
+      "body": "Attaches to emotion and sensation adjectives ([寒|さむ]がる, [怖|こわ]がる, [欲|ほ]しがる, [嫌|いや]がる). Drop い and な.",
+      "example_ruby": "[子供|こども]たちが[大|おお]きい[犬|いぬ]を[怖|こわ]がっています。",
+      "example_en": "The children are acting scared of the big dog."
+    },
+    {
+      "label": "Wanting a thing for someone else (欲しがる)",
+      "body": "ほしい drops い → [欲|ほ]しがる, and switches the particle from が to を.",
+      "example_ruby": "[妹|いもうと]は[新|あたら]しい[自転車|じてんしゃ]を[欲|ほ]しがっています。",
+      "example_en": "My little sister wants a new bicycle."
+    },
+    {
+      "label": "Habitual, negative, or modifying form (bare がる)",
+      "body": "Without 〜ている, describes general tendencies, negatives (たがらない), or noun modifiers.",
+      "example_ruby": "[猫|ねこ]はお[風呂|ふろ]を[嫌|いや]がります。",
+      "example_en": "Cats hate taking baths (show reluctance)."
+    }
+  ],
+  "register_context": "〜がっています / 〜たがっています are polite and everyday; 〜がっている / 〜たがっている are casual. Notice that 〜がる describes outward behavior you can see, so it sounds natural when reporting family members, children, animals, or classmates. With superiors or people outside your circle, reporting their own words (〜たいと[言|い]っていました) is often more tactful than 〜たがっています, which can sound overly observant.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[私|わたし]は[日本|にほん]に[行|い]きたがっています。",
+      "right_ruby": "[私|わたし]は[日本|にほん]に[行|い]きたいです。",
+      "why": "Do not use 1st-person declarative ×私は〜たがる / ×〜がっている for your own feeling. Use direct たい (or 寒い / ほしい) for yourself."
+    },
+    {
+      "wrong_ruby": "[弟|おとうと]は[新|あたら]しいゲームを[欲|ほ]しいがっています。",
+      "right_ruby": "[弟|おとうと]は[新|あたら]しいゲームを[欲|ほ]しがっています。",
+      "why": "Drop the final い from ほしい before がる: 欲しがっています (never ×欲しいがる)."
+    },
+    {
+      "wrong_ruby": "[犬|いぬ]が[寒|さむ]いがっています。",
+      "right_ruby": "[犬|いぬ]が[寒|さむ]がっています。",
+      "why": "Drop the final い from い-adjectives before がる: 寒がっています (never ×寒いがる)."
+    },
+    {
+      "wrong_ruby": "[妹|いもうと]は[公園|こうえん]に[行|い]くたがっています。",
+      "right_ruby": "[妹|いもうと]は[公園|こうえん]に[行|い]きたがっています。",
+      "why": "Attach たがる to the ます-stem (行き), never the dictionary form (×行くたがる)."
+    },
+    {
+      "wrong_ruby": "[弟|おとうと]は[野菜|やさい]を[嫌|いや]ながっています。",
+      "right_ruby": "[弟|おとうと]は[野菜|やさい]を[嫌|いや]がっています。",
+      "why": "Drop な from な-adjectives before がる: 嫌がっています (never ×嫌ながる)."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "tai",
+      "label": "〜たがる vs 〜たい",
+      "summary": "たい is for your own desire (or asking the listener). たがる reports a third person's visible desire and takes を on the object.",
+      "ex_a_ruby": "[弟|おとうと]は[日本|にほん]に[行|い]きたがっています。",
+      "ex_a_en": "My little brother wants to go to Japan. (3rd person)",
+      "ex_b_ruby": "[私|わたし]は[日本|にほん]に[行|い]きたいです。",
+      "ex_b_en": "I want to go to Japan. (speaker's own desire)"
+    },
+    {
+      "other_slug": "hoshii",
+      "label": "〜を欲しがる vs 〜がほしい",
+      "summary": "がほしい is your own wish for a thing (takes が). を欲しがる describes someone else visibly wanting a thing (takes を).",
+      "ex_a_ruby": "[子供|こども]がケーキを[欲|ほ]しがっています。",
+      "ex_a_en": "The child wants cake. (3rd person · を)",
+      "ex_b_ruby": "[私|わたし]はケーキがほしいです。",
+      "ex_b_en": "I want cake. (speaker · が)"
+    },
+    {
+      "other_slug": null,
+      "label": "〜がっている vs bare 〜がる",
+      "summary": "〜がっている reports what someone is showing right now; bare 〜がる expresses general tendencies, negatives (がらない), or noun modifiers.",
+      "ex_a_ruby": "[弟|おとうと]は[早|はや]く[帰|かえ]りたがっています。",
+      "ex_a_en": "My brother is acting like he wants to go home soon. (right now)",
+      "ex_b_ruby": "みんなが[嫌|いや]がる[仕事|しごと]です。",
+      "ex_b_en": "It's a job everyone dislikes doing. (general / noun modifier)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[弟|おとうと]は[日本|にほん]に[行|い]きたがっています。",
+      "english": "My little brother wants to go to Japan.",
+      "note": "V-stem + たがっています"
+    },
+    {
+      "ruby": "[妹|いもうと]は[新|あたら]しい[自転車|じてんしゃ]を[欲|ほ]しがっています。",
+      "english": "My little sister wants a new bicycle.",
+      "note": "ほしい → 欲しがる · object takes を"
+    },
+    {
+      "ruby": "[犬|いぬ]が[寒|さむ]がっていますから、[窓|まど]を[閉|し]めましょう。",
+      "english": "The dog looks cold, so let's close the window.",
+      "note": "い-adj stem + がる"
+    },
+    {
+      "ruby": "[子供|こども]は[野菜|やさい]を[嫌|いや]がって、あまり[食|た]べません。",
+      "english": "The child dislikes the vegetables and doesn't eat much of them.",
+      "note": "な-adj stem + がる (u-verb て-form)"
+    },
+    {
+      "ruby": "[友達|ともだち]は[試験|しけん]の[結果|けっか]を[残念|ざんねん]がっていました。",
+      "english": "My friend seemed disappointed about the exam results.",
+      "note": "な-adj · past state"
+    },
+    {
+      "ruby": "[猫|ねこ]は[雷|かみなり]の[音|おと]を[怖|こわ]がっています。",
+      "english": "The cat is scared of the sound of thunder.",
+      "note": "い-adj stem + がる · object takes を"
+    },
+    {
+      "ruby": "[彼|かれ]は[朝|あさ][早|はや]く[起|お]きたがりません。",
+      "english": "He doesn't like waking up early in the morning.",
+      "note": "negative · がらない"
+    },
+    {
+      "ruby": "[母|はは]は[孫|まご]に[会|あ]いたがっていました。",
+      "english": "My mother wanted to see her grandchild.",
+      "note": "past · たがっていました"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[弟|おとうと]さん、[今日|きょう]はちょっと[元気|げんき]がないですね。",
+      "english": "Your little brother seems a bit low on energy today."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ、さっきから[頭|あたま]を[痛|いた]がっているんです。",
+      "english": "Yes, he's been complaining of a headache for a while."
+    },
+    {
+      "speaker": "A",
+      "ruby": "それは[心配|しんぱい]ですね。[早|はや]く[帰|かえ]りたがっていますか。",
+      "english": "That's worrying. Does he want to go home early?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい、[家|いえ]で[休|やす]みたがっています。それに、[冷|つめ]たい[水|みず]を[欲|ほ]しがっています。",
+      "english": "Yes, he wants to rest at home. And he's asking for cold water."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[弟|おとうと]は[日本|にほん]へ（　）。 (my little brother wants to go)",
+      "options": [
+        "行くたがっています",
+        "行きたがっています",
+        "行きたいです"
+      ],
+      "answer_idx": 1,
+      "why": "3rd-person observable desire uses ます-stem + たがっています: 行きたがっています. ×行くたがっています uses the dictionary form, and bare 行きたいです is for the speaker."
+    },
+    {
+      "prompt": "[猫|ねこ]が[外|そと]で（　）。 (is acting cold)",
+      "options": [
+        "寒いがっています",
+        "寒いっています",
+        "寒がっています"
+      ],
+      "answer_idx": 2,
+      "why": "Drop the final い from 寒い before がる: 寒がっています."
+    },
+    {
+      "prompt": "[妹|いもうと]は[新|あたら]しいかばんを（　）。 (3rd person: wants a new bag)",
+      "options": [
+        "欲しがっています",
+        "欲しいがっています",
+        "ほしいです"
+      ],
+      "answer_idx": 0,
+      "why": "Drop い from ほしい → 欲しがっています (with object particle を). Bare ほしいです is for the speaker and takes が."
+    },
+    {
+      "prompt": "[子供|こども]は[病院|びょういん]に[行|い]くのを（　）。 (is acting reluctant / dislikes)",
+      "options": [
+        "嫌ながっています",
+        "嫌だがっています",
+        "嫌がっています"
+      ],
+      "answer_idx": 2,
+      "why": "Drop な from 嫌な before がる: 嫌がっています."
+    },
+    {
+      "prompt": "[私|わたし]は[今日|きょう]、[早|はや]く[家|いえ]に（　）。 (speaker's own desire: \"I want to go home early\")",
+      "options": [
+        "帰りたいです",
+        "帰りたがっています",
+        "帰るたがっています"
+      ],
+      "answer_idx": 0,
+      "why": "For your own current desire, use direct たい (帰りたいです), never ×私は〜たがっています."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "tai",
+      "hoshii",
+      "i-adjective",
+      "na-adjective",
+      "te-iru"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

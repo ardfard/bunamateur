@@ -117,6 +117,15 @@
       "ex_a_en": "I heard it will rain.",
       "ex_b_ruby": "[雨|あめ]が[降|ふ]りそうだ。",
       "ex_b_en": "It looks like it's about to rain."
+    },
+    {
+      "other_slug": "tte",
+      "label": "そうだ（伝聞） vs 〜って",
+      "summary": "Both report secondhand information (\"I heard…\"). そうだ works in polite and neutral speech; って is strictly casual conversation.",
+      "ex_a_ruby": "[明日|あした]は[雨|あめ]が[降|ふ]るそうです。",
+      "ex_a_en": "I heard it will rain tomorrow. (polite)",
+      "ex_b_ruby": "[明日|あした]は[雨|あめ]だって。",
+      "ex_b_en": "I heard tomorrow is rain. (casual)"
     }
   ],
   "examples": [
@@ -254,7 +263,8 @@
     "next": [
       "you-da",
       "rashii",
-      "contrast-evidential"
+      "contrast-evidential",
+      "tte"
     ]
   },
   "lesson_version": 2

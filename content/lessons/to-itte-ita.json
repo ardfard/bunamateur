@@ -124,6 +124,15 @@
       "ex_a_en": "He said he'd come. (passing it on)",
       "ex_b_ruby": "[来|く]ると[言|い]いました。",
       "ex_b_en": "He said he would come."
+    },
+    {
+      "other_slug": "tte",
+      "label": "と言っていました vs 〜って",
+      "summary": "と言っていました is the standard polite/neutral way to report what someone said. って is the casual spoken shortcut.",
+      "ex_a_ruby": "[田中|たなか]さんは[明日|あした][来|く]ると[言|い]っていました。",
+      "ex_a_en": "Tanaka-san said he'll come tomorrow. (polite)",
+      "ex_b_ruby": "[田中|たなか]さん、[明日|あした][来|く]るって。",
+      "ex_b_en": "Tanaka-san said he's coming tomorrow. (casual)"
     }
   ],
   "examples": [
@@ -272,7 +281,8 @@
       "to-omou"
     ],
     "next": [
-      "naide-kudasai"
+      "naide-kudasai",
+      "tte"
     ]
   },
   "lesson_version": 1

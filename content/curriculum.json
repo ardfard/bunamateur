@@ -1866,10 +1866,10 @@
           "prerequisites": [
             "hazu-da"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 126
         },
         {
@@ -1880,10 +1880,10 @@
             "to-itte-ita",
             "casual-speech"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 127
         },
         {
@@ -1894,10 +1894,10 @@
             "tai",
             "i-adjective"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 128
         },
         {
@@ -1926,10 +1926,10 @@
             "deshou",
             "kamo-shirenai"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 130
         }
       ]
@@ -3262,7 +3262,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 157,
+    "seed_slug_count": 161,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3278,6 +3278,7 @@
       "bakari",
       "beki-da",
       "casual-speech",
+      "contrast-certainty",
       "contrast-conditionals",
       "contrast-evidential",
       "contrast-giving",
@@ -3299,7 +3300,9 @@
       "deshou",
       "desu-da",
       "ga-subject",
+      "garu",
       "hazu-da",
+      "hazu-ga-nai",
       "he-direction",
       "hoshii",
       "hou-ga-ii",
@@ -3401,6 +3404,7 @@
       "toka-toka",
       "toki",
       "tsumori",
+      "tte",
       "uchi-ni",
       "volitional",
       "wa-topic",

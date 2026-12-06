@@ -761,7 +761,7 @@ pub fn match_pattern_against_analysis(
         return Some("なにか".to_string());
     }
 
-    // Unit 15 evidentials (gate keys): more-specific host-anchored readers before generics.
+    // Unit 15 evidentials & modality (gate keys): more-specific host-anchored readers before generics.
     // 〈sou-da-hearsay〉 reuses Unit 11 hearsay classification but returns the gate key.
     if SOU_DA_HEARSAY_GATE_PATTERNS.contains(&cleaned) {
         return match_sou_da_hearsay_gate(tokens);
@@ -777,6 +777,18 @@ pub fn match_pattern_against_analysis(
     }
     if KAMO_SHIRENAI_PATTERNS.contains(&cleaned) {
         return match_kamo_shirenai(tokens, plain_text);
+    }
+    if HAZU_GA_NAI_PATTERNS.contains(&cleaned) {
+        return match_hazu_ga_nai(tokens, plain_text);
+    }
+    if HAZU_DA_PATTERNS.contains(&cleaned) {
+        return match_hazu_da(tokens, plain_text);
+    }
+    if TTE_PATTERNS.contains(&cleaned) {
+        return match_tte(tokens, plain_text);
+    }
+    if GARU_PATTERNS.contains(&cleaned) {
+        return match_garu(tokens, plain_text);
     }
 
     // Unit 11 そう: one classifier on the token before そう routes each pattern to its slug —
@@ -2489,6 +2501,18 @@ const MITAI_PATTERNS: &[&str] = &["〈mitai〉"];
 /// Seed `match_patterns` for Unit 15 〜らしい.
 const RASHII_PATTERNS: &[&str] = &["〈rashii〉"];
 
+/// Seed `match_patterns` for Unit 15 〜はずだ.
+const HAZU_DA_PATTERNS: &[&str] = &["〈hazu-da〉"];
+
+/// Seed `match_patterns` for Unit 15 〜はずがない.
+const HAZU_GA_NAI_PATTERNS: &[&str] = &["〈hazu-ga-nai〉"];
+
+/// Seed `match_patterns` for Unit 15 〜って.
+const TTE_PATTERNS: &[&str] = &["〈tte〉"];
+
+/// Seed `match_patterns` for Unit 15 〜がる / 〜たがる.
+const GARU_PATTERNS: &[&str] = &["〈garu〉"];
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
     /// 降りそう / おいしそう / よさそう / 元気そう — looks like.
@@ -3275,6 +3299,914 @@ fn match_kamo_shirenai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Str
                 continue;
             }
             return Some("〈kamo-shirenai〉".into());
+        }
+    }
+    None
+}
+
+/// Find `(token_index, token_start_byte)` covering `byte_pos` in `tokens`.
+fn token_index_at_byte(tokens: &[AnalyzedToken], byte_pos: usize) -> Option<(usize, usize)> {
+    let mut offset = 0usize;
+    for (idx, tok) in tokens.iter().enumerate() {
+        let end = offset + tok.surface.len();
+        if byte_pos >= offset && byte_pos < end {
+            return Some((idx, offset));
+        }
+        offset = end;
+    }
+    None
+}
+
+const HAZU_GA_NAI_TAILS: &[&str] = &[
+    "がありませんでした",
+    "がありません",
+    "がなかった",
+    "がない",
+    "はありませんでした",
+    "はありません",
+    "はなかった",
+    "はない",
+];
+
+const HAZU_DA_TAILS: &[&str] = &[
+    "だった",
+    "でした",
+    "ですが",
+    "ですから",
+    "ですけど",
+    "ですか",
+    "ですね",
+    "ですよ",
+    "です",
+    "だから",
+    "だけど",
+    "だが",
+    "だね",
+    "だよ",
+    "だわ",
+    "だと",
+    "だ",
+    "なのに",
+    "なんです",
+    "なんだ",
+    "なのです",
+    "なのだ",
+    "なの",
+    "ではありませんでした",
+    "じゃありませんでした",
+    "ではありません",
+    "じゃありません",
+    "ではなかった",
+    "じゃなかった",
+    "ではない",
+    "じゃない",
+    "でしょう",
+    "だろう",
+    "かも",
+];
+
+fn hazu_shattered_host_ok(before: &str) -> bool {
+    if before.is_empty()
+        || before.ends_with("ます")
+        || before.ends_with("ません")
+        || before.ends_with("ました")
+        || before.ends_with("ませんでした")
+        || before.ends_with('て')
+        || before.ends_with('で')
+        || before.ends_with("です")
+        || before.ends_with('だ')
+    {
+        return false;
+    }
+    if let Some(stem) = before.strip_suffix('の') {
+        let stem_has_word = stem.chars().any(|c| is_kanji(c) || is_kana(c));
+        return stem_has_word && !stem.ends_with('な') && !stem.ends_with('の');
+    }
+    if let Some(stem) = before.strip_suffix('な') {
+        return stem.chars().any(|c| is_kanji(c) || is_kana(c));
+    }
+    if looks_like_shii_i_adj_host_surface(before)
+        || is_sou_i_adj_full(&before.chars().collect::<Vec<_>>())
+    {
+        return !before.ends_with("きれい") && !before.ends_with("きらい");
+    }
+    before.ends_with("ない")
+        || before.ends_with("かった")
+        || before.ends_with("った")
+        || before.ends_with('た')
+}
+
+fn hazu_host_ok(tokens: &[AnalyzedToken], plain_text: &str, hazu_byte: usize) -> bool {
+    let before = &plain_text[..hazu_byte];
+    if before.is_empty() || !before.chars().any(|c| is_kanji(c) || is_kana(c)) {
+        return false;
+    }
+    if let Some((tok_idx, _)) = token_index_at_byte(tokens, hazu_byte) {
+        if tok_idx == 0 {
+            return false;
+        }
+        let prev = &tokens[tok_idx - 1];
+        if prev.pos == "punctuation"
+            || prev.surface.ends_with("ます")
+            || prev.surface.ends_with("ません")
+            || prev.surface.ends_with("ました")
+            || prev.surface.ends_with("ませんでした")
+            || matches!(prev.surface.as_str(), "だ" | "です" | "て" | "で")
+        {
+            return false;
+        }
+        if prev.pos == "verb" {
+            return !prev.surface.ends_with('て') && !prev.surface.ends_with('で');
+        }
+        if prev.pos == "i-adj" {
+            return !prev.surface.ends_with("くて");
+        }
+        if prev.pos == "auxiliary" {
+            return matches!(
+                prev.surface.as_str(),
+                "ない"
+                    | "なかった"
+                    | "だった"
+                    | "たい"
+                    | "たかった"
+                    | "たくなかった"
+                    | "たくない"
+                    | "らしい"
+                    | "ようだ"
+                    | "みたいだ"
+            );
+        }
+        if prev.surface == "の" {
+            if tok_idx >= 2
+                && matches!(
+                    tokens[tok_idx - 2].pos.as_str(),
+                    "noun" | "pronoun" | "number" | "suffix" | "na-adj"
+                )
+            {
+                return true;
+            }
+            if tok_idx >= 2 && tokens[tok_idx - 2].pos == "other" {
+                return hazu_shattered_host_ok(before);
+            }
+            return false;
+        }
+        if prev.surface == "な" {
+            if tok_idx >= 2
+                && (tokens[tok_idx - 2].pos == "na-adj"
+                    || is_na_adjective_dict(&tokens[tok_idx - 2].surface))
+            {
+                return true;
+            }
+            if tok_idx >= 2 && tokens[tok_idx - 2].pos == "other" {
+                return hazu_shattered_host_ok(before);
+            }
+            return false;
+        }
+        if matches!(
+            prev.surface.as_str(),
+            "そんな" | "こんな" | "あんな" | "どんな"
+        ) {
+            return true;
+        }
+        if prev.pos == "other" {
+            return hazu_shattered_host_ok(before);
+        }
+        return false;
+    }
+    hazu_shattered_host_ok(before)
+}
+
+/// Host-anchored 〜はずがない / 〜はずがありません / 〜はずはない / 〜はずはありません (+ past).
+/// Rejects 〜はずではない / 〜はずじゃない and affirmative 〜はずだ.
+fn match_hazu_ga_nai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let Some(after_hazu) = plain_text[i..].strip_prefix("はず") else {
+            continue;
+        };
+        if !HAZU_GA_NAI_TAILS
+            .iter()
+            .any(|tail| after_hazu.starts_with(tail))
+        {
+            continue;
+        }
+        if hazu_host_ok(tokens, plain_text, i) {
+            return Some("〈hazu-ga-nai〉".into());
+        }
+    }
+    None
+}
+
+/// Host-anchored 〜はずだ / 〜はずです / 〜はずだった / 〜はずでした / 〜はずなのに /
+/// 〜はずではない / 〜はずじゃない. Rejects 〜はずがない / 〜はずはない and homophones
+/// (外れ / はずれ / 恥ずかしい / 弾む).
+fn match_hazu_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let Some(after_hazu) = plain_text[i..].strip_prefix("はず") else {
+            continue;
+        };
+        if HAZU_GA_NAI_TAILS
+            .iter()
+            .any(|tail| after_hazu.starts_with(tail))
+        {
+            continue;
+        }
+        let hazu_da_tail_ok = HAZU_DA_TAILS
+            .iter()
+            .any(|tail| after_hazu.starts_with(tail))
+            || (after_hazu.starts_with('の')
+                && !after_hazu.starts_with("のない")
+                && after_hazu.chars().nth(1).is_some());
+        if !hazu_da_tail_ok || after_hazu.starts_with("だん") {
+            continue;
+        }
+        if hazu_host_ok(tokens, plain_text, i) {
+            return Some("〈hazu-da〉".into());
+        }
+    }
+    None
+}
+
+fn is_godan_da_te_verb_stem(before: &str) -> bool {
+    let Some(before_da) = before.strip_suffix('だ') else {
+        return false;
+    };
+    let chars: Vec<char> = before_da.chars().collect();
+    for len in 1..=4.min(chars.len()) {
+        let tail: String = chars[chars.len() - len..].iter().collect();
+        if tail.chars().all(is_hiragana)
+            && (is_godan_verb_dict(&format!("{tail}だう"))
+                || is_godan_verb_dict(&format!("{tail}だつ"))
+                || is_godan_verb_dict(&format!("{tail}だる")))
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn is_kana_tsu_verb_before(before: &str) -> bool {
+    let chars: Vec<char> = before.chars().collect();
+    if chars.is_empty() {
+        return false;
+    }
+    // Check explicit kana っ-verb stems that aren't standalone nouns.
+    const KANA_TSU_STEMS: &[&str] = &[
+        "い",
+        "ま",
+        "か",
+        "おも",
+        "し",
+        "つく",
+        "ふ",
+        "と",
+        "の",
+        "かえ",
+        "た",
+        "すわ",
+        "はし",
+        "つか",
+        "も",
+        "わら",
+        "こま",
+        "ちが",
+        "しま",
+        "や",
+        "な",
+        "てつだ",
+        "はい",
+        "き",
+        "う",
+        "わか",
+        "おわ",
+        "はじま",
+        "あつま",
+        "のこ",
+        "そだ",
+    ];
+    for len in 1..=4.min(chars.len()) {
+        let tail: String = chars[chars.len() - len..].iter().collect();
+        if KANA_TSU_STEMS.contains(&tail.as_str()) {
+            let prefix_char = if chars.len() > len {
+                Some(chars[chars.len() - len - 1])
+            } else {
+                None
+            };
+            // Word boundary before the kana verb stem (start, punctuation, particle, kanji-free).
+            let at_boundary = prefix_char.is_none_or(|c| {
+                is_jp_punctuation(c)
+                    || !is_hiragana(c)
+                    || matches!(c, 'を' | 'が' | 'は' | 'に' | 'へ' | 'で' | 'と' | 'も')
+            });
+            if at_boundary && !is_non_i_adj_word(&tail) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn tte_quote_after_ok(after: &str) -> bool {
+    let trimmed = after.trim_start_matches(char::is_whitespace);
+    if trimmed.is_empty() {
+        return true;
+    }
+    if let Some(first) = trimmed.chars().next()
+        && matches!(
+            first,
+            '。' | '！' | '？' | '!' | '?' | '、' | '」' | '』' | '）' | ')' | '…'
+        )
+    {
+        return true;
+    }
+    for sfp in [
+        "よね", "よな", "かな", "っけ", "ね", "よ", "さ", "わ", "な", "か",
+    ] {
+        if let Some(rest) = trimmed.strip_prefix(sfp) {
+            let rest = rest.trim_start_matches(char::is_whitespace);
+            if rest.chars().next().is_none_or(|c| {
+                matches!(
+                    c,
+                    '。' | '！' | '？' | '!' | '?' | '、' | '」' | '』' | '）' | ')' | '…'
+                )
+            }) {
+                return true;
+            }
+        }
+    }
+    const QUOTE_VERBS: &[&str] = &[
+        "言っ",
+        "言わ",
+        "言う",
+        "言い",
+        "言え",
+        "いっ",
+        "いう",
+        "いい",
+        "聞い",
+        "聞く",
+        "聞き",
+        "聞け",
+        "きい",
+        "きく",
+        "書い",
+        "かい",
+        "思っ",
+        "思う",
+        "思い",
+        "おも",
+        "伝え",
+        "話し",
+        "話す",
+        "知っ",
+        "こと",
+        "ほんとう",
+        "本当",
+    ];
+    QUOTE_VERBS.iter().any(|v| trimmed.starts_with(v))
+}
+
+fn has_non_i_adj_suffix_before_da(before_da: &str) -> bool {
+    let chars: Vec<char> = before_da.chars().collect();
+    for len in 1..=6.min(chars.len()) {
+        let tail: String = chars[chars.len() - len..].iter().collect();
+        if is_non_i_adj_word(&tail) || is_na_adjective_dict(&tail) {
+            return true;
+        }
+    }
+    false
+}
+
+fn tte_quote_before_ok(tokens: &[AnalyzedToken], before: &str, tte_byte: usize) -> bool {
+    if before.is_empty() || !before.chars().any(|c| is_kanji(c) || is_kana(c)) {
+        return false;
+    }
+    // Check if the token right before って is part of tokens.
+    let prev_idx = match token_index_at_byte(tokens, tte_byte) {
+        Some((idx, _)) if idx > 0 => idx - 1,
+        _ => return false,
+    };
+    let prev = &tokens[prev_idx];
+    if prev.pos == "punctuation"
+        || prev.surface.ends_with("ます")
+        || prev.surface.ends_with("ません")
+        || prev.surface.ends_with("ました")
+        || prev.surface.ends_with("ませんでした")
+        || matches!(prev.surface.as_str(), "て" | "で")
+    {
+        return false;
+    }
+    if prev.pos == "verb" {
+        return !prev.surface.ends_with('て')
+            && !prev.surface.ends_with('で')
+            && (prev.surface == prev.lemma
+                || prev.surface.ends_with('た')
+                || prev.surface.ends_with('だ')
+                || prev.surface.ends_with("ない")
+                || prev.surface.ends_with("たい")
+                || !is_masu_stem(&prev.surface, &prev.lemma));
+    }
+    if prev.pos == "i-adj" {
+        return !prev.surface.ends_with("くて");
+    }
+    if prev.pos == "auxiliary" {
+        if matches!(
+            prev.surface.as_str(),
+            "ない"
+                | "なかった"
+                | "たい"
+                | "たかった"
+                | "たくない"
+                | "らしい"
+                | "ようだ"
+                | "みたいだ"
+        ) {
+            return true;
+        }
+        if matches!(
+            prev.surface.as_str(),
+            "だ" | "だった" | "じゃない" | "ではない" | "じゃなかった" | "ではなかった"
+        ) {
+            if is_godan_da_te_verb_stem(before) {
+                return false;
+            }
+            if prev_idx == 0 {
+                return false;
+            }
+            let host = &tokens[prev_idx - 1];
+            if host.pos == "punctuation" || !host.surface.chars().any(|c| is_kanji(c) || is_kana(c))
+            {
+                return false;
+            }
+            if matches!(
+                host.pos.as_str(),
+                "noun" | "na-adj" | "pronoun" | "number" | "suffix"
+            ) || host.surface == "ん"
+            {
+                return true;
+            }
+            if host.pos == "other"
+                && let Some(before_da) = before
+                    .strip_suffix("だった")
+                    .or_else(|| before.strip_suffix("じゃない"))
+                    .or_else(|| before.strip_suffix("ではない"))
+                    .or_else(|| before.strip_suffix('だ'))
+            {
+                return has_non_i_adj_suffix_before_da(before_da);
+            }
+            return false;
+        }
+    }
+    // Plain-text fallback for shattered verb/i-adj plain forms (e.g. 忙しかった / 来ない).
+    if prev.pos == "other" || matches!(prev.surface.as_str(), "い" | "た" | "る") {
+        if looks_like_shii_i_adj_host_surface(before)
+            || is_sou_i_adj_full(&before.chars().collect::<Vec<_>>())
+        {
+            return true;
+        }
+        if before.ends_with("かった") || before.ends_with("ない") || before.ends_with("なかった")
+        {
+            return before.chars().count() >= 3;
+        }
+    }
+    false
+}
+
+fn tte_nominal_before_ok(tokens: &[AnalyzedToken], before: &str, tte_byte: usize) -> bool {
+    if before.is_empty() {
+        return false;
+    }
+    if before.ends_with('」') || before.ends_with('』') {
+        let open = if before.ends_with('」') {
+            '「'
+        } else {
+            '『'
+        };
+        if let Some(pos) = before.rfind(open) {
+            let inner = &before[pos + open.len_utf8()..before.len() - '」'.len_utf8()];
+            return inner.chars().any(|c| is_kanji(c) || is_kana(c));
+        }
+        return false;
+    }
+    if is_kana_tsu_verb_before(before) || is_godan_da_te_verb_stem(before) {
+        return false;
+    }
+    let Some((tok_idx, _)) = token_index_at_byte(tokens, tte_byte) else {
+        return false;
+    };
+    if tok_idx == 0 {
+        return false;
+    }
+    let prev = &tokens[tok_idx - 1];
+    if matches!(
+        prev.pos.as_str(),
+        "verb" | "i-adj" | "auxiliary" | "conjunction" | "adverb" | "punctuation"
+    ) || matches!(prev.surface.as_str(), "と" | "だ" | "て" | "で" | "や")
+    {
+        return false;
+    }
+    // Check 田中さん / お兄さん (noun + さ + ん)
+    if prev.surface == "ん"
+        && tok_idx >= 3
+        && tokens[tok_idx - 2].surface == "さ"
+        && matches!(tokens[tok_idx - 3].pos.as_str(), "noun" | "pronoun")
+    {
+        return true;
+    }
+    if matches!(
+        prev.pos.as_str(),
+        "noun" | "pronoun" | "number" | "suffix" | "na-adj"
+    ) {
+        return true;
+    }
+    // Shattered hiragana noun like わさび / さくら (>= 2 hiragana chars).
+    if prev.pos == "other" {
+        let mut hira_run = 0usize;
+        for c in before.chars().rev() {
+            if is_hiragana(c) {
+                hira_run += 1;
+            } else {
+                break;
+            }
+        }
+        return hira_run >= 2;
+    }
+    false
+}
+
+fn tte_toiu_after_ok(tokens: &[AnalyzedToken], plain_text: &str, after_byte: usize) -> bool {
+    let after = &plain_text[after_byte..];
+    let ws_bytes = after.len() - after.trim_start_matches(char::is_whitespace).len();
+    let start_byte = after_byte + ws_bytes;
+    let Some((idx, _)) = token_index_at_byte(tokens, start_byte) else {
+        return false;
+    };
+    let tok = &tokens[idx];
+    tok.pos == "noun"
+}
+
+fn tte_topic_after_ok(tokens: &[AnalyzedToken], plain_text: &str, after_byte: usize) -> bool {
+    let after = &plain_text[after_byte..];
+    let trimmed = after.trim_start_matches(|c: char| c.is_whitespace() || c == '、');
+    if trimmed.is_empty() {
+        return false;
+    }
+    const QUESTION_WORDS: &[&str] = &[
+        "何",
+        "なに",
+        "なん",
+        "誰",
+        "だれ",
+        "どこ",
+        "いつ",
+        "どう",
+        "どれ",
+        "どちら",
+        "どっち",
+        "どんな",
+        "いくら",
+        "いくつ",
+        "なぜ",
+        "どうして",
+    ];
+    if QUESTION_WORDS.iter().any(|q| trimmed.starts_with(q)) {
+        return true;
+    }
+    // Disallow verb te-form helpers unless genuine topic noun + predicate.
+    const TE_HELPER_STARTS: &[&str] = &[
+        "いる",
+        "いた",
+        "います",
+        "いました",
+        "いない",
+        "いません",
+        "いなかった",
+        "しまう",
+        "しまった",
+        "しまいます",
+        "くる",
+        "きた",
+        "きます",
+        "みる",
+        "みた",
+        "みます",
+        "おく",
+        "おいた",
+        "おきます",
+        "ください",
+    ];
+    let skip_bytes = after.len() - trimmed.len();
+    let start_byte = after_byte + skip_bytes;
+    if TE_HELPER_STARTS.iter().any(|h| trimmed.starts_with(h)) {
+        // Allow e.g. 田中さんっている？ when it's a question with noun+さん/pronoun.
+        let is_question = trimmed.contains('？') || trimmed.contains('?');
+        let before = &plain_text[..after_byte - "って".len()];
+        return is_question && (before.ends_with("さん") || before.ends_with('君'));
+    }
+    if let Some((idx, _)) = token_index_at_byte(tokens, start_byte) {
+        let tok = &tokens[idx];
+        if matches!(
+            tok.pos.as_str(),
+            "i-adj" | "na-adj" | "verb" | "adverb" | "noun" | "pronoun"
+        ) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Host-anchored 〜って (casual quoting, という-replacement, casual topic).
+/// Rejects っ-verb て-forms (言って / 待って / 行って / 立って / 座って / やって …),
+/// とっても, ずっと, やっぱり, and standalone clause-initial 「だって、…」.
+fn match_tte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    const UNLEXED_TSU_KANJI_STEMS: &[&str] = &[
+        "立", "座", "測", "量", "計", "張", "貼", "蹴", "叱", "釣", "削", "掘", "彫", "祈", "縛",
+        "黙", "揃", "飾", "被", "頼", "勝", "打", "撃", "飼", "折", "割", "塗", "追", "負", "吸",
+        "拭", "払", "拾", "太", "曲", "守", "回", "寄", "減", "去",
+    ];
+    for (i, _) in plain_text.char_indices() {
+        let Some(after) = plain_text[i..].strip_prefix("って") else {
+            continue;
+        };
+        let before = &plain_text[..i];
+        if let Some((tok_idx, _)) = token_index_at_byte(tokens, i) {
+            let tok = &tokens[tok_idx];
+            if tok.pos == "verb"
+                || matches!(tok.pos.as_str(), "expression" | "conjunction" | "adverb")
+            {
+                continue;
+            }
+            if !(before.ends_with('」') || before.ends_with('』'))
+                && tok_idx > 0
+                && tokens[tok_idx - 1].surface == "や"
+            {
+                continue;
+            }
+        }
+        // Reject とっても.
+        if before.ends_with('と') && after.starts_with('も') {
+            continue;
+        }
+        // Reject unlexed kanji っ-verb stems unless explicitly quoted 「...」.
+        if !(before.ends_with('」') || before.ends_with('』'))
+            && UNLEXED_TSU_KANJI_STEMS
+                .iter()
+                .any(|stem| before.ends_with(stem))
+        {
+            continue;
+        }
+        // 1. Casual quoting
+        if tte_quote_after_ok(after) && tte_quote_before_ok(tokens, before, i) {
+            return Some("〈tte〉".into());
+        }
+        // 2. Casual という-replacement before noun / 3. Casual topic marker
+        let after_byte = i + "って".len();
+        if tte_nominal_before_ok(tokens, before, i)
+            && (tte_toiu_after_ok(tokens, plain_text, after_byte)
+                || tte_topic_after_ok(tokens, plain_text, after_byte))
+        {
+            return Some("〈tte〉".into());
+        }
+    }
+    None
+}
+
+const GARU_TAILS: &[&str] = &[
+    "がっています",
+    "がっている",
+    "がっていました",
+    "がっていた",
+    "がっていません",
+    "がっていない",
+    "がっていなかった",
+    "がってなかった",
+    "がってる",
+    "がってます",
+    "がってた",
+    "がってました",
+    "がってない",
+    "がってません",
+    "がって",
+    "がりました",
+    "がります",
+    "がりませんでした",
+    "がりません",
+    "がらなかった",
+    "がらない",
+    "がった",
+    "がったら",
+    "がる",
+    "がれば",
+];
+
+const LEXICAL_GARU_VERBS: &[&str] = &[
+    "上がる",
+    "あがる",
+    "下がる",
+    "さがる",
+    "曲がる",
+    "まがる",
+    "広がる",
+    "ひろがる",
+    "つながる",
+    "繋がる",
+    "転がる",
+    "ころがる",
+    "群がる",
+    "むらがる",
+    "跨がる",
+    "またがる",
+    "召し上がる",
+    "出来上がる",
+    "立ち上がる",
+    "盛り上がる",
+    "ぶら下がる",
+    "引き下がる",
+    "折れ曲がる",
+    "塞がる",
+    "ふさがる",
+    "尖がる",
+    "とがる",
+];
+
+fn is_rejected_garu_stem(stem: &str) -> bool {
+    matches!(
+        stem,
+        "広" | "ひろ"
+            | "上"
+            | "あ"
+            | "下"
+            | "さ"
+            | "曲"
+            | "ま"
+            | "つな"
+            | "繋"
+            | "転"
+            | "ころ"
+            | "群"
+            | "むら"
+            | "跨"
+            | "また"
+            | "塞"
+            | "ふさ"
+            | "尖"
+            | "と"
+            | "気"
+            | "き"
+    )
+}
+
+fn is_valid_garu_masu_stem(v_stem: &str) -> bool {
+    let chars: Vec<char> = v_stem.chars().collect();
+    if chars.is_empty() {
+        return false;
+    }
+    for len in 1..=6.min(chars.len()) {
+        let cand: String = chars[chars.len() - len..].iter().collect();
+        if cand == "来" {
+            return true;
+        }
+        let boundary_ok = if chars.len() > len {
+            let prev = chars[chars.len() - len - 1];
+            !is_hiragana(prev)
+                || matches!(prev, 'を' | 'が' | 'は' | 'に' | 'へ' | 'で' | 'と' | 'も')
+        } else {
+            true
+        };
+        if cand == "き" && boundary_ok {
+            return true;
+        }
+        if cand == "し" {
+            if boundary_ok {
+                return true;
+            }
+            // Allow SuruNoun + し (e.g. 勉強し), but reject i-adj しい stems.
+            if chars.len() >= 2 && is_kanji(chars[chars.len() - 2]) {
+                return true;
+            }
+        }
+        if is_ichidan_verb_dict(&format!("{cand}る"))
+            && (len >= 2 || boundary_ok || matches!(cand.as_str(), "見" | "出" | "寝" | "着"))
+        {
+            return true;
+        }
+        if len >= 2
+            && let Some(last) = cand.chars().last()
+            && let Some(u) = godan_stem_to_u(last)
+        {
+            let stem_head: String = cand.chars().take(len - 1).collect();
+            let dict = format!("{stem_head}{u}");
+            if is_godan_verb_dict(&dict) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn is_valid_garu_adj_stem(before: &str) -> bool {
+    const SAFE_IADJ_STEMS: &[&str] = &[
+        "寒",
+        "さむ",
+        "暑",
+        "あつ",
+        "怖",
+        "こわ",
+        "痛",
+        "いた",
+        "嬉し",
+        "うれし",
+        "悲し",
+        "かなし",
+        "寂し",
+        "さびし",
+        "羨まし",
+        "うらやまし",
+        "恥ずかし",
+        "はずかし",
+        "眠",
+        "ねむ",
+        "欲し",
+        "ほし",
+        "重",
+        "おも",
+        "痒",
+        "かゆ",
+        "苦し",
+        "くるし",
+        "辛",
+        "つら",
+        "強",
+        "つよ",
+        "珍し",
+        "めずらし",
+        "面倒くさ",
+        "めんどうくさ",
+        "面白",
+        "おもしろ",
+        "可愛",
+        "かわい",
+        "ありがた",
+    ];
+    const SAFE_NAADJ_STEMS: &[&str] = &[
+        "嫌",
+        "いや",
+        "残念",
+        "ざんねん",
+        "不思議",
+        "ふしぎ",
+        "得意",
+        "とくい",
+        "苦手",
+        "にがて",
+        "面倒",
+        "めんどう",
+    ];
+    if SAFE_IADJ_STEMS.iter().any(|s| before.ends_with(s))
+        || SAFE_NAADJ_STEMS.iter().any(|s| before.ends_with(s))
+    {
+        return true;
+    }
+    let chars: Vec<char> = before.chars().collect();
+    for len in 1..=6.min(chars.len()) {
+        let cand: String = chars[chars.len() - len..].iter().collect();
+        if is_rejected_garu_stem(&cand) {
+            continue;
+        }
+        let is_kanji_single =
+            len == 1 && chars[chars.len() - 1] != '気' && is_kanji(chars[chars.len() - 1]);
+        if (len >= 2 || is_kanji_single)
+            && (is_i_adjective_dict_form(&format!("{cand}い")) || is_na_adjective_dict(&cand))
+        {
+            return true;
+        }
+    }
+    false
+}
+
+/// Host-anchored 〜がる / 〜たがる (V-masu-stem + たがる, い-adj / な-adj stem + がる).
+/// Rejects lexical -がる verbs (上がる / 下がる / 曲がる / 広がる / つながる / 転がる / 群がる / 跨がる).
+fn match_garu(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        if !GARU_TAILS.iter().any(|tail| rest.starts_with(tail)) {
+            continue;
+        }
+        if let Some((tok_idx, _)) = token_index_at_byte(tokens, i)
+            && LEXICAL_GARU_VERBS.contains(&tokens[tok_idx].lemma.as_str())
+        {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if before.is_empty() {
+            continue;
+        }
+        if let Some(v_stem) = before.strip_suffix('た')
+            && is_valid_garu_masu_stem(v_stem)
+        {
+            return Some("〈garu〉".into());
+        }
+        if is_valid_garu_adj_stem(before) {
+            return Some("〈garu〉".into());
         }
     }
     None
@@ -16285,14 +17217,316 @@ mod tests {
         hit("you-da", "おかしいようです");
         gate_hit("〈you-da〉", "おかしいようです");
 
-        // contrast-evidential has empty match_patterns — no reader hits expected.
-        assert!(
-            crate::seed_data_extra::all_seed_grammar()
-                .into_iter()
-                .find(|g| g.slug == "contrast-evidential")
-                .unwrap()
-                .match_patterns
-                .is_empty()
-        );
+        // contrast-evidential and contrast-certainty have empty match_patterns — no reader hits expected.
+        for slug in ["contrast-evidential", "contrast-certainty"] {
+            assert!(
+                crate::seed_data_extra::all_seed_grammar()
+                    .into_iter()
+                    .find(|g| g.slug == slug)
+                    .unwrap()
+                    .match_patterns
+                    .is_empty(),
+                "{slug} must have empty match_patterns"
+            );
+        }
+    }
+
+    #[test]
+    fn unit15_part2_reader_matchers_hazu_tte_garu() {
+        let wk = WkSubjectLookup::default();
+        let hit = |slug: &str, text: &str| {
+            assert!(
+                unit15_slug_hits(&wk, slug, text).is_some(),
+                "expected `{slug}` to tag `{text}` (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let miss = |slug: &str, text: &str| {
+            let got = unit15_slug_hits(&wk, slug, text);
+            assert!(
+                got.is_none(),
+                "expected `{slug}` NOT to tag `{text}`, matched {got:?} (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_hit = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                match_pattern_against_analysis(pat, text, &analysis).is_some(),
+                "expected `{pat}` to match `{text}` (tokens: {:?})",
+                analysis
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_miss = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            let got = match_pattern_against_analysis(pat, text, &analysis);
+            assert!(
+                got.is_none(),
+                "expected `{pat}` NOT to match `{text}`, got {got:?} (tokens: {:?})",
+                analysis
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos))
+                    .collect::<Vec<_>>()
+            );
+        };
+
+        assert_eq!(HAZU_DA_PATTERNS, &["〈hazu-da〉"]);
+        assert_eq!(HAZU_GA_NAI_PATTERNS, &["〈hazu-ga-nai〉"]);
+        assert_eq!(TTE_PATTERNS, &["〈tte〉"]);
+        assert_eq!(GARU_PATTERNS, &["〈garu〉"]);
+
+        // --- hazu-ga-nai ---
+        for text in [
+            "そんな簡単な問題を間違えるはずがありません。",
+            "そんなことが起きるはずがない。",
+            "この時計がそんなに安いはずがない。",
+            "彼は先生のはずがない。",
+            "このテストが簡単なはずがない。",
+            "そんなことを知っているはずがなかった。",
+            "彼が忘れるはずがありませんでした。",
+            "そんなはずはない。",
+            "忘れるはずはありません。",
+            "そんなはずはなかった。",
+            "忘れるはずはありませんでした。",
+            "そんなはずがないね。",
+            "🌸そんなことが起きるはずがない。",
+            "🌸彼は先生のはずはありません。",
+        ] {
+            hit("hazu-ga-nai", text);
+            gate_hit("〈hazu-ga-nai〉", text);
+            // hazu-da must NOT steal hazu-ga-nai sentences!
+            miss("hazu-da", text);
+            gate_miss("〈hazu-da〉", text);
+        }
+        for text in [
+            "はずがない。",
+            "こんなことになるはずではない。",
+            "そんなはずじゃない。",
+            "こんなことになるはずではなかった。",
+            "そんなはずじゃなかった。",
+            "彼はもう駅に着いているはずです。",
+            "外れだ。",
+            "恥ずかしい。",
+            "🌸はずがない。",
+        ] {
+            miss("hazu-ga-nai", text);
+            gate_miss("〈hazu-ga-nai〉", text);
+        }
+
+        // --- hazu-da ---
+        for text in [
+            "彼はもう駅に着いているはずです。",
+            "今日は日曜日だから、図書館は閉まっているはずです。",
+            "鍵はテーブルの上に置いたはずなのに、ない。",
+            "会議は三時から始まるはずだった。",
+            "会議は三時から始まるはずでした。",
+            "昨日メールを送ったから、もう届いているはずだ。",
+            "彼は学生のはずです。",
+            "図書館は静かなはずだ。",
+            "今日は雨が降らないはずだ。",
+            "来るはずですが、まだ着きません。",
+            "来るはずなんです。",
+            "こんなことになるはずではなかった。",
+            "そんなはずじゃなかった。",
+            "彼は学生のはずではない。",
+            "本を読んだはずだ。",
+            "🌸彼は学生のはずです。",
+            "🌸図書館は静かなはずだ。",
+        ] {
+            hit("hazu-da", text);
+            gate_hit("〈hazu-da〉", text);
+            miss("hazu-ga-nai", text);
+            gate_miss("〈hazu-ga-nai〉", text);
+        }
+        for text in [
+            "はずだ。",
+            "はずがない。",
+            "外れだ。",
+            "はずれだ。",
+            "恥ずかしい。",
+            "弾む。",
+            "学生はずだ。",
+            "静かはずだ。",
+            "行きますはずだ。",
+            "行ってはずだ。",
+            "学生だはずだ。",
+            "🌸はずだ。",
+        ] {
+            miss("hazu-da", text);
+            gate_miss("〈hazu-da〉", text);
+        }
+
+        // --- tte ---
+        for text in [
+            "明日休みだって。",
+            "彼は学生だって。",
+            "本当だって。",
+            "部屋は静かだって。",
+            "昨日は元気だったって。",
+            "田中さんも来るって言っていたよ。",
+            "来月から雨が降るって。",
+            "あの店のケーキはおいしいって。",
+            "昨日はとても忙しかったって。",
+            "彼も食べたって言った。",
+            "明日は来ないって聞いた。",
+            "ここに書いてあったって思う。",
+            "来るってね。",
+            "来るってよ。",
+            "来るってよね。",
+            "来るってさ。",
+            "「さくら」って店を知っている？",
+            "田中って人から電話があったよ。",
+            "これって何？",
+            "田中さんって優しいね。",
+            "漢字って難しいよね。",
+            "大阪って、遠いよね。",
+            "わさびって何？",
+            "🌸明日休みだって。",
+            "🌸田中さんも来るって言っていたよ。",
+            "🌸「さくら」って店",
+            "🌸これって何？",
+            "🌸漢字って難しいよね。",
+        ] {
+            hit("tte", text);
+            gate_hit("〈tte〉", text);
+        }
+        for text in [
+            "言って。",
+            "待って！",
+            "学校に行って。",
+            "パンを買って。",
+            "そう思って。",
+            "よく知って。",
+            "ケーキを作って。",
+            "雨が降って。",
+            "写真をとって。",
+            "写真を撮って。",
+            "電車に乗って。",
+            "家に帰って。",
+            "ここに立って。",
+            "椅子に座って。",
+            "公園を走って。",
+            "辞書を使って。",
+            "荷物を持って。",
+            "みんなで笑って。",
+            "ちょっと困って。",
+            "色が違って。",
+            "忘れてしまって。",
+            "これをやって。",
+            "先生になって。",
+            "先生はそう言っている。",
+            "友達を待っていた。",
+            "みんな帰ってしまった。",
+            "友達が帰ってきた。",
+            "とってもおいしい。",
+            "ずっと勉強している。",
+            "やっぱり寒いですね。",
+            "だって、時間がないんだよ。",
+            "だって寒いんだもん。",
+            "人によって違う。",
+            "私にとって大切だ。",
+            "🌸待って！",
+            "🌸立っている。",
+            "🌸だって、仕方ないよ。",
+            "🌸とってもおいしい。",
+        ] {
+            miss("tte", text);
+            gate_miss("〈tte〉", text);
+        }
+
+        // --- garu ---
+        for text in [
+            "子供は新しいゲームを欲しがっています。",
+            "妹は冬になるといつも寒がります。",
+            "猫はお風呂を嫌がっている。",
+            "弟は毎日公園へ行きたがっています。",
+            "友達は日本のアニメを見たがっていた。",
+            "犬は外に出たがらない。",
+            "犬が暑がっている。",
+            "子供が犬を怖がります。",
+            "頭を痛がっていた。",
+            "みんなが嬉しがった。",
+            "別れを悲しがりました。",
+            "みんな寂しがっている。",
+            "友達を羨ましがっている。",
+            "人前で恥ずかしがる。",
+            "昼から眠がっている。",
+            "荷物を重がる。",
+            "背中を痒がっていた。",
+            "息を苦しがっている。",
+            "辛い仕事を辛がる。",
+            "いつも強がっている。",
+            "客が珍しがります。",
+            "友達は残念がっていました。",
+            "みんな不思議がっている。",
+            "得意がっている。",
+            "みんな苦手がる。",
+            "面倒くさがらないで。",
+            "ケーキを食べたがっている。",
+            "🌸子供は新しいゲームを欲しがっています。",
+            "🌸弟は毎日公園へ行きたがっています。",
+            "🌸猫はお風呂を嫌がっている。",
+        ] {
+            hit("garu", text);
+            gate_hit("〈garu〉", text);
+        }
+        for text in [
+            "物価が上がる。",
+            "階段を上がっている。",
+            "気温が下がる。",
+            "右に曲がる。",
+            "道が広がる。",
+            "電線がつながる。",
+            "道が繋がっている。",
+            "ボールが転がる。",
+            "鳥が群がる。",
+            "山に跨がる。",
+            "階段をあがる。",
+            "熱がさがる。",
+            "角をまがる。",
+            "世界がひろがる。",
+            "ボールがころがる。",
+            "がる。",
+            "たがる。",
+            "🌸階段を上がる。",
+            "🌸道が広がる。",
+            "🌸熱がさがる。",
+        ] {
+            miss("garu", text);
+            gate_miss("〈garu〉", text);
+        }
+
+        // SEED_PASSAGES passage 11 ("オフィスのうわさ話") tags all Unit 15 gate keys cleanly.
+        let gossip = crate::seed_data::SEED_PASSAGES
+            .iter()
+            .find(|p| p.title.contains("オフィスのうわさ話"))
+            .expect("passage 11 must exist");
+        let plain = strip_ruby_text(gossip.content_ruby);
+        for slug in [
+            "kamo-shirenai",
+            "sou-da-hearsay",
+            "you-da",
+            "mitai",
+            "rashii",
+            "hazu-da",
+            "hazu-ga-nai",
+            "tte",
+            "garu",
+        ] {
+            hit(slug, &plain);
+        }
     }
 }

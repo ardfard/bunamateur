@@ -540,7 +540,7 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
         caution: "Don't use はずだ to give advice ('You should study') — it means logical expectation, not moral obligation!",
         confusable_with: "〜べきだ (should/ought) vs 〜はずだ (logically must be / expected).",
         pitch_note: "はず (Heiban).",
-        match_patterns: &["はずだ", "はずです", "はずがない", "はずだった"],
+        match_patterns: &["〈hazu-da〉"],
         initial_srs: 2,
         initial_due_offset_hours: Some(2),
         initial_ghost: 0,
@@ -1078,6 +1078,13 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         topic: "Directions & Conditionals",
         content_ruby: "ゆいさんへ。[明日|あした]、[私|わたし]の[家|いえ]へ[来|く]るときの[道|みち]を[書|か]きます。[駅|えき]を[出|で]ると、[前|まえ]に[大|おお]きな[道|みち]があります。その[道|みち]をまっすぐ[行|い]くと、[信号|しんごう]があります。[信号|しんごう]を[右|みぎ]に[曲|ま]がると、[左|ひだり]に[郵便局|ゆうびんきょく]があります。[郵便局|ゆうびんきょく]の[角|かど]を[左|ひだり]に[曲|ま]がると、コンビニがあります。コンビニの[次|つぎ]の[交差点|こうさてん]を[渡|わた]ると、[白|しろ]い[家|いえ]が[見|み]えます。[着|つ]いたら、[電話|でんわ]してください。[地図|ちず]も[送|おく]ります。よろしくお[願|ねが]いします。たけしより",
         english: "Dear Yui, I'll write the way to my house for when you come tomorrow. When you leave the station, there is a big street in front of you. If you go straight on that street, there is a traffic light. If you turn right at the light, there is a post office on the left. If you turn left at the post-office corner, there is a convenience store. If you cross at the next intersection after the convenience store, you will see a white house. When you arrive, please call me. I'll send a map too. Best regards, Takeshi",
+    },
+    SeedPassage {
+        title: "オフィスのうわさ話 (Office gossip: a casual dialogue)",
+        jlpt_level: "N4",
+        topic: "Daily Life & Guessing",
+        content_ruby: "ユミ：「ねえ、ケン。[田中|たなか]さん、[来月|らいげつ]から[大阪|おおさか]の[店|みせ]で[働|はたら]くって。」ケン：「えっ、[本当|ほんとう]？[大阪|おおさか]って、[遠|とお]いよね。」ユミ：「うん。[佐藤|さとう]さんに[聞|き]いたんだけど、[仕事|しごと]は[来月|らいげつ][始|はじ]まるそうだ。[田中|たなか]さん、ずっと[新|あたら]しい[町|まち]で[働|はたら]きたがっていたからね。[自分|じぶん]で[決|き]めたらしいよ。」ケン：「そうなんだ。みんな[寂|さび]しがっているけど、まだ[部屋|へや]は[決|き]まっていないみたいだよ。[机|つくえ]の[上|うえ]に[地図|ちず]があったから、[今|いま][家|いえ]を[探|さが]しているようだね。」ユミ：「うん、[来週|らいしゅう][大阪|おおさか]へ[見|み]に[行|い]くはずだよ。だから、[今週末|こんしゅうまつ]は[忙|いそが]しくて[遊|あそ]ぶ[時間|じかん]があるはずがないね。」ケン：「なるほど。そういえば、[来週|らいしゅう]みんなで[田中|たなか]さんとご[飯|はん]を[食|た]べるかもしれないよ。」ユミ：「いいね！[田中|たなか]さんもきっと[喜|よろこ]ぶでしょう。」",
+        english: "Yumi: \"Hey, Ken. I heard Tanaka-san is going to work at the Osaka shop starting next month.\" Ken: \"Huh, really? Osaka is pretty far, isn't it?\" Yumi: \"Yeah. I heard from Sato-san that the job starts next month. Tanaka-san had been wanting to work in a new town for a long time, after all. Apparently Tanaka-san chose it personally.\" Ken: \"I see. Everyone is sad to see them go, and it seems their apartment still isn't decided yet. There was a map on their desk, so it looks like they're searching for a place right now.\" Yumi: \"Yeah, they should be going to Osaka next week to look around. So they're busy this weekend and there's no way they'll have time to hang out.\" Ken: \"Makes sense. By the way, everyone might go out for a meal with Tanaka-san next week.\" Yumi: \"Nice! Tanaka-san will surely be happy too.\"",
     },
 ];
 
