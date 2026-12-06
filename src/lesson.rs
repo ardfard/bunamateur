@@ -551,6 +551,9 @@ mod tests {
             "kamo-shirenai",
             "sou-da-hearsay",
             "you-da",
+            "mitai",
+            "rashii",
+            "contrast-evidential",
             "noni",
             "hazu-da",
             "desu-da",
@@ -640,7 +643,8 @@ mod tests {
                 "missing embedded lesson '{slug}'"
             );
         }
-        assert_eq!(lessons.len(), 124);
+        // 127 once Unit 15 part-1 lesson JSON (mitai / rashii / contrast-evidential) is present.
+        assert_eq!(lessons.len(), 127);
     }
 
     #[test]
@@ -657,7 +661,7 @@ mod tests {
     #[test]
     fn all_embedded_lessons_plain_text_fields_have_no_ruby_markup() {
         let lessons = load_embedded_lessons().expect("load lessons");
-        assert_eq!(lessons.len(), 124);
+        assert_eq!(lessons.len(), 127);
         for (slug, lesson) in &lessons {
             validate_plain_fields(slug, lesson).unwrap_or_else(|e| {
                 panic!("embedded lesson '{slug}' failed plain-text check: {e}")

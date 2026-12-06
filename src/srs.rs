@@ -12,6 +12,8 @@ mod unit13;
 use unit13::{is_unit13_structural_error, try_unit13_near_miss};
 mod unit14;
 use unit14::{is_unit14_structural_error, try_unit14_near_miss};
+mod unit15;
+use unit15::{is_unit15_structural_error, try_unit15_near_miss};
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
 pub const MAX_NEAR_MISS_RETRIES: u32 = 2;
@@ -467,6 +469,13 @@ pub(super) const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("はずがありません", "はずがない"),
     ("そうです", "そうだ"),
     ("ようです", "ようだ"),
+    // Unit 15 evidentials
+    ("みたいです", "みたいだ"),
+    ("みたいです", "みたい"),
+    ("みたいだ", "みたい"),
+    ("らしいです", "らしい"),
+    ("かもしれません", "かも"),
+    ("かもしれない", "かも"),
     ("べきです", "べきだ"),
     ("べきではありません", "べきではない"),
     ("べきでした", "べきだった"),
@@ -4176,6 +4185,13 @@ pub fn grade_answer(
         return GradeOutcome::AlmostRight { hint, category };
     }
 
+    // 0a5. Unit 15 evidentials (かも / そうだ hearsay / ようだ / みたい / らしい).
+    if let Some((hint, category)) =
+        try_unit15_near_miss(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before)
+    {
+        return GradeOutcome::AlmostRight { hint, category };
+    }
+
     // 0b. Unit 9 obligation / なくてもいい / でしょ synonym transforms (after known_incorrect)
     if let Some(outcome) = try_unit9_obligation_synonym(&norm_in, &targets) {
         return outcome;
@@ -4208,6 +4224,14 @@ pub fn grade_answer(
         || is_unit12_structural_error_raw(&norm_in, &targets, _hint, primary)
         || is_unit13_structural_error(&norm_in, &targets, _hint)
         || is_unit14_structural_error(
+            &norm_in,
+            &targets,
+            _hint,
+            grammar_slug,
+            jp_after,
+            jp_before,
+        )
+        || is_unit15_structural_error(
             &norm_in,
             &targets,
             _hint,
@@ -4530,7 +4554,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 623);
+        assert_eq!(known_incorrect_pairs().len(), 643);
     }
 
     #[test]

@@ -761,8 +761,27 @@ pub fn match_pattern_against_analysis(
         return Some("なにか".to_string());
     }
 
+    // Unit 15 evidentials (gate keys): more-specific host-anchored readers before generics.
+    // 〈sou-da-hearsay〉 reuses Unit 11 hearsay classification but returns the gate key.
+    if SOU_DA_HEARSAY_GATE_PATTERNS.contains(&cleaned) {
+        return match_sou_da_hearsay_gate(tokens);
+    }
+    if YOU_DA_PATTERNS.contains(&cleaned) {
+        return match_you_da(tokens, plain_text);
+    }
+    if MITAI_PATTERNS.contains(&cleaned) {
+        return match_mitai(tokens, plain_text);
+    }
+    if RASHII_PATTERNS.contains(&cleaned) {
+        return match_rashii(tokens, plain_text);
+    }
+    if KAMO_SHIRENAI_PATTERNS.contains(&cleaned) {
+        return match_kamo_shirenai(tokens, plain_text);
+    }
+
     // Unit 11 そう: one classifier on the token before そう routes each pattern to its slug —
     // appearance (降りそう / 元気そう) vs hearsay (降るそうです), never standalone そう.
+    // Keep SOU_HEARSAY_PATTERNS for backward-compat tests that still pass "そうです" etc.
     if SOU_APPEARANCE_PATTERNS.contains(&cleaned) {
         return match_sou(SouClass::Appearance, cleaned, tokens);
     }
@@ -2419,6 +2438,21 @@ const TE_MO_EVEN_IF_PATTERNS: &[&str] = &["〈te-mo-even-if〉"];
 /// Seed `match_patterns` for Unit 14 part 2 〜場合は / 場合に.
 const BAAI_WA_PATTERNS: &[&str] = &["〈baai-wa〉"];
 
+/// Seed `match_patterns` for Unit 15 〜かもしれない.
+const KAMO_SHIRENAI_PATTERNS: &[&str] = &["〈kamo-shirenai〉"];
+
+/// Seed `match_patterns` for Unit 15 〜そうだ (hearsay).
+const SOU_DA_HEARSAY_GATE_PATTERNS: &[&str] = &["〈sou-da-hearsay〉"];
+
+/// Seed `match_patterns` for Unit 15 〜ようだ.
+const YOU_DA_PATTERNS: &[&str] = &["〈you-da〉"];
+
+/// Seed `match_patterns` for Unit 15 〜みたい.
+const MITAI_PATTERNS: &[&str] = &["〈mitai〉"];
+
+/// Seed `match_patterns` for Unit 15 〜らしい.
+const RASHII_PATTERNS: &[&str] = &["〈rashii〉"];
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
     /// 降りそう / おいしそう / よさそう / 元気そう — looks like.
@@ -2654,6 +2688,281 @@ fn match_sou(want: SouClass, cleaned: &str, tokens: &[AnalyzedToken]) -> Option<
                 return Some(format!("そう{}", next.surface));
             }
             SouClass::Neither => {}
+        }
+    }
+    None
+}
+
+/// Unit 15 gate key 〈sou-da-hearsay〉: same hearsay span logic as `match_sou`, but always
+/// returns the gate key and never applies the `cleaned.starts_with('だ')` seed-pattern filter.
+fn match_sou_da_hearsay_gate(tokens: &[AnalyzedToken]) -> Option<String> {
+    for (start, end) in sou_spans(tokens) {
+        if classify_sou(tokens, start, end) != SouClass::Hearsay {
+            continue;
+        }
+        let Some(next) = tokens.get(end) else {
+            continue;
+        };
+        if !matches!(next.surface.as_str(), "です" | "だ" | "でした" | "だった") {
+            continue;
+        }
+        return Some("〈sou-da-hearsay〉".into());
+    }
+    None
+}
+
+/// `(start, end)` token ranges of each よう split as よ + う (evidential, not ように expression).
+fn you_spans(tokens: &[AnalyzedToken]) -> Vec<(usize, usize)> {
+    let mut spans = Vec::new();
+    let mut i = 0;
+    while i < tokens.len() {
+        if tokens[i].surface == "よう" {
+            spans.push((i, i + 1));
+            i += 1;
+        } else if tokens[i].surface == "よ" && tokens.get(i + 1).is_some_and(|t| t.surface == "う")
+        {
+            spans.push((i, i + 2));
+            i += 2;
+        } else {
+            i += 1;
+        }
+    }
+    spans
+}
+
+fn you_da_host_ok(tokens: &[AnalyzedToken], you_start: usize) -> bool {
+    if you_start == 0 {
+        return false;
+    }
+    let prev = &tokens[you_start - 1];
+    // Noun/pronoun + の + よう
+    if prev.surface == "の" {
+        if you_start < 2 {
+            return false;
+        }
+        return matches!(
+            tokens[you_start - 2].pos.as_str(),
+            "noun" | "pronoun" | "na-adj"
+        );
+    }
+    // な-adj + な + よう
+    if prev.surface == "な" {
+        if you_start < 2 {
+            return false;
+        }
+        return tokens[you_start - 2].pos == "na-adj"
+            || is_na_adjective_dict(&tokens[you_start - 2].surface);
+    }
+    // Verb / い-adj plain (including ている / past / negative surfaces).
+    matches!(prev.pos.as_str(), "verb" | "i-adj")
+}
+
+fn you_da_continuation_forbidden(tokens: &[AnalyzedToken], after_you: usize) -> bool {
+    let Some(next) = tokens.get(after_you) else {
+        return true;
+    };
+    // ようと思う / ようとする
+    if next.surface == "と" {
+        return true;
+    }
+    // Predicative evidential tails only.
+    !matches!(
+        next.surface.as_str(),
+        "だ" | "です" | "だった" | "でした"
+    )
+}
+
+/// Host-anchored ようだ / ようです / ようだった. Rejects purpose ように, ようと思う, ようになる.
+fn match_you_da(tokens: &[AnalyzedToken], _plain_text: &str) -> Option<String> {
+    // Reject sentences whose only よう-like hit is the expression ように (purpose / simile path
+    // that is not predicative ようだ). のようになり is covered by the expression token too.
+    for (start, end) in you_spans(tokens) {
+        if !you_da_host_ok(tokens, start) {
+            continue;
+        }
+        if you_da_continuation_forbidden(tokens, end) {
+            continue;
+        }
+        return Some("〈you-da〉".into());
+    }
+    None
+}
+
+fn mitai_host_ok(tokens: &[AnalyzedToken], idx: usize) -> bool {
+    if idx == 0 {
+        return false;
+    }
+    let prev = &tokens[idx - 1];
+    // ×見てみたい / ×作ってみたい: て-form + みたい is てみる+たい, not evidential みたい.
+    if prev.surface.ends_with('て') || prev.surface.ends_with('で') {
+        return false;
+    }
+    // ×見た / ×見て alone never produce auxiliary みたい; still require a real host POS.
+    matches!(
+        prev.pos.as_str(),
+        "verb" | "i-adj" | "noun" | "pronoun" | "na-adj"
+    )
+}
+
+/// Host-anchored みたい / みたいだ / みたいです. Rejects 見た・見て・見てみた / てみたい.
+fn match_mitai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    // Char-safe reject for 見てみた / てみた leftovers (te-miru), independent of tokenization.
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        if rest.starts_with("見てみた")
+            || rest.starts_with("てみた")
+            || rest.starts_with("でみた")
+            || rest.starts_with("見てみたい")
+            || rest.starts_with("てみたい")
+            || rest.starts_with("でみたい")
+        {
+            // Still allow a later true evidential みたい in the same sentence; only skip this span.
+            continue;
+        }
+    }
+    for (idx, tok) in tokens.iter().enumerate() {
+        if tok.surface != "みたい" && tok.lemma != "みたい" {
+            continue;
+        }
+        if !mitai_host_ok(tokens, idx) {
+            continue;
+        }
+        // Reject if this みたい is immediately after a te-miru-looking host in plain text.
+        // (Already handled by mitai_host_ok for て/で surfaces.)
+        return Some("〈mitai〉".into());
+    }
+    None
+}
+
+/// True when `before` + しい is a lexical i-adjective (珍しい, 新しい, …), not evidential らしい.
+fn is_lexical_shii_adjective_prefix(before: &str) -> bool {
+    // Common stems where しい (not らしい) is the adjective ending.
+    const STEMS: &[&str] = &[
+        "珍", "新", "羨ま", "正し", "楽し", "嬉し", "悲し", "厳し", "優し", "美し", "詳", "著",
+        "面白", "美味し", "怖", "酷", "凄", "眩", "騒が", "懐か", "痒", "恥ずかし",
+    ];
+    for stem in STEMS {
+        if before.ends_with(stem) {
+            return true;
+        }
+    }
+    is_i_adjective_dict_form(&format!("{before}しい"))
+}
+
+fn rashii_host_ok_before_text(before: &str) -> bool {
+    let before = before.trim_end_matches(|c: char| {
+        matches!(c, '。' | '、' | '！' | '？' | '!' | '?' | ' ' | '\u{3000}')
+    });
+    if before.is_empty() {
+        return false;
+    }
+    if is_lexical_shii_adjective_prefix(before) {
+        return false;
+    }
+    before.chars().any(|c| is_kanji(c) || is_kana(c))
+}
+
+fn rashii_plain_hit(plain_text: &str) -> bool {
+    // Multibyte-safe scan for らしい / らしいです / らしかった / らしく with a host.
+    let markers = ["らしかった", "らしいです", "らしく", "らしい"];
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        if !markers.iter().any(|m| rest.starts_with(*m)) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if !rashii_host_ok_before_text(before) {
+            continue;
+        }
+        return true;
+    }
+    false
+}
+
+/// Host-anchored らしい / らしいです / らしかった / らしく. Rejects lexical しい adjectives.
+fn match_rashii(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    // Prefer token-level auxiliary らしい when the analyzer keeps it together.
+    for (idx, tok) in tokens.iter().enumerate() {
+        if tok.surface == "らしい" || tok.lemma == "らしい" {
+            if idx == 0 {
+                continue;
+            }
+            let prev = &tokens[idx - 1];
+            // Lexical i-adj ending in しい should not appear as auxiliary らしい.
+            if prev.pos == "i-adj" && prev.surface.ends_with("しい") {
+                continue;
+            }
+            if matches!(
+                prev.pos.as_str(),
+                "verb" | "i-adj" | "noun" | "pronoun" | "na-adj" | "auxiliary"
+            ) {
+                // auxiliary prev: allow だ? No — ×学生だらしい; skip bare だ before らしい.
+                if prev.surface == "だ" || prev.surface == "です" {
+                    continue;
+                }
+                return Some("〈rashii〉".into());
+            }
+        }
+    }
+    // Fallback for shattered ら|し|く / ら|しか|っ|た etc.
+    if rashii_plain_hit(plain_text) {
+        return Some("〈rashii〉".into());
+    }
+    None
+}
+
+fn kamo_host_ok_before(before: &str) -> bool {
+    let before = before.trim_end_matches(|c: char| {
+        matches!(c, '。' | '、' | '！' | '？' | '!' | '?' | ' ' | '\u{3000}')
+    });
+    if before.is_empty() {
+        return false;
+    }
+    before.chars().any(|c| is_kanji(c) || is_kana(c))
+}
+
+fn is_nanimo_kamo_before(before: &str) -> bool {
+    before.ends_with("なにも")
+        || before.ends_with("何も")
+        || before.ends_with("なに")
+        || before.ends_with("何")
+}
+
+/// Host-anchored かもしれない / かもしれません / (host)かも.
+fn match_kamo_shirenai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    // Expression tokens first.
+    for (idx, tok) in tokens.iter().enumerate() {
+        if tok.surface == "かもしれない"
+            || tok.surface == "かもしれません"
+            || tok.lemma == "かもしれない"
+            || tok.lemma == "かもしれません"
+        {
+            if idx == 0 {
+                continue;
+            }
+            return Some("〈kamo-shirenai〉".into());
+        }
+    }
+    // Char-safe scan — require a host; never tag bare 知れない or hostless かも.
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        if rest.starts_with("かもしれません") || rest.starts_with("かもしれない") {
+            let before = &plain_text[..i];
+            if kamo_host_ok_before(before) {
+                return Some("〈kamo-shirenai〉".into());
+            }
+            continue;
+        }
+        if rest.starts_with("かも") {
+            // Skip the かも prefix inside かもしれない / かもしれません (handled above).
+            if rest.starts_with("かもしれない") || rest.starts_with("かもしれません") {
+                continue;
+            }
+            let before = &plain_text[..i];
+            if !kamo_host_ok_before(before) || is_nanimo_kamo_before(before) {
+                continue;
+            }
+            return Some("〈kamo-shirenai〉".into());
         }
     }
     None
@@ -13555,6 +13864,10 @@ mod tests {
         unit11_slug_hits(wk, slug, text)
     }
 
+    fn unit15_slug_hits(wk: &WkSubjectLookup, slug: &str, text: &str) -> Option<String> {
+        unit11_slug_hits(wk, slug, text)
+    }
+
 
     #[test]
     fn unit12_reader_matchers_giving_receiving_favors() {
@@ -15380,6 +15693,200 @@ mod tests {
                     .collect::<Vec<_>>()
             );
         }
+    }
+
+    #[test]
+    fn unit15_reader_matchers_evidentials() {
+        let wk = WkSubjectLookup::default();
+        let hit = |slug: &str, text: &str| {
+            assert!(
+                unit15_slug_hits(&wk, slug, text).is_some(),
+                "expected `{slug}` to tag `{text}` (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let miss = |slug: &str, text: &str| {
+            let got = unit15_slug_hits(&wk, slug, text);
+            assert!(
+                got.is_none(),
+                "expected `{slug}` NOT to tag `{text}`, matched {got:?} (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_hit = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                match_pattern_against_analysis(pat, text, &analysis).is_some(),
+                "expected `{pat}` to match `{text}` (tokens: {:?})",
+                analysis
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_miss = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            let got = match_pattern_against_analysis(pat, text, &analysis);
+            assert!(
+                got.is_none(),
+                "expected `{pat}` NOT to match `{text}`, got {got:?} (tokens: {:?})",
+                analysis
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos))
+                    .collect::<Vec<_>>()
+            );
+        };
+
+        assert_eq!(KAMO_SHIRENAI_PATTERNS, &["〈kamo-shirenai〉"]);
+        assert_eq!(SOU_DA_HEARSAY_GATE_PATTERNS, &["〈sou-da-hearsay〉"]);
+        assert_eq!(YOU_DA_PATTERNS, &["〈you-da〉"]);
+        assert_eq!(MITAI_PATTERNS, &["〈mitai〉"]);
+        assert_eq!(RASHII_PATTERNS, &["〈rashii〉"]);
+
+        // --- kamo-shirenai ---
+        for text in [
+            "雨が降るかもしれない。",
+            "本当かもしれません。",
+            "彼は来ないかも。",
+            "😀雨が降るかもしれない。",
+            "😀本当かも。",
+        ] {
+            hit("kamo-shirenai", text);
+            gate_hit("〈kamo-shirenai〉", text);
+        }
+        for text in [
+            "知れない。",
+            "😀知れない。",
+            "かも。",
+            "なにもかも。",
+            "てよかった。",
+            "行けばいい。",
+        ] {
+            miss("kamo-shirenai", text);
+            gate_miss("〈kamo-shirenai〉", text);
+        }
+
+        // --- sou-da-hearsay (gate key + Unit 11 regression) ---
+        for text in [
+            "明日は雨が降るそうです。",
+            "あの人は学生だそうです。",
+            "😀明日は雨が降るそうです。",
+        ] {
+            hit("sou-da-hearsay", text);
+            gate_hit("〈sou-da-hearsay〉", text);
+            // Backward-compat seed patterns still work.
+            gate_hit("そうです", text);
+        }
+        for text in [
+            "雨が降りそうです。",
+            "そうですね、明日にしましょう。",
+            "そうですか。",
+            "😀そうですね。",
+            "かわいそうですね。",
+        ] {
+            miss("sou-da-hearsay", text);
+            gate_miss("〈sou-da-hearsay〉", text);
+        }
+
+        // --- you-da ---
+        for text in [
+            "外は雨が降っているようです。",
+            "彼は風邪をひいたようだ。",
+            "学生のようだ。",
+            "静かなようです。",
+            "😀外は雨が降っているようです。",
+            "😀学生のようだ。",
+        ] {
+            hit("you-da", text);
+            gate_hit("〈you-da〉", text);
+        }
+        for text in [
+            "行こうと思う。",
+            "忘れないようにする。",
+            "合格するように勉強する。",
+            "先生のようになりたい。",
+            "そういう人。",
+            "どのようにしますか。",
+            "😀行こうと思う。",
+            "😀先生のようになりたい。",
+            "てよかった。",
+            "行けばいい。",
+            "ようだ。",
+        ] {
+            miss("you-da", text);
+            gate_miss("〈you-da〉", text);
+        }
+
+        // --- mitai ---
+        for text in [
+            "雨が降るみたいです。",
+            "子供みたいだ。",
+            "静かみたい。",
+            "😀雨が降るみたいです。",
+            "😀子供みたいだ。",
+        ] {
+            hit("mitai", text);
+            gate_hit("〈mitai〉", text);
+        }
+        for text in [
+            "見た。",
+            "見て。",
+            "見てみた。",
+            "作ってみたいです。",
+            "読んでみたい。",
+            "😀見てみた。",
+            "😀作ってみたいです。",
+            "みたいです。",
+        ] {
+            miss("mitai", text);
+            gate_miss("〈mitai〉", text);
+        }
+
+        // --- rashii ---
+        for text in [
+            "明日は雪が降るらしいです。",
+            "彼は学生らしい。",
+            "おいしいらしいよ。",
+            "😀彼は学生らしい。",
+            "😀明日は雪が降るらしいです。",
+        ] {
+            hit("rashii", text);
+            gate_hit("〈rashii〉", text);
+        }
+        for text in [
+            "珍しい本。",
+            "新しい車。",
+            "羨ましい。",
+            "正しい答え。",
+            "楽しい。",
+            "嬉しい。",
+            "😀珍しい本。",
+            "😀新しい車。",
+            "らしい。",
+        ] {
+            miss("rashii", text);
+            gate_miss("〈rashii〉", text);
+        }
+
+        // contrast-evidential has empty match_patterns — no reader hits expected.
+        assert!(
+            crate::seed_data_extra::all_seed_grammar()
+                .into_iter()
+                .find(|g| g.slug == "contrast-evidential")
+                .unwrap()
+                .match_patterns
+                .is_empty()
+        );
     }
 
 }

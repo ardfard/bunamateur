@@ -2760,6 +2760,91 @@
           "correct": "場合に"
         }
       ]
+    },
+    {
+      "label": "Unit 15 evidentials: formation wrong→correct for かもしれない / そうだ(hearsay) / ようだ / みたい / らしい cloze blanks (×だかもしれない, ×ますそうだ, ×だようだ, ×のみたい, ×だらしい).",
+      "pairs": [
+        {
+          "wrong": "だかもしれない",
+          "correct": "かもしれない"
+        },
+        {
+          "wrong": "だかもしれません",
+          "correct": "かもしれません"
+        },
+        {
+          "wrong": "ますかもしれない",
+          "correct": "かもしれない"
+        },
+        {
+          "wrong": "ますかもしれません",
+          "correct": "かもしれません"
+        },
+        {
+          "wrong": "かもです",
+          "correct": "かもしれません"
+        },
+        {
+          "wrong": "かもです",
+          "correct": "かもしれない"
+        },
+        {
+          "wrong": "ますそうだ",
+          "correct": "そうだ"
+        },
+        {
+          "wrong": "ますそうです",
+          "correct": "そうです"
+        },
+        {
+          "wrong": "てそうだ",
+          "correct": "そうだ"
+        },
+        {
+          "wrong": "てそうです",
+          "correct": "そうです"
+        },
+        {
+          "wrong": "だようだ",
+          "correct": "ようだ"
+        },
+        {
+          "wrong": "だようです",
+          "correct": "ようです"
+        },
+        {
+          "wrong": "のみたい",
+          "correct": "みたい"
+        },
+        {
+          "wrong": "のみたいだ",
+          "correct": "みたいだ"
+        },
+        {
+          "wrong": "なみたい",
+          "correct": "みたい"
+        },
+        {
+          "wrong": "なみたいだ",
+          "correct": "みたいだ"
+        },
+        {
+          "wrong": "だみたい",
+          "correct": "みたい"
+        },
+        {
+          "wrong": "だみたいだ",
+          "correct": "みたいだ"
+        },
+        {
+          "wrong": "だらしい",
+          "correct": "らしい"
+        },
+        {
+          "wrong": "だらしいです",
+          "correct": "らしいです"
+        }
+      ]
     }
   ]
 }
