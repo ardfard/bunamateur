@@ -1,13 +1,12 @@
-//! Unit 14 grading: conditionals と / ば / たら / なら (part 1 formation + contrast).
+//! Unit 14 grading: conditionals と / ば / たら / なら (part 1) plus part 2
+//! ばいい / たらどう / ばよかった / といい / ても(even-if) / 場合は.
 //!
 //! Same contract as Unit 11/12/13: structural `Incorrect` checks run in `grade_answer`
 //! step 1 and never fire on an ending alone — the host must match a target. All
 //! string surgery goes through `strip_prefix` / `strip_suffix` / `char_indices` /
 //! `chars` so multibyte input (emoji, kana, kanji) can never be sliced mid-codepoint.
 //!
-//! Gated by grammar slug — only the five Unit 14 conditionals cards activate this
-//! module (`to-conditional`, `tara-conditional`, `ba-conditional`, `nara-conditional`,
-//! `contrast-conditionals`).
+//! Gated by grammar slug — Unit 14 part 1 + part 2 cards activate this module.
 //!
 //! Structural Incorrect (conjugation / formation):
 //! - ×書くば / ×食べればった / ×練習するば / ×練習しますば (ば host)
@@ -15,19 +14,27 @@
 //! - ×学生だなら / ×静かければ (なら / な-adj host)
 //! - ×安くたら-style blank fills (`るば` / `ますば` / `ますたら` / `だなら` …)
 //! - と on a たら/なら request·volition card (ungrammatical main-clause type)
+//! - Part 2: ×行くばいい / ×行きばいい / ×行くたらどう / ×行けばいいかった /
+//!   ×行きますといい / ×行ったといい / ×行くても / ×高いでも / ×静かても /
+//!   ×雨場合は / ×遅れるの場合は / ×これば / ×きれば
 //!
 //! Near-miss AlmostRight:
 //! - Well-formed full-form cross-conditional swaps; bare blanks only when `jp_before+input` is well-formed
 //! - ばいい / ばよかった on a core ば card (separate patterns — not Correct)
 //! - んなら / のなら stylistic register variants (verb / い-adj hosts only — not noun/な-adj)
+//! - Noun/な-adj 〜なのなら; past-host 〜だったのなら / 〜だったんなら (only when target is already past)
 //! - …ましたら (polite past + たら) register on たら cards; bare ますたら / ×きますたら stay Incorrect
 //! - Full …ますと on と cards → register; bare ますと stays Incorrect
-//! - Register polite↔plain left to existing REGISTER_PAIRS machinery
+//! - Part 2 contrasts: ばいい↔ばよかった; たらどう↔どうしたらいい; てもいい≠even-if;
+//!   core と≠といい; たらいい on ばいい; たらよかった on ばよかった; full-form たら on 場合は
+//!   (bare たら/だら on 場合は is Incorrect); 場合は↔場合に↔場合には particle nuance
+//! - たらどう polite/casual/keigo register variants on tara-dou cards
+//! - Register polite↔plain left to existing REGISTER_PAIRS machinery (といい / ばいい / よい…)
 //!
 //! Malformed conditionals (dict+たら, mid-mora, 安いければ, 帰りたら, …) are hard Incorrect —
 //! never AlmostRight, never described as "grammatical".
 
-use crate::nlp::is_ichidan_verb_dict;
+use crate::nlp::{is_ichidan_verb_dict, is_na_adjective_dict};
 
 /// Grammar slugs that own Unit 14 conditional near-miss / structural logic.
 const UNIT14_SLUGS: &[&str] = &[
@@ -36,6 +43,13 @@ const UNIT14_SLUGS: &[&str] = &[
     "ba-conditional",
     "nara-conditional",
     "contrast-conditionals",
+    // Part 2
+    "ba-ii",
+    "tara-dou",
+    "ba-yokatta",
+    "to-ii",
+    "te-mo-even-if",
+    "baai-wa",
 ];
 
 fn is_unit14_slug(slug: &str) -> bool {
@@ -94,6 +108,20 @@ fn is_kana_char(c: char) -> bool {
 /// Prefix with no kana/kanji (emoji / punctuation).
 fn is_decorative_prefix(pre: &str) -> bool {
     !pre.chars().any(|c| is_kana_char(c) || is_cjk_char(c))
+}
+
+/// Drop leading emoji / decorative marks so suffix fills still see the bare grammar form.
+fn strip_decorative_prefix(s: &str) -> &str {
+    for (i, c) in s.char_indices() {
+        if is_kana_char(c) || is_cjk_char(c) {
+            let pre = &s[..i];
+            if pre.is_empty() || is_decorative_prefix(pre) {
+                return &s[i..];
+            }
+            return s;
+        }
+    }
+    s
 }
 
 fn strip_question_tail(s: &str) -> &str {
@@ -490,7 +518,186 @@ fn is_malformed_conditional(built: &str) -> bool {
     {
         return true;
     }
+
+    // Dict / masu-stem / mid-mora + たらいい / たらよかった / たらどう (part-2 advice tails).
+    for suffix in [
+        "たらいいですか",
+        "たらいいです",
+        "たらいい",
+        "たらよかったです",
+        "たらよかった",
+        "たらどうでしょうか",
+        "たらどうでしょう",
+        "たらどうですか",
+        "たらどうです",
+        "たらどう",
+        "だらよかったです",
+        "だらよかった",
+        "だらどうでしょうか",
+        "だらどうでしょう",
+        "だらどうですか",
+        "だらどうです",
+        "だらどう",
+    ] {
+        if let Some(host) = s.strip_suffix(suffix).filter(|h| !h.is_empty())
+            && (looks_like_dict_verb_host(host)
+                || looks_like_masu_stem_tara_host(host)
+                || mid_mora_incomplete_host(host))
+        {
+            return true;
+        }
+    }
     false
+}
+
+/// た/だ-form host for たら* suffix fills (…っ / …ん / …い / …し).
+/// Ichidan blanks (食べ+たら) are accepted as full-form answers, not via this stem check —
+/// e-row stems like 行け also form ichidan 行ける and must not count as たら hosts.
+fn looks_like_tara_compatible_host(host: &str) -> bool {
+    matches!(
+        last_char(strip_question_tail(host)),
+        Some('っ' | 'ん' | 'い' | 'し')
+    )
+}
+
+/// E-row host for ば* suffix fills (聞け+ばいい, 行け+ばよかった).
+fn looks_like_ba_e_row_host(host: &str) -> bool {
+    matches!(
+        last_char(strip_question_tail(host)),
+        Some('え' | 'け' | 'げ' | 'せ' | 'ぜ' | 'て' | 'で' | 'ね' | 'べ' | 'め' | 'れ')
+    )
+}
+
+/// て/で host for ても/でも suffix fills (blank before て is the same onbin/ichidan stem as たら).
+fn looks_like_te_de_host(host: &str) -> bool {
+    let h = strip_question_tail(host);
+    h.ends_with('て') || h.ends_with('で') || looks_like_tara_compatible_host(h)
+}
+
+/// Bare / short part-2 suffix fills that borrow their verb host from `jp_before`.
+fn is_part2_suffix_fill(s: &str) -> bool {
+    let s = strip_question_tail(s);
+    matches!(
+        s,
+        "ばいい"
+            | "ばいいです"
+            | "ばよい"
+            | "ばよいです"
+            | "ればいい"
+            | "ればいいです"
+            | "ればよい"
+            | "ればよいです"
+            | "ばよかった"
+            | "ばよかったです"
+            | "ればよかった"
+            | "ればよかったです"
+            | "たらいい"
+            | "たらいいです"
+            | "たらいいですか"
+            | "たらよい"
+            | "たらよいです"
+            | "たらよいですか"
+            | "たらよかった"
+            | "たらよかったです"
+            | "たらどう"
+            | "たらどうです"
+            | "だらどう"
+            | "だらどうです"
+            | "てもいい"
+            | "てもいいです"
+            | "でもいい"
+            | "でもいいです"
+    )
+}
+
+fn part2_suffix_stem_kind(s: &str) -> Option<&'static str> {
+    let s = strip_question_tail(s);
+    if looks_like_tara_ii_advice(s)
+        || looks_like_dou_shitara_ii(s)
+        || looks_like_tara_yokatta(s)
+        || s.contains("たらどう")
+        || s.contains("だらどう")
+        || matches!(
+            s,
+            "たらどう"
+                | "たらどうです"
+                | "だらどう"
+                | "だらどうです"
+                | "たらよかった"
+                | "たらよかったです"
+                | "たらいい"
+                | "たらいいです"
+                | "たらいいですか"
+        )
+    {
+        return Some("tara");
+    }
+    if strip_ba_ii_tail(s).is_some()
+        || strip_ba_yokatta_tail(s).is_some()
+        || matches!(
+            s,
+            "ばいい"
+                | "ばいいです"
+                | "ばよい"
+                | "ばよかった"
+                | "ばよかったです"
+                | "ればいい"
+                | "ればよかった"
+        )
+    {
+        return Some("ba");
+    }
+    if looks_like_permission_temo_ii(s) {
+        return Some("temo");
+    }
+    None
+}
+
+/// Cross-form part-2 near-misses: full-form answers must not be malformed; suffix fills
+/// need a compatible `jp_before` stem and a non-malformed `jp_before+input` surface.
+///
+/// Leading っ/ん on a tara-family fill (×ったらいい / ×ったらよかった) is stripped before
+/// the stem check so 練習す+ったらいい cannot slip through as a full-form synonym.
+fn part2_contrast_stem_ok(s: &str, jp_before: &str) -> bool {
+    let s = strip_decorative_prefix(strip_question_tail(s));
+    let s_stem = s
+        .strip_prefix('っ')
+        .or_else(|| s.strip_prefix('ん'))
+        .unwrap_or(s);
+    let Some(kind) = part2_suffix_stem_kind(s_stem) else {
+        return true;
+    };
+    if is_malformed_conditional(s) || is_malformed_conditional(s_stem) {
+        return false;
+    }
+    if is_part2_suffix_fill(s_stem) || is_part2_suffix_fill(s) {
+        let before = plain_jp_before(jp_before);
+        if before.is_empty() {
+            return false;
+        }
+        let built = format!("{before}{s}");
+        let built_stem = format!("{before}{s_stem}");
+        if is_malformed_conditional(&built) || is_malformed_conditional(&built_stem) {
+            return false;
+        }
+        return match kind {
+            "tara" => looks_like_tara_compatible_host(&before),
+            "ba" => looks_like_ba_e_row_host(&before),
+            "temo" => {
+                // ん takes で not て: 読ん+てもいい is malformed (読んでもいい).
+                if s_stem.starts_with('で') || s.starts_with('で') {
+                    before.ends_with('ん') || before.ends_with('で')
+                } else if before.ends_with('ん') {
+                    false
+                } else {
+                    looks_like_te_de_host(&before)
+                }
+            }
+            _ => true,
+        };
+    }
+    // Full-form (host already in the input): well-formed surface only.
+    true
 }
 
 /// Bare ば-card swaps (ったら / かったら / いと / いなら) require a well-formed host+fill.
@@ -532,10 +739,15 @@ fn looks_like_plain_past_verbal_host(host: &str) -> bool {
 }
 
 /// Verb dictionary / plain clause / plain-past / い-adj hosts may take のなら・んなら.
-/// Noun and な-adj hosts (寿司, 学生, 静か, …) must not — use なのなら instead.
+/// Noun and な-adj hosts (寿司, 学生, 静か, きれい, 嫌い, 有名→ゆうめい, …) must not —
+/// use なのなら (or past だったのなら) instead.
 fn host_allows_nara_no_register(host: &str) -> bool {
     let h = strip_question_tail(host);
     if h.is_empty() {
+        return false;
+    }
+    // な-adj lookalikes ending in い (きれい / きらい / ゆうめい) are not い-adj hosts.
+    if is_na_adjective_dict(h) {
         return false;
     }
     if looks_like_dict_verb_host(h) || looks_like_plain_past_verbal_host(h) {
@@ -578,6 +790,16 @@ fn is_disallowed_noun_nara_form(norm_in: &str, targets: &[String], jp_before: &s
         let nano = format!("{th}なのなら");
         if matches_exact_or_emoji_prefix(s, &nano) {
             continue;
+        }
+        // Past-host register: …だったのなら / …だったんなら (handled as AlmostRight, not Incorrect).
+        if th.ends_with("だった") {
+            let datta_nonara = format!("{th}のなら");
+            let datta_nnara = format!("{th}んなら");
+            if matches_exact_or_emoji_prefix(s, &datta_nonara)
+                || matches_exact_or_emoji_prefix(s, &datta_nnara)
+            {
+                continue;
+            }
         }
         let nnara = format!("{th}んなら");
         let nonara = format!("{th}のなら");
@@ -682,8 +904,9 @@ fn bad_full_ba_variants(target: &str) -> Vec<String> {
     }
     if stem_e == "くれ" || stem_e == "来れ" {
         out.push("くるば".into());
-        // ×きれば is the wrong 来る stem (き- vs く-) before れば.
+        // ×きれば / ×これば are wrong 来る stems before れば (correct: くれば).
         out.push("きれば".into());
+        out.push("これば".into());
         out.push("来ば".into());
         out.push("きますば".into());
         out.push("来ますば".into());
@@ -930,6 +1153,24 @@ fn is_extra_formation_pair(norm_in: &str, targets: &[String]) -> bool {
         ("いきたら", "いったら"),
         ("きれば", "くれば"),
         ("きれば", "来れば"),
+        ("これば", "くれば"),
+        ("これば", "来れば"),
+        ("行きっても", "行っても"),
+        ("いきっても", "いっても"),
+        ("高いても", "高くても"),
+        ("たかいても", "たかくても"),
+        ("しっても", "しても"),
+        ("こても", "来ても"),
+        ("こても", "きても"),
+        ("行きったらどうですか", "行ったらどうですか"),
+        ("いきったらどうですか", "いったらどうですか"),
+        ("行きったらどうです", "行ったらどうです"),
+        ("行っったら", "行ったら"),
+        ("いっったら", "いったら"),
+        ("飲んんだら", "飲んだら"),
+        ("のんんだら", "のんだら"),
+        // Part 2 formation slips (行くばいい / 行くたらどう / 雨場合は / …) live in
+        // is_part2_formation_error — keep only これば/きれば host pairs here.
     ];
     for &(wrong, correct) in PAIRS {
         let c = super::normalize_jp(correct);
@@ -1097,6 +1338,9 @@ pub(super) fn is_unit14_structural_error(
         return true;
     }
     if is_extra_formation_pair(norm_in, targets) {
+        return true;
+    }
+    if is_part2_formation_error(norm_in, targets, jp_before) {
         return true;
     }
     // Malformed conditional surfaces (dict+たら, mid-mora, 安いければ, 帰りたら, …).
@@ -1539,20 +1783,32 @@ fn try_nara_register_variant(
         ));
     }
 
-    // Bare なのなら on a noun / な-adj blank (jp_before = 寿司 / 静か).
-    if (matches!(s, "なのなら") || matches_exact_or_emoji_prefix(s, "なのなら"))
-        && targets.iter().any(|t| {
-            let tt = strip_question_tail(t);
-            matches!(tt, "なら") || matches_exact_or_emoji_prefix(tt, "なら")
-        })
-    {
+    // Bare なのなら on a noun / な-adj blank. だったのなら only when jp_before is already past.
+    if targets.iter().any(|t| {
+        let tt = strip_question_tail(t);
+        matches!(tt, "なら") || matches_exact_or_emoji_prefix(tt, "なら")
+    }) {
         let host = plain_jp_before(jp_before);
         if !host.is_empty() && !host_allows_nara_no_register(&host) {
-            return Some((
-                "Almost! Nouns and な-adjectives take なのなら (with な) — this card wants bare なら."
-                    .into(),
-                "register",
-            ));
+            if matches!(s, "なのなら") || matches_exact_or_emoji_prefix(s, "なのなら") {
+                return Some((
+                    "Almost! Nouns and な-adjectives take なのなら (with な) — this card wants bare なら."
+                        .into(),
+                    "register",
+                ));
+            }
+            // Present 寿司/学生 + だったのなら → Incorrect (not register).
+            if host.ends_with("だった")
+                && (matches!(s, "だったのなら" | "だったんなら")
+                    || matches_exact_or_emoji_prefix(s, "だったのなら")
+                    || matches_exact_or_emoji_prefix(s, "だったんなら"))
+            {
+                return Some((
+                    "Almost! Noun/な-adj past だったのなら (or colloquial だったんなら) is a register variant — this card wants bare なら."
+                        .into(),
+                    "register",
+                ));
+            }
         }
     }
 
@@ -1575,6 +1831,24 @@ fn try_nara_register_variant(
                         .into(),
                     "register",
                 ));
+            }
+
+            // Noun/な-adj past: register だったのなら only when the target host is already past
+            // (…だったなら → …だったのなら). Present 学生なら + 学生だったのなら stays Incorrect.
+            if let Some(noun) = th.strip_suffix("だった").filter(|n| !n.is_empty())
+                && !host_allows_nara_no_register(noun)
+            {
+                let datta_nonara = format!("{th}のなら");
+                let datta_nnara = format!("{th}んなら");
+                if matches_exact_or_emoji_prefix(s, &datta_nonara)
+                    || matches_exact_or_emoji_prefix(s, &datta_nnara)
+                {
+                    return Some((
+                        "Almost! Noun/な-adj past だったのなら (or colloquial だったんなら) is a register variant — this card wants bare なら."
+                            .into(),
+                        "register",
+                    ));
+                }
             }
 
             let nnara = format!("{th}んなら");
@@ -1682,6 +1956,841 @@ fn try_masuto_register_variant(
     ))
 }
 
+// ---------------------------------------------------------------------------
+// Part 2: ばいい / たらどう / ばよかった / といい / ても / 場合は
+// ---------------------------------------------------------------------------
+
+fn strip_ba_ii_tail(s: &str) -> Option<&str> {
+    let s = strip_question_tail(s);
+    s.strip_suffix("ばいいです")
+        .or_else(|| s.strip_suffix("ばいい"))
+        .or_else(|| s.strip_suffix("ばよい"))
+}
+
+fn strip_ba_yokatta_tail(s: &str) -> Option<&str> {
+    let s = strip_question_tail(s);
+    s.strip_suffix("ばよかったです")
+        .or_else(|| s.strip_suffix("ばよかった"))
+}
+
+fn is_ba_ii_target(t: &str) -> bool {
+    let t = strip_question_tail(t);
+    matches!(
+        t,
+        "ばいい"
+            | "ばいいです"
+            | "ばよい"
+            | "ればいい"
+            | "ればいいです"
+            | "たらいい"
+            | "たらいいです"
+            | "たらいいですか"
+            | "どうしたらいい"
+            | "どうしたらいいです"
+            | "どうしたらいいですか"
+            | "どうすればいい"
+            | "どうすればいいです"
+            | "どうすればいいですか"
+    ) || strip_ba_ii_tail(t).is_some_and(|h| !h.is_empty())
+        || t.ends_with("たらいいです")
+        || t.ends_with("たらいい")
+}
+
+fn is_ba_yokatta_target(t: &str) -> bool {
+    let t = strip_question_tail(t);
+    matches!(t, "ばよかった" | "ばよかったです" | "ればよかった" | "ればよかったです")
+        || strip_ba_yokatta_tail(t).is_some_and(|h| !h.is_empty())
+}
+
+fn is_tara_dou_target(t: &str) -> bool {
+    let t = strip_question_tail(t);
+    // strip_question_tail turns ですか→です / でしょうか→でしょう; いかがです covers いかがですか.
+    t.ends_with("たらどうです")
+        || t.ends_with("だらどうです")
+        || t.ends_with("たらどうでしょう")
+        || t.ends_with("だらどうでしょう")
+        || t.ends_with("たらいかがです")
+        || t.ends_with("だらいかがです")
+        || t.ends_with("たらどう")
+        || t.ends_with("だらどう")
+}
+
+fn is_to_ii_target(t: &str) -> bool {
+    let t = strip_question_tail(t);
+    matches!(
+        t,
+        "といい" | "といいです" | "といいですね" | "といいね" | "といいんですが"
+    ) || t.ends_with("といいですね")
+        || t.ends_with("といいです")
+        || t.ends_with("といいね")
+        || t.ends_with("といい")
+}
+
+fn is_te_mo_even_if_target(t: &str) -> bool {
+    let t = strip_question_tail(t);
+    // Permission てもいい is a different pattern.
+    if t.contains("てもいい") || t.contains("でもいい") || t.contains("てもよろしい") {
+        return false;
+    }
+    matches!(t, "ても" | "でも") || t.ends_with("ても") || t.ends_with("でも")
+}
+
+fn is_baai_wa_target(t: &str) -> bool {
+    let t = strip_question_tail(t);
+    matches!(t, "場合は" | "場合に" | "場合には" | "ばあいは" | "ばあいに")
+        || t.ends_with("場合は")
+        || t.ends_with("場合に")
+        || t.ends_with("場合には")
+        || t.ends_with("ばあいは")
+        || t.ends_with("ばあいに")
+}
+
+fn targets_want_ba_ii(targets: &[String]) -> bool {
+    targets.iter().any(|t| is_ba_ii_target(t))
+}
+fn targets_want_ba_yokatta(targets: &[String]) -> bool {
+    targets.iter().any(|t| is_ba_yokatta_target(t))
+}
+fn targets_want_tara_dou(targets: &[String]) -> bool {
+    targets.iter().any(|t| is_tara_dou_target(t))
+}
+fn targets_want_to_ii(targets: &[String]) -> bool {
+    targets.iter().any(|t| is_to_ii_target(t))
+}
+fn targets_want_te_mo_even_if(targets: &[String]) -> bool {
+    targets.iter().any(|t| is_te_mo_even_if_target(t))
+}
+fn targets_want_baai_wa(targets: &[String]) -> bool {
+    targets.iter().any(|t| is_baai_wa_target(t))
+}
+
+fn looks_like_permission_temo_ii(s: &str) -> bool {
+    let s = strip_question_tail(s);
+    s.contains("てもいい") || s.contains("でもいい") || s.contains("てもよろしい")
+}
+
+fn looks_like_dou_shitara_ii(s: &str) -> bool {
+    let s = strip_question_tail(s);
+    s.contains("どうしたらいい")
+}
+
+fn looks_like_dou_sureba_ii(s: &str) -> bool {
+    let s = strip_question_tail(s);
+    s.contains("どうすればいい")
+}
+
+fn looks_like_te_ite_mo(s: &str) -> bool {
+    let s = strip_question_tail(s);
+    s == "ていても"
+        || s == "でいても"
+        || s.ends_with("ていても")
+        || s.ends_with("でいても")
+}
+
+fn looks_like_tara_yokatta(s: &str) -> bool {
+    let s = strip_question_tail(s);
+    s.ends_with("たらよかったです")
+        || s.ends_with("だらよかったです")
+        || s.ends_with("たらよかった")
+        || s.ends_with("だらよかった")
+}
+
+fn looks_like_tara_ii_advice(s: &str) -> bool {
+    let s = strip_question_tail(s);
+    if s.contains("どうしたら") || s.contains("たらどう") {
+        return false;
+    }
+    // strip_question_tail: たらいいですか → たらいいです
+    s.ends_with("たらいいです") || s.ends_with("たらいい")
+}
+
+/// Part 2 hard-Incorrect formation (dict/masu leftovers, wrong の, adj host slips).
+fn is_part2_formation_error(norm_in: &str, targets: &[String], jp_before: &str) -> bool {
+    // ×たらどうです / ×たらいかがです (dropped か) — lesson formation, not register (P1-G).
+    if targets_want_tara_dou(targets) {
+        let raw = strip_decorative_prefix(norm_in);
+        if is_incomplete_polite_tara_dou(raw) {
+            return true;
+        }
+        let before = plain_jp_before(jp_before);
+        if !before.is_empty() && is_incomplete_polite_tara_dou(&format!("{before}{raw}")) {
+            return true;
+        }
+        // Wrong た/だ voicing against the card (×休んたらどうですか / ×行っだらどうですか) — P1-F.
+        if tara_dou_voicing_mismatch(raw, targets, &before) {
+            return true;
+        }
+    }
+
+    let s = strip_decorative_prefix(strip_question_tail(norm_in));
+    let before_host = plain_jp_before(jp_before);
+    // Doubled onbin blank fills on tara hosts: 行っ+ったら / 飲ん+んだら.
+    // (ba-card 会っ+ったら cross-swaps stay allowed via bare_ba_swap_well_formed.)
+    if targets_want_tara(targets) || targets_want_tara_dou(targets) {
+        if before_host.ends_with('っ')
+            && (s == "ったら" || s.starts_with("ったら"))
+        {
+            return true;
+        }
+        if before_host.ends_with('ん')
+            && (s == "んだら" || s.starts_with("んだら"))
+        {
+            return true;
+        }
+        if s.contains("っったら") || s.contains("んんだら") {
+            return true;
+        }
+    }
+    // っ/ん-prefixed たらいい / たらよかった on ば-stem cards (×練習すったらいい / ×聞けったらいい).
+    if (targets_want_ba_ii(targets) || targets_want_ba_yokatta(targets))
+        && let Some(rest) = s.strip_prefix('っ').or_else(|| s.strip_prefix('ん'))
+        && (looks_like_tara_ii_advice(rest) || looks_like_tara_yokatta(rest))
+    {
+        if before_host.is_empty() || !looks_like_tara_compatible_host(&before_host) {
+            return true;
+        }
+        let built = format!("{before_host}{s}");
+        if is_malformed_conditional(&built) {
+            return true;
+        }
+    }
+    let built = {
+        let before = plain_jp_before(jp_before);
+        if !before.is_empty()
+            && (is_bare_conditional_fill(s)
+                || matches!(
+                    s,
+                    "ばいい"
+                        | "ばいいです"
+                        | "ればいい"
+                        | "ればいいです"
+                        | "ばよかった"
+                        | "ばよかったです"
+                        | "たらどう"
+                        | "たらどうです"
+                        | "だらどう"
+                        | "だらどうです"
+                        | "といい"
+                        | "といいです"
+                        | "といいですね"
+                        | "ても"
+                        | "でも"
+                        | "場合は"
+                        | "場合に"
+                ))
+        {
+            format!("{before}{s}")
+        } else {
+            s.to_string()
+        }
+    };
+    let surf = strip_question_tail(&built);
+
+    // ×…ばいいかった (いい does not past as いいかった).
+    if surf.contains("ばいいかった") {
+        return targets_want_ba_ii(targets)
+            || targets_want_ba_yokatta(targets)
+            || targets.iter().any(|t| is_ba_conditional_target(t));
+    }
+
+    // ばいい / ばよかった: dictionary or masu-stem + ば… (×行くばいい / ×行きばいい).
+    if let Some(rest) = surf
+        .strip_suffix("ばいいです")
+        .or_else(|| surf.strip_suffix("ばいい"))
+        .or_else(|| surf.strip_suffix("ばよかったです"))
+        .or_else(|| surf.strip_suffix("ばよかった"))
+        .filter(|h| !h.is_empty())
+        && (targets_want_ba_ii(targets) || targets_want_ba_yokatta(targets))
+        && (looks_like_dict_verb_host(rest) || looks_like_masu_stem_tara_host(rest))
+    {
+        return true;
+    }
+
+    // たらどう: dictionary / masu-stem + たらどう (×行くたらどう / ×行きったらどう).
+    if let Some(host) = surf
+        .strip_suffix("たらどうです")
+        .or_else(|| surf.strip_suffix("たらどう"))
+        .filter(|h| !h.is_empty())
+        && targets_want_tara_dou(targets)
+        && (looks_like_dict_verb_host(host)
+            || looks_like_masu_stem_tara_host(host)
+            || (host.ends_with('っ')
+                && looks_like_masu_stem_tara_host(host.trim_end_matches('っ'))))
+    {
+        return true;
+    }
+
+    // といい: ます / past before といい (×行きますといい / ×行ったといい).
+    if let Some(host) = surf
+        .strip_suffix("といいですね")
+        .or_else(|| surf.strip_suffix("といいです"))
+        .or_else(|| surf.strip_suffix("といいね"))
+        .or_else(|| surf.strip_suffix("といい"))
+        .filter(|h| !h.is_empty())
+        && targets_want_to_ii(targets)
+        && (host.ends_with("ます")
+            || host.ends_with('た')
+            || host.ends_with('だ')
+            || host.ends_with("ました"))
+    {
+        return true;
+    }
+
+    // ても even-if: dictionary + ても; い-adj + でも; な-adj + ても;
+    // masu-stem / geminate / wrong kuru (×行きっても / ×高いても / ×しっても / ×こても).
+    if targets_want_te_mo_even_if(targets) {
+        if let Some(host) = surf.strip_suffix("ても").filter(|h| !h.is_empty()) {
+            if looks_like_dict_verb_host(host) || is_na_adjective_dict(host) {
+                return true;
+            }
+            // ×高いても (bare い-adj). Keep てい/でい progressive hosts (疲れていても).
+            if host.ends_with('い')
+                && !host.ends_with("ない")
+                && !host.ends_with("てい")
+                && !host.ends_with("でい")
+                && !is_na_adjective_dict(host)
+            {
+                return true;
+            }
+            if host == "こ" {
+                return true;
+            }
+            if let Some(before_tsu) = host.strip_suffix('っ')
+                && (looks_like_masu_stem_tara_host(before_tsu)
+                    || before_tsu == "し"
+                    || before_tsu.ends_with('し'))
+            {
+                return true;
+            }
+            if looks_like_masu_stem_tara_host(host) {
+                return true;
+            }
+        }
+        if let Some(host) = surf.strip_suffix("でも").filter(|h| !h.is_empty())
+            && host.ends_with('い')
+            && !is_na_adjective_dict(host)
+            && !host.ends_with("ない")
+        {
+            // ×高いでも (い-adj needs くても).
+            return true;
+        }
+    }
+
+    // 場合は: noun missing の (×雨場合は); verb clause with stray の (×遅れるの場合は).
+    if targets_want_baai_wa(targets)
+        && let Some(host) = surf
+            .strip_suffix("場合は")
+            .or_else(|| surf.strip_suffix("場合に"))
+            .or_else(|| surf.strip_suffix("場合には"))
+            .filter(|h| !h.is_empty())
+    {
+        let verbish = looks_like_dict_verb_host(host)
+            || host.ends_with("ない")
+            || host.ends_with('た')
+            || host.ends_with('だ');
+        if !verbish
+            && host.strip_suffix('の').filter(|n| !n.is_empty()).is_none()
+            && !host.ends_with('な')
+        {
+            // Bare noun without の: ×雨場合は.
+            return true;
+        }
+        if let Some(before_no) = host.strip_suffix('の').filter(|h| !h.is_empty())
+            && (looks_like_dict_verb_host(before_no)
+                || before_no.ends_with("ない")
+                || before_no.ends_with('た')
+                || before_no.ends_with('だ'))
+        {
+            return true;
+        }
+    }
+
+    false
+}
+
+/// Strip a tara-dou family ending, keeping た vs だ. Returns `(host, is_da)`.
+/// Includes たらどうです stems so targets remain comparable after `strip_question_tail`
+/// turns ですか→です. Callers must reject raw incomplete polite inputs separately (P1-G).
+fn strip_tara_dou_family(s: &str) -> Option<(&str, bool)> {
+    let s = strip_question_tail(s);
+    // Longer suffixes first.
+    for (suf, is_da) in [
+        ("だらどうでしょうか", true),
+        ("たらどうでしょうか", false),
+        ("だらどうでしょう", true),
+        ("たらどうでしょう", false),
+        ("だらいかがですか", true),
+        ("たらいかがですか", false),
+        ("だらいかがです", true),
+        ("たらいかがです", false),
+        ("だらどうですか", true),
+        ("たらどうですか", false),
+        ("だらどうです", true),
+        ("たらどうです", false),
+        ("だらどうかな", true),
+        ("たらどうかな", false),
+        ("だらどう", true),
+        ("たらどう", false),
+    ] {
+        if let Some(h) = s.strip_suffix(suf) {
+            return Some((h, is_da));
+        }
+    }
+    None
+}
+
+/// ×たらどうです / ×たらいかがです (polite ask missing か) — not Correct, not register.
+fn is_incomplete_polite_tara_dou(s: &str) -> bool {
+    s.ends_with("たらどうです")
+        || s.ends_with("だらどうです")
+        || s.ends_with("たらいかがです")
+        || s.ends_with("だらいかがです")
+}
+
+/// Correct-grade endings only (P1-C / P1-G). Keeps trailing か on ですか / いかがですか.
+/// Allows でしょう without か (Ardin). Rejects ×たらどうです / ×たらいかがです.
+/// Returns `(host, is_da)`. Does **not** call `strip_question_tail`.
+fn strip_tara_dou_correct_ending(s: &str) -> Option<(&str, bool)> {
+    for (suf, is_da) in [
+        ("だらどうでしょうか", true),
+        ("たらどうでしょうか", false),
+        ("だらどうでしょう", true),
+        ("たらどうでしょう", false),
+        ("だらいかがですか", true),
+        ("たらいかがですか", false),
+        ("だらどうですか", true),
+        ("たらどうですか", false),
+    ] {
+        if let Some(h) = s.strip_suffix(suf) {
+            return Some((h, is_da));
+        }
+    }
+    None
+}
+
+/// ×休んたらどうですか / ×行っだらどうですか — た/だ voicing must match the card (P1-F).
+fn tara_dou_voicing_mismatch(raw: &str, targets: &[String], before: &str) -> bool {
+    let mut forms = vec![raw.to_string()];
+    if !before.is_empty() {
+        forms.push(format!("{before}{raw}"));
+    }
+    for form in &forms {
+        let Some((uh, in_da)) = strip_tara_dou_correct_ending(form).or_else(|| {
+            strip_tara_dou_family(strip_question_tail(form))
+        }) else {
+            continue;
+        };
+        for t in targets {
+            let Some((th, t_da)) = strip_tara_dou_correct_ending(t)
+                .or_else(|| strip_tara_dou_family(t))
+            else {
+                continue;
+            };
+            if in_da == t_da {
+                continue;
+            }
+            // Hosts align (short blank both empty; full form same stem; short fill + jp_before).
+            if uh == th
+                || (th.is_empty() && (uh.is_empty() || (!before.is_empty() && uh == before)))
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Full-form 行ったらいかがですか / 行ったらどうでしょうか match the same host + た/だ
+/// as 行ったらどうですか → Correct (same rule as short-blank seed alts).
+/// Decorative emoji prefixes stay out of Correct (multibyte junk contract).
+pub(super) fn tara_dou_correct_ending_variant(
+    norm_in: &str,
+    targets: &[String],
+) -> Option<String> {
+    let s = norm_in;
+    // Reject emoji/punct-prefixed junk — do not strip_decorative_prefix here.
+    if s.chars()
+        .next()
+        .is_some_and(|c| !is_kana_char(c) && !is_cjk_char(c))
+    {
+        return None;
+    }
+    let (uh, in_da) = strip_tara_dou_correct_ending(s)?;
+    for t in targets {
+        if !is_tara_dou_target(t) && !is_tara_dou_target(strip_question_tail(t)) {
+            continue;
+        }
+        let Some((th, t_da)) = strip_tara_dou_correct_ending(t) else {
+            continue;
+        };
+        if uh == th && in_da == t_da {
+            return Some(t.clone());
+        }
+    }
+    None
+}
+
+fn is_tara_dou_register_variant(s: &str, targets: &[String]) -> bool {
+    // Strip decorative prefix for suffix fills; catch ×たらどうです before か-stripping (P1-G).
+    let raw_in = strip_decorative_prefix(s);
+    if is_incomplete_polite_tara_dou(raw_in) {
+        return false;
+    }
+    let s = strip_question_tail(raw_in);
+    // Accepted primary/alt forms (incl. たらいかがですか seed alts) are Correct, not register.
+    if targets
+        .iter()
+        .any(|t| strip_question_tail(t) == s || matches_exact_or_emoji_prefix(raw_in, strip_question_tail(t)))
+    {
+        return false;
+    }
+    // Correct-grade endings with matching host+voicing are Correct upstream.
+    if let Some((uh, in_da)) = strip_tara_dou_correct_ending(raw_in) {
+        for t in targets {
+            if let Some((th, t_da)) = strip_tara_dou_correct_ending(t)
+                && uh == th
+                && in_da == t_da
+            {
+                return false;
+            }
+        }
+    }
+    // Casual / かな — require matching た/だ against the card (P1-F).
+    if matches!(s, "たらどう" | "だらどう" | "たらどうかな" | "だらどうかな") {
+        let in_da = s.starts_with('だ');
+        return targets
+            .iter()
+            .any(|t| strip_tara_dou_family(t).is_some_and(|(_, t_da)| t_da == in_da));
+    }
+    let Some((uh, in_da)) = strip_tara_dou_family(s) else {
+        return false;
+    };
+    for t in targets {
+        if let Some((th, t_da)) = strip_tara_dou_family(t)
+            && uh == th
+            && in_da == t_da
+        {
+            return true;
+        }
+    }
+    false
+}
+
+/// Collapse といい / ばいい / たらいい / ればいい register tails to one core form.
+/// よい→いい; drop です / ね / な / よ / んですが / の after the いい tail.
+fn normalize_part2_ii_register_core(s: &str) -> Option<String> {
+    let mut s = strip_decorative_prefix(strip_question_tail(s)).replace("よい", "いい");
+    loop {
+        let before = s.clone();
+        if let Some(r) = s.strip_suffix("んですが") {
+            s = r.to_string();
+            continue;
+        }
+        if let Some(r) = s.strip_suffix("ですね") {
+            s = r.to_string();
+            continue;
+        }
+        if let Some(r) = s.strip_suffix("ですよ") {
+            s = r.to_string();
+            continue;
+        }
+        if let Some(r) = s.strip_suffix("でしょう") {
+            s = r.to_string();
+            continue;
+        }
+        if let Some(r) = s.strip_suffix("です") {
+            s = r.to_string();
+            continue;
+        }
+        if let Some(r) = s.strip_suffix("の")
+            && r.ends_with("いい")
+        {
+            s = r.to_string();
+            continue;
+        }
+        if let Some(r) = s.strip_suffix('よ')
+            && (r.ends_with("いい") || r.ends_with("です"))
+        {
+            s = r.to_string();
+            continue;
+        }
+        if let Some(r) = s.strip_suffix('ね')
+            && (r.ends_with("いい") || r.ends_with("です"))
+        {
+            s = r.to_string();
+            continue;
+        }
+        if let Some(r) = s.strip_suffix("なあ")
+            && r.ends_with("いい")
+        {
+            s = r.to_string();
+            continue;
+        }
+        if let Some(r) = s.strip_suffix('な')
+            && r.ends_with("いい")
+        {
+            s = r.to_string();
+            continue;
+        }
+        if before == s {
+            break;
+        }
+    }
+    // Hope / advice cores only — not regret ばよかった. ればいい ends with ばいい.
+    if s.ends_with("といい") || s.ends_with("ばいい") || s.ends_with("たらいい") {
+        return Some(s);
+    }
+    None
+}
+
+fn try_part2_ii_register_normalize(
+    s: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    let in_core = normalize_part2_ii_register_core(s)?;
+    for t in targets {
+        let tt = strip_question_tail(t);
+        let Some(t_core) = normalize_part2_ii_register_core(tt) else {
+            continue;
+        };
+        if in_core == t_core && s != tt {
+            return Some((
+                "Almost! Right grammar, wrong register — soft particles / です / よい↔いい are register variants."
+                    .into(),
+                "register",
+            ));
+        }
+    }
+    None
+}
+
+fn strip_baai_particle(s: &str) -> Option<&str> {
+    let s = strip_question_tail(s);
+    s.strip_suffix("場合には")
+        .or_else(|| s.strip_suffix("ばあいには"))
+        .or_else(|| s.strip_suffix("場合は"))
+        .or_else(|| s.strip_suffix("ばあいは"))
+        .or_else(|| s.strip_suffix("場合に"))
+        .or_else(|| s.strip_suffix("ばあいに"))
+}
+
+fn is_baai_particle_form(s: &str) -> bool {
+    let s = strip_question_tail(s);
+    matches!(
+        s,
+        "場合は" | "場合に" | "場合には" | "ばあいは" | "ばあいに" | "ばあいには"
+    ) || strip_baai_particle(s).is_some()
+}
+
+fn try_part2_contrast_near_miss(
+    norm_in: &str,
+    targets: &[String],
+    grammar_slug: &str,
+    jp_before: &str,
+) -> Option<(String, &'static str)> {
+    let s = strip_decorative_prefix(strip_question_tail(norm_in));
+
+    // たらどう polite / casual register (lesson teaches casual たらどう？).
+    // Pass raw norm_in so P1-G can tell たらどうですか from ×たらどうです before か-strip.
+    if (targets_want_tara_dou(targets) || grammar_slug == "tara-dou")
+        && is_tara_dou_register_variant(norm_in, targets)
+    {
+        return Some((
+            "Almost! Right suggestion — casual たらどう / かな are register variants of たらどうですか."
+                .into(),
+            "register",
+        ));
+    }
+
+    // といい / ばいい / たらいい tail normalize (です/ね/な/よ/よい) → register on every card.
+    if (targets_want_to_ii(targets)
+        || targets_want_ba_ii(targets)
+        || grammar_slug == "to-ii"
+        || grammar_slug == "ba-ii")
+        && let Some(r) = try_part2_ii_register_normalize(s, targets)
+    {
+        return Some(r);
+    }
+
+    // ばいいですよ soft particle register on ばいいです.
+    if (targets_want_ba_ii(targets) || grammar_slug == "ba-ii")
+        && (s.ends_with("ばいいですよ") || s == "ばいいですよ" || s == "ればいいですよ")
+    {
+        let base = s.strip_suffix('よ').unwrap_or(s);
+        if targets.iter().any(|t| {
+            let tt = strip_question_tail(t);
+            tt == base || tt == "ばいいです" || tt == "ればいいです" || tt.ends_with("ばいいです")
+        }) {
+            return Some((
+                "Almost! Right grammar, wrong register — trailing よ softens advice; this card cues ばいいです."
+                    .into(),
+                "register",
+            ));
+        }
+    }
+
+    // どうすればいい ↔ どうしたらいい (both ask-forms).
+    if targets_want_ba_ii(targets) || grammar_slug == "ba-ii" {
+        if looks_like_dou_sureba_ii(s)
+            && targets.iter().any(|t| looks_like_dou_shitara_ii(strip_question_tail(t)))
+        {
+            return Some((
+                "Almost! どうすればいいですか and どうしたらいいですか both ask what to do — this card cues one route."
+                    .into(),
+                "synonym",
+            ));
+        }
+        if looks_like_dou_shitara_ii(s)
+            && targets.iter().any(|t| looks_like_dou_sureba_ii(strip_question_tail(t)))
+        {
+            return Some((
+                "Almost! どうしたらいいですか and どうすればいいですか both ask what to do — this card cues one route."
+                    .into(),
+                "synonym",
+            ));
+        }
+    }
+
+    // 疲れていても progressive concession on even-if ても.
+    if (targets_want_te_mo_even_if(targets) || grammar_slug == "te-mo-even-if")
+        && looks_like_te_ite_mo(s)
+        && part2_contrast_stem_ok(s, jp_before)
+    {
+        return Some((
+            "Almost! ていても is progressive concession; this card wants plain even-if ても."
+                .into(),
+            "synonym",
+        ));
+    }
+
+    // ばいい ↔ ばよかった (and たらいい / たらよかった near-misses).
+    if targets_want_ba_ii(targets) || grammar_slug == "ba-ii" {
+        if (strip_ba_yokatta_tail(s).is_some()
+            || matches!(s, "ばよかった" | "ばよかったです" | "ればよかった"))
+            && part2_contrast_stem_ok(s, jp_before)
+        {
+            return Some((
+                "Almost! ばよかった is regret (\"I should have\"); this card wants advice ばいい."
+                    .into(),
+                "synonym",
+            ));
+        }
+        if (looks_like_tara_ii_advice(s) || looks_like_dou_shitara_ii(s))
+            && part2_contrast_stem_ok(s, jp_before)
+            && !targets.iter().any(|t| {
+                let tt = strip_question_tail(t);
+                tt.contains("たらいい") || tt.contains("どうしたら")
+            })
+        {
+            return Some((
+                "Almost! たらいい also asks/gives advice; this card practices ばいい.".into(),
+                "synonym",
+            ));
+        }
+    }
+    if targets_want_ba_yokatta(targets) || grammar_slug == "ba-yokatta" {
+        if (strip_ba_ii_tail(s).is_some()
+            || matches!(s, "ばいい" | "ばいいです" | "ればいい" | "ればいいです"))
+            && part2_contrast_stem_ok(s, jp_before)
+        {
+            return Some((
+                "Almost! ばいい is soft advice now; this card wants regret ばよかった.".into(),
+                "synonym",
+            ));
+        }
+        if looks_like_tara_yokatta(s) && part2_contrast_stem_ok(s, jp_before) {
+            return Some((
+                "Almost! たらよかった is also regret; this card practices ばよかった.".into(),
+                "synonym",
+            ));
+        }
+    }
+
+    // たらどう ↔ どうしたらいい
+    if (targets_want_tara_dou(targets) || grammar_slug == "tara-dou")
+        && looks_like_dou_shitara_ii(s)
+        && part2_contrast_stem_ok(s, jp_before)
+    {
+        return Some((
+            "Almost! どうしたらいいですか asks what to do; this card wants suggestion たらどうですか."
+                .into(),
+            "synonym",
+        ));
+    }
+    if (targets_want_ba_ii(targets) || grammar_slug == "ba-ii")
+        && (s.contains("たらどう") || s.contains("だらどう"))
+        && part2_contrast_stem_ok(s, jp_before)
+    {
+        return Some((
+            "Almost! たらどうですか is a soft suggestion; this card wants advice ばいい / たらいい."
+                .into(),
+            "synonym",
+        ));
+    }
+
+    // てもいい (permission) ≠ even-if ても — not a synonym of concessive ても.
+    if (targets_want_te_mo_even_if(targets) || grammar_slug == "te-mo-even-if")
+        && looks_like_permission_temo_ii(s)
+        && part2_contrast_stem_ok(s, jp_before)
+    {
+        return Some((
+            "てもいい is permission — this card wants even-if ても.".into(),
+            "nuance",
+        ));
+    }
+
+    // core と ≠ といい
+    if (targets_want_to_ii(targets) || grammar_slug == "to-ii")
+        && (is_bare_to(s) || (is_to_conditional_target(s) && !is_to_ii_target(s)))
+    {
+        return Some((
+            "Almost! Core conditional と marks an automatic result; this card wants hope といい."
+                .into(),
+            "synonym",
+        ));
+    }
+
+    // 場合は ↔ 場合に ↔ 場合には particle nuance.
+    if targets_want_baai_wa(targets) || grammar_slug == "baai-wa" {
+        if is_baai_particle_form(s) {
+            let uh = strip_baai_particle(s).unwrap_or("");
+            let particle_swap = targets.iter().any(|t| {
+                let tt = strip_question_tail(t);
+                if !is_baai_wa_target(tt) {
+                    return false;
+                }
+                let th = strip_baai_particle(tt).unwrap_or("");
+                // Bare fills (場合に on 場合は) or same host, different particle.
+                (uh.is_empty() && th.is_empty() && tt != s) || (uh == th && tt != s)
+            });
+            if particle_swap {
+                return Some((
+                    "Almost! 場合は / 場合に / 場合には are close particle variants — this card wants a specific one."
+                        .into(),
+                    "synonym",
+                ));
+            }
+        }
+
+        // Full-form grammatical たら on 場合は → AlmostRight; bare たら/だら stay Incorrect.
+        if is_tara_conditional_target(s)
+            && !is_bare_tara(s)
+            && !s.contains("場合")
+        {
+            let built = built_conditional_form(s, jp_before);
+            if !is_malformed_conditional(s) && !is_malformed_conditional(&built) {
+                return Some((
+                    "Almost! たら also works as if/when; this card practices formal 場合は / 場合に."
+                        .into(),
+                    "synonym",
+                ));
+            }
+        }
+    }
+
+    None
+}
+
 /// Unit 14 near-misses → `(hint, category)`. Runs after known_incorrect, before step 1.
 pub(super) fn try_unit14_near_miss(
     norm_in: &str,
@@ -1704,6 +2813,9 @@ pub(super) fn try_unit14_near_miss(
         return Some(r);
     }
     if let Some(r) = try_nara_register_variant(norm_in, targets, jp_before) {
+        return Some(r);
+    }
+    if let Some(r) = try_part2_contrast_near_miss(norm_in, targets, grammar_slug, jp_before) {
         return Some(r);
     }
     if let Some(r) = try_ba_extended_pattern_near_miss(norm_in, targets) {
@@ -2632,16 +3744,40 @@ mod tests {
                 "",
             ));
         }
-        // Noun/な-adj + だった must not sneak in via the past-host route.
-        assert!(try_unit14_near_miss(
+        // Present noun target: 学生だったのなら is Incorrect (not register).
+        assert!(
+            try_unit14_near_miss(
+                &n("学生だったのなら"),
+                &[n("学生なら")],
+                "",
+                "nara-conditional",
+                "",
+                "",
+            )
+            .is_none(),
+            "学生だったのなら on present 学生なら must not register"
+        );
+        // Past noun target: 学生だったのなら on 学生だったなら → register.
+        let (_, cat) = try_unit14_near_miss(
             &n("学生だったのなら"),
-            &[n("学生なら")],
+            &[n("学生だったなら")],
             "",
             "nara-conditional",
             "",
             "",
         )
-        .is_none());
+        .expect("学生だったのなら on past target must be register AlmostRight");
+        assert_eq!(cat, "register");
+        let (_, cat2) = try_unit14_near_miss(
+            &n("学生だったんなら"),
+            &[n("学生だったなら")],
+            "",
+            "nara-conditional",
+            "",
+            "",
+        )
+        .expect("学生だったんなら on past target must be register AlmostRight");
+        assert_eq!(cat2, "register");
     }
 
     #[test]

@@ -1,0 +1,240 @@
+{
+  "meaning": "〜ても · even if / even though",
+  "gist": "て-form + も means \"even if / even though\": the second clause still holds. Contrast carefully with てもいい (permission). い-adjectives: 〜くても; な-adjectives / nouns: 〜でも. Not dictionary ×[行|い]くても.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb て-form",
+        "Vて + も",
+        "[雨|あめ]が[降|ふ]っても"
+      ],
+      [
+        "Verb で-form",
+        "Vで + も",
+        "[読|よ]んでも / [休|やす]んでも"
+      ],
+      [
+        "い-adjective",
+        "〜くても",
+        "[高|たか]くても / [忙|いそが]しくても"
+      ],
+      [
+        "な-adjective / Noun",
+        "〜でも",
+        "[静|しず]かでも / [雨|あめ]でも"
+      ]
+    ],
+    "note": "Attach も to the て / で form: [行|い]っても, not ×[行|い]くても. い-adj → くても ([高|たか]くても), never ×[高|たか]いでも. な-adj / noun → でも ([静|しず]かでも), never ×[静|しず]かても. てもいい is permission — separate lesson."
+  },
+  "explanation": "ても marks a concession: [雨|あめ]が[降|ふ]っても[行|い]きます = \"Even if it rains, I'll go.\" The first situation does not stop the second. Verbs use the て-form (で-form verbs keep で: [読|よ]んでも). い-adjectives use くても: [高|たか]くても[買|か]います. な-adjectives and nouns use でも: [静|しず]かでもよく[眠|ねむ]れません / [雨|あめ]でも[出|で]かけます. Critical contrast: てもいい means permission (\"you may\"). This lesson's ても means \"even if\" without いい.",
+  "senses": [
+    {
+      "label": "Even if (verb)",
+      "body": "Situation A does not block action B.",
+      "example_ruby": "[雨|あめ]が[降|ふ]っても、[行|い]きます。",
+      "example_en": "Even if it rains, I'll go."
+    },
+    {
+      "label": "Even if (い-adjective)",
+      "body": "くても after い-adjectives.",
+      "example_ruby": "[高|たか]くても、[買|か]います。",
+      "example_en": "Even if it's expensive, I'll buy it."
+    },
+    {
+      "label": "Even if (な-adj / noun)",
+      "body": "でも after な-adjectives and nouns.",
+      "example_ruby": "[不便|ふべん]でも、ここに[住|す]みたいです。",
+      "example_en": "Even if it's inconvenient, I want to live here."
+    },
+    {
+      "label": "Busy / tired concession",
+      "body": "Common with [忙|いそが]しい / [疲|つか]れた.",
+      "example_ruby": "[忙|いそが]しくても、[毎日|まいにち][練習|れんしゅう]します。",
+      "example_en": "Even if I'm busy, I practice every day."
+    }
+  ],
+  "register_context": "ても is neutral and common in plans and determinations. Pair with plain or polite main clauses. Do not confuse with てもいい permission. Soft contrast のに marks surprise at a real situation; ても is fine with future plans and invitations.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[雨|あめ]が[降|ふ]るても、[行|い]きます。",
+      "right_ruby": "[雨|あめ]が[降|ふ]っても、[行|い]きます。",
+      "why": "ても needs the て-form: 降っても, not dictionary ×降るても / ×行くても."
+    },
+    {
+      "wrong_ruby": "[高|たか]いでも、[買|か]います。",
+      "right_ruby": "[高|たか]くても、[買|か]います。",
+      "why": "い-adjectives use くても: 高くても, not ×高いでも."
+    },
+    {
+      "wrong_ruby": "[静|しず]かても、よく[眠|ねむ]れません。",
+      "right_ruby": "[静|しず]かでも、よく[眠|ねむ]れません。",
+      "why": "な-adjectives use でも: 静かでも, not ×静かても."
+    },
+    {
+      "wrong_ruby": "[雨|あめ]が[降|ふ]ってもいいです。(Meaning: even if it rains, I'll go.)",
+      "right_ruby": "[雨|あめ]が[降|ふ]っても、[行|い]きます。",
+      "why": "てもいい = permission. \"Even if\" concession does not add いい here."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "te-form",
+      "label": "ても vs bare て",
+      "summary": "Bare て sequences actions. ても adds \"even if\" concession before the next clause.",
+      "ex_a_ruby": "[家|いえ]に[帰|かえ]って、ご[飯|はん]を[食|た]べます。",
+      "ex_a_en": "I go home and eat (sequence).",
+      "ex_b_ruby": "[雨|あめ]が[降|ふ]っても、[行|い]きます。",
+      "ex_b_en": "Even if it rains, I'll go."
+    },
+    {
+      "other_slug": "te-mo-ii",
+      "label": "ても (even if) vs てもいい (permission)",
+      "summary": "ても alone = even if. てもいい = you may / it's okay to.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]っても[行|い]きます。",
+      "ex_a_en": "Even if it rains, I'll go.",
+      "ex_b_ruby": "[早|はや]く[帰|かえ]ってもいいです。",
+      "ex_b_en": "You may go home early."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[雨|あめ]が[降|ふ]っても、[行|い]きます。",
+      "english": "Even if it rains, I'll go.",
+      "note": "even if · verb"
+    },
+    {
+      "ruby": "[高|たか]くても、[買|か]います。",
+      "english": "Even if it's expensive, I'll buy it.",
+      "note": "くても"
+    },
+    {
+      "ruby": "[忙|いそが]しくても、[毎日|まいにち][練習|れんしゅう]します。",
+      "english": "Even if I'm busy, I practice every day.",
+      "note": "忙しくても"
+    },
+    {
+      "ruby": "[雨|あめ]が[降|ふ]っても、[試合|しあい]をします。",
+      "english": "Even if it rains, we'll play the match.",
+      "note": "even if · verb"
+    },
+    {
+      "ruby": "[静|しず]かでも、よく[眠|ねむ]れません。",
+      "english": "Even if it's quiet, I can't sleep well.",
+      "note": "な-adj でも"
+    },
+    {
+      "ruby": "[疲|つか]れていても、[仕事|しごと]をします。",
+      "english": "Even if I'm tired, I work.",
+      "note": "ていても"
+    },
+    {
+      "ruby": "[安|やす]くなくても、[質|しつ]がよければ[買|か]います。",
+      "english": "Even if it's not cheap, I'll buy it if the quality is good.",
+      "note": "くなくても"
+    },
+    {
+      "ruby": "[時間|じかん]がなくても、[手伝|てつだ]います。",
+      "english": "Even if I don't have time, I'll help.",
+      "note": "なくても"
+    },
+    {
+      "ruby": "[読|よ]んでも、わかりません。",
+      "english": "Even if I read it, I don't understand.",
+      "note": "で-form · でも"
+    },
+    {
+      "ruby": "キャンセルしても、お[金|かね]は[戻|もど]りません。",
+      "english": "Even if you cancel, the money won't come back.",
+      "note": "katakana"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[明日|あした][雨|あめ]が[降|ふ]ったら、どうしますか。",
+      "english": "If it rains tomorrow, what will you do?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[雨|あめ]が[降|ふ]っても、ピクニックに[行|い]きます。",
+      "english": "Even if it rains, I'll go on the picnic."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[寒|さむ]くてもですか。",
+      "english": "Even if it's cold?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[寒|さむ]くても[行|い]きます。",
+      "english": "Yes. Even if it's cold, I'll go."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[雨|あめ]が[降|ふ]っ（　）、[行|い]きます。 (even if)",
+      "options": [
+        "ても",
+        "てもいい",
+        "るても"
+      ],
+      "answer_idx": 0,
+      "why": "Concession → 降っても. てもいい is permission; ×るても is wrong."
+    },
+    {
+      "prompt": "[高|たか]（　）、[買|か]います。 (い-adjective)",
+      "options": [
+        "いでも",
+        "くても",
+        "くでも"
+      ],
+      "answer_idx": 1,
+      "why": "い-adj → 高くても. ×高いでも is wrong."
+    },
+    {
+      "prompt": "[静|しず]か（　）、[勉強|べんきょう]できます。 (な-adjective)",
+      "options": [
+        "ても",
+        "でも",
+        "くても"
+      ],
+      "answer_idx": 1,
+      "why": "な-adj → 静かでも, not ×静かても."
+    },
+    {
+      "prompt": "Fix: [今|いま]から[行|い]くても[間|ま]に[合|あ]います。",
+      "options": [
+        "今から行っても間に合います。",
+        "今から行きても間に合います。",
+        "今から行ってもいいです。"
+      ],
+      "answer_idx": 0,
+      "why": "て-form + も: 今から行っても. てもいい changes the meaning to permission."
+    },
+    {
+      "prompt": "Which means \"even if\" (not permission)?",
+      "options": [
+        "早く帰ってもいいです。",
+        "雨が降っても行きます。",
+        "写真を撮ってもいいですか。"
+      ],
+      "answer_idx": 1,
+      "why": "降っても行きます = even if. てもいい = permission."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-form",
+      "te-mo-ii"
+    ],
+    "next": [
+      "baai-wa"
+    ]
+  },
+  "lesson_version": 1
+}

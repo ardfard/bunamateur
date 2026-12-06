@@ -154,6 +154,15 @@
       "ex_a_en": "I got up and drank coffee.",
       "ex_b_ruby": "コーヒーを[飲|の]んだ。",
       "ex_b_en": "I drank coffee."
+    },
+    {
+      "other_slug": "te-mo-even-if",
+      "label": "て vs ても (even if)",
+      "summary": "Bare て sequences actions. ても adds \"even if\" concession before the next clause.",
+      "ex_a_ruby": "[家|いえ]に[帰|かえ]って、ご[飯|はん]を[食|た]べます。",
+      "ex_a_en": "I go home and eat (sequence).",
+      "ex_b_ruby": "[雨|あめ]が[降|ふ]っても、[行|い]きます。",
+      "ex_b_en": "Even if it rains, I'll go."
     }
   ],
   "examples": [
@@ -303,7 +312,8 @@
     ],
     "next": [
       "soshite-sorekara",
-      "te-kudasai"
+      "te-kudasai",
+      "te-mo-even-if"
     ]
   },
   "lesson_version": 1

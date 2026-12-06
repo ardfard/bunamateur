@@ -123,6 +123,15 @@
       "ex_a_en": "When spring comes, it gets warm (と)",
       "ex_b_ruby": "[雨|あめ]が[降|ふ]ったら[行|い]きません。",
       "ex_b_en": "If it rains, I won't go (たら · decision)"
+    },
+    {
+      "other_slug": "to-ii",
+      "label": "と vs といいですね",
+      "summary": "Conditional と marks an automatic result. といいですね hopes that something will be good.",
+      "ex_a_ruby": "[春|はる]になると[暖|あたた]かくなります。",
+      "ex_a_en": "When spring comes, it gets warm (automatic と).",
+      "ex_b_ruby": "[明日|あした][晴|は]れるといいですね。",
+      "ex_b_en": "I hope it will be sunny tomorrow (hope)."
     }
   ],
   "examples": [
@@ -257,7 +266,8 @@
     ],
     "next": [
       "tara-conditional",
-      "contrast-conditionals"
+      "contrast-conditionals",
+      "to-ii"
     ]
   },
   "lesson_version": 2

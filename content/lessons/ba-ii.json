@@ -1,0 +1,259 @@
+{
+  "meaning": "〜ばいい / どうしたらいいですか · advice · \"what should I do?\"",
+  "gist": "V-ば + いい gives soft advice: \"you should / it'd be good if…\". Asking what to do: どうすればいいですか (ば) or どうしたらいいですか (たら) — cue them separately. Uses いい, not よかった (regret is ばよかった).",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Godan verb",
+        "え-row + ば + いい",
+        "[行|い]けばいい / [書|か]けばいい"
+      ],
+      [
+        "Ichidan / する / くる",
+        "[食|た]べればいい / すればいい / くればいい",
+        "[早|はや]く[寝|ね]ればいい"
+      ],
+      [
+        "Ask (ば)",
+        "どうすればいいですか",
+        "どうすればいいですか"
+      ],
+      [
+        "Ask (たら)",
+        "どうしたらいいですか",
+        "どうしたらいいですか"
+      ]
+    ],
+    "note": "Attach いい to the ば-form ([行|い]けばいい), never dictionary ×[行|い]くばいい or ×[行|い]きばいい. Asking \"what should I do?\" uses どうすればいいですか or どうしたらいいですか — not ×どうするばいい. Regret uses ばよかった, not ばいい."
+  },
+  "explanation": "ばいい packages light advice: [早|はや]く[寝|ね]ればいいですよ = \"You should sleep early.\" The speaker offers what would work, softer than たほうがいい. To ask for advice about yourself, use どうすればいいですか (ば-route) or どうしたらいいですか (たら-route). Keep the two ask-forms separate in drills. Do not use ばいい for past regret — that is ばよかった. Do not use といいですね as your advice pattern here; that lesson is hope.",
+  "senses": [
+    {
+      "label": "Soft advice (V-ば + いい)",
+      "body": "It would be good if you did X — everyday advice.",
+      "example_ruby": "[早|はや]く[寝|ね]ればいいですよ。",
+      "example_en": "You should go to sleep early."
+    },
+    {
+      "label": "Ask: どうすればいいですか",
+      "body": "ば-form route for \"what should I do?\"",
+      "example_ruby": "[困|こま]ったとき、どうすればいいですか。",
+      "example_en": "When I'm stuck, what should I do?"
+    },
+    {
+      "label": "Ask: どうしたらいいですか",
+      "body": "たら-route ask — same job, different form; cue it apart from どうすればいいですか.",
+      "example_ruby": "[熱|ねつ]があるとき、どうしたらいいですか。",
+      "example_en": "When I have a fever, what should I do?"
+    },
+    {
+      "label": "Negative advice shape",
+      "body": "なければいい for \"it'd be better not to…\" (light).",
+      "example_ruby": "[無理|むり]をしなければいいですよ。",
+      "example_en": "It's fine as long as you don't overdo it."
+    }
+  ],
+  "register_context": "ばいいですよ is friendly polite advice. Casual: [行|い]けばいいよ. Asking: どうすればいいですか / どうしたらいいですか are everyday. Save ばよかった for regret and といいですね for hope.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[早|はや]く[行|い]くばいいです。",
+      "right_ruby": "[早|はや]く[行|い]けばいいです。",
+      "why": "ばいい needs the ば-form (行けば), not dictionary ×行くば."
+    },
+    {
+      "wrong_ruby": "[早|はや]く[行|い]きばいいです。",
+      "right_ruby": "[早|はや]く[行|い]けばいいです。",
+      "why": "Godan uses the え-row stem: 行けば, not ×行きば."
+    },
+    {
+      "wrong_ruby": "どうするばいいですか。",
+      "right_ruby": "どうすればいいですか。",
+      "why": "Ask with どうすればいいですか (or どうしたらいいですか), not ×どうするばいい."
+    },
+    {
+      "wrong_ruby": "[早|はや]く[寝|ね]ればいいかった。",
+      "right_ruby": "[早|はや]く[寝|ね]ればよかった。",
+      "why": "Past regret is ばよかった. Never ×ばいいかった; ばいい stays with いい."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "ba-conditional",
+      "label": "ばいい vs bare ば",
+      "summary": "Bare ば sets a condition. ばいい turns that ば-form into soft advice.",
+      "ex_a_ruby": "[時間|じかん]があれば[行|い]きます。",
+      "ex_a_en": "If I have time, I'll go (condition).",
+      "ex_b_ruby": "[早|はや]く[行|い]けばいいですよ。",
+      "ex_b_en": "You should go early (advice)."
+    },
+    {
+      "other_slug": "tara-conditional",
+      "label": "どうしたらいい vs bare たら",
+      "summary": "たら alone is if/when. どうしたらいいですか asks what you should do.",
+      "ex_a_ruby": "[駅|えき]に[着|つ]いたら[連絡|れんらく]してください。",
+      "ex_a_en": "Once you arrive, please contact me.",
+      "ex_b_ruby": "どうしたらいいですか。",
+      "ex_b_en": "What should I do?"
+    },
+    {
+      "other_slug": "tara-dou",
+      "label": "ばいい / どうしたらいい vs たらどうですか",
+      "summary": "どうしたらいいですか asks for advice about me. たらどうですか suggests something to you.",
+      "ex_a_ruby": "どうしたらいいですか。",
+      "ex_a_en": "What should I do? (ask)",
+      "ex_b_ruby": "[医者|いしゃ]に[行|い]ったらどうですか。",
+      "ex_b_en": "Why don't you see a doctor? (suggest to listener)"
+    },
+    {
+      "other_slug": "ba-yokatta",
+      "label": "ばいい vs ばよかった",
+      "summary": "ばいい = advice now. ばよかった = regret about the past.",
+      "ex_a_ruby": "[早|はや]く[寝|ね]ればいいですよ。",
+      "ex_a_en": "You should sleep early.",
+      "ex_b_ruby": "[早|はや]く[寝|ね]ればよかった。",
+      "ex_b_en": "I should have slept early."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[早|はや]く[寝|ね]ればいいですよ。",
+      "english": "You should go to sleep early.",
+      "note": "soft advice"
+    },
+    {
+      "ruby": "[先生|せんせい]に[相談|そうだん]すればいいです。",
+      "english": "You should talk it over with the teacher.",
+      "note": "すればいい"
+    },
+    {
+      "ruby": "どうすればいいですか。",
+      "english": "What should I do?",
+      "note": "ask · ば"
+    },
+    {
+      "ruby": "どうしたらいいですか。",
+      "english": "What should I do?",
+      "note": "ask · たら"
+    },
+    {
+      "ruby": "[熱|ねつ]があるとき、どうしたらいいですか。",
+      "english": "When I have a fever, what should I do?",
+      "note": "どうしたらいい"
+    },
+    {
+      "ruby": "[困|こま]ったら、[友達|ともだち]に[聞|き]けばいいよ。",
+      "english": "If you're stuck, you can ask a friend.",
+      "note": "casual advice"
+    },
+    {
+      "ruby": "[無理|むり]をしなければいいですよ。",
+      "english": "It's fine as long as you don't overdo it.",
+      "note": "なければいい"
+    },
+    {
+      "ruby": "[明日|あした]また[来|く]ればいいです。",
+      "english": "You can just come again tomorrow.",
+      "note": "くればいい"
+    },
+    {
+      "ruby": "[薬|くすり]を[飲|の]めばいいですか。",
+      "english": "Should I take medicine?",
+      "note": "ask about a plan"
+    },
+    {
+      "ruby": "[日本語|にほんご]で[話|はな]せばいいですよ。",
+      "english": "You should speak in Japanese.",
+      "note": "advice"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[頭|あたま]が[痛|いた]いんですが、どうしたらいいですか。",
+      "english": "I have a headache… what should I do?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[早|はや]く[寝|ね]ればいいですよ。",
+      "english": "You should go to sleep early."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[薬|くすり]も[飲|の]めばいいですか。",
+      "english": "Should I take medicine too?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "そうですね。でも、まず[医者|いしゃ]に[相談|そうだん]すればいいですよ。",
+      "english": "Yes. But first, you should talk to a doctor."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[早|はや]く[寝|ね]（　）いいですよ。 (soft advice)",
+      "options": [
+        "れば",
+        "るば",
+        "ればよかった"
+      ],
+      "answer_idx": 0,
+      "why": "Advice now → 寝ればいい. ×るば is wrong; ばよかった is regret."
+    },
+    {
+      "prompt": "（　）いいですか。 (ask what I should do · ば route)",
+      "options": [
+        "どうするば",
+        "どうしたらどう",
+        "どうすれば"
+      ],
+      "answer_idx": 2,
+      "why": "どうすればいいですか. ×どうするば is ungrammatical."
+    },
+    {
+      "prompt": "[熱|ねつ]があるとき、（　）いいですか。 (ask · たら route)",
+      "options": [
+        "どうすればば",
+        "どうしたら",
+        "どうするたら"
+      ],
+      "answer_idx": 1,
+      "why": "どうしたらいいですか uses したら + いい."
+    },
+    {
+      "prompt": "Fix: [行|い]くばいいです。",
+      "options": [
+        "行けばいいです",
+        "行きばいいです",
+        "行くばよかったです"
+      ],
+      "answer_idx": 0,
+      "why": "行く → 行けばいい. ×行きば and dictionary + ば are wrong."
+    },
+    {
+      "prompt": "Which is soft advice now (not regret)?",
+      "options": [
+        "早く寝ればよかった。",
+        "早く寝るばいいですよ。",
+        "早く寝ればいいですよ。"
+      ],
+      "answer_idx": 2,
+      "why": "ばいい = advice. ばよかった = regret. ×寝るば is ungrammatical."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ba-conditional",
+      "tara-conditional"
+    ],
+    "next": [
+      "tara-dou",
+      "ba-yokatta"
+    ]
+  },
+  "lesson_version": 1
+}

@@ -128,6 +128,33 @@
       "ex_a_en": "If it rains, I won't go (たら)",
       "ex_b_ruby": "[春|はる]になると[暖|あたた]かくなります。",
       "ex_b_en": "When spring comes, it gets warm (と · automatic)"
+    },
+    {
+      "other_slug": "ba-ii",
+      "label": "たら vs どうしたらいいですか",
+      "summary": "たら alone is if/when. どうしたらいいですか asks what you should do.",
+      "ex_a_ruby": "[駅|えき]に[着|つ]いたら、[連絡|れんらく]してください。",
+      "ex_a_en": "Once you arrive, please contact me.",
+      "ex_b_ruby": "どうしたらいいですか。",
+      "ex_b_en": "What should I do?"
+    },
+    {
+      "other_slug": "tara-dou",
+      "label": "たら vs たらどうですか",
+      "summary": "Bare たら is if/when. たらどうですか turns たら into a suggestion to the listener.",
+      "ex_a_ruby": "[駅|えき]に[着|つ]いたら、[連絡|れんらく]してください。",
+      "ex_a_en": "Once you arrive, please contact me.",
+      "ex_b_ruby": "[医者|いしゃ]に[行|い]ったらどうですか。",
+      "ex_b_en": "Why don't you see a doctor?"
+    },
+    {
+      "other_slug": "baai-wa",
+      "label": "たら vs 場合は",
+      "summary": "たら is the widest everyday if/when. 場合は labels a case, often in instructions.",
+      "ex_a_ruby": "[遅|おく]れたら、[電話|でんわ]してください。",
+      "ex_a_en": "If you're late, please call (たら).",
+      "ex_b_ruby": "[遅|おく]れる[場合|ばあい]は、[電話|でんわ]してください。",
+      "ex_b_en": "If you will be late, please call (場合は)."
     }
   ],
   "examples": [
@@ -265,7 +292,10 @@
     "next": [
       "ba-conditional",
       "nara-conditional",
-      "contrast-conditionals"
+      "contrast-conditionals",
+      "ba-ii",
+      "tara-dou",
+      "baai-wa"
     ]
   },
   "lesson_version": 2
