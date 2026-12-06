@@ -26,12 +26,12 @@
       [
         "Noun",
         "N + の + ようだ",
-        "[学生|がくせい]のようだ / だれもいないようだ"
+        "[学生|がくせい]のようだ / [彼|かれ]の[傘|かさ]のようだ"
       ]
     ],
     "note": "ようだ follows the plain form. Nouns need の (×[学生|がくせい]ようだ / ×[学生|がくせい]だようだ). な-adjectives need な (×[静|しず]かだようだ). Simile [春|はる]のような / [春|はる]のように is OK to notice but not the main job here. This is not ようと[思|おも]う or ようにする."
   },
-  "explanation": "ようだ packages a conjecture grounded in what you observe or sense: wet umbrellas → まだ[雨|あめ]が[降|ふ]っているようだ. あの[人|ひと]は[元気|げんき]なようです。だれもいないようだ。 It is your inference, not a quote from someone else (that is hearsay そうだ). Nouns take の: [学生|がくせい]のようだ. Brief side note: the same よう builds similes — [春|はる]のように[暖|あたた]かい — but that is not the main sense for this lesson. Casual みたい covers much of the same ground; treat みたい as close, not as the target form on this card.",
+  "explanation": "ようだ packages a conjecture grounded in what you observe or sense: wet umbrellas → まだ[雨|あめ]が[降|ふ]っているようだ. あの[人|ひと]は[元気|げんき]なようです。だれもいないようだ。 It is your inference, not a quote from someone else (that is hearsay そうだ). Nouns take の: [学生|がくせい]のようだ / [彼|かれ]の[傘|かさ]のようだ. Brief side note only: the same よう builds similes — [春|はる]のような / [春|はる]のように — but that is not a drilled sense here. Casual みたい covers much of the same ground; treat みたい as close, not as the target form on this card.",
   "senses": [
     {
       "label": "Inference from evidence",
@@ -48,14 +48,14 @@
     {
       "label": "Noun + の + ようだ",
       "body": "Nouns take の before ようだ.",
-      "example_ruby": "だれもいないようだ。",
-      "example_en": "It seems nobody is here."
+      "example_ruby": "これは[彼|かれ]の[傘|かさ]のようだ。",
+      "example_en": "This appears to be his umbrella."
     },
     {
-      "label": "Simile preview (not the main job)",
-      "body": "Noun + のように / のような builds similes. Notice it; do not drill it as the main sense here.",
-      "example_ruby": "[今日|きょう]は[春|はる]のように[暖|あたた]かいですね。",
-      "example_en": "Today is warm just like spring, isn't it?"
+      "label": "Past inference",
+      "body": "Plain past + ようだ / ようです for evidence-based past conjecture.",
+      "example_ruby": "[彼|かれ]はもう[帰|かえ]ったようです。",
+      "example_en": "It seems he has already gone home."
     }
   ],
   "register_context": "ようです is polite/neutral; ようだ is plain and a bit formal or written compared with みたい. Use みたい in casual chat. Evidence-based ようだ fits when you are looking/listening yourself; switch to hearsay そうだ when the information came from someone else.",
@@ -156,14 +156,14 @@
       "note": "polite · past inference"
     },
     {
-      "ruby": "[今日|きょう]は[春|はる]のように[暖|あたた]かいですね。",
-      "english": "Today is warm just like spring, isn't it?",
-      "note": "simile preview · のように"
+      "ruby": "[道|みち]が[濡|ぬ]れている。[夜|よる]、[雨|あめ]が[降|ふ]ったようだ。",
+      "english": "The road is wet. It seems it rained last night.",
+      "note": "casual · past inference"
     },
     {
-      "ruby": "ここは[図書館|としょかん]のように[静|しず]かです。",
-      "english": "It's quiet here like a library.",
-      "note": "simile preview"
+      "ruby": "この[店|みせ]はいつも[人|ひと]が[多|おお]い。[人気|にんき]があるようです。",
+      "english": "This shop always has a lot of people. It seems popular.",
+      "note": "polite · evidence inference"
     },
     {
       "ruby": "その[話|はなし]は[嘘|うそ]のようだ。",

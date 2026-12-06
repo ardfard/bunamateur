@@ -16,7 +16,7 @@
       [
         "い-adjective / clause",
         "plain clause + らしい",
-        "その[話|はなし]は[本当|ほんとう]らしい"
+        "[料理|りょうり]はおいしいらしい"
       ],
       [
         "Noun / な-stem (evidential)",
@@ -166,7 +166,7 @@
       "note": "polite · evidential"
     },
     {
-      "ruby": "[典型的|てんけいてき]な[学生|がくせい]らしい[服装|ふくそう]だ。",
+      "ruby": "いかにも[学生|がくせい]らしい[服装|ふくそう]だ。",
       "english": "That's typically student-like clothing.",
       "note": "typical of · ふくそう"
     }
@@ -189,8 +189,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "[簡単|かんたん]らしい。[学生|がくせい]らしい[問題|もんだい]ばかりらしいよ。",
-      "english": "Apparently it's easy — mostly typical student questions, apparently."
+      "ruby": "[簡単|かんたん]らしいよ。[教科書|きょうかしょ]の[問題|もんだい]ばかりらしい。",
+      "english": "Apparently it's easy — mostly textbook questions, apparently."
     }
   ],
   "checks": [
