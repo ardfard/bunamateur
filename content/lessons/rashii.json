@@ -208,10 +208,10 @@
       "prompt": "その[話|はなし]は（　）。 (apparently… · noun)",
       "options": [
         "本当だらしい",
-        "本当らしい",
-        "本当ならしい"
+        "本当ならしい",
+        "本当らしい"
       ],
-      "answer_idx": 1,
+      "answer_idx": 2,
       "why": "Noun/stem + らしい with no だ. ×だらしい is wrong — use 本当らしい."
     },
     {
@@ -227,21 +227,21 @@
     {
       "prompt": "[明日|あした]は（　）。 (apparently…)",
       "options": [
-        "雨だそうです",
+        "雨だらしい",
         "雨らしい",
         "雨のようだ"
       ],
       "answer_idx": 1,
-      "why": "Cue \"apparently…\" → 雨らしい. そうだ is close hearsay; ようだ is speaker-evidence \"seems\"."
+      "why": "Cue \"apparently…\" → 雨らしい. ×雨だらしい is wrong (nouns take no だ before らしい); 雨のようだ is speaker-evidence \"seems\"."
     },
     {
       "prompt": "あまり（　）ね。 (typical of… · negative)",
       "options": [
-        "男らしくない",
         "男だらしくない",
-        "男ならしいない"
+        "男ならしいない",
+        "男らしくない"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "Typical-of inflects like an い-adj: らしくない."
     }
   ],

@@ -221,11 +221,11 @@
       "options": [
         "降りそうだ",
         "降るようだ",
-        "降るそうだ",
         "降るみたい",
-        "降るらしい"
+        "降るらしい",
+        "降るそうだ"
       ],
-      "answer_idx": 2,
+      "answer_idx": 4,
       "why": "Source によると → hearsay plain + そうだ: 降るそうだ."
     },
     {
@@ -241,26 +241,27 @@
       "why": "Careful speaker evidence → 降っているようです. そうです is hearsay; 降りそう is appearance; らしいです is apparently; ×のようです wrongly inserts の after a verb."
     },
     {
-      "prompt": "[噂|うわさ]では、あの[店|みせ]は[来月|らいげつ][閉|し]まる（　）。 (apparently…)",
+      "prompt": "[噂|うわさ]では、あの[店|みせ]は[来月|らいげつ]（　）。 (apparently…)",
       "options": [
-        "閉まるらしい",
         "閉まりそうだ",
         "閉まるだらしい",
-        "閉まるようだ"
+        "閉まるようだ",
+        "閉まるらしい",
+        "閉まりますらしい"
       ],
-      "answer_idx": 0,
-      "why": "Cue \"apparently…\" / 噂では → 閉まるらしい. 閉まりそうだ is appearance; ×閉まるだらしい is wrong; ようだ is speaker-evidence \"seems\"."
+      "answer_idx": 3,
+      "why": "Cue \"apparently…\" / 噂では → 閉まるらしい. 閉まりそうだ is appearance; ようだ is speaker-evidence \"seems\"; ×閉まるだらしい and ×閉まりますらしい are wrong."
     },
     {
       "prompt": "あのケーキは（　）。 (it looks like… · tasty)",
       "options": [
+        "おいしそうです",
         "おいしいそうです",
         "おいしいようです",
-        "おいしそうです",
         "おいしいらしいです",
         "おいしいみたいです"
       ],
-      "answer_idx": 2,
+      "answer_idx": 0,
       "why": "Visual appearance → drop い: おいしそうです. おいしいそうです is hearsay."
     }
   ],
