@@ -9253,16 +9253,33 @@ mod tests {
 
     #[test]
     fn unit15_kamo_register_pair_almost_right() {
-        // かもしれません ↔ かもしれない via REGISTER_PAIRS (not Correct).
-        let out = grade_seed_card("kamo-shirenai", "かもしれません", "降るかもしれない");
+        // After seed alts drop polite↔plain twins, REGISTER_PAIRS must still AlmostRight.
+        // Force empty alts so this does not depend on content-agent alt lists.
+        let out = grade_answer(
+            "かもしれない",
+            "かもしれません",
+            &[],
+            "polite • might rain",
+            "kamo-shirenai",
+            "。",
+            "午後から雨が降る",
+        );
         match out {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
             other => panic!("expected register AlmostRight, got {other:?}"),
         }
-        let out2 = grade_seed_card("kamo-shirenai", "かもしれません", "かもしれない");
+        let out2 = grade_answer(
+            "かもしれません",
+            "かもしれない",
+            &[],
+            "casual • might",
+            "kamo-shirenai",
+            "。",
+            "彼は今日来ない",
+        );
         match out2 {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
-            other => panic!("expected register AlmostRight for bare かもしれない, got {other:?}"),
+            other => panic!("expected register AlmostRight polite→casual, got {other:?}"),
         }
     }
 

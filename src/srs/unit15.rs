@@ -258,6 +258,7 @@ fn has_kamo_formation_error(s: &str, assembled: &str) -> bool {
     false
 }
 
+#[allow(clippy::collapsible_if)]
 fn has_hearsay_formation_error(s: &str, assembled: &str, before: &str) -> bool {
     if surface_or_assembled_has(s, assembled, "ますそう")
         || s.ends_with("ますそうだ")
@@ -350,6 +351,7 @@ fn has_hearsay_formation_error(s: &str, assembled: &str, before: &str) -> bool {
     false
 }
 
+#[allow(clippy::collapsible_if)]
 fn has_you_da_formation_error(s: &str, assembled: &str, before: &str) -> bool {
     if surface_or_assembled_has(s, assembled, "だよう") {
         return true;
@@ -437,6 +439,7 @@ fn has_rashii_formation_error(s: &str, assembled: &str) -> bool {
     false
 }
 
+#[allow(clippy::collapsible_if)]
 fn has_appearance_stem_evidential_error(
     s: &str,
     assembled: &str,
@@ -485,7 +488,7 @@ fn has_appearance_stem_evidential_error(
         }
     }
 
-    if assembled.contains("りようだ")
+    assembled.contains("りようだ")
         || assembled.contains("りようです")
         || assembled.contains("りみたい")
         || assembled.contains("りらしい")
@@ -496,10 +499,6 @@ fn has_appearance_stem_evidential_error(
         || assembled.contains("べらしい")
         || s.contains("降りそうだです")
         || s.contains("降りようです")
-    {
-        return true;
-    }
-    false
 }
 
 fn has_doubled_desu_error(s: &str, after: &str) -> bool {
@@ -969,7 +968,9 @@ mod tests {
 
         let sou = [n("そうです")];
         assert_formation_hard(&n("そうですです"), &sou, "sou-da-hearsay", "", "");
-        assert_formation_hard(&n("そうです"), &sou, "sou-da-hearsay", "です。", "降る");
+        // Doubled です when the fill already ends with です and jp_after supplies です
+        // (target must not equal the fill — exact targets short-circuit structural).
+        assert_formation_hard(&n("らしいです"), &[n("らしい")], "rashii", "です。", "降る");
     }
 
     #[test]

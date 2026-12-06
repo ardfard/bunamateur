@@ -2996,7 +2996,7 @@ fn rashii_plain_hit(plain_text: &str) -> bool {
     let markers = ["らしかった", "らしいです", "らしいね", "らしく", "らしい"];
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
-        let Some(marker) = markers.iter().find(|m| rest.starts_with(**m)) else {
+        let Some(_marker) = markers.iter().find(|m| rest.starts_with(**m)) else {
             continue;
         };
         // Lexical …ら+しい adjectives (めずらしい / いやらしい / あたらしい…).
