@@ -249,7 +249,7 @@
         "閉まるようだ"
       ],
       "answer_idx": 0,
-      "why": "Cue \"apparently…\" / 噂では → 閉まるらしい. 閉まりそうだ is appearance; ×閉まるだらしい is Incorrect; ようだ is speaker-evidence \"seems\"."
+      "why": "Cue \"apparently…\" / 噂では → 閉まるらしい. 閉まりそうだ is appearance; ×閉まるだらしい is wrong; ようだ is speaker-evidence \"seems\"."
     },
     {
       "prompt": "あのケーキは（　）。 (it looks like… · tasty)",

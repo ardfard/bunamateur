@@ -1,6 +1,6 @@
 {
   "meaning": "かもしれない / かもしれません / かも · might / possibly",
-  "gist": "Plain clause + かもしれない / かもしれません marks uncertain possibility — \"it might…\". Nouns and な-adjectives take NO だ (×[学生|がくせい]だかもしれない Incorrect). Never attach after ます (×[行|い]きますかもしれない) or make ×かもです. Softer than でしょう; not the same job as はずだ.",
+  "gist": "Plain clause + かもしれない / かもしれません marks uncertain possibility — \"it might…\". Nouns and な-adjectives take NO だ (×[学生|がくせい]だかもしれない is wrong). Never attach after ます (×[行|い]きますかもしれない) or make ×かもです. Softer than でしょう; not the same job as はずだ.",
   "formation": {
     "columns": [
       "Host",
@@ -29,7 +29,7 @@
         "もう[着|つ]いたかも"
       ]
     ],
-    "note": "Attach to the plain form only. Nouns and な-adjectives drop だ (×[学生|がくせい]だかもしれない). Polite: かもしれません; plain: かもしれない; casual: かも. ×[行|い]きますかもしれない and ×かもです are Incorrect."
+    "note": "Attach to the plain form only. Nouns and な-adjectives drop だ (×[学生|がくせい]だかもしれない). Polite: かもしれません; plain: かもしれない; casual: かも. Avoid ×[行|い]きますかもしれない and ×かもです."
   },
   "explanation": "かもしれない packages ~50% possibility — a soft \"might,\" not a confident prediction. [今日|きょう]は[雨|あめ]が[降|ふ]るかもしれません。あの[人|ひと]は[学生|がくせい]かもしれない。もう[着|つ]いたかもしれません。 Affirmative, negative, and past plain hosts all work: [来|こ]ないかもしれない / [忘|わす]れたかもしれない. Strength sits below でしょう (more probable) and is a different job from はずだ (logical expectation). Soften politely with かもしれません; among friends, かも is enough.",
   "senses": [
@@ -78,7 +78,7 @@
     {
       "wrong_ruby": "[行|い]くかもです。",
       "right_ruby": "[行|い]くかもしれません。",
-      "why": "×かもです is Incorrect. Polite form is かもしれません; casual short form is bare かも."
+      "why": "×かもです is wrong. Polite form is かもしれません; casual short form is bare かも."
     }
   ],
   "contrasts": [
@@ -193,7 +193,7 @@
         "降るだかもしれません"
       ],
       "answer_idx": 1,
-      "why": "Plain verb + かもしれません. ×降りますかもしれない and ×降るだ… are Incorrect."
+      "why": "Plain verb + かもしれません. Avoid ×降りますかもしれない and ×降るだ…."
     },
     {
       "prompt": "あの[人|ひと]は（　）。 (might · noun)",
@@ -213,7 +213,7 @@
         "着いたかもです"
       ],
       "answer_idx": 0,
-      "why": "Past plain + かもしれません. ×ます…かもしれない and ×かもです are Incorrect."
+      "why": "Past plain + かもしれません. Avoid ×ます…かもしれない and ×かもです."
     },
     {
       "prompt": "[彼|かれ]は[今日|きょう]（　）。 (might not · casual)",

@@ -1,6 +1,6 @@
 {
   "meaning": "らしい · apparently… / typical of…",
-  "gist": "らしい has two jobs. (1) Evidential \"apparently…\": plain + らしい ([帰|かえ]ったらしい / [明日|あした]は[雨|あめ]らしい). Nouns and な-stems take NO だ (×[学生|がくせい]だらしい Incorrect → [学生|がくせい]らしい). (2) Typical-of adjective: [学生|がくせい]らしい[服装|ふくそう], [男|おとこ]らしい — can inflect ([学生|がくせい]らしくない). Hearsay そうだ on this card is a close synonym, not the target.",
+  "gist": "らしい has two jobs. (1) Evidential \"apparently…\": plain + らしい ([帰|かえ]ったらしい / [明日|あした]は[雨|あめ]らしい). Nouns and な-stems take NO だ (×[学生|がくせい]だらしい is wrong → [学生|がくせい]らしい). (2) Typical-of adjective: [学生|がくせい]らしい[服装|ふくそう], [男|おとこ]らしい — can inflect ([学生|がくせい]らしくない). Hearsay そうだ is a close synonym for the evidential sense, but learn らしい for \"apparently…\" / \"typical of…\".",
   "formation": {
     "columns": [
       "Host",
@@ -63,7 +63,7 @@
     {
       "wrong_ruby": "[彼|かれ]は[学生|がくせい]だらしい。",
       "right_ruby": "[彼|かれ]は[学生|がくせい]らしい。",
-      "why": "Nouns and な-stems take NO だ before らしい — ×学生だらしい is Incorrect."
+      "why": "Nouns and な-stems take NO だ before らしい — ×学生だらしい is wrong; use 学生らしい."
     },
     {
       "wrong_ruby": "[田中|たなか]さんは[今日|きょう][休|やす]みますらしいです。",
@@ -202,7 +202,7 @@
         "休んでらしいです"
       ],
       "answer_idx": 1,
-      "why": "Plain + らしいです. ×ますらしい and ×てらしい are Incorrect."
+      "why": "Plain + らしいです. Avoid ×ますらしい and ×てらしい."
     },
     {
       "prompt": "その[話|はなし]は（　）。 (apparently… · noun)",
@@ -212,7 +212,7 @@
         "本当ならしい"
       ],
       "answer_idx": 1,
-      "why": "Noun/stem + らしい with no だ. ×だらしい is Incorrect."
+      "why": "Noun/stem + らしい with no だ. ×だらしい is wrong — use 本当らしい."
     },
     {
       "prompt": "とても（　）[態度|たいど]ですね。 (typical of…)",
@@ -222,7 +222,7 @@
         "学生のらしい"
       ],
       "answer_idx": 0,
-      "why": "Typical-of: 学生らしい態度. ×だらしい / ×のらしい are Incorrect."
+      "why": "Typical-of: 学生らしい態度. Avoid ×だらしい / ×のらしい."
     },
     {
       "prompt": "[明日|あした]は（　）。 (apparently…)",

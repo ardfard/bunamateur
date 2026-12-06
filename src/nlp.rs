@@ -2858,20 +2858,6 @@ fn mitai_host_ok(tokens: &[AnalyzedToken], idx: usize) -> bool {
 
 /// Host-anchored みたい / みたいだ / みたいです. Rejects 見た・見て・見てみた / てみたい.
 fn match_mitai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
-    // Char-safe reject for 見てみた / てみた leftovers (te-miru), independent of tokenization.
-    for (i, _) in plain_text.char_indices() {
-        let rest = &plain_text[i..];
-        if rest.starts_with("見てみた")
-            || rest.starts_with("てみた")
-            || rest.starts_with("でみた")
-            || rest.starts_with("見てみたい")
-            || rest.starts_with("てみたい")
-            || rest.starts_with("でみたい")
-        {
-            // Still allow a later true evidential みたい in the same sentence; only skip this span.
-            continue;
-        }
-    }
     for (idx, tok) in tokens.iter().enumerate() {
         if tok.surface != "みたい" && tok.lemma != "みたい" {
             continue;
@@ -2879,8 +2865,6 @@ fn match_mitai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         if !mitai_host_ok(tokens, idx) {
             continue;
         }
-        // Reject if this みたい is immediately after a te-miru-looking host in plain text.
-        // (Already handled by mitai_host_ok for て/で surfaces.)
         return Some("〈mitai〉".into());
     }
     // Plain-text fallback when みたい is present after an い-adj ending in しい
@@ -2939,6 +2923,8 @@ const LEXICAL_RASHII_SUBSTRING_ADJECTIVES: &[&str] = &[
     "うらやましい",
     "ただしい",
     "すばらしい",
+    "かわいらしい",
+    "わざとらしい",
     "珍しい",
     "新しい",
     "羨ましい",
@@ -2991,17 +2977,25 @@ fn rashii_host_ok_before_text(before: &str) -> bool {
 }
 
 fn rashii_plain_hit(plain_text: &str) -> bool {
-    // Multibyte-safe scan for らしい / らしいです / らしかった / らしく with a host.
-    // Also reject lexical …らしい + です / ね (めずらしいですね).
-    let markers = ["らしかった", "らしいです", "らしいね", "らしく", "らしい"];
+    // Multibyte-safe scan for らしい / らしいです / らしかった / らしく / らしくない with a host.
+    // Inflected markers are probed as dictionary らしい so lexical …ら+しい adjectives
+    // (めずらしく / あたらしかった / すばらしかった) are rejected, not only bare らしい.
+    let markers = [
+        "らしくない",
+        "らしかった",
+        "らしいです",
+        "らしいね",
+        "らしく",
+        "らしい",
+    ];
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
         let Some(_marker) = markers.iter().find(|m| rest.starts_with(**m)) else {
             continue;
         };
-        // Lexical …ら+しい adjectives (めずらしい / いやらしい / あたらしい…).
-        // Applies to bare らしい and to らしいです / らしいね tails on the same stem.
-        if is_lexical_rashii_substring_at(plain_text, i) {
+        // Treat every marker as dictionary らしい for the lexical-adjective check.
+        let dict_probe = format!("{}らしい", &plain_text[..i]);
+        if is_lexical_rashii_substring_at(&dict_probe, i) {
             continue;
         }
         let before = &plain_text[..i];
@@ -3071,6 +3065,71 @@ fn kamo_host_ok_before(before: &str) -> bool {
     before.chars().any(|c| is_kanji(c) || is_kana(c))
 }
 
+/// Bare かも is only evidential when clause-final: EOF, punctuation, or
+/// sentence-final particle start (ね / よ / な / けど).
+fn kamo_clause_final_after(after: &str) -> bool {
+    if after.is_empty() {
+        return true;
+    }
+    if after.starts_with('。')
+        || after.starts_with('！')
+        || after.starts_with('？')
+        || after.starts_with('!')
+        || after.starts_with('?')
+        || after.starts_with('、')
+    {
+        return true;
+    }
+    after.starts_with('ね')
+        || after.starts_with('よ')
+        || after.starts_with('な')
+        || after.starts_with("けど")
+}
+
+/// Plain host for bare かも: verb / i-adj / noun / na-adj-looking.
+/// Rejects particle か alone and conjunction しかも (host ending in し).
+fn kamo_bare_host_ok(before: &str) -> bool {
+    let before = before.trim_end_matches(|c: char| {
+        matches!(c, '。' | '、' | '！' | '？' | '!' | '?' | ' ' | '\u{3000}')
+    });
+    if before.is_empty() || before == "か" {
+        return false;
+    }
+    // し + かも = しかも (conjunction), not evidential.
+    if before.ends_with('し') {
+        return false;
+    }
+    if !before.chars().any(|c| is_kanji(c) || is_kana(c)) {
+        return false;
+    }
+    if before.ends_with("ない")
+        || before.ends_with("たい")
+        || before.ends_with("だ")
+        || before.ends_with("です")
+    {
+        return true;
+    }
+    let Some(last) = before.chars().last() else {
+        return false;
+    };
+    // Verb dictionary / i-adj / past-looking endings.
+    if matches!(
+        last,
+        'る' | 'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'い' | 'た' | 'ん'
+    ) {
+        return true;
+    }
+    // Particle-looking tails are not plain hosts.
+    if matches!(
+        last,
+        'は' | 'が' | 'を' | 'に' | 'で' | 'と' | 'へ' | 'も' | 'や' | 'の' | 'ね' | 'よ'
+    ) {
+        return false;
+    }
+    // Noun / na-adj-looking content (本当, 学生, 静か…).
+    before.chars().any(is_kanji) || is_na_adjective_dict(before) || before.chars().count() >= 2
+}
+
 fn is_nanimo_kamo_before(before: &str) -> bool {
     before.ends_with("なにも")
         || before.ends_with("何も")
@@ -3103,13 +3162,16 @@ fn match_kamo_shirenai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Str
             }
             continue;
         }
-        if rest.starts_with("かも") {
+        if let Some(after) = rest.strip_prefix("かも") {
             // Skip the かも prefix inside かもしれない / かもしれません (handled above).
-            if rest.starts_with("かもしれない") || rest.starts_with("かもしれません") {
+            if after.starts_with("しれない") || after.starts_with("しれません") {
                 continue;
             }
             let before = &plain_text[..i];
-            if !kamo_host_ok_before(before) || is_nanimo_kamo_before(before) {
+            if !kamo_clause_final_after(after) {
+                continue;
+            }
+            if !kamo_bare_host_ok(before) || is_nanimo_kamo_before(before) {
                 continue;
             }
             return Some("〈kamo-shirenai〉".into());
@@ -15908,6 +15970,8 @@ mod tests {
             "雨が降るかもしれない。",
             "本当かもしれません。",
             "彼は来ないかも。",
+            "雨が降るかもね。",
+            "本当かもよ。",
             "😀雨が降るかもしれない。",
             "😀本当かも。",
         ] {
@@ -15919,6 +15983,11 @@ mod tests {
             "😀知れない。",
             "かも。",
             "なにもかも。",
+            // Bare かも must not fire inside nouns / conjunctions / mid-clause.
+            "かもめ。",
+            "しかも。",
+            "誰かもう。",
+            "ばかもの。",
             "てよかった。",
             "行けばいい。",
         ] {
@@ -16007,6 +16076,9 @@ mod tests {
             "明日は雪が降るらしいです。",
             "彼は学生らしい。",
             "おいしいらしいよ。",
+            "学生らしい",
+            "降るらしい",
+            "雪が降るらしいです",
             "😀彼は学生らしい。",
             "😀明日は雪が降るらしいです。",
         ] {
@@ -16020,11 +16092,18 @@ mod tests {
             "正しい答え。",
             "楽しい。",
             "嬉しい。",
-            // Kana lexical …ら+しい must not tag (substring らしい).
+            // Kana lexical …ら+しい must not tag (substring らしい), including inflected.
             "めずらしい本。",
             "あたらしい車。",
             "めずらしいですね。",
+            "めずらしく雪が降った。",
+            "あたらしかった。",
+            "すばらしかった。",
+            "いやらしい人だ。",
+            "めずらしいですね",
             "いやらしい。",
+            "かわいらしい。",
+            "わざとらしい。",
             "😀めずらしい本。",
             "😀あたらしい車。",
             "😀めずらしいですね",

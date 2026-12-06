@@ -1,6 +1,6 @@
 {
   "meaning": "ようだ / ようです · it seems / appears that (speaker evidence)",
-  "gist": "Plain clause + ようだ / ようです marks inference from evidence you notice — \"(from what I can see…) it seems…\". な-adjectives take な ([静|しず]かなようだ). Nouns take の ([学生|がくせい]のようだ). ×[学生|がくせい]ようだ / ×[学生|がくせい]だようだ / ×[静|しず]かだようだ Incorrect. Casual near-match: みたい. Simile のような / のように is only a brief side note here.",
+  "gist": "Plain clause + ようだ / ようです marks inference from evidence you notice — \"(from what I can see…) it seems…\". な-adjectives take な ([静|しず]かなようだ). Nouns take の ([学生|がくせい]のようだ). Do not say ×[学生|がくせい]ようだ / ×[学生|がくせい]だようだ / ×[静|しず]かだようだ. Casual near-match: みたい. Simile のような / のように is only a brief side note here.",
   "formation": {
     "columns": [
       "Host",
@@ -31,7 +31,7 @@
     ],
     "note": "ようだ follows the plain form. Nouns need の (×[学生|がくせい]ようだ / ×[学生|がくせい]だようだ). な-adjectives need な (×[静|しず]かだようだ). Simile [春|はる]のような / [春|はる]のように is OK to notice but not the main job here. This is not ようと[思|おも]う or ようにする."
   },
-  "explanation": "ようだ packages a conjecture grounded in what you observe or sense: wet umbrellas → まだ[雨|あめ]が[降|ふ]っているようだ. あの[人|ひと]は[元気|げんき]なようです。だれもいないようだ。 It is your inference, not a quote from someone else (that is hearsay そうだ). Nouns take の: [学生|がくせい]のようだ / [彼|かれ]の[傘|かさ]のようだ. Brief side note only: the same よう builds similes — [春|はる]のような / [春|はる]のように — but that is not a drilled sense here. Casual みたい covers much of the same ground; treat みたい as close, not as the target form on this card.",
+  "explanation": "ようだ packages a conjecture grounded in what you observe or sense: wet umbrellas → まだ[雨|あめ]が[降|ふ]っているようだ. あの[人|ひと]は[元気|げんき]なようです。だれもいないようだ。 It is your inference, not a quote from someone else (that is hearsay そうだ). Nouns take の: [学生|がくせい]のようだ / [彼|かれ]の[傘|かさ]のようだ. Brief side note only: the same よう builds similes — [春|はる]のような / [春|はる]のように — but that is not the main job here. Casual みたい covers much of the same ground; in formal writing, prefer ようだ.",
   "senses": [
     {
       "label": "Inference from evidence",
@@ -94,7 +94,7 @@
     {
       "other_slug": "mitai",
       "label": "ようだ vs みたい",
-      "summary": "Same core \"seems\" job; みたい is the casual conversational counterpart. On this card, prefer ようだ.",
+      "summary": "Same core \"seems\" job; みたい is the casual conversational counterpart. In formal writing, prefer ようだ.",
       "ex_a_ruby": "[彼|かれ]は[風邪|かぜ]をひいたようだ。",
       "ex_a_en": "It seems he caught a cold (neutral / slightly formal).",
       "ex_b_ruby": "[彼|かれ]は[風邪|かぜ]をひいたみたいだ。",
@@ -212,7 +212,7 @@
         "元気ようです"
       ],
       "answer_idx": 1,
-      "why": "な-adj + な + ようだ. ×元気だようだ and ×元気ようだ are Incorrect."
+      "why": "な-adj + な + ようだ. Avoid ×元気だようだ and ×元気ようだ."
     },
     {
       "prompt": "これは[彼|かれ]の[傘|かさ]（　）。 (from what I can see… · noun)",
@@ -222,7 +222,7 @@
         "のようだ"
       ],
       "answer_idx": 2,
-      "why": "Noun + の + ようだ. Missing の or using だ is Incorrect."
+      "why": "Noun + の + ようだ. Do not drop の or use だ — ×ようだ / ×だようだ are wrong; use のようだ."
     },
     {
       "prompt": "だれも（　）。 (from what I can see…)",
@@ -232,7 +232,7 @@
         "いないだようだ"
       ],
       "answer_idx": 0,
-      "why": "Plain negative + ようだ. ×ますようだ and ×だようだ are Incorrect."
+      "why": "Plain negative + ようだ. Avoid ×ますようだ and ×だようだ."
     },
     {
       "prompt": "まだ[雨|あめ]が（　）。 (from what I can see…)",

@@ -471,11 +471,9 @@ pub(super) const REGISTER_PAIRS: &[(&str, &str)] = &[
     ("はずがありません", "はずがない"),
     ("そうです", "そうだ"),
     ("ようです", "ようだ"),
-    // Unit 15 evidentials
-    ("みたいです", "みたいだ"),
-    ("みたいです", "みたい"),
-    ("みたいだ", "みたい"),
-    ("らしいです", "らしい"),
+    // Unit 15 evidentials: みたいです↔みたいだ↔みたい and らしいです↔らしい
+    // are slug-gated in unit15.rs (REGISTER_PAIRS suffix swap leaked into lexical
+    // 〜しい adjectives, e.g. あたらしいです ↔ あたらしい).
     ("かもしれません", "かも"),
     ("かもしれない", "かも"),
     ("べきです", "べきだ"),
@@ -8944,7 +8942,7 @@ mod tests {
                 "{answer} must stay Correct"
             );
         }
-        // Hearsay cards are untouched.
+        // Hearsay cards keep polite↔plain alts (Ardin: cross-register alts stay).
         assert_seed_correct("sou-da-hearsay", "そうです", &["そうです", "そうだ"]);
     }
 
@@ -9280,6 +9278,49 @@ mod tests {
         match out2 {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
             other => panic!("expected register AlmostRight polite→casual, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn unit15_rashii_mitai_register_not_global_leak() {
+        // Critical: non-Unit-15 新しい card must not AlmostRight via らしいです↔らしい suffix.
+        assert_eq!(
+            grade_answer(
+                "あたらしいです",
+                "あたらしい",
+                &["新しい".into()],
+                "i-adjective",
+                "i-adjective",
+                "時計を買います。",
+                "私は",
+            ),
+            GradeOutcome::Incorrect,
+            "あたらしいです must not register-match via removed らしいです pair"
+        );
+        // Unit 15 empty-alts still get slug-gated register for らしい / みたい.
+        match grade_answer(
+            "らしいです",
+            "らしい",
+            &[],
+            "apparently…",
+            "rashii",
+            "。",
+            "降る",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected Unit 15 らしい register, got {other:?}"),
+        }
+        match grade_answer(
+            "みたい",
+            "みたいです",
+            &[],
+            "colloquial polite",
+            "mitai",
+            "。",
+            "降っている",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected Unit 15 みたい register, got {other:?}"),
         }
     }
 

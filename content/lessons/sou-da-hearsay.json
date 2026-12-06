@@ -1,6 +1,6 @@
 {
   "meaning": "そうだ / そうです · I heard that… / they say… (hearsay)",
-  "gist": "Full plain form + そうだ / そうです reports secondhand information (I heard…). Nouns and な-adjectives NEED だ: [学生|がくせい]だそうです. Keep the final い on い-adjectives: おいしいそうです = (I heard…); おいしそうだ = (it looks like…). ×[学生|がくせい]そうです, ×[行|い]きますそうだ, ×[来|き]てそうだ Incorrect. そうですね as a backchannel is not this pattern.",
+  "gist": "Full plain form + そうだ / そうです reports secondhand information (I heard…). Nouns and な-adjectives NEED だ: [学生|がくせい]だそうです. Keep the final い on い-adjectives: おいしいそうです = (I heard…); おいしそうだ = (it looks like…). Do not say ×[学生|がくせい]そうです, ×[行|い]きますそうだ, or ×[来|き]てそうだ. そうですね as a backchannel is not this pattern.",
   "formation": {
     "columns": [
       "Host",
@@ -29,7 +29,7 @@
         "[来|こ]ないそうです / [難|むずか]しくなかったそうです"
       ]
     ],
-    "note": "Hearsay attaches to the FULL plain form. Appearance そう attaches to the stem: おいしそうだ \"(it looks like…) tasty\" vs おいしいそうだ \"(I heard…) it's tasty\"; [降|ふ]りそう \"about to rain\" vs [降|ふ]るそうだ \"(I heard…) it will rain\". Nouns need だ. ×[行|い]きますそうだ / ×[来|き]てそうだ Incorrect."
+    "note": "Hearsay attaches to the FULL plain form. Appearance そう attaches to the stem: おいしそうだ \"(it looks like…) tasty\" vs おいしいそうだ \"(I heard…) it's tasty\"; [降|ふ]りそう \"about to rain\" vs [降|ふ]るそうだ \"(I heard…) it will rain\". Nouns need だ. Avoid ×[行|い]きますそうだ / ×[来|き]てそうだ."
   },
   "explanation": "[伝聞|でんぶん]のそうだ reports what you heard from news, a friend, or another source — not your own sensory guess. [天気予報|てんきよほう]によると[明日|あした]は[晴|は]れるそうです。[田中|たなか]さんは[来月|らいげつ][結婚|けっこん]するそうです。あの[店|みせ]は[安|やす]いそうです。 The host stays plain: [結婚|けっこん]するそうだ / [選手|せんしゅ]だそうだ. Biggest trap: stem + そうだ is appearance ([降|ふ]りそうだ \"(it looks like…) rain\"), while plain + そうだ is hearsay ([降|ふ]るそうだ \"(I heard…) rain\"). そうですね as agreement/backchannel is a different そう.",
   "senses": [
@@ -73,7 +73,7 @@
     {
       "wrong_ruby": "[雨|あめ]が[降|ふ]ってそうだ。",
       "right_ruby": "[雨|あめ]が[降|ふ]るそうだ。",
-      "why": "×来てそうだ / ×降ってそうだ style attachment is Incorrect for hearsay. Use full plain 降るそうだ."
+      "why": "Do not use ×来てそうだ / ×降ってそうだ style attachment for hearsay. Use full plain 降るそうだ."
     },
     {
       "wrong_ruby": "あの[店|みせ]のラーメンはとてもおいしそうです。（Meaning: I heard that shop's ramen is delicious.）",
@@ -212,7 +212,7 @@
         "るそうです"
       ],
       "answer_idx": 2,
-      "why": "Source によると → hearsay: dictionary 降るそうです. 降りそう is appearance; ×降るだそうだ is Incorrect."
+      "why": "Source によると → hearsay: dictionary 降るそうです. 降りそう is appearance; avoid ×降るだそうだ."
     },
     {
       "prompt": "[彼|かれ]は[元|もと]プロ[選手|せんしゅ]（　）。 (I heard…)",
@@ -222,7 +222,7 @@
         "のそうだ"
       ],
       "answer_idx": 0,
-      "why": "Noun hearsay needs だ: 選手だそうだ. Bare ×選手そうだ is Incorrect."
+      "why": "Noun hearsay needs だ: 選手だそうだ. Bare ×選手そうだ is wrong."
     },
     {
       "prompt": "[田中|たなか]さんは[来月|らいげつ]（　）。 (I heard…)",
@@ -232,7 +232,7 @@
         "結婚してそうだ"
       ],
       "answer_idx": 1,
-      "why": "Plain するそうだ. ×しますそうだ and ×してそうだ are Incorrect."
+      "why": "Plain するそうだ. Avoid ×しますそうだ and ×してそうだ."
     },
     {
       "prompt": "あの[店|みせ]は（　）。 (I heard… · い-adj)",
@@ -242,7 +242,7 @@
         "安いそうです"
       ],
       "answer_idx": 2,
-      "why": "Keep い for hearsay: 安いそうです. 安そう is appearance; ×安いだそうだ is Incorrect."
+      "why": "Keep い for hearsay: 安いそうです. 安そう is appearance; avoid ×安いだそうだ."
     }
   ],
   "related": {

@@ -237,6 +237,40 @@ fn looks_like_masu_stem_host(host: &str) -> bool {
     })
 }
 
+/// Plain clause hosts where both みたい and ようだ attach without の/な.
+fn looks_like_plain_clause_host(host: &str) -> bool {
+    if host.is_empty() {
+        return false;
+    }
+    looks_like_plain_verb_host(host)
+        || looks_like_i_adj_host(host)
+        || host.ends_with("ない")
+        || host.ends_with("ている")
+        || host.ends_with("てる")
+        || host.ends_with('た')
+        || (host.ends_with('だ')
+            && !host.ends_with("そうだ")
+            && !host.ends_with("ようだ")
+            && !host.ends_with("みたいだ"))
+}
+
+fn looks_like_noun_no_host(host: &str) -> bool {
+    host.ends_with('の')
+}
+
+fn looks_like_na_stem_host(host: &str) -> bool {
+    host.ends_with('な')
+}
+
+/// Bare noun / な-adj stem (no trailing の/な) — みたい OK, ようだ needs の/な.
+fn looks_like_bare_noun_or_na_stem_host(host: &str) -> bool {
+    !(host.is_empty()
+        || looks_like_noun_no_host(host)
+        || looks_like_na_stem_host(host)
+        || looks_like_plain_clause_host(host)
+        || looks_like_masu_stem_host(host))
+}
+
 // ---------------------------------------------------------------------------
 // Structural Incorrect
 // ---------------------------------------------------------------------------
@@ -276,6 +310,16 @@ fn has_hearsay_formation_error(s: &str, assembled: &str, before: &str) -> bool {
         return true;
     }
     if (s == "そうだ" || s == "そうです") && (before.ends_with('て') || before.ends_with('で')) {
+        return true;
+    }
+    // Noun/na-stem host + short hearsay blank (needs だそうだ). jp_after may block
+    // assembled.strip_suffix, so gate on before directly.
+    if (s == "そうだ"
+        || s == "そうです"
+        || matches_exact_or_emoji_prefix(s, "そうです")
+        || matches_exact_or_emoji_prefix(s, "そうだ"))
+        && looks_like_bare_noun_or_na_stem_host(before)
+    {
         return true;
     }
 
@@ -389,6 +433,17 @@ fn has_you_da_formation_error(s: &str, assembled: &str, before: &str) -> bool {
         return true;
     }
 
+    // Bare noun/na-stem in jp_before + short よう* without の/な in the fill
+    // (jp_after may block assembled.strip_suffix — gate on before directly).
+    let you_short = matches!(s, "ようだ" | "ようです" | "よう" | "ようだった")
+        || matches_exact_or_emoji_prefix(s, "ようです")
+        || matches_exact_or_emoji_prefix(s, "ようだ")
+        || matches_exact_or_emoji_prefix(s, "よう");
+    if you_short && !s.contains('の') && !s.contains('な') && looks_like_bare_noun_or_na_stem_host(before)
+    {
+        return true;
+    }
+
     for ending in ["ようです", "ようだ", "ようだった"] {
         let host_opt = s
             .strip_suffix(ending)
@@ -414,10 +469,19 @@ fn has_you_da_formation_error(s: &str, assembled: &str, before: &str) -> bool {
     false
 }
 
-fn has_mitai_formation_error(s: &str, assembled: &str) -> bool {
-    surface_or_assembled_has(s, assembled, "のみたい")
+fn has_mitai_formation_error(s: &str, assembled: &str, before: &str) -> bool {
+    if surface_or_assembled_has(s, assembled, "のみたい")
         || surface_or_assembled_has(s, assembled, "なみたい")
         || surface_or_assembled_has(s, assembled, "だみたい")
+    {
+        return true;
+    }
+    // Short blank after の/な host assembles to ×のみたい / ×なみたい.
+    let mitai_short = matches!(s, "みたい" | "みたいだ" | "みたいです")
+        || matches_exact_or_emoji_prefix(s, "みたいです")
+        || matches_exact_or_emoji_prefix(s, "みたいだ")
+        || matches_exact_or_emoji_prefix(s, "みたい");
+    mitai_short && (before.ends_with('の') || before.ends_with('な'))
 }
 
 fn has_rashii_formation_error(s: &str, assembled: &str) -> bool {
@@ -502,7 +566,8 @@ fn has_appearance_stem_evidential_error(
 }
 
 fn has_doubled_desu_error(s: &str, after: &str) -> bool {
-    after.starts_with("です") && s.ends_with("です")
+    // jp_after です after a です fill, or full-form ×らしいですです / ×そうですです.
+    (after.starts_with("です") && s.ends_with("です")) || s.contains("ですです")
 }
 
 fn has_you_ni_after_noun_error(s: &str, before: &str, after: &str) -> bool {
@@ -521,44 +586,6 @@ fn has_you_ni_after_noun_error(s: &str, before: &str, after: &str) -> bool {
         return false;
     }
     !before.is_empty()
-}
-
-fn has_listed_full_form_error(s: &str, assembled: &str) -> bool {
-    const FULL_BAD: &[&str] = &[
-        "学生だかもしれない",
-        "行きますかもしれない",
-        "かもです",
-        "行きますそうだ",
-        "学生そうです",
-        "来てそうだ",
-        "学生ようだ",
-        "学生だようだ",
-        "静かだようだ",
-        "学生のみたい",
-        "静かなみたい",
-        "学生だみたい",
-        "学生だらしい",
-        "学生のみたいだ",
-        "静かなみたいだ",
-        "降っているだそうだ",
-        "字ようだ",
-        "帰ったのようです",
-        "降りそうだです",
-        "降りようです",
-        "らしいですです",
-        "そうですです",
-    ];
-    for b in FULL_BAD {
-        if matches_exact_or_emoji_prefix(s, b)
-            || s == *b
-            || matches_exact_or_emoji_prefix(assembled, b)
-            || assembled == *b
-            || assembled.ends_with(b)
-        {
-            return true;
-        }
-    }
-    false
 }
 
 /// Ungated cross-pattern formation detector. Used by near-miss (bail) and structural Incorrect.
@@ -582,7 +609,7 @@ fn is_any_evidential_formation_error(
     if has_you_da_formation_error(s, assembled, &before) {
         return true;
     }
-    if has_mitai_formation_error(s, assembled) {
+    if has_mitai_formation_error(s, assembled, &before) {
         return true;
     }
     if has_rashii_formation_error(s, assembled) {
@@ -595,9 +622,6 @@ fn is_any_evidential_formation_error(
         return true;
     }
     if has_you_ni_after_noun_error(s, &before, &after) {
-        return true;
-    }
-    if has_listed_full_form_error(s, assembled) {
         return true;
     }
     false
@@ -687,25 +711,67 @@ fn try_kamo_register(norm_in: &str, targets: &[String]) -> Option<(String, &'sta
     None
 }
 
-fn try_you_mitai_near_miss(
-    norm_in: &str,
-    targets: &[String],
-    grammar_slug: &str,
-) -> Option<(String, &'static str)> {
-    let s = strip_decorative_prefix(norm_in);
-    let mitai_like = s == "みたい"
+fn is_mitai_like_form(s: &str) -> bool {
+    s == "みたい"
         || s == "みたいだ"
         || s == "みたいです"
         || s.ends_with("みたい")
         || s.ends_with("みたいだ")
-        || s.ends_with("みたいです");
-    let you_like = s == "ようだ"
+        || s.ends_with("みたいです")
+}
+
+fn is_you_like_form(s: &str) -> bool {
+    s == "ようだ"
         || s == "ようです"
         || s == "よう"
         || s.ends_with("ようだ")
-        || s.ends_with("ようです");
+        || s.ends_with("ようです")
+}
+
+fn you_form_supplies_no_na(s: &str) -> bool {
+    !s.contains('の') && !s.contains('な')
+}
+
+fn try_you_mitai_near_miss(
+    norm_in: &str,
+    targets: &[String],
+    grammar_slug: &str,
+    jp_before: &str,
+) -> Option<(String, &'static str)> {
+    let s = strip_decorative_prefix(norm_in);
+    let before = plain_jp_context(jp_before);
+    let mitai_like = is_mitai_like_form(s);
+    let you_like = is_you_like_form(s);
+
+    // ×のみたい / ×なみたい — structural, never synonym.
+    if mitai_like && (looks_like_noun_no_host(&before) || looks_like_na_stem_host(&before)) {
+        return None;
+    }
+    // Bare noun/na-stem + よう without の/な in the fill — Incorrect, not synonym.
+    if you_like
+        && you_form_supplies_no_na(s)
+        && looks_like_bare_noun_or_na_stem_host(&before)
+    {
+        return None;
+    }
+    // Verb/i-adj host + のよう… — Incorrect (formation also catches).
+    if you_like
+        && (s.starts_with('の') || s.contains("のよう"))
+        && looks_like_plain_clause_host(&before)
+    {
+        return None;
+    }
+
+    // Synonym only when the swapped form is grammatical with the shown host.
+    let mitai_grammatical =
+        looks_like_plain_clause_host(&before) || looks_like_bare_noun_or_na_stem_host(&before);
+    let you_grammatical =
+        looks_like_plain_clause_host(&before) || looks_like_noun_no_host(&before);
 
     if (grammar_slug == "you-da" || card_has_you_da(targets)) && mitai_like {
+        if !mitai_grammatical {
+            return None;
+        }
         return Some((
             "みたい is the casual twin of ようだ. This card is teaching ようだ / ようです."
                 .into(),
@@ -713,16 +779,20 @@ fn try_you_mitai_near_miss(
         ));
     }
     if (grammar_slug == "mitai" || card_has_mitai(targets)) && you_like {
+        if !you_grammatical {
+            return None;
+        }
         return Some((
             "ようだ is more formal. This card is teaching casual みたい."
                 .into(),
             "synonym",
         ));
     }
-    // Register: みたい on a ようです card (you-da polite target)
+    // Register-flavoured cross: みたい on a ようです card (verb/clause host only).
     if card_has_you_da(targets)
         && targets.iter().any(|t| t.contains("ようです"))
         && (s == "みたい" || s == "みたいです" || s == "みたいだ")
+        && mitai_grammatical
     {
         return Some((
             "みたいです is casual; this card wants ようです."
@@ -733,12 +803,38 @@ fn try_you_mitai_near_miss(
     None
 }
 
+fn hearsay_host_allows_sou_synonym(before: &str, s: &str) -> bool {
+    looks_like_plain_verb_host(before)
+        || looks_like_i_adj_host(before)
+        || before.ends_with("ない")
+        || before.ends_with("ている")
+        || before.ends_with("てる")
+        || before.ends_with('た')
+        // Noun/na: hearsay needs だそうだ supplied in the fill.
+        || s.starts_with("だそう")
+        || s.contains("だそうだ")
+        || s.contains("だそうです")
+}
+
 fn try_rashii_sou_synonym(
     norm_in: &str,
     targets: &[String],
     grammar_slug: &str,
+    hint: &str,
+    jp_before: &str,
+    jp_after: &str,
 ) -> Option<(String, &'static str)> {
+    // "Typical of" らしい is lexical/typical, not hearsay — never offer そうだ synonym.
+    if hint.contains("typical of") {
+        return None;
+    }
     let s = strip_decorative_prefix(norm_in);
+    let before = plain_jp_context(jp_before);
+    let after = plain_jp_context(jp_after);
+    if has_doubled_desu_error(s, &after) {
+        return None;
+    }
+
     let hearsay_like = is_hearsay_sou_form(s) || s == "そうだ" || s == "そうです";
     let rashii_like = s == "らしい"
         || s == "らしいです"
@@ -746,6 +842,9 @@ fn try_rashii_sou_synonym(
         || s.ends_with("らしいです");
 
     if (grammar_slug == "rashii" || card_has_rashii(targets)) && hearsay_like {
+        if !hearsay_host_allows_sou_synonym(&before, s) {
+            return None;
+        }
         return Some((
             "そうだ also means hearsay. This card is teaching らしい."
                 .into(),
@@ -790,22 +889,105 @@ fn try_appearance_on_hearsay(
     None
 }
 
+fn contrast_ending_grammatical_after(before: &str, s: &str, after: &str) -> bool {
+    if has_doubled_desu_error(s, after) {
+        return false;
+    }
+    // Masu-stem / i-adj stem (い dropped): only appearance そう is grammatical.
+    if looks_like_masu_stem_host(before) {
+        return s == "そう" || matches_exact_or_emoji_prefix(s, "そう");
+    }
+    if looks_like_plain_clause_host(before) {
+        // Plain clause: hearsay そうだ, ようだ, らしい, みたい — not bare stem そう.
+        return matches!(
+            s,
+            "そうだ"
+                | "そうです"
+                | "ようだ"
+                | "ようです"
+                | "よう"
+                | "らしい"
+                | "らしいです"
+                | "みたい"
+                | "みたいだ"
+                | "みたいです"
+        ) || matches_exact_or_emoji_prefix(s, "そうです")
+            || matches_exact_or_emoji_prefix(s, "そうだ")
+            || matches_exact_or_emoji_prefix(s, "ようです")
+            || matches_exact_or_emoji_prefix(s, "ようだ")
+            || matches_exact_or_emoji_prefix(s, "らしいです")
+            || matches_exact_or_emoji_prefix(s, "らしい")
+            || matches_exact_or_emoji_prefix(s, "みたいです")
+            || matches_exact_or_emoji_prefix(s, "みたいだ")
+            || matches_exact_or_emoji_prefix(s, "みたい");
+    }
+    if looks_like_noun_no_host(before) {
+        return matches!(s, "ようだ" | "ようです" | "よう")
+            || matches_exact_or_emoji_prefix(s, "ようです")
+            || matches_exact_or_emoji_prefix(s, "ようだ");
+    }
+    if looks_like_bare_noun_or_na_stem_host(before) {
+        return matches!(
+            s,
+            "らしい"
+                | "らしいです"
+                | "みたい"
+                | "みたいだ"
+                | "みたいです"
+                | "だそうだ"
+                | "だそうです"
+        ) || matches_exact_or_emoji_prefix(s, "らしいです")
+            || matches_exact_or_emoji_prefix(s, "らしい")
+            || matches_exact_or_emoji_prefix(s, "みたいです")
+            || matches_exact_or_emoji_prefix(s, "みたいだ")
+            || matches_exact_or_emoji_prefix(s, "みたい")
+            || matches_exact_or_emoji_prefix(s, "だそうです")
+            || matches_exact_or_emoji_prefix(s, "だそうだ");
+    }
+    // Unknown host: do not invent a cue near-miss.
+    false
+}
+
 fn try_contrast_evidential_near_miss(
     norm_in: &str,
     targets: &[String],
     grammar_slug: &str,
+    jp_before: &str,
+    jp_after: &str,
 ) -> Option<(String, &'static str)> {
     if grammar_slug != "contrast-evidential" {
         return None;
     }
     let s = strip_decorative_prefix(norm_in);
+    let before = plain_jp_context(jp_before);
+    let after = plain_jp_context(jp_after);
     let target_joined = targets.join("/");
     // Wrong evidential ending among the contrast set.
-    let endings = ["そうだ", "そうです", "ようだ", "ようです", "らしい", "らしいです", "みたい", "みたいだ", "みたいです", "そう"];
-    if !endings.iter().any(|e| s == *e || matches_exact_or_emoji_prefix(s, e)) {
+    let endings = [
+        "そうだ",
+        "そうです",
+        "ようだ",
+        "ようです",
+        "らしい",
+        "らしいです",
+        "みたい",
+        "みたいだ",
+        "みたいです",
+        "そう",
+    ];
+    if !endings
+        .iter()
+        .any(|e| s == *e || matches_exact_or_emoji_prefix(s, e))
+    {
         return None;
     }
-    if targets.iter().any(|t| t == s || matches_exact_or_emoji_prefix(s, t)) {
+    if targets
+        .iter()
+        .any(|t| t == s || matches_exact_or_emoji_prefix(s, t))
+    {
+        return None;
+    }
+    if !contrast_ending_grammatical_after(&before, s, &after) {
         return None;
     }
     // If input is a different cue's ending, synonym near-miss.
@@ -817,11 +999,51 @@ fn try_contrast_evidential_near_miss(
     ))
 }
 
+/// Slug-gated polite↔plain for らしい / みたい (removed from global REGISTER_PAIRS).
+fn try_unit15_evidential_register(
+    norm_in: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    let s = strip_decorative_prefix(norm_in);
+    const MITAI_PAIRS: &[(&str, &str)] = &[
+        ("みたいです", "みたいだ"),
+        ("みたいです", "みたい"),
+        ("みたいだ", "みたい"),
+    ];
+    const RASHII_PAIRS: &[(&str, &str)] = &[("らしいです", "らしい")];
+
+    let hit = |pairs: &[(&str, &str)]| -> Option<bool> {
+        for &(a, b) in pairs {
+            if (s == a || matches_exact_or_emoji_prefix(s, a))
+                && targets.iter().any(|t| t == b)
+            {
+                return Some(true);
+            }
+            if (s == b || matches_exact_or_emoji_prefix(s, b))
+                && targets.iter().any(|t| t == a)
+            {
+                return Some(false);
+            }
+        }
+        None
+    };
+
+    if let Some(user_was_polite) = hit(MITAI_PAIRS).or_else(|| hit(RASHII_PAIRS)) {
+        let msg = if user_was_polite {
+            "Almost! Right grammar, wrong register — try the casual / plain form."
+        } else {
+            "Almost! Right grammar, wrong register — try the polite (〜ます / 〜です) form."
+        };
+        return Some((msg.into(), "register"));
+    }
+    None
+}
+
 /// Unit 15 near-misses → `(hint, category)`. Runs before structural Incorrect.
 pub(super) fn try_unit15_near_miss(
     norm_in: &str,
     targets: &[String],
-    _hint: &str,
+    hint: &str,
     grammar_slug: &str,
     jp_after: &str,
     jp_before: &str,
@@ -834,7 +1056,7 @@ pub(super) fn try_unit15_near_miss(
     if is_any_evidential_formation_error(&assembled, norm_in, jp_before, jp_after) {
         return None;
     }
-    if is_unit15_structural_error(norm_in, targets, _hint, grammar_slug, jp_after, jp_before)
+    if is_unit15_structural_error(norm_in, targets, hint, grammar_slug, jp_after, jp_before)
     {
         return None;
     }
@@ -844,16 +1066,23 @@ pub(super) fn try_unit15_near_miss(
     if let Some(r) = try_kamo_register(norm_in, targets) {
         return Some(r);
     }
-    if let Some(r) = try_you_mitai_near_miss(norm_in, targets, grammar_slug) {
+    if let Some(r) = try_unit15_evidential_register(norm_in, targets) {
         return Some(r);
     }
-    if let Some(r) = try_rashii_sou_synonym(norm_in, targets, grammar_slug) {
+    if let Some(r) = try_you_mitai_near_miss(norm_in, targets, grammar_slug, jp_before) {
+        return Some(r);
+    }
+    if let Some(r) =
+        try_rashii_sou_synonym(norm_in, targets, grammar_slug, hint, jp_before, jp_after)
+    {
         return Some(r);
     }
     if let Some(r) = try_appearance_on_hearsay(norm_in, targets, grammar_slug) {
         return Some(r);
     }
-    if let Some(r) = try_contrast_evidential_near_miss(norm_in, targets, grammar_slug) {
+    if let Some(r) =
+        try_contrast_evidential_near_miss(norm_in, targets, grammar_slug, jp_before, jp_after)
+    {
         return Some(r);
     }
     None
@@ -1176,20 +1405,42 @@ mod tests {
         assert_eq!(cat2, "register");
         assert!(h2.contains("かも"));
 
+        // Well-formed verb host: みたい ↔ ようだ synonym.
         let you = [n("ようです")];
-        let (_h3, cat3) =
-            try_unit15_near_miss(&n("みたい"), &you, "", "you-da", "", "").expect("みたい synonym");
+        let (_h3, cat3) = try_unit15_near_miss(
+            &n("みたい"),
+            &you,
+            "",
+            "you-da",
+            "。",
+            "降っている",
+        )
+        .expect("みたい synonym after verb");
         assert_eq!(cat3, "synonym");
 
         let mitai = [n("みたいだ")];
-        let (h4, cat4) =
-            try_unit15_near_miss(&n("ようだ"), &mitai, "", "mitai", "", "").expect("ようだ synonym");
+        let (h4, cat4) = try_unit15_near_miss(
+            &n("ようだ"),
+            &mitai,
+            "",
+            "mitai",
+            "。",
+            "降っている",
+        )
+        .expect("ようだ synonym after verb");
         assert_eq!(cat4, "synonym");
         assert!(h4.contains("みたい"));
 
         let rashii = [n("らしい")];
-        let (h5, cat5) = try_unit15_near_miss(&n("そうだ"), &rashii, "", "rashii", "", "")
-            .expect("そうだ synonym on rashii");
+        let (h5, cat5) = try_unit15_near_miss(
+            &n("そうだ"),
+            &rashii,
+            "apparently… • rain",
+            "rashii",
+            "。",
+            "降る",
+        )
+        .expect("そうだ synonym on rashii after verb");
         assert_eq!(cat5, "synonym");
         assert!(h5.contains("らしい"));
 
@@ -1211,6 +1462,79 @@ mod tests {
             try_unit15_near_miss(&n("😀でしょう"), &kamo, "", "kamo-shirenai", "", "")
                 .expect("emoji でしょう");
         assert!(h7.contains("かもしれない"));
+
+        // Slug-gated らしい / みたい register (alts empty).
+        let (h_reg, cat_reg) =
+            try_unit15_near_miss(&n("らしいです"), &[n("らしい")], "", "rashii", "。", "降る")
+                .expect("らしいです register");
+        assert_eq!(cat_reg, "register");
+        assert!(h_reg.contains("register") || h_reg.contains("polite") || h_reg.contains("casual"));
+        let (_, cat_m) = try_unit15_near_miss(
+            &n("みたい"),
+            &[n("みたいです")],
+            "",
+            "mitai",
+            "。",
+            "降っている",
+        )
+        .expect("みたい register");
+        assert_eq!(cat_m, "register");
+    }
+
+    #[test]
+    fn unit15_ardin_host_gated_near_miss_probes() {
+        let you = [n("ようだ"), n("ようです")];
+        // 傘の + みたい → structural Incorrect (×のみたい)
+        assert_formation_hard(&n("みたい"), &you, "you-da", "。", "傘の");
+        // 元気な + みたいです → Incorrect
+        assert_formation_hard(&n("みたいです"), &you, "you-da", "。", "元気な");
+
+        let mitai = [n("みたい"), n("みたいだ"), n("みたいです")];
+        // 子供の字 + ようだ → Incorrect (bare noun + よう)
+        assert_formation_hard(&n("ようだ"), &mitai, "mitai", "ね。", "子供の字");
+        // 春 + よう (jp_after に…) → Incorrect
+        assert_formation_hard(&n("よう"), &mitai, "mitai", "に暖かいね。", "春");
+        // 降っている + のようです → Incorrect
+        assert_formation_hard(&n("のようです"), &mitai, "mitai", "。", "降っている");
+
+        let rashii = [n("らしい"), n("らしいです")];
+        // typical-of hint + そうだ → no synonym
+        assert!(
+            try_unit15_near_miss(
+                &n("そうだ"),
+                &rashii,
+                "typical of • student-like clothing",
+                "rashii",
+                "。",
+                "とても学生",
+            )
+            .is_none(),
+            "typical-of must not offer hearsay synonym"
+        );
+        // May still be structural when assembled is malformed; either way not AlmostRight.
+        // 本当 + そうだ → Incorrect (noun hearsay needs だそうだ)
+        assert_formation_hard(&n("そうだ"), &rashii, "rashii", "よ。", "本当");
+        // 降る + そうです with jp_after です → Incorrect (doubled です)
+        assert_formation_hard(&n("そうです"), &rashii, "rashii", "です。", "降る");
+
+        let contrast = [n("そう")];
+        // Stem host: other evidentials are Incorrect, not cue near-miss.
+        for bad in ["らしい", "みたい", "ようだ", "みたいです", "ようです"] {
+            assert_formation_hard(
+                &n(bad),
+                &contrast,
+                "contrast-evidential",
+                "です。",
+                "降り",
+            );
+        }
+        assert_formation_hard(
+            &n("らしい"),
+            &contrast,
+            "contrast-evidential",
+            "です。",
+            "おいし",
+        );
     }
 
     #[test]
