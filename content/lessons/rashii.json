@@ -158,7 +158,7 @@
     {
       "ruby": "[噂|うわさ]では、あの[店|みせ]は[閉|し]まるらしい。",
       "english": "Rumor has it that shop is going to close.",
-      "note": "噂では · evidential"
+      "note": "うわさでは · evidential"
     },
     {
       "ruby": "[評判|ひょうばん]によると、[料理|りょうり]はおいしいらしいです。",
@@ -168,7 +168,7 @@
     {
       "ruby": "[典型的|てんけいてき]な[学生|がくせい]らしい[服装|ふくそう]だ。",
       "english": "That's typically student-like clothing.",
-      "note": "typical of · 服装"
+      "note": "typical of · ふくそう"
     }
   ],
   "dialogue": [

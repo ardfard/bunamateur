@@ -2839,7 +2839,7 @@ fn is_lexical_shii_adjective_prefix(before: &str) -> bool {
     // Common stems where しい (not らしい) is the adjective ending.
     const STEMS: &[&str] = &[
         "珍", "新", "羨ま", "正し", "楽し", "嬉し", "悲し", "厳し", "優し", "美し", "詳", "著",
-        "面白", "美味し", "怖", "酷", "凄", "眩", "騒が", "懐か", "痒", "恥ずかし",
+        "面白", "美味し", "怖", "酷", "凄", "眩", "騒が", "懐か", "痒", "恥ずかし", "めずら",
     ];
     for stem in STEMS {
         if before.ends_with(stem) {
@@ -2847,6 +2847,46 @@ fn is_lexical_shii_adjective_prefix(before: &str) -> bool {
         }
     }
     is_i_adjective_dict_form(&format!("{before}しい"))
+}
+
+/// Lexical i-adjectives whose kana (or kanji) form embeds the substring らしい
+/// (…ら + しい). Not in every embed path for 珍しい, so keep an explicit list.
+const LEXICAL_RASHII_SUBSTRING_ADJECTIVES: &[&str] = &[
+    "めずらしい",
+    "あたらしい",
+    "珍しい",
+    "新しい",
+];
+
+/// True when the らしい starting at `rashii_start` is the …ら+しい tail of a
+/// lexical i-adjective (めずらしい / あたらしい), not evidential らしい.
+fn is_lexical_rashii_substring_at(plain_text: &str, rashii_start: usize) -> bool {
+    let Some(adj_end) = plain_text
+        .get(rashii_start..)
+        .and_then(|rest| {
+            if rest.starts_with("らしい") {
+                Some(rashii_start + "らしい".len())
+            } else {
+                None
+            }
+        })
+    else {
+        return false;
+    };
+    let head = &plain_text[..adj_end];
+    for word in LEXICAL_RASHII_SUBSTRING_ADJECTIVES {
+        if head.ends_with(word) {
+            return true;
+        }
+    }
+    // Any lexicon i-adj ending exactly at adj_end (covers あたらしい via reading).
+    for (i, _) in head.char_indices() {
+        let candidate = &head[i..];
+        if is_i_adjective_dict_form(candidate) {
+            return true;
+        }
+    }
+    false
 }
 
 fn rashii_host_ok_before_text(before: &str) -> bool {
@@ -2867,7 +2907,11 @@ fn rashii_plain_hit(plain_text: &str) -> bool {
     let markers = ["らしかった", "らしいです", "らしく", "らしい"];
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
-        if !markers.iter().any(|m| rest.starts_with(*m)) {
+        let Some(marker) = markers.iter().find(|m| rest.starts_with(**m)) else {
+            continue;
+        };
+        // Bare らしい inside lexical …らしい adjectives (めずらしい / あたらしい).
+        if *marker == "らしい" && is_lexical_rashii_substring_at(plain_text, i) {
             continue;
         }
         let before = &plain_text[..i];
@@ -15870,6 +15914,11 @@ mod tests {
             "正しい答え。",
             "楽しい。",
             "嬉しい。",
+            // Kana lexical …ら+しい must not tag (substring らしい).
+            "めずらしい本。",
+            "あたらしい車。",
+            "😀めずらしい本。",
+            "😀あたらしい車。",
             "😀珍しい本。",
             "😀新しい車。",
             "らしい。",
