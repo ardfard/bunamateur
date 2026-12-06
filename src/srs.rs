@@ -12437,5 +12437,101 @@ mod tests {
             ),
             GradeOutcome::Correct { .. }
         ));
+        assert!(matches!(
+            grade_answer(
+                "行ったらどうでしょう",
+                "行ったらどうですか",
+                &[],
+                "suggestion",
+                "tara-dou",
+                "",
+                "医者に",
+            ),
+            GradeOutcome::Correct { .. }
+        ));
+
+        // ---- Round 4 teacher P1 probes ----
+        // P1-F: keep た vs だ when accepting ending variants
+        for (input, primary, before) in [
+            ("たらどうですか", "だらどうですか", "休ん"),
+            ("たらいかがですか", "だらどうですか", "休ん"),
+            ("たらどうでしょうか", "だらどうですか", "休ん"),
+            ("たらどうですか", "だらどうですか", "飲ん"),
+            ("たらいかがですか", "だらどうですか", "飲ん"),
+            ("だらどうですか", "たらどうですか", "行っ"),
+            ("だらいかがですか", "たらどうですか", "行っ"),
+            ("だらどうですか", "たらどうですか", "相談し"),
+            ("だらいかがですか", "たらどうですか", "相談し"),
+            ("行っだらどうですか", "行ったらどうですか", "医者に"),
+            ("休んたらどうですか", "休んだらどうですか", ""),
+            ("休んたらいかがですか", "休んだらどうですか", ""),
+            ("休んたらどう", "だらどうですか", "休ん"),
+            ("行っだらどう", "たらどうですか", "行っ"),
+        ] {
+            assert_eq!(
+                grade_answer(input, primary, &[], "suggestion", "tara-dou", "", before),
+                GradeOutcome::Incorrect,
+                "P1-F {before}+{input} vs {primary} must be Incorrect"
+            );
+        }
+        // Voicing-correct endings still Correct
+        assert!(matches!(
+            grade_answer(
+                "だらどうですか",
+                "だらどうですか",
+                &[],
+                "suggestion",
+                "tara-dou",
+                "",
+                "休ん",
+            ),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer(
+                "たらどうですか",
+                "たらどうですか",
+                &[],
+                "suggestion",
+                "tara-dou",
+                "",
+                "行っ",
+            ),
+            GradeOutcome::Correct { .. }
+        ));
+
+        // P1-G: ×たらどうです (no か) Incorrect again
+        for (input, primary, before) in [
+            ("たらどうです", "たらどうですか", "行っ"),
+            ("たらいかがです", "たらどうですか", "行っ"),
+            ("だらどうです", "だらどうですか", "休ん"),
+            ("だらいかがです", "だらどうですか", "休ん"),
+            ("行ったらどうです", "行ったらどうですか", "医者に"),
+            ("休んだらどうです", "休んだらどうですか", ""),
+        ] {
+            assert_eq!(
+                grade_answer(input, primary, &[], "suggestion", "tara-dou", "", before),
+                GradeOutcome::Incorrect,
+                "P1-G {input} must be Incorrect"
+            );
+        }
+
+        // P2: といいなあ / たらいいでしょう → register
+        match grade_answer("といいなあ", "といいですね", &[], "hope", "to-ii", "", "晴れる") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("といいなあ: {other:?}"),
+        }
+        match grade_answer(
+            "たらいいでしょう",
+            "たらいいですか",
+            &[],
+            "advice",
+            "ba-ii",
+            "",
+            "どうし",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("たらいいでしょう: {other:?}"),
+        }
     }
 }

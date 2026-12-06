@@ -2106,6 +2106,22 @@ fn looks_like_tara_ii_advice(s: &str) -> bool {
 
 /// Part 2 hard-Incorrect formation (dict/masu leftovers, wrong の, adj host slips).
 fn is_part2_formation_error(norm_in: &str, targets: &[String], jp_before: &str) -> bool {
+    // ×たらどうです / ×たらいかがです (dropped か) — lesson formation, not register (P1-G).
+    if targets_want_tara_dou(targets) {
+        let raw = strip_decorative_prefix(norm_in);
+        if is_incomplete_polite_tara_dou(raw) {
+            return true;
+        }
+        let before = plain_jp_before(jp_before);
+        if !before.is_empty() && is_incomplete_polite_tara_dou(&format!("{before}{raw}")) {
+            return true;
+        }
+        // Wrong た/だ voicing against the card (×休んたらどうですか / ×行っだらどうですか) — P1-F.
+        if tara_dou_voicing_mismatch(raw, targets, &before) {
+            return true;
+        }
+    }
+
     let s = strip_decorative_prefix(strip_question_tail(norm_in));
     let before_host = plain_jp_before(jp_before);
     // Doubled onbin blank fills on tara hosts: 行っ+ったら / 飲ん+んだら.
@@ -2292,48 +2308,106 @@ fn is_part2_formation_error(norm_in: &str, targets: &[String], jp_before: &str) 
     false
 }
 
-fn strip_tara_dou_family(s: &str) -> Option<&str> {
-    // Callers may already have stripped trailing か via strip_question_tail, so accept
-    // both ですか/でしょうか and their です/でしょう stems.
+/// Strip a tara-dou family ending, keeping た vs だ. Returns `(host, is_da)`.
+/// Includes たらどうです stems so targets remain comparable after `strip_question_tail`
+/// turns ですか→です. Callers must reject raw incomplete polite inputs separately (P1-G).
+fn strip_tara_dou_family(s: &str) -> Option<(&str, bool)> {
     let s = strip_question_tail(s);
-    s.strip_suffix("たらどうでしょうか")
-        .or_else(|| s.strip_suffix("だらどうでしょうか"))
-        .or_else(|| s.strip_suffix("たらどうでしょう"))
-        .or_else(|| s.strip_suffix("だらどうでしょう"))
-        .or_else(|| s.strip_suffix("たらいかがですか"))
-        .or_else(|| s.strip_suffix("だらいかがですか"))
-        .or_else(|| s.strip_suffix("たらいかがです"))
-        .or_else(|| s.strip_suffix("だらいかがです"))
-        .or_else(|| s.strip_suffix("たらどうですか"))
-        .or_else(|| s.strip_suffix("だらどうですか"))
-        .or_else(|| s.strip_suffix("たらどうです"))
-        .or_else(|| s.strip_suffix("だらどうです"))
-        .or_else(|| s.strip_suffix("たらどうかな"))
-        .or_else(|| s.strip_suffix("だらどうかな"))
-        .or_else(|| s.strip_suffix("たらどう"))
-        .or_else(|| s.strip_suffix("だらどう"))
+    // Longer suffixes first.
+    for (suf, is_da) in [
+        ("だらどうでしょうか", true),
+        ("たらどうでしょうか", false),
+        ("だらどうでしょう", true),
+        ("たらどうでしょう", false),
+        ("だらいかがですか", true),
+        ("たらいかがですか", false),
+        ("だらいかがです", true),
+        ("たらいかがです", false),
+        ("だらどうですか", true),
+        ("たらどうですか", false),
+        ("だらどうです", true),
+        ("たらどうです", false),
+        ("だらどうかな", true),
+        ("たらどうかな", false),
+        ("だらどう", true),
+        ("たらどう", false),
+    ] {
+        if let Some(h) = s.strip_suffix(suf) {
+            return Some((h, is_da));
+        }
+    }
+    None
 }
 
-/// Endings that are Correct alts of たらどうですか (not casual register).
-/// After `strip_question_tail`: ですか→です, でしょうか→でしょう.
-fn is_tara_dou_correct_grade_ending(s: &str) -> bool {
-    let s = strip_question_tail(s);
+/// ×たらどうです / ×たらいかがです (polite ask missing か) — not Correct, not register.
+fn is_incomplete_polite_tara_dou(s: &str) -> bool {
     s.ends_with("たらどうです")
         || s.ends_with("だらどうです")
         || s.ends_with("たらいかがです")
         || s.ends_with("だらいかがです")
-        || s.ends_with("たらどうでしょう")
-        || s.ends_with("だらどうでしょう")
 }
 
-/// Full-form 行ったらいかがですか / 行ったらどうでしょうか match the same host as
-/// 行ったらどうですか → Correct (same rule as short-blank seed alts).
+/// Correct-grade endings only (P1-C / P1-G). Keeps trailing か on ですか / いかがですか.
+/// Allows でしょう without か (Ardin). Rejects ×たらどうです / ×たらいかがです.
+/// Returns `(host, is_da)`. Does **not** call `strip_question_tail`.
+fn strip_tara_dou_correct_ending(s: &str) -> Option<(&str, bool)> {
+    for (suf, is_da) in [
+        ("だらどうでしょうか", true),
+        ("たらどうでしょうか", false),
+        ("だらどうでしょう", true),
+        ("たらどうでしょう", false),
+        ("だらいかがですか", true),
+        ("たらいかがですか", false),
+        ("だらどうですか", true),
+        ("たらどうですか", false),
+    ] {
+        if let Some(h) = s.strip_suffix(suf) {
+            return Some((h, is_da));
+        }
+    }
+    None
+}
+
+/// ×休んたらどうですか / ×行っだらどうですか — た/だ voicing must match the card (P1-F).
+fn tara_dou_voicing_mismatch(raw: &str, targets: &[String], before: &str) -> bool {
+    let mut forms = vec![raw.to_string()];
+    if !before.is_empty() {
+        forms.push(format!("{before}{raw}"));
+    }
+    for form in &forms {
+        let Some((uh, in_da)) = strip_tara_dou_correct_ending(form).or_else(|| {
+            strip_tara_dou_family(strip_question_tail(form))
+        }) else {
+            continue;
+        };
+        for t in targets {
+            let Some((th, t_da)) = strip_tara_dou_correct_ending(t)
+                .or_else(|| strip_tara_dou_family(t))
+            else {
+                continue;
+            };
+            if in_da == t_da {
+                continue;
+            }
+            // Hosts align (short blank both empty; full form same stem; short fill + jp_before).
+            if uh == th
+                || (th.is_empty() && (uh.is_empty() || (!before.is_empty() && uh == before)))
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Full-form 行ったらいかがですか / 行ったらどうでしょうか match the same host + た/だ
+/// as 行ったらどうですか → Correct (same rule as short-blank seed alts).
 /// Decorative emoji prefixes stay out of Correct (multibyte junk contract).
 pub(super) fn tara_dou_correct_ending_variant(
     norm_in: &str,
     targets: &[String],
 ) -> Option<String> {
-    let s = strip_question_tail(norm_in);
+    let s = norm_in;
     // Reject emoji/punct-prefixed junk — do not strip_decorative_prefix here.
     if s.chars()
         .next()
@@ -2341,18 +2415,15 @@ pub(super) fn tara_dou_correct_ending_variant(
     {
         return None;
     }
-    if !is_tara_dou_correct_grade_ending(s) {
-        return None;
-    }
-    let uh = strip_tara_dou_family(s)?;
+    let (uh, in_da) = strip_tara_dou_correct_ending(s)?;
     for t in targets {
-        let tt = strip_question_tail(t);
-        if !is_tara_dou_target(tt) {
+        if !is_tara_dou_target(t) && !is_tara_dou_target(strip_question_tail(t)) {
             continue;
         }
-        if let Some(th) = strip_tara_dou_family(tt)
-            && uh == th
-        {
+        let Some((th, t_da)) = strip_tara_dou_correct_ending(t) else {
+            continue;
+        };
+        if uh == th && in_da == t_da {
             return Some(t.clone());
         }
     }
@@ -2360,61 +2431,44 @@ pub(super) fn tara_dou_correct_ending_variant(
 }
 
 fn is_tara_dou_register_variant(s: &str, targets: &[String]) -> bool {
-    let raw = strip_question_tail(s);
-    let s = strip_decorative_prefix(raw);
-    let had_decorative_prefix = s != raw;
+    // Strip decorative prefix for suffix fills; catch ×たらどうです before か-stripping (P1-G).
+    let raw_in = strip_decorative_prefix(s);
+    if is_incomplete_polite_tara_dou(raw_in) {
+        return false;
+    }
+    let s = strip_question_tail(raw_in);
     // Accepted primary/alt forms (incl. たらいかがですか seed alts) are Correct, not register.
     if targets
         .iter()
-        .any(|t| strip_question_tail(t) == s || matches_exact_or_emoji_prefix(raw, strip_question_tail(t)))
+        .any(|t| strip_question_tail(t) == s || matches_exact_or_emoji_prefix(raw_in, strip_question_tail(t)))
     {
         return false;
     }
-    // Correct-grade endings with a matching host are Correct upstream (non-decor only).
-    // Emoji-prefixed いかが/でしょうか must not become register either (junk contract).
-    if is_tara_dou_correct_grade_ending(s) {
-        if had_decorative_prefix {
-            return false;
-        }
-        if let Some(uh) = strip_tara_dou_family(s) {
-            for t in targets {
-                let tt = strip_question_tail(t);
-                if let Some(th) = strip_tara_dou_family(tt)
-                    && uh == th
-                {
-                    return false;
-                }
+    // Correct-grade endings with matching host+voicing are Correct upstream.
+    if let Some((uh, in_da)) = strip_tara_dou_correct_ending(raw_in) {
+        for t in targets {
+            if let Some((th, t_da)) = strip_tara_dou_correct_ending(t)
+                && uh == th
+                && in_da == t_da
+            {
+                return false;
             }
         }
     }
-    // After strip_question_tail, ですか→です and でしょうか→でしょう.
-    // Bare casual / かな stay register; いかが/でしょうか with unmatched host also register.
-    if matches!(
-        s,
-        "たらどう"
-            | "だらどう"
-            | "たらどうです"
-            | "だらどうです"
-            | "たらどうでしょう"
-            | "だらどうでしょう"
-            | "たらいかがです"
-            | "だらいかがです"
-            | "たらどうかな"
-            | "だらどうかな"
-    ) {
-        // Decorative + correct-grade already returned false above; bare たらどう still registers.
-        if had_decorative_prefix && is_tara_dou_correct_grade_ending(s) {
-            return false;
-        }
-        return true;
+    // Casual / かな — require matching た/だ against the card (P1-F).
+    if matches!(s, "たらどう" | "だらどう" | "たらどうかな" | "だらどうかな") {
+        let in_da = s.starts_with('だ');
+        return targets
+            .iter()
+            .any(|t| strip_tara_dou_family(t).is_some_and(|(_, t_da)| t_da == in_da));
     }
-    let Some(uh) = strip_tara_dou_family(s) else {
+    let Some((uh, in_da)) = strip_tara_dou_family(s) else {
         return false;
     };
     for t in targets {
-        let tt = strip_question_tail(t);
-        if let Some(th) = strip_tara_dou_family(tt)
+        if let Some((th, t_da)) = strip_tara_dou_family(t)
             && uh == th
+            && in_da == t_da
         {
             return true;
         }
@@ -2440,6 +2494,10 @@ fn normalize_part2_ii_register_core(s: &str) -> Option<String> {
             s = r.to_string();
             continue;
         }
+        if let Some(r) = s.strip_suffix("でしょう") {
+            s = r.to_string();
+            continue;
+        }
         if let Some(r) = s.strip_suffix("です") {
             s = r.to_string();
             continue;
@@ -2458,6 +2516,12 @@ fn normalize_part2_ii_register_core(s: &str) -> Option<String> {
         }
         if let Some(r) = s.strip_suffix('ね')
             && (r.ends_with("いい") || r.ends_with("です"))
+        {
+            s = r.to_string();
+            continue;
+        }
+        if let Some(r) = s.strip_suffix("なあ")
+            && r.ends_with("いい")
         {
             s = r.to_string();
             continue;
@@ -2526,12 +2590,13 @@ fn try_part2_contrast_near_miss(
 ) -> Option<(String, &'static str)> {
     let s = strip_decorative_prefix(strip_question_tail(norm_in));
 
-    // たらどう polite / casual / keigo register (lesson teaches casual たらどう？).
+    // たらどう polite / casual register (lesson teaches casual たらどう？).
+    // Pass raw norm_in so P1-G can tell たらどうですか from ×たらどうです before か-strip.
     if (targets_want_tara_dou(targets) || grammar_slug == "tara-dou")
-        && is_tara_dou_register_variant(s, targets)
+        && is_tara_dou_register_variant(norm_in, targets)
     {
         return Some((
-            "Almost! Right suggestion — casual たらどう / でしょうか / いかがですか are register variants of たらどうですか."
+            "Almost! Right suggestion — casual たらどう / かな are register variants of たらどうですか."
                 .into(),
             "register",
         ));
