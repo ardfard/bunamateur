@@ -13,7 +13,9 @@ use unit13::{is_unit13_structural_error, try_unit13_near_miss};
 mod unit14;
 use unit14::{is_unit14_structural_error, try_unit14_near_miss};
 mod unit15;
-use unit15::{is_unit15_structural_error, try_unit15_near_miss};
+use unit15::{
+    is_unit15_structural_error, try_unit15_emoji_exact_correct, try_unit15_near_miss,
+};
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
 pub const MAX_NEAR_MISS_RETRIES: u32 = 2;
@@ -4186,6 +4188,10 @@ pub fn grade_answer(
     }
 
     // 0a5. Unit 15 evidentials (かも / そうだ hearsay / ようだ / みたい / らしい).
+    // Emoji-prefixed exact targets → Correct before near-miss / typo paths.
+    if let Some(matched) = try_unit15_emoji_exact_correct(&norm_in, &targets, grammar_slug) {
+        return GradeOutcome::Correct { matched };
+    }
     if let Some((hint, category)) =
         try_unit15_near_miss(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before)
     {
@@ -9230,6 +9236,62 @@ mod tests {
                 ..
             }
         ));
+    }
+
+
+    #[test]
+    fn unit15_emoji_prefixed_exact_is_correct() {
+        assert!(matches!(
+            grade_seed_card("sou-da-hearsay", "そうです", "😀そうです"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_seed_card("sou-da-hearsay", "そうだ", "😀そうだ"),
+            GradeOutcome::Correct { .. }
+        ));
+    }
+
+    #[test]
+    fn unit15_kamo_register_pair_almost_right() {
+        // かもしれません ↔ かもしれない via REGISTER_PAIRS (not Correct).
+        let out = grade_seed_card("kamo-shirenai", "かもしれません", "降るかもしれない");
+        match out {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected register AlmostRight, got {other:?}"),
+        }
+        let out2 = grade_seed_card("kamo-shirenai", "かもしれません", "かもしれない");
+        match out2 {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected register AlmostRight for bare かもしれない, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn unit15_cross_pattern_grades_incorrect() {
+        assert_eq!(
+            grade_answer(
+                "だらしい",
+                "そうだ",
+                &["そうです".into()],
+                "hearsay",
+                "sou-da-hearsay",
+                "。",
+                "選手だ",
+            ),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_answer(
+                "😀だらしい",
+                "そうだ",
+                &["そうです".into()],
+                "hearsay",
+                "sou-da-hearsay",
+                "。",
+                "選手だ",
+            ),
+            GradeOutcome::Incorrect
+        );
     }
 
     #[test]

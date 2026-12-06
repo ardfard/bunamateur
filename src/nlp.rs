@@ -2730,6 +2730,25 @@ fn you_spans(tokens: &[AnalyzedToken]) -> Vec<(usize, usize)> {
     spans
 }
 
+fn reconstructed_before_surface(tokens: &[AnalyzedToken], idx: usize) -> String {
+    tokens[..idx].iter().map(|t| t.surface.as_str()).collect()
+}
+
+fn looks_like_shii_i_adj_host_surface(surface: &str) -> bool {
+    // Tokenizer may shatter おかしい → お|か|し|い; accept lemma/surface ending in しい / い
+    // when the reconstructed host looks like an i-adj.
+    if surface.ends_with("しい") || surface.ends_with("い") {
+        if is_i_adjective_dict_form(surface) {
+            return true;
+        }
+        // Common 〜しい adjectives even when not in lexicon under this exact surface.
+        if surface.ends_with("しい") && surface.chars().count() >= 3 {
+            return true;
+        }
+    }
+    false
+}
+
 fn you_da_host_ok(tokens: &[AnalyzedToken], you_start: usize) -> bool {
     if you_start == 0 {
         return false;
@@ -2754,7 +2773,13 @@ fn you_da_host_ok(tokens: &[AnalyzedToken], you_start: usize) -> bool {
             || is_na_adjective_dict(&tokens[you_start - 2].surface);
     }
     // Verb / い-adj plain (including ている / past / negative surfaces).
-    matches!(prev.pos.as_str(), "verb" | "i-adj")
+    if matches!(prev.pos.as_str(), "verb" | "i-adj") {
+        return true;
+    }
+    // Shattered い-adj host ending in しい / い (おかしいようです).
+    let before = reconstructed_before_surface(tokens, you_start);
+    looks_like_shii_i_adj_host_surface(&before)
+        || looks_like_shii_i_adj_host_surface(&prev.surface)
 }
 
 fn you_da_continuation_forbidden(tokens: &[AnalyzedToken], after_you: usize) -> bool {
@@ -2773,7 +2798,7 @@ fn you_da_continuation_forbidden(tokens: &[AnalyzedToken], after_you: usize) -> 
 }
 
 /// Host-anchored ようだ / ようです / ようだった. Rejects purpose ように, ようと思う, ようになる.
-fn match_you_da(tokens: &[AnalyzedToken], _plain_text: &str) -> Option<String> {
+fn match_you_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     // Reject sentences whose only よう-like hit is the expression ように (purpose / simile path
     // that is not predicative ようだ). のようになり is covered by the expression token too.
     for (start, end) in you_spans(tokens) {
@@ -2784,6 +2809,27 @@ fn match_you_da(tokens: &[AnalyzedToken], _plain_text: &str) -> Option<String> {
             continue;
         }
         return Some("〈you-da〉".into());
+    }
+    // Plain-text fallback for shattered い-adj + ようです (おかしいようです).
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let ending = if rest.starts_with("ようです") {
+            "ようです"
+        } else if rest.starts_with("ようだった") {
+            "ようだった"
+        } else if rest.starts_with("ようだ") {
+            "ようだ"
+        } else {
+            continue;
+        };
+        let before = &plain_text[..i];
+        let after = &plain_text[i + ending.len()..];
+        if after.starts_with('に') || after.starts_with('と') {
+            continue;
+        }
+        if looks_like_shii_i_adj_host_surface(before) {
+            return Some("〈you-da〉".into());
+        }
     }
     None
 }
@@ -2797,11 +2843,17 @@ fn mitai_host_ok(tokens: &[AnalyzedToken], idx: usize) -> bool {
     if prev.surface.ends_with('て') || prev.surface.ends_with('で') {
         return false;
     }
-    // ×見た / ×見て alone never produce auxiliary みたい; still require a real host POS.
-    matches!(
+    if matches!(
         prev.pos.as_str(),
         "verb" | "i-adj" | "noun" | "pronoun" | "na-adj"
-    )
+    ) {
+        return true;
+    }
+    // Shattered い-adj host (おかしい → …|い) before みたい.
+    let before = reconstructed_before_surface(tokens, idx);
+    looks_like_shii_i_adj_host_surface(&before)
+        || looks_like_shii_i_adj_host_surface(&prev.surface)
+        || (prev.surface == "い" && looks_like_shii_i_adj_host_surface(&before))
 }
 
 /// Host-anchored みたい / みたいだ / みたいです. Rejects 見た・見て・見てみた / てみたい.
@@ -2831,15 +2883,44 @@ fn match_mitai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         // (Already handled by mitai_host_ok for て/で surfaces.)
         return Some("〈mitai〉".into());
     }
+    // Plain-text fallback when みたい is present after an い-adj ending in しい
+    // (tokenizer may shatter おかしい so token POS never becomes i-adj).
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        if !(rest.starts_with("みたいです")
+            || rest.starts_with("みたいだ")
+            || rest.starts_with("みたい"))
+        {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if before.ends_with('て') || before.ends_with('で') {
+            continue;
+        }
+        if looks_like_shii_i_adj_host_surface(before)
+            || before.chars().any(|c| is_kanji(c) || is_kana(c))
+                && (before.ends_with('い')
+                    || before.ends_with('る')
+                    || before.ends_with('た')
+                    || before.ends_with("ない"))
+        {
+            // Require a contentful host (not bare みたい).
+            if before.chars().any(|c| is_kanji(c) || is_kana(c)) {
+                return Some("〈mitai〉".into());
+            }
+        }
+    }
     None
 }
 
 /// True when `before` + しい is a lexical i-adjective (珍しい, 新しい, …), not evidential らしい.
 fn is_lexical_shii_adjective_prefix(before: &str) -> bool {
     // Common stems where しい (not らしい) is the adjective ending.
+    // Include kana stems (めずら / いやら / あたら / うらやま / ただ / すば).
     const STEMS: &[&str] = &[
         "珍", "新", "羨ま", "正し", "楽し", "嬉し", "悲し", "厳し", "優し", "美し", "詳", "著",
-        "面白", "美味し", "怖", "酷", "凄", "眩", "騒が", "懐か", "痒", "恥ずかし", "めずら",
+        "面白", "美味し", "怖", "酷", "凄", "眩", "騒が", "懐か", "痒", "恥ずかし",
+        "めずら", "いやら", "あたら", "うらやま", "ただ", "すば",
     ];
     for stem in STEMS {
         if before.ends_with(stem) {
@@ -2854,8 +2935,15 @@ fn is_lexical_shii_adjective_prefix(before: &str) -> bool {
 const LEXICAL_RASHII_SUBSTRING_ADJECTIVES: &[&str] = &[
     "めずらしい",
     "あたらしい",
+    "いやらしい",
+    "うらやましい",
+    "ただしい",
+    "すばらしい",
     "珍しい",
     "新しい",
+    "羨ましい",
+    "正しい",
+    "素晴らしい",
 ];
 
 /// True when the らしい starting at `rashii_start` is the …ら+しい tail of a
@@ -2904,14 +2992,16 @@ fn rashii_host_ok_before_text(before: &str) -> bool {
 
 fn rashii_plain_hit(plain_text: &str) -> bool {
     // Multibyte-safe scan for らしい / らしいです / らしかった / らしく with a host.
-    let markers = ["らしかった", "らしいです", "らしく", "らしい"];
+    // Also reject lexical …らしい + です / ね (めずらしいですね).
+    let markers = ["らしかった", "らしいです", "らしいね", "らしく", "らしい"];
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
         let Some(marker) = markers.iter().find(|m| rest.starts_with(**m)) else {
             continue;
         };
-        // Bare らしい inside lexical …らしい adjectives (めずらしい / あたらしい).
-        if *marker == "らしい" && is_lexical_rashii_substring_at(plain_text, i) {
+        // Lexical …ら+しい adjectives (めずらしい / いやらしい / あたらしい…).
+        // Applies to bare らしい and to らしいです / らしいね tails on the same stem.
+        if is_lexical_rashii_substring_at(plain_text, i) {
             continue;
         }
         let before = &plain_text[..i];
@@ -2926,26 +3016,42 @@ fn rashii_plain_hit(plain_text: &str) -> bool {
 /// Host-anchored らしい / らしいです / らしかった / らしく. Rejects lexical しい adjectives.
 fn match_rashii(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     // Prefer token-level auxiliary らしい when the analyzer keeps it together.
+    // Lexical …らしい adjectives (めずらしい / いやらしい) are rejected via plain-text
+    // and reconstructed-before checks so shattered tokens cannot false-positive.
     for (idx, tok) in tokens.iter().enumerate() {
-        if tok.surface == "らしい" || tok.lemma == "らしい" {
-            if idx == 0 {
-                continue;
-            }
-            let prev = &tokens[idx - 1];
-            // Lexical i-adj ending in しい should not appear as auxiliary らしい.
-            if prev.pos == "i-adj" && prev.surface.ends_with("しい") {
-                continue;
-            }
-            if matches!(
-                prev.pos.as_str(),
-                "verb" | "i-adj" | "noun" | "pronoun" | "na-adj" | "auxiliary"
-            ) {
-                // auxiliary prev: allow だ? No — ×学生だらしい; skip bare だ before らしい.
-                if prev.surface == "だ" || prev.surface == "です" {
-                    continue;
-                }
-                return Some("〈rashii〉".into());
-            }
+        if tok.surface != "らしい" && tok.lemma != "らしい" {
+            continue;
+        }
+        if idx == 0 {
+            continue;
+        }
+        let prev = &tokens[idx - 1];
+        // Lexical i-adj ending in しい should not appear as auxiliary らしい.
+        if prev.pos == "i-adj" && prev.surface.ends_with("しい") {
+            continue;
+        }
+        let before: String = tokens[..idx].iter().map(|t| t.surface.as_str()).collect();
+        if is_lexical_shii_adjective_prefix(&before)
+            || is_lexical_rashii_substring_at(&format!("{before}らしい"), before.len())
+        {
+            continue;
+        }
+        if prev.surface == "だ" || prev.surface == "です" {
+            continue;
+        }
+        if !matches!(
+            prev.pos.as_str(),
+            "verb" | "i-adj" | "noun" | "pronoun" | "na-adj" | "auxiliary"
+        ) {
+            continue;
+        }
+        // Require plain-text non-lexical hit, or a solid multi-mora content host token.
+        let solid_host = matches!(
+            prev.pos.as_str(),
+            "verb" | "i-adj" | "noun" | "pronoun" | "na-adj"
+        ) && prev.surface.chars().count() >= 2;
+        if rashii_plain_hit(plain_text) || solid_host {
+            return Some("〈rashii〉".into());
         }
     }
     // Fallback for shattered ら|し|く / ら|しか|っ|た etc.
@@ -15917,8 +16023,12 @@ mod tests {
             // Kana lexical …ら+しい must not tag (substring らしい).
             "めずらしい本。",
             "あたらしい車。",
+            "めずらしいですね。",
+            "いやらしい。",
             "😀めずらしい本。",
             "😀あたらしい車。",
+            "😀めずらしいですね",
+            "😀いやらしい。",
             "😀珍しい本。",
             "😀新しい車。",
             "らしい。",
@@ -15926,6 +16036,14 @@ mod tests {
             miss("rashii", text);
             gate_miss("〈rashii〉", text);
         }
+        // Nested evidential after lexical あたらしい must still tag the second らしい.
+        hit("rashii", "あたらしいらしい");
+        gate_hit("〈rashii〉", "あたらしいらしい");
+        // Shattered い-adj hosts should still tag mitai / you-da.
+        hit("mitai", "おかしいみたいです");
+        gate_hit("〈mitai〉", "おかしいみたいです");
+        hit("you-da", "おかしいようです");
+        gate_hit("〈you-da〉", "おかしいようです");
 
         // contrast-evidential has empty match_patterns — no reader hits expected.
         assert!(
