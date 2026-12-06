@@ -1,0 +1,258 @@
+{
+  "meaning": "らしい · apparently… / typical of…",
+  "gist": "らしい has two jobs. (1) Evidential \"apparently…\": plain + らしい ([帰|かえ]ったらしい / [明日|あした]は[雨|あめ]らしい). Nouns and な-stems take NO だ (×[学生|がくせい]だらしい Incorrect → [学生|がくせい]らしい). (2) Typical-of adjective: [学生|がくせい]らしい[服装|ふくそう], [男|おとこ]らしい — can inflect ([学生|がくせい]らしくない). Hearsay そうだ on this card is a close synonym, not the target.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb (plain)",
+        "V[普通形|ふつうけい] + らしい / らしいです",
+        "[田中|たなか]さんは[今日|きょう][休|やす]むらしいです"
+      ],
+      [
+        "い-adjective / clause",
+        "plain clause + らしい",
+        "その[話|はなし]は[本当|ほんとう]らしい"
+      ],
+      [
+        "Noun / な-stem (evidential)",
+        "N / stem + らしい (NO だ)",
+        "[学生|がくせい]らしい / [元気|げんき]らしい"
+      ],
+      [
+        "Typical-of (adjective)",
+        "N + らしい (+ N) / らしくない",
+        "[学生|がくせい]らしい[態度|たいど] / [男|おとこ]らしくない"
+      ]
+    ],
+    "note": "Evidential らしい attaches to the plain form. Nouns/な-stems: [学生|がくせい]らしい (×[学生|がくせい]だらしい). Typical-of らしい behaves like an い-adjective ([学生|がくせい]らしくない). Do not confuse with look-alike adjectives such as [珍|めずら]しい / [新|あたら]しい."
+  },
+  "explanation": "らしい covers two related senses. Evidential: you report something as apparent from rumor or indirect signs — [田中|たなか]さんは[今日|きょう][休|やす]むらしいです。その[話|はなし]は[本当|ほんとう]らしい。[明日|あした]は[雨|あめ]らしい。 Typical-of: [学生|がくせい]らしい[態度|たいど]ですね means the attitude is characteristic of a student. Nouns and な-stems drop だ before evidential らしい. Hearsay そうだ often overlaps on the evidential sense — treat it as close, and pick らしい when the cue says \"apparently…\" or \"typical of…\".",
+  "senses": [
+    {
+      "label": "Evidential \"apparently…\"",
+      "body": "Secondhand or indirect impression — softer rumor tone than bare assertion.",
+      "example_ruby": "[田中|たなか]さんは[今日|きょう][休|やす]むらしいです。",
+      "example_en": "Apparently Tanaka-san is off today."
+    },
+    {
+      "label": "Noun / な-stem (no だ)",
+      "body": "Bare stem before evidential らしい.",
+      "example_ruby": "その[話|はなし]は[本当|ほんとう]らしい。",
+      "example_en": "Apparently that story is true."
+    },
+    {
+      "label": "Typical of… (adjective use)",
+      "body": "Nらしい describes behavior or style characteristic of N. Inflects: らしくない.",
+      "example_ruby": "とても[学生|がくせい]らしい[態度|たいど]ですね。",
+      "example_en": "That's a very student-like attitude."
+    },
+    {
+      "label": "Typical-of inflection",
+      "body": "らしく / らしくない / らしかった work like い-adjectives.",
+      "example_ruby": "あまり[男|おとこ]らしくないね。",
+      "example_en": "That's not very manly, is it?"
+    }
+  ],
+  "register_context": "らしいです is polite; らしい is plain and common in speech about [噂|うわさ] and [評判|ひょうばん]. Typical-of らしい appears in descriptions of [性格|せいかく] and style. For pure \"I heard from X,\" そうだ with によると is often clearer; らしい leans \"apparently / from what people say.\"",
+  "mistakes": [
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]だらしい。",
+      "right_ruby": "[彼|かれ]は[学生|がくせい]らしい。",
+      "why": "Nouns and な-stems take NO だ before らしい — ×学生だらしい is Incorrect."
+    },
+    {
+      "wrong_ruby": "[田中|たなか]さんは[今日|きょう][休|やす]みますらしいです。",
+      "right_ruby": "[田中|たなか]さんは[今日|きょう][休|やす]むらしいです。",
+      "why": "Attach to the plain form (休む), not the ます-form."
+    },
+    {
+      "wrong_ruby": "[学生|がくせい]らしいな[態度|たいど]ですね。",
+      "right_ruby": "[学生|がくせい]らしい[態度|たいど]ですね。",
+      "why": "Typical-of らしい already behaves like an い-adjective before a noun — no な."
+    },
+    {
+      "wrong_ruby": "[雨|あめ]が[降|ふ]ってらしい。",
+      "right_ruby": "[雨|あめ]が[降|ふ]るらしい。",
+      "why": "Use the full plain form before らしい, not a て-stem shortcut."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "sou-da-hearsay",
+      "label": "らしい vs そうだ（伝聞）",
+      "summary": "Both can mark secondhand info. そうだ is straight \"I heard…\"; らしい often feels like \"apparently…\" from rumor or signs.",
+      "ex_a_ruby": "[田中|たなか]さんは[休|やす]むらしい。",
+      "ex_a_en": "Apparently Tanaka is taking the day off.",
+      "ex_b_ruby": "[田中|たなか]さんは[休|やす]むそうだ。",
+      "ex_b_en": "I heard Tanaka is taking the day off."
+    },
+    {
+      "other_slug": "you-da",
+      "label": "らしい vs ようだ",
+      "summary": "ようだ leans on your own evidence. らしい leans on apparent/hearsay tone or \"typical of\".",
+      "ex_a_ruby": "[誰|だれ]もいないらしい。",
+      "ex_a_en": "Apparently nobody is here.",
+      "ex_b_ruby": "[誰|だれ]もいないようだ。",
+      "ex_b_en": "It seems nobody is here (from what I can see)."
+    },
+    {
+      "other_slug": null,
+      "label": "Apparently vs typical of",
+      "summary": "Same らしい shape, two cues: \"apparently…\" (evidential) vs \"typical of…\" (adjective).",
+      "ex_a_ruby": "[明日|あした]は[雨|あめ]らしい。",
+      "ex_a_en": "Apparently it will rain tomorrow.",
+      "ex_b_ruby": "[学生|がくせい]らしい[服装|ふくそう]だ。",
+      "ex_b_en": "That's typical student attire."
+    },
+    {
+      "other_slug": "contrast-evidential",
+      "label": "らしい in the evidential map",
+      "summary": "Compare らしい with appearance そう, hearsay そうだ, ようだ, and みたい.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]るらしい。",
+      "ex_a_en": "Apparently it will rain.",
+      "ex_b_ruby": "[雨|あめ]が[降|ふ]るそうだ。",
+      "ex_b_en": "I heard it will rain."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[田中|たなか]さんは[今日|きょう][休|やす]むらしいです。",
+      "english": "Apparently Tanaka-san is off today.",
+      "note": "polite · evidential"
+    },
+    {
+      "ruby": "その[話|はなし]は[本当|ほんとう]らしい。",
+      "english": "Apparently that story is true.",
+      "note": "casual · noun, no だ"
+    },
+    {
+      "ruby": "とても[学生|がくせい]らしい[態度|たいど]ですね。",
+      "english": "That's a very student-like attitude.",
+      "note": "typical of · polite"
+    },
+    {
+      "ruby": "[明日|あした]は[雨|あめ]らしい。",
+      "english": "Apparently it will rain tomorrow.",
+      "note": "casual · evidential"
+    },
+    {
+      "ruby": "[彼|かれ]はもう[帰|かえ]ったらしい。",
+      "english": "Apparently he already went home.",
+      "note": "casual · past"
+    },
+    {
+      "ruby": "[男|おとこ]らしい[性格|せいかく]だね。",
+      "english": "That's a manly personality, huh.",
+      "note": "typical of"
+    },
+    {
+      "ruby": "あまり[子供|こども]らしくない[返事|へんじ]だった。",
+      "english": "That reply wasn't very childlike.",
+      "note": "らしくない"
+    },
+    {
+      "ruby": "[噂|うわさ]では、あの[店|みせ]は[閉|し]まるらしい。",
+      "english": "Rumor has it that shop is going to close.",
+      "note": "噂では · evidential"
+    },
+    {
+      "ruby": "[評判|ひょうばん]によると、[料理|りょうり]はおいしいらしいです。",
+      "english": "From the reputation, the food is apparently delicious.",
+      "note": "polite · evidential"
+    },
+    {
+      "ruby": "[典型的|てんけいてき]な[学生|がくせい]らしい[服装|ふくそう]だ。",
+      "english": "That's typically student-like clothing.",
+      "note": "typical of · 服装"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[田中|たなか]さん、[今日|きょう][来|く]る？",
+      "english": "Is Tanaka coming today?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[休|やす]むらしいよ。[熱|ねつ]があるらしい。",
+      "english": "Apparently they're off — apparently they have a fever."
+    },
+    {
+      "speaker": "A",
+      "ruby": "へえ。[明日|あした]のテストは？",
+      "english": "Huh. What about tomorrow's test?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[簡単|かんたん]らしい。[学生|がくせい]らしい[問題|もんだい]ばかりらしいよ。",
+      "english": "Apparently it's easy — mostly typical student questions, apparently."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[田中|たなか]さんは[今日|きょう]（　）。 (apparently…)",
+      "options": [
+        "休みますらしいです",
+        "休むらしいです",
+        "休んでらしいです"
+      ],
+      "answer_idx": 1,
+      "why": "Plain + らしいです. ×ますらしい and ×てらしい are Incorrect."
+    },
+    {
+      "prompt": "その[話|はなし]は（　）。 (apparently… · noun)",
+      "options": [
+        "本当だらしい",
+        "本当らしい",
+        "本当ならしい"
+      ],
+      "answer_idx": 1,
+      "why": "Noun/stem + らしい with no だ. ×だらしい is Incorrect."
+    },
+    {
+      "prompt": "とても（　）[態度|たいど]ですね。 (typical of…)",
+      "options": [
+        "学生らしい",
+        "学生だらしい",
+        "学生のらしい"
+      ],
+      "answer_idx": 0,
+      "why": "Typical-of: 学生らしい態度. ×だらしい / ×のらしい are Incorrect."
+    },
+    {
+      "prompt": "[明日|あした]は（　）。 (apparently…)",
+      "options": [
+        "雨だそうです",
+        "雨らしい",
+        "雨のようだ"
+      ],
+      "answer_idx": 1,
+      "why": "Cue \"apparently…\" → 雨らしい. そうだ is close hearsay; ようだ is speaker-evidence \"seems\"."
+    },
+    {
+      "prompt": "あまり（　）ね。 (typical of… · negative)",
+      "options": [
+        "男らしくない",
+        "男だらしくない",
+        "男ならしいない"
+      ],
+      "answer_idx": 0,
+      "why": "Typical-of inflects like an い-adj: らしくない."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "sou-da-hearsay",
+      "you-da"
+    ],
+    "next": [
+      "contrast-evidential"
+    ]
+  },
+  "lesson_version": 2
+}

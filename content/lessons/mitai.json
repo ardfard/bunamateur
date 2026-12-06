@@ -1,0 +1,249 @@
+{
+  "meaning": "みたい / みたいだ / みたいです · casual \"seems / looks like\"",
+  "gist": "みたい is the casual counterpart of ようだ — \"it seems…\". Attach directly: [学生|がくせい]みたい, [静|しず]かみたい (NO な / の / だ). ×[学生|がくせい]のみたい / ×[静|しず]かなみたい / ×[学生|がくせい]だみたい Incorrect. みたいです is colloquial polite and counts as Correct here.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb (plain)",
+        "V[普通形|ふつうけい] + みたい / みたいだ / みたいです",
+        "もう[帰|かえ]ったみたいです"
+      ],
+      [
+        "い-adjective",
+        "い-adj + みたい",
+        "[高|たか]いみたい"
+      ],
+      [
+        "な-adjective",
+        "stem + みたい (NO な / だ)",
+        "[静|しず]かみたい"
+      ],
+      [
+        "Noun",
+        "N + みたい (NO の / だ)",
+        "[子供|こども]みたい / [学生|がくせい]みたい"
+      ]
+    ],
+    "note": "Direct attach only. Nouns: [学生|がくせい]みたい (×[学生|がくせい]のみたい / ×[学生|がくせい]だみたい). な-adjectives: [静|しず]かみたい (×[静|しず]かなみたい). みたいです is colloquial polite — treat as Correct on this lesson."
+  },
+  "explanation": "みたい does the same \"seems\" job as ようだ, but sounds casual and conversational. [子供|こども]みたいね。もう[帰|かえ]ったみたいです。[今日|きょう]は[雪|ゆき]が[降|ふ]るみたい。 Attachment is flatter than ようだ: nouns and な-adjectives take bare stem with no の / な / だ. みたいです softens the casual form into colloquial polite — keep it as Correct here. Prefer ようだ in more careful or written speech; prefer みたい with friends.",
+  "senses": [
+    {
+      "label": "Casual \"seems\" (same job as ようだ)",
+      "body": "Everyday inference or impression among friends.",
+      "example_ruby": "[今日|きょう]は[雪|ゆき]が[降|ふ]るみたい。",
+      "example_en": "It seems like it'll snow today."
+    },
+    {
+      "label": "Noun / な-adj direct attach",
+      "body": "No の, な, or だ before みたい.",
+      "example_ruby": "[子供|こども]みたいね。",
+      "example_en": "You're like a kid / it seems childish, huh."
+    },
+    {
+      "label": "みたいです (colloquial polite)",
+      "body": "Soft polite ending — Correct on this lesson.",
+      "example_ruby": "もう[帰|かえ]ったみたいです。",
+      "example_en": "It seems they've already gone home."
+    },
+    {
+      "label": "Past / negative hosts",
+      "body": "Plain past and negative attach the same way.",
+      "example_ruby": "[彼|かれ]は[来|こ]ないみたい。",
+      "example_en": "It seems he isn't coming."
+    }
+  ],
+  "register_context": "みたい / みたいだ is casual. みたいです is colloquial polite and fine in everyday conversation. For careful writing or more formal speech, switch to ようだ / ようです. Do not mix ようだ's の / な attachment rules onto みたい.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]のみたい。",
+      "right_ruby": "[彼|かれ]は[学生|がくせい]みたい。",
+      "why": "Nouns attach directly — ×学生のみたい is Incorrect. Use 学生みたい."
+    },
+    {
+      "wrong_ruby": "ここは[静|しず]かなみたい。",
+      "right_ruby": "ここは[静|しず]かみたい。",
+      "why": "な-adjectives take bare stem before みたい — ×静かなみたい is Incorrect."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]だみたい。",
+      "right_ruby": "[彼|かれ]は[学生|がくせい]みたい。",
+      "why": "No だ before みたい — ×学生だみたい is Incorrect."
+    },
+    {
+      "wrong_ruby": "[雨|あめ]が[降|ふ]りますみたいです。",
+      "right_ruby": "[雨|あめ]が[降|ふ]るみたいです。",
+      "why": "Attach to the plain form, not the ます-form."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "you-da",
+      "label": "みたい vs ようだ",
+      "summary": "Same \"seems\" job. みたい is casual (direct attach). ようだ is more careful and needs の / な on nouns / な-adj.",
+      "ex_a_ruby": "[彼|かれ]は[学生|がくせい]みたい。",
+      "ex_a_en": "He seems like a student (casual).",
+      "ex_b_ruby": "[彼|かれ]は[学生|がくせい]のようだ。",
+      "ex_b_en": "He seems like a student (neutral / careful)."
+    },
+    {
+      "other_slug": null,
+      "label": "みたい vs stem + そう",
+      "summary": "みたい is a broad casual \"seems.\" Stem + そう is a visual \"looks like / about to.\"",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]るみたい。",
+      "ex_a_en": "It seems like it'll rain (casual inference).",
+      "ex_b_ruby": "[雨|あめ]が[降|ふ]りそうだ。",
+      "ex_b_en": "It looks like it's about to rain (visual)."
+    },
+    {
+      "other_slug": "contrast-evidential",
+      "label": "みたい in the evidential map",
+      "summary": "Compare casual みたい with appearance そう, hearsay そうだ, ようだ, and らしい.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]るみたい。",
+      "ex_a_en": "It seems it'll rain (casual).",
+      "ex_b_ruby": "[雨|あめ]が[降|ふ]るようだ。",
+      "ex_b_en": "It seems it'll rain (careful / evidence)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[子供|こども]みたいね。",
+      "english": "You're like a kid / that seems childish.",
+      "note": "casual · noun direct"
+    },
+    {
+      "ruby": "もう[帰|かえ]ったみたいです。",
+      "english": "It seems they've already gone home.",
+      "note": "colloquial polite · past"
+    },
+    {
+      "ruby": "[今日|きょう]は[雪|ゆき]が[降|ふ]るみたい。",
+      "english": "It seems like it'll snow today.",
+      "note": "casual · verb"
+    },
+    {
+      "ruby": "ここは[静|しず]かみたい。",
+      "english": "It seems quiet here.",
+      "note": "casual · な-adj bare"
+    },
+    {
+      "ruby": "[彼|かれ]は[来|こ]ないみたい。",
+      "english": "It seems he isn't coming.",
+      "note": "casual · negative"
+    },
+    {
+      "ruby": "あの[人|ひと]は[先生|せんせい]みたいです。",
+      "english": "That person seems like a teacher.",
+      "note": "colloquial polite · noun"
+    },
+    {
+      "ruby": "[熱|ねつ]があるみたい。",
+      "english": "It seems like I/they have a fever.",
+      "note": "casual · state"
+    },
+    {
+      "ruby": "[試験|しけん]は[難|むずか]しかったみたいだよ。",
+      "english": "It seems the exam was difficult.",
+      "note": "casual · past い-adj"
+    },
+    {
+      "ruby": "[様子|ようす]がおかしいみたいです。",
+      "english": "Something seems off about the situation.",
+      "note": "colloquial polite"
+    },
+    {
+      "ruby": "[本当|ほんとう]みたいね。",
+      "english": "It seems true, huh.",
+      "note": "casual · noun"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[田中|たなか]さん、もう[帰|かえ]った？",
+      "english": "Has Tanaka already gone home?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん、[帰|かえ]ったみたい。[鞄|かばん]がないよ。",
+      "english": "Yeah, it seems so — their bag's gone."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[外|そと]は[雪|ゆき]？",
+      "english": "Is it snowing outside?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[降|ふ]るみたい。[空|そら]が[真|ま]っ[白|しろ]だよ。",
+      "english": "Seems like it will — the sky is pure white."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[彼|かれ]は（　）。 (casual · noun \"seems\")",
+      "options": [
+        "学生のみたい",
+        "学生だみたい",
+        "学生みたい"
+      ],
+      "answer_idx": 2,
+      "why": "Noun + みたい direct. ×のみたい and ×だみたい are Incorrect."
+    },
+    {
+      "prompt": "ここは（　）。 (casual · な-adj)",
+      "options": [
+        "静かみたい",
+        "静かなみたい",
+        "静かだみたい"
+      ],
+      "answer_idx": 0,
+      "why": "な-adj bare stem + みたい. ×なみたい / ×だみたい are Incorrect."
+    },
+    {
+      "prompt": "もう（　）。 (colloquial polite)",
+      "options": [
+        "帰りましたみたいです",
+        "帰ったみたいです",
+        "帰ったのようです"
+      ],
+      "answer_idx": 1,
+      "why": "Plain past + みたいです is Correct here. ×ますみたいです is Incorrect; のようです is the careful ようだ pattern."
+    },
+    {
+      "prompt": "[今日|きょう]は[雪|ゆき]が（　）。 (casual)",
+      "options": [
+        "降るみたい",
+        "降りますみたい",
+        "降るのみたい"
+      ],
+      "answer_idx": 0,
+      "why": "Plain verb + みたい. ×ますみたい and ×のみたい are Incorrect."
+    },
+    {
+      "prompt": "[子供|こども]（　）ね。 (casual)",
+      "options": [
+        "のよう",
+        "みたい",
+        "だみたい"
+      ],
+      "answer_idx": 1,
+      "why": "子供みたい. のよう is the careful よう pattern; ×だみたい is Incorrect."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "you-da",
+      "casual-speech"
+    ],
+    "next": [
+      "contrast-evidential"
+    ]
+  },
+  "lesson_version": 2
+}
