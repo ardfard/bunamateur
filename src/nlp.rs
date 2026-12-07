@@ -7017,7 +7017,7 @@ fn is_tokoro_da_progressive_adverb_before(prefix: &str) -> bool {
 }
 
 fn contains_tokoro_da_place_frame_prefix(tokens: &[AnalyzedToken], prefix: &str) -> bool {
-    contains_tokoro_da_place_frame_prefix_in_range(tokens, prefix, 0, prefix.len())
+    contains_tokoro_da_place_frame_prefix_in_range(tokens, prefix, 0, prefix.len(), true)
 }
 
 fn contains_tokoro_da_place_frame_prefix_in_range(
@@ -7025,6 +7025,7 @@ fn contains_tokoro_da_place_frame_prefix_in_range(
     plain_text: &str,
     start_byte: usize,
     end_byte: usize,
+    include_subject_ga_no: bool,
 ) -> bool {
     let prefix = &plain_text[start_byte..end_byte];
     if prefix.is_empty() {
@@ -7106,67 +7107,69 @@ fn contains_tokoro_da_place_frame_prefix_in_range(
             return true;
         }
     }
-    for subj in [
-        "私",
-        "わたし",
-        "わたくし",
-        "僕",
-        "ぼく",
-        "俺",
-        "おれ",
-        "あなた",
-        "彼",
-        "かれ",
-        "彼女",
-        "かのじょ",
-        "友達",
-        "ともだち",
-        "友だち",
-        "父",
-        "ちち",
-        "母",
-        "はは",
-        "お父さん",
-        "おとうさん",
-        "お母さん",
-        "おかあさん",
-        "兄",
-        "あに",
-        "姉",
-        "あね",
-        "弟",
-        "おとうと",
-        "妹",
-        "いもうと",
-        "家族",
-        "かぞく",
-        "先生",
-        "せんせい",
-        "みんな",
-        "誰",
-        "だれ",
-        "誰か",
-        "だれか",
-        "人",
-        "ひと",
-    ] {
-        let has_kanji_subj = subj.chars().any(is_kanji);
-        for particle in ["が", "の"] {
-            let pat = format!("{subj}{particle}");
-            for (idx, _) in prefix.match_indices(&pat) {
-                let prev = prefix[..idx].chars().next_back();
-                let boundary_ok = if has_kanji_subj {
-                    prev.is_none_or(|c| !is_kanji(c))
-                } else {
-                    prev.is_none_or(|c| !is_hiragana(c) || is_tte_boundary_particle(c))
-                };
-                if boundary_ok {
-                    return true;
+    if include_subject_ga_no {
+        for subj in [
+            "私",
+            "わたし",
+            "わたくし",
+            "僕",
+            "ぼく",
+            "俺",
+            "おれ",
+            "あなた",
+            "彼",
+            "かれ",
+            "彼女",
+            "かのじょ",
+            "友達",
+            "ともだち",
+            "友だち",
+            "父",
+            "ちち",
+            "母",
+            "はは",
+            "お父さん",
+            "おとうさん",
+            "お母さん",
+            "おかあさん",
+            "兄",
+            "あに",
+            "姉",
+            "あね",
+            "弟",
+            "おとうと",
+            "妹",
+            "いもうと",
+            "家族",
+            "かぞく",
+            "先生",
+            "せんせい",
+            "みんな",
+            "誰",
+            "だれ",
+            "誰か",
+            "だれか",
+            "人",
+            "ひと",
+        ] {
+            let has_kanji_subj = subj.chars().any(is_kanji);
+            for particle in ["が", "の"] {
+                let pat = format!("{subj}{particle}");
+                for (idx, _) in prefix.match_indices(&pat) {
+                    let prev = prefix[..idx].chars().next_back();
+                    let boundary_ok = if has_kanji_subj {
+                        prev.is_none_or(|c| !is_kanji(c))
+                    } else {
+                        prev.is_none_or(|c| !is_hiragana(c) || is_tte_boundary_particle(c))
+                    };
+                    if boundary_ok {
+                        return true;
+                    }
                 }
             }
         }
     }
-    // Also reject pronoun / person-suffix + が/の or place-noun + は via token stream before the verb.
+    // Also reject pronoun / person-suffix + が/の (when enabled) or place-noun + は via token stream before the verb.
     let mut byte_pos = 0usize;
     for (idx, tok) in tokens.iter().enumerate() {
         let tok_start = byte_pos;
@@ -7180,7 +7183,8 @@ fn contains_tokoro_da_place_frame_prefix_in_range(
         let Some(next) = tokens.get(idx + 1) else {
             break;
         };
-        if matches!(next.surface.as_str(), "が" | "の")
+        if include_subject_ga_no
+            && matches!(next.surface.as_str(), "が" | "の")
             && (tok.pos == "pronoun"
                 || tok.surface.ends_with("さん")
                 || tok.surface.ends_with("くん")
@@ -7412,8 +7416,15 @@ fn has_tokoro_da_immediate_cue(sent_prefix: &str, include_yatto: bool) -> bool {
 }
 
 fn is_tokoro_da_biographical_past_host(sent_prefix: &str) -> bool {
-    for kanji_host in ["生まれた", "育った", "住んだ", "通った", "勤めた", "務めた"]
-    {
+    for kanji_host in [
+        "生まれた",
+        "育った",
+        "住んだ",
+        "通った",
+        "勤めた",
+        "務めた",
+        "泊まった",
+    ] {
         if sent_prefix.ends_with(kanji_host) {
             return true;
         }
@@ -7431,14 +7442,20 @@ fn contains_tokoro_da_past_span_time_word(sent_prefix: &str) -> bool {
         return false;
     }
     for w in ["去年", "昔", "先週", "先月"] {
-        if sent_prefix.contains(w) {
-            return true;
+        for (idx, _) in sent_prefix.match_indices(w) {
+            let after = &sent_prefix[idx + w.len()..];
+            if !after.starts_with('の') {
+                return true;
+            }
         }
     }
     for w in ["むかし", "おととし"] {
         for (idx, _) in sent_prefix.match_indices(w) {
             let prev = sent_prefix[..idx].chars().next_back();
-            if prev.is_none_or(|c| !is_hiragana(c) || is_tte_boundary_particle(c)) {
+            let after = &sent_prefix[idx + w.len()..];
+            if prev.is_none_or(|c| !is_hiragana(c) || is_tte_boundary_particle(c))
+                && !after.starts_with('の')
+            {
                 return true;
             }
         }
@@ -7570,6 +7587,7 @@ fn match_tokoro_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String>
                         plain_text,
                         sentence_start,
                         i,
+                        false,
                     ));
             if !blocked_past_tokoro {
                 return Some("〈tokoro-da〉".into());
@@ -7975,7 +7993,41 @@ fn match_mama(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     None
 }
 
-fn naide_without_after_ok(after: &str) -> bool {
+fn naide_direct_rejects(after: &str) -> bool {
+    if after.starts_with("しょ") {
+        return true;
+    }
+    if let Some(after_su) = after.strip_prefix('す') {
+        // Reject directly-attached `〜ないです` (e.g. 食べないです。 / 食べないですか / 食べないですけど),
+        // while allowing clause continuations such as `食べないですぐ寝た`.
+        return after_su.is_empty()
+            || after_su.starts_with(|c: char| {
+                c.is_whitespace()
+                    || is_jp_punctuation(c)
+                    || c == '…'
+                    || matches!(
+                        c,
+                        'か' | 'よ'
+                            | 'ね'
+                            | 'わ'
+                            | 'な'
+                            | 'ぞ'
+                            | 'ぜ'
+                            | 'さ'
+                            | 'の'
+                            | 'が'
+                            | 'け'
+                            | 'し'
+                            | 'と'
+                            | 'も'
+                            | 'っ'
+                    )
+            });
+    }
+    false
+}
+
+fn naide_without_clause_after_ok(after: &str) -> bool {
     if after.starts_with("ください")
         || after.starts_with("下さい")
         || after.starts_with("くれ")
@@ -7989,8 +8041,6 @@ fn naide_without_after_ok(after: &str) -> bool {
         || after.starts_with("もかまわ")
         || after.starts_with("も大丈夫")
         || after.starts_with("もだいじょうぶ")
-        || after.starts_with('す')
-        || after.starts_with("しょ")
     {
         return false;
     }
@@ -8009,7 +8059,7 @@ fn naide_without_after_ok(after: &str) -> bool {
     }
     if matches!(first, '、' | ',') {
         let after_comma = trimmed[first.len_utf8()..].trim_start_matches(char::is_whitespace);
-        return naide_without_after_ok(after_comma);
+        return naide_without_clause_after_ok(after_comma);
     }
     // Reject sentence-final particles (よ/ね/な/わ/さ/の/ぞ/ぜ/か) at end or before punctuation.
     let mut rest = trimmed;
@@ -8050,6 +8100,10 @@ fn naide_without_after_ok(after: &str) -> bool {
         || trimmed.starts_with("大丈夫")
         || trimmed.starts_with("だいじょうぶ")
         || trimmed.starts_with("かまわ"))
+}
+
+fn naide_without_after_ok(after: &str) -> bool {
+    !naide_direct_rejects(after) && naide_without_clause_after_ok(after)
 }
 
 /// Host-anchored 〜ないで ("without doing": `Verb[ない] + で` + following predicate clause).
@@ -22594,6 +22648,36 @@ mod tests {
             "🌸頼むところです",
             "死ぬところです",
             "🌸死ぬところです",
+            // P2-C: non-place person/pronoun subjects on たところ (bare + 🌸)
+            "彼が帰ったところです。",
+            "🌸彼が帰ったところです。",
+            "父が起きたところです。",
+            "🌸父が起きたところです。",
+            "先生が来たところです。",
+            "🌸先生が来たところです。",
+            "みんなが集まったところです。",
+            "🌸みんなが集まったところです。",
+            "私の宿題が終わったところです。",
+            "🌸私の宿題が終わったところです。",
+            "友達の家に着いたところです。",
+            "🌸友達の家に着いたところです。",
+            "赤ちゃんが今生まれたところです。",
+            "🌸赤ちゃんが今生まれたところです。",
+            "仕事が終わったところだから。",
+            "🌸仕事が終わったところだから。",
+            // P3-time-noun: past-span time words followed by の modifying a noun (bare + 🌸)
+            "去年の写真を見たところです。",
+            "🌸去年の写真を見たところです。",
+            "先週の本を読み終わったところです。",
+            "🌸先週の本を読み終わったところです。",
+            "昔の写真を見つけたところだ。",
+            "🌸昔の写真を見つけたところだ。",
+            "先月のメールを読んだところです。",
+            "🌸先月のメールを読んだところです。",
+            "おととしの写真を整理したところです。",
+            "🌸おととしの写真を整理したところです。",
+            "むかしの写真を見つけたところです。",
+            "🌸むかしの写真を見つけたところです。",
         ] {
             hit("tokoro-da", text);
             gate_hit("〈tokoro-da〉", text);
@@ -22685,6 +22769,29 @@ mod tests {
             "🌸おととし来たところです",
             "この前来たところです",
             "🌸この前来たところです",
+            // P2-C & P3-time-noun MISS regressions (bare + 🌸)
+            "ここは私が生まれたところです。",
+            "🌸ここは私が生まれたところです。",
+            "京都は私が生まれたところだ。",
+            "🌸京都は私が生まれたところだ。",
+            "私が生まれたところです。",
+            "🌸私が生まれたところです。",
+            "生まれたところ。",
+            "🌸生まれたところ。",
+            "私が育ったところです。",
+            "🌸私が育ったところです。",
+            "ここが事故が起きたところです。",
+            "🌸ここが事故が起きたところです。",
+            "去年行ったところです。",
+            "🌸去年行ったところです。",
+            "前に泊まったところです。",
+            "🌸前に泊まったところです。",
+            "私が泊まったところです。",
+            "🌸私が泊まったところです。",
+            "先週引っ越したところです",
+            "🌸先週引っ越したところです",
+            "昔住んでいたところ",
+            "🌸昔住んでいたところ",
         ] {
             miss("tokoro-da", text);
             gate_miss("〈tokoro-da〉", text);
@@ -22963,6 +23070,15 @@ mod tests {
             // P3-1: comma + clause continues
             "誰にも言わないで、一人で行った。",
             "🌸誰にも言わないで、一人で行った。",
+            // P3-naide: comma + clause starting with す/しょ (plus direct すぐ)
+            "食べないで、すぐ寝た。",
+            "🌸食べないで、すぐ寝た。",
+            "何も言わないで、すぐ帰った。",
+            "🌸何も言わないで、すぐ帰った。",
+            "食べないですぐ寝た。",
+            "🌸食べないですぐ寝た。",
+            "食べないで、しょうゆを買った。",
+            "🌸食べないで、しょうゆを買った。",
         ] {
             hit("naide-without", text);
             gate_hit("〈naide-without〉", text);
@@ -23003,6 +23119,9 @@ mod tests {
             "泣かないで、ね。",
             "泣かないで、よね。",
             "泣かないで、。",
+            "食べないです。",
+            "🌸食べないです。",
+            "🌸食べないでしょう。",
             "🌸食べないでください。",
             "🌸学生じゃないです。",
             "🌸食べなくていい。",
@@ -23017,6 +23136,7 @@ mod tests {
             "🌸飲みないで。",
             "🌸話しないで。",
             "🌸泣かないで、ね。",
+            "🌸泣かないで、よね。",
         ] {
             miss("naide-without", text);
             gate_miss("〈naide-without〉", text);
