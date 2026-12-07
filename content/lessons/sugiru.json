@@ -113,6 +113,15 @@
       "ex_a_en": "Lately I've been too busy.",
       "ex_b_ruby": "[最近|さいきん][忙|いそが]しくなりました。",
       "ex_b_en": "I've become busy lately."
+    },
+    {
+      "other_slug": "fukugou-doushi",
+      "label": "Later: 〜すぎる vs 〜始める / 〜終わる / 〜続ける (compound verbs)",
+      "summary": "Later (N4) you will attach -始める (start), -終わる (finish), and -続ける (continue) to the exact same verb ます-stem as すぎる.",
+      "ex_a_ruby": "ケーキを[食|た]べすぎました。",
+      "ex_a_en": "I ate too much cake.",
+      "ex_b_ruby": "[本|ほん]を[読|よ]み[始|はじ]めました。",
+      "ex_b_en": "I started reading the book."
     }
   ],
   "examples": [

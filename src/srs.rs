@@ -4563,7 +4563,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 701);
+        assert_eq!(known_incorrect_pairs().len(), 809);
     }
 
     #[test]
@@ -14472,6 +14472,484 @@ mod tests {
                 is_known_incorrect_form(&normalize_jp(wrong), &targets),
                 "{wrong} on {answer} should be listed in known_incorrect.json"
             );
+        }
+    }
+
+    #[test]
+    fn unit16_part2_end_to_end_grading() {
+        let all_grammar = crate::seed_data_extra::all_seed_grammar();
+        for slug in [
+            "tokoro-da",
+            "ta-bakari",
+            "te-kuru-iku",
+            "mama",
+            "naide-without",
+            "fukugou-doushi",
+            "contrast-just-did",
+        ] {
+            let g = all_grammar
+                .iter()
+                .find(|g| g.slug == slug)
+                .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                let alts: Vec<String> = s.alt_answers.iter().map(|a| (*a).to_string()).collect();
+                for prefix in ["", "😀", "🌸"] {
+                    let ans_in = format!("{prefix}{}", s.answer);
+                    assert!(matches!(
+                        grade_answer(
+                            &ans_in,
+                            s.answer,
+                            &alts,
+                            s.hint,
+                            slug,
+                            s.jp_after,
+                            s.jp_before
+                        ),
+                        GradeOutcome::Correct { .. }
+                    ));
+                    for alt in &alts {
+                        let alt_in = format!("{prefix}{alt}");
+                        assert!(matches!(
+                            grade_answer(
+                                &alt_in,
+                                s.answer,
+                                &alts,
+                                s.hint,
+                                slug,
+                                s.jp_after,
+                                s.jp_before
+                            ),
+                            GradeOutcome::Correct { .. }
+                        ));
+                    }
+                }
+            }
+        }
+
+        // 1. tokoro-da: 食べるところでした / ところでした / ところだった + structural errors & near-misses
+        for prefix in ["", "😀", "🌸"] {
+            assert!(matches!(
+                grade_answer(
+                    &format!("{prefix}食べるところでした"),
+                    "食べるところでした",
+                    &[],
+                    "",
+                    "tokoro-da",
+                    "。",
+                    "",
+                ),
+                GradeOutcome::Correct { .. }
+            ));
+            assert!(matches!(
+                grade_seed_card_matching(
+                    "tokoro-da",
+                    "ところでした",
+                    "昼",
+                    &format!("{prefix}ところでした")
+                ),
+                GradeOutcome::Correct { .. }
+            ));
+            assert!(matches!(
+                grade_seed_card_matching(
+                    "tokoro-da",
+                    "ところでした",
+                    "昼",
+                    &format!("{prefix}ところだった")
+                ),
+                GradeOutcome::Correct { .. }
+            ));
+            match grade_seed_card_matching(
+                "tokoro-da",
+                "ところです",
+                "これから",
+                &format!("{prefix}ところでした"),
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+                other => panic!("expected AlmostRight[tense], got {other:?}"),
+            }
+            match grade_seed_card_matching(
+                "tokoro-da",
+                "ところです",
+                "たった",
+                &format!("{prefix}ばかりです"),
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+                other => panic!("expected AlmostRight[synonym], got {other:?}"),
+            }
+            // Dict verb before ばかり is ungrammatical -> hard Incorrect
+            assert_eq!(
+                grade_seed_card_matching(
+                    "tokoro-da",
+                    "ところです",
+                    "これから",
+                    &format!("{prefix}ばかりです")
+                ),
+                GradeOutcome::Incorrect
+            );
+            for bad in [
+                "のところです",
+                "ますところです",
+                "食べますところ",
+                "食べてところ",
+                "書いてところです",
+                "終わってところです",
+                "書くのところです",
+                "ところだです",
+            ] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "tokoro-da",
+                        "ところです",
+                        "これから",
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect,
+                    "tokoro-da + {prefix}{bad} must be Incorrect"
+                );
+            }
+            // 書いてるところです (casual てる contraction) is grammatical -> AlmostRight[register]
+            match grade_seed_card_matching(
+                "tokoro-da",
+                "書いているところです",
+                "メール",
+                &format!("{prefix}書いてるところです"),
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+                other => {
+                    panic!("expected AlmostRight[register] for 書いてるところです, got {other:?}")
+                }
+            }
+        }
+
+        // 2. ta-bakari: structural Incorrect + near-misses (register / synonym)
+        for prefix in ["", "😀", "🌸"] {
+            for (ans, needle, bad) in [
+                ("始めたばかりです", "仕事", "始めるばかりです"),
+                ("来たばかりです", "大阪", "来るばかりです"),
+                ("来たばかりです", "大阪", "来ばかりです"),
+                ("始めたばかりです", "仕事", "着きばかりです"),
+                ("始めたばかりです", "仕事", "読んたばかりです"),
+                ("ばかり", "買", "ばかりな"),
+                ("ばかり", "買", "ばかりです"),
+                ("ばかり", "三日前", "ばかりだ"),
+                ("ばかり", "買", "ところです"),
+            ] {
+                assert_eq!(
+                    grade_seed_card_matching("ta-bakari", ans, needle, &format!("{prefix}{bad}")),
+                    GradeOutcome::Incorrect,
+                    "ta-bakari ({needle}) + {prefix}{bad} must be Incorrect"
+                );
+            }
+            match grade_seed_card_matching(
+                "ta-bakari",
+                "ばかりです",
+                "先月",
+                &format!("{prefix}ばっかりです"),
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+                other => panic!("expected register for ばっかりです, got {other:?}"),
+            }
+            match grade_seed_card_matching(
+                "ta-bakari",
+                "ばかりです",
+                "先月",
+                &format!("{prefix}ところです"),
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+                other => panic!("expected synonym for ところです on ta-bakari, got {other:?}"),
+            }
+        }
+
+        // 3. contrast-just-did
+        for prefix in ["", "😀", "🌸"] {
+            for (ans, needle, bad) in [
+                ("ところです", "掃除", "終わるばかりです"),
+                ("ばかりです", "三日前", "来るばかりです"),
+                ("ところです", "掃除", "終わってところです"),
+                ("ばかりです", "三日前", "ばっかりな"),
+            ] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "contrast-just-did",
+                        ans,
+                        needle,
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            match grade_seed_card_matching(
+                "contrast-just-did",
+                "ところです",
+                "掃除",
+                &format!("{prefix}ばかりです"),
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+                other => panic!("expected synonym on contrast-just-did, got {other:?}"),
+            }
+            match grade_seed_card_matching(
+                "contrast-just-did",
+                "ばかりです",
+                "三日前",
+                &format!("{prefix}ところです"),
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+                other => panic!("expected synonym on contrast-just-did, got {other:?}"),
+            }
+        }
+
+        // 4. te-kuru-iku: structural Incorrect + くる↔いく synonym + tense
+        for prefix in ["", "😀", "🌸"] {
+            for (ans, needle, bad) in [
+                ("持ってきます", "菓子", "持ちてきます"),
+                ("持ってきます", "菓子", "持ちくる"),
+                ("届けていきます", "途中", "届けいきます"),
+                ("寒くなってきました", "最近", "寒くなりきた"),
+                ("寒くなってきました", "最近", "寒くになってきました"),
+                ("寒くなってきました", "最近", "寒くなてきました"),
+                ("混んできました", "電車", "混んてきた"),
+                ("混んできました", "電車", "混みきました"),
+                ("てきます", "牛乳", "きます"),
+                ("てきます", "牛乳", "ってきます"),
+                ("持ってきます", "菓子", "来ますます"),
+            ] {
+                assert_eq!(
+                    grade_seed_card_matching("te-kuru-iku", ans, needle, &format!("{prefix}{bad}")),
+                    GradeOutcome::Incorrect,
+                    "te-kuru-iku ({needle}) + {prefix}{bad} must be Incorrect"
+                );
+            }
+            for (ans, needle, input, exp_cat) in [
+                ("持ってきます", "菓子", "持っていきます", "synonym"),
+                ("届けていきます", "途中", "届けてきます", "synonym"),
+                ("てきます", "牛乳", "ていきます", "synonym"),
+                (
+                    "寒くなってきました",
+                    "最近",
+                    "寒くなっていきました",
+                    "synonym",
+                ),
+                ("ていきます", "日本語", "てきます", "synonym"),
+                ("混んできました", "電車", "混んでいきます", "synonym"),
+                ("持ってきます", "菓子", "持ってきました", "tense"),
+                ("寒くなってきました", "最近", "寒くなってきます", "tense"),
+            ] {
+                match grade_seed_card_matching(
+                    "te-kuru-iku",
+                    ans,
+                    needle,
+                    &format!("{prefix}{input}"),
+                ) {
+                    GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, exp_cat),
+                    other => panic!("te-kuru-iku ({needle}) + {prefix}{input}: got {other:?}"),
+                }
+            }
+        }
+
+        // 5. mama: structural Incorrect + near-misses
+        for prefix in ["", "😀", "🌸"] {
+            for (ans, needle, bad) in [
+                ("開けたまま", "窓", "開けるまま"),
+                ("開けたまま", "窓", "開けてまま"),
+                ("開けたまま", "窓", "開くまま"),
+                ("靴のまま", "", "靴まま"),
+                ("靴のまま", "", "靴だまま"),
+                ("なまま", "きれい", "だまま"),
+                ("なまま", "きれい", "まま"),
+                ("なまま", "きれい", "なままだ"),
+                ("まま", "電気", "ままだ"),
+            ] {
+                assert_eq!(
+                    grade_seed_card_matching("mama", ans, needle, &format!("{prefix}{bad}")),
+                    GradeOutcome::Incorrect,
+                    "mama ({needle}) + {prefix}{bad} must be Incorrect"
+                );
+            }
+            match grade_seed_card_matching("mama", "まま", "電気", &format!("{prefix}ままに"))
+            {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "grammar"),
+                other => panic!("mama 電気 + {prefix}ままに got {other:?}"),
+            }
+        }
+
+        // 6. naide-without: structural + なくて Incorrect + ずに register
+        for prefix in ["", "😀", "🌸"] {
+            for (ans, needle, bad) in [
+                ("食べないで", "朝", "食べなくて"),
+                ("使わないで", "辞書", "使わなくて"),
+                ("しないで", "電話", "しなくて"),
+                ("食べないで", "朝", "食べなくで"),
+                ("食べないで", "朝", "食べないて"),
+                ("使わないで", "辞書", "使わなくで"),
+                ("使わないで", "辞書", "使いないで"),
+                ("しないで", "電話", "しずに"),
+                ("来ないで", "田中", "きないで"),
+                ("来ないで", "田中", "こなくで"),
+                ("来ないで", "田中", "来ないでなく"),
+            ] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "naide-without",
+                        ans,
+                        needle,
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            for (ans, needle, input, exp_cat) in [
+                ("食べないで", "朝", "食べずに", "register"),
+                ("使わないで", "辞書", "使わずに", "register"),
+                ("しないで", "電話", "せずに", "register"),
+                ("来ないで", "田中", "来ずに", "register"),
+                ("持たないで", "傘", "持たずに", "register"),
+                ("休まないで", "一度", "休まずに", "register"),
+            ] {
+                match grade_seed_card_matching(
+                    "naide-without",
+                    ans,
+                    needle,
+                    &format!("{prefix}{input}"),
+                ) {
+                    GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, exp_cat),
+                    other => panic!("naide-without {needle} + {prefix}{input}: got {other:?}"),
+                }
+            }
+        }
+
+        // 7. fukugou-doushi: structural Incorrect + 始める↔出す synonym + tense/register
+        for prefix in ["", "😀", "🌸"] {
+            for (ans, needle, bad) in [
+                ("降り始めました", "雨", "降る始めました"),
+                ("降り始めました", "雨", "降りて始めました"),
+                ("降り始めました", "雨", "降った始めました"),
+                ("書き終わりました", "宿題", "書く終わりました"),
+                ("書き終わりました", "宿題", "書いて終わりました"),
+                ("書き終わりました", "宿題", "書いた終わりました"),
+                ("覚え続けています", "漢字", "覚える続けています"),
+                ("覚え続けています", "漢字", "覚えて続けています"),
+                ("泣き出しました", "ちゃん", "泣く出しました"),
+                ("泣き出しました", "ちゃん", "泣いて出しました"),
+                ("話し合いました", "問題", "話す合いました"),
+                ("話し合いました", "問題", "話して合いました"),
+                ("笑い出しました", "おもしろい", "笑う出しました"),
+                ("笑い出しました", "おもしろい", "笑って出しました"),
+            ] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "fukugou-doushi",
+                        ans,
+                        needle,
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            for (ans, needle, input, exp_cat) in [
+                ("降り始めました", "雨", "降り出しました", "synonym"),
+                ("泣き出しました", "ちゃん", "泣き始めました", "synonym"),
+                ("笑い出しました", "おもしろい", "笑い始めました", "synonym"),
+                ("降り始めました", "雨", "降り始めます", "tense"),
+                ("降り始めました", "雨", "降り始める", "tense"),
+                ("覚え続けています", "漢字", "覚え続けてる", "register"),
+            ] {
+                match grade_seed_card_matching(
+                    "fukugou-doushi",
+                    ans,
+                    needle,
+                    &format!("{prefix}{input}"),
+                ) {
+                    GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, exp_cat),
+                    other => panic!("fukugou-doushi {needle} + {prefix}{input}: got {other:?}"),
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_unit16_part2_known_incorrect_pairs_hard_fail_on_seed_cards() {
+        let all_grammar = crate::seed_data_extra::all_seed_grammar();
+        let unit16_p2_slugs = [
+            "tokoro-da",
+            "ta-bakari",
+            "te-kuru-iku",
+            "mama",
+            "naide-without",
+            "fukugou-doushi",
+        ];
+        // Build (slug, sentence, target_norm) lookup across Unit 16 Part 2 cards.
+        let mut cards = Vec::new();
+        for slug in unit16_p2_slugs {
+            let g = all_grammar
+                .iter()
+                .find(|g| g.slug == slug)
+                .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                cards.push((slug, s));
+            }
+        }
+        // Every one of the 108 Unit 16 Part 2 known_incorrect pairs must match a seed card
+        // and grade hard Incorrect both bare and 🌸-prefixed!
+        let pairs = known_incorrect_pairs();
+        assert_eq!(pairs.len(), 809);
+        for (wrong, correct) in &pairs[701..] {
+            let (slug, s) = cards
+                .iter()
+                .find(|(_, s)| {
+                    normalize_jp(s.answer) == *correct
+                        || s.alt_answers.iter().any(|a| normalize_jp(a) == *correct)
+                })
+                .unwrap_or_else(|| {
+                    panic!(
+                        "no Unit 16 Part 2 seed card matches correct={correct:?} (wrong={wrong:?})"
+                    )
+                });
+            let alts: Vec<String> = s.alt_answers.iter().map(|a| (*a).to_string()).collect();
+            for prefix in ["", "🌸"] {
+                let input = format!("{prefix}{wrong}");
+                assert_eq!(
+                    grade_answer(
+                        &input,
+                        s.answer,
+                        &alts,
+                        s.hint,
+                        slug,
+                        s.jp_after,
+                        s.jp_before
+                    ),
+                    GradeOutcome::Incorrect,
+                    "{slug}/{correct}: {input} must grade Incorrect"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_unit16_part2_te_kuru_iku_blocks_cross_unit_typo_forgiveness() {
+        let cross_unit_inputs = [
+            "てきます",
+            "ていきます",
+            "ていく",
+            "てくる",
+            "て来る",
+            "て行きます",
+            "て行く",
+        ];
+        for (slug, answer) in [
+            ("te-oku", "ておきます"),
+            ("te-miru", "てみます"),
+            ("te-kureru", "てくれる"),
+            ("te-kureru", "てくれます"),
+            ("itadakemasenka", "てくれる？"),
+            ("itadakemasenka", "てくれませんか"),
+        ] {
+            for input in cross_unit_inputs {
+                assert_eq!(
+                    grade_seed_card(slug, answer, input),
+                    GradeOutcome::Incorrect,
+                    "{slug}/{answer}: cross-unit {input} must grade Incorrect (not typo)"
+                );
+            }
         }
     }
 }

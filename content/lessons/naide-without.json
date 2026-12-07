@@ -1,0 +1,240 @@
+{
+  "meaning": "〜ないで (・〜ずに) · without doing X; instead of doing X",
+  "gist": "Verb ない-form + で connects two actions by the same subject: \"do Y without doing X\" ([朝|あさ]ご[飯|はん]を[食|た]べないで[来|き]た) or \"instead of doing X, do Y\" (どこへも[行|い]かないで[家|いえ]で[休|やす]む). Formal or written style often swaps ないで for ずに ([何|なに]も[言|い]わずに; する → せずに). Do not confuse 〜ないで (connector) with 〜ないでください (polite negative request).",
+  "formation": {
+    "columns": [
+      "Verb type",
+      "〜ないで (standard)",
+      "〜ずに (formal / written)",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Ichidan (ru-verb)",
+        "drop る + ないで",
+        "drop る + ずに",
+        "[食|た]べないで ／ [食|た]べずに"
+      ],
+      [
+        "Godan (u-verb)",
+        "ない-form + で",
+        "ない-stem + ずに",
+        "[言|い]わないで ／ [言|い]わずに"
+      ],
+      [
+        "する",
+        "しないで",
+        "せずに (NOT ×しずに)",
+        "[心配|しんぱい]しないで ／ [勉強|べんきょう]せずに"
+      ],
+      [
+        "[来|く]る",
+        "[来|こ]ないで",
+        "[来|こ]ずに",
+        "[傘|かさ]を[持|も]たないで[来|き]た"
+      ]
+    ],
+    "note": "Build from the plain ない-form, then add で ([飲|の]まない → [飲|の]まないで). Do not use なくて for \"without doing\" (×[食|た]べなくて[来|き]た). For the formal equivalent ずに, drop ない and add ずに — with one key irregular: する becomes せずに, never ×しずに."
+  },
+  "explanation": "You already learned **〜ないでください** in Unit 7 to end a sentence with a polite negative request (\"Please don't 〜\"). When **〜ないで** appears in the middle of a sentence connecting two actions by the same person, it means **doing Y without doing X** or **doing Y instead of doing X**.\n\n**1. Without doing X (skipping an expected step):** [朝|あさ]ご[飯|はん]を[食|た]べないで[学校|がっこう]へ[行|い]きました means \"I went to school without eating breakfast.\" [辞書|じしょ]を[使|つか]わないで[新聞|しんぶん]を[読|よ]みます means \"I read the newspaper without using a dictionary.\" Do not replace ないで with **なくて** here: 〜なくて usually gives a cause (\"because I didn't...\") rather than a skipped action.\n\n**2. Instead of doing X (choosing Y rather than X):** When choosing between two options, 〜ないで expresses \"rather than doing X, I'll do Y\": [今日|きょう]はどこへも[行|い]かないで、[家|いえ]でゆっくり[休|やす]みます (\"Today, instead of going anywhere, I'll relax at home\"); バスに[乗|の]らないで、[歩|ある]いて[帰|かえ]りました (\"Instead of taking the bus, I walked home\").\n\n**3. Formal / written 〜ずに:** In essays, news, stories, and set phrases like [何|なに]も[言|い]わずに (\"without saying anything\"), **〜ずに** replaces 〜ないで. Drop ない from the ない-form and attach ずに ([見|み]ない → [見|み]ずに, [書|か]かない → [書|か]かずに, [来|く]る → [来|こ]ずに). Watch the irregular **する → せずに** — never ×しずに.",
+  "senses": [
+    {
+      "label": "Without doing X (missing step / manner)",
+      "body": "Perform the second action while skipping the first.",
+      "example_ruby": "[朝|あさ]ご[飯|はん]を[食|た]べないで[学校|がっこう]へ[来|き]ました。",
+      "example_en": "I came to school without eating breakfast."
+    },
+    {
+      "label": "Instead of doing X (alternative choice)",
+      "body": "Skip option X and choose option Y instead.",
+      "example_ruby": "[日曜日|にちようび]はどこへも[行|い]かないで、[家|いえ]で[映画|えいが]を[見|み]ます。",
+      "example_en": "On Sunday, instead of going anywhere, I'll watch movies at home."
+    },
+    {
+      "label": "Formal / written equivalent: 〜ずに",
+      "body": "Drop ない and add ずに (する → せずに). Very common in [何|なに]も[言|い]わずに.",
+      "example_ruby": "[彼|かれ]は[何|なに]も[言|い]わずに[部屋|へや]を[出|で]ていきました。",
+      "example_en": "He left the room without saying a word."
+    }
+  ],
+  "register_context": "〜ないで is natural in all spoken and everyday polite/casual Japanese. 〜ずに sounds crisper, more literary, or slightly more formal — frequent in written stories, news, and phrases like [何|なに]も[言|い]わずに or [無理|むり]せずに (without overdoing it). Remember する → しないで in 〜ないで, but する → せずに (never ×しずに) in 〜ずに. Also keep mid-sentence 〜ないで (\"without doing\") separate from sentence-final 〜ないでください (\"please don't\") and casual request 〜ないで！",
+  "mistakes": [
+    {
+      "wrong_ruby": "[朝|あさ]ご[飯|はん]を[食|た]べなくて[学校|がっこう]へ[来|き]ました。",
+      "right_ruby": "[朝|あさ]ご[飯|はん]を[食|た]べないで[学校|がっこう]へ[来|き]ました。",
+      "why": "Use ないで (or formal ずに) for \"without doing X.\" 〜なくて expresses a cause (\"because I didn't...\") rather than manner."
+    },
+    {
+      "wrong_ruby": "[辞書|じしょ]を[見|み]るで[本|ほん]を[読|よ]みました。",
+      "right_ruby": "[辞書|じしょ]を[見|み]ないで[本|ほん]を[読|よ]みました。",
+      "why": "Attach で to the plain ない-form (見ない → 見ないで), never to the dictionary form or ます-form."
+    },
+    {
+      "wrong_ruby": "[宿題|しゅくだい]をしずに[寝|ね]てしまいました。",
+      "right_ruby": "[宿題|しゅくだい]をせずに[寝|ね]てしまいました。",
+      "why": "In 〜ずに, する changes irregularly to せずに (never ×しずに). Or use everyday しないで."
+    },
+    {
+      "wrong_ruby": "[傘|かさ]を[持|も]ちないで[出|で]かけました。",
+      "right_ruby": "[傘|かさ]を[持|も]たないで[出|で]かけました。",
+      "why": "Build from the plain ない-form first: 持つ → 持たない → 持たないで (not from the ます-stem)."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "naide-kudasai",
+      "label": "〜ないで (without doing) vs 〜ないでください (please don't)",
+      "summary": "Mid-sentence 〜ないで links two actions (\"do Y without doing X\"). Sentence-final 〜ないでください asks the listener not to do X.",
+      "ex_a_ruby": "[窓|まど]を[開|あ]けないで[寝|ね]ました。",
+      "ex_a_en": "I slept without opening the window.",
+      "ex_b_ruby": "[窓|まど]を[開|あ]けないでください。",
+      "ex_b_en": "Please don't open the window."
+    },
+    {
+      "other_slug": null,
+      "label": "〜ないで vs 〜ずに (spoken/everyday vs formal/written)",
+      "summary": "Same core meaning \"without doing X.\" 〜ずに sounds crisper and more literary; remember する → しないで vs せずに.",
+      "ex_a_ruby": "[何|なに]も[言|い]わないで[帰|かえ]りました。",
+      "ex_a_en": "He went home without saying anything (everyday).",
+      "ex_b_ruby": "[何|なに]も[言|い]わずに[帰|かえ]りました。",
+      "ex_b_en": "He went home without saying a word (crisper / written)."
+    },
+    {
+      "other_slug": null,
+      "label": "Later (Unit 22): 〜ないで (without doing) vs 〜かわりに (instead of / in exchange)",
+      "summary": "〜ないで can express skipping X for Y (\"instead of X\"); later 〜かわりに pairs two compensating alternatives (\"in place of X / in exchange for X\").",
+      "ex_a_ruby": "バスに[乗|の]らないで、[歩|ある]いて[帰|かえ]りました。",
+      "ex_a_en": "Instead of taking the bus, I walked home.",
+      "ex_b_ruby": "バスに[乗|の]るかわりに、[歩|ある]いて[帰|かえ]りました。",
+      "ex_b_en": "In place of riding the bus, I walked home (Unit 22 · later)."
+    },
+    {
+      "other_slug": null,
+      "label": "〜ないで (without doing) vs 〜なくて (because not)",
+      "summary": "〜ないで describes doing Y without X; 〜なくて gives a negative cause leading to a reaction or result.",
+      "ex_a_ruby": "[朝|あさ]ご[飯|はん]を[食|た]べないで[来|き]ました。",
+      "ex_a_en": "I came without eating breakfast.",
+      "ex_b_ruby": "バスが[来|こ]なくて、[遅|おく]れてしまいました。",
+      "ex_b_en": "Because the bus didn't come, I ended up being late (cause)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[今朝|けさ]は[朝|あさ]ご[飯|はん]を[食|た]べないで[来|き]ました。",
+      "english": "This morning I came without eating breakfast.",
+      "note": "without doing · polite"
+    },
+    {
+      "ruby": "[辞書|じしょ]を[使|つか]わないで、この[新聞|しんぶん]を[読|よ]めますか。",
+      "english": "Can you read this newspaper without using a dictionary?",
+      "note": "ない-form + で · potential"
+    },
+    {
+      "ruby": "[今日|きょう]はどこへも[行|い]かないで、[部屋|へや]で[勉強|べんきょう]します。",
+      "english": "Today, instead of going anywhere, I'll study in my room.",
+      "note": "alternative · instead of"
+    },
+    {
+      "ruby": "[砂糖|さとう]を[入|い]れないでコーヒーを[飲|の]みます。",
+      "english": "I drink coffee without putting sugar in.",
+      "note": "habit · 入れないで"
+    },
+    {
+      "ruby": "[傘|かさ]を[持|も]たないで[出|で]かけたので、[雨|あめ]で[濡|ぬ]れてしまいました。",
+      "english": "Because I went out without taking an umbrella, I got wet in the rain.",
+      "note": "持たないで · regret"
+    },
+    {
+      "ruby": "[彼|かれ]は[何|なに]も[言|い]わずに[部屋|へや]を[出|で]ていった。",
+      "english": "He left the room without saying a word.",
+      "note": "formal/written · ずに"
+    },
+    {
+      "ruby": "[宿題|しゅくだい]をせずに[寝|ね]てしまいました。",
+      "english": "I went to sleep without doing my homework.",
+      "note": "する → せずに (formal/written)"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[今日|きょう]はいい[天気|てんき]ですね。どこかへ[出|で]かけますか。",
+      "english": "It's nice weather today. Are you going out somewhere?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、ちょっと[疲|つか]れているので、どこへも[行|い]かないで[家|いえ]で[休|やす]みます。",
+      "english": "No, I'm a little tired, so instead of going anywhere, I'll rest at home."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうですか。あ、[朝|あさ]ご[飯|はん]はもう[食|た]べましたか。",
+      "english": "I see. Oh, did you already eat breakfast?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、[今朝|けさ]、[朝|あさ]ご[飯|はん]を[食|た]べないで[出|で]かけたので、おなかがすいています。これから[作|つく]ります。",
+      "english": "No, I went out without eating breakfast this morning, so I'm hungry. I'll make some now."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[今朝|けさ]は[朝|あさ]ご[飯|はん]を（　）[学校|がっこう]へ[来|き]ました。 (without eating)",
+      "options": [
+        "食べなくて",
+        "食べないで",
+        "食べるで"
+      ],
+      "answer_idx": 1,
+      "why": "Doing Y without doing X uses Vない + で: 食べないで. なくて expresses cause rather than skipped action; never use dictionary form + で."
+    },
+    {
+      "prompt": "[日曜日|にちようび]はどこへも（　）、[家|いえ]でゆっくり[休|やす]みます。 (instead of going anywhere)",
+      "options": [
+        "行かないで",
+        "行かなくて",
+        "行きませんで"
+      ],
+      "answer_idx": 0,
+      "why": "\"Instead of going anywhere\" uses plain ない-form + で: 行かないで."
+    },
+    {
+      "prompt": "[傘|かさ]を（　）[出|で]かけたので、[雨|あめ]で[濡|ぬ]れてしまいました。 (without taking an umbrella)",
+      "options": [
+        "持つで",
+        "持たなくて",
+        "持たないで"
+      ],
+      "answer_idx": 2,
+      "why": "Build from the plain ない-form: 持つ → 持たない → 持たないで."
+    },
+    {
+      "prompt": "[彼|かれ]は[何|なに]も（　）[部屋|へや]を[出|で]ていきました。 (without saying anything · formal/written 〜ずに)",
+      "options": [
+        "言わずで",
+        "言わずに",
+        "言いないで"
+      ],
+      "answer_idx": 1,
+      "why": "The formal/written equivalent uses ずに without adding で: 言わずに (from 言わない). ×言いないで uses the wrong stem."
+    },
+    {
+      "prompt": "Fix the error: ×[宿題|しゅくだい]をしずに[寝|ね]てしまいました。 (using formal 〜ずに)",
+      "options": [
+        "宿題をすずに寝てしまいました。",
+        "宿題をしなくて寝てしまいました。",
+        "宿題をせずに寝てしまいました。"
+      ],
+      "answer_idx": 2,
+      "why": "する becomes せずに (never ×しずに or ×すずに) when using formal/written 〜ずに."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-nonpast",
+      "naide-kudasai"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

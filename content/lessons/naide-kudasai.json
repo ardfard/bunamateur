@@ -124,6 +124,15 @@
       "ex_a_en": "Please don't worry.",
       "ex_b_ruby": "[明日|あした]は[来|こ]ないでください。",
       "ex_b_en": "Please don't come tomorrow."
+    },
+    {
+      "other_slug": "naide-without",
+      "label": "Later: 〜ないでください vs 〜ないで (without doing)",
+      "summary": "Later (N4) you will see ない-form + で alone without ください to mean doing something without doing X.",
+      "ex_a_ruby": "[窓|まど]を[開|あ]けないでください。",
+      "ex_a_en": "Please don't open the window.",
+      "ex_b_ruby": "[朝|あさ]ご[飯|はん]を[食|た]べないで[来|き]ました。",
+      "ex_b_en": "I came without eating breakfast."
     }
   ],
   "examples": [

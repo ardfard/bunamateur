@@ -1,0 +1,255 @@
+{
+  "meaning": "〜ところだ / 〜ところです · just about to; in the middle of; just finished moments ago",
+  "gist": "Attach ところだ / ところです to three plain verb shapes to pinpoint where an action sits right now: [辞書形|じしょけい] + ところだ (just about to start), ている + ところだ (right in the middle of), and た-form + ところだ (just finished moments ago). Past ところだった / ところでした means \"was just about to\" or \"nearly.\"",
+  "formation": {
+    "columns": [
+      "Aspect",
+      "Pattern",
+      "Meaning",
+      "Example"
+    ],
+    "rows": [
+      [
+        "About to start",
+        "V[辞書形|じしょけい] + ところだ / です",
+        "just about to do",
+        "[今|いま]から[出|で]かけるところです"
+      ],
+      [
+        "Right in the middle",
+        "Vている + ところだ / です",
+        "right in the middle of doing",
+        "[今|いま]、[晩|ばん]ご[飯|はん]を[作|つく]っているところです"
+      ],
+      [
+        "Just finished",
+        "Vた + ところだ / です",
+        "just finished moments ago",
+        "たった[今|いま]、[駅|えき]に[着|つ]いたところです"
+      ],
+      [
+        "Past frame",
+        "V + ところだった / でした",
+        "was just about to / nearly",
+        "ちょうど[出|で]かけるところでした"
+      ]
+    ],
+    "note": "Attach ところ directly to the plain verb ([辞書形|じしょけい], ている, or た-form). Never use ます-form (×[食|た]べますところ), bare て-form without いる (×[作|つく]ってところ), or の between verb and ところ (×[出|で]かけるのところ). ところだった / ところでした is completely grammatical for \"was just about to\" or \"nearly.\""
+  },
+  "explanation": "Whereas ている describes an ongoing action broadly and た-form reports a past event at any time in the past, **〜ところだ / 〜ところです** zooms in like a camera on one exact moment in an action's timeline. Which plain verb form sits before ところ decides whether you are right before, right inside, or seconds after the action.\n\nUse **V[辞書形|じしょけい] + ところだ** when you have not started yet but are on the verge of starting, often with [今|いま]から or ちょうど ([今|いま]からご[飯|はん]を[食|た]べるところです). Use **Vている + ところだ** when you are right in the middle of doing it ([今|いま]、レポートを[書|か]いているところです). Use **Vた + ところだ** only when the action ended **moments ago**, often with たった[今|いま] (たった[今|いま]、[家|いえ]に[帰|かえ]ったところです). For something days, weeks, or months ago that still feels recent, use 〜たばかり instead.\n\nThe past copula **〜ところだった / 〜ところでした** is also completely natural and useful. With the dictionary form, it means you **were just about to do something** (ちょうど[今|いま][出|で]かけるところでした = \"I was just about to head out\") or **almost / nearly** had something happen (もう[少|すこ]しで[傘|かさ]を[忘|わす]れるところでした = \"I nearly forgot my umbrella\"). Do not confuse aspect ところだ with the noun ところ meaning \"place\" (ここは[静|しず]かなところです).",
+  "senses": [
+    {
+      "label": "V辞書形 + ところだ — just about to",
+      "body": "About to begin right now; often pairs with [今|いま]から or ちょうど.",
+      "example_ruby": "[今|いま]から[昼|ひる]ご[飯|はん]を[食|た]べるところです。",
+      "example_en": "I'm just about to eat lunch now."
+    },
+    {
+      "label": "Vている + ところだ — right in the middle of",
+      "body": "Caught right inside the ongoing process at this moment.",
+      "example_ruby": "[今|いま]、[部屋|へや]を[掃除|そうじ]しているところです。",
+      "example_en": "I'm right in the middle of cleaning my room."
+    },
+    {
+      "label": "Vた + ところだ — just finished moments ago",
+      "body": "Completed literally seconds or minutes ago; clashes with days or weeks ago.",
+      "example_ruby": "たった[今|いま]、[空港|くうこう]に[着|つ]いたところです。",
+      "example_en": "I just arrived at the airport a moment ago."
+    },
+    {
+      "label": "V + ところだった / ところでした — was just about to / nearly",
+      "body": "Past tense puts that exact moment in the past, or expresses narrowly avoiding something.",
+      "example_ruby": "あっ、ちょうど[今|いま][出|で]かけるところでした。",
+      "example_en": "Oh, I was just about to head out."
+    }
+  ],
+  "register_context": "Use 〜ところです / 〜ところでした in polite conversation, and 〜ところだ / 〜ところだった in casual speech (often dropping だ with rising or warm tone: [今|いま][帰|かえ]ったところ！). Everyday fillers like ちょうど (just), [今|いま]から (starting now), and たった[今|いま] (just a second ago) pair naturally with the three aspects. When answering the phone, [今|いま][出|で]かけるところでした explains why you almost missed the call.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[今|いま]からご[飯|はん]を[食|た]べますところです。",
+      "right_ruby": "[今|いま]からご[飯|はん]を[食|た]べるところです。",
+      "why": "Never attach ところだ to the ます-form. Use the plain dictionary form: 食べるところです."
+    },
+    {
+      "wrong_ruby": "[今|いま]、[晩|ばん]ご[飯|はん]を[作|つく]ってところです。",
+      "right_ruby": "[今|いま]、[晩|ばん]ご[飯|はん]を[作|つく]っているところです。",
+      "why": "Ongoing actions need the full ている form before ところ, never bare て-form: 作っているところです."
+    },
+    {
+      "wrong_ruby": "ちょうど[出|で]かけるのところです。",
+      "right_ruby": "ちょうど[出|で]かけるところです。",
+      "why": "Verbs connect directly to ところ without の: 出かけるところです, not ×出かけるのところです."
+    },
+    {
+      "wrong_ruby": "[先月|せんげつ][日本|にほん]に[来|き]たところです。",
+      "right_ruby": "[先月|せんげつ][日本|にほん]に[来|き]たばかりです。",
+      "why": "たところ only works for moments ago (seconds or minutes). For days, weeks, or months ago, use たばかり: 来たばかりです."
+    },
+    {
+      "wrong_ruby": "[今|いま]から[部屋|へや]をきれいなところです。（Trying to say \"I'm just about to clean the room.\"）",
+      "right_ruby": "[今|いま]から[部屋|へや]をきれいにするところです。",
+      "why": "Adjective + ところ (きれいなところ) is the noun ところ meaning \"a clean place,\" not time aspect, and cannot take を. Aspect ところだ must attach to a verb: きれいにするところです."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "ta-bakari",
+      "label": "〜たところだ vs 〜たばかり",
+      "summary": "たところだ is strictly seconds or minutes ago; たばかり expresses subjective recency and works for days, weeks, or months ago too.",
+      "ex_a_ruby": "たった[今|いま]、[駅|えき]に[着|つ]いたところです。",
+      "ex_a_en": "I just arrived at the station moments ago.",
+      "ex_b_ruby": "[先週|せんしゅう]、[日本|にほん]に[来|き]たばかりです。",
+      "ex_b_en": "I just came to Japan last week (still feels recent)."
+    },
+    {
+      "other_slug": "contrast-just-did",
+      "label": "たところ vs たばかり (full comparison)",
+      "summary": "Compare immediate clock time (たところ) against subjective recency (たばかり), noun-modifying の, and time-word restrictions.",
+      "ex_a_ruby": "たった[今|いま]、[授業|じゅぎょう]が[終|お]わったところです。",
+      "ex_a_en": "Class just finished a moment ago.",
+      "ex_b_ruby": "[昨日|きのう][買|か]ったばかりの[本|ほん]です。",
+      "ex_b_en": "This is a book I just bought yesterday."
+    },
+    {
+      "other_slug": null,
+      "label": "V辞書形 + ところ vs Vている + ところ vs Vた + ところ",
+      "summary": "One verb shifts from \"about to\" to \"in the middle of\" to \"just finished\" depending on the verb form before ところ.",
+      "ex_a_ruby": "[今|いま]から[昼|ひる]ご[飯|はん]を[作|つく]るところです。",
+      "ex_a_en": "I'm just about to make lunch.",
+      "ex_b_ruby": "[今|いま]、[昼|ひる]ご[飯|はん]を[作|つく]っているところです。",
+      "ex_b_en": "I'm right in the middle of making lunch."
+    },
+    {
+      "other_slug": null,
+      "label": "〜ところだ (moment in time) vs ところ (noun: place)",
+      "summary": "After a verb, ところだ marks a point in an action's timeline. After an adjective or noun + の, ところ simply means \"place.\"",
+      "ex_a_ruby": "ちょうど[出|で]かけるところです。",
+      "ex_a_en": "I'm just about to head out (point in time).",
+      "ex_b_ruby": "この[町|まち]はとても[静|しず]かなところです。",
+      "ex_b_en": "This town is a very quiet place (noun: place)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[今|いま]から[晩|ばん]ご[飯|はん]を[食|た]べるところです。",
+      "english": "I'm just about to eat dinner now.",
+      "note": "辞書形 + ところ · about to"
+    },
+    {
+      "ruby": "[今|いま]、[先生|せんせい]にメールを[書|か]いているところです。",
+      "english": "I'm right in the middle of writing an email to the teacher.",
+      "note": "ている + ところ · in progress"
+    },
+    {
+      "ruby": "たった[今|いま]、[家|いえ]に[帰|かえ]ったところです。",
+      "english": "I just got home a moment ago.",
+      "note": "た + ところ · moments ago"
+    },
+    {
+      "ruby": "あっ、[今|いま]ちょうど[出|で]かけるところでした。",
+      "english": "Oh, I was just about to head out right now.",
+      "note": "ところでした · past frame"
+    },
+    {
+      "ruby": "[急|いそ]いでいたので、もう[少|すこ]しで[財布|さいふ]を[忘|わす]れるところだった。",
+      "english": "I was in a hurry, so I nearly forgot my wallet.",
+      "note": "ところだった · nearly did"
+    },
+    {
+      "ruby": "ちょうど[今|いま]、[問題|もんだい]を[調|しら]べているところですので、もう[少|すこ]し[待|ま]ってください。",
+      "english": "We are right in the middle of checking the problem now, so please wait a little longer.",
+      "note": "ている + ところ · polite"
+    },
+    {
+      "ruby": "[仕事|しごと]が[終|お]わったところだから、これから[駅|えき]へ[行|い]きます。",
+      "english": "Since I just finished work a moment ago, I'll head to the station now.",
+      "note": "た + ところだから"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "もしもし、[田中|たなか]さん？[今|いま]どこですか。",
+      "english": "Hello, Tanaka-san? Where are you right now?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "あ、ちょうど[今|いま][家|いえ]を[出|で]るところでした。これから[駅|えき]へ[行|い]きます。",
+      "english": "Oh, I was just about to leave the house. I'm heading to the station now."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうですか。[私|わたし]もたった[今|いま][駅|えき]に[着|つ]いたところです。",
+      "english": "I see. I also just arrived at the station a moment ago."
+    },
+    {
+      "speaker": "B",
+      "ruby": "わかりました。コーヒーでも[飲|の]みながら[待|ま]っていてください。すぐ[行|い]きます。",
+      "english": "Got it. Please wait while having some coffee or something. I'll be right there."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[今|いま]から[昼|ひる]ご[飯|はん]を（　）ところです。 (just about to eat)",
+      "options": [
+        "食べます",
+        "食べて",
+        "食べる"
+      ],
+      "answer_idx": 2,
+      "why": "To express \"just about to do,\" attach ところ directly to the plain dictionary form: 食べるところです."
+    },
+    {
+      "prompt": "[今|いま]、レポートを（　）ところです。 (right in the middle of writing)",
+      "options": [
+        "書いている",
+        "書いて",
+        "書くの"
+      ],
+      "answer_idx": 0,
+      "why": "Ongoing \"right in the middle of\" needs Vている + ところ: 書いているところです. Never drop いる or insert の."
+    },
+    {
+      "prompt": "たった[今|いま]、[駅|えき]に（　）ところです。 (just arrived moments ago)",
+      "options": [
+        "着くの",
+        "着いた",
+        "着きます"
+      ],
+      "answer_idx": 1,
+      "why": "\"Just finished moments ago\" takes the plain た-form before ところ: 着いたところです."
+    },
+    {
+      "prompt": "[電話|でんわ]が[来|き]たとき、ちょうど[出|で]かける（　）。 (was just about to leave · polite)",
+      "options": [
+        "ところだ",
+        "ところです",
+        "ところでした"
+      ],
+      "answer_idx": 2,
+      "why": "When referring to a past moment (\"when the call came, I was just about to...\"), use the polite past copula ところでした."
+    },
+    {
+      "prompt": "Fix the error: ×[今|いま]、ケーキを[作|つく]ってところです。 (right in the middle of making)",
+      "options": [
+        "今、ケーキを作るところです。",
+        "今、ケーキを作っているところです。",
+        "今、ケーキを作りますところです。"
+      ],
+      "answer_idx": 1,
+      "why": "Ongoing \"in the middle of\" requires ている before ところ (作っているところです), not bare て-form (×作って) or ます-form (×作ります)."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-nonpast",
+      "plain-past",
+      "te-iru"
+    ],
+    "next": [
+      "ta-bakari",
+      "contrast-just-did"
+    ]
+  },
+  "lesson_version": 1
+}
