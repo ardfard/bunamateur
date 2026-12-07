@@ -201,7 +201,7 @@
       "why": "Uncertain possibility (\"might / maybe\") uses かもしれません."
     },
     {
-      "prompt": "[彼|かれ]はパーティーに[来|こ]ない（　）。[昨日|きのう]、[熱|ねつ]があると[言|い]っていましたから。 (uncertain: maybe he won't come)",
+      "prompt": "[彼|かれ]はパーティーに[来|こ]ない（　）。[昨日|きのう]、[少|すこ]し[頭|あたま]が[痛|いた]いと[言|い]っていましたから。 (uncertain: maybe)",
       "options": [
         "はずです",
         "でしょう",

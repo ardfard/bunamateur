@@ -76,9 +76,9 @@
       "why": "Do not confuse the verb て-form (言って, 待って, 行って) with the quoting particle って. You still need って before 言っていた."
     },
     {
-      "wrong_ruby": "[田中|たなか]さんだって[優|やさ]しいね。",
+      "wrong_ruby": "[田中|たなか]さんだって[優|やさ]しいね。（Meaning: Speaking of Tanaka-san, he's kind.）",
       "right_ruby": "[田中|たなか]さんって[優|やさ]しいね。",
-      "why": "Whenって marks a casual topic (\"Speaking of Tanaka-san, he's kind\"), attach directly with no だ. だ is only used when quoting a noun/な-adj statement (田中さんは優しい人だって)."
+      "why": "田中さんだって優しいね is grammatical Japanese meaning \"Even Tanaka-san is kind\" (だって here means \"even,\" not the casual topic marker). When って marks a casual topic (\"Speaking of Tanaka-san, he's kind\"), attach directly with no だ. だ is only used when quoting a noun/な-adj statement (田中さんは優しい人だって)."
     },
     {
       "wrong_ruby": "[明日|あした]は[休|やす]みって。（Meaning: I heard tomorrow is a day off.）",
@@ -101,7 +101,7 @@
       "label": "〜って vs 〜そうだ (hearsay)",
       "summary": "Both report secondhand info (\"I heard…\"). そうだ works in polite and neutral speech; って is strictly casual conversation.",
       "ex_a_ruby": "[明日|あした]は[雨|あめ]だって。",
-      "ex_a_en": "I heard tomorrow is rain. (casual)",
+      "ex_a_en": "I heard it'll rain tomorrow. (casual)",
       "ex_b_ruby": "[明日|あした]は[雨|あめ]だそうです。",
       "ex_b_en": "I heard it will rain tomorrow. (polite)"
     },

@@ -63,7 +63,7 @@
       "example_en": "Because I practiced every day, there's no way I won't improve."
     }
   ],
-  "register_context": "はずがありません / はずはありません are polite and natural in everyday conversation and careful speech. はずがない / はずはない are plain/casual. In casual chat, speakers also shorten further to 〜わけがない, which you will learn later, or drop particles in emotional reactions. Keep polite です/ません consistent when speaking to teachers or coworkers.",
+  "register_context": "はずがありません / はずはありません are polite and natural in everyday conversation and careful speech. はずがない / はずはない are plain/casual. In casual chat, speakers sometimes drop particles in emotional reactions, or use a separate related expression, 〜わけがない (\"there's no logical way / makes no sense\"), which you will learn later. Keep polite です/ません consistent when speaking to teachers or coworkers.",
   "mistakes": [
     {
       "wrong_ruby": "[彼|かれ]は[学生|がくせい]はずがない。",
@@ -235,7 +235,7 @@
       "why": "な-adjectives need な before はずがない: 静かなはずがない."
     },
     {
-      "prompt": "[彼女|かのじょ]は[昨日|きのう]まで[元気|げんき]だったから、[今日|きょう][休|やす]む（　）。 (there's certainly no way she'd take off)",
+      "prompt": "[彼女|かのじょ]はいつも[元気|げんき]だから、[今日|きょう][休|やす]む（　）。 (there's no way…)",
       "options": [
         "はずじゃない",
         "はずではない",

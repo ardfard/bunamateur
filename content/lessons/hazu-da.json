@@ -86,9 +86,9 @@
       "why": "When giving advice (\"You should study more every day\"), use ほうがいい (or べきだ for moral obligation) — はずだ is only for logical expectation."
     },
     {
-      "wrong_ruby": "[彼|かれ]は[来|こ]ないはずがない。",
+      "wrong_ruby": "[彼|かれ]は[来|こ]ないはずがない。（Meaning: I expect he won't come.）",
       "right_ruby": "[彼|かれ]は[来|こ]ないはずだ。",
-      "why": "To say \"I expect he won't come,\" use 来ないはずだ. 来ないはずがない is a double negative — \"there's no way he won't come\" (meaning he is definitely coming)."
+      "why": "To say \"I expect he won't come,\" use 来ないはずだ. 彼は来ないはずがない is grammatical Japanese, but with a different meaning: it is a double negative (\"there's no way he won't come\" / he'll definitely come)."
     }
   ],
   "contrasts": [

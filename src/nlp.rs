@@ -3526,82 +3526,318 @@ fn match_hazu_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     None
 }
 
+/// Common godan う/つ/る stems omitted from `EMBEDDED_LEXICON` (2-mora homographs
+/// like 要る/練る/照る/立つ/張る/折る/割る/塗る/追う/吸う/寄る/去る and rare stems).
+const EXTRA_GODAN_UTSURU_STEMS: &[&str] = &[
+    "立",
+    "建",
+    "発",
+    "経",
+    "絶",
+    "断",
+    "張",
+    "貼",
+    "蹴",
+    "釣",
+    "掘",
+    "彫",
+    "打",
+    "撃",
+    "討",
+    "飼",
+    "折",
+    "織",
+    "割",
+    "塗",
+    "追",
+    "負",
+    "吸",
+    "食",
+    "縫",
+    "寄",
+    "去",
+    "鳴",
+    "振",
+    "要",
+    "練",
+    "照",
+    "湿",
+    "刈",
+    "狩",
+    "採",
+    "執",
+    "捕",
+    "昇",
+    "載",
+    "蘇",
+    "承",
+    "賜",
+    "奉",
+    "操",
+    "煩",
+    "患",
+    "舞",
+    "凝",
+    "剃",
+    "擦",
+    "盛",
+    "漏",
+    "反",
+    "沿",
+    "添",
+    "酔",
+    "乞",
+    "成",
+    "回",
+    "見回",
+    "散",
+    "限",
+    "誓",
+    "絞",
+    "呪",
+    "譲",
+    "扱",
+    "語",
+    "留",
+    "当",
+    "混ざ",
+    "混じ",
+    // Kana stems for homographs kept out of EMBEDDED_LEXICON:
+    "や",
+    "た",
+    "は",
+    "け",
+    "つ",
+    "ほ",
+    "う",
+    "お",
+    "わ",
+    "ぬ",
+    "す",
+    "く",
+    "よ",
+    "さ",
+    "ふ",
+    "い",
+    "ね",
+    "しめ",
+    "そだ",
+    "くだ",
+    "そ",
+    "まわ",
+    "みまわ",
+    "かぎ",
+    "ちか",
+    "しぼ",
+    "のろ",
+    "ゆず",
+    "あつか",
+    "とどま",
+    "まざ",
+    "まじ",
+    "あた",
+];
+
+fn is_godan_utsuru_stem(stem: &str) -> bool {
+    !stem.is_empty()
+        && (EXTRA_GODAN_UTSURU_STEMS.contains(&stem)
+            || ['う', 'つ', 'る']
+                .iter()
+                .any(|u| is_godan_verb_dict(&format!("{stem}{u}"))))
+}
+
+fn is_tte_boundary_particle(c: char) -> bool {
+    matches!(
+        c,
+        'は' | 'が' | 'を' | 'に' | 'で' | 'へ' | 'と' | 'も' | 'の'
+    )
+}
+
 fn is_godan_da_te_verb_stem(before: &str) -> bool {
     let Some(before_da) = before.strip_suffix('だ') else {
         return false;
     };
     let chars: Vec<char> = before_da.chars().collect();
-    for len in 1..=4.min(chars.len()) {
-        let tail: String = chars[chars.len() - len..].iter().collect();
-        if tail.chars().all(is_hiragana)
-            && (is_godan_verb_dict(&format!("{tail}だう"))
-                || is_godan_verb_dict(&format!("{tail}だつ"))
-                || is_godan_verb_dict(&format!("{tail}だる")))
-        {
+    let hira_start = chars
+        .iter()
+        .rposition(|c| !is_hiragana(*c))
+        .map_or(0, |p| p + 1);
+    let hira = &chars[hira_start..];
+    if hira.is_empty() {
+        return false;
+    }
+    for len in 1..=4.min(hira.len()) {
+        let tail: String = hira[hira.len() - len..].iter().collect();
+        if len == 1 {
+            let prev_in_before = if chars.len() > 1 {
+                Some(chars[chars.len() - 2])
+            } else {
+                None
+            };
+            let boundary_ok = prev_in_before.is_none_or(|c| {
+                is_jp_punctuation(c) || !is_hiragana(c) || is_tte_boundary_particle(c)
+            });
+            if !boundary_ok {
+                continue;
+            }
+        }
+        let stem_with_da = format!("{tail}だ");
+        if is_godan_utsuru_stem(&stem_with_da) {
             return true;
         }
     }
     false
 }
 
-fn is_kana_tsu_verb_before(before: &str) -> bool {
-    let chars: Vec<char> = before.chars().collect();
-    if chars.is_empty() {
+fn ends_with_non_verb_kana_word(hira: &[char]) -> bool {
+    (2..=6.min(hira.len())).any(|klen| {
+        let suf: String = hira[hira.len() - klen..].iter().collect();
+        (is_non_i_adj_word(&suf) || is_i_adjective_dict_form(&suf) || is_na_adjective_dict(&suf))
+            && !is_godan_utsuru_stem(&suf)
+    })
+}
+
+fn is_kanji_masu_stem_okurigana(prev_kanji: char, okuri: char) -> bool {
+    let u_endings: &[char] = match okuri {
+        'い' => &['う'],
+        'き' => &['く'],
+        'ぎ' => &['ぐ'],
+        'し' => &['す'],
+        'ち' => &['つ'],
+        'に' => &['ぬ'],
+        'び' => &['ぶ'],
+        'み' => &['む'],
+        'り' => &['る'],
+        _ => return false,
+    };
+    let k = prev_kanji.to_string();
+    u_endings.iter().any(|u| {
+        let dict = format!("{k}{u}");
+        is_godan_verb_dict(&dict)
+            || (*u == 'う' && is_godan_utsuru_stem(&k))
+            || (*u == 'つ' && is_godan_utsuru_stem(&k))
+            || (*u == 'る' && is_godan_utsuru_stem(&k))
+    })
+}
+
+fn is_godan_tsu_verb_before(tokens: &[AnalyzedToken], before: &str, tte_byte: usize) -> bool {
+    if before.is_empty() || before.ends_with('」') || before.ends_with('』') {
         return false;
     }
-    // Check explicit kana っ-verb stems that aren't standalone nouns.
-    const KANA_TSU_STEMS: &[&str] = &[
-        "い",
-        "ま",
-        "か",
-        "おも",
-        "し",
-        "つく",
-        "ふ",
-        "と",
-        "の",
-        "かえ",
-        "た",
-        "すわ",
-        "はし",
-        "つか",
-        "も",
-        "わら",
-        "こま",
-        "ちが",
-        "しま",
-        "や",
-        "な",
-        "てつだ",
-        "はい",
-        "き",
-        "う",
-        "わか",
-        "おわ",
-        "はじま",
-        "あつま",
-        "のこ",
-        "そだ",
-    ];
-    for len in 1..=4.min(chars.len()) {
-        let tail: String = chars[chars.len() - len..].iter().collect();
-        if KANA_TSU_STEMS.contains(&tail.as_str()) {
-            let prefix_char = if chars.len() > len {
-                Some(chars[chars.len() - len - 1])
-            } else {
-                None
+    let exact_tok_idx = token_index_at_byte(tokens, tte_byte)
+        .and_then(|(idx, start)| (start == tte_byte).then_some(idx));
+    if let Some(tok_idx) = exact_tok_idx
+        && tok_idx > 0
+    {
+        let prev = &tokens[tok_idx - 1];
+        if prev.pos == "i-adj" {
+            return false;
+        }
+        if prev.pos == "auxiliary" {
+            return prev.surface == "だ" && is_godan_da_te_verb_stem(before);
+        }
+        if prev.pos == "verb" {
+            if before.ends_with("ておく") || before.ends_with("でおく") {
+                return false;
+            }
+            return matches!(prev.surface.as_str(), "おく" | "つく");
+        }
+        if matches!(
+            prev.pos.as_str(),
+            "noun" | "na-adj" | "pronoun" | "number" | "suffix"
+        ) && prev.surface.chars().count() >= 2
+            && lexicon_has_surface(&prev.surface)
+        {
+            return false;
+        }
+    }
+
+    let chars: Vec<char> = before.chars().collect();
+    let Some(&last_ch) = chars.last() else {
+        return false;
+    };
+    if is_kanji(last_ch) {
+        let kanji_start = chars
+            .iter()
+            .rposition(|c| !is_kanji(*c))
+            .map_or(0, |p| p + 1);
+        let kanji_tail: String = chars[kanji_start..].iter().collect();
+        return is_godan_utsuru_stem(&kanji_tail);
+    }
+    if !is_hiragana(last_ch) {
+        return false;
+    }
+    if is_godan_da_te_verb_stem(before) {
+        return true;
+    }
+
+    let hira_start = chars
+        .iter()
+        .rposition(|c| !is_hiragana(*c))
+        .map_or(0, |p| p + 1);
+    let hira = &chars[hira_start..];
+    if hira.is_empty() {
+        return false;
+    }
+
+    // Kanji + okurigana stem (e.g. 関わ, 伝わ, 立ち上が, 出来上が).
+    if hira_start > 0 && hira.len() <= 4 {
+        let hira_str: String = hira.iter().collect();
+        for kcount in 1..=2.min(hira_start) {
+            let kslice = &chars[hira_start - kcount..hira_start];
+            if kslice.iter().all(|c| is_kanji(*c)) {
+                let stem = format!("{}{}", kslice.iter().collect::<String>(), hira_str);
+                if is_godan_utsuru_stem(&stem) {
+                    return true;
+                }
+            }
+        }
+    }
+
+    // Pure hiragana multi-char godan stem (2..=6 chars), e.g. がんば / おく / あら / うた / おこ / ねむ.
+    for len in 2..=6.min(hira.len()) {
+        let tail: String = hira[hira.len() - len..].iter().collect();
+        if is_godan_utsuru_stem(&tail) {
+            return true;
+        }
+    }
+
+    // Single-char hiragana stem (き / か / ま / あ / い / ...): require a clean boundary
+    // and never split a recognized non-verb kana word (きのう / ほんとう / もの / こと / にく / ...).
+    if !ends_with_non_verb_kana_word(hira) {
+        let tail = last_ch.to_string();
+        if is_godan_utsuru_stem(&tail) {
+            let prev_ch = (chars.len() >= 2).then(|| chars[chars.len() - 2]);
+            let mut boundary_ok = match prev_ch {
+                None => true,
+                Some(p) if is_jp_punctuation(p) || !is_hiragana(p) && !is_kanji(p) => true,
+                Some(p) if is_tte_boundary_particle(p) => true,
+                Some(p) if is_kanji(p) => !is_kanji_masu_stem_okurigana(p, last_ch),
+                _ => false,
             };
-            // Word boundary before the kana verb stem (start, punctuation, particle, kanji-free).
-            let at_boundary = prefix_char.is_none_or(|c| {
-                is_jp_punctuation(c)
-                    || !is_hiragana(c)
-                    || matches!(c, 'を' | 'が' | 'は' | 'に' | 'へ' | 'で' | 'と' | 'も')
-            });
-            if at_boundary && !is_non_i_adj_word(&tail) {
+            if !boundary_ok
+                && let Some(tok_idx) = exact_tok_idx
+                && tok_idx >= 2
+                && tokens[tok_idx - 1].pos == "other"
+                && tokens[tok_idx - 1].surface.chars().count() == 1
+                && tokens[tok_idx - 2].pos != "other"
+                && !(tokens[tok_idx - 2].surface.chars().count() == 1
+                    && tokens[tok_idx - 2]
+                        .surface
+                        .chars()
+                        .next()
+                        .is_some_and(|pk| {
+                            is_kanji(pk) && is_kanji_masu_stem_okurigana(pk, last_ch)
+                        }))
+            {
+                boundary_ok = true;
+            }
+            if boundary_ok {
                 return true;
             }
         }
     }
+
     false
 }
 
@@ -3776,18 +4012,18 @@ fn tte_nominal_before_ok(tokens: &[AnalyzedToken], before: &str, tte_byte: usize
         return false;
     }
     if before.ends_with('」') || before.ends_with('』') {
-        let open = if before.ends_with('」') {
-            '「'
+        let (open, close_len) = if before.ends_with('」') {
+            ('「', '」'.len_utf8())
         } else {
-            '『'
+            ('『', '』'.len_utf8())
         };
         if let Some(pos) = before.rfind(open) {
-            let inner = &before[pos + open.len_utf8()..before.len() - '」'.len_utf8()];
+            let inner = &before[pos + open.len_utf8()..before.len() - close_len];
             return inner.chars().any(|c| is_kanji(c) || is_kana(c));
         }
         return false;
     }
-    if is_kana_tsu_verb_before(before) || is_godan_da_te_verb_stem(before) {
+    if is_godan_tsu_verb_before(tokens, before, tte_byte) {
         return false;
     }
     let Some((tok_idx, _)) = token_index_at_byte(tokens, tte_byte) else {
@@ -3797,6 +4033,13 @@ fn tte_nominal_before_ok(tokens: &[AnalyzedToken], before: &str, tte_byte: usize
         return false;
     }
     let prev = &tokens[tok_idx - 1];
+    if prev.pos == "verb"
+        && prev.surface == prev.lemma
+        && !prev.surface.ends_with('て')
+        && !prev.surface.ends_with('で')
+    {
+        return true;
+    }
     if matches!(
         prev.pos.as_str(),
         "verb" | "i-adj" | "auxiliary" | "conjunction" | "adverb" | "punctuation"
@@ -3818,17 +4061,29 @@ fn tte_nominal_before_ok(tokens: &[AnalyzedToken], before: &str, tte_byte: usize
     ) {
         return true;
     }
-    // Shattered hiragana noun like わさび / さくら (>= 2 hiragana chars).
+    // Shattered hiragana noun like わさび / さくら (>= 2 hiragana chars without crossing particles),
+    // or a recognized >= 2-char non-verb kana reading like きのう / ほんとう.
     if prev.pos == "other" {
-        let mut hira_run = 0usize;
-        for c in before.chars().rev() {
-            if is_hiragana(c) {
-                hira_run += 1;
-            } else {
-                break;
-            }
+        let other_hira_run: usize = tokens[..tok_idx]
+            .iter()
+            .rev()
+            .take_while(|t| {
+                t.pos == "other" && !t.surface.is_empty() && t.surface.chars().all(is_hiragana)
+            })
+            .map(|t| t.surface.chars().count())
+            .sum();
+        if other_hira_run >= 2 {
+            return true;
         }
-        return hira_run >= 2;
+        let hira_chars: Vec<char> = before
+            .chars()
+            .rev()
+            .take_while(|c| is_hiragana(*c))
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .collect();
+        return ends_with_non_verb_kana_word(&hira_chars);
     }
     false
 }
@@ -3915,14 +4170,10 @@ fn tte_topic_after_ok(tokens: &[AnalyzedToken], plain_text: &str, after_byte: us
 }
 
 /// Host-anchored 〜って (casual quoting, という-replacement, casual topic).
-/// Rejects っ-verb て-forms (言って / 待って / 行って / 立って / 座って / やって …),
-/// とっても, ずっと, やっぱり, and standalone clause-initial 「だって、…」.
+/// Rejects っ-verb て-forms (言って / 待って / 行って / 立って / 座って / やって /
+/// 間に合って / 会って / がんばって / きって / おくって …), とっても, ずっと, やっぱり,
+/// and standalone clause-initial 「だって、…」.
 fn match_tte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
-    const UNLEXED_TSU_KANJI_STEMS: &[&str] = &[
-        "立", "座", "測", "量", "計", "張", "貼", "蹴", "叱", "釣", "削", "掘", "彫", "祈", "縛",
-        "黙", "揃", "飾", "被", "頼", "勝", "打", "撃", "飼", "折", "割", "塗", "追", "負", "吸",
-        "拭", "払", "拾", "太", "曲", "守", "回", "寄", "減", "去",
-    ];
     for (i, _) in plain_text.char_indices() {
         let Some(after) = plain_text[i..].strip_prefix("って") else {
             continue;
@@ -3946,12 +4197,8 @@ fn match_tte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         if before.ends_with('と') && after.starts_with('も') {
             continue;
         }
-        // Reject unlexed kanji っ-verb stems unless explicitly quoted 「...」.
-        if !(before.ends_with('」') || before.ends_with('』'))
-            && UNLEXED_TSU_KANJI_STEMS
-                .iter()
-                .any(|stem| before.ends_with(stem))
-        {
+        // Reject godan う/つ/る っ-verb stems unless explicitly quoted 「...」/『...』.
+        if is_godan_tsu_verb_before(tokens, before, i) {
             continue;
         }
         // 1. Casual quoting
@@ -8684,6 +8931,10 @@ fn lexicon_has_kind(surface: &str, kind: WordKind) -> bool {
         .any(|e| e.kind == kind && e.reading == surface)
 }
 
+fn lexicon_has_surface(surface: &str) -> bool {
+    !surface.is_empty() && lexicon().by_surface.contains_key(surface)
+}
+
 /// True when `surface` (kanji surface or kana reading) is a な-adjective stem in the
 /// embedded lexicon. Unlike `is_non_i_adj_word`, plain nouns do not qualify.
 pub fn is_na_adjective_dict(surface: &str) -> bool {
@@ -13189,6 +13440,926 @@ static EMBEDDED_LEXICON: &[LexEntry] = &[
         Some("N5"),
         &["to take (time/money)", "to hang"],
     ),
+    lex("会う", "あう", WordKind::Godan, Some("N5"), &["to meet"]),
+    lex(
+        "合う",
+        "あう",
+        WordKind::Godan,
+        Some("N4"),
+        &["to match", "to fit"],
+    ),
+    lex(
+        "間に合う",
+        "まにあう",
+        WordKind::Godan,
+        Some("N4"),
+        &["to be in time for"],
+    ),
+    lex("歌う", "うたう", WordKind::Godan, Some("N5"), &["to sing"]),
+    lex(
+        "誘う",
+        "さそう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to invite", "to ask out"],
+    ),
+    lex(
+        "謝る",
+        "あやまる",
+        WordKind::Godan,
+        Some("N4"),
+        &["to apologize"],
+    ),
+    lex("眠る", "ねむる", WordKind::Godan, Some("N4"), &["to sleep"]),
+    lex("触る", "さわる", WordKind::Godan, Some("N4"), &["to touch"]),
+    lex(
+        "断る",
+        "ことわる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to refuse", "to decline"],
+    ),
+    lex(
+        "祝う",
+        "いわう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to celebrate"],
+    ),
+    lex(
+        "迷う",
+        "まよう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to get lost", "to hesitate"],
+    ),
+    lex(
+        "映る",
+        "うつる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be reflected", "to appear on screen"],
+    ),
+    lex(
+        "写る",
+        "うつる",
+        WordKind::Godan,
+        Some("N4"),
+        &["to be photographed"],
+    ),
+    lex(
+        "移る",
+        "うつる",
+        WordKind::Godan,
+        Some("N4"),
+        &["to move", "to transfer"],
+    ),
+    lex("座る", "すわる", WordKind::Godan, Some("N5"), &["to sit"]),
+    lex(
+        "測る",
+        "はかる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to measure"],
+    ),
+    lex(
+        "量る",
+        "はかる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to weigh", "to measure"],
+    ),
+    lex(
+        "計る",
+        "はかる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to measure", "to time"],
+    ),
+    lex("叱る", "しかる", WordKind::Godan, Some("N4"), &["to scold"]),
+    lex(
+        "削る",
+        "けずる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to shave", "to sharpen"],
+    ),
+    lex("祈る", "いのる", WordKind::Godan, Some("N4"), &["to pray"]),
+    lex(
+        "縛る",
+        "しばる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to tie", "to bind"],
+    ),
+    lex(
+        "黙る",
+        "だまる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be silent"],
+    ),
+    lex(
+        "揃う",
+        "そろう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be complete", "to gather"],
+    ),
+    lex(
+        "飾る",
+        "かざる",
+        WordKind::Godan,
+        Some("N4"),
+        &["to decorate"],
+    ),
+    lex(
+        "被る",
+        "かぶる",
+        WordKind::Godan,
+        Some("N5"),
+        &["to wear (on head)"],
+    ),
+    lex(
+        "頼る",
+        "たよる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to rely on"],
+    ),
+    lex("拭う", "ぬぐう", WordKind::Godan, Some("N3"), &["to wipe"]),
+    lex(
+        "拾う",
+        "ひろう",
+        WordKind::Godan,
+        Some("N4"),
+        &["to pick up"],
+    ),
+    lex(
+        "太る",
+        "ふとる",
+        WordKind::Godan,
+        Some("N4"),
+        &["to gain weight"],
+    ),
+    lex(
+        "通る",
+        "とおる",
+        WordKind::Godan,
+        Some("N4"),
+        &["to pass through"],
+    ),
+    lex(
+        "育つ",
+        "そだつ",
+        WordKind::Godan,
+        Some("N4"),
+        &["to grow up"],
+    ),
+    lex("光る", "ひかる", WordKind::Godan, Some("N4"), &["to shine"]),
+    lex(
+        "滑る",
+        "すべる",
+        WordKind::Godan,
+        Some("N4"),
+        &["to slip", "to slide"],
+    ),
+    lex(
+        "握る",
+        "にぎる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to grasp", "to grip"],
+    ),
+    lex(
+        "喋る",
+        "しゃべる",
+        WordKind::Godan,
+        Some("N4"),
+        &["to chat"],
+    ),
+    lex(
+        "焦る",
+        "あせる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be in a hurry", "to panic"],
+    ),
+    lex(
+        "余る",
+        "あまる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be left over"],
+    ),
+    lex(
+        "構う",
+        "かまう",
+        WordKind::Godan,
+        Some("N4"),
+        &["to mind", "to care"],
+    ),
+    lex(
+        "向かう",
+        "むかう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to head toward"],
+    ),
+    lex(
+        "戦う",
+        "たたかう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to fight"],
+    ),
+    lex(
+        "願う",
+        "ねがう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to wish", "to desire"],
+    ),
+    lex(
+        "疑う",
+        "うたがう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to doubt", "to suspect"],
+    ),
+    lex(
+        "似合う",
+        "にあう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to suit", "to look good on"],
+    ),
+    lex(
+        "付き合う",
+        "つきあう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to associate with", "to date"],
+    ),
+    lex(
+        "奪う",
+        "うばう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to snatch", "to rob"],
+    ),
+    lex(
+        "狙う",
+        "ねらう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to aim at"],
+    ),
+    lex(
+        "救う",
+        "すくう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to rescue", "to save"],
+    ),
+    lex(
+        "補う",
+        "おぎなう",
+        WordKind::Godan,
+        Some("N2"),
+        &["to supplement", "to compensate"],
+    ),
+    lex(
+        "養う",
+        "やしなう",
+        WordKind::Godan,
+        Some("N2"),
+        &["to raise", "to support"],
+    ),
+    lex(
+        "従う",
+        "したがう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to obey", "to follow"],
+    ),
+    lex(
+        "伴う",
+        "ともなう",
+        WordKind::Godan,
+        Some("N2"),
+        &["to accompany"],
+    ),
+    lex(
+        "関わる",
+        "かかわる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be involved with"],
+    ),
+    lex(
+        "伝わる",
+        "つたわる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be conveyed", "to spread"],
+    ),
+    lex(
+        "替わる",
+        "かわる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to take the place of"],
+    ),
+    lex(
+        "代わる",
+        "かわる",
+        WordKind::Godan,
+        Some("N4"),
+        &["to replace"],
+    ),
+    lex(
+        "誤る",
+        "あやまる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to make a mistake"],
+    ),
+    lex(
+        "受け取る",
+        "うけとる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to receive", "to accept"],
+    ),
+    lex(
+        "支払う",
+        "しはらう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to pay"],
+    ),
+    lex(
+        "見送る",
+        "みおくる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to see off"],
+    ),
+    lex(
+        "振り返る",
+        "ふりかえる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to look back"],
+    ),
+    lex(
+        "立ち上がる",
+        "たちあがる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to stand up"],
+    ),
+    lex(
+        "出来上がる",
+        "できあがる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be completed"],
+    ),
+    lex(
+        "盛り上がる",
+        "もりあがる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to get excited", "to swell"],
+    ),
+    lex(
+        "引っ張る",
+        "ひっぱる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to pull"],
+    ),
+    lex(
+        "繋がる",
+        "つながる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be connected"],
+    ),
+    lex(
+        "転がる",
+        "ころがる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to roll"],
+    ),
+    lex(
+        "群がる",
+        "むらがる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to swarm", "to crowd"],
+    ),
+    lex(
+        "跨がる",
+        "またがる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to span", "to straddle"],
+    ),
+    lex(
+        "塞がる",
+        "ふさがる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be blocked"],
+    ),
+    lex(
+        "広がる",
+        "ひろがる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to spread out"],
+    ),
+    lex(
+        "いらっしゃる",
+        "いらっしゃる",
+        WordKind::Godan,
+        Some("N4"),
+        &["to be/go/come (honorific)"],
+    ),
+    lex(
+        "おっしゃる",
+        "おっしゃる",
+        WordKind::Godan,
+        Some("N4"),
+        &["to say (honorific)"],
+    ),
+    lex(
+        "くださる",
+        "くださる",
+        WordKind::Godan,
+        Some("N4"),
+        &["to give (honorific)"],
+    ),
+    lex(
+        "なさる",
+        "なさる",
+        WordKind::Godan,
+        Some("N4"),
+        &["to do (honorific)"],
+    ),
+    lex(
+        "預かる",
+        "あずかる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to keep in custody"],
+    ),
+    lex(
+        "教わる",
+        "おそわる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be taught"],
+    ),
+    lex(
+        "助かる",
+        "たすかる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be saved", "to be helped"],
+    ),
+    lex(
+        "ぶつかる",
+        "ぶつかる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to bump into"],
+    ),
+    lex(
+        "刺さる",
+        "ささる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to stick into"],
+    ),
+    lex(
+        "重なる",
+        "かさなる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to pile up", "to overlap"],
+    ),
+    lex(
+        "泊まる",
+        "とまる",
+        WordKind::Godan,
+        Some("N4"),
+        &["to stay overnight"],
+    ),
+    lex(
+        "固まる",
+        "かたまる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to harden", "to solidify"],
+    ),
+    lex(
+        "静まる",
+        "しずまる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to quiet down"],
+    ),
+    lex(
+        "定まる",
+        "さだまる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to be settled"],
+    ),
+    lex(
+        "収まる",
+        "おさまる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to settle down", "to fit inside"],
+    ),
+    lex(
+        "治まる",
+        "おさまる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to subside", "to calm down"],
+    ),
+    lex(
+        "埋まる",
+        "うまる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be buried", "to be filled"],
+    ),
+    lex(
+        "腐る",
+        "くさる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to rot", "to spoil"],
+    ),
+    lex(
+        "積もる",
+        "つもる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to pile up"],
+    ),
+    lex(
+        "実る",
+        "みのる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to bear fruit"],
+    ),
+    lex(
+        "誇る",
+        "ほこる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to boast of", "to take pride in"],
+    ),
+    lex(
+        "障る",
+        "さわる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to hinder", "to harm"],
+    ),
+    lex(
+        "劣る",
+        "おとる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be inferior to"],
+    ),
+    lex(
+        "勝る",
+        "まさる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to excel", "to surpass"],
+    ),
+    lex(
+        "悟る",
+        "さとる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to realize", "to attain enlightenment"],
+    ),
+    lex(
+        "陥る",
+        "おちいる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to fall into"],
+    ),
+    lex(
+        "こだわる",
+        "こだわる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be particular about"],
+    ),
+    lex(
+        "いたわる",
+        "いたわる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to care for", "to comfort"],
+    ),
+    lex(
+        "嫌う",
+        "きらう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to hate", "to dislike"],
+    ),
+    lex(
+        "敬う",
+        "うやまう",
+        WordKind::Godan,
+        Some("N2"),
+        &["to respect"],
+    ),
+    lex(
+        "味わう",
+        "あじわう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to taste", "to savor"],
+    ),
+    lex(
+        "担う",
+        "になう",
+        WordKind::Godan,
+        Some("N2"),
+        &["to bear", "to shoulder"],
+    ),
+    lex(
+        "失う",
+        "うしなう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to lose"],
+    ),
+    lex(
+        "雇う",
+        "やとう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to employ", "to hire"],
+    ),
+    lex(
+        "競う",
+        "きそう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to compete"],
+    ),
+    lex(
+        "狂う",
+        "くるう",
+        WordKind::Godan,
+        Some("N2"),
+        &["to go mad", "to get out of order"],
+    ),
+    lex(
+        "匂う",
+        "におう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to smell", "to scent"],
+    ),
+    lex(
+        "漂う",
+        "ただよう",
+        WordKind::Godan,
+        Some("N2"),
+        &["to drift", "to float"],
+    ),
+    lex("覆う", "おおう", WordKind::Godan, Some("N2"), &["to cover"]),
+    lex(
+        "賄う",
+        "まかなう",
+        WordKind::Godan,
+        Some("N2"),
+        &["to cover (expenses)", "to provide meals"],
+    ),
+    lex(
+        "保つ",
+        "たもつ",
+        WordKind::Godan,
+        Some("N3"),
+        &["to keep", "to maintain"],
+    ),
+    lex(
+        "放つ",
+        "はなつ",
+        WordKind::Godan,
+        Some("N2"),
+        &["to release", "to emit"],
+    ),
+    lex(
+        "潜る",
+        "もぐる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to dive", "to go under"],
+    ),
+    lex(
+        "探る",
+        "さぐる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to search", "to probe"],
+    ),
+    lex(
+        "巡る",
+        "めぐる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to go around"],
+    ),
+    lex(
+        "殴る",
+        "なぐる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to punch", "to strike"],
+    ),
+    lex(
+        "ちぎる",
+        "ちぎる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to tear off"],
+    ),
+    lex(
+        "かじる",
+        "かじる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to nibble", "to gnaw"],
+    ),
+    lex(
+        "ねじる",
+        "ねじる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to twist"],
+    ),
+    lex(
+        "むしる",
+        "むしる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to pluck"],
+    ),
+    lex(
+        "いじる",
+        "いじる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to fiddle with"],
+    ),
+    lex(
+        "尖る",
+        "とがる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to be pointed"],
+    ),
+    lex(
+        "図る",
+        "はかる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to plan", "to attempt"],
+    ),
+    lex(
+        "振るう",
+        "ふるう",
+        WordKind::Godan,
+        Some("N2"),
+        &["to wield", "to flourish"],
+    ),
+    lex(
+        "潤う",
+        "うるおう",
+        WordKind::Godan,
+        Some("N2"),
+        &["to be moistened", "to profit"],
+    ),
+    lex(
+        "話し合う",
+        "はなしあう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to discuss"],
+    ),
+    lex(
+        "助け合う",
+        "たすけあう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to help each other"],
+    ),
+    lex(
+        "見守る",
+        "みまもる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to watch over"],
+    ),
+    lex(
+        "見張る",
+        "みはる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to keep watch"],
+    ),
+    lex(
+        "見舞う",
+        "みまう",
+        WordKind::Godan,
+        Some("N3"),
+        &["to visit someone sick"],
+    ),
+    lex(
+        "立ち寄る",
+        "たちよる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to drop by"],
+    ),
+    lex(
+        "近寄る",
+        "ちかよる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to approach"],
+    ),
+    lex(
+        "割り切る",
+        "わりきる",
+        WordKind::Godan,
+        Some("N2"),
+        &["to divide cleanly", "to rationalize"],
+    ),
+    lex(
+        "締め切る",
+        "しめきる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to close", "to set a deadline"],
+    ),
+    lex(
+        "裏切る",
+        "うらぎる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to betray"],
+    ),
+    lex(
+        "横切る",
+        "よこぎる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to cross"],
+    ),
+    lex(
+        "張り切る",
+        "はりきる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to be in high spirits"],
+    ),
+    lex(
+        "出会う",
+        "であう",
+        WordKind::Godan,
+        Some("N4"),
+        &["to come across", "to meet by chance"],
+    ),
+    lex(
+        "思い切る",
+        "おもいきる",
+        WordKind::Godan,
+        Some("N3"),
+        &["to take the plunge", "to resign oneself"],
+    ),
     // ==================== い-Adjectives ====================
     lex(
         "ない",
@@ -17388,17 +18559,45 @@ mod tests {
             "来るってよね。",
             "来るってさ。",
             "「さくら」って店を知っている？",
+            "「会」って何？",
+            "『待つ』ってどういう意味？",
             "田中って人から電話があったよ。",
             "これって何？",
             "田中さんって優しいね。",
             "漢字って難しいよね。",
             "大阪って、遠いよね。",
+            "大阪って遠いよね。",
             "わさびって何？",
+            "メールって何？",
+            "ゲームって楽しいね。",
+            "働くって。",
+            "働くって何？",
+            "働くって大変だね。",
+            "行くって言っていた。",
+            "買っておくって言っていた。",
+            "銀行って便利だね。",
+            "旅行ってよかった。",
+            "大切ってどう書く？",
+            "きのうって何？",
+            "ほんとうって何？",
+            "みそっておいしい。",
+            "ぼくだって。",
+            "めずらしいって。",
             "🌸明日休みだって。",
             "🌸田中さんも来るって言っていたよ。",
+            "🌸おいしいって。",
+            "🌸忙しかったって聞いた。",
             "🌸「さくら」って店",
+            "🌸「会」って何？",
+            "🌸『待つ』ってどういう意味？",
             "🌸これって何？",
+            "🌸田中さんって優しいね。",
             "🌸漢字って難しいよね。",
+            "🌸大阪って遠いよね。",
+            "🌸メールって何？",
+            "🌸ゲームって楽しいね。",
+            "🌸働くって。",
+            "🌸行くって言っていた。",
         ] {
             hit("tte", text);
             gate_hit("〈tte〉", text);
@@ -17431,17 +18630,59 @@ mod tests {
             "友達を待っていた。",
             "みんな帰ってしまった。",
             "友達が帰ってきた。",
+            // P1-1: godan う/つ/る って-forms (kanji, compound, & pure-kana) must never tag 〈tte〉
+            "間に合ってよかった。",
+            "会ってよかった。",
+            "歌ってくれた。",
+            "誘って、帰った。",
+            "がんばってよかった。",
+            "謝って何？",
+            "眠ってよかった。",
+            "触ってみたい。",
+            "断ってよかった。",
+            "祝ってくれた。",
+            "迷っている。",
+            "映っている。",
+            "きってくれた。",
+            "紙をきってくれた。",
+            "パンをかってくれた。",
+            "友達にあってよかった。",
+            "おくってくれた。",
+            "手紙をおくって。",
+            "あらってくれた。",
+            "うたってくれた。",
+            "おこっていた。",
+            "ねむっていた。",
             "とってもおいしい。",
             "ずっと勉強している。",
             "やっぱり寒いですね。",
             "だって、時間がないんだよ。",
             "だって寒いんだもん。",
             "人によって違う。",
+            "あなたによって違う。",
             "私にとって大切だ。",
             "🌸待って！",
             "🌸立っている。",
             "🌸だって、仕方ないよ。",
             "🌸とってもおいしい。",
+            "🌸間に合ってよかった。",
+            "🌸会ってよかった。",
+            "🌸歌ってくれた。",
+            "🌸誘って、帰った。",
+            "🌸がんばってよかった。",
+            "🌸謝って何？",
+            "🌸眠ってよかった。",
+            "🌸触ってみたい。",
+            "🌸断ってよかった。",
+            "🌸祝ってくれた。",
+            "🌸迷っている。",
+            "🌸映っている。",
+            "🌸きってくれた。",
+            "🌸おくってくれた。",
+            "🌸あらってくれた。",
+            "🌸うたってくれた。",
+            "🌸おこっていた。",
+            "🌸ねむっていた。",
         ] {
             miss("tte", text);
             gate_miss("〈tte〉", text);

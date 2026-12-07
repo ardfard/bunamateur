@@ -805,6 +805,15 @@ fn try_kamo_register(norm_in: &str, targets: &[String]) -> Option<(String, &'sta
             "register",
         ));
     }
+    if targets.iter().any(|t| t == "かもしれません")
+        && (s == "かもしれないです" || matches_exact_or_emoji_prefix(s, "かもしれないです"))
+    {
+        return Some((
+            "Colloquial polite かもしれないです is heard, though かもしれません is standard polite."
+                .into(),
+            "register",
+        ));
+    }
     None
 }
 
@@ -1553,6 +1562,21 @@ fn has_hazu_attachment_error(s: &str, assembled: &str, before: &str, after: &str
     false
 }
 
+fn is_tte_reporting_after(after: &str) -> bool {
+    after.starts_with("言っ")
+        || after.starts_with("いっ")
+        || after.starts_with("聞い")
+        || after.starts_with("きい")
+        || after.starts_with("書い")
+        || after.starts_with("かい")
+        || after.starts_with("思")
+        || after.starts_with("おも")
+}
+
+fn is_tte_sentence_end_after(after: &str) -> bool {
+    after.is_empty() || after == "よ" || after == "ね" || after == "よね"
+}
+
 fn has_tte_structural_error(
     s: &str,
     targets: &[String],
@@ -1591,6 +1615,23 @@ fn has_tte_structural_error(
         return true;
     }
     let before_kind = classify_part2_host(before);
+    // Explanatory んだって / なんだって must match host POS and hearsay/quoting context.
+    let hearsay_or_quote_after = is_tte_sentence_end_after(after) || is_tte_reporting_after(after);
+    if s == "んだって"
+        && before_kind != Part2HostKind::Empty
+        && (before_kind != Part2HostKind::PlainClause || !hearsay_or_quote_after)
+    {
+        return true;
+    }
+    if s == "なんだって"
+        && before_kind != Part2HostKind::Empty
+        && (!matches!(
+            before_kind,
+            Part2HostKind::BareNoun | Part2HostKind::BareNaAdj
+        ) || !hearsay_or_quote_after)
+    {
+        return true;
+    }
     // ×だって / ×だってば after verb / い-adj plain clause, OR on topic って cards.
     if s == "だってば" {
         return true;
@@ -1620,11 +1661,28 @@ fn has_tte_structural_error(
     if before_kind == Part2HostKind::BareNoun && matches!(s, "そうだ" | "そうです") {
         return true;
     }
-    // Full-form bad だって inside assembled/s (e.g. 来るだって, おいしいだって, 忙しかっただって, これだって何).
+    // Full-form bad だって inside assembled/s (e.g. 来るだって, おいしいだって, 忙しかっただって, これだって何),
+    // while distinguishing explanatory んだって / なんだって from bare だって.
     if let Some(idx) = assembled.find("だって") {
         let host_before = &assembled[..idx];
         let rest_after = &assembled[idx + "だって".len()..];
-        if !host_before.is_empty() {
+        if let Some(host_stem) = host_before.strip_suffix("なん") {
+            let ok_after =
+                is_tte_sentence_end_after(rest_after) || is_tte_reporting_after(rest_after);
+            let hk = classify_part2_host(host_stem);
+            if !host_stem.is_empty()
+                && (!matches!(hk, Part2HostKind::BareNoun | Part2HostKind::BareNaAdj) || !ok_after)
+            {
+                return true;
+            }
+        } else if let Some(host_stem) = host_before.strip_suffix('ん') {
+            let ok_after =
+                is_tte_sentence_end_after(rest_after) || is_tte_reporting_after(rest_after);
+            let hk = classify_part2_host(host_stem);
+            if !host_stem.is_empty() && (hk != Part2HostKind::PlainClause || !ok_after) {
+                return true;
+            }
+        } else if !host_before.is_empty() {
             let hk = classify_part2_host(host_before);
             if hk == Part2HostKind::PlainClause {
                 return true;
@@ -2103,10 +2161,35 @@ fn try_hazu_ga_nai_near_miss(
                 | "はずはありませんでした"
         )
     };
+    let dropped_ga_present = matches!(in_tail, "はずない" | "はずないです");
+    let dropped_ga_past = matches!(in_tail, "はずなかった" | "はずなかったです");
     for t in targets {
         let (t_pre, t_tail) = strip_hazu_no_na(t);
         if in_pre != t_pre {
             continue;
+        }
+        // Dropped が (e.g. はずない / はずないです / はずなかった)
+        if dropped_ga_present {
+            if is_present_hazu_nai(t_tail) {
+                return Some((
+                    "Casual speech sometimes drops が (はずない), though はずがない / はずはない is standard.".into(),
+                    "register",
+                ));
+            }
+            if is_past_hazu_nai(t_tail) {
+                return Some(tense_msg(true));
+            }
+        }
+        if dropped_ga_past {
+            if is_past_hazu_nai(t_tail) {
+                return Some((
+                    "Casual speech sometimes drops が (はずない), though はずがない / はずはない is standard.".into(),
+                    "register",
+                ));
+            }
+            if is_present_hazu_nai(t_tail) {
+                return Some(tense_msg(false));
+            }
         }
         // Register
         match (in_tail, t_tail) {
@@ -2148,29 +2231,42 @@ fn try_tte_near_miss(
     after: &str,
 ) -> Option<(String, &'static str)> {
     let host = classify_part2_host(before);
-    let after_reporting = after.starts_with("言っ")
-        || after.starts_with("いっ")
-        || after.starts_with("聞い")
-        || after.starts_with("きい")
-        || after.starts_with("書い")
-        || after.starts_with("かい")
-        || after.starts_with("思")
-        || after.starts_with("おも");
-    let after_sentence_end = after.is_empty() || after == "よ" || after == "ね" || after == "よね";
+    let after_reporting = is_tte_reporting_after(after);
+    let after_sentence_end = is_tte_sentence_end_after(after);
 
     // 1. Quoting before reporting verb (e.g. 来る【って】言っていたよ)
     if after_reporting {
-        if host == Part2HostKind::PlainClause && s == "と" {
-            return Some((
-                "と is the standard/neutral quoting particle; って is casual spoken speech.".into(),
-                "register",
-            ));
+        if host == Part2HostKind::PlainClause {
+            if s == "と" {
+                return Some((
+                    "と is the standard/neutral quoting particle; って is casual spoken speech."
+                        .into(),
+                    "register",
+                ));
+            }
+            if s == "んだって" {
+                return Some((
+                    "Adding 〜んだ adds explanatory tone; here bare って / だって is expected."
+                        .into(),
+                    "register",
+                ));
+            }
         }
-        if matches!(host, Part2HostKind::BareNoun | Part2HostKind::BareNaAdj) && s == "だと" {
-            return Some((
-                "だと is the standard/neutral quoting form; だって is casual spoken speech.".into(),
-                "register",
-            ));
+        if matches!(host, Part2HostKind::BareNoun | Part2HostKind::BareNaAdj) {
+            if s == "だと" {
+                return Some((
+                    "だと is the standard/neutral quoting form; だって is casual spoken speech."
+                        .into(),
+                    "register",
+                ));
+            }
+            if s == "なんだって" {
+                return Some((
+                    "Adding 〜んだ adds explanatory tone; here bare って / だって is expected."
+                        .into(),
+                    "register",
+                ));
+            }
         }
         return None;
     }
@@ -2190,17 +2286,34 @@ fn try_tte_near_miss(
                     "synonym",
                 ));
             }
+            if s == "んだって" {
+                return Some((
+                    "Adding 〜んだ adds explanatory tone; here bare って / だって is expected."
+                        .into(),
+                    "register",
+                ));
+            }
             if matches!(
                 s,
-                "と言っていた"
-                    | "と言っていました"
-                    | "と言った"
-                    | "と言いました"
-                    | "っていっていた"
-                    | "って言っていた"
+                "と言っていた" | "と言っていました" | "と言った" | "と言いました"
             ) {
                 return Some((
                     "と言っていた is standard/explicit; sentence-final って is the casual spoken shortcut.".into(),
+                    "register",
+                ));
+            }
+            if matches!(
+                s,
+                "っていっていた"
+                    | "って言っていた"
+                    | "って言っていました"
+                    | "って言った"
+                    | "って言いました"
+                    | "っていった"
+                    | "っていいました"
+            ) {
+                return Some((
+                    "Sentence-final って quotes this on its own — use bare って (or と言っていた in standard speech).".into(),
                     "register",
                 ));
             }
@@ -2218,17 +2331,29 @@ fn try_tte_near_miss(
                     "synonym",
                 ));
             }
+            if s == "なんだって" {
+                return Some((
+                    "Adding 〜んだ adds explanatory tone; here bare って / だって is expected."
+                        .into(),
+                    "register",
+                ));
+            }
             if matches!(
                 s,
-                "だと言っていた"
-                    | "だと言っていました"
-                    | "だと言った"
-                    | "だと言いました"
-                    | "だって言っていた"
+                "だと言っていた" | "だと言っていました" | "だと言った" | "だと言いました"
             ) {
                 return Some((
                     "だと言っていた is standard/explicit; だって is the casual spoken shortcut."
                         .into(),
+                    "register",
+                ));
+            }
+            if matches!(
+                s,
+                "だって言っていた" | "だって言っていました" | "だって言った" | "だって言いました"
+            ) {
+                return Some((
+                    "Sentence-final だって quotes this on its own — use bare だって (or だと言っていた in standard speech).".into(),
                     "register",
                 ));
             }
@@ -2339,6 +2464,25 @@ fn try_garu_near_miss(
                 "synonym",
             ));
         }
+        for (short, full_plain, full_polite) in [
+            ("ってる", "っている", "っています"),
+            ("ってます", "っている", "っています"),
+            ("ってた", "っていた", "っていました"),
+            ("ってました", "っていた", "っていました"),
+        ] {
+            if let Some(stem) = s.strip_suffix(short)
+                && (stem.ends_with("が") || stem.ends_with("たが"))
+                && targets.iter().any(|t| {
+                    t == &format!("{stem}{full_plain}") || t == &format!("{stem}{full_polite}")
+                })
+            {
+                return Some((
+                    "Almost! 〜てる (がってる / たがってる) drops い in casual speech — write out 〜ている."
+                        .into(),
+                    "register",
+                ));
+            }
+        }
     }
 
     // Polarity / Tense / Register among がる / たがる forms.
@@ -2371,6 +2515,59 @@ fn try_garu_near_miss(
             "らなかった" | "りませんでした" | "っていなかった" | "っていませんでした"
         )
     };
+
+    // Intercept 〜てる / 〜てます / 〜てた / 〜てました (and negative) contractions before global REGISTER_PAIRS.
+    let same_family_targets: Vec<&str> = targets
+        .iter()
+        .filter_map(|t| {
+            strip_opt_ta(t).and_then(|(t_ta, t_tail)| (t_ta == in_ta).then_some(t_tail))
+        })
+        .collect();
+    if !same_family_targets.is_empty() {
+        let contraction_msg = || {
+            (
+                "Almost! 〜てる (がってる / たがってる) drops い in casual speech — write out 〜ている."
+                    .to_string(),
+                "register",
+            )
+        };
+        if matches!(in_tail, "ってる" | "ってます") {
+            if same_family_targets.iter().any(|t| is_present(t)) {
+                return Some(contraction_msg());
+            }
+            if same_family_targets.iter().any(|t| is_past(t)) {
+                return Some(tense_msg(true));
+            }
+            if same_family_targets.iter().any(|t| is_neg(t)) {
+                return Some(polarity_msg(true));
+            }
+        }
+        if matches!(in_tail, "ってた" | "ってました") {
+            if same_family_targets.iter().any(|t| is_past(t)) {
+                return Some(contraction_msg());
+            }
+            if same_family_targets.iter().any(|t| is_present(t)) {
+                return Some(tense_msg(false));
+            }
+            if same_family_targets.iter().any(|t| is_neg(t)) {
+                return Some(polarity_msg(true));
+            }
+        }
+        if matches!(
+            in_tail,
+            "ってない" | "ってません" | "ってなかった" | "ってませんでした"
+        ) {
+            if same_family_targets.iter().any(|t| is_neg(t)) {
+                return Some(contraction_msg());
+            }
+            if same_family_targets
+                .iter()
+                .any(|t| is_present(t) || is_past(t))
+            {
+                return Some(polarity_msg(false));
+            }
+        }
+    }
 
     for t in targets {
         let Some((t_ta, t_tail)) = strip_opt_ta(t) else {
@@ -2457,7 +2654,10 @@ fn classify_certainty_form(s: &str, host: Part2HostKind) -> Option<(CertaintyBuc
         }
         return None;
     }
-    if matches!(s, "かもしれません" | "かもしれない" | "かも") {
+    if matches!(
+        s,
+        "かもしれません" | "かもしれない" | "かも" | "かもしれないです"
+    ) {
         let host_ok = matches!(
             host,
             Part2HostKind::PlainClause
@@ -2466,7 +2666,10 @@ fn classify_certainty_form(s: &str, host: Part2HostKind) -> Option<(CertaintyBuc
                 | Part2HostKind::Empty
         );
         if host_ok {
-            return Some((CertaintyBucket::Kamo, s == "かもしれません"));
+            return Some((
+                CertaintyBucket::Kamo,
+                matches!(s, "かもしれません" | "かもしれないです"),
+            ));
         }
         return None;
     }
@@ -2502,6 +2705,13 @@ fn try_contrast_certainty_near_miss(
             if s == "かも" && !targets.iter().any(|t| t == "かも") {
                 return Some((
                     "かも is the casual short form. This card wants かもしれない / かもしれません."
+                        .into(),
+                    "register",
+                ));
+            }
+            if s == "かもしれないです" && targets.iter().any(|t| t == "かもしれません") {
+                return Some((
+                    "Colloquial polite かもしれないです is heard, though かもしれません is standard polite."
                         .into(),
                     "register",
                 ));
@@ -3687,5 +3897,258 @@ mod tests {
             )
             .is_none()
         );
+    }
+
+    #[test]
+    fn unit15_p2_3_and_p2_6_regressions() {
+        // P2-3a: tte cards — explanatory んだって / なんだって when host-grammatical -> AlmostRight[register]
+        let tte_only = [n("って")];
+        let datte_only = [n("だって")];
+        for (input, targets, after, before) in [
+            (
+                "なんだって",
+                &datte_only[..],
+                "。",
+                "[明日|あした]は[休|やす]み",
+            ),
+            (
+                "🌸なんだって",
+                &datte_only[..],
+                "。",
+                "[明日|あした]は[休|やす]み",
+            ),
+            (
+                "んだって",
+                &tte_only[..],
+                "。",
+                "あの[店|みせ]のケーキはおいしい",
+            ),
+            (
+                "🌸んだって",
+                &tte_only[..],
+                "。",
+                "[昨日|きのう]はとても[忙|いそが]しかった",
+            ),
+            (
+                "んだって",
+                &tte_only[..],
+                "[言|い]っていたよ。",
+                "[田中|たなか]さんも[来|く]る",
+            ),
+        ] {
+            let (hint, cat) = try_unit15_near_miss(&n(input), targets, "", "tte", after, before)
+                .unwrap_or_else(|| panic!("expected explanatory AlmostRight for `{input}`"));
+            assert_eq!(cat, "register", "{hint}");
+            assert!(hint.contains("んだ"), "{hint}");
+            assert!(!is_unit15_structural_error(
+                &n(input),
+                targets,
+                "",
+                "tte",
+                after,
+                before
+            ));
+        }
+        // Ungrammatical host combinations for んだって / なんだって must remain hard Incorrect.
+        assert_formation_hard(
+            &n("んだって"),
+            &datte_only,
+            "tte",
+            "。",
+            "[明日|あした]は[休|やす]み",
+        );
+        assert_formation_hard(
+            &n("なんだって"),
+            &tte_only,
+            "tte",
+            "。",
+            "あの[店|みせ]のケーキはおいしい",
+        );
+        assert_formation_hard(&n("なんだって"), &tte_only, "tte", "[何|なに]？", "これ");
+        assert_formation_hard(
+            &n("なんだって"),
+            &tte_only,
+            "tte",
+            "[難|むずか]しいよね。",
+            "[日本語|にほんご]の[漢字|かんじ]",
+        );
+
+        // P2-3b: hazu-ga-nai dropped が (はずない / はずないです / はずなかった) -> AlmostRight[register]
+        let hazu_nai_present = [
+            n("はずがない"),
+            n("はずはありません"),
+            n("はずがありません"),
+            n("はずはない"),
+        ];
+        for (input, targets, before) in [
+            ("はずない", &hazu_nai_present[..], "そんなことが[起|お]きる"),
+            (
+                "はずないです",
+                &hazu_nai_present[..],
+                "そんなことが[起|お]きる",
+            ),
+            (
+                "🌸はずない",
+                &hazu_nai_present[..],
+                "この[時計|とけい]がそんなに[安|やす]い",
+            ),
+            (
+                "のはずない",
+                &[n("のはずがない"), n("のはずはない")],
+                "[彼|かれ]は[先生|せんせい]",
+            ),
+            (
+                "なはずない",
+                &[n("なはずがない"), n("なはずはない")],
+                "このテストが[簡単|かんたん]",
+            ),
+            (
+                "はずなかった",
+                &[n("はずがなかった"), n("はずがありませんでした")],
+                "そんなことを[知|し]っている",
+            ),
+        ] {
+            let (hint, cat) =
+                try_unit15_near_miss(&n(input), targets, "", "hazu-ga-nai", "。", before)
+                    .unwrap_or_else(|| panic!("expected dropped-が AlmostRight for `{input}`"));
+            assert_eq!(cat, "register", "{hint}");
+            assert!(hint.contains("はずない"), "{hint}");
+        }
+        // Doubled です or missing の/な with dropped が must still hard-fail!
+        assert_formation_hard(
+            &n("はずないです"),
+            &hazu_nai_present,
+            "hazu-ga-nai",
+            "です。",
+            "そんなことが[起|お]きる",
+        );
+        assert_formation_hard(
+            &n("はずない"),
+            &[n("のはずがない")],
+            "hazu-ga-nai",
+            "。",
+            "[彼|かれ]は[先生|せんせい]",
+        );
+        assert_formation_hard(
+            &n("はずない"),
+            &[n("なはずがない")],
+            "hazu-ga-nai",
+            "。",
+            "このテストが[簡単|かんたん]",
+        );
+
+        // P2-3c: contrast-certainty かもしれません card with かもしれないです -> AlmostRight[register]
+        for input in ["かもしれないです", "🌸かもしれないです"] {
+            let (hint, cat) = try_unit15_near_miss(
+                &n(input),
+                &[n("かもしれません")],
+                "",
+                "contrast-certainty",
+                "。",
+                "[道|みち]が[混|こ]んでいるから、[少|すこ]し[遅|おく]れる",
+            )
+            .expect("かもしれないです register on かもしれません");
+            assert_eq!(cat, "register", "{hint}");
+            assert!(hint.contains("かもしれないです"), "{hint}");
+        }
+        assert_formation_hard(
+            &n("かもしれないです"),
+            &[n("かもしれません")],
+            "contrast-certainty",
+            "です。",
+            "[少|すこ]し[遅|おく]れる",
+        );
+
+        // P2-6a: tte card おいしい + って言っていた (jp_after == 。) must mention bare って, not "と言っていた is standard"
+        let (tte_hint, tte_cat) = try_unit15_near_miss(
+            &n("って言っていた"),
+            &tte_only,
+            "",
+            "tte",
+            "。",
+            "あの[店|みせ]のケーキはおいしい",
+        )
+        .expect("って言っていた on sentence-final おいしい");
+        assert_eq!(tte_cat, "register");
+        assert!(
+            tte_hint.contains("Sentence-final って") && tte_hint.contains("bare って"),
+            "hint should match input starting with って: {tte_hint}"
+        );
+        let (to_hint, to_cat) = try_unit15_near_miss(
+            &n("と言っていた"),
+            &tte_only,
+            "",
+            "tte",
+            "。",
+            "[昨日|きのう]はとても[忙|いそが]しかった",
+        )
+        .expect("と言っていた on sentence-final 忙しかった");
+        assert_eq!(to_cat, "register");
+        assert!(to_hint.starts_with("と言っていた is standard"), "{to_hint}");
+
+        // P2-6b: garu 〜てる contractions must NOT hit global REGISTER_PAIRS ("try the polite form")
+        let iya_alts = vec![n("がっています"), n("がる"), n("がります")];
+        match crate::srs::grade_answer(
+            "がってる",
+            "がっている",
+            &iya_alts,
+            "",
+            "garu",
+            "。",
+            "[猫|ねこ]はお[風呂|ふろ]を[嫌|いや]",
+        ) {
+            crate::srs::GradeOutcome::AlmostRight { hint, category } => {
+                assert_eq!(category, "register");
+                assert!(
+                    hint.contains("drops い") && hint.contains("〜ている"),
+                    "unexpected contraction hint: {hint}"
+                );
+            }
+            other => panic!("expected AlmostRight contraction hint, got {other:?}"),
+        }
+        let iki_alts = vec![n("たがっている"), n("たがる"), n("たがります")];
+        for (input, primary, alts, before) in [
+            (
+                "たがってる",
+                "たがっています",
+                &iki_alts,
+                "[弟|おとうと]は[毎日|まいにち][公園|こうえん]へ[行|い]き",
+            ),
+            (
+                "がってます",
+                "がっている",
+                &iya_alts,
+                "[猫|ねこ]はお[風呂|ふろ]を[嫌|いや]",
+            ),
+            (
+                "たがってた",
+                "たがっていた",
+                &vec![n("たがっていました")],
+                "[昨日|きのう]、[友達|ともだち]は[日本|にほん]のアニメを[見|み]",
+            ),
+        ] {
+            match crate::srs::grade_answer(input, primary, alts, "", "garu", "。", before) {
+                crate::srs::GradeOutcome::AlmostRight { hint, category } => {
+                    assert_eq!(category, "register");
+                    assert!(hint.contains("drops い"), "{hint}");
+                }
+                other => panic!("expected contraction AlmostRight for {input}, got {other:?}"),
+            }
+        }
+        // Contraction with wrong tense on past card still flags tense
+        match crate::srs::grade_answer(
+            "たがってる",
+            "たがっていた",
+            &[n("たがっていました")],
+            "",
+            "garu",
+            "。",
+            "[昨日|きのう]、[友達|ともだち]は[日本|にほん]のアニメを[見|み]",
+        ) {
+            crate::srs::GradeOutcome::AlmostRight { category, .. } => {
+                assert_eq!(category, "tense")
+            }
+            other => panic!("expected tense AlmostRight, got {other:?}"),
+        }
     }
 }
