@@ -1,0 +1,233 @@
+{
+  "meaning": "はずだ vs でしょう vs かもしれない · degrees of certainty",
+  "gist": "Three ways to mark how sure you are. はずだ = high certainty backed by facts, rules, or a schedule (N + の + はずだ / な-adj + な + はずだ). でしょう = neutral conjecture, \"probably\" (no だ on nouns/な-adj). かもしれない = uncertain ~50% possibility, \"might / maybe\" (no だ on nouns/な-adj). Same sentence splits cleanly by evidence and confidence.",
+  "formation": {
+    "columns": [
+      "Pattern",
+      "Basis & Certainty",
+      "Example"
+    ],
+    "rows": [
+      [
+        "plain + はずだ / はずです (Nの / な-adj な)",
+        "high certainty · logical expectation from facts/schedule",
+        "[彼|かれ]は[来|く]るはずです / [学生|がくせい]のはずです"
+      ],
+      [
+        "plain + でしょう / だろう (no だ)",
+        "likely · speaker's neutral guess (\"probably\")",
+        "[彼|かれ]は[来|く]るでしょう / [学生|がくせい]でしょう"
+      ],
+      [
+        "plain + かもしれない / かも (no だ)",
+        "uncertain · ~50% possibility (\"might / maybe\")",
+        "[彼|かれ]は[来|く]るかもしれません / [学生|がくせい]かもしれません"
+      ]
+    ],
+    "note": "Watch noun and な-adjective links: はずだ NEEDS の or な ([学生|がくせい]のはずだ / [静|しず]かなはずだ), whereas でしょう and かもしれない attach bare with NO だ, の, or な ([学生|がくせい]でしょう / [静|しず]かかもしれない). Never attach any of the three after ます (×[来|き]ますはずです)."
+  },
+  "explanation": "English \"should / probably / might\" map to three distinct Japanese confidence levels. Use はずだ when external facts, a timetable, or a promise make the outcome logically expected: [電車|でんしゃ]はもう[着|つ]いているはずです. Use でしょう when you are making a likely prediction or neutral conjecture without claiming strict proof: [明日|あした]はたぶん[雨|あめ]が[降|ふ]るでしょう. Use かもしれない when it is roughly fifty-fifty or you want to keep doubt open: [道|みち]が[混|こ]んでいるから、[遅|おく]れるかもしれません.\n\nKeep the attachment rule straight too. After verbs and い-adjectives, all three take the plain form. After nouns and な-adjectives, はずだ requires の or な ([学生|がくせい]のはずだ / [静|しず]かなはずだ), while でしょう and かもしれない take the bare word with no だ, の, or な ([学生|がくせい]でしょう / [静|しず]かかもしれません).",
+  "senses": [
+    {
+      "label": "はずだ — reasoned expectation (high certainty)",
+      "body": "Backed by schedules, rules, or concrete prior facts. Needs の (nouns) and な (な-adj).",
+      "example_ruby": "[時刻表|じこくひょう]によると、[電車|でんしゃ]は[五時|ごじ]に[着|つ]くはずです。",
+      "example_en": "According to the timetable, the train should arrive at five."
+    },
+    {
+      "label": "でしょう — neutral conjecture (\"probably\")",
+      "body": "Likely guess or weather-style forecast. Bare noun/な-adj (no だ).",
+      "example_ruby": "[明日|あした]はたぶん[晴|は]れるでしょう。",
+      "example_en": "It will probably be sunny tomorrow."
+    },
+    {
+      "label": "かもしれない — uncertain possibility (\"might\")",
+      "body": "Around 50% or lower certainty — leaves room for doubt. Bare noun/な-adj (no だ).",
+      "example_ruby": "[午後|ごご]から[雨|あめ]が[降|ふ]るかもしれません。",
+      "example_en": "It might rain from this afternoon."
+    },
+    {
+      "label": "Same verb, three certainty levels",
+      "body": "Look how the ending shifts confidence on [彼|かれ]は[来|く]る.",
+      "example_ruby": "[彼|かれ]は[来|く]るはずです ／ [来|く]るでしょう ／ [来|く]るかもしれません。",
+      "example_en": "He should come / He'll probably come / He might come."
+    }
+  ],
+  "register_context": "Compare all three in the same polite layer: はずです / でしょう / かもしれません. Their casual versions are はずだ / だろう / かもしれない (or かも). Use でしょう？ with rising intonation to ask for confirmation; do not swap はずだ or かもしれない into a confirmation tag.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]はずだ。",
+      "right_ruby": "[彼|かれ]は[学生|がくせい]のはずだ。",
+      "why": "Nouns need の before はずだ (学生のはずだ), unlike でしょう and かもしれない which take bare nouns."
+    },
+    {
+      "wrong_ruby": "[明日|あした]は[雨|あめ]だでしょう。 / [明日|あした]は[雨|あめ]だかもしれない。",
+      "right_ruby": "[明日|あした]は[雨|あめ]でしょう。 / [明日|あした]は[雨|あめ]かもしれない。",
+      "why": "Neither でしょう nor かもしれない takes だ after nouns or な-adjectives."
+    },
+    {
+      "wrong_ruby": "[天気|てんき]がよくわからないから、[午後|ごご]は[雨|あめ]が[降|ふ]るはずです。（Meaning: uncertain \"might rain\"）",
+      "right_ruby": "[天気|てんき]がよくわからないから、[午後|ごご]は[雨|あめ]が[降|ふ]るかもしれません。",
+      "why": "When you are unsure (~50%), use かもしれない. はずだ claims logical expectation from solid facts."
+    },
+    {
+      "wrong_ruby": "[時刻表|じこくひょう]を[見|み]ると、もう[駅|えき]に[着|つ]いているかもしれません。（Meaning: fairly sure, based on the schedule）",
+      "right_ruby": "[時刻表|じこくひょう]を[見|み]ると、もう[駅|えき]に[着|つ]いているはずです。",
+      "why": "Expectation backed by a schedule or concrete evidence uses はずだ, not uncertain かもしれない."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "hazu-da",
+      "label": "はずだ — logical expectation",
+      "summary": "Highest certainty here: reasoned expectation from schedules, rules, or facts. Needs の (nouns) and な (な-adj).",
+      "ex_a_ruby": "[約束|やくそく]したから、[彼|かれ]は[来|く]るはずです。",
+      "ex_a_en": "He promised, so he should come.",
+      "ex_b_ruby": "あの[店|みせ]は[今日|きょう][休|やす]みのはずです。",
+      "ex_b_en": "That shop should be closed today (from the schedule)."
+    },
+    {
+      "other_slug": "deshou",
+      "label": "でしょう — neutral guess (\"probably\")",
+      "summary": "Speaker's likely prediction without strict logical proof. Nouns and な-adjectives attach bare (no だ).",
+      "ex_a_ruby": "[明日|あした]は[雨|あめ]が[降|ふ]るでしょう。",
+      "ex_a_en": "It will probably rain tomorrow.",
+      "ex_b_ruby": "あの[部屋|へや]は[静|しず]かでしょう。",
+      "ex_b_en": "That room is probably quiet."
+    },
+    {
+      "other_slug": "kamo-shirenai",
+      "label": "かもしれない — uncertain (\"might\")",
+      "summary": "Lowest certainty (~50% or less): keeps doubt open. Nouns and な-adjectives attach bare (no だ).",
+      "ex_a_ruby": "[明日|あした]は[雨|あめ]が[降|ふ]るかもしれません。",
+      "ex_a_en": "It might rain tomorrow.",
+      "ex_b_ruby": "[彼|かれ]は[学生|がくせい]かもしれません。",
+      "ex_b_en": "He might be a student."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[時刻表|じこくひょう]を[見|み]ると、[電車|でんしゃ]はもう[着|つ]いているはずです。",
+      "english": "Looking at the timetable, the train should have arrived already.",
+      "note": "はずだ · schedule-based expectation"
+    },
+    {
+      "ruby": "[明日|あした]はたぶん[晴|は]れるでしょう。",
+      "english": "It will probably be sunny tomorrow.",
+      "note": "でしょう · likely prediction"
+    },
+    {
+      "ruby": "[午後|ごご]から[雨|あめ]が[降|ふ]るかもしれません。",
+      "english": "It might rain from this afternoon.",
+      "note": "かもしれない · uncertain possibility"
+    },
+    {
+      "ruby": "[彼|かれ]は[学生|がくせい]のはずです。",
+      "english": "He should be a student.",
+      "note": "noun + の + はず"
+    },
+    {
+      "ruby": "[彼|かれ]は[学生|がくせい]でしょう。",
+      "english": "He is probably a student.",
+      "note": "noun + でしょう (no だ / の)"
+    },
+    {
+      "ruby": "[彼|かれ]は[学生|がくせい]かもしれません。",
+      "english": "He might be a student.",
+      "note": "noun + かもしれない (no だ / の)"
+    },
+    {
+      "ruby": "この[図書館|としょかん]は[静|しず]かなはずです。",
+      "english": "This library should be quiet.",
+      "note": "な-adj + な + はず"
+    },
+    {
+      "ruby": "[道|みち]が[混|こ]んでいるから、[少|すこ]し[遅|おく]れるかもしれません。",
+      "english": "The road is crowded, so I might be a little late.",
+      "note": "かもしれない · ~50% risk"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[田中|たなか]さんは[今日|きょう]、[来|き]ますか。",
+      "english": "Is Tanaka-san coming today?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[昨日|きのう]「[行|い]く」と[言|い]っていましたから、[来|く]るはずです。",
+      "english": "He said yesterday he's going, so he should come."
+    },
+    {
+      "speaker": "A",
+      "ruby": "でも、[天気|てんき]が[悪|わる]いですね。[電車|でんしゃ]が[遅|おく]れるかもしれませんよ。",
+      "english": "Still, the weather is bad. The train might be delayed."
+    },
+    {
+      "speaker": "B",
+      "ruby": "そうですね。それでも、[三時|さんじ]ごろには[着|つ]くでしょう。",
+      "english": "True. Even so, he'll probably arrive around three o'clock."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[時刻表|じこくひょう]を[見|み]ると、[電車|でんしゃ]はもうすぐ[来|く]る（　）。 (fairly sure, based on the schedule)",
+      "options": [
+        "かもしれません",
+        "でしょう",
+        "はずです"
+      ],
+      "answer_idx": 2,
+      "why": "Reasoned expectation backed by a timetable or concrete facts uses はずです."
+    },
+    {
+      "prompt": "[明日|あした]はたぶん[晴|は]れる（　）。 (neutral guess: probably)",
+      "options": [
+        "でしょう",
+        "かもしれません",
+        "はずです"
+      ],
+      "answer_idx": 0,
+      "why": "Neutral conjecture (\"probably\") uses でしょう. かもしれない is uncertain \"might\"; はずだ requires factual/scheduled backing."
+    },
+    {
+      "prompt": "[道|みち]が[混|こ]んでいるから、[少|すこ]し[遅|おく]れる（　）。 (uncertain: maybe / might)",
+      "options": [
+        "はずです",
+        "かもしれません",
+        "でしょう"
+      ],
+      "answer_idx": 1,
+      "why": "Uncertain possibility (\"might / maybe\") uses かもしれません."
+    },
+    {
+      "prompt": "[彼|かれ]はパーティーに[来|こ]ない（　）。[昨日|きのう]、[少|すこ]し[頭|あたま]が[痛|いた]いと[言|い]っていましたから。 (uncertain: maybe)",
+      "options": [
+        "はずです",
+        "でしょう",
+        "かもしれません"
+      ],
+      "answer_idx": 2,
+      "why": "Uncertain \"maybe\" (~50%) uses かもしれません."
+    },
+    {
+      "prompt": "[毎週|まいしゅう][水曜日|すいようび]が[休|やす]みだから、あの[店|みせ]は[今日|きょう]（　）。 (fairly sure, based on the schedule · noun)",
+      "options": [
+        "休みのはずです",
+        "休みだでしょう",
+        "休みだかもしれません"
+      ],
+      "answer_idx": 0,
+      "why": "Scheduled expectation on a noun uses のはず (休みのはずです). でしょう and かもしれない never take だ after a noun."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "hazu-da",
+      "deshou",
+      "kamo-shirenai"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

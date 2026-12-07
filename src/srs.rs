@@ -4548,7 +4548,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 643);
+        assert_eq!(known_incorrect_pairs().len(), 673);
     }
 
     #[test]
@@ -9970,6 +9970,310 @@ mod tests {
             GradeOutcome::Incorrect,
             "かも must not register-match outside Unit 15"
         );
+    }
+
+    #[test]
+    fn unit15_part2_end_to_end_grading() {
+        // 1. hazu-da
+        assert!(matches!(
+            grade_seed_card_matching("hazu-da", "のはずです", "学生", "🌸のはずだ"),
+            GradeOutcome::Correct { .. }
+        ));
+        for bad in ["はずだ", "はずです", "なはずだ", "だはずだ", "🌸はずだ"] {
+            assert_eq!(
+                grade_seed_card_matching("hazu-da", "のはずです", "学生", bad),
+                GradeOutcome::Incorrect,
+                "hazu-da 学生 + {bad}"
+            );
+        }
+        for bad in ["はずだ", "のはずだ", "だはずだ", "🌸のはずだ"] {
+            assert_eq!(
+                grade_seed_card_matching("hazu-da", "なはずだ", "静", bad),
+                GradeOutcome::Incorrect,
+                "hazu-da 静 + {bad}"
+            );
+        }
+        assert_eq!(
+            grade_seed_card_matching("hazu-da", "はずだ", "らない", "ないはずだ"),
+            GradeOutcome::Incorrect
+        );
+        match grade_seed_card_matching("hazu-da", "はずです", "駅", "はずがない") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "polarity"),
+            other => panic!("expected polarity AlmostRight, got {other:?}"),
+        }
+
+        // 2. hazu-ga-nai
+        for ok in [
+            "はずがない",
+            "はずがありません",
+            "はずはない",
+            "はずはありません",
+            "🌸はずがない",
+            "🌸はずはありません",
+        ] {
+            assert!(
+                matches!(
+                    grade_seed_card_matching("hazu-ga-nai", "はずがありません", "間違", ok),
+                    GradeOutcome::Correct { .. }
+                ),
+                "hazu-ga-nai 間違 + {ok}"
+            );
+        }
+        for bad in [
+            "はずじゃない",
+            "はずではない",
+            "はずではありません",
+            "はずじゃありません",
+            "はずではなかった",
+            "はずじゃなかった",
+            "🌸はずじゃない",
+            "🌸はずではなかった",
+            "だはずがない",
+            "ますはずがない",
+        ] {
+            assert_eq!(
+                grade_seed_card_matching("hazu-ga-nai", "はずがない", "そんなことが", bad),
+                GradeOutcome::Incorrect,
+                "hazu-ga-nai そんなことが + {bad}"
+            );
+        }
+        for bad in [
+            "はずがない",
+            "なはずがない",
+            "のはずじゃない",
+            "🌸はずがない",
+        ] {
+            assert_eq!(
+                grade_seed_card_matching("hazu-ga-nai", "のはずがない", "先生", bad),
+                GradeOutcome::Incorrect,
+                "hazu-ga-nai 先生 + {bad}"
+            );
+        }
+        for bad in [
+            "はずがない",
+            "のはずがない",
+            "なはずではない",
+            "🌸のはずがない",
+        ] {
+            assert_eq!(
+                grade_seed_card_matching("hazu-ga-nai", "なはずがない", "簡単", bad),
+                GradeOutcome::Incorrect,
+                "hazu-ga-nai 簡単 + {bad}"
+            );
+        }
+        match grade_seed_card_matching(
+            "hazu-ga-nai",
+            "はずがなかった",
+            "そんなことを",
+            "はずがない",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+            other => panic!("expected tense AlmostRight, got {other:?}"),
+        }
+
+        // 3. tte
+        assert!(matches!(
+            grade_seed_card_matching("tte", "だって", "明日", "🌸だって"),
+            GradeOutcome::Correct { .. }
+        ));
+        assert_eq!(
+            grade_seed_card_matching("tte", "だって", "明日", "って"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_seed_card_matching("tte", "だって", "明日", "そうだ"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_seed_card_matching("tte", "って", "田中", "だって"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_seed_card_matching("tte", "って", "田中", "って言っていた"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_seed_card_matching("tte", "って", "田中", "とって"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_seed_card_matching("tte", "って", "おいしい", "だって"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_seed_card_matching("tte", "って", "とても", "だって"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_seed_card_matching("tte", "って", "これ", "だって"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_seed_card_matching("tte", "って", "漢字", "だって"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_seed_card_matching("tte", "って", "これ", "と"),
+            GradeOutcome::Incorrect
+        );
+        assert_eq!(
+            grade_seed_card_matching("tte", "って", "田中", "は"),
+            GradeOutcome::Incorrect
+        );
+        for (ans, needle, input, cat) in [
+            ("って", "田中", "と", "register"),
+            ("だって", "明日", "だそうだ", "register"),
+            ("だって", "明日", "らしい", "synonym"),
+            ("って", "おいしい", "そうだ", "register"),
+            ("って", "とても", "と言っていた", "register"),
+            ("って", "これ", "は", "register"),
+            ("って", "漢字", "🌸は", "register"),
+        ] {
+            match grade_seed_card_matching("tte", ans, needle, input) {
+                GradeOutcome::AlmostRight { category, .. } => {
+                    assert_eq!(category, cat, "tte {needle} + {input}")
+                }
+                other => panic!("tte {needle} + {input} expected AlmostRight, got {other:?}"),
+            }
+        }
+
+        // 4. garu
+        assert!(matches!(
+            grade_seed_card_matching("garu", "たがっています", "公園", "🌸たがっています"),
+            GradeOutcome::Correct { .. }
+        ));
+        for (ans, needle, bad) in [
+            ("がっています", "ゲーム", "いがっています"),
+            ("がっています", "ゲーム", "たい"),
+            ("がります", "冬", "いがる"),
+            ("がります", "冬", "たがる"),
+            ("がります", "冬", "がり"),
+            ("がっている", "風呂", "ながる"),
+            ("がっている", "風呂", "だ"),
+            ("たがっています", "公園", "くたがっています"),
+            ("たがっています", "公園", "ますたがっている"),
+            ("たがっています", "公園", "がっています"),
+            ("たがっていた", "アニメ", "るたがっていた"),
+            ("たがらない", "犬", "るたがらない"),
+        ] {
+            assert_eq!(
+                grade_seed_card_matching("garu", ans, needle, bad),
+                GradeOutcome::Incorrect,
+                "garu {needle} + {bad}"
+            );
+        }
+        for (ans, needle, input, cat) in [
+            ("がっています", "ゲーム", "い", "synonym"),
+            ("がります", "冬", "いです", "synonym"),
+            ("たがっています", "公園", "たい", "synonym"),
+            ("たがっていた", "アニメ", "たがっている", "tense"),
+            ("たがらない", "犬", "たがる", "polarity"),
+        ] {
+            match grade_seed_card_matching("garu", ans, needle, input) {
+                GradeOutcome::AlmostRight { category, .. } => {
+                    assert_eq!(category, cat, "garu {needle} + {input}")
+                }
+                other => panic!("garu {needle} + {input} expected AlmostRight, got {other:?}"),
+            }
+        }
+
+        // 5. contrast-certainty
+        for (ans, needle, bad) in [
+            ("はずです", "新幹線", "のはずだ"),
+            ("はずです", "新幹線", "ますはずだ"),
+            ("だろう", "北海道", "だかもしれない"),
+            ("だろう", "北海道", "だでしょう"),
+            ("かもしれません", "道", "かもです"),
+        ] {
+            assert_eq!(
+                grade_seed_card_matching("contrast-certainty", ans, needle, bad),
+                GradeOutcome::Incorrect,
+                "contrast-certainty {needle} + {bad}"
+            );
+        }
+        match grade_seed_card_matching("contrast-certainty", "でしょう", "来週", "だろう")
+        {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected register AlmostRight, got {other:?}"),
+        }
+        match grade_seed_card_matching("contrast-certainty", "かもしれません", "道", "かも")
+        {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected register AlmostRight, got {other:?}"),
+        }
+        match grade_seed_card_matching("contrast-certainty", "はずです", "新幹線", "でしょう")
+        {
+            GradeOutcome::AlmostRight { hint, category } => {
+                assert_eq!(category, "synonym");
+                assert!(hint.contains("certainty"), "{hint}");
+            }
+            other => panic!("expected synonym AlmostRight, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_unit15_part2_known_incorrect_pairs_hard_fail_on_seed_cards() {
+        let all_grammar = crate::seed_data_extra::all_seed_grammar();
+        for (slug, answer, wrong) in [
+            ("hazu-da", "はずだ", "だはずだ"),
+            ("hazu-da", "はずです", "だはずです"),
+            ("hazu-da", "はずだった", "だはずだった"),
+            ("hazu-da", "はずだ", "ますはずだ"),
+            ("hazu-da", "はずです", "ますはずです"),
+            ("hazu-da", "はずだった", "ますはずだった"),
+            ("hazu-ga-nai", "はずがない", "だはずがない"),
+            ("hazu-ga-nai", "はずがありません", "だはずがありません"),
+            ("hazu-ga-nai", "はずがなかった", "だはずがなかった"),
+            ("hazu-ga-nai", "はずがない", "ますはずがない"),
+            ("hazu-ga-nai", "はずがありません", "ますはずがありません"),
+            ("hazu-ga-nai", "はずがなかった", "ますはずがなかった"),
+            ("garu", "がっている", "いがっている"),
+            ("garu", "がっています", "いがっています"),
+            ("garu", "がる", "いがる"),
+            ("garu", "がります", "いがります"),
+            ("garu", "がっている", "ながっている"),
+            ("garu", "がっています", "ながっています"),
+            ("garu", "がる", "ながる"),
+            ("garu", "がります", "ながります"),
+            ("garu", "たがっている", "るたがっている"),
+            ("garu", "たがっています", "るたがっています"),
+            ("garu", "たがる", "るたがる"),
+            ("garu", "たがります", "るたがります"),
+            ("garu", "たがっていた", "るたがっていた"),
+            ("garu", "たがらない", "るたがらない"),
+            ("garu", "たがっている", "ますたがっている"),
+            ("garu", "たがっています", "ますたがっています"),
+            ("garu", "たがる", "ますたがる"),
+            ("garu", "たがります", "ますたがります"),
+        ] {
+            let g = all_grammar
+                .iter()
+                .find(|g| g.slug == slug)
+                .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+            let s = crate::seed_data_extra::sentences_for_grammar(g)
+                .into_iter()
+                .find(|s| s.answer == answer || s.alt_answers.contains(&answer))
+                .unwrap_or_else(|| panic!("missing {slug} card accepting {answer}"));
+            let alts: Vec<String> = s.alt_answers.iter().map(|a| (*a).to_string()).collect();
+            assert_eq!(
+                grade_answer(
+                    wrong,
+                    s.answer,
+                    &alts,
+                    s.hint,
+                    slug,
+                    s.jp_after,
+                    s.jp_before
+                ),
+                GradeOutcome::Incorrect,
+                "{slug}/{answer}: {wrong}"
+            );
+            let targets = vec![normalize_jp(answer)];
+            assert!(
+                is_known_incorrect_form(&normalize_jp(wrong), &targets),
+                "{wrong} on {answer} should be listed in known_incorrect.json"
+            );
+        }
     }
 
     #[test]

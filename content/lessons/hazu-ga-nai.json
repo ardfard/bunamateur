@@ -1,0 +1,258 @@
+{
+  "meaning": "はずがない / はずがありません · can't possibly be / there's no way",
+  "gist": "Plain clause + はずがない / はずがありません strongly denies any logical possibility — \"can't possibly be\" or \"there's no way.\" Nouns take の ([学生|がくせい]のはずがない); な-adjectives take な ([静|しず]かなはずがない). Variant: はずはない / はずはありません. Distinct from ないはずだ (\"I expect it isn't\") and はずではなかった (\"it wasn't supposed to be like this\").",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb (plain)",
+        "V[普通形|ふつうけい] + はずがない / はずがありません",
+        "[嘘|うそ]をつくはずがない"
+      ],
+      [
+        "い-adjective",
+        "い-adj + はずがない",
+        "[高|たか]いはずがありません"
+      ],
+      [
+        "な-adjective",
+        "な-adj + な + はずがない",
+        "[静|しず]かなはずがない"
+      ],
+      [
+        "Noun",
+        "N + の + はずがない",
+        "[学生|がくせい]のはずがない"
+      ],
+      [
+        "Emphatic variant",
+        "… + はずはない / はずはありません",
+        "[忘|わす]れるはずはありません"
+      ]
+    ],
+    "note": "Nouns need の ([学生|がくせい]のはずがない), not ×[学生|がくせい]はずがない. な-adjectives need な ([静|しず]かなはずがない), not ×[静|しず]かはずがない. Verbs and い-adjectives attach in the plain form, never ます (×[来|き]ますはずがない). はずはない adds contrastive focus and means the same \"there's certainly no way.\""
+  },
+  "explanation": "はずがない denies the logical possibility of a statement completely: そんな[簡単|かんたん]な[問題|もんだい]を[間違|まちが]えるはずがありません = \"There's no way they'd get such an easy question wrong.\" Because the speaker is ruling out a specific person or event, the subject inside the clause often takes が ([彼|かれ]が[来|く]るはずがない). Attachment follows the same noun/な-adjective linkers as はずだ: [学生|がくせい]のはずがない, [静|しず]かなはずがない. You will also hear はずはない / はずはありません, which carries the same strong denial with a slightly sharper focus.\n\nWatch out for two traps. First, do not use ×はずじゃない for \"there's no way\" — and note that はずではなかった / はずではない means \"it wasn't supposed to turn out like this,\" which denies a plan or assumption rather than declaring impossibility. Second, keep polarity straight: ないはずだ means \"I expect it isn't\" ([来|こ]ないはずだ), whereas putting ない before はずがない creates a double negative ([来|こ]ないはずがない = \"there's no way he won't come,\" so he definitely will).",
+  "senses": [
+    {
+      "label": "Strong denial of possibility (\"there's no way\")",
+      "body": "Rules out a situation completely based on what you know about someone or the facts.",
+      "example_ruby": "[彼|かれ]がそんな[嘘|うそ]をつくはずがありません。",
+      "example_en": "There's no way he would tell a lie like that."
+    },
+    {
+      "label": "Noun / な-adjective hosts",
+      "body": "Nouns take の; な-adjectives take な. Also: [駅前|えきまえ]のアパートが[静|しず]かなはずがない。",
+      "example_ruby": "あの[人|ひと]が[医者|いしゃ]のはずがありません。",
+      "example_en": "There's no way that person is a doctor."
+    },
+    {
+      "label": "はずはない / はずはありません (variant)",
+      "body": "Replaces が with contrastive は for extra emphasis — same \"certainly no way\" meaning.",
+      "example_ruby": "[田中|たなか]さんが[約束|やくそく]を[忘|わす]れるはずはありません。",
+      "example_en": "There's certainly no way Tanaka-san would forget a promise."
+    },
+    {
+      "label": "Double negative (…ないはずがない)",
+      "body": "Combining negative plain form + はずがない flips to strong certainty that it WILL happen.",
+      "example_ruby": "[毎日|まいにち][練習|れんしゅう]したから、[上手|じょうず]にならないはずがない。",
+      "example_en": "Because I practiced every day, there's no way I won't improve."
+    }
+  ],
+  "register_context": "はずがありません / はずはありません are polite and natural in everyday conversation and careful speech. はずがない / はずはない are plain/casual. In casual chat, speakers sometimes drop particles in emotional reactions, or use a separate related expression, 〜わけがない (\"there's no logical way / makes no sense\"), which you will learn later. Keep polite です/ません consistent when speaking to teachers or coworkers.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]はずがない。",
+      "right_ruby": "[彼|かれ]は[学生|がくせい]のはずがない。",
+      "why": "Nouns require の before はずがない (学生のはずがない) — ×学生はずがない is ungrammatical."
+    },
+    {
+      "wrong_ruby": "この[部屋|へや]は[静|しず]かはずがない。",
+      "right_ruby": "この[部屋|へや]は[静|しず]かなはずがない。",
+      "why": "な-adjectives require な before はずがない (静かなはずがない) — ×静かはずがない is ungrammatical."
+    },
+    {
+      "wrong_ruby": "そんな[難|むずか]しい[漢字|かんじ]が[読|よ]めるはずじゃない。",
+      "right_ruby": "そんな[難|むずか]しい[漢字|かんじ]が[読|よ]めるはずがない。",
+      "why": "Use はずがない (or はずはない) for \"there's no way.\" ×はずじゃない is unnatural here, and はずではない / はずではなかった means \"it wasn't supposed to be like this\" rather than \"can't possibly be.\""
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[今日|きょう][来|こ]ないはずがない。（Meaning: I expect he won't come today.）",
+      "right_ruby": "[彼|かれ]は[今日|きょう][来|こ]ないはずです。",
+      "why": "来ないはずです means \"I expect he won't come.\" 来ないはずがない is a double negative (\"there's no way he won't come\" = he's definitely coming)."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]が[来|き]ますはずがない。",
+      "right_ruby": "[彼|かれ]が[来|く]るはずがない。",
+      "why": "Attach はずがない to the plain form (来る), never the ます-form."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "hazu-da",
+      "label": "はずがない vs はずだ / ないはずだ",
+      "summary": "はずがない strongly denies any possibility (\"there's no way\"). ないはずだ expects something is not the case (\"I expect it isn't\").",
+      "ex_a_ruby": "[彼|かれ]が[嘘|うそ]をつくはずがない。",
+      "ex_a_en": "There's no way he would lie.",
+      "ex_b_ruby": "[彼|かれ]は[今日|きょう][来|こ]ないはずだ。",
+      "ex_b_en": "I expect he isn't coming today."
+    },
+    {
+      "other_slug": "kamo-shirenai",
+      "label": "はずがない vs かもしれない",
+      "summary": "はずがない rules out possibility altogether. かもしれない leaves ~50% uncertainty (\"might / maybe not\").",
+      "ex_a_ruby": "[彼|かれ]が[来|く]るはずがない。",
+      "ex_a_en": "There's no way he's coming.",
+      "ex_b_ruby": "[彼|かれ]は[来|こ]ないかもしれない。",
+      "ex_b_en": "He might not come."
+    },
+    {
+      "other_slug": null,
+      "label": "はずがない vs はずではなかった",
+      "summary": "はずがない = \"can't possibly be.\" はずではなかった = \"it wasn't supposed to be like this\" (a plan or expectation went sideways).",
+      "ex_a_ruby": "そんなことが[起|お]きるはずがない。",
+      "ex_a_en": "There's no way something like that could happen.",
+      "ex_b_ruby": "こんなことになるはずではなかった。",
+      "ex_b_en": "It wasn't supposed to turn out like this."
+    },
+    {
+      "other_slug": null,
+      "label": "はずがない vs わけがない (preview)",
+      "summary": "Both mean \"there's no way.\" はずがない denies a reasoned expectation; わけがない (later unit) stresses there is no reason or basis at all.",
+      "ex_a_ruby": "[彼|かれ]が[忘|わす]れるはずがない。",
+      "ex_a_en": "There's no way he would forget (given how careful he is).",
+      "ex_b_ruby": "そんなことが[本当|ほんとう]のわけがない。",
+      "ex_b_en": "There's no way something like that is true. (preview)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "そんな[簡単|かんたん]な[問題|もんだい]を[間違|まちが]えるはずがありません。",
+      "english": "There's no way he would get such an easy question wrong.",
+      "note": "polite · verb"
+    },
+    {
+      "ruby": "[彼|かれ]が[嘘|うそ]をつくはずがない。",
+      "english": "There's no way he would lie.",
+      "note": "casual · subject with が"
+    },
+    {
+      "ruby": "[田中|たなか]さんが[約束|やくそく]を[忘|わす]れるはずはありません。",
+      "english": "There's certainly no way Tanaka-san would forget a promise.",
+      "note": "variant · はずはありません"
+    },
+    {
+      "ruby": "あの[人|ひと]が[医者|いしゃ]のはずがありません。",
+      "english": "There's no way that person is a doctor.",
+      "note": "noun + の + はずがない"
+    },
+    {
+      "ruby": "[駅|えき]の[前|まえ]のアパートが[静|しず]かなはずがない。",
+      "english": "There's no way an apartment in front of the station is quiet.",
+      "note": "な-adj + な + はずがない"
+    },
+    {
+      "ruby": "こんな[安|やす]いレストランの[料理|りょうり]がそんなに[高|たか]いはずがない。",
+      "english": "There's no way a dish at such a cheap restaurant is that expensive.",
+      "note": "い-adj + はずがない"
+    },
+    {
+      "ruby": "[鍵|かぎ]をかけたから、[誰|だれ]かが[入|はい]ったはずはありません。",
+      "english": "I locked the door, so there's no way someone came in.",
+      "note": "past plain + はずはありません"
+    },
+    {
+      "ruby": "よく[勉強|べんきょう]したから、[合格|ごうかく]できないはずがない。",
+      "english": "You studied hard, so there's no way you can't pass.",
+      "note": "double negative · strong certainty"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[田中|たなか]さんが[今日|きょう]の[会議|かいぎ]を[忘|わす]れたんですか。",
+      "english": "Did Tanaka-san forget today's meeting?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、[昨日|きのう][確認|かくにん]しましたから、[忘|わす]れるはずがありません。",
+      "english": "No, I confirmed with him yesterday, so there's no way he forgot."
+    },
+    {
+      "speaker": "A",
+      "ruby": "でも、[電話|でんわ]に[出|で]ませんよ。[家|いえ]にいるでしょうか。",
+      "english": "Still, he isn't answering his phone. Could he be at home?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "こんな[時間|じかん]に[家|いえ]にいるはずはないと[思|おも]います。もうすぐ[着|つ]くはずです。",
+      "english": "I don't think there's any way he's at home at this hour. He should arrive any minute."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[彼|かれ]はまじめだから、[約束|やくそく]を[忘|わす]れる（　）。 (there's no way he'd forget)",
+      "options": [
+        "はずがありません",
+        "はずではありません",
+        "はずじゃありません"
+      ],
+      "answer_idx": 0,
+      "why": "\"There's no way\" uses はずがありません (or はずがない). はずではありません / はずじゃありません do not mean \"can't possibly.\""
+    },
+    {
+      "prompt": "そんな[簡単|かんたん]な[問題|もんだい]を[田中|たなか]さんが（　）。 (can't possibly get wrong)",
+      "options": [
+        "間違えないはずがない",
+        "間違えるはずがない",
+        "間違えますはずがない"
+      ],
+      "answer_idx": 1,
+      "why": "Plain 間違える + はずがない. 間違えないはずがない flips to a double negative (\"can't fail to get wrong\"); never attach after ます."
+    },
+    {
+      "prompt": "[彼|かれ]は[医者|いしゃ]（　）。まだ[高校生|こうこうせい]ですよ。 (can't possibly be · noun)",
+      "options": [
+        "はずがない",
+        "なはずがない",
+        "のはずがない"
+      ],
+      "answer_idx": 2,
+      "why": "Nouns need の before はずがない: 医者のはずがない."
+    },
+    {
+      "prompt": "[駅|えき]の[前|まえ]のアパートが（　）。 (can't possibly be quiet · な-adj)",
+      "options": [
+        "静かなはずがない",
+        "静かはずがない",
+        "静かのはずがない"
+      ],
+      "answer_idx": 0,
+      "why": "な-adjectives need な before はずがない: 静かなはずがない."
+    },
+    {
+      "prompt": "[彼女|かのじょ]はいつも[元気|げんき]だから、[今日|きょう][休|やす]む（　）。 (there's no way…)",
+      "options": [
+        "はずじゃない",
+        "はずではない",
+        "はずはない"
+      ],
+      "answer_idx": 2,
+      "why": "はずはない (variant of はずがない) strongly denies possibility. はずではない means \"it isn't supposed to be\" rather than \"there's no way,\" and ×はずじゃない is wrong here."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "hazu-da",
+      "kamo-shirenai"
+    ],
+    "next": [
+      "contrast-certainty"
+    ]
+  },
+  "lesson_version": 1
+}

@@ -101,13 +101,22 @@
       "ex_b_en": "He should already be at the station (logical expectation)."
     },
     {
-      "other_slug": null,
-      "label": "Certainty scale (preview)",
-      "summary": "Strength roughly: かもしれない (~50%) < でしょう (probable) < はずだ (logical expectation).",
+      "other_slug": "contrast-certainty",
+      "label": "かもしれない in the certainty scale",
+      "summary": "Strength roughly: かもしれない (~50% uncertain) < でしょう (probable) < はずだ (logical expectation).",
       "ex_a_ruby": "[合格|ごうかく]できなかったかもしれない。",
       "ex_a_en": "I might not have passed (uncertain).",
       "ex_b_ruby": "[合格|ごうかく]できたはずだ。",
       "ex_b_en": "I should have passed (based on how I studied)."
+    },
+    {
+      "other_slug": "hazu-ga-nai",
+      "label": "かもしれない vs はずがない",
+      "summary": "かもしれない leaves ~50% doubt open (\"might / might not\"). はずがない strongly denies any possibility (\"there's no way\").",
+      "ex_a_ruby": "[彼|かれ]は[来|こ]ないかもしれない。",
+      "ex_a_en": "He might not come.",
+      "ex_b_ruby": "[彼|かれ]が[来|く]るはずがない。",
+      "ex_b_en": "There's no way he's coming."
     }
   ],
   "examples": [
@@ -243,7 +252,9 @@
     ],
     "next": [
       "sou-da-hearsay",
-      "hazu-da"
+      "hazu-da",
+      "hazu-ga-nai",
+      "contrast-certainty"
     ]
   },
   "lesson_version": 2

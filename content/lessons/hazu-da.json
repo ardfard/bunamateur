@@ -1,6 +1,6 @@
 {
-  "meaning": "should be / is expected to be (logical deduction) · (はずがない) there's no way · (はずだった) was supposed to",
-  "gist": "はずだ after a plain clause marks a strong logical expectation based on facts, schedules, or prior knowledge — not moral \"you should.\" Verb / い-adjective plain + はずだ; な-adjective + な + はずだ; noun + の + はずだ. はずがない = \"there's no way\"; ないはずだ = \"I expect it isn't.\" Past はずだった often means an expectation that failed.",
+  "meaning": "should be / is expected to be (logical deduction) · (ないはずだ) expect it isn't · (はずだった) was supposed to",
+  "gist": "はずだ after a plain clause marks a strong logical expectation based on facts, schedules, or prior knowledge — not moral \"you should.\" Verb / い-adjective plain + はずだ; な-adjective + な + はずだ ([静|しず]かなはずだ); noun + の + はずだ ([学生|がくせい]のはずだ). ないはずだ = \"I expect it isn't\"; はずがない = \"there's no way.\" Past はずだった often means an expectation that failed.",
   "formation": {
     "columns": [
       "Host",
@@ -10,7 +10,7 @@
     "rows": [
       [
         "Verb (plain)",
-        "V普通形 + はずだ / はずです",
+        "V[普通形|ふつうけい] + はずだ / はずです",
         "[着|つ]いているはずです"
       ],
       [
@@ -29,9 +29,9 @@
         "[学生|がくせい]のはずだ"
       ],
       [
-        "Strong denial",
-        "… + はずがない / はずがありません",
-        "[間違|まちが]えるはずがありません"
+        "Negative expectation",
+        "…ない + はずだ / はずです",
+        "[今日|きょう]は[来|こ]ないはずです"
       ],
       [
         "Past expectation",
@@ -39,9 +39,9 @@
         "[始|はじ]まるはずだった"
       ]
     ],
-    "note": "Nouns need の (学生のはずだ), not bare *学生はずだ. な-adjectives need な (静かなはずだ), not *静かはずだ. い-adjectives and verbs attach directly. Close with だ / です (or past だった / でした)."
+    "note": "Nouns need の ([学生|がくせい]のはずだ), not bare ×[学生|がくせい]はずだ. な-adjectives need な ([静|しず]かなはずだ), not ×[静|しず]かはずだ. い-adjectives and verbs attach directly. Close with だ / です (or past だった / でした). Use ないはずだ for \"I expect it isn't\"; stronger はずがない (\"there's no way\") has its own lesson."
   },
-  "explanation": "はずだ says that, given the evidence, something is the expected state of affairs: 彼はもう駅に着いているはずです = \"He should have already arrived at the station\" (train schedule, travel time). It is logical expectation, not advice — \"You should study\" is ほうがいい / べきだ, not はずだ. Affirmative expectation uses the plain form + はずだ; ないはずだ means \"I expect it isn't / it shouldn't be (the case)\"; はずがない / はずがありません is stronger \"there's no way.\" Past はずだった / はずでした often signals an expectation that did not hold: 会議は三時から始まるはずだった.",
+  "explanation": "はずだ says that, given known facts, rules, or schedules, something is the expected state of affairs: [彼|かれ]はもう[駅|えき]に[着|つ]いているはずです = \"He should have already arrived at the station\" (train schedule, travel time). It is logical expectation, not advice — \"You should study\" is ほうがいい / べきだ, not はずだ. Affirmative expectation uses the plain form + はずだ ([学生|がくせい]のはずだ / [静|しず]かなはずだ); ないはずだ means \"I expect it isn't / it shouldn't be (the case)\" ([彼|かれ]は[来|こ]ないはずです); はずがない / はずがありません is stronger \"there's no way.\" Past はずだった / はずでした often signals an expectation that did not hold: [会議|かいぎ]は[三時|さんじ]から[始|はじ]まるはずだった。",
   "senses": [
     {
       "label": "Logical expectation from facts / schedules",
@@ -56,10 +56,10 @@
       "example_en": "He should be a student (given what we know)."
     },
     {
-      "label": "はずがない — \"there's no way\"",
-      "body": "Strong denial of possibility. Distinct from ないはずだ (\"I expect it's not\").",
-      "example_ruby": "そんな[簡単|かんたん]な[問題|もんだい]を[間違|まちが]えるはずがありません。",
-      "example_en": "There's no way anyone would get such an easy question wrong."
+      "label": "ないはずだ — \"I expect it isn't\"",
+      "body": "Plain negative + はずだ expects that something is not the case. Distinct from はずがない (\"there's no way\").",
+      "example_ruby": "[今日|きょう]は[日曜日|にちようび]だから、[銀行|ぎんこう]は[開|あ]いていないはずです。",
+      "example_en": "Today is Sunday, so the bank shouldn't be open."
     },
     {
       "label": "はずだった — failed / past expectation",
@@ -68,30 +68,39 @@
       "example_en": "The meeting was supposed to start at 3 o'clock."
     }
   ],
-  "register_context": "はずです is neutral-polite; はずだ is casual. Soften with んですが when explaining a mismatch (来るはずなんですが…). はずなのに / はずだったのに vent frustration that the expectation failed. Do not use はずだ to give advice or moral pressure — that reading belongs to ほうがいい and べきだ.",
+  "register_context": "はずです is neutral-polite; はずだ is plain/casual. Soften with んですが when explaining a mismatch ([来|く]るはずなんですが…). はずなのに / はずだったのに express frustration that the expectation failed. Do not use はずだ to give advice or moral pressure — that reading belongs to ほうがいい and べきだ.",
   "mistakes": [
     {
       "wrong_ruby": "[彼|かれ]は[学生|がくせい]はずだ。",
       "right_ruby": "[彼|かれ]は[学生|がくせい]のはずだ。",
-      "why": "Nouns need の before はずだ (学生のはずだ) — *学生はずだ is ungrammatical."
+      "why": "Nouns need の before はずだ (学生のはずだ) — ×学生はずだ is ungrammatical."
     },
     {
       "wrong_ruby": "[部屋|へや]は[静|しず]かはずだ。",
       "right_ruby": "[部屋|へや]は[静|しず]かなはずだ。",
-      "why": "な-adjectives need な before はずだ (静かなはずだ) — *静かはずだ is ungrammatical."
+      "why": "な-adjectives need な before はずだ (静かなはずだ) — ×静かはずだ is ungrammatical."
     },
     {
-      "wrong_ruby": "[毎日|まいにち][勉強|べんきょう]するはずです。",
-      "right_ruby": "[毎日|まいにち][勉強|べんきょう]したほうがいいです。",
-      "why": "(Meaning \"You should study every day\" as advice.) はずだ is logical expectation, not moral advice — use ほうがいい / べきだ."
+      "wrong_ruby": "[毎日|まいにち]もっと[勉強|べんきょう]するはずです。",
+      "right_ruby": "[毎日|まいにち]もっと[勉強|べんきょう]したほうがいいです。",
+      "why": "When giving advice (\"You should study more every day\"), use ほうがいい (or べきだ for moral obligation) — はずだ is only for logical expectation."
     },
     {
-      "wrong_ruby": "[彼|かれ]は[来|こ]ないはずがない。",
+      "wrong_ruby": "[彼|かれ]は[来|こ]ないはずがない。（Meaning: I expect he won't come.）",
       "right_ruby": "[彼|かれ]は[来|こ]ないはずだ。",
-      "why": "(Meaning \"He shouldn't be coming / I expect he won't come.\") 来ないはずだ = \"I expect he won't come.\" 来ないはずがない is a double negative — \"there's no way he won't come\" = he's definitely coming. Different meaning."
+      "why": "To say \"I expect he won't come,\" use 来ないはずだ. 彼は来ないはずがない is grammatical Japanese, but with a different meaning: it is a double negative (\"there's no way he won't come\" / he'll definitely come)."
     }
   ],
   "contrasts": [
+    {
+      "other_slug": "hazu-ga-nai",
+      "label": "はずだ / ないはずだ vs はずがない",
+      "summary": "はずだ expects something logically; ないはずだ expects it isn't. はずがない is much stronger — \"there's no way.\"",
+      "ex_a_ruby": "[彼|かれ]は[来|こ]ないはずだ。",
+      "ex_a_en": "He shouldn't be coming / I expect he won't come.",
+      "ex_b_ruby": "[彼|かれ]が[嘘|うそ]をつくはずがない。",
+      "ex_b_en": "There's no way he would lie."
+    },
     {
       "other_slug": "deshou",
       "label": "はずだ vs でしょう",
@@ -102,13 +111,31 @@
       "ex_b_en": "He's probably already there."
     },
     {
-      "other_slug": null,
-      "label": "はずがない vs ないはずだ",
-      "summary": "はずがない = \"there's no way (it happens).\" ないはずだ = \"it shouldn't be / I expect it isn't.\" Polarity and strength differ.",
-      "ex_a_ruby": "[彼|かれ]が[嘘|うそ]をつくはずがない。",
-      "ex_a_en": "There's no way he would lie.",
-      "ex_b_ruby": "[彼|かれ]は[来|こ]ないはずだ。",
-      "ex_b_en": "He shouldn't be coming / I expect he won't come."
+      "other_slug": "kamo-shirenai",
+      "label": "はずだ vs かもしれない",
+      "summary": "はずだ = strong logical expectation. かもしれない = weaker possibility (\"might / maybe\").",
+      "ex_a_ruby": "[昨日|きのう]メールを[送|おく]ったから、もう[届|とど]いているはずだ。",
+      "ex_a_en": "I sent the email yesterday, so it should have arrived already.",
+      "ex_b_ruby": "[今日|きょう]は[雨|あめ]が[降|ふ]るかもしれない。",
+      "ex_b_en": "It might rain today."
+    },
+    {
+      "other_slug": "contrast-certainty",
+      "label": "はずだ in the certainty scale",
+      "summary": "Compare logical expectation はずだ with neutral guess でしょう and uncertain かもしれない.",
+      "ex_a_ruby": "[彼|かれ]は[来|く]るはずです。",
+      "ex_a_en": "He should come (reasoned from facts).",
+      "ex_b_ruby": "[彼|かれ]は[来|く]るかもしれません。",
+      "ex_b_en": "He might come (uncertain)."
+    },
+    {
+      "other_slug": "noni",
+      "label": "はずだ vs はずなのに",
+      "summary": "はずだ states the expectation. はずなのに / はずだったのに adds that reality failed that expectation.",
+      "ex_a_ruby": "[鍵|かぎ]はテーブルの[上|うえ]にあるはずだ。",
+      "ex_a_en": "The key should be on the table.",
+      "ex_b_ruby": "[鍵|かぎ]はテーブルの[上|うえ]に[置|お]いたはずなのに、ない。",
+      "ex_b_en": "I'm sure I put the key on the table, yet it's gone."
     },
     {
       "other_slug": "beki-da",
@@ -127,31 +154,13 @@
       "ex_a_en": "According to the timetable, he should have arrived already.",
       "ex_b_ruby": "[顔|かお]を[見|み]ると、[疲|つか]れているに[違|ちが]いない。",
       "ex_b_en": "Looking at his face, he must be tired (strong personal conviction)."
-    },
-    {
-      "other_slug": "kamo-shirenai",
-      "label": "はずだ vs かもしれない",
-      "summary": "はずだ = strong logical expectation. かもしれない = weaker possibility (\"might / maybe\").",
-      "ex_a_ruby": "[昨日|きのう]メールを[送|おく]ったから、もう[届|とど]いているはずだ。",
-      "ex_a_en": "I sent the email yesterday, so it should have arrived already.",
-      "ex_b_ruby": "[今日|きょう]は[雨|あめ]が[降|ふ]るかもしれない。",
-      "ex_b_en": "It might rain today."
-    },
-    {
-      "other_slug": "noni",
-      "label": "はずだ vs はずなのに",
-      "summary": "はずだ states the expectation. はずなのに / はずだったのに adds that reality failed that expectation.",
-      "ex_a_ruby": "[鍵|かぎ]はテーブルの[上|うえ]にあるはずだ。",
-      "ex_a_en": "The key should be on the table.",
-      "ex_b_ruby": "[鍵|かぎ]はテーブルの[上|うえ]に[置|お]いたはずなのに、ない。",
-      "ex_b_en": "I'm sure I put the key on the table, yet it's gone."
     }
   ],
   "examples": [
     {
       "ruby": "[彼|かれ]はもう[駅|えき]に[着|つ]いているはずです。",
       "english": "He should have already arrived at the station.",
-      "note": "seed · polite · schedule-based"
+      "note": "polite · schedule-based"
     },
     {
       "ruby": "[今日|きょう]は[日曜日|にちようび]だから、[図書館|としょかん]は[閉|し]まっているはずです。",
@@ -159,9 +168,9 @@
       "note": "polite · rule / schedule"
     },
     {
-      "ruby": "そんな[簡単|かんたん]な[問題|もんだい]を[間違|まちが]えるはずがありません。",
-      "english": "There's no way anyone would get such an easy question wrong.",
-      "note": "はずがない · strong impossibility"
+      "ruby": "[今日|きょう]は[祝日|しゅくじつ]だから、[彼|かれ]は[会社|かいしゃ]にいないはずです。",
+      "english": "Today is a holiday, so he shouldn't be at the office.",
+      "note": "ないはずだ · negative expectation"
     },
     {
       "ruby": "[鍵|かぎ]はテーブルの[上|うえ]に[置|お]いたはずなのに、ない。",
@@ -223,43 +232,65 @@
   ],
   "checks": [
     {
-      "prompt": "彼はもう駅に着いている（　）。（時刻表から考えて）",
+      "prompt": "[彼|かれ]はもう[駅|えき]に[着|つ]いている（　）。（[時刻表|じこくひょう]から[考|かんが]えて）",
       "options": [
-        "はずです",
         "べきです",
+        "はずです",
         "ほうがいいです"
       ],
-      "answer_idx": 0,
-      "why": "Logical expectation from the timetable → はずです (seed cloze). べき / ほうがいい are advice, not schedule-based expectation."
+      "answer_idx": 1,
+      "why": "Logical expectation from the timetable uses はずです. べきです and ほうがいいです give advice, not schedule-based deduction."
     },
     {
-      "prompt": "彼は学生（　）。",
+      "prompt": "[彼|かれ]は[学生|がくせい]（　）。 (logical expectation · noun)",
       "options": [
         "はずだ",
         "なはずだ",
         "のはずだ"
       ],
       "answer_idx": 2,
-      "why": "Noun + はずだ needs の (学生のはずだ). Bare はずだ and なはずだ are wrong for nouns."
+      "why": "Noun + はずだ needs の (学生のはずだ). ×学生はずだ and ×学生なはずだ are ungrammatical."
     },
     {
-      "prompt": "彼は天才だから、そんな簡単な問題を（　）。",
+      "prompt": "この[図書館|としょかん]はいつも（　）。 (logical expectation · な-adj)",
       "options": [
-        "間違えないはずがありません",
-        "間違えるはずです",
-        "間違えるはずがありません"
+        "静かなはずです",
+        "静かはずです",
+        "静かのはずです"
+      ],
+      "answer_idx": 0,
+      "why": "な-adjectives need な before はずだ: 静かなはずです. ×静かはずです and ×静かのはずです are wrong."
+    },
+    {
+      "prompt": "[昨日|きのう]の[会議|かいぎ]は[三時|さんじ]から[始|はじ]まる（　）。 (was supposed to start at 3)",
+      "options": [
+        "はずです",
+        "はずではありません",
+        "はずでした"
       ],
       "answer_idx": 2,
-      "why": "Genius context → \"there's no way he'd get it wrong\": 間違えるはずがありません. 間違えないはずがありません flips the polarity (\"can't fail to get it wrong\"); 間違えるはずです expects an error."
+      "why": "Past or failed expectation uses はずだった / はずでした."
+    },
+    {
+      "prompt": "[今日|きょう]は[日曜日|にちようび]だから、[彼|かれ]は[会社|かいしゃ]に（　）。 (I expect he isn't at the office)",
+      "options": [
+        "いるはずです",
+        "いないはずです",
+        "いるのはずです"
+      ],
+      "answer_idx": 1,
+      "why": "Expecting something is not the case uses plain negative + はず: いないはずです. Verb plain forms do not take の before はず."
     }
   ],
   "related": {
     "prerequisites": [
+      "plain-past",
       "kamo-shirenai",
-      "plain form (Dojo)",
-      "の (noun modifier)"
+      "no-noun-link"
     ],
     "next": [
+      "hazu-ga-nai",
+      "contrast-certainty",
       "beki-da",
       "ni-chigainai"
     ]

@@ -113,6 +113,15 @@
       "ex_a_en": "It will probably be sunny tomorrow.",
       "ex_b_ruby": "[明日|あした]は[晴|は]れると[思|おも]います。",
       "ex_b_en": "I think it will be sunny tomorrow."
+    },
+    {
+      "other_slug": "contrast-certainty",
+      "label": "でしょう in the certainty scale",
+      "summary": "Compare neutral conjecture でしょう with logical expectation はずだ and uncertain かもしれない.",
+      "ex_a_ruby": "[彼|かれ]は[来|く]るでしょう。",
+      "ex_a_en": "He will probably come.",
+      "ex_b_ruby": "[彼|かれ]は[来|く]るはずです。",
+      "ex_b_en": "He should come (based on the schedule)."
     }
   ],
   "examples": [
@@ -263,7 +272,8 @@
     ],
     "next": [
       "kamo-shirenai",
-      "contrast-permission-obligation"
+      "contrast-permission-obligation",
+      "contrast-certainty"
     ]
   },
   "lesson_version": 1

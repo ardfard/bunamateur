@@ -138,6 +138,15 @@
       "ex_a_en": "I want to go early. (my action)",
       "ex_b_ruby": "[友達|ともだち]に[早|はや]く[来|き]てほしいです。",
       "ex_b_en": "I want my friend to come early. (their action)"
+    },
+    {
+      "other_slug": "garu",
+      "label": "たい vs たがる",
+      "summary": "たい expresses your own desire (or asks the listener). たがる reports a third person's visible desire and takes を on the object.",
+      "ex_a_ruby": "[私|わたし]は[日本|にほん]に[行|い]きたいです。",
+      "ex_a_en": "I want to go to Japan. (speaker's desire)",
+      "ex_b_ruby": "[弟|おとうと]は[日本|にほん]に[行|い]きたがっています。",
+      "ex_b_en": "My little brother wants to go to Japan. (3rd-person desire)"
     }
   ],
   "examples": [
@@ -282,7 +291,8 @@
       "hoshii"
     ],
     "next": [
-      "ni-iku"
+      "ni-iku",
+      "garu"
     ]
   },
   "lesson_version": 1

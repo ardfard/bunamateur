@@ -1,0 +1,257 @@
+{
+  "meaning": "〜って · casual quoting (said / I heard) & casual topic marking",
+  "gist": "In casual spoken Japanese, って replaces と / と[言|い]っていた / という / は. (1) Casual quoting / hearsay: verbs and い-adjectives attach directly ([来|く]るって / おいしいって — NEVER ×[来|く]るだって); nouns and な-adjectives take だ before quoting って ([明日|あした][休|やす]みだって / [静|しず]かだって). (2) Casual topic: noun + って (no だ: [田中|たなか]さんって[優|やさ]しいね / わさびって[何|なに]？). Strictly casual — do not use in formal essays or emails; do not confuse with っ-verb て-forms like [言|い]って / [待|ま]って / [行|い]って.",
+  "formation": {
+    "columns": [
+      "Job",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Quoting verb / い-adj",
+        "V[普通形|ふつうけい] / い-adj + って (no だ)",
+        "[来|く]るって / おいしいって[言|い]っていた"
+      ],
+      [
+        "Quoting noun / な-adj",
+        "N / な-adj + だ + って",
+        "[明日|あした][休|やす]みだって / [静|しず]かだって"
+      ],
+      [
+        "Called / named (という)",
+        "N + って + N",
+        "「さくら」って[店|みせ] / [田中|たなか]さんって[人|ひと]"
+      ],
+      [
+        "Casual topic (は / とは)",
+        "N + って (no だ)",
+        "[田中|たなか]さんって[優|やさ]しいね / これって[何|なに]？"
+      ]
+    ],
+    "note": "Quoting って follows plain forms: verbs and い-adjectives attach directly (×[来|く]るだって / ×おいしいだって are wrong), while noun and な-adjective statements take だ ([学生|がくせい]だって / [元気|げんき]だって). Topic-marking って attaches directly to a noun with no だ ([田中|たなか]さんって[優|やさ]しいね). Do not mix up って with verb て-forms such as [待|ま]って ([待|ま]つ), [行|い]って ([行|い]く), or [言|い]って ([言|い]う)."
+  },
+  "explanation": "って is one of the highest-frequency shortcuts in everyday spoken Japanese. First, it stands in for quoting と or と[言|い]っていた: [田中|たなか]さん、[明日|あした][来|く]るって[言|い]っていたよ (\"Tanaka said he's coming tomorrow\"), or even at the very end of a sentence with no [言|い]っていた after it: [明日|あした][休|やす]みだって (\"I heard tomorrow's a day off\"), おいしいって (\"They say it's delicious\"). Follow the plain-clause rule: verbs and い-adjectives attach straight to って with NO だ, while nouns and な-adjectives insert だ ([学生|がくせい]だって / [静|しず]かだって).\n\nSecond, って replaces は or というのは as a casual topic marker — especially when asking what a word means (わさびって[何|なに]？) or sharing a personal impression ([日本語|にほんご]って[面白|おもしろ]いね / [田中|たなか]さんって[優|やさ]しいね). It can also replace という before a noun ([田中|たなか]さんって[人|ひと] = \"a person named Tanaka\").\n\nWatch out for two common traps. One: って is strictly casual speech — never write it in formal emails, reports, or polite speech to superiors (use と / と[言|い]っていました / そうです / は). Two: verb て-forms ending in って ([言|い]って, [待|ま]って, [行|い]って) are NOT the quoting particle — in [来|く]るって[言|い]っていた, the first って is quoting and [言|い]っていた is the verb \"was saying.\"",
+  "senses": [
+    {
+      "label": "Casual quoting before 言う / 聞く (replaces と)",
+      "body": "Shortens と in conversation. Verbs and い-adjectives attach directly; nouns and な-adjectives take だ.",
+      "example_ruby": "[明日|あした][来|く]るって[言|い]っていたよ。",
+      "example_en": "They said they're coming tomorrow."
+    },
+    {
+      "label": "Sentence-final hearsay (\"I heard…\")",
+      "body": "Drops と[言|い]っていた / そうだ completely at the end of a casual sentence.",
+      "example_ruby": "[明日|あした]、[休|やす]みだって。",
+      "example_en": "I heard tomorrow is a day off."
+    },
+    {
+      "label": "Casual topic & \"what is X?\"",
+      "body": "Replaces は or というのは to bring up a topic or ask about a word (no だ before って).",
+      "example_ruby": "「[大丈夫|だいじょうぶ]」ってどういう[意味|いみ]？ / [田中|たなか]さんって[優|やさ]しいね。",
+      "example_en": "What does \"daijoubu\" mean? / Tanaka-san is kind, isn't he?"
+    },
+    {
+      "label": "\"Called X\" (replaces という)",
+      "body": "Links a name or title to a noun casually.",
+      "example_ruby": "[田中|たなか]さんって[人|ひと]から[電話|でんわ]があったよ。",
+      "example_en": "There was a call from someone named Tanaka."
+    }
+  ],
+  "register_context": "Strictly casual and spoken. Great in face-to-face chat, LINE messages with friends, and family talk. Do not use って in business emails, essays, news-style sentences, or formal conversations with teachers, bosses, or customers — switch back to と[言|い]っていました, 〜そうです, or topic は.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[田中|たなか]さんは[明日|あした][来|く]るだって。",
+      "right_ruby": "[田中|たなか]さんは[明日|あした][来|く]るって。",
+      "why": "Verbs and い-adjectives attach directly to って with no だ. Use だ before quoting って only with nouns and な-adjectives (休みだって)."
+    },
+    {
+      "wrong_ruby": "[先生|せんせい]へのメール：[明日|あした][試験|しけん]があるって[聞|き]きました。",
+      "right_ruby": "[先生|せんせい]へのメール：[明日|あした][試験|しけん]があると[聞|き]きました。",
+      "why": "って is strictly casual speech. In formal writing or polite messages to a teacher, use と (or そうです for hearsay)."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[来|く]る[言|い]っていた。",
+      "right_ruby": "[彼|かれ]は[来|く]るって[言|い]っていた。",
+      "why": "Do not confuse the verb て-form (言って, 待って, 行って) with the quoting particle って. You still need って before 言っていた."
+    },
+    {
+      "wrong_ruby": "[田中|たなか]さんだって[優|やさ]しいね。（Meaning: Speaking of Tanaka-san, he's kind.）",
+      "right_ruby": "[田中|たなか]さんって[優|やさ]しいね。",
+      "why": "田中さんだって優しいね is grammatical Japanese meaning \"Even Tanaka-san is kind\" (だって here means \"even,\" not the casual topic marker). When って marks a casual topic (\"Speaking of Tanaka-san, he's kind\"), attach directly with no だ. だ is only used when quoting a noun/な-adj statement (田中さんは優しい人だって)."
+    },
+    {
+      "wrong_ruby": "[明日|あした]は[休|やす]みって。（Meaning: I heard tomorrow is a day off.）",
+      "right_ruby": "[明日|あした]は[休|やす]みだって。",
+      "why": "When quoting a noun or な-adjective statement as hearsay, keep だ before って: 休みだって / 静かだって."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "to-itte-ita",
+      "label": "〜って vs 〜と言っていました",
+      "summary": "と言っていました is the standard polite/neutral way to report what someone said. って is the casual spoken shortcut.",
+      "ex_a_ruby": "[田中|たなか]さん、[明日|あした][来|く]るって。",
+      "ex_a_en": "Tanaka-san said he's coming tomorrow. (casual)",
+      "ex_b_ruby": "[田中|たなか]さんは[明日|あした][来|く]ると[言|い]っていました。",
+      "ex_b_en": "Tanaka-san said he'll come tomorrow. (polite)"
+    },
+    {
+      "other_slug": "sou-da-hearsay",
+      "label": "〜って vs 〜そうだ (hearsay)",
+      "summary": "Both report secondhand info (\"I heard…\"). そうだ works in polite and neutral speech; って is strictly casual conversation.",
+      "ex_a_ruby": "[明日|あした]は[雨|あめ]だって。",
+      "ex_a_en": "I heard it'll rain tomorrow. (casual)",
+      "ex_b_ruby": "[明日|あした]は[雨|あめ]だそうです。",
+      "ex_b_en": "I heard it will rain tomorrow. (polite)"
+    },
+    {
+      "other_slug": "wa-topic",
+      "label": "〜って (topic) vs 〜は (topic)",
+      "summary": "は is neutral across all registers. Casual って spotlights a topic for definitions (って何？) or personal comments.",
+      "ex_a_ruby": "[田中|たなか]さんって[優|やさ]しいね。",
+      "ex_a_en": "Tanaka-san is really kind, huh? (casual topic)",
+      "ex_b_ruby": "[田中|たなか]さんは[優|やさ]しいですね。",
+      "ex_b_en": "Tanaka-san is kind, isn't he? (polite topic)"
+    },
+    {
+      "other_slug": null,
+      "label": "Quoting って vs っ-verb て-form (言って・待って・行って)",
+      "summary": "Same ending sound, different grammar: quoting って follows a plain clause, while 待って / 行って / 言って are verb て-forms.",
+      "ex_a_ruby": "もうすぐ[来|く]るって。",
+      "ex_a_en": "He says he'll be here soon. (quoting って)",
+      "ex_b_ruby": "ちょっと[待|ま]って！",
+      "ex_b_en": "Wait a second! (て-form of 待つ)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[田中|たなか]さん、[明日|あした][来|く]るって[言|い]っていたよ。",
+      "english": "Tanaka-san said he's coming tomorrow.",
+      "note": "casual quote · verb"
+    },
+    {
+      "ruby": "[明日|あした]は[休|やす]みだって。",
+      "english": "I heard tomorrow is a day off.",
+      "note": "sentence-final hearsay · noun + だ"
+    },
+    {
+      "ruby": "あの[店|みせ]のラーメン、すごくおいしいって。",
+      "english": "I heard that shop's ramen is super delicious.",
+      "note": "sentence-final hearsay · い-adj"
+    },
+    {
+      "ruby": "この[公園|こうえん]、[夜|よる]は[静|しず]かだって。",
+      "english": "I heard this park is quiet at night.",
+      "note": "な-adj + だ + って"
+    },
+    {
+      "ruby": "わさびって[何|なに]？",
+      "english": "What is wasabi?",
+      "note": "casual topic · definition question"
+    },
+    {
+      "ruby": "[田中|たなか]さんって[優|やさ]しいね。",
+      "english": "Tanaka-san is really kind, isn't he?",
+      "note": "casual topic · impression"
+    },
+    {
+      "ruby": "「さくら」って[店|みせ]を[知|し]ってる？",
+      "english": "Do you know a shop called \"Sakura\"?",
+      "note": "replaces という before noun"
+    },
+    {
+      "ruby": "[彼|かれ]、[風邪|かぜ]で[今日|きょう]は[行|い]けないって。",
+      "english": "He says he can't go today because of a cold.",
+      "note": "casual hearsay · negative potential"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "ねえ、[明日|あした]の[授業|じゅぎょう]、[休|やす]みだって。",
+      "english": "Hey, I heard tomorrow's class is canceled."
+    },
+    {
+      "speaker": "B",
+      "ruby": "えっ、[本当|ほんとう]？だれがそう[言|い]ってた？",
+      "english": "Huh, really? Who said that?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "[佐藤|さとう]さん。[先生|せんせい]が[風邪|かぜ]をひいたって[言|い]ってたよ。",
+      "english": "Sato-san. She said the teacher caught a cold."
+    },
+    {
+      "speaker": "B",
+      "ruby": "そうなんだ。ところで、レポートっていつまで？",
+      "english": "Oh, I see. By the way, when is the report due?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "[来週|らいしゅう]の[金曜日|きんようび]だって。",
+      "english": "I heard it's next Friday."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[彼|かれ]は[学生|がくせい]（　）よ。 (casual hearsay: \"I heard he's a student\")",
+      "options": [
+        "って",
+        "なって",
+        "だって"
+      ],
+      "answer_idx": 2,
+      "why": "Quoting a noun statement in casual hearsay takes だ before って: 学生だってよ."
+    },
+    {
+      "prompt": "[田中|たなか]さんは[明日|あした]（　）。 (casual hearsay: \"I heard Tanaka-san is coming tomorrow\")",
+      "options": [
+        "来るって",
+        "来るだって",
+        "来ますって"
+      ],
+      "answer_idx": 0,
+      "why": "Verbs attach directly to って in the plain form with no だ: 来るって. Never use ×来るだって or ます-form."
+    },
+    {
+      "prompt": "わさび（　）[何|なに]？ (casual topic: \"What is wasabi?\")",
+      "options": [
+        "だって",
+        "って",
+        "と"
+      ],
+      "answer_idx": 1,
+      "why": "Casual topic marking uses bare noun + って (no だ): わさびって何？"
+    },
+    {
+      "prompt": "[先生|せんせい]へのメール：[田中|たなか]さんは[明日|あした][来|く]る（　）。 (formal report to a teacher)",
+      "options": [
+        "って聞きました",
+        "だって聞きました",
+        "と聞きました"
+      ],
+      "answer_idx": 2,
+      "why": "って is strictly casual spoken language. In a formal message to a teacher, use と (と聞きました)."
+    },
+    {
+      "prompt": "[彼|かれ]は[明日|あした]（　）[言|い]っていたよ。 (casual quote: \"He said he'll come tomorrow\")",
+      "options": [
+        "来るって",
+        "来るだって",
+        "来て"
+      ],
+      "answer_idx": 0,
+      "why": "来るって + 言っていた quotes \"will come\" before 言っていた. ×来るだって wrongly puts だ after a verb, and 来て is the て-form (\"coming\"), not a quote."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "to-itte-ita",
+      "casual-speech",
+      "wa-topic"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

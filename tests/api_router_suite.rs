@@ -591,6 +591,10 @@ fn test_lesson_loader_validator_and_api_json_shape() {
         "contrast-evidential",
         "noni",
         "hazu-da",
+        "hazu-ga-nai",
+        "tte",
+        "garu",
+        "contrast-certainty",
         "desu-da",
         "wa-topic",
         "ka-question",
@@ -655,8 +659,8 @@ fn test_lesson_loader_validator_and_api_json_shape() {
             "missing embedded lesson '{slug}'"
         );
     }
-    // 127 once Unit 15 part-1 lesson JSON (mitai / rashii / contrast-evidential) is present.
-    assert_eq!(lessons.len(), 127);
+    // 131 once Unit 15 part-2 lesson JSON (hazu-ga-nai / tte / garu / contrast-certainty) is present.
+    assert_eq!(lessons.len(), 131);
 
     let known: HashSet<&str> = all_seed_grammar().iter().map(|g| g.slug).collect();
     for slug in lessons.keys() {
