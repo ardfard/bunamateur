@@ -1134,7 +1134,7 @@ pub static EXTRA_SENTENCES_BY_SLUG: &[(&str, &[SeedSentence])] = &[
                 jp_before: "その[本|ほん]は[昨日|きのう]のうちに[全部|ぜんぶ][読|よ]ん",
                 jp_after: "。",
                 answer: "でしまった",
-                alt_answers: &["じゃった", "でしまいました"],
+                alt_answers: &["じゃった", "でしまいました", "じゃいました"],
                 hint: "casual past • completion (finished reading)",
                 english: "I finished reading that entire book yesterday.",
                 nuance_note: "For ぬ/ぶ/む/ぐ verbs, て-form is で -> でしまう / じゃう.",

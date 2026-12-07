@@ -159,23 +159,23 @@
   "dialogue": [
     {
       "speaker": "A",
-      "ruby": "あれ、[教室|きょうしつ]の[電気|でんき]がついていますよ。だれかいますか。",
-      "english": "Huh, the classroom light is on. Is someone in there?"
+      "ruby": "あれ、[教室|きょうしつ]の[電気|でんき]がついていますよ。",
+      "english": "Huh, the classroom light is on."
     },
     {
       "speaker": "B",
-      "ruby": "いいえ、だれもいません。でも、[窓|まど]も[開|あ]けてありますね。",
-      "english": "No, nobody is here. Look, the window has been left open on purpose too."
+      "ruby": "ええ、[窓|まど]も[開|あ]けてありますね。だれか[中|なか]にいますか。",
+      "english": "Yes, the window has been left open too. Is someone inside?"
     },
     {
       "speaker": "A",
-      "ruby": "ほんとうだ。あ、あっちで[先生|せんせい]が[今|いま]、[黒板|こくばん]に[漢字|かんじ]を[書|か]いていますよ。",
-      "english": "You're right. Oh, over there the teacher is writing kanji on the blackboard right now."
+      "ruby": "あっ、[先生|せんせい]が[今|いま]、[黒板|こくばん]に[漢字|かんじ]を[書|か]いていますよ。",
+      "english": "Oh, the teacher is writing kanji on the blackboard right now."
     },
     {
       "speaker": "B",
-      "ruby": "[本当|ほんとう]ですね。[昨日|きのう]の[漢字|かんじ]も[右|みぎ]に[書|か]いてありますね。",
-      "english": "So he is! Yesterday's kanji are written on the right too."
+      "ruby": "[本当|ほんとう]ですね。[今日|きょう]の[予定|よてい]も[右|みぎ]に[書|か]いてありますね。",
+      "english": "You're right. Today's schedule is written on the right too."
     }
   ],
   "checks": [

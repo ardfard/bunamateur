@@ -160,8 +160,8 @@
   "dialogue": [
     {
       "speaker": "A",
-      "ruby": "あれ、[冷蔵庫|れいぞうこ]のケーキがありませんね。",
-      "english": "Huh, the cake in the fridge isn't here."
+      "ruby": "あれ、[冷蔵庫|れいぞうこ]のケーキがないよ。",
+      "english": "Hey, the cake in the fridge isn't here."
     },
     {
       "speaker": "B",
@@ -170,13 +170,13 @@
     },
     {
       "speaker": "A",
-      "ruby": "えっ、[本当|ほんとう]ですか。じゃあ、[私|わたし]は[晩|ばん]ご[飯|はん]の[前|まえ]に[宿題|しゅくだい]をやってしまいますね。",
-      "english": "Wait, really? Well then, I'll finish up my homework before dinner."
+      "ruby": "えっ、[本当|ほんとう]？[宿題|しゅくだい]をやってしまってから、[食|た]べるつもりだったんだよ。",
+      "english": "Wait, really? I was planning to eat it after finishing up my homework."
     },
     {
       "speaker": "B",
-      "ruby": "うん、あとで[新|あたら]しいのを[買|か]うよ！",
-      "english": "Yeah, I'll buy a new one later!"
+      "ruby": "[本当|ほんとう]にごめん！すぐ[新|あたら]しいのを[買|か]いに[行|い]くよ！",
+      "english": "I'm really sorry! I'll go buy a new one right away!"
     }
   ],
   "checks": [
@@ -188,17 +188,17 @@
         "忘れてしまいました"
       ],
       "answer_idx": 2,
-      "why": "Unintended / regrettable outcome uses てしまいました. ×忘れしまいました drops て; ておきました means intentionally leaving it ahead of time."
+      "why": "Unintended / regrettable outcome uses てしまいました. ×忘れしまいました drops て; ておきました means doing something intentionally for later, which clashes with 忘れる."
     },
     {
       "prompt": "この[本|ほん]、きのう[全部|ぜんぶ]（　）。 (finished reading · full polite)",
       "options": [
         "読んでしまいました",
         "読んてしまいました",
-        "読んでおきました"
+        "読みしまいました"
       ],
       "answer_idx": 0,
-      "why": "読む is a む-verb, so its て-form is voiced 読んで, giving 読んでしまいました. ×読んて has the wrong consonant, and ておきました means preparing in advance."
+      "why": "読む is a む-verb, so its て-form is voiced 読んで, giving 読んでしまいました. ×読んて has the wrong consonant, and ×読みしまいました drops で."
     },
     {
       "prompt": "ごめん、テーブルのケーキを[全部|ぜんぶ]（　）！ (ate it all · casual contraction)",
@@ -224,11 +224,11 @@
       "prompt": "[寝|ね]る[前|まえ]に、[今日|きょう]の[宿題|しゅくだい]を[全部|ぜんぶ]（　）。 (finish completely · polite)",
       "options": [
         "やりてしまいます",
-        "やっておきます",
+        "やってちゃいます",
         "やってしまいます"
       ],
       "answer_idx": 2,
-      "why": "Finishing completely to the end uses やってしまいます. ×やりて is the wrong て-form of やる (やって); やっておきます means doing something in advance for later."
+      "why": "やる is a godan る-verb, so its て-form is やって, giving やってしまいます. ×やりて uses the wrong て-form, and ×やってちゃいます keeps て before ちゃいます."
     }
   ],
   "related": {

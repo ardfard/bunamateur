@@ -194,14 +194,14 @@
       "why": "てある requires a transitive verb in the て-form: 開けてあります. ×開いてあります wrongly uses intransitive 開く; ×開けあります drops て."
     },
     {
-      "prompt": "[黒板|こくばん]に[明日|あした]の[時間|じかん]が（　）。 (is written there · deliberate state)",
+      "prompt": "[黒板|こくばん]に[明日|あした]の[予定|よてい]が（　）。 (is written there · deliberate state)",
       "options": [
         "書きてあります",
         "書いあります",
         "書いてあります"
       ],
       "answer_idx": 2,
-      "why": "書く → 書いて + あります: 書いてあります."
+      "why": "書く → 書いて + あります: 書いてあります (×書きて and ×書い are invalid て-forms)."
     },
     {
       "prompt": "[旅行|りょこう]のホテルはもう（　）。 (already booked and set up)",

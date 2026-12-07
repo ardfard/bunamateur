@@ -22,8 +22,8 @@
         "-aru (intrans) / -eru (trans)"
       ],
       [
-        "[付|つ]く（つく）",
-        "[付|つ]ける（つける）",
+        "[付|つ]く",
+        "[付|つ]ける",
         "turn on / attach",
         "-u (intrans) / -eru (trans)"
       ],
@@ -168,7 +168,7 @@
     {
       "ruby": "[部屋|へや]の[電気|でんき]がついています。／ [暗|くら]いから[電気|でんき]をつけました。",
       "english": "The room light is on. / Because it was dark, I turned on the light.",
-      "note": "付く(つく) vs 付ける(つける)"
+      "note": "つく vs つける (hiragana for lights)"
     },
     {
       "ruby": "さっき[電気|でんき]が[消|き]えました。／ [寝|ね]る[前|まえ]に[電気|でんき]を[消|け]します。",

@@ -384,6 +384,57 @@ fn parse_te_shimau_form(s: &str) -> Option<TeShimauForm> {
     Some(f)
 }
 
+fn split_te_shimau_host_and_form(text: &str) -> Option<(&str, TeShimauForm)> {
+    for (idx, _) in text.char_indices() {
+        if let Some(form) = parse_te_shimau_form(&text[idx..]) {
+            return Some((&text[..idx], form));
+        }
+    }
+    None
+}
+
+fn split_te_shimau_voicing_tail(text: &str) -> Option<(&str, bool)> {
+    for (idx, _) in text.char_indices() {
+        let tail = &text[idx..];
+        if let Some(f) = parse_te_shimau_form(tail) {
+            return Some((&text[..idx], f.takes_de));
+        }
+        let extra = match tail {
+            "てしまって"
+            | "ちゃって"
+            | "ちゃおう"
+            | "ちゃえば"
+            | "ちゃいましょう"
+            | "ちゃいませんか"
+            | "てしまいましょう"
+            | "てしまおう"
+            | "てしまえば"
+            | "てしまいませんか"
+            | "てしまいそう"
+            | "てしまいそうだ"
+            | "てしまいそうです" => Some(false),
+            "でしまって"
+            | "じゃって"
+            | "じゃおう"
+            | "じゃえば"
+            | "じゃいましょう"
+            | "じゃいませんか"
+            | "でしまいましょう"
+            | "でしまおう"
+            | "でしまえば"
+            | "でしまいませんか"
+            | "でしまいそう"
+            | "でしまいそうだ"
+            | "でしまいそうです" => Some(true),
+            _ => None,
+        };
+        if let Some(takes_de) = extra {
+            return Some((&text[..idx], takes_de));
+        }
+    }
+    None
+}
+
 /// `Some(true)` = host expects `で`/`じゃ`, `Some(false)` = host expects `て`/`ちゃ`.
 fn te_shimau_host_expects_de(before: &str, targets: &[String]) -> Option<bool> {
     if before.ends_with('ん') {
@@ -548,6 +599,53 @@ fn is_te_shimau_structural_error(
         }
     }
 
+    // Impossible geminate + voiced じゃ/で anywhere in input or at host+input boundary.
+    if s.contains("っじゃ")
+        || s.contains("っで")
+        || (before.ends_with('っ') && (s.starts_with("じゃ") || s.starts_with('で')))
+    {
+        return true;
+    }
+
+    // Full-phrase or host+tail voicing mismatch (e.g. 読んちゃう / 読んちゃった / 忘れじゃった / 割っじゃった).
+    let full_cand = if !before.is_empty()
+        && !s.is_empty()
+        && split_te_shimau_voicing_tail(s).is_some_and(|(h, _)| h.is_empty())
+    {
+        format!("{before}{s}")
+    } else {
+        s.to_string()
+    };
+    if let Some((s_host, s_takes_de)) = split_te_shimau_voicing_tail(&full_cand)
+        && !s_host.is_empty()
+    {
+        if let Some(expects_de) = te_shimau_host_expects_de(s_host, &[])
+            && expects_de != s_takes_de
+        {
+            return true;
+        }
+        let target_splits: Vec<(&str, bool)> = targets
+            .iter()
+            .filter_map(|t| split_te_shimau_voicing_tail(t))
+            .collect();
+        if !target_splits.is_empty() {
+            let matching: Vec<bool> = target_splits
+                .iter()
+                .filter(|(th, _)| *th == s_host)
+                .map(|(_, td)| *td)
+                .collect();
+            if !matching.is_empty() && matching.iter().all(|td| *td != s_takes_de) {
+                return true;
+            }
+            if before.is_empty()
+                && s_host.ends_with('い')
+                && target_splits.iter().all(|(_, td)| *td != s_takes_de)
+            {
+                return true;
+            }
+        }
+    }
+
     false
 }
 
@@ -585,15 +683,30 @@ fn try_te_shimau_near_miss(
         return None;
     }
 
-    let in_form = parse_te_shimau_form(s)?;
+    let (in_form, target_forms) = if let Some(in_form) = parse_te_shimau_form(s) {
+        let tf: Vec<TeShimauForm> = targets
+            .iter()
+            .filter_map(|t| parse_te_shimau_form(t))
+            .collect();
+        (in_form, tf)
+    } else if before.is_empty()
+        && let Some((in_host, in_form)) = split_te_shimau_host_and_form(s)
+        && !in_host.is_empty()
+    {
+        let tf: Vec<TeShimauForm> = targets
+            .iter()
+            .filter_map(|t| split_te_shimau_host_and_form(t))
+            .filter(|(t_host, _)| *t_host == in_host)
+            .map(|(_, f)| f)
+            .collect();
+        (in_form, tf)
+    } else {
+        return None;
+    };
+
     if expects_de.is_some_and(|e| e != in_form.takes_de) {
         return None;
     }
-
-    let target_forms: Vec<TeShimauForm> = targets
-        .iter()
-        .filter_map(|t| parse_te_shimau_form(t))
-        .collect();
     if target_forms.is_empty() {
         return None;
     }
@@ -610,6 +723,17 @@ fn try_te_shimau_near_miss(
     if in_form.contracted && target_forms.iter().all(|tf| !tf.contracted) {
         return Some((
             "Almost! 〜ちゃう / 〜じゃう is the casual spoken contraction; this card expects the full 〜てしまう / 〜でしまう form.".into(),
+            "register",
+        ));
+    }
+    if in_form.contracted
+        && in_form.polite
+        && !target_forms
+            .iter()
+            .any(|tf| tf.contracted && tf.polite == in_form.polite)
+    {
+        return Some((
+            "Almost! 〜ちゃいました / 〜じゃいました is colloquial polite — this card expects the full 〜てしまいました / 〜でしまいました or plain 〜ちゃった / 〜じゃった form.".into(),
             "register",
         ));
     }
@@ -1834,6 +1958,7 @@ pub(super) fn try_unit16_near_miss(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::srs::{GradeOutcome, grade_answer};
 
     fn n(s: &str) -> String {
         super::super::normalize_jp(s)
@@ -1952,6 +2077,132 @@ mod tests {
             try_unit16_near_miss(&n("てしまった"), &t_eat, "", "te-shimau", "。", "[食|た]べ")
                 .expect("tense");
         assert_eq!(cat_tense2, "tense");
+
+        // P2-1: synthetic full-form voicing errors must grade hard Incorrect (bare, 😀, 🌸)
+        for (target, bad) in [
+            ("読んじゃう", "読んちゃう"),
+            ("読んじゃった", "読んちゃった"),
+            ("忘れちゃった", "忘れじゃった"),
+            ("割っちゃった", "割っじゃった"),
+            ("書いちゃった", "書いじゃった"),
+            ("泳いじゃった", "泳いちゃった"),
+        ] {
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}{bad}");
+                assert!(
+                    is_unit16_structural_error(&n(&input), &[n(target)], "", "te-shimau", "", ""),
+                    "expected structural error for {input} on {target}"
+                );
+                assert_eq!(
+                    grade_answer(&input, target, &[], "", "te-shimau", "", ""),
+                    GradeOutcome::Incorrect,
+                    "expected Incorrect for {input} on {target}"
+                );
+            }
+        }
+        // Genuine full-form near-misses still return AlmostRight (bare, 😀, 🌸)
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}忘れちゃった");
+            match grade_answer(&input, "忘れちゃう", &[], "", "te-shimau", "", "") {
+                GradeOutcome::AlmostRight { category, .. } => {
+                    assert_eq!(category, "tense");
+                }
+                other => panic!("expected AlmostRight[tense] for {input}, got {other:?}"),
+            }
+        }
+
+        // P2-2: colloquial polite じゃいました / ちゃいました bare vs 😀 vs 🌸 parity
+        let yomu_without_jaimashita = ["じゃった".to_string(), "でしまいました".to_string()];
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}じゃいました");
+            let (_, cat) = try_unit16_near_miss(
+                &n(&input),
+                &[n("でしまった"), n("じゃった"), n("でしまいました")],
+                "",
+                "te-shimau",
+                "。",
+                "[読|よ]ん",
+            )
+            .expect("colloquial polite near-miss");
+            assert_eq!(cat, "register");
+            match grade_answer(
+                &input,
+                "でしまった",
+                &yomu_without_jaimashita,
+                "",
+                "te-shimau",
+                "。",
+                "[読|よ]ん",
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => {
+                    assert_eq!(category, "register");
+                }
+                other => panic!("expected AlmostRight[register] for {input}, got {other:?}"),
+            }
+        }
+
+        let yomu_with_jaimashita = [
+            "じゃった".to_string(),
+            "でしまいました".to_string(),
+            "じゃいました".to_string(),
+        ];
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}じゃいました");
+            assert!(
+                try_unit16_near_miss(
+                    &n(&input),
+                    &[
+                        n("でしまった"),
+                        n("じゃった"),
+                        n("でしまいました"),
+                        n("じゃいました"),
+                    ],
+                    "",
+                    "te-shimau",
+                    "。",
+                    "[読|よ]ん",
+                )
+                .is_none()
+            );
+            assert!(matches!(
+                grade_answer(
+                    &input,
+                    "でしまった",
+                    &yomu_with_jaimashita,
+                    "",
+                    "te-shimau",
+                    "。",
+                    "[読|よ]ん",
+                ),
+                GradeOutcome::Correct { .. }
+            ));
+        }
+
+        // 割っ targets: ちゃいました -> AlmostRight[register] identically for bare, 😀, 🌸
+        for alts in [
+            vec!["てしまった".to_string()],
+            vec!["てしまった".to_string(), "ちゃった".to_string()],
+        ] {
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}ちゃいました");
+                match grade_answer(
+                    &input,
+                    "てしまいました",
+                    &alts,
+                    "",
+                    "te-shimau",
+                    "。",
+                    "[大切|たいせつ]な[皿|さら]を[割|わ]っ",
+                ) {
+                    GradeOutcome::AlmostRight { category, .. } => {
+                        assert_eq!(category, "register");
+                    }
+                    other => {
+                        panic!("expected AlmostRight[register] for 割っ+{input}, got {other:?}")
+                    }
+                }
+            }
+        }
     }
 
     #[test]

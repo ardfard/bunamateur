@@ -5120,9 +5120,12 @@ fn match_garu(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
 // ---------------------------------------------------------------------------
 
 const UNIT16_CHAU_TAILS: &[&str] = &[
+    "ちゃいませんでした",
+    "ちゃいましょう",
+    "ちゃいませんか",
+    "ちゃわなかった",
     "ちゃいました",
     "ちゃいません",
-    "ちゃわなかった",
     "ちゃわない",
     "ちゃったら",
     "ちゃいます",
@@ -5134,9 +5137,12 @@ const UNIT16_CHAU_TAILS: &[&str] = &[
 ];
 
 const UNIT16_JAU_TAILS: &[&str] = &[
+    "じゃいませんでした",
+    "じゃいましょう",
+    "じゃいませんか",
+    "じゃわなかった",
     "じゃいました",
     "じゃいません",
-    "じゃわなかった",
     "じゃわない",
     "じゃったら",
     "じゃいます",
@@ -5150,8 +5156,13 @@ const UNIT16_JAU_TAILS: &[&str] = &[
 const UNIT16_SHIMAU_SURFACES: &[&str] = &[
     "しまいます",
     "しまいません",
+    "しまいませんか",
     "しまいませんでした",
     "しまいました",
+    "しまいましょう",
+    "しまいそう",
+    "しまいそうだ",
+    "しまいそうです",
     "しまわない",
     "しまわなかった",
     "しまったら",
@@ -5162,7 +5173,7 @@ const UNIT16_SHIMAU_SURFACES: &[&str] = &[
     "しまう",
 ];
 
-const UNIT16_EXTRA_UTSURU_STEMS: &[&str] = &["割", "貼", "わ", "は"];
+const UNIT16_EXTRA_UTSURU_STEMS: &[&str] = &["割", "貼", "仕舞", "わ", "は"];
 
 const UNIT16_EXTRA_KU_ONBIN_STEMS: &[&str] = &[
     "焼い",
@@ -5400,7 +5411,6 @@ const UNIT16_INTRANSITIVE_TE_PREFIXES: &[&str] = &[
     "開いて",
     "あいて",
     "閉まって",
-    "しまって",
     "ついて",
     "付いて",
     "消えて",
@@ -5414,7 +5424,6 @@ const UNIT16_INTRANSITIVE_TE_PREFIXES: &[&str] = &[
     "入って",
     "はいって",
     "出て",
-    "でて",
     "冷えて",
     "ひえて",
     "並んで",
@@ -5926,7 +5935,9 @@ fn is_unit16_valid_chau_stem(before: &str, tokens: &[AnalyzedToken], at: usize) 
                     return true;
                 }
             }
-            if is_godan_verb_dict(&format!("{cand}す"))
+            if cand
+                .strip_suffix('し')
+                .is_some_and(|stem| !stem.is_empty() && is_godan_verb_dict(&format!("{stem}す")))
                 || UNIT16_EXTRA_SU_STEMS.contains(&cand.as_str())
             {
                 return true;
@@ -5965,15 +5976,20 @@ fn is_unit16_valid_chau_stem(before: &str, tokens: &[AnalyzedToken], at: usize) 
 /// Host-anchored 〜てしまう / 〜でしまう / 〜ちゃう / 〜じゃう.
 /// Rejects bare ちゃう/じゃう/しまった, lexical ちゃん/お茶/おもちゃ/かぼちゃ/めっちゃ/じゃんけん/んじゃ.
 fn match_te_shimau(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
-    // 1. Standard V-て/で + しまう family
+    // 1. Standard V-て/で + しまう family (including shattered しまいそう/そうだ/そうです).
     for (idx, tok) in tokens.iter().enumerate() {
-        if idx == 0 || tok.lemma != "しまう" {
+        if idx == 0 || !is_unit16_verb_te_or_de_host(tokens, idx - 1) {
             continue;
         }
-        if !UNIT16_SHIMAU_SURFACES.contains(&tok.surface.as_str()) {
-            continue;
+        if tok.lemma == "しまう" && UNIT16_SHIMAU_SURFACES.contains(&tok.surface.as_str()) {
+            return Some("〈te-shimau〉".into());
         }
-        if is_unit16_verb_te_or_de_host(tokens, idx - 1) {
+        let tail_joined: String = tokens[idx..]
+            .iter()
+            .take(6)
+            .map(|t| t.surface.as_str())
+            .collect();
+        if tail_joined.starts_with("しまいそう") {
             return Some("〈te-shimau〉".into());
         }
     }
@@ -6006,28 +6022,64 @@ fn is_unit16_intransitive_te_aru_host(tokens: &[AnalyzedToken], host_idx: usize)
     if UNIT16_INTRANSITIVE_LEMMAS.contains(&host.lemma.as_str()) {
         return true;
     }
+    // Hiragana でて ("出る") only counts at a word/particle boundary, never inside ゆでて/茹でて/撫でて.
+    if host_idx >= 1
+        && host.surface == "て"
+        && tokens[host_idx - 1].surface == "で"
+        && (host_idx == 1
+            || matches!(
+                tokens[host_idx - 2].pos.as_str(),
+                "punctuation" | "conjunction"
+            )
+            || matches!(
+                tokens[host_idx - 2].surface.as_str(),
+                "は" | "が" | "を" | "に" | "へ" | "と" | "も" | "から" | "まで" | "より"
+            )
+            || tokens[host_idx - 2]
+                .surface
+                .chars()
+                .next_back()
+                .is_some_and(|c| !is_hiragana(c) && !is_kanji(c)))
+    {
+        return true;
+    }
     let joined = joined_surface_before(tokens, host_idx + 1, 6);
     UNIT16_INTRANSITIVE_TE_PREFIXES
         .iter()
         .any(|p| joined.ends_with(p))
 }
 
-/// Host-anchored 〜てある / 〜である (transitive V-て/で + ある / あります / あった / ありました).
-/// Rejects copula/location である (学生である, 静かである, 図書館である, のである, …) and てありがとう.
+/// Host-anchored 〜てある / 〜である (transitive V-て/で + ある family or negative てない / てなかった).
+/// Rejects copula/location である / であっても / ではありません, てないでください, ている negative,
+/// てありがとう, and intransitives.
 fn match_te_aru(tokens: &[AnalyzedToken], _plain_text: &str) -> Option<String> {
     for (idx, tok) in tokens.iter().enumerate() {
-        if idx == 0 || tok.lemma != "ある" {
+        if idx == 0 {
             continue;
         }
-        if !matches!(
-            tok.surface.as_str(),
-            "ある" | "あります" | "あった" | "ありました"
-        ) {
+        let is_aru = tok.lemma == "ある"
+            && matches!(
+                tok.surface.as_str(),
+                "ある"
+                    | "あります"
+                    | "あった"
+                    | "ありました"
+                    | "ありません"
+                    | "ありませんでした"
+                    | "あって"
+            );
+        let is_te_nai = tok.lemma == "ない"
+            && matches!(tok.surface.as_str(), "ない" | "なかった")
+            && tokens[idx - 1].surface != "い"
+            && !tokens[idx - 1].surface.ends_with("ない")
+            && tokens.get(idx + 1).is_none_or(|n| n.surface != "で");
+        if !is_aru && !is_te_nai {
             continue;
         }
-        if tokens
-            .get(idx + 1)
-            .is_some_and(|n| matches!(n.surface.as_str(), "く" | "き" | "け" | "か" | "こ"))
+        if is_aru
+            && tokens
+                .get(idx + 1)
+                .is_some_and(|n| matches!(n.surface.as_str(), "く" | "き" | "け" | "か" | "こ"))
         {
             continue;
         }
@@ -19782,6 +19834,38 @@ mod tests {
             "🌸読んじゃった。",
             "🌸しちゃう。",
             "🌸きちゃった。",
+            "消しちゃった。",
+            "出しちゃった。",
+            "話しちゃった。",
+            "壊しちゃいました。",
+            "落としてしまった。",
+            "落としちゃった。",
+            "貸しちゃいました。",
+            "急いでいたから、メールを消しちゃいました。",
+            "寝る前に宿題をやってしまいましょう。",
+            "やってしまおう。",
+            "忘れてしまいそう。",
+            "忘れてしまいそうだ。",
+            "忘れてしまいそうです。",
+            "食べちゃおう。",
+            "読んじゃおう。",
+            "忘れちゃいましょう。",
+            "読んじゃいましょう。",
+            "食べちゃいませんか。",
+            "読んじゃいませんか。",
+            "食べちゃえば。",
+            "読んじゃえば。",
+            "🌸消しちゃった。",
+            "🌸出しちゃった。",
+            "🌸話しちゃった。",
+            "🌸壊しちゃいました。",
+            "🌸落としてしまった。",
+            "🌸落としちゃった。",
+            "🌸貸しちゃいました。",
+            "🌸急いでいたから、メールを消しちゃいました。",
+            "🌸寝る前に宿題をやってしまいましょう。",
+            "🌸忘れてしまいそうです。",
+            "🌸読んじゃいましょう。",
         ] {
             hit("te-shimau", text);
             gate_hit("〈te-shimau〉", text);
@@ -19863,6 +19947,27 @@ mod tests {
             "🌸消してあります。",
             "🌸頼んである。",
             "🌸壁にはってある。",
+            "書いてありません。",
+            "書いてありませんでした。",
+            "名前が書いてない。",
+            "書いてなかった。",
+            "メモが書いてあって助かった。",
+            "ゆでてある。",
+            "茹でてある。",
+            "撫でてある。",
+            "なでてある。",
+            "かなでてある。",
+            "しまってある。",
+            "仕舞ってある。",
+            "🌸書いてありません。",
+            "🌸書いてありませんでした。",
+            "🌸名前が書いてない。",
+            "🌸メモが書いてあって助かった。",
+            "🌸ゆでてある。",
+            "🌸茹でてある。",
+            "🌸撫でてある。",
+            "🌸しまってある。",
+            "🌸仕舞ってある。",
         ] {
             hit("te-aru", text);
             gate_hit("〈te-aru〉", text);
@@ -19909,6 +20014,25 @@ mod tests {
             "🌸図書館である。",
             "🌸来てありがとう。",
             "🌸窓が開いてある。",
+            "書いてないでください。",
+            "学生であっても。",
+            "学生ではありません。",
+            "窓が開いてありません。",
+            "閉まってない。",
+            "電気がついてありません。",
+            "出てある。",
+            "部屋をでてある。",
+            "でてある。",
+            "ドアが閉まってある。",
+            "🌸書いてないでください。",
+            "🌸学生であっても。",
+            "🌸学生ではありません。",
+            "🌸窓が開いてありません。",
+            "🌸閉まってない。",
+            "🌸食べていない。",
+            "🌸出てある。",
+            "🌸でてある。",
+            "🌸ドアが閉まってある。",
         ] {
             miss("te-aru", text);
             gate_miss("〈te-aru〉", text);
