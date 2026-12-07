@@ -1,0 +1,280 @@
+{
+  "meaning": "〜ように · so that; in order that (non-volitional / potential / negative goal)",
+  "gist": "Plain non-past verb (or ない-form) + ように expresses a goal you cannot directly force right now — \"so that X happens / doesn't happen.\" Use ように with potential verbs ([話|はな]せるように, [合格|ごうかく]できるように), negative verbs ([忘|わす]れないように, [遅|おく]れないように), non-volitional state or perception verbs (わかるように, [聞|き]こえるように, [冷|さ]めないように), and different subjects ([子|こ]どもが[読|よ]めるように). Never attach ために to these (×[合格|ごうかく]できるために, ×[忘|わす]れないために), and never use ×[健康|けんこう]のように for \"for health\" (that is [健康|けんこう]のために).",
+  "formation": {
+    "columns": [
+      "Goal type",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Potential verb",
+        "V(potential) + ように",
+        "[日本語|にほんご]が[話|はな]せるように[練習|れんしゅう]しています",
+        "Never use ために with potential verbs"
+      ],
+      [
+        "Negative goal",
+        "Vない + ように",
+        "[忘|わす]れないようにノートに[書|か]きます",
+        "Negative goals always take ように"
+      ],
+      [
+        "Non-volitional / state",
+        "V[辞書形|じしょけい] (non-volitional) + ように",
+        "よく[聞|き]こえるように[前|まえ]に[座|すわ]ります",
+        "Also わかるように, [冷|さ]めないように"
+      ],
+      [
+        "Different subject",
+        "Subj1が V(plain) + ように、Subj2…",
+        "[子|こ]どもが[読|よ]めるようにひらがなで[書|か]きました",
+        "Goal subject differs from main-clause subject"
+      ],
+      [
+        "Sentence-final wish",
+        "V(plain / ます) + ように",
+        "[試験|しけん]に[合格|ごうかく]できますように",
+        "Short prayer or wish at sentence end"
+      ]
+    ],
+    "note": "Attach purpose ように to the plain non-past verb ([話|はな]せる, わかる) or ない-form ([忘|わす]れない), never the ます-form (×[見|み]えますようにめがねをかける — polite ます appears ONLY in sentence-final wishes). Never attach のように to a noun for purpose (×[健康|けんこう]のように = simile \"like health\"): nouns use [健康|けんこう]のために."
+  },
+  "explanation": "**Plain non-past / ない + ように** means \"so that…\" and marks a goal you work toward indirectly rather than perform outright. It is required whenever the goal verb is **potential** ([日本語|にほんご]が[話|はな]せるように, [試験|しけん]に[合格|ごうかく]できるように), **perception or non-volitional state-change** (よく[聞|き]こえるように, [遠|とお]くから[見|み]えるように, よくわかるように, スープが[冷|さ]めないように), or **negative** ([忘|わす]れないように, [風邪|かぜ]をひかないように, [遅|おく]れないように).\n\n**Different subjects** also require ように. When your action helps *someone else* reach an outcome — [子|こ]どもが[読|よ]めるようにふりがなをつけます or みんなによく[聞|き]こえるように[大|おお]きい[声|こえ]で[話|はな]します — the two clauses have different subjects, so ように is used rather than ために. At the very end of a sentence, ように (often with polite ます) also expresses a brief prayer or wish: [明日|あした][晴|は]れますように (\"I hope it's sunny tomorrow\").\n\nKeep purpose ように separate from two common look-alikes. First, **〜ようだ / ようです** (Unit 15) expresses inference from evidence (\"it seems that…\") at the end of a clause, whereas purpose **〜ように** links a goal to an action. Second, **N + のように** means \"like N\" (a simile, covered in Unit 17 Part 2) — never \"for the sake of N,\" which must be **N + のために** ([健康|けんこう]のために).",
+  "senses": [
+    {
+      "label": "Potential goal (\"so that I/someone can…\")",
+      "body": "Potential verbs always take ように, never ために.",
+      "example_ruby": "[日本語|にほんご]が[話|はな]せるように、[毎日|まいにち][会話|かいわ]を[練習|れんしゅう]しています。",
+      "example_en": "I practice conversation every day so that I can speak Japanese."
+    },
+    {
+      "label": "Negative goal (\"so as not to…\")",
+      "body": "Vない + ように expresses avoiding an unwanted outcome.",
+      "example_ruby": "[風邪|かぜ]をひかないように、[暖|あたた]かくして[寝|ね]ます。",
+      "example_en": "I sleep warmly so that I won't catch a cold."
+    },
+    {
+      "label": "State-change or perception goal",
+      "body": "Non-volitional verbs (わかる, [聞|き]こえる, [見|み]える, [冷|さ]める) pair with ように.",
+      "example_ruby": "[冷|さ]めないように、ふたをしておきます。",
+      "example_en": "I'll put a lid on it so that it doesn't cool down."
+    },
+    {
+      "label": "Different-subject goal",
+      "body": "One person acts so that another person or thing reaches a state.",
+      "example_ruby": "[子|こ]どもが[読|よ]めるように、[簡単|かんたん]な[言葉|ことば]で[書|か]きました。",
+      "example_en": "I wrote it in simple words so that children can read it."
+    },
+    {
+      "label": "Sentence-final wish (\"May… / I hope…\")",
+      "body": "Used alone at the end of a wish or prayer (often polite ます).",
+      "example_ruby": "[試験|しけん]に[合格|ごうかく]できますように。",
+      "example_en": "May I pass the exam!"
+    }
+  ],
+  "register_context": "Purpose 〜ように is neutral and common across everyday speech, warnings, instructions, and writing. In conversation, 〜ないように is especially frequent for practical precautions ([遅|おく]れないように[早|はや]く[出|で]ましょう). Note that the comma after ように is optional and helps separate the goal clause from the action clause.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[試験|しけん]に[合格|ごうかく]できるために、[毎日|まいにち][勉強|べんきょう]しています。",
+      "right_ruby": "[試験|しけん]に[合格|ごうかく]できるように、[毎日|まいにち][勉強|べんきょう]しています。",
+      "why": "合格できる is a potential verb, so it cannot take ために. Use ように (合格できるように), or switch to the volitional verb 合格するために."
+    },
+    {
+      "wrong_ruby": "[大切|たいせつ]なことを[忘|わす]れないために、メモを[書|か]きました。",
+      "right_ruby": "[大切|たいせつ]なことを[忘|わす]れないように、メモを[書|か]きました。",
+      "why": "Negative goals (忘れない, 遅れない, 風邪をひかない) always take ように, never ために."
+    },
+    {
+      "wrong_ruby": "[健康|けんこう]のように、[毎日|まいにち][野菜|やさい]を[食|た]べています。",
+      "right_ruby": "[健康|けんこう]のために、[毎日|まいにち][野菜|やさい]を[食|た]べています。",
+      "why": "Noun + のように means \"like [Noun]\" (a simile), not \"for the sake of [Noun]\". For a noun goal, use Noun + のために: 健康のために."
+    },
+    {
+      "wrong_ruby": "[電車|でんしゃ]に[遅|おく]れないようだ、[早|はや]く[家|いえ]を[出|で]ました。",
+      "right_ruby": "[電車|でんしゃ]に[遅|おく]れないように、[早|はや]く[家|いえ]を[出|で]ました。",
+      "why": "ようだ (\"it seems\") states an evidence-based guess, whereas ように (\"so that\") connects a goal to the action taken."
+    },
+    {
+      "wrong_ruby": "よく[見|み]えますように、めがねをかけました。",
+      "right_ruby": "よく[見|み]えるように、めがねをかけました。",
+      "why": "Before purpose ように, use the plain non-past verb (見える), not the ます-form. (ますように only appears at the very end of a sentence as a wish.)"
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "tame-ni",
+      "label": "〜ように vs 〜ために",
+      "summary": "ように pairs with potential, negative, non-volitional state verbs, or different subjects. ために pairs with controllable volitional verbs (same subject) and Noun + の.",
+      "ex_a_ruby": "[忘|わす]れないように、メモしておきます。",
+      "ex_a_en": "I'll jot it down so that I don't forget. (negative goal)",
+      "ex_b_ruby": "[健康|けんこう]のために、[毎日|まいにち][歩|ある]いています。",
+      "ex_b_en": "I walk every day for the sake of my health. (noun + のために)"
+    },
+    {
+      "other_slug": "you-ni-suru",
+      "label": "〜ように (so that) vs 〜ようにする (make an effort)",
+      "summary": "Purpose ように links a goal to a separate action taken for it. ようにする means consciously trying or making a habit of the verb itself.",
+      "ex_a_ruby": "[遅|おく]れないように、[早|はや]く[家|いえ]を[出|で]ます。",
+      "ex_a_en": "I'll leave home early so that I'm not late. (goal + separate action)",
+      "ex_b_ruby": "[約束|やくそく]の[時間|じかん]に[遅|おく]れないようにします。",
+      "ex_b_en": "I'll make sure not to be late for our meeting time. (conscious effort)"
+    },
+    {
+      "other_slug": "contrast-tame-youni",
+      "label": "Full comparison: 〜ために vs 〜ように",
+      "summary": "Side-by-side rules and minimal pairs for choosing between ために and ように.",
+      "ex_a_ruby": "[先生|せんせい]の[声|こえ]がよく[聞|き]こえるように、[前|まえ]に[座|すわ]りました。",
+      "ex_a_en": "I sat in front so that I could hear the teacher well. (non-volitional)",
+      "ex_b_ruby": "[車|くるま]を[買|か]うために、お[金|かね]を[貯|た]めています。",
+      "ex_b_en": "I am saving money in order to buy a car. (volitional action)"
+    },
+    {
+      "other_slug": null,
+      "label": "〜ように (so that) vs 〜ようだ (seems)",
+      "summary": "Purpose ように links a goal to a following action. Evidential ようだ (Unit 15) reports an inference from what you observe.",
+      "ex_a_ruby": "[風邪|かぜ]をひかないように、コートを[着|き]ます。",
+      "ex_a_en": "I'll put on a coat so that I don't catch a cold. (purpose)",
+      "ex_b_ruby": "[彼|かれ]は[風邪|かぜ]をひいたようだ。",
+      "ex_b_en": "It seems he caught a cold. (inference from evidence)"
+    },
+    {
+      "other_slug": null,
+      "label": "Later (Unit 17 part 2): 〜のような / 〜のように (like N)",
+      "summary": "Later in Unit 17 part 2 you will learn Noun + のような / のように for similes (\"like N\") — never confuse that with Noun + のために (\"for N\").",
+      "ex_a_ruby": "[鳥|とり]のように[空|そら]を[飛|と]びたいです。",
+      "ex_a_en": "I want to fly in the sky like a bird. (simile — Unit 17 part 2)",
+      "ex_b_ruby": "[健康|けんこう]のために、[毎日|まいにち][運動|うんどう]しています。",
+      "ex_b_en": "I exercise every day for my health. (purpose — Noun + のために)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[日本語|にほんご]が[話|はな]せるように、[毎日|まいにち][練習|れんしゅう]しています。",
+      "english": "I practice every day so that I can speak Japanese.",
+      "note": "potential verb"
+    },
+    {
+      "ruby": "[試験|しけん]に[合格|ごうかく]できるように、たくさん[問題|もんだい]を[解|と]きました。",
+      "english": "I solved many problems so that I could pass the exam.",
+      "note": "potential verb · できる"
+    },
+    {
+      "ruby": "[後ろ|うしろ]の[席|せき]からもよく[見|み]えるように、[大|おお]きく[書|か]きました。",
+      "english": "I wrote it big so that it can be seen clearly from the back seats too.",
+      "note": "non-volitional · 見える"
+    },
+    {
+      "ruby": "[忘|わす]れないように、カレンダーに[書|か]いておきます。",
+      "english": "I'll write it on the calendar so that I don't forget.",
+      "note": "negative goal"
+    },
+    {
+      "ruby": "[電車|でんしゃ]に[遅|おく]れないように、[早|はや]く[駅|えき]へ[行|い]きましょう。",
+      "english": "Let's go to the station early so that we aren't late for the train.",
+      "note": "negative goal · precaution"
+    },
+    {
+      "ruby": "みんながよくわかるように、[写真|しゃしん]を[見|み]せて[説明|せつめい]しました。",
+      "english": "I explained while showing photos so that everyone would understand well.",
+      "note": "state verb + different subject"
+    },
+    {
+      "ruby": "[子|こ]どもが[読|よ]めるように、ひらがなで[手紙|てがみ]を[書|か]きました。",
+      "english": "I wrote the letter in hiragana so that the child could read it.",
+      "note": "different-subject goal"
+    },
+    {
+      "ruby": "[来年|らいねん]、[日本|にほん]へ[行|い]けますように。",
+      "english": "May I be able to go to Japan next year!",
+      "note": "sentence-final wish"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "どうして[前|まえ]の[席|せき]に[座|すわ]ったんですか。",
+      "english": "Why did you sit in the front seat?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[先生|せんせい]の[声|こえ]がよく[聞|き]こえるようにです。それに、[黒板|こくばん]もよく[見|み]えますからね。",
+      "english": "So that I can hear the teacher's voice clearly. Besides, I can see the blackboard well too."
+    },
+    {
+      "speaker": "A",
+      "ruby": "なるほど。[私|わたし]も[宿題|しゅくだい]を[忘|わす]れないように、すぐノートに[書|か]きます。",
+      "english": "I see. I'll write down the homework in my notebook right away too so that I don't forget."
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいですね。[二人|ふたり]とも[来週|らいしゅう]のテストに[合格|ごうかく]できますように！",
+      "english": "Good idea. Here's hoping both of us can pass next week's test!"
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[日本語|にほんご]が[話|はな]せる（　）、[毎日|まいにち][練習|れんしゅう]しています。 (so that I can speak)",
+      "options": [
+        "ために",
+        "ように",
+        "ようだ"
+      ],
+      "answer_idx": 1,
+      "why": "話せる is a potential verb, so it requires purpose ように (話せるように). Potential verbs never take ために, and ようだ means \"it seems\"."
+    },
+    {
+      "prompt": "[大切|たいせつ]な[予定|よてい]を（　）、カレンダーに[書|か]きました。 (so as not to forget)",
+      "options": [
+        "忘れないように",
+        "忘れないために",
+        "忘れますように"
+      ],
+      "answer_idx": 0,
+      "why": "Negative goals use Vない + ように (忘れないように). Never attach ために or ます-form before purpose ように."
+    },
+    {
+      "prompt": "[子|こ]どもが[読|よ]める（　）、[簡単|かんたん]な[漢字|かんじ]を[使|つか]いました。 (so that children can read)",
+      "options": [
+        "ために",
+        "のようだ",
+        "ように"
+      ],
+      "answer_idx": 2,
+      "why": "Both the potential verb (読める) and the different subject (子どもが) require ように."
+    },
+    {
+      "prompt": "[健康|けんこう]（　）、[毎朝|まいあさ][散歩|さんぽ]しています。 (for the sake of my health)",
+      "options": [
+        "のために",
+        "のように",
+        "ように"
+      ],
+      "answer_idx": 0,
+      "why": "Noun + のために expresses \"for the sake of [Noun]\". Noun + のように means \"like [Noun]\" (simile), not \"for\"."
+    },
+    {
+      "prompt": "[風邪|かぜ]をひかない（　）、コートを[着|き]て[出|で]かけます。 (so that I don't catch a cold)",
+      "options": [
+        "ようだ",
+        "ように",
+        "ために"
+      ],
+      "answer_idx": 1,
+      "why": "Purpose linking a goal to an action uses ように (ひかないように). ようだ expresses inference from evidence, and ために cannot follow a negative verb."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "potential",
+      "tame-ni"
+    ],
+    "next": [
+      "you-ni-suru",
+      "contrast-tame-youni"
+    ]
+  },
+  "lesson_version": 1
+}

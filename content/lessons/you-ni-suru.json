@@ -1,0 +1,253 @@
+{
+  "meaning": "〜ようにする / 〜ようにしている · make an effort to; make sure to",
+  "gist": "Plain non-past (or ない-form) + ようにする means making a conscious effort or resolution to make sure an action happens (or doesn't happen): [次|つぎ]からは[遅刻|ちこく]しないようにします. With ている — 〜ようにしている / ようにしています — it describes an ongoing deliberate habit you actively maintain: [毎日|まいにち][野菜|やさい]を[食|た]べるようにしています. Compare ことにする (deciding once) and ようになる (gradual natural change or new ability).",
+  "formation": {
+    "columns": [
+      "Form",
+      "Pattern",
+      "Example",
+      "Meaning"
+    ],
+    "rows": [
+      [
+        "Effort / promise",
+        "V[辞書形|じしょけい] + ようにする / します",
+        "[明日|あした]から[早|はや]く[寝|ね]るようにします",
+        "Will make an effort / make sure to"
+      ],
+      [
+        "Negative effort",
+        "Vない + ようにする / します",
+        "[遅刻|ちこく]しないようにします",
+        "Make sure NOT to / try not to"
+      ],
+      [
+        "Ongoing habit",
+        "V[辞書形|じしょけい] / Vない + ようにしている",
+        "[毎日|まいにち][野菜|やさい]を[食|た]べるようにしています",
+        "Make a habit / point of doing regularly"
+      ],
+      [
+        "Past effort",
+        "V[辞書形|じしょけい] / Vない + ようにした",
+        "[今朝|けさ]は[早|はや]く[起|お]きるようにしました",
+        "Made sure to / tried to"
+      ],
+      [
+        "Polite request",
+        "V[辞書形|じしょけい] / Vない + ようにしてください",
+        "[忘|わす]れないようにしてください",
+        "Please make sure to / not to…"
+      ]
+    ],
+    "note": "Attach ようにする directly to the plain dictionary form ([食|た]べる, [起|お]きる) or ない-form ([見|み]ない, [忘|わす]れない) — never the ます-form (×[食|た]べますようにしています) or た-form (×[食|た]べたようにします). To say \"try not to,\" put ない on the verb before ように, NOT on する (×[飲|の]むようにしません)."
+  },
+  "explanation": "**V[辞書形|じしょけい] / Vない + ようにする** puts the spotlight on your conscious effort to bring about or avoid an action (\"try to / make sure to\"). Non-past **ようにします** announces a resolution or promise going forward ([次|つぎ]からは[遅刻|ちこく]しないようにします), and past **ようにしました** reports that you made a deliberate effort on a specific occasion ([昨日|きのう]は[早|はや]く[寝|ね]るようにしました). With **〜ようにしてください**, you politely ask someone else to be careful to keep up or avoid an action ([部屋|へや]を[出|で]るときは、[電気|でんき]を[消|け]すようにしてください).\n\nAdd **ている** (**〜ようにしている / 〜ようにしています**) when the effort is an **ongoing daily habit** that you actively maintain right now: [健康|けんこう]のために、[毎日|まいにち][野菜|やさい]を[食|た]べるようにしています, or [寝|ね]る[前|まえ]にスマホを[見|み]ないようにしています. Putting **ない** inside ([見|み]ない + ようにしている) means consciously holding back from that habit.\n\nKeep three close patterns cleanly separate:\n- **〜ことにする** (Unit 13) marks a single settled decision you made once ([来年|らいねん][日本|にほん]へ[行|い]くことにしました), while **〜ようにする** emphasizes ongoing self-control and effort.\n- **〜ようになる** (Unit 11) describes a natural or gradual change in ability or habit that came about over time ([日本語|にほんご]が[話|はな]せるようになりました), whereas **〜ようにする** describes deliberate effort with controllable actions.\n- Purpose **〜ように** (\"so that\") links a goal to a separate action ([忘|わす]れないようにメモします), whereas **〜ようにする** turns the effort itself into the main predicate ([忘|わす]れないようにします).",
+  "senses": [
+    {
+      "label": "Resolution or promise (〜ようにする / します)",
+      "body": "Announcing a conscious effort or making sure to do (or avoid) something.",
+      "example_ruby": "[次|つぎ]からは[遅刻|ちこく]しないようにします。",
+      "example_en": "From next time on, I will make sure not to be late."
+    },
+    {
+      "label": "Ongoing deliberate habit (〜ようにしている / しています)",
+      "body": "A conscious habit or rule of effort that you keep up regularly.",
+      "example_ruby": "[健康|けんこう]のために、[毎日|まいにち][野菜|やさい]を[食|た]べるようにしています。",
+      "example_en": "For my health, I make a point of eating vegetables every day."
+    },
+    {
+      "label": "Trying not to (Vない + ようにする)",
+      "body": "Put ない on the main verb to express conscious avoidance.",
+      "example_ruby": "[寝|ね]る[前|まえ]にスマホを[見|み]ないようにしています。",
+      "example_en": "I try not to look at my smartphone before going to sleep."
+    },
+    {
+      "label": "Polite request (〜ようにしてください)",
+      "body": "Asking someone gently to take care to do or avoid something.",
+      "example_ruby": "[大切|たいせつ]な[書類|しょるい]を[忘|わす]れないようにしてください。",
+      "example_en": "Please make sure not to forget the important documents."
+    }
+  ],
+  "register_context": "〜ようにします and 〜ようにしています are neutral-polite and natural in everyday conversation, health advice, school, and workplace promises (plain casual: 〜ようにする / 〜ようにしている). 〜ようにしてください is a polite, considerate way to give ongoing reminders or instructions — softer than direct 〜てください or 〜ないでください because it asks the listener to make an ongoing effort.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[日本語|にほんご]が[話|はな]せるようにしました。(Meaning: I became able to speak Japanese.)",
+      "right_ruby": "[日本語|にほんご]が[話|はな]せるようになりました。",
+      "why": "Gradually gaining an ability (especially with a potential verb like 話せる) takes ようになる, not ようにする. ようにする describes conscious effort on controllable actions."
+    },
+    {
+      "wrong_ruby": "[来月|らいげつ]、[京都|きょうと]へ[旅行|りょこう]に[行|い]くようにしました。(Meaning: I decided to take a trip to Kyoto next month.)",
+      "right_ruby": "[来月|らいげつ]、[京都|きょうと]へ[旅行|りょこう]に[行|い]くことにしました。",
+      "why": "Making a one-time personal decision uses ことにする (行くことにしました). Use ようにする for ongoing conscious effort or habits."
+    },
+    {
+      "wrong_ruby": "[夜|よる]、コーヒーを[飲|の]むようにしません。",
+      "right_ruby": "[夜|よる]、コーヒーを[飲|の]まないようにしています。",
+      "why": "Put ない on the main verb before ように (飲まないようにしています), not on する."
+    },
+    {
+      "wrong_ruby": "[毎日|まいにち][野菜|やさい]を[食|た]べますようにしています。",
+      "right_ruby": "[毎日|まいにち][野菜|やさい]を[食|た]べるようにしています。",
+      "why": "Always use the plain non-past verb (食べる / 食べない) before ようにする, never the ます-form."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "koto-ni-suru",
+      "label": "〜ようにする vs 〜ことにする",
+      "summary": "ことにする marks a one-time personal decision (decided to). ようにする highlights conscious ongoing effort to keep up a habit or ensure an outcome.",
+      "ex_a_ruby": "[毎日|まいにち][運動|うんどう]することにしました。",
+      "ex_a_en": "I decided to exercise every day. (one-time decision)",
+      "ex_b_ruby": "[毎日|まいにち][運動|うんどう]するようにしています。",
+      "ex_b_en": "I make an effort to exercise every day. (ongoing effort)"
+    },
+    {
+      "other_slug": "you-ni-naru",
+      "label": "〜ようにする vs 〜ようになる",
+      "summary": "ようにする is deliberate effort you actively choose. ようになる is a gradual or natural change in ability or habit that came about over time.",
+      "ex_a_ruby": "[毎朝|まいあさ][早|はや]く[起|お]きるようにしています。",
+      "ex_a_en": "I make a point of waking up early every morning. (conscious effort)",
+      "ex_b_ruby": "[最近|さいきん]、[早|はや]く[起|お]きられるようになりました。",
+      "ex_b_en": "Recently I've become able to wake up early. (gradual change)"
+    },
+    {
+      "other_slug": "you-ni-purpose",
+      "label": "〜ようにする vs 〜ように (so that)",
+      "summary": "ようにする expresses making an effort toward that verb itself. Purpose ように links a goal to a separate supporting action.",
+      "ex_a_ruby": "[忘|わす]れないようにします。",
+      "ex_a_en": "I'll make sure not to forget. (conscious effort)",
+      "ex_b_ruby": "[忘|わす]れないように、メモしておきます。",
+      "ex_b_en": "I'll write a memo so that I don't forget. (goal + separate action)"
+    },
+    {
+      "other_slug": null,
+      "label": "〜ようにしてください vs 〜てください",
+      "summary": "〜ようにしてください politely asks someone to keep an ongoing habit or take care not to slip; 〜てください asks for a single direct action.",
+      "ex_a_ruby": "[毎日|まいにち][日本語|にほんご]を[使|つか]うようにしてください。",
+      "ex_a_en": "Please try to use Japanese every day. (ongoing habit request)",
+      "ex_b_ruby": "ここに[名前|なまえ]を[書|か]いてください。",
+      "ex_b_en": "Please write your name here. (single immediate action)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[健康|けんこう]のために、[毎日|まいにち][野菜|やさい]を[食|た]べるようにしています。",
+      "english": "For my health, I make an effort to eat vegetables every day.",
+      "note": "ongoing positive habit"
+    },
+    {
+      "ruby": "[寝|ね]る[前|まえ]にスマホを[見|み]ないようにしています。",
+      "english": "I try not to look at my smartphone before sleeping.",
+      "note": "ongoing negative habit"
+    },
+    {
+      "ruby": "[次|つぎ]からは[遅刻|ちこく]しないようにします。",
+      "english": "From next time on, I'll make sure not to be late.",
+      "note": "promise / resolution"
+    },
+    {
+      "ruby": "[朝|あさ]は[必|かなら]ず[朝|あさ]ご[飯|はん]を[食|た]べるようにしている。",
+      "english": "I always make sure to eat breakfast in the morning.",
+      "note": "casual · ongoing habit"
+    },
+    {
+      "ruby": "[疲|つか]れていましたが、メモを[見|み]て[買|か]い[物|もの]を[忘|わす]れないようにしました。",
+      "english": "I was tired, but I checked my memo and made sure not to forget the shopping.",
+      "note": "past effort"
+    },
+    {
+      "ruby": "[部屋|へや]を[出|で]るときは、[電気|でんき]を[消|け]すようにしてください。",
+      "english": "When you leave the room, please make sure to turn off the light.",
+      "note": "polite request"
+    },
+    {
+      "ruby": "[風邪|かぜ]をひかないように、[手|て]をよく[洗|あら]うようにしています。",
+      "english": "So that I don't catch a cold, I make a habit of washing my hands well.",
+      "note": "purpose ように + effort ようにしている"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[最近|さいきん]、とても[元気|げんき]そうですね。[何|なに]か[気|き]をつけていますか。",
+      "english": "You seem really energetic lately. Are you taking care about anything?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[夜|よる]は[遅|おそ]くまでスマホを[見|み]ないようにしているんです。",
+      "english": "Yes. I try not to look at my smartphone until late at night."
+    },
+    {
+      "speaker": "A",
+      "ruby": "いいですね。[私|わたし]も[昨日|きのう]から[毎日|まいにち][三十分|さんじゅっぷん][歩|ある]くことにしましたよ。",
+      "english": "Nice. Starting yesterday, I also decided to walk for thirty minutes every day."
+    },
+    {
+      "speaker": "B",
+      "ruby": "すばらしいですね。[無理|むり]をしないようにしてくださいね。",
+      "english": "That's wonderful! Please make sure not to overdo it, okay?"
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[健康|けんこう]のために、[毎日|まいにち][野菜|やさい]を[食|た]べる（　）。 (ongoing conscious habit)",
+      "options": [
+        "ようになりました",
+        "ようにしています",
+        "ことにありました"
+      ],
+      "answer_idx": 1,
+      "why": "An ongoing deliberate habit uses ようにしています. ようになりました describes a natural change over time, and ×ことにありました is ungrammatical."
+    },
+    {
+      "prompt": "[寝|ね]る[前|まえ]にスマホを（　）ようにしています。 (try NOT to look)",
+      "options": [
+        "見ない",
+        "見ます",
+        "見た"
+      ],
+      "answer_idx": 0,
+      "why": "Negative effort puts the plain ない-form before ように: 見ないようにしています (never ます-form or た-form)."
+    },
+    {
+      "prompt": "[来月|らいげつ]、[京都|きょうと]へ[旅行|りょこう]に[行|い]く（　）。 (I decided on a one-time trip)",
+      "options": [
+        "ようにしています",
+        "ようになりました",
+        "ことにしました"
+      ],
+      "answer_idx": 2,
+      "why": "A single settled personal decision uses ことにしました, whereas ようにしています is for ongoing conscious habits and ようになりました is gradual change."
+    },
+    {
+      "prompt": "[毎日|まいにち][練習|れんしゅう]して、やっと[漢字|かんじ]が[書|か]ける（　）。 (I finally became able to write)",
+      "options": [
+        "ようにしました",
+        "ようになりました",
+        "ようにしています"
+      ],
+      "answer_idx": 1,
+      "why": "Gaining a new ability (potential verb 書ける) over time requires ようになりました, not ようにする."
+    },
+    {
+      "prompt": "[大切|たいせつ]な[約束|やくそく]を[忘|わす]れない（　）。 (Please make sure not to forget)",
+      "options": [
+        "ようしてください",
+        "ようにしください",
+        "ようにしてください"
+      ],
+      "answer_idx": 2,
+      "why": "Polite effort requests combine ように + してください: 忘れないようにしてください (keep both に and て)."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "you-ni-purpose",
+      "you-ni-naru",
+      "koto-ni-suru"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

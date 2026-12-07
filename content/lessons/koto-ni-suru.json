@@ -113,6 +113,15 @@
       "ex_a_en": "I've decided to go to Japan.",
       "ex_b_ruby": "[日本|にほん]へ[行|い]くつもりです。",
       "ex_b_en": "I intend / plan to go to Japan."
+    },
+    {
+      "other_slug": "you-ni-suru",
+      "label": "Later: 〜ことにする vs 〜ようにする",
+      "summary": "ことにする marks a one-time personal decision. ようにする (Unit 17) highlights conscious ongoing effort to maintain a habit or ensure an outcome.",
+      "ex_a_ruby": "[毎日|まいにち][走|はし]ることにしました。",
+      "ex_a_en": "I decided to run every day. (one-time decision)",
+      "ex_b_ruby": "[毎日|まいにち][走|はし]るようにしています。",
+      "ex_b_en": "I make an effort to run every day. (ongoing effort)"
     }
   ],
   "examples": [
