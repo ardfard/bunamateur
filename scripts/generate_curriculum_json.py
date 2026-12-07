@@ -158,8 +158,8 @@ UNITS: list[dict] = [
   ], "contrasts": ["contrast-evidential: そう (looks) / そうだ (heard) / ようだ / らしい / みたい", "contrast-certainty: はずだ vs でしょう vs かもしれない"], "dojo": "", "reading": "Office gossip: a casual dialogue" },
   { "n": 16, "level": "N4", "title": "Completion, states and change", "goal": "Finished actions, states left behind, change over time.", "points": [
     ["te-shimau", "〜てしまう", "Finish completely; regret; ちゃう", "te-form", "keep"],
-    ["jidoushi-tadoushi", "Transitive / intransitive pairs", "開ける・開く, 消す・消える: who did it vs what happened", "wo-object,ga-subject", "new"],
-    ["te-aru", "〜てある", "A state someone left on purpose", "jidoushi-tadoushi,te-iru", "new"],
+    ["jidoushi-tadoushi", "Transitive / intransitive pairs", "開ける・開く, 消す・消える: who did it vs what happened", "wo-object,ga-subject", "keep"],
+    ["te-aru", "〜てある", "A state someone left on purpose", "jidoushi-tadoushi,te-iru", "keep"],
     ["tokoro-da", "〜ところだ", "About to, in the middle of, just did", "plain-past,te-iru", "new"],
     ["ta-bakari", "〜たばかり", "Just did, recently", "plain-past", "split:bakari"],
     ["te-kuru-iku", "〜てくる / 〜ていく", "Change toward now or onward; go and come back", "te-form", "new"],
@@ -268,6 +268,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-conditionals": "keep",
     "contrast-evidential": "keep",
     "contrast-certainty": "keep",
+    "contrast-te-iru-te-aru": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

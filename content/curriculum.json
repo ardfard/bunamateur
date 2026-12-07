@@ -1965,10 +1965,10 @@
             "wo-object",
             "ga-subject"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 132
         },
         {
@@ -1979,10 +1979,10 @@
             "jidoushi-tadoushi",
             "te-iru"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 133
         },
         {
@@ -2072,10 +2072,10 @@
             "te-iru",
             "te-aru"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 140
         },
         {
@@ -3262,7 +3262,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 161,
+    "seed_slug_count": 164,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3290,6 +3290,7 @@
       "contrast-ni-he",
       "contrast-permission-obligation",
       "contrast-shika-dake",
+      "contrast-te-iru-te-aru",
       "contrast-to-ya",
       "contrast-wa-ga-1",
       "contrast-wa-ga-2",
@@ -3311,6 +3312,7 @@
       "ippou-da",
       "itadakemasenka",
       "ja-nai",
+      "jidoushi-tadoushi",
       "ka-question",
       "kadouka",
       "kai-mo",
@@ -3380,6 +3382,7 @@
       "tara-dou",
       "tari-tari",
       "te-ageru-morau",
+      "te-aru",
       "te-form",
       "te-hoshii",
       "te-iru",

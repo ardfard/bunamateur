@@ -22,6 +22,7 @@ const FORM_FILTERS = [
   ['tara', 'たら-Conditional'],
   ['passive', 'Passive'],
   ['causative', 'Causative'],
+  ['transitivity', 'Transitivity Pairs'],
 ]
 
 const IME_CYCLE: ImeMode[] = ['hiragana', 'katakana', 'off']

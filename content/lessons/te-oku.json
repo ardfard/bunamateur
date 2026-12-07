@@ -83,13 +83,22 @@
   ],
   "contrasts": [
     {
-      "other_slug": null,
+      "other_slug": "te-aru",
       "label": "ておく vs てある",
       "summary": "ておく is the speaker's preparatory action or intentional leave-as-is. てある focuses on a resulting state (often already done).",
       "ex_a_ruby": "[窓|まど]を[開|あ]けておきます。",
       "ex_a_en": "I'll leave the window open. (my prep / intention)",
       "ex_b_ruby": "[窓|まど]が[開|あ]けてあります。",
       "ex_b_en": "The window has been left open. (resulting state)"
+    },
+    {
+      "other_slug": "te-shimau",
+      "label": "ておく (prepare ahead) vs てしまう (finish completely / regret)",
+      "summary": "ておく prepares something now for a later need; てしまう finishes an action completely to the end or flags an accidental/regrettable result.",
+      "ex_a_ruby": "[会議|かいぎ]の[前|まえ]に、[資料|しりょう]を[読|よ]んでおきます。",
+      "ex_a_en": "I'll read the materials in advance before the meeting.",
+      "ex_b_ruby": "[資料|しりょう]を[全部|ぜんぶ][読|よ]んでしまいました。",
+      "ex_b_en": "I finished reading all the materials."
     },
     {
       "other_slug": null,
@@ -230,7 +239,10 @@
     "prerequisites": [
       "te-form"
     ],
-    "next": []
+    "next": [
+      "te-shimau",
+      "te-aru"
+    ]
   },
   "lesson_version": 2
 }

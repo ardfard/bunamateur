@@ -641,14 +641,17 @@ mod tests {
             "to-ii",
             "te-mo-even-if",
             "baai-wa",
+            "te-shimau",
+            "jidoushi-tadoushi",
+            "te-aru",
+            "contrast-te-iru-te-aru",
         ] {
             assert!(
                 lessons.contains_key(slug),
                 "missing embedded lesson '{slug}'"
             );
         }
-        // 131 once Unit 15 part-2 lesson JSON (hazu-ga-nai / tte / garu / contrast-certainty) is present.
-        assert_eq!(lessons.len(), 131);
+        assert_eq!(lessons.len(), 135);
     }
 
     #[test]
@@ -665,7 +668,7 @@ mod tests {
     #[test]
     fn all_embedded_lessons_plain_text_fields_have_no_ruby_markup() {
         let lessons = load_embedded_lessons().expect("load lessons");
-        assert_eq!(lessons.len(), 131);
+        assert_eq!(lessons.len(), 135);
         for (slug, lesson) in &lessons {
             validate_plain_fields(slug, lesson).unwrap_or_else(|e| {
                 panic!("embedded lesson '{slug}' failed plain-text check: {e}")

@@ -653,14 +653,17 @@ fn test_lesson_loader_validator_and_api_json_shape() {
         "to-ii",
         "te-mo-even-if",
         "baai-wa",
+        "te-shimau",
+        "jidoushi-tadoushi",
+        "te-aru",
+        "contrast-te-iru-te-aru",
     ] {
         assert!(
             lessons.contains_key(slug),
             "missing embedded lesson '{slug}'"
         );
     }
-    // 131 once Unit 15 part-2 lesson JSON (hazu-ga-nai / tte / garu / contrast-certainty) is present.
-    assert_eq!(lessons.len(), 131);
+    assert_eq!(lessons.len(), 135);
 
     let known: HashSet<&str> = all_seed_grammar().iter().map(|g| g.slug).collect();
     for slug in lessons.keys() {

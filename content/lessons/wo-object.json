@@ -113,6 +113,15 @@
       "ex_a_en": "(Say: ほんをよみます → ほんおよみます)",
       "ex_b_ruby": "コーヒーを[飲|の]みます。",
       "ex_b_en": "(Say: コーヒーをのみます → コーヒーおのみます)"
+    },
+    {
+      "other_slug": "jidoushi-tadoushi",
+      "label": "Later: transitive を vs intransitive が",
+      "summary": "Later you will pair transitive verbs taking を (someone acts on an object) with intransitive verbs taking が (something happens by itself).",
+      "ex_a_ruby": "[私|わたし]が[電気|でんき]をつけます。",
+      "ex_a_en": "I turn on the light (transitive · を).",
+      "ex_b_ruby": "[電気|でんき]がつきます。",
+      "ex_b_en": "The light turns on (intransitive · が)."
     }
   ],
   "examples": [
@@ -236,7 +245,8 @@
       "masu-form"
     ],
     "next": [
-      "de-place"
+      "de-place",
+      "jidoushi-tadoushi"
     ]
   },
   "lesson_version": 1
