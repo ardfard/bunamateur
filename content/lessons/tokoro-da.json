@@ -86,9 +86,9 @@
       "why": "たところ only works for moments ago (seconds or minutes). For days, weeks, or months ago, use たばかり: 来たばかりです."
     },
     {
-      "wrong_ruby": "ここは[静|しず]かなところでした。（Trying to say \"I was just about to quiet down.\"）",
-      "right_ruby": "[静|しず]かにするところでした。",
-      "why": "Adjective + ところ (like 静かなところ) uses the noun ところ meaning \"place\" (\"a quiet place\"), not time aspect. Aspect ところだ attaches to a verb."
+      "wrong_ruby": "[今|いま]から[部屋|へや]をきれいなところです。（Trying to say \"I'm just about to clean the room.\"）",
+      "right_ruby": "[今|いま]から[部屋|へや]をきれいにするところです。",
+      "why": "Adjective + ところ (きれいなところ) is the noun ところ meaning \"a clean place,\" not time aspect, and cannot take を. Aspect ところだ must attach to a verb: きれいにするところです."
     }
   ],
   "contrasts": [
@@ -174,7 +174,7 @@
     },
     {
       "speaker": "B",
-      "ruby": "あ、ちょうど[今|いま][家|いえ]を[出|で]かけるところでした。これから[駅|えき]へ[行|い]きます。",
+      "ruby": "あ、ちょうど[今|いま][家|いえ]を[出|で]るところでした。これから[駅|えき]へ[行|い]きます。",
       "english": "Oh, I was just about to leave the house. I'm heading to the station now."
     },
     {
@@ -217,7 +217,7 @@
         "着きます"
       ],
       "answer_idx": 1,
-      "why": "\"Just finished moments ago\" takes the plainた-form before ところ: 着いたところです."
+      "why": "\"Just finished moments ago\" takes the plain た-form before ところ: 着いたところです."
     },
     {
       "prompt": "[電話|でんわ]が[来|き]たとき、ちょうど[出|で]かける（　）。 (was just about to leave · polite)",

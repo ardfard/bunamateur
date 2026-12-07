@@ -2803,13 +2803,63 @@ fn is_mama_structural_error(
     false
 }
 
+fn after_starts_with_suru(after: &str) -> bool {
+    [
+        "して",
+        "した",
+        "しない",
+        "します",
+        "しません",
+        "しました",
+        "しましょう",
+        "する",
+        "すれば",
+        "しろ",
+        "しよう",
+        "せず",
+        "され",
+        "させ",
+    ]
+    .iter()
+    .any(|p| after.starts_with(p))
+}
+
 fn try_mama_near_miss(
     s: &str,
     targets: &[String],
     _before: &str,
     after: &str,
 ) -> Option<(String, &'static str)> {
+    let sentence_end = after.is_empty() || after.starts_with('。');
+    if s == "そのままに"
+        && targets.iter().any(|t| t == "そのまま")
+        && !sentence_end
+        && !after.starts_with("です")
+        && !after.starts_with('だ')
+        && !after_starts_with_suru(after)
+    {
+        return Some((
+            "Almost! Use そのまま directly before general verbs like 置く (そのままにしておいて takes に + する).".into(),
+            "grammar",
+        ));
+    }
     let in_f = parse_mama_form(s)?;
+    if matches!(in_f.host, "その" | "この" | "あの")
+        && !in_f.adverbial_suffix
+        && targets.iter().filter_map(|t| parse_mama_form(t)).any(|tf| {
+            matches!(tf.host, "その" | "この" | "あの")
+                && tf.host != in_f.host
+                && tf.bare == in_f.bare
+                && tf.polite == in_f.polite
+                && tf.past == in_f.past
+                && !tf.adverbial_suffix
+        })
+    {
+        return Some((
+            "Almost! そのまま fits 'as it is (right there/already)'; check whether the context points to このまま ('as it is here/from now') or そのまま.".into(),
+            "synonym",
+        ));
+    }
     let target_forms: Vec<MamaForm<'_>> = targets
         .iter()
         .filter_map(|t| parse_mama_form(t))
@@ -2818,7 +2868,6 @@ fn try_mama_near_miss(
     if target_forms.is_empty() {
         return None;
     }
-    let sentence_end = after.is_empty() || after.starts_with('。');
     if !sentence_end {
         if !after.starts_with("です") && in_f.adverbial_suffix {
             return Some((
@@ -2854,7 +2903,8 @@ fn is_naide_without_structural_error(s: &str, targets: &[String], after: &str) -
     if has_doubled_desu_or_after_conflict(s, after) {
         return true;
     }
-    if s.ends_with("なくで")
+    if s.ends_with("なくて")
+        || s.ends_with("なくで")
         || s.ends_with("ないて")
         || s.contains("ないでなく")
         || s.ends_with("ないでください")
@@ -2891,11 +2941,7 @@ fn is_naide_without_structural_error(s: &str, targets: &[String], after: &str) -
             return true;
         }
     }
-    if let Some(in_stem) = s
-        .strip_suffix("ないで")
-        .or_else(|| s.strip_suffix("なくて"))
-        .or_else(|| s.strip_suffix("ずに"))
-    {
+    if let Some(in_stem) = s.strip_suffix("ないで").or_else(|| s.strip_suffix("ずに")) {
         let is_zuni = s.ends_with("ずに");
         let target_stems: Vec<&str> = targets
             .iter()
@@ -2949,14 +2995,6 @@ fn try_naide_without_near_miss(
             ));
         }
         return None;
-    }
-    if let Some(in_stem) = s.strip_suffix("なくて")
-        && target_stems.contains(&in_stem)
-    {
-        return Some((
-            "Almost! 〜なくて expresses a reason or sequence ('because not ~'); this card needs 〜ないで ('without doing ~').".into(),
-            "synonym",
-        ));
     }
     None
 }
@@ -4549,7 +4587,84 @@ mod tests {
             }
         }
 
-        // naide-without: ずに -> register, なくて -> synonym, ×しずに / ×食べなくで -> Incorrect
+        // mama: P2-6 そのままに before non-する verb -> AlmostRight[grammar];
+        // P3-3 demonstrative swaps -> AlmostRight[synonym] across bare / 😀 / 🌸;
+        // P3-2 靴のままで / くつのままで in alt_answers -> Correct across bare / 😀 / 🌸.
+        for prefix in ["", "😀", "🌸"] {
+            let input_ni = format!("{prefix}そのままに");
+            match grade_answer(
+                &input_ni,
+                "そのまま",
+                &[],
+                "",
+                "mama",
+                "[置|お]いておいてください。",
+                "[荷物|にもつ]は",
+            ) {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(category, "grammar");
+                    assert!(
+                        hint.contains("ままにしておいて"),
+                        "unexpected hint for {input_ni}: {hint}"
+                    );
+                }
+                other => panic!("expected AlmostRight[grammar] for {input_ni}, got {other:?}"),
+            }
+            for (primary, alt_input) in [
+                ("そのまま", "このまま"),
+                ("そのまま", "あのまま"),
+                ("このまま", "そのまま"),
+                ("このまま", "あのまま"),
+            ] {
+                let input = format!("{prefix}{alt_input}");
+                match grade_answer(
+                    &input,
+                    primary,
+                    &[],
+                    "",
+                    "mama",
+                    "[置|お]いておいてください。",
+                    "[荷物|にもつ]は",
+                ) {
+                    GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+                    other => {
+                        panic!(
+                            "expected AlmostRight[synonym] for {input} on {primary}, got {other:?}"
+                        )
+                    }
+                }
+            }
+            for ans_alt in ["靴のままで", "くつのままで"] {
+                let input = format!("{prefix}{ans_alt}");
+                let alts = vec![
+                    "くつのまま".to_string(),
+                    "靴のままで".to_string(),
+                    "くつのままで".to_string(),
+                ];
+                assert!(matches!(
+                    grade_answer(
+                        &input,
+                        "靴のまま",
+                        &alts,
+                        "",
+                        "mama",
+                        "[部屋|へや]に[入|はい]らないでください。",
+                        "",
+                    ),
+                    GradeOutcome::Correct { .. }
+                ));
+                assert!(!is_unit16_structural_error(
+                    &input,
+                    &alts,
+                    "",
+                    "mama",
+                    "[部屋|へや]に[入|はい]らないでください。",
+                    "",
+                ));
+            }
+        }
+
+        // naide-without: ずに -> register, ×なくて / ×しずに / ×食べなくで -> Incorrect
         for (ans, input, exp_cat) in [
             ("食べないで", "食べずに", "register"),
             ("使わないで", "使わずに", "register"),
@@ -4559,8 +4674,6 @@ mod tests {
             ("休まないで", "休まずに", "register"),
             ("食べないで", "🌸食べずに", "register"),
             ("しないで", "🌸せずに", "register"),
-            ("食べないで", "食べなくて", "synonym"),
-            ("食べないで", "🌸食べなくて", "synonym"),
         ] {
             match grade_answer(input, ans, &[], "", "naide-without", "。", "") {
                 GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, exp_cat),
@@ -4568,6 +4681,9 @@ mod tests {
             }
         }
         for (ans, bad) in [
+            ("食べないで", "食べなくて"),
+            ("使わないで", "使わなくて"),
+            ("しないで", "しなくて"),
             ("しないで", "しずに"),
             ("食べないで", "食べなくで"),
             ("食べないで", "食べないて"),
@@ -4575,11 +4691,12 @@ mod tests {
             ("来ないで", "来ないでなく"),
             ("来ないで", "こなくで"),
         ] {
-            for prefix in ["", "🌸"] {
+            for prefix in ["", "😀", "🌸"] {
                 let input = format!("{prefix}{bad}");
                 assert_eq!(
                     grade_answer(&input, ans, &[], "", "naide-without", "。", ""),
-                    GradeOutcome::Incorrect
+                    GradeOutcome::Incorrect,
+                    "{input} on {ans} must be Incorrect"
                 );
             }
         }

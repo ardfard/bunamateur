@@ -14772,9 +14772,12 @@ mod tests {
             }
         }
 
-        // 6. naide-without: structural Incorrect + ずに register + なくて synonym
+        // 6. naide-without: structural + なくて Incorrect + ずに register
         for prefix in ["", "😀", "🌸"] {
             for (ans, needle, bad) in [
+                ("食べないで", "朝", "食べなくて"),
+                ("使わないで", "辞書", "使わなくて"),
+                ("しないで", "電話", "しなくて"),
                 ("食べないで", "朝", "食べなくで"),
                 ("食べないで", "朝", "食べないて"),
                 ("使わないで", "辞書", "使わなくで"),
@@ -14801,7 +14804,6 @@ mod tests {
                 ("来ないで", "田中", "来ずに", "register"),
                 ("持たないで", "傘", "持たずに", "register"),
                 ("休まないで", "一度", "休まずに", "register"),
-                ("食べないで", "朝", "食べなくて", "synonym"),
             ] {
                 match grade_seed_card_matching(
                     "naide-without",
@@ -14917,6 +14919,35 @@ mod tests {
                     ),
                     GradeOutcome::Incorrect,
                     "{slug}/{correct}: {input} must grade Incorrect"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_unit16_part2_te_kuru_iku_blocks_cross_unit_typo_forgiveness() {
+        let cross_unit_inputs = [
+            "てきます",
+            "ていきます",
+            "ていく",
+            "てくる",
+            "て来る",
+            "て行きます",
+            "て行く",
+        ];
+        for (slug, answer) in [
+            ("te-oku", "ておきます"),
+            ("te-miru", "てみます"),
+            ("te-kureru", "てくれる"),
+            ("te-kureru", "てくれます"),
+            ("itadakemasenka", "てくれる？"),
+            ("itadakemasenka", "てくれませんか"),
+        ] {
+            for input in cross_unit_inputs {
+                assert_eq!(
+                    grade_seed_card(slug, answer, input),
+                    GradeOutcome::Incorrect,
+                    "{slug}/{answer}: cross-unit {input} must grade Incorrect (not typo)"
                 );
             }
         }
