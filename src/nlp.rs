@@ -1168,7 +1168,12 @@ pub fn match_pattern_against_analysis(
                         tokens[i].surface.as_str(),
                         "の" | "ので" | "のです" | "んです"
                     );
-                if !naide_kudasai && !nani_desu && !possessive_no_desu {
+                // "ますよう(に)" must not tag sentence-final ますよ
+                let masu_you_false_hit = cleaned_core == "ますよ"
+                    && tokens
+                        .get(j + 1)
+                        .is_some_and(|next| next.surface.starts_with('う'));
+                if !naide_kudasai && !nani_desu && !possessive_no_desu && !masu_you_false_hit {
                     if pattern_wants_comma {
                         if let Some(next) = tokens.get(j + 1)
                             && next.pos == "punctuation"
@@ -1202,6 +1207,14 @@ pub fn match_pattern_against_analysis(
                 }
                 // Godan past 〜んだ + よ (遊んだよ) is not explanatory んだよ
                 if cleaned == "んだよ" && (first_suffix == "んだ" || first_suffix.ends_with("んだ"))
+                {
+                    continue;
+                }
+                // "ますよう(に)" must not tag sentence-final ますよ
+                if cleaned_core == "ますよ"
+                    && tokens
+                        .get(j + 1)
+                        .is_some_and(|next| next.surface.starts_with('う'))
                 {
                     continue;
                 }
@@ -3834,6 +3847,19 @@ const EXTRA_GODAN_UTSURU_STEMS: &[&str] = &[
     "張り切",
     "出会",
     "思い切",
+    "言い争",
+    "言争",
+    "遮",
+    "滞",
+    "罵",
+    "偽",
+    "侮",
+    "灯",
+    "茂",
+    "繰",
+    "唸",
+    "嘲",
+    "猛",
     // Kana stems for homographs & verbs kept out of EMBEDDED_LEXICON:
     "や",
     "た",
@@ -4017,61 +4043,38 @@ fn is_tte_boundary_particle(c: char) -> bool {
     )
 }
 
-fn is_tte_non_verb_kanji_noun(kanji: &str) -> bool {
-    const KNOWN_KANJI_NOUNS: &[&str] = &[
-        "勝負",
-        "田中",
-        "中国語",
-        "韓国語",
-        "日本語",
-        "英語",
-        "大阪",
-        "銀行",
-        "試合",
-        "大会",
-        "都会",
-        "運動会",
-        "勉強会",
-        "説明会",
-        "忘年会",
-        "新年会",
-        "送別会",
-        "歓迎会",
-        "同窓会",
-        "都合",
-        "場合",
-        "具合",
-        "割合",
-        "集合",
-        "総合",
-        "優勝",
-        "国立",
-        "私立",
-        "公立",
-        "独立",
-        "設立",
-        "成立",
-        "対立",
-        "賛成",
-        "完成",
-        "構成",
-        "普通",
-        "交通",
-        "和食",
-        "洋食",
-        "朝食",
-        "昼食",
-        "夕食",
-        "外食",
-        "国歌",
-        "校歌",
-        "短歌",
-        "和歌",
-        "過去",
-        "出発",
-        "開発",
-    ];
-    KNOWN_KANJI_NOUNS.contains(&kanji) || (kanji.chars().count() >= 3 && kanji.ends_with('語'))
+fn has_kanji_ending_godan_utsuru_stem(chars: &[char]) -> bool {
+    let Some(&last_ch) = chars.last() else {
+        return false;
+    };
+    if !is_kanji(last_ch) {
+        return false;
+    }
+    let kanji_start = chars
+        .iter()
+        .rposition(|c| !is_kanji(*c))
+        .map_or(0, |p| p + 1);
+    let kanji_tail: String = chars[kanji_start..].iter().collect();
+    if is_godan_utsuru_stem(&kanji_tail) {
+        return true;
+    }
+    // Mixed kanji+hiragana+kanji stems ending in kanji (e.g. 振り返, 言い争, 受け取):
+    // scan 3..=5 char tails crossing into an earlier kanji without crossing particles/punctuation.
+    let mut scan_start = chars.len();
+    while scan_start > 0 && chars.len() - scan_start < 5 {
+        let prev = chars[scan_start - 1];
+        if (!is_kanji(prev) && !is_hiragana(prev)) || is_tte_boundary_particle(prev) {
+            break;
+        }
+        scan_start -= 1;
+        if scan_start < kanji_start && chars.len() - scan_start >= 3 && is_kanji(prev) {
+            let tail: String = chars[scan_start..].iter().collect();
+            if is_godan_utsuru_stem(&tail) {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 fn is_verb_te_before_oku(before_tokens: &[AnalyzedToken]) -> bool {
@@ -4173,6 +4176,32 @@ fn is_kanji_masu_stem_okurigana(prev_kanji: char, okuri: char) -> bool {
     })
 }
 
+fn ends_with_kanji_verb_stem_before_okurigana(prefix_chars: &[char], okuri: char) -> bool {
+    let Some(&prev_kanji) = prefix_chars.last() else {
+        return false;
+    };
+    if !is_kanji(prev_kanji) {
+        return false;
+    }
+    if is_kanji_masu_stem_okurigana(prev_kanji, okuri) {
+        return true;
+    }
+    if matches!(
+        okuri,
+        'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'る'
+    ) {
+        let dict = format!("{prev_kanji}{okuri}");
+        if is_godan_verb_dict(&dict) || is_ichidan_verb_dict(&dict) {
+            return true;
+        }
+        if matches!(okuri, 'う' | 'つ' | 'る') && has_kanji_ending_godan_utsuru_stem(prefix_chars)
+        {
+            return true;
+        }
+    }
+    false
+}
+
 fn is_godan_tsu_verb_before(tokens: &[AnalyzedToken], before: &str, tte_byte: usize) -> bool {
     if before.is_empty() || before.ends_with('」') || before.ends_with('』') {
         return false;
@@ -4211,33 +4240,21 @@ fn is_godan_tsu_verb_before(tokens: &[AnalyzedToken], before: &str, tte_byte: us
         return false;
     };
     if is_kanji(last_ch) {
-        let kanji_start = chars
-            .iter()
-            .rposition(|c| !is_kanji(*c))
-            .map_or(0, |p| p + 1);
-        let kanji_chars = &chars[kanji_start..];
-        let kanji_tail: String = kanji_chars.iter().collect();
-        if is_godan_utsuru_stem(&kanji_tail) {
-            return true;
-        }
-        if kanji_chars.len() >= 2
-            && !is_non_i_adj_word(&kanji_tail)
-            && !lexicon_has_surface(&kanji_tail)
-            && !is_tte_non_verb_kanji_noun(&kanji_tail)
-        {
-            for start in 1..kanji_chars.len() {
-                let sub: String = kanji_chars[start..].iter().collect();
-                if is_godan_utsuru_stem(&sub) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return has_kanji_ending_godan_utsuru_stem(&chars);
     }
     if !is_hiragana(last_ch) {
         return false;
     }
     if is_godan_da_te_verb_stem(before) {
+        return true;
+    }
+    // Case particle (に/で/を/が/と) + も/は + って is a verb て-form (持つ / 貼る / 這う),
+    // e.g. 友達にもってよかった / みんなではって帰った — never casual topic って.
+    if chars.len() >= 3
+        && matches!(last_ch, 'も' | 'は')
+        && matches!(chars[chars.len() - 2], 'に' | 'で' | 'を' | 'が' | 'と')
+        && (is_kanji(chars[chars.len() - 3]) || is_kana(chars[chars.len() - 3]))
+    {
         return true;
     }
 
@@ -4305,12 +4322,15 @@ fn is_godan_tsu_verb_before(tokens: &[AnalyzedToken], before: &str, tte_byte: us
     if non_verb_len == 0 {
         let tail = last_ch.to_string();
         if is_godan_utsuru_stem(&tail) {
-            let prev_ch = (chars.len() >= 2).then(|| chars[chars.len() - 2]);
+            let prefix_chars = &chars[..chars.len() - 1];
+            let prev_ch = prefix_chars.last().copied();
             let mut boundary_ok = match prev_ch {
                 None => true,
                 Some(p) if is_jp_punctuation(p) || !is_hiragana(p) && !is_kanji(p) => true,
                 Some(p) if is_tte_boundary_particle(p) => true,
-                Some(p) if is_kanji(p) => !is_kanji_masu_stem_okurigana(p, last_ch),
+                Some(p) if is_kanji(p) => {
+                    !ends_with_kanji_verb_stem_before_okurigana(prefix_chars, last_ch)
+                }
                 _ => false,
             };
             if !boundary_ok
@@ -4325,14 +4345,7 @@ fn is_godan_tsu_verb_before(tokens: &[AnalyzedToken], before: &str, tte_byte: us
                     && (tokens[tok_idx - 2].surface.ends_with('て')
                         || tokens[tok_idx - 2].surface.ends_with('で')))
                     || matches!(tokens[tok_idx - 2].surface.as_str(), "て" | "で"))
-                && !(tokens[tok_idx - 2].surface.chars().count() == 1
-                    && tokens[tok_idx - 2]
-                        .surface
-                        .chars()
-                        .next()
-                        .is_some_and(|pk| {
-                            is_kanji(pk) && is_kanji_masu_stem_okurigana(pk, last_ch)
-                        }))
+                && !ends_with_kanji_verb_stem_before_okurigana(prefix_chars, last_ch)
             {
                 boundary_ok = true;
             }
@@ -4411,6 +4424,81 @@ fn has_non_i_adj_suffix_before_da(before_da: &str) -> bool {
         let tail: String = chars[chars.len() - len..].iter().collect();
         if is_non_i_adj_word(&tail) || is_na_adjective_dict(&tail) {
             return true;
+        }
+    }
+    false
+}
+
+fn is_tte_godan_utsuru_clause_before(before: &str) -> bool {
+    let before_hira: Vec<char> = before
+        .chars()
+        .rev()
+        .take_while(|c| is_hiragana(*c) && *c != 'を')
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect();
+    if longest_non_verb_kana_word_len(&before_hira) >= 2 {
+        return false;
+    }
+    for suf in ["った", "う", "つ", "る"] {
+        let Some(rest) = before.strip_suffix(suf) else {
+            continue;
+        };
+        let rchars: Vec<char> = rest.chars().collect();
+        let Some(&r_last) = rchars.last() else {
+            continue;
+        };
+        if is_kanji(r_last) {
+            if has_kanji_ending_godan_utsuru_stem(&rchars) {
+                return true;
+            }
+            continue;
+        }
+        if !is_hiragana(r_last) {
+            continue;
+        }
+        let hira_start = rchars
+            .iter()
+            .rposition(|c| !is_hiragana(*c))
+            .map_or(0, |p| p + 1);
+        let hira = &rchars[hira_start..];
+        // Kanji + okurigana stem (e.g. 関わ + る / 立ち上が + った)
+        if hira_start > 0 && hira.len() <= 4 {
+            let hira_str: String = hira.iter().collect();
+            for kcount in 1..=2.min(hira_start) {
+                let kslice = &rchars[hira_start - kcount..hira_start];
+                if kslice.iter().all(|c| is_kanji(*c)) {
+                    let stem = format!("{}{}", kslice.iter().collect::<String>(), hira_str);
+                    if is_godan_utsuru_stem(&stem) {
+                        return true;
+                    }
+                }
+            }
+        }
+        // Pure hiragana stem (2..=6 chars, or 1 char at a clean word/particle boundary)
+        for len in (1..=6.min(hira.len())).rev() {
+            let start = hira.len() - len;
+            let prev = (hira_start + start > 0).then(|| rchars[hira_start + start - 1]);
+            let prev_prev = (hira_start + start > 1).then(|| rchars[hira_start + start - 2]);
+            let boundary_ok = prev.is_none_or(|c| {
+                is_jp_punctuation(c)
+                    || (!is_hiragana(c) && (len >= 2 || !is_kanji(c)))
+                    || (is_tte_boundary_particle(c)
+                        && (len >= 2 || prev_prev.is_none_or(|pp| !is_hiragana(pp))))
+            });
+            if !boundary_ok {
+                continue;
+            }
+            let stem: String = hira[start..].iter().collect();
+            let full = format!("{stem}{suf}");
+            if !is_non_i_adj_word(&full)
+                && !is_na_adjective_dict(&full)
+                && !is_i_adjective_dict_form(&full)
+                && is_godan_utsuru_stem(&stem)
+            {
+                return true;
+            }
         }
     }
     false
@@ -4502,6 +4590,7 @@ fn tte_quote_before_ok(tokens: &[AnalyzedToken], before: &str, tte_byte: usize) 
             || is_sou_i_adj_full(&before.chars().collect::<Vec<_>>())
             || is_shattered_kana_iadj_before(before)
             || is_shattered_verb_dict_before(before)
+            || is_tte_godan_utsuru_clause_before(before)
         {
             return true;
         }
@@ -4640,7 +4729,10 @@ fn tte_topic_after_ok(tokens: &[AnalyzedToken], plain_text: &str, after_byte: us
         "なぜ",
         "どうして",
     ];
-    if QUESTION_WORDS.iter().any(|q| trimmed.starts_with(q)) {
+    if trimmed.starts_with('？')
+        || trimmed.starts_with('?')
+        || QUESTION_WORDS.iter().any(|q| trimmed.starts_with(q))
+    {
         return true;
     }
     // Disallow verb te-form helpers unless genuine topic noun + predicate.
@@ -18280,6 +18372,55 @@ mod tests {
             "🌸働くって。",
             "🌸行くって言っていた。",
             "🌸買っておくって言っていた。",
+            // P1-3a: multi-kanji compound nouns ending in a stem-kanji must pass 〈tte〉
+            "単語って何？",
+            "弁当って何？",
+            "復習って何？",
+            "予習って何？",
+            "出張って何？",
+            "留守って何？",
+            "一回って何？",
+            "今回って何回目？",
+            "担当って誰？",
+            "物語って長いね。",
+            "招待って何？",
+            "放送って何？",
+            "機会って何？",
+            "体育って何？",
+            "国会って何？",
+            "口座って何？",
+            "国語って何？",
+            "決勝って何？",
+            "販売って何？",
+            "🌸単語って何？",
+            "🌸弁当って何？",
+            "🌸復習って何？",
+            "🌸出張って何？",
+            "🌸留守って何？",
+            "🌸一回って何？",
+            "🌸今回って何回目？",
+            "🌸担当って誰？",
+            "🌸物語って長いね。",
+            "🌸招待って何？",
+            "🌸放送って何？",
+            "🌸機会って何？",
+            "🌸体育って何？",
+            "🌸国会って何？",
+            "🌸口座って何？",
+            // P1-3b: godan う/つ/る dictionary & past forms from EXTRA_GODAN_UTSURU_STEMS
+            "会うって。",
+            "歌うって言ってた。",
+            "歌ったって。",
+            "誘うって。",
+            "踊ったって。",
+            "🌸会うって。",
+            "🌸歌うって言ってた。",
+            "🌸歌ったって。",
+            "🌸誘うって。",
+            "🌸踊ったって。",
+            // P2-S4: bare casual echo/topic question ほんとうって？
+            "ほんとうって？",
+            "🌸ほんとうって？",
         ] {
             hit("tte", text);
             gate_hit("〈tte〉", text);
@@ -18408,6 +18549,40 @@ mod tests {
             "🌸うたってくれた。",
             "🌸おこっていた。",
             "🌸ねむっていた。",
+            // P2-S1: kanji+hiragana+kanji stems & rare 1-kanji godan う/つ/る verbs
+            "振り返って見た。",
+            "言い争っていた。",
+            "言争っていた。",
+            "遮っていた。",
+            "滞っていた。",
+            "罵っていた。",
+            "偽っていた。",
+            "侮っていた。",
+            "灯っていた。",
+            "茂っていた。",
+            "繰っていた。",
+            "唸っていた。",
+            "嘲っていた。",
+            "猛っていた。",
+            "🌸振り返って見た。",
+            "🌸言い争っていた。",
+            "🌸言争っていた。",
+            "🌸遮っていた。",
+            "🌸滞っていた。",
+            "🌸罵っていた。",
+            "🌸偽っていた。",
+            "🌸侮っていた。",
+            "🌸灯っていた。",
+            "🌸茂っていた。",
+            "🌸繰っていた。",
+            "🌸唸っていた。",
+            "🌸嘲っていた。",
+            "🌸猛っていた。",
+            // P2-S2: case particle + も/は + って (持つ / 貼る / 這う)
+            "友達にもってよかった。",
+            "みんなではって帰った。",
+            "🌸友達にもってよかった。",
+            "🌸みんなではって帰った。",
         ] {
             miss("tte", text);
             gate_miss("〈tte〉", text);
@@ -18534,6 +18709,28 @@ mod tests {
                 match_pattern_against_analysis("ますよ", text, &analysis).is_some(),
                 "expected `ますよ` pattern to match `{text}`"
             );
+        }
+
+        for text in [
+            "行きますよう、お願いします。",
+            "🌸行きますよう、お願いします。",
+            "間に合いますよう、お願いします。",
+            "歌いますよう、お願いします。",
+            "🌸歌いますよう、お願いします。",
+        ] {
+            let analysis = analyze_japanese_text(text, &wk);
+            for pat in ["ですよ", "ですね", "ますよ", "ますね"] {
+                let got = match_pattern_against_analysis(pat, text, &analysis);
+                assert!(
+                    got.is_none(),
+                    "expected `yo-ne` pattern `{pat}` NOT to match `{text}`, got {got:?} (tokens: {:?})",
+                    analysis
+                        .tokens
+                        .iter()
+                        .map(|t| (&t.surface, &t.pos, &t.lemma))
+                        .collect::<Vec<_>>()
+                );
+            }
         }
     }
 }
