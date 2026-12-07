@@ -117,6 +117,15 @@
       "ex_a_en": "There is a cat in the room.",
       "ex_b_ruby": "[私|わたし]が[作|つく]った[料理|りょうり]です。",
       "ex_b_en": "It is the dish that I made."
+    },
+    {
+      "other_slug": "jidoushi-tadoushi",
+      "label": "Later: intransitive が vs transitive を",
+      "summary": "Later you will see intransitive verbs take が when something happens on its own (ドアが開きます), while transitive verbs take を when someone acts on an object (ドアを開けます).",
+      "ex_a_ruby": "ドアが[開|あ]きます。",
+      "ex_a_en": "The door opens (intransitive · が).",
+      "ex_b_ruby": "ドアを[開|あ]けます。",
+      "ex_b_en": "I open the door (transitive · を)."
     }
   ],
   "examples": [
@@ -230,7 +239,8 @@
       "wa-topic"
     ],
     "next": [
-      "aru-iru"
+      "aru-iru",
+      "jidoushi-tadoushi"
     ]
   },
   "lesson_version": 1

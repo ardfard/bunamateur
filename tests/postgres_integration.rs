@@ -121,7 +121,7 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     assert_eq!(passage_count as usize, SEED_PASSAGES.len());
     assert_eq!(conj_count as usize, SEED_CONJUGATIONS.len());
 
-    // Curriculum units + placement contract (155 placed existing, 6 sketch unplaced).
+    // Curriculum units + placement contract (158 placed existing, 6 sketch unplaced).
     let units_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM units")
         .fetch_one(&pool)
         .await
@@ -132,7 +132,7 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
             .fetch_one(&pool)
             .await
             .unwrap();
-    assert_eq!(placed_count, 155);
+    assert_eq!(placed_count, 158);
     let unplaced_count: i64 =
         sqlx::query_scalar("SELECT COUNT(*) FROM grammar_points WHERE unit_id IS NULL")
             .fetch_one(&pool)
@@ -193,8 +193,7 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
             .fetch_one(&pool)
             .await
             .unwrap();
-    // 131 once Unit 15 part-2 lesson JSON (hazu-ga-nai / tte / garu / contrast-certainty) is present.
-    assert_eq!(lesson_count, 131);
+    assert_eq!(lesson_count, 135);
     let te_iru_gist: Option<String> =
         sqlx::query_scalar("SELECT lesson->>'gist' FROM grammar_points WHERE slug = 'te-iru'")
             .fetch_one(&pool)

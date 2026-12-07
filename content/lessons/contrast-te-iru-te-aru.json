@@ -1,0 +1,242 @@
+{
+  "meaning": "開いている vs 開けてある · plain state vs deliberate state vs ongoing action",
+  "gist": "Three patterns built from one verb pair split cleanly: [自動詞|じどうし] + ている ([窓|まど]が[開|あ]いている) is a plain resulting state with no intent implied; [他動詞|たどうし] + てある ([窓|まど]が[開|あ]けてある) is a resulting state left deliberately by someone; [他動詞|たどうし] + ている ([今|いま]、[窓|まど]を[開|あ]けている) is an ongoing action happening right now.",
+  "formation": {
+    "columns": [
+      "Pattern",
+      "Verb type & Particle",
+      "Meaning",
+      "Example"
+    ],
+    "rows": [
+      [
+        "[自動詞|じどうし] + ている",
+        "Intransitive + が",
+        "Plain resulting state (no intent implied)",
+        "[窓|まど]が[開|あ]いている"
+      ],
+      [
+        "[他動詞|たどうし] + てある",
+        "Transitive + が (or を)",
+        "Deliberate resulting state left by someone",
+        "[窓|まど]が[開|あ]けてある"
+      ],
+      [
+        "[他動詞|たどうし] + ている",
+        "Transitive + を",
+        "Ongoing action happening right now",
+        "[田中|たなか]さんが[窓|まど]を[開|あ]けている"
+      ]
+    ],
+    "note": "Never pair an intransitive verb with てある: ×[窓|まど]が[開|あ]いてある and ×[電気|でんき]が[消|き]えてある are ungrammatical. Ask two checks: (1) Is someone doing the action right now ([他動詞|たどうし] + を + ている)? (2) If it is already a state, are you just stating what you see ([自動詞|じどうし] + が + ている), or highlighting that someone set it up on purpose ([他動詞|たどうし] + が + てある)?"
+  },
+  "explanation": "English translates both [窓|まど]が[開|あ]いています and [窓|まど]が[開|あ]けてあります as \"The window is open,\" so learners often mix them up. Japanese splits them by **which verb from the pair you pick** and **whether someone's purpose is in focus**.\n\n**Intransitive + ている** ([窓|まど]が[開|あ]いている, [電気|でんき]がついている) simply reports the condition you observe — maybe the wind blew it open, maybe it just happened, or you are not commenting on why. **Transitive + てある** ([窓|まど]が[開|あ]けてある, [電気|でんき]がつけてある) adds that someone deliberately put it in that state and left it that way for a reason.\n\nKeep **transitive + ている** separate too: [田中|たなか]さんが[今|いま]、[窓|まど]を[開|あ]けています means Tanaka-san is **opening the window right now** (ongoing action), not that the window is sitting open. Once the action finishes and you look at the result, use [窓|まど]が[開|あ]いている (plain state) or [窓|まど]が[開|あ]けてある (deliberate state).",
+  "senses": [
+    {
+      "label": "自動詞 + ている — plain resulting state",
+      "body": "Neutral observation of a state; no one's purpose is implied. Fits natural causes like wind too.",
+      "example_ruby": "[風|かぜ]で[窓|まど]が[開|あ]いています。",
+      "example_en": "The window is open because of the wind."
+    },
+    {
+      "label": "他動詞 + てある — deliberate resulting state",
+      "body": "Resulting state left there on purpose by someone (usually marked with が).",
+      "example_ruby": "[暑|あつ]いから、[窓|まど]が[開|あ]けてあります。",
+      "example_en": "Because it's hot, the window has been left open (on purpose)."
+    },
+    {
+      "label": "他動詞 + ている — ongoing action right now",
+      "body": "Someone is actively performing the change right now (object takes を).",
+      "example_ruby": "[田中|たなか]さんが[今|いま]、[窓|まど]を[開|あ]けています。",
+      "example_en": "Tanaka-san is opening the window right now."
+    },
+    {
+      "label": "Same three-way split across pairs",
+      "body": "Works identically with [閉|し]まる/[閉|し]める, つく/つける, and [消|き]える/[消|け]す.",
+      "example_ruby": "[電気|でんき]が[消|き]えています ／ [電気|でんき]が[消|け]してあります。",
+      "example_en": "The light is off (plain state) / The light has been turned off (on purpose)."
+    }
+  ],
+  "register_context": "Compare all three in polite (〜ています / 〜てあります) or plain (〜ている / 〜てある) speech. Natural causes such as [風|かぜ]で (because of the wind) only make sense with plain state [自動詞|じどうし] + ている, never てある (since wind has no purpose). Signs of preparation for guests or later use pair naturally with てある.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[窓|まど]が[開|あ]いてあります。",
+      "right_ruby": "[窓|まど]が[開|あ]けてあります。",
+      "why": "Never attach てある to an intransitive verb (開く). Use transitive 開けてあります for a deliberate state, or intransitive 開いています for a plain state."
+    },
+    {
+      "wrong_ruby": "[風|かぜ]で[窓|まど]が[開|あ]けてあります。",
+      "right_ruby": "[風|かぜ]で[窓|まど]が[開|あ]いています。",
+      "why": "The wind has no intention, so てある does not fit. Use the plain state 開いています."
+    },
+    {
+      "wrong_ruby": "[窓|まど]が[今|いま]、[開|あ]けています。(Meaning: The window is currently left open on purpose.)",
+      "right_ruby": "[窓|まど]が[開|あ]けてあります。",
+      "why": "Transitive 開けている describes someone actively opening the window right now (窓を開けています). For the deliberate open state, use 開けてあります."
+    },
+    {
+      "wrong_ruby": "[田中|たなか]さんが[今|いま]、[窓|まど]を[開|あ]けてあります。(Meaning: Tanaka-san is opening the window right now.)",
+      "right_ruby": "[田中|たなか]さんが[今|いま]、[窓|まど]を[開|あ]けています。",
+      "why": "An ongoing action happening right now uses ている, not てある."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "te-iru",
+      "label": "自動詞 + ている (plain state) & 他動詞 + ている (ongoing action)",
+      "summary": "Intransitive + ている describes a neutral resulting state; transitive + ている describes an action in progress right now.",
+      "ex_a_ruby": "[窓|まど]が[開|あ]いています。",
+      "ex_a_en": "The window is open (plain state).",
+      "ex_b_ruby": "[今|いま]、[窓|まど]を[開|あ]けています。",
+      "ex_b_en": "I am opening the window right now (ongoing action)."
+    },
+    {
+      "other_slug": "te-aru",
+      "label": "他動詞 + てある (deliberate resulting state)",
+      "summary": "Transitive + てある describes a resulting condition set up and left deliberately by someone.",
+      "ex_a_ruby": "[部屋|へや]の[電気|でんき]がつけてあります。",
+      "ex_a_en": "The room light has been left on (on purpose).",
+      "ex_b_ruby": "[黒板|こくばん]に[名前|なまえ]が[書|か]いてあります。",
+      "ex_b_en": "The name is written on the blackboard (deliberate state)."
+    },
+    {
+      "other_slug": "jidoushi-tadoushi",
+      "label": "Picking the right verb of the pair",
+      "summary": "Plain state ている takes the intransitive verb (開く・閉まる・消える); deliberate state てある and ongoing action ている take the transitive verb (開ける・閉める・消す).",
+      "ex_a_ruby": "ドアが[閉|し]まっています。",
+      "ex_a_en": "The door is closed (intransitive + ている).",
+      "ex_b_ruby": "ドアが[閉|し]めてあります。",
+      "ex_b_en": "The door has been closed on purpose (transitive + てある)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[窓|まど]が[開|あ]いています。",
+      "english": "The window is open.",
+      "note": "plain state: no intent implied"
+    },
+    {
+      "ruby": "[窓|まど]が[開|あ]けてあります。",
+      "english": "The window has been left open (on purpose).",
+      "note": "deliberate state left by someone"
+    },
+    {
+      "ruby": "[田中|たなか]さんが[今|いま]、[窓|まど]を[開|あ]けています。",
+      "english": "Tanaka-san is opening the window right now.",
+      "note": "ongoing action right now"
+    },
+    {
+      "ruby": "[風|かぜ]でドアが[閉|し]まっています。",
+      "english": "The door is closed because of the wind.",
+      "note": "plain state · natural cause"
+    },
+    {
+      "ruby": "[寒|さむ]いから、ドアが[閉|し]めてあります。",
+      "english": "Because it's cold, the door has been left shut.",
+      "note": "deliberate state"
+    },
+    {
+      "ruby": "[電気|でんき]が[消|き]えています。",
+      "english": "The light is off.",
+      "note": "plain state"
+    },
+    {
+      "ruby": "[電気|でんき]が[消|け]してあります。",
+      "english": "The light has been turned off (on purpose).",
+      "note": "deliberate state"
+    },
+    {
+      "ruby": "[姉|あね]が[今|いま]、[電気|でんき]を[消|け]しています。",
+      "english": "My older sister is turning off the light right now.",
+      "note": "ongoing action"
+    },
+    {
+      "ruby": "ノートに[電話番号|でんわばんごう]が[書|か]いてあります。",
+      "english": "The phone number is written in the notebook.",
+      "note": "deliberate state"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "あれ、[教室|きょうしつ]の[電気|でんき]がついていますよ。だれかいますか。",
+      "english": "Huh, the classroom light is on. Is someone in there?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、だれもいません。でも、[窓|まど]も[開|あ]けてありますね。",
+      "english": "No, nobody is here. Look, the window has been left open on purpose too."
+    },
+    {
+      "speaker": "A",
+      "ruby": "ほんとうだ。あ、あっちで[先生|せんせい]が[今|いま]、[黒板|こくばん]に[漢字|かんじ]を[書|か]いていますよ。",
+      "english": "You're right. Oh, over there the teacher is writing kanji on the blackboard right now."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[本当|ほんとう]ですね。[昨日|きのう]の[漢字|かんじ]も[右|みぎ]に[書|か]いてありますね。",
+      "english": "So he is! Yesterday's kanji are written on the right too."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[風|かぜ]で[窓|まど]が（　）。 (plain state: no one's purpose implied)",
+      "options": [
+        "開けてあります",
+        "開いてあります",
+        "開いています"
+      ],
+      "answer_idx": 2,
+      "why": "Plain resulting state with no intent implied uses intransitive + ている → 開いています. ×開いてあります is ungrammatical; 開けてあります implies someone's purpose."
+    },
+    {
+      "prompt": "お[客|きゃく]さんが[来|く]るから、[部屋|へや]の[電気|でんき]が（　）。 (deliberate state left by someone)",
+      "options": [
+        "つけてあります",
+        "ついてあります",
+        "ついています"
+      ],
+      "answer_idx": 0,
+      "why": "Deliberate state set up for guests uses transitive + てある → つけてあります. ×ついてあります wrongly uses intransitive つく; ついています lacks the deliberate setup nuance."
+    },
+    {
+      "prompt": "[田中|たなか]さんが[今|いま]、[窓|まど]を（　）。 (ongoing action right now)",
+      "options": [
+        "開けてあります",
+        "開けています",
+        "開いています"
+      ],
+      "answer_idx": 1,
+      "why": "An action happening right now uses transitive + ている → 開けています. 開けてあります is a finished deliberate state; 開いています is intransitive."
+    },
+    {
+      "prompt": "[部屋|へや]の[電気|でんき]が（　）。 (plain state: no one's purpose implied)",
+      "options": [
+        "消えています",
+        "消えてあります",
+        "消しています"
+      ],
+      "answer_idx": 0,
+      "why": "Plain state with no intent implied uses intransitive 消える + ている → 消えています. ×消えてあります is ungrammatical; 消しています means actively turning it off right now."
+    },
+    {
+      "prompt": "[寒|さむ]いから、ドアが（　）。 (deliberate state left by someone)",
+      "options": [
+        "閉まってあります",
+        "閉まっています",
+        "閉めてあります"
+      ],
+      "answer_idx": 2,
+      "why": "Deliberate state left by someone uses transitive 閉める + てある → 閉めてあります. ×閉まってあります wrongly pairs intransitive 閉まる with てある; 閉まっています is a plain neutral state."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-iru",
+      "jidoushi-tadoushi",
+      "te-aru"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

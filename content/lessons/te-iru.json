@@ -174,6 +174,24 @@
       "ex_a_en": "Tanaka-san puts on glasses (habit / future).",
       "ex_b_ruby": "[田中|たなか]さんはめがねをかけています。",
       "ex_b_en": "Tanaka-san is wearing glasses (state)."
+    },
+    {
+      "other_slug": "te-aru",
+      "label": "ている (plain state / ongoing action) vs てある (deliberate state)",
+      "summary": "Intransitive + ている states a plain condition; transitive + てある shows someone left it in that state on purpose.",
+      "ex_a_ruby": "[窓|まど]が[開|あ]いています。",
+      "ex_a_en": "The window is open (plain state).",
+      "ex_b_ruby": "[窓|まど]が[開|あ]けてあります。",
+      "ex_b_en": "The window has been left open (deliberate state)."
+    },
+    {
+      "other_slug": "contrast-te-iru-te-aru",
+      "label": "開いている vs 開けてある (three-way comparison)",
+      "summary": "Compare plain state (intransitive + ている), deliberate state (transitive + てある), and ongoing action right now (transitive + ている).",
+      "ex_a_ruby": "[今|いま]、[窓|まど]を[開|あ]けています。",
+      "ex_a_en": "I am opening the window right now (ongoing action).",
+      "ex_b_ruby": "[窓|まど]が[開|あ]けてあります。",
+      "ex_b_en": "The window has been left open (deliberate state)."
     }
   ],
   "examples": [
@@ -317,7 +335,9 @@
       "te-form"
     ],
     "next": [
-      "te-mo-ii"
+      "te-mo-ii",
+      "te-aru",
+      "contrast-te-iru-te-aru"
     ]
   },
   "lesson_version": 1

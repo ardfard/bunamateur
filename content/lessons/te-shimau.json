@@ -1,0 +1,242 @@
+{
+  "meaning": "〜てしまう / 〜ちゃう · finish completely; do accidentally or regretfully",
+  "gist": "Verb て-form + しまう / しまいます adds one of two frames to an action: (1) carrying it through completely to the end ([昨日|きのう]、[全部|ぜんぶ][読|よ]んでしまった), or (2) doing something accidentally or with regret ([電車|でんしゃ]に[傘|かさ]を[忘|わす]れてしまった). Everyday speech contracts てしまう → ちゃう and でしまう → じゃう ([食|た]べちゃった / [読|よ]んじゃった).",
+  "formation": {
+    "columns": [
+      "Host verb",
+      "Full form",
+      "Casual contraction",
+      "Example"
+    ],
+    "rows": [
+      [
+        "て-verbs (eat, forget, write)",
+        "V-て + しまう / しまいます",
+        "〜ちゃう / 〜ちゃった",
+        "[食|た]べてしまう ／ [食|た]べちゃう"
+      ],
+      [
+        "で-verbs (む・ぶ・ぬ・ぐ)",
+        "V-で + しまう / しまいます",
+        "〜じゃう / 〜じゃった",
+        "[飲|の]んでしまう ／ [飲|の]んじゃう"
+      ],
+      [
+        "Past (regret or completed)",
+        "〜てしまった / 〜てしまいました",
+        "〜ちゃった / 〜ちゃいました",
+        "[忘|わす]れてしまいました ／ [忘|わす]れちゃった"
+      ],
+      [
+        "Plan / volitional",
+        "〜てしまいます / 〜てしまおう",
+        "〜ちゃう / 〜ちゃおう",
+        "[今日|きょう][宿題|しゅくだい]をやってしまおう"
+      ]
+    ],
+    "note": "Build the て- or で-form first ([飲|の]む → [飲|の]んで, [書|か]く → [書|か]いて, [泳|およ]ぐ → [泳|およ]いで), then add しまう. Never drop て: ×[忘|わす]れしまった is wrong. In casual contractions, て/で fuses into ちゃ/じゃ, so never keep て or で before ちゃう/じゃう: ×[食|た]べてちゃう and ×[読|よ]んでちゃう are wrong — use [食|た]べちゃう and [読|よ]んじゃう."
+  },
+  "explanation": "Plain past ([本|ほん]を[読|よ]みました, [傘|かさ]を[忘|わす]れました) just reports what happened. Adding てしまう puts the speaker's attitude on the event: either total completion (all the way to the end with nothing left) or an unintended, regrettable outcome you cannot undo. Context separates the two senses.\n\nFor completion, non-past てしまいます announces finishing a task cleanly ([寝|ね]る[前|まえ]に[宿題|しゅくだい]をやってしまいます), and past てしまいました reports finishing completely (ケーキを[全部|ぜんぶ][食|た]べてしまった). For regret or lack of control, past てしまいました is especially common ([電車|でんしゃ]に[傘|かさ]を[忘|わす]れてしまいました, [大切|たいせつ]なコップを[落|お]としてしまった).\n\nAttach しまう to the regular て-form: verbs ending in む・ぶ・ぬ・ぐ take でしまう ([読|よ]んでしまう, [泳|およ]いでしまう). In spoken Japanese, てしまう shortens to ちゃう (てしまった → ちゃった) and でしまう shortens to じゃう (でしまった → じゃった). Both ちゃう and じゃう conjugate like godan う-verbs (ちゃいます, ちゃった, ちゃおう). Colloquial polite speech also uses 〜ちゃいました / 〜じゃいました, while full 〜てしまいました / 〜でしまいました stays standard in formal speech and writing.",
+  "senses": [
+    {
+      "label": "Completion — finish completely to the end",
+      "body": "Shows an action carried out completely so nothing remains. Often pairs with [全部|ぜんぶ] or [寝|ね]る[前|まえ]に.",
+      "example_ruby": "[昨日|きのう]、その[本|ほん]を[全部|ぜんぶ][読|よ]んでしまいました。",
+      "example_en": "I finished reading that entire book yesterday."
+    },
+    {
+      "label": "Regret / unintended result — accidentally did",
+      "body": "Expresses dismay, embarrassment, or lack of control over an unwanted outcome.",
+      "example_ruby": "[電車|でんしゃ]に[傘|かさ]を[忘|わす]れてしまいました。",
+      "example_en": "I accidentally left my umbrella on the train."
+    },
+    {
+      "label": "Casual contractions — ちゃう / じゃう",
+      "body": "Spoken Japanese fuses てしまう → ちゃう and でしまう → じゃう (never keep て or で before ちゃう/じゃう).",
+      "example_ruby": "ごめん、ケーキを[全部|ぜんぶ][食|た]べちゃった！",
+      "example_en": "Sorry, I ate all the cake!"
+    },
+    {
+      "label": "Determination to wrap up (non-past / volitional)",
+      "body": "Non-past 〜てしまいます or 〜てしまおう declares finishing a job completely right away.",
+      "example_ruby": "[寝|ね]る[前|まえ]に[宿題|しゅくだい]をやってしまいましょう。",
+      "example_en": "Let's finish up the homework before going to bed."
+    }
+  ],
+  "register_context": "Full 〜てしまう / 〜てしまいます / 〜てしまいました is neutral and works in both conversation and writing. Contracted 〜ちゃう / 〜じゃう (〜ちゃった / 〜じゃった) belongs to casual speech with friends and family; 〜ちゃいました / 〜じゃいました is warm colloquial polite speech, while full 〜てしまいました / 〜でしまいました is safest in formal talk, work emails, and written reports.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[お茶|おちゃ]を[飲|の]んてしまいました。",
+      "right_ruby": "[お茶|おちゃ]を[飲|の]んでしまいました。",
+      "why": "飲む is a む-verb, so its て-form is voiced 飲んで, not ×飲んて. Verbs ending in む・ぶ・ぬ・ぐ take でしまう."
+    },
+    {
+      "wrong_ruby": "この[本|ほん]、もう[読|よ]んでちゃうよ。 / ケーキを[食|た]べてちゃう。",
+      "right_ruby": "この[本|ほん]、もう[読|よ]んじゃうよ。 / ケーキを[食|た]べちゃう。",
+      "why": "Never keep て or で before ちゃう / じゃう. てしまう fuses into ちゃう (食べちゃう) and でしまう fuses into じゃう (読んじゃう)."
+    },
+    {
+      "wrong_ruby": "[財布|さいふ]を[忘|わす]れしまった。",
+      "right_ruby": "[財布|さいふ]を[忘|わす]れてしまった。",
+      "why": "しまう attaches to the て-form, not to the stem. Use 忘れてしまった (or casual 忘れちゃった)."
+    },
+    {
+      "wrong_ruby": "[間違|まちが]えて[漢字|かんじ]を[書|か]きてしまいました。",
+      "right_ruby": "[間違|まちが]えて[漢字|かんじ]を[書|か]いてしまいました。",
+      "why": "書く is a く-verb whose て-form is 書いて, not ×書きて. Make the て-form first, then add しまう."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "te-oku",
+      "label": "てしまう (finish off / regret) vs ておく (prepare for later)",
+      "summary": "てしまう closes an action out completely (or marks an accidental result), while ておく prepares something now for a later need.",
+      "ex_a_ruby": "[資料|しりょう]を[全部|ぜんぶ][読|よ]んでしまいました。",
+      "ex_a_en": "I finished reading all the materials.",
+      "ex_b_ruby": "[会議|かいぎ]の[前|まえ]に、[資料|しりょう]を[読|よ]んでおきます。",
+      "ex_b_en": "I'll read the materials in advance before the meeting."
+    },
+    {
+      "other_slug": null,
+      "label": "〜た (neutral past) vs 〜てしまった (completion or regret)",
+      "summary": "Plain past reports an event neutrally; 〜てしまった adds completeness or the speaker's regret.",
+      "ex_a_ruby": "[電車|でんしゃ]に[傘|かさ]を[忘|わす]れました。",
+      "ex_a_en": "I left my umbrella on the train (neutral fact).",
+      "ex_b_ruby": "[電車|でんしゃ]に[傘|かさ]を[忘|わす]れてしまいました。",
+      "ex_b_en": "I accidentally left my umbrella on the train (regret)."
+    },
+    {
+      "other_slug": null,
+      "label": "Full 〜てしまう / 〜でしまう vs casual 〜ちゃう / 〜じゃう",
+      "summary": "Same meaning, different register. Use full てしまう / でしまう in writing and formal speech, and ちゃう / じゃう in casual conversation.",
+      "ex_a_ruby": "ジュースを[全部|ぜんぶ][飲|の]んでしまいました。",
+      "ex_a_en": "I drank all the juice (full polite).",
+      "ex_b_ruby": "ジュースを[全部|ぜんぶ][飲|の]んじゃった。",
+      "ex_b_en": "I drank all the juice (casual contraction)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[電車|でんしゃ]の[中|なか]に[傘|かさ]を[忘|わす]れてしまいました。",
+      "english": "I accidentally left my umbrella on the train.",
+      "note": "regret · polite past"
+    },
+    {
+      "ruby": "[昨日|きのう]、この[本|ほん]を[全部|ぜんぶ][読|よ]んでしまいました。",
+      "english": "I finished reading this entire book yesterday.",
+      "note": "completion · でしまう"
+    },
+    {
+      "ruby": "[寝|ね]る[前|まえ]に、[今日|きょう]の[宿題|しゅくだい]をやってしまいます。",
+      "english": "I'll finish up today's homework before sleeping.",
+      "note": "completion · non-past"
+    },
+    {
+      "ruby": "ごめん！アイスを[全部|ぜんぶ][食|た]べちゃった。",
+      "english": "Sorry! I ate all the ice cream.",
+      "note": "casual contraction · ちゃった"
+    },
+    {
+      "ruby": "ビールを[三本|さんぼん]も[飲|の]んじゃった。",
+      "english": "I ended up drinking three whole bottles of beer.",
+      "note": "casual contraction · じゃった"
+    },
+    {
+      "ruby": "[大切|たいせつ]なコップを[落|お]としてしまいました。",
+      "english": "I accidentally dropped an important cup.",
+      "note": "regret · polite past"
+    },
+    {
+      "ruby": "[映画|えいが]の[最後|さいご]で[泣|な]いてしまった。",
+      "english": "I ended up crying at the end of the movie.",
+      "note": "unintended reaction · plain past"
+    },
+    {
+      "ruby": "[急|いそ]いでいたから、メールを[消|け]しちゃいました。",
+      "english": "I was in a hurry, so I accidentally deleted the email.",
+      "note": "colloquial polite · ちゃいました"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "あれ、[冷蔵庫|れいぞうこ]のケーキがありませんね。",
+      "english": "Huh, the cake in the fridge isn't here."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ごめん！おなかがすいて、[全部|ぜんぶ][食|た]べちゃった。",
+      "english": "Sorry! I got hungry and ate it all."
+    },
+    {
+      "speaker": "A",
+      "ruby": "えっ、[本当|ほんとう]ですか。じゃあ、[私|わたし]は[晩|ばん]ご[飯|はん]の[前|まえ]に[宿題|しゅくだい]をやってしまいますね。",
+      "english": "Wait, really? Well then, I'll finish up my homework before dinner."
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん、あとで[新|あたら]しいのを[買|か]うよ！",
+      "english": "Yeah, I'll buy a new one later!"
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[電車|でんしゃ]の[中|なか]に[傘|かさ]を（　）。 (I accidentally left it · polite)",
+      "options": [
+        "忘れしまいました",
+        "忘れておきました",
+        "忘れてしまいました"
+      ],
+      "answer_idx": 2,
+      "why": "Unintended / regrettable outcome uses てしまいました. ×忘れしまいました drops て; ておきました means intentionally leaving it ahead of time."
+    },
+    {
+      "prompt": "この[本|ほん]、きのう[全部|ぜんぶ]（　）。 (finished reading · full polite)",
+      "options": [
+        "読んでしまいました",
+        "読んてしまいました",
+        "読んでおきました"
+      ],
+      "answer_idx": 0,
+      "why": "読む is a む-verb, so its て-form is voiced 読んで, giving 読んでしまいました. ×読んて has the wrong consonant, and ておきました means preparing in advance."
+    },
+    {
+      "prompt": "ごめん、テーブルのケーキを[全部|ぜんぶ]（　）！ (ate it all · casual contraction)",
+      "options": [
+        "食べてちゃう",
+        "食べちゃった",
+        "食べてちゃった"
+      ],
+      "answer_idx": 1,
+      "why": "Casual past contraction of 食べてしまった is 食べちゃった. Never keep て before ちゃう (×食べてちゃった / ×食べてちゃう)."
+    },
+    {
+      "prompt": "ビールを[二本|にほん]（　）。 (ended up drinking · casual contraction)",
+      "options": [
+        "飲んじゃった",
+        "飲んでじゃった",
+        "飲んちゃった"
+      ],
+      "answer_idx": 0,
+      "why": "飲んでしまった contracts to 飲んじゃった (でしまう → じゃう). Never keep で (×飲んでじゃった) or use unvoiced ちゃった (×飲んちゃった)."
+    },
+    {
+      "prompt": "[寝|ね]る[前|まえ]に、[今日|きょう]の[宿題|しゅくだい]を[全部|ぜんぶ]（　）。 (finish completely · polite)",
+      "options": [
+        "やりてしまいます",
+        "やっておきます",
+        "やってしまいます"
+      ],
+      "answer_idx": 2,
+      "why": "Finishing completely to the end uses やってしまいます. ×やりて is the wrong て-form of やる (やって); やっておきます means doing something in advance for later."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-form",
+      "te-oku"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

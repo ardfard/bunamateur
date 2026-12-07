@@ -1,0 +1,248 @@
+{
+  "meaning": "〜てある / 〜てあります · is in a state left deliberately by someone",
+  "gist": "Transitive verb て-form + ある / あります describes a resulting state that someone set up on purpose: [窓|まど]が[開|あ]けてあります (\"The window has been opened and left open\"), [名前|なまえ]が[書|か]いてあります (\"The name is written there\"). Only transitive verbs ([他動詞|たどうし]) work with てある — never intransitive ×[開|あ]いてある. The item in that state usually takes が (focusing on the visible state), though を can also appear.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Note"
+    ],
+    "rows": [
+      [
+        "Transitive て-form",
+        "V([他動詞|たどうし])-て + ある / あります",
+        "[窓|まど]が[開|あ]けてあります",
+        "Deliberate state left by someone"
+      ],
+      [
+        "Transitive で-form (む・ぶ・ぬ・ぐ)",
+        "V([他動詞|たどうし])-で + ある / あります",
+        "[荷物|にもつ]が[運|はこ]んであります",
+        "[運|はこ]ぶ → [運|はこ]んで + ある"
+      ],
+      [
+        "Transitive する verbs",
+        "Nを/が + して + ある / あります",
+        "ホテルが[予約|よやく]してあります",
+        "Never drop て (×[予約|よやく]しある)"
+      ],
+      [
+        "With を (also heard)",
+        "Nを + V([他動詞|たどうし])-てある",
+        "[窓|まど]を[開|あ]けてあります",
+        "が is default; を stresses action done"
+      ]
+    ],
+    "note": "てある ALWAYS needs a transitive verb ([開|あ]ける, [書|か]く, [消|け]す, [予約|よやく]する) — NEVER an intransitive verb (×[開|あ]いてある, ×[消|き]えてある). Attach ある to the full て-form, not the stem (×[予約|よやく]しある). The object usually shifts from を to が (or topic は) because you are pointing to its resulting state."
+  },
+  "explanation": "When you walk into a room and notice the window is open because someone left it open for fresh air, or look at a board and see a schedule written there, Japanese uses transitive verb て-form + ある / あります: [窓|まど]が[開|あ]けてあります, [黒板|こくばん]に[予定|よてい]が[書|か]いてあります. Unlike ておく, which highlights doing an action in advance, てある focuses on the **finished condition sitting in front of you now** as the result of someone's deliberate act.\n\nTwo grammar rules are strict with てある. First, the verb MUST be transitive ([他動詞|たどうし]): [開|あ]けてある and [消|け]してある are natural, while intransitive ×[開|あ]いてある and ×[消|き]えてある are ungrammatical. When there is no human intent (for example, the wind blew the window open), use intransitive + ている ([窓|まど]が[開|あ]いている) instead. Second, attach ある after て ([予約|よやく]してある), never directly to the verb stem (×[予約|よやく]しある).\n\nNotice the particle too. A transitive verb normally takes を ([私|わたし]が[窓|まど]を[開|あ]けた), but with てある the item usually takes **が** ([窓|まど]が[開|あ]けてある) or topic **は** ([窓|まど]はもう[開|あ]けてあります), putting the resulting state in the spotlight. Keeping を ([窓|まど]を[開|あ]けてある) is also heard when the speaker highlights that the action has already been taken care of.",
+  "senses": [
+    {
+      "label": "Resulting state left on purpose (with が)",
+      "body": "Describes how something currently sits as a result of someone's intentional act.",
+      "example_ruby": "[黒板|こくばん]に[漢字|かんじ]が[書|か]いてあります。",
+      "example_en": "Kanji are written on the blackboard."
+    },
+    {
+      "label": "Preparations already set in place (often with は / もう)",
+      "body": "Shows that needed prep is already done and ready now.",
+      "example_ruby": "[明日|あした]のパーティーの[飲|の]み[物|もの]は、もう[冷|ひ]やしてあります。",
+      "example_en": "The drinks for tomorrow's party are already chilled."
+    },
+    {
+      "label": "が vs を with てある",
+      "body": "が is standard and highlights the visible state; を can also be used when stressing the completed action.",
+      "example_ruby": "ドアが[閉|し]めてあります。／ ドアを[閉|し]めてあります。",
+      "example_en": "The door has been shut (and left shut)."
+    }
+  ],
+  "register_context": "てあります is polite; てある is plain/casual. Past てありました / てあった reports a state already set up at a past moment ([部屋|へや]に[入|はい]ると、[電気|でんき]がつけてありました). Negative てありません / てない means it has not been prepared or written yet (まだ[名前|なまえ]が[書|か]いてありません). Do not use てある for an ongoing action happening now — that is transitive + ている.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[窓|まど]が[開|あ]いてあります。",
+      "right_ruby": "[窓|まど]が[開|あ]けてあります。",
+      "why": "開く is intransitive and cannot combine with てある. Use transitive 開けてあります for a deliberate resulting state (or intransitive 開いています for a plain state)."
+    },
+    {
+      "wrong_ruby": "[部屋|へや]の[電気|でんき]が[消|き]えてあります。",
+      "right_ruby": "[部屋|へや]の[電気|でんき]が[消|け]してあります。",
+      "why": "消える is intransitive (×消えてある is ungrammatical). Use transitive 消す → 消してあります when someone turned it off on purpose."
+    },
+    {
+      "wrong_ruby": "ホテルはもう[予約|よやく]しあります。",
+      "right_ruby": "ホテルはもう[予約|よやく]してあります。",
+      "why": "ある attaches to the て-form (して), never to the stem (×予約し)."
+    },
+    {
+      "wrong_ruby": "[明日|あした]、ホテルを[予約|よやく]してあります。(Meaning: I will book the hotel ahead of time tomorrow.)",
+      "right_ruby": "[明日|あした]、ホテルを[予約|よやく]しておきます。",
+      "why": "てある describes a state that is already set up now, not a future action you plan to perform. To say you will do something in advance, use ておく."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "te-oku",
+      "label": "てある (state already set up) vs ておく (prep action for later)",
+      "summary": "てある describes the resulting state sitting in place now. ておく focuses on the action someone performs ahead of time.",
+      "ex_a_ruby": "ビールが[冷|ひ]やしてあります。",
+      "ex_a_en": "The beer is already chilled (resulting state).",
+      "ex_b_ruby": "ビールを[冷|ひ]やしておきます。",
+      "ex_b_en": "I'll chill the beer ahead of time (prep action)."
+    },
+    {
+      "other_slug": "te-iru",
+      "label": "てある (deliberate state) vs ている (plain state / ongoing action)",
+      "summary": "Intransitive + ている states a condition neutrally; transitive + ている is an ongoing action. Transitive + てある means someone left it that way on purpose.",
+      "ex_a_ruby": "[窓|まど]が[開|あ]いています。",
+      "ex_a_en": "The window is open (plain observation).",
+      "ex_b_ruby": "[窓|まど]が[開|あ]けてあります。",
+      "ex_b_en": "The window has been left open (deliberate)."
+    },
+    {
+      "other_slug": "jidoushi-tadoushi",
+      "label": "Transitive verb required for てある",
+      "summary": "てある only takes transitive verbs (他動詞), whereas plain state ている pairs with intransitive verbs (自動詞).",
+      "ex_a_ruby": "[電気|でんき]が[消|け]してあります。",
+      "ex_a_en": "The light has been turned off on purpose (transitive).",
+      "ex_b_ruby": "[電気|でんき]が[消|き]えています。",
+      "ex_b_en": "The light is off (intransitive)."
+    },
+    {
+      "other_slug": "contrast-te-iru-te-aru",
+      "label": "開いている vs 開けてある (full comparison)",
+      "summary": "See the side-by-side split among plain state (自動詞 + ている), deliberate state (他動詞 + てある), and ongoing action (他動詞 + ている).",
+      "ex_a_ruby": "[電気|でんき]がついています。",
+      "ex_a_en": "The light is on (plain state).",
+      "ex_b_ruby": "[電気|でんき]がつけてあります。",
+      "ex_b_en": "The light has been left on (on purpose)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[窓|まど]が[開|あ]けてあります。",
+      "english": "The window has been left open (on purpose).",
+      "note": "deliberate state · が"
+    },
+    {
+      "ruby": "[黒板|こくばん]に[今日|きょう]の[予定|よてい]が[書|か]いてあります。",
+      "english": "Today's schedule is written on the blackboard.",
+      "note": "written / posted state"
+    },
+    {
+      "ruby": "[明日|あした]のホテルはもう[予約|よやく]してあります。",
+      "english": "Tomorrow's hotel is already booked.",
+      "note": "prep completed · topic は"
+    },
+    {
+      "ruby": "パーティーの[飲|の]み[物|もの]が[冷|ひ]やしてあるよ。",
+      "english": "The drinks for the party are already chilled.",
+      "note": "casual · state ready"
+    },
+    {
+      "ruby": "[部屋|へや]に[入|はい]ると、もう[電気|でんき]がつけてありました。",
+      "english": "When I entered the room, the light had already been turned on.",
+      "note": "past state · と conditional"
+    },
+    {
+      "ruby": "すみません、まだ[名前|なまえ]が[書|か]いてありません。",
+      "english": "Excuse me, the name isn't written yet.",
+      "note": "negative state"
+    },
+    {
+      "ruby": "[荷物|にもつ]はもう[駅|えき]まで[運|はこ]んであります。",
+      "english": "The luggage has already been carried to the station.",
+      "note": "で-verb + ある"
+    },
+    {
+      "ruby": "ドアを[閉|し]めてありますから、[安心|あんしん]してください。",
+      "english": "I've shut the door (and left it shut), so don't worry.",
+      "note": "を highlighting completed action"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[部屋|へや]が[涼|すず]しいですね。",
+      "english": "The room is cool, isn't it?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ、さっき[窓|まど]を[開|あ]けておいたんです。ほら、[向|む]こうの[窓|まど]も[開|あ]けてありますよ。",
+      "english": "Yes, I opened the window earlier to keep it that way. Look, the window over there has been left open too."
+    },
+    {
+      "speaker": "A",
+      "ruby": "テーブルの[上|うえ]に[飲|の]み[物|もの]も[並|なら]べてありますね。",
+      "english": "Drinks are lined up on the table too!"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい、もう[冷|ひ]やしてありますから、どうぞ[飲|の]んでください。",
+      "english": "Yes, they're already chilled, so please go ahead and drink!"
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[部屋|へや]の[窓|まど]が（　）。 (someone left it open on purpose)",
+      "options": [
+        "開いてあります",
+        "開けてあります",
+        "開けあります"
+      ],
+      "answer_idx": 1,
+      "why": "てある requires a transitive verb in the て-form: 開けてあります. ×開いてあります wrongly uses intransitive 開く; ×開けあります drops て."
+    },
+    {
+      "prompt": "[黒板|こくばん]に[明日|あした]の[時間|じかん]が（　）。 (is written there · deliberate state)",
+      "options": [
+        "書きてあります",
+        "書いあります",
+        "書いてあります"
+      ],
+      "answer_idx": 2,
+      "why": "書く → 書いて + あります: 書いてあります."
+    },
+    {
+      "prompt": "[旅行|りょこう]のホテルはもう（　）。 (already booked and set up)",
+      "options": [
+        "予約してあります",
+        "予約しあります",
+        "予約してします"
+      ],
+      "answer_idx": 0,
+      "why": "予約する → 予約して + あります. Never drop て (×予約しあります)."
+    },
+    {
+      "prompt": "[部屋|へや]の[電気|でんき]が（　）。 (someone turned it off on purpose)",
+      "options": [
+        "消えてあります",
+        "消してなります",
+        "消してあります"
+      ],
+      "answer_idx": 2,
+      "why": "Use transitive 消す → 消してあります. Intransitive ×消えてあります is ungrammatical with てある."
+    },
+    {
+      "prompt": "[明日|あした]の[会議|かいぎ]の[前|まえ]に、[私|わたし]が[資料|しりょう]を（　）。 (I will copy them ahead of time)",
+      "options": [
+        "コピーしておきます",
+        "コピーしてあります",
+        "コピーしおきます"
+      ],
+      "answer_idx": 0,
+      "why": "A preparatory action you will perform ahead of time uses ておきます, whereas てあります describes a state already left in place."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "jidoushi-tadoushi",
+      "te-iru",
+      "te-oku"
+    ],
+    "next": [
+      "contrast-te-iru-te-aru"
+    ]
+  },
+  "lesson_version": 1
+}

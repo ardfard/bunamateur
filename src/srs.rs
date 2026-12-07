@@ -14,6 +14,8 @@ mod unit14;
 use unit14::{is_unit14_structural_error, try_unit14_near_miss};
 mod unit15;
 use unit15::{is_unit15_structural_error, try_unit15_emoji_exact_correct, try_unit15_near_miss};
+mod unit16;
+use unit16::{is_unit16_structural_error, try_unit16_emoji_exact_correct, try_unit16_near_miss};
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
 pub const MAX_NEAR_MISS_RETRIES: u32 = 2;
@@ -4166,6 +4168,12 @@ pub fn grade_answer(
     if is_unit15_structural_error(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before) {
         return GradeOutcome::Incorrect;
     }
+    if let Some(matched) = try_unit16_emoji_exact_correct(&norm_in, &targets, grammar_slug) {
+        return GradeOutcome::Correct { matched };
+    }
+    if is_unit16_structural_error(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before) {
+        return GradeOutcome::Incorrect;
+    }
 
     // 0a. Unit 11 near-misses (potential ら抜き / ことができる, そう hearsay, てみる kanji, し register).
     // Exact host-checked transforms of a target, so they cannot overlap the structural checks below.
@@ -4197,6 +4205,13 @@ pub fn grade_answer(
     // 0a5. Unit 15 evidential near-misses (かも / そうだ hearsay / ようだ / みたい / らしい).
     if let Some((hint, category)) =
         try_unit15_near_miss(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before)
+    {
+        return GradeOutcome::AlmostRight { hint, category };
+    }
+
+    // 0a6. Unit 16 part 1 near-misses (てしまう / 自動詞・他動詞 / てある / 開いている vs 開けてある).
+    if let Some((hint, category)) =
+        try_unit16_near_miss(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before)
     {
         return GradeOutcome::AlmostRight { hint, category };
     }
@@ -4548,7 +4563,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 673);
+        assert_eq!(known_incorrect_pairs().len(), 701);
     }
 
     #[test]
@@ -14046,6 +14061,417 @@ mod tests {
         ) {
             GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
             other => panic!("たらいいでしょう: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn unit16_part1_end_to_end_grading() {
+        // 1. te-shimau: all seed cards accept primary/alt answers and reject voice/doubled errors
+        let all_grammar = crate::seed_data_extra::all_seed_grammar();
+        for slug in [
+            "te-shimau",
+            "jidoushi-tadoushi",
+            "te-aru",
+            "contrast-te-iru-te-aru",
+        ] {
+            let g = all_grammar
+                .iter()
+                .find(|g| g.slug == slug)
+                .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                let alts: Vec<String> = s.alt_answers.iter().map(|a| (*a).to_string()).collect();
+                assert!(matches!(
+                    grade_answer(
+                        s.answer,
+                        s.answer,
+                        &alts,
+                        s.hint,
+                        slug,
+                        s.jp_after,
+                        s.jp_before
+                    ),
+                    GradeOutcome::Correct { .. }
+                ));
+                for alt in &alts {
+                    assert!(matches!(
+                        grade_answer(alt, s.answer, &alts, s.hint, slug, s.jp_after, s.jp_before),
+                        GradeOutcome::Correct { .. }
+                    ));
+                }
+                let emoji = format!("🌸{}", s.answer);
+                assert!(matches!(
+                    grade_answer(
+                        &emoji,
+                        s.answer,
+                        &alts,
+                        s.hint,
+                        slug,
+                        s.jp_after,
+                        s.jp_before
+                    ),
+                    GradeOutcome::Correct { .. }
+                ));
+            }
+        }
+
+        // te-shimau structural Incorrect (host mismatch + doubled て/で)
+        for (ans, needle, bad) in [
+            ("てしまいました", "忘", "でしまった"),
+            ("てしまいました", "忘", "じゃった"),
+            ("てしまいました", "忘", "てちゃう"),
+            ("てしまいました", "忘", "ってちゃう"),
+            ("てしまいました", "忘", "🌸てちゃう"),
+            ("てしまいます", "わらせ", "でしまった"),
+            ("てしまいます", "わらせ", "じゃった"),
+            ("ちゃう", "ケーキ", "じゃう"),
+            ("てしまいました", "割", "じゃった"),
+            ("でしまった", "読", "てしまった"),
+            ("でしまった", "読", "ちゃう"),
+            ("でしまった", "読", "ちゃった"),
+            ("でしまった", "読", "てちゃう"),
+            ("でしまった", "読", "んでじゃう"),
+            ("でしまった", "読", "🌸ちゃった"),
+        ] {
+            assert_eq!(
+                grade_seed_card_matching("te-shimau", ans, needle, bad),
+                GradeOutcome::Incorrect,
+                "te-shimau ({needle}) + {bad} must be Incorrect"
+            );
+        }
+        for bad in [
+            "忘れってちゃう",
+            "忘れてちゃう",
+            "読んでじゃう",
+            "飲んちゃった",
+        ] {
+            assert_eq!(
+                grade_answer(
+                    bad,
+                    "忘れてしまった",
+                    &["忘れちゃった".into()],
+                    "past",
+                    "te-shimau",
+                    "。",
+                    "",
+                ),
+                GradeOutcome::Incorrect,
+                "full-form {bad} must be Incorrect"
+            );
+        }
+        assert_eq!(
+            grade_answer("てしまう", "でしまった", &[], "", "te-shimau", "。", "飲ん",),
+            GradeOutcome::Incorrect
+        );
+
+        // te-shimau near-misses on 食べ【ちゃう】 (alt てしまう)
+        for (input, cat) in [
+            ("てしまいます", "register"),
+            ("ちゃいます", "register"),
+            ("🌸てしまいます", "register"),
+            ("ちゃった", "tense"),
+            ("てしまった", "tense"),
+            ("🌸ちゃった", "tense"),
+        ] {
+            match grade_seed_card_matching("te-shimau", "ちゃう", "ケーキ", input) {
+                GradeOutcome::AlmostRight { category, .. } => {
+                    assert_eq!(category, cat, "te-shimau 食べ + {input}")
+                }
+                other => panic!("te-shimau 食べ + {input} expected AlmostRight, got {other:?}"),
+            }
+        }
+
+        // 2. jidoushi-tadoushi: 9 core pairs both directions (が vs を) -> hard Incorrect, NEVER typo!
+        let pairs: &[(&[&str], &[&str])] = &[
+            (
+                &["開く", "開いた", "開きます", "あく", "あいた"],
+                &["開ける", "開けた", "開けます", "あける", "あけた"],
+            ),
+            (
+                &["閉まる", "閉まった", "閉まります", "しまる", "しまった"],
+                &["閉める", "閉めた", "閉めます", "しめる", "しめた"],
+            ),
+            (
+                &["付く", "付いた", "付きます", "つく", "ついた"],
+                &["付ける", "付けた", "付けます", "つける", "つけた"],
+            ),
+            (
+                &["消える", "消えた", "消えます", "きえる", "きえた"],
+                &["消す", "消した", "消します", "けす", "けした"],
+            ),
+            (
+                &["始まる", "始まった", "始まります", "はじまる", "はじまった"],
+                &["始める", "始めた", "始めます", "はじめる", "はじめた"],
+            ),
+            (
+                &["壊れる", "壊れた", "壊れます", "こわれる", "こわれた"],
+                &["壊す", "壊した", "壊します", "こわす", "こわした"],
+            ),
+            (
+                &["落ちる", "落ちた", "落ちます", "おちる", "おちた"],
+                &["落とす", "落とした", "落とします", "おとす", "おとした"],
+            ),
+            (
+                &["入る", "入った", "入ります", "はいる", "はいった"],
+                &["入れる", "入れた", "入れます", "いれる", "いれた"],
+            ),
+            (
+                &["出る", "出た", "出ます", "でる", "でた"],
+                &["出す", "出した", "出します", "だす", "だした"],
+            ),
+        ];
+        for (intrans_list, trans_list) in pairs {
+            let intrans_target = intrans_list[1];
+            let trans_target = trans_list[1];
+            for &bad_trans in *trans_list {
+                assert_eq!(
+                    grade_answer(
+                        bad_trans,
+                        intrans_target,
+                        &[],
+                        "intransitive",
+                        "jidoushi-tadoushi",
+                        "。",
+                        "ドアが",
+                    ),
+                    GradeOutcome::Incorrect,
+                    "が + {bad_trans} must be Incorrect"
+                );
+                let emoji_bad = format!("🌸{bad_trans}");
+                assert_eq!(
+                    grade_answer(
+                        &emoji_bad,
+                        intrans_target,
+                        &[],
+                        "intransitive",
+                        "jidoushi-tadoushi",
+                        "。",
+                        "ドアが",
+                    ),
+                    GradeOutcome::Incorrect,
+                    "が + {emoji_bad} must be Incorrect"
+                );
+            }
+            for &bad_intrans in *intrans_list {
+                assert_eq!(
+                    grade_answer(
+                        bad_intrans,
+                        trans_target,
+                        &[],
+                        "transitive",
+                        "jidoushi-tadoushi",
+                        "。",
+                        "ドアを",
+                    ),
+                    GradeOutcome::Incorrect,
+                    "を + {bad_intrans} must be Incorrect"
+                );
+            }
+        }
+        // jidoushi-tadoushi register / tense preservation
+        match grade_seed_card_matching("jidoushi-tadoushi", "始まります", "授業", "始まる")
+        {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("始まります vs 始まる expected register, got {other:?}"),
+        }
+        match grade_seed_card_matching("jidoushi-tadoushi", "閉めました", "窓", "閉める") {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+            other => panic!("閉めました vs 閉める expected tense, got {other:?}"),
+        }
+
+        // 3. te-aru: intransitive + てある & wrong-stem -> Incorrect; ておく & ている -> AlmostRight
+        for bad in [
+            "開いてある",
+            "開いてあります",
+            "あいてある",
+            "閉まってある",
+            "ついてある",
+            "付いてある",
+            "消えてある",
+            "始まってある",
+            "壊れてある",
+            "落ちてある",
+            "入ってある",
+            "出てある",
+            "冷えてある",
+            "並んである",
+            "🌸開いてある",
+        ] {
+            assert_eq!(
+                grade_seed_card_matching("te-aru", "開けてあります", "窓", bad),
+                GradeOutcome::Incorrect,
+                "te-aru + {bad} must be Incorrect"
+            );
+        }
+        for (ans, needle, bad) in [
+            ("書いてあります", "名前", "書ってある"),
+            ("貼ってある", "地図", "貼いてある"),
+            ("冷やしてある", "ジュース", "冷やてある"),
+            ("並べてあります", "皿", "並てある"),
+            ("開けてあります", "窓", "しある"),
+            ("開けてあります", "窓", "いある"),
+        ] {
+            assert_eq!(
+                grade_seed_card_matching("te-aru", ans, needle, bad),
+                GradeOutcome::Incorrect,
+                "te-aru {needle} + {bad} must be Incorrect"
+            );
+        }
+        for (ans, needle, input, expected_substr) in [
+            ("開けてあります", "窓", "開けておきます", "in advance"),
+            ("開けてあります", "窓", "開けておく", "in advance"),
+            ("貼ってある", "地図", "貼っておく", "in advance"),
+            ("書いてあります", "名前", "書いておきます", "in advance"),
+            ("つけてある", "電気", "つけておく", "in advance"),
+            ("並べてあります", "皿", "並べておきます", "in advance"),
+            ("冷やしてある", "ジュース", "冷やしておく", "in advance"),
+            ("開けてあります", "窓", "開いている", "plain state"),
+            ("開けてあります", "窓", "開いています", "plain state"),
+            ("つけてある", "電気", "ついている", "plain state"),
+            ("並べてあります", "皿", "並んでいる", "plain state"),
+            ("冷やしてある", "ジュース", "冷えている", "plain state"),
+            ("書いてあります", "名前", "書いています", "ongoing action"),
+            ("貼ってある", "地図", "貼っています", "ongoing action"),
+            ("開けてあります", "窓", "🌸開けておきます", "in advance"),
+        ] {
+            match grade_seed_card_matching("te-aru", ans, needle, input) {
+                GradeOutcome::AlmostRight { hint, category } => {
+                    assert_eq!(category, "synonym", "te-aru {needle} + {input}");
+                    assert!(
+                        hint.contains(expected_substr),
+                        "te-aru {needle} + {input}: {hint}"
+                    );
+                }
+                other => panic!("te-aru {needle} + {input} expected AlmostRight, got {other:?}"),
+            }
+        }
+        // te-aru tense
+        match grade_seed_card_matching("te-aru", "開けてあります", "窓", "開けてありました")
+        {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+            other => panic!("te-aru tense expected AlmostRight, got {other:?}"),
+        }
+
+        // 4. contrast-te-iru-te-aru
+        for (ans, needle, bad) in [
+            ("開いています", "窓", "開いてある"),
+            ("開けてあります", "窓", "開いてあります"),
+            ("閉まっています", "ドア", "閉まってある"),
+            ("閉めてあります", "ドア", "閉まってあります"),
+            ("ついています", "電気", "ついてある"),
+            ("つけてあります", "電気", "付いてあります"),
+        ] {
+            assert_eq!(
+                grade_seed_card_matching("contrast-te-iru-te-aru", ans, needle, bad),
+                GradeOutcome::Incorrect,
+                "contrast {needle} + {bad} must be Incorrect"
+            );
+        }
+        for (ans, needle, input, expected_substr) in [
+            (
+                "開いています",
+                "窓",
+                "開けている",
+                "currently in the middle",
+            ),
+            (
+                "閉まっています",
+                "ドア",
+                "閉めている",
+                "currently in the middle",
+            ),
+            (
+                "ついています",
+                "電気",
+                "つけている",
+                "currently in the middle",
+            ),
+            ("開いています", "窓", "開けてあります", "deliberate state"),
+            ("開けてあります", "窓", "開いています", "plain state"),
+            (
+                "閉まっています",
+                "ドア",
+                "閉めてあります",
+                "deliberate state",
+            ),
+            ("閉めてあります", "ドア", "閉まっています", "plain state"),
+            ("ついています", "電気", "つけてあります", "deliberate state"),
+            ("つけてあります", "電気", "ついています", "plain state"),
+            ("開けてあります", "窓", "🌸開いています", "plain state"),
+        ] {
+            match grade_seed_card_matching("contrast-te-iru-te-aru", ans, needle, input) {
+                GradeOutcome::AlmostRight { hint, category } => {
+                    assert_eq!(category, "synonym", "contrast {ans} + {input}");
+                    assert!(hint.contains(expected_substr), "{hint}");
+                }
+                other => panic!("contrast {ans} + {input} expected AlmostRight, got {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn test_unit16_part1_known_incorrect_pairs_hard_fail_on_seed_cards() {
+        let all_grammar = crate::seed_data_extra::all_seed_grammar();
+        for (slug, answer, wrong) in [
+            ("te-shimau", "ちゃう", "てちゃう"),
+            ("te-shimau", "ちゃった", "てちゃった"),
+            ("te-shimau", "ちゃいました", "てちゃいました"),
+            ("te-shimau", "じゃった", "でじゃった"),
+            ("te-shimau", "じゃった", "てじゃった"),
+            ("te-shimau", "てしまった", "てしまいた"),
+            ("te-aru", "開けてある", "開いてある"),
+            ("te-aru", "開けてあります", "開いてあります"),
+            ("te-aru", "あけてある", "あいてある"),
+            ("te-aru", "あけてあります", "あいてあります"),
+            ("contrast-te-iru-te-aru", "閉めてある", "閉まってある"),
+            (
+                "contrast-te-iru-te-aru",
+                "閉めてあります",
+                "閉まってあります",
+            ),
+            ("te-aru", "つけてある", "ついてある"),
+            ("te-aru", "つけてあります", "ついてあります"),
+            ("te-aru", "付けてある", "付いてある"),
+            ("te-aru", "付けてあります", "付いてあります"),
+            ("te-aru", "冷やしてある", "冷えてある"),
+            ("te-aru", "冷やしてあります", "冷えてあります"),
+            ("te-aru", "ひやしてある", "ひえてある"),
+            ("te-aru", "ひやしてあります", "ひえてあります"),
+            ("te-aru", "並べてある", "並んである"),
+            ("te-aru", "並べてあります", "並んであります"),
+            ("te-aru", "ならべてある", "ならんである"),
+            ("te-aru", "ならべてあります", "ならんであります"),
+            ("te-aru", "貼ってある", "貼いてある"),
+            ("te-aru", "貼ってあります", "貼いてあります"),
+            ("te-aru", "書いてある", "書ってある"),
+            ("te-aru", "書いてあります", "書ってあります"),
+        ] {
+            let g = all_grammar
+                .iter()
+                .find(|g| g.slug == slug)
+                .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+            let s = crate::seed_data_extra::sentences_for_grammar(g)
+                .into_iter()
+                .find(|s| s.answer == answer || s.alt_answers.contains(&answer))
+                .unwrap_or_else(|| panic!("missing {slug} card accepting {answer}"));
+            let alts: Vec<String> = s.alt_answers.iter().map(|a| (*a).to_string()).collect();
+            assert_eq!(
+                grade_answer(
+                    wrong,
+                    s.answer,
+                    &alts,
+                    s.hint,
+                    slug,
+                    s.jp_after,
+                    s.jp_before
+                ),
+                GradeOutcome::Incorrect,
+                "{slug}/{answer}: {wrong}"
+            );
+            let targets = vec![normalize_jp(answer)];
+            assert!(
+                is_known_incorrect_form(&normalize_jp(wrong), &targets),
+                "{wrong} on {answer} should be listed in known_incorrect.json"
+            );
         }
     }
 }

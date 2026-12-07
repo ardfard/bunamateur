@@ -1,0 +1,290 @@
+{
+  "meaning": "自動詞と他動詞 · intransitive (happens on its own · が) vs transitive (someone does it · を)",
+  "gist": "Japanese splits many actions into pairs: an intransitive verb ([自動詞|じどうし]) where something changes on its own (ドアが[開|あ]く / [電気|でんき]が[消|き]える, subject marked with が) and a transitive verb ([他動詞|たどうし]) where someone acts on an object (ドアを[開|あ]ける / [電気|でんき]を[消|け]す, object marked with を). The same split decides states: [自動詞|じどうし] + ている = plain state, while [他動詞|たどうし] + てある = deliberate state left by someone.",
+  "formation": {
+    "columns": [
+      "Intransitive (自動詞 · が)",
+      "Transitive (他動詞 · を)",
+      "Meaning",
+      "Pattern hook"
+    ],
+    "rows": [
+      [
+        "[開|あ]く",
+        "[開|あ]ける",
+        "open",
+        "-u (intrans) / -eru (trans)"
+      ],
+      [
+        "[閉|し]まる",
+        "[閉|し]める",
+        "close",
+        "-aru (intrans) / -eru (trans)"
+      ],
+      [
+        "[付|つ]く（つく）",
+        "[付|つ]ける（つける）",
+        "turn on / attach",
+        "-u (intrans) / -eru (trans)"
+      ],
+      [
+        "[消|き]える",
+        "[消|け]す",
+        "go off / turn off",
+        "-eru (intrans) / -su (trans)"
+      ],
+      [
+        "[始|はじ]まる",
+        "[始|はじ]める",
+        "begin / start",
+        "-aru (intrans) / -eru (trans)"
+      ],
+      [
+        "[壊|こわ]れる",
+        "[壊|こわ]す",
+        "break",
+        "-eru (intrans) / -su (trans)"
+      ],
+      [
+        "[落|お]ちる",
+        "[落|お]とす",
+        "fall / drop",
+        "-iru (intrans) / -su (trans)"
+      ],
+      [
+        "[入|はい]る",
+        "[入|い]れる",
+        "go in / put in",
+        "irregular root pair"
+      ],
+      [
+        "[出|で]る",
+        "[出|だ]す",
+        "go out / take out, hand in",
+        "-eru (intrans) / -su (trans)"
+      ]
+    ],
+    "note": "Helpful shape hooks: -aru vs -eru pairs ([閉|し]まる/[閉|し]める, [始|はじ]まる/[始|はじ]める) always put -aru on the intransitive side; -su endings ([消|け]す, [壊|こわ]す, [落|お]とす, [出|だ]す) are always transitive! Notice -eru can be transitive ([開|あ]ける, [入|い]れる) OR intransitive ([消|き]える, [壊|こわ]れる), so always check the pair together. ([付|つ]く/[付|つ]ける are commonly written in hiragana for lights and appliances.)"
+  },
+  "explanation": "In English, one verb like \"open,\" \"close,\" \"start,\" or \"break\" works both ways: \"The door opened\" and \"I opened the door.\" Japanese usually uses two distinct verbs: an **intransitive verb** ([自動詞|じどうし]) when the thing itself changes (ドアが[開|あ]いた) and a **transitive verb** ([他動詞|たどうし]) when a person acts on an object (ドアを[開|あ]けた).\n\nBecause each verb belongs to one side of the pair, particles lock onto the verb type. Intransitive verbs take が for the thing changing ([電気|でんき]が[消|き]えた, [授業|じゅぎょう]が[始|はじ]まった) and have no direct object with を. Transitive verbs take を for the object acted on ([電気|でんき]を[消|け]した, [先生|せんせい]が[授業|じゅぎょう]を[始|はじ]めた). Mixing them up — like ×ドアを[開|あ]く or ×コップが[壊|こわ]した — is one of the easiest slips to catch once you check which verb you chose.\n\nThese pairs also power state expressions. Pairing an **intransitive** verb with ている describes a plain resulting state with no intent implied ([窓|まど]が[開|あ]いている = \"The window is open\"). Pairing a **transitive** verb with てある describes a resulting state left deliberately by someone ([窓|まど]が[開|あ]けてある = \"The window has been left open\").",
+  "senses": [
+    {
+      "label": "Intransitive (自動詞) + が — happens on its own",
+      "body": "Focuses on the change or event itself, with no agent acting on a direct object.",
+      "example_ruby": "[風|かぜ]でドアが[閉|し]まりました。",
+      "example_en": "The door closed because of the wind."
+    },
+    {
+      "label": "Transitive (他動詞) + を — someone acts on an object",
+      "body": "A person or force performs the action on the object marked with を.",
+      "example_ruby": "[私|わたし]がドアを[閉|し]めました。",
+      "example_en": "I closed the door."
+    },
+    {
+      "label": "Shape hooks: -aru/-eru and -eru/-su",
+      "body": "-aru is always intransitive ([始|はじ]まる/[閉|し]まる); -su is always transitive ([壊|こわ]す/[落|お]とす/[消|け]す/[出|だ]す).",
+      "example_ruby": "[授業|じゅぎょう]が[始|はじ]まります ／ [先生|せんせい]が[授業|じゅぎょう]を[始|はじ]めます。",
+      "example_en": "Class begins / The teacher starts class."
+    },
+    {
+      "label": "State link: 自動詞 + ている vs 他動詞 + てある",
+      "body": "Intransitive + ている states a plain condition; transitive + てある states a deliberate setup.",
+      "example_ruby": "[窓|まど]が[開|あ]いています ／ [窓|まど]が[開|あ]けてあります。",
+      "example_en": "The window is open / The window has been left open (on purpose)."
+    }
+  ],
+  "register_context": "Both intransitive and transitive verbs follow normal polite (ます/ました) and plain (dictionary/た) conjugation. Choosing intransitive ([壊|こわ]れてしまった = \"it broke\") can sound gentler or less blaming than transitive ([壊|こわ]してしまった = \"I/someone broke it\") when reporting an accident.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[私|わたし]はドアを[開|あ]く。",
+      "right_ruby": "[私|わたし]はドアを[開|あ]ける。",
+      "why": "開く is intransitive (ドアが開く). To say someone opens the door with を, use transitive 開ける."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]がドアが[開|あ]けた。",
+      "right_ruby": "[彼|かれ]がドアを[開|あ]けた。",
+      "why": "開ける is transitive, so the door being opened takes を, not が: 彼がドアを開けた."
+    },
+    {
+      "wrong_ruby": "さっき[電気|でんき]を[消|き]えた。",
+      "right_ruby": "さっき[電気|でんき]が[消|き]えた。 / さっき[電気|でんき]を[消|け]した。",
+      "why": "消える is intransitive, so it cannot take を. Say 電気が消えた (the light went off) or 電気を消した (someone turned it off)."
+    },
+    {
+      "wrong_ruby": "[弟|おとうと]はコップが[壊|こわ]した。",
+      "right_ruby": "[弟|おとうと]はコップを[壊|こわ]した。 / コップが[壊|こわ]れた。",
+      "why": "壊す is transitive and marks the broken object with を (コップを壊した). If you mean the cup broke with が, use intransitive 壊れた."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "te-aru",
+      "label": "自動詞 + ている vs 他動詞 + てある",
+      "summary": "Intransitive + ている states a plain condition; transitive + てある shows someone left that state on purpose.",
+      "ex_a_ruby": "[電気|でんき]が[消|き]えています。",
+      "ex_a_en": "The light is off (plain state).",
+      "ex_b_ruby": "[電気|でんき]が[消|け]してあります。",
+      "ex_b_en": "The light has been turned off (deliberate state)."
+    },
+    {
+      "other_slug": "contrast-te-iru-te-aru",
+      "label": "開いている vs 開けてある",
+      "summary": "See the full three-way split among intransitive state (ている), transitive deliberate state (てある), and transitive ongoing action (ている).",
+      "ex_a_ruby": "[窓|まど]が[開|あ]いています。",
+      "ex_a_en": "The window is open (intransitive + ている).",
+      "ex_b_ruby": "[窓|まど]が[開|あ]けてあります。",
+      "ex_b_en": "The window has been left open (transitive + てある)."
+    },
+    {
+      "other_slug": "ga-subject",
+      "label": "自動詞 + が (what changes by itself)",
+      "summary": "Intransitive verbs take が on the thing that opens, stops, starts, breaks, or enters.",
+      "ex_a_ruby": "ドアが[開|あ]きます。",
+      "ex_a_en": "The door opens (intransitive · が).",
+      "ex_b_ruby": "かばんに[本|ほん]が[入|はい]っています。",
+      "ex_b_en": "A book is inside the bag (intransitive · が)."
+    },
+    {
+      "other_slug": "wo-object",
+      "label": "他動詞 + を (what someone acts on)",
+      "summary": "Transitive verbs take を on the object a person opens, turns off, drops, or puts in.",
+      "ex_a_ruby": "[私|わたし]がドアを[開|あ]けます。",
+      "ex_a_en": "I open the door (transitive · を).",
+      "ex_b_ruby": "かばんに[本|ほん]を[入|い]れます。",
+      "ex_b_en": "I put a book into the bag (transitive · を)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "ドアが[開|あ]きました。／ [私|わたし]がドアを[開|あ]けました。",
+      "english": "The door opened. / I opened the door.",
+      "note": "開く vs 開ける"
+    },
+    {
+      "ruby": "この[店|みせ]は[九時|くじ]に[閉|し]まります。／ [寒|さむ]いから[窓|まど]を[閉|し]めました。",
+      "english": "This shop closes at nine. / Because it was cold, I closed the window.",
+      "note": "閉まる vs 閉める"
+    },
+    {
+      "ruby": "[部屋|へや]の[電気|でんき]がついています。／ [暗|くら]いから[電気|でんき]をつけました。",
+      "english": "The room light is on. / Because it was dark, I turned on the light.",
+      "note": "付く(つく) vs 付ける(つける)"
+    },
+    {
+      "ruby": "さっき[電気|でんき]が[消|き]えました。／ [寝|ね]る[前|まえ]に[電気|でんき]を[消|け]します。",
+      "english": "The light went off a moment ago. / I turn off the light before sleeping.",
+      "note": "消える vs 消す"
+    },
+    {
+      "ruby": "[映画|えいが]は[七時|しちじ]に[始|はじ]まります。／ [先生|せんせい]が[授業|じゅぎょう]を[始|はじ]めました。",
+      "english": "The movie starts at seven. / The teacher started the class.",
+      "note": "始まる vs 始める"
+    },
+    {
+      "ruby": "[古|ふる]いパソコンが[壊|こわ]れてしまった。／ [弟|おとうと]がコップを[壊|こわ]してしまった。",
+      "english": "The old PC broke. / My little brother broke the cup.",
+      "note": "壊れる vs 壊す"
+    },
+    {
+      "ruby": "テーブルから[鍵|かぎ]が[落|お]ちました。／ [道|みち]で[財布|さいふ]を[落|お]としてしまいました。",
+      "english": "The key fell from the table. / I accidentally dropped my wallet on the road.",
+      "note": "落ちる vs 落とす"
+    },
+    {
+      "ruby": "かばんに[本|ほん]が[入|はい]っています。／ かばんに[本|ほん]を[入|い]れました。",
+      "english": "A book is in the bag. / I put a book in the bag.",
+      "note": "入る vs 入れる"
+    },
+    {
+      "ruby": "[冷|つめ]たい[水|みず]が[出|で]ます。／ [今日|きょう]、[宿題|しゅくだい]を[出|だ]します。",
+      "english": "Cold water comes out. / I'll hand in the homework today.",
+      "note": "出る vs 出す"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "あれ、[部屋|へや]の[電気|でんき]が[消|き]えていますね。",
+      "english": "Huh, the room light is off."
+    },
+    {
+      "speaker": "B",
+      "ruby": "あっ、[私|わたし]がさっき[消|け]したんです。[今|いま]つけますよ。",
+      "english": "Oh, I turned it off a moment ago. I'll turn it on now."
+    },
+    {
+      "speaker": "A",
+      "ruby": "ありがとう。[窓|まど]も[開|あ]いていますから、[閉|し]めましょうか。",
+      "english": "Thanks. The window is open too, so shall I close it?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ、もうすぐ[授業|じゅぎょう]が[始|はじ]まりますからね。",
+      "english": "Yes, since class is about to start soon."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[暗|くら]いから、[部屋|へや]の[電気|でんき]を（　）。 (I will turn it on)",
+      "options": [
+        "つきます",
+        "消えます",
+        "つけます"
+      ],
+      "answer_idx": 2,
+      "why": "Object marker を needs the transitive verb つけます (turn on). つきます and 消えます are intransitive (電気がつく / 電気が消える)."
+    },
+    {
+      "prompt": "さっき、[急|きゅう]にテレビが（　）。 (went off by itself)",
+      "options": [
+        "消えました",
+        "消しました",
+        "消えしました"
+      ],
+      "answer_idx": 0,
+      "why": "が marks what changed on its own, so use intransitive 消えました. 消しました is transitive (テレビを消す); ×消えしました is ungrammatical."
+    },
+    {
+      "prompt": "[弟|おとうと]（　）コップ（　）[壊|こわ]してしまった。 (My little brother broke the cup)",
+      "options": [
+        "を ／ が",
+        "が ／ を",
+        "に ／ が"
+      ],
+      "answer_idx": 1,
+      "why": "With transitive 壊す, the person doing it takes が (or は) and the broken object takes を: 弟がコップを壊してしまった."
+    },
+    {
+      "prompt": "[風|かぜ]でドア（　）[閉|し]まりました。 (closed on its own)",
+      "options": [
+        "を",
+        "に",
+        "が"
+      ],
+      "answer_idx": 2,
+      "why": "閉まる is intransitive, so the door that closes takes が: ドアが閉まりました."
+    },
+    {
+      "prompt": "[私|わたし]のかばんに[鍵|かぎ]が（　）。 (is inside — plain state)",
+      "options": [
+        "入れています",
+        "入っています",
+        "入れました"
+      ],
+      "answer_idx": 1,
+      "why": "With subject 鍵が and the plain state \"is inside,\" use intransitive 入る + ている → 入っています. 入れる is transitive (someone puts something in)."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ga-subject",
+      "wo-object",
+      "te-iru"
+    ],
+    "next": [
+      "te-aru",
+      "contrast-te-iru-te-aru"
+    ]
+  },
+  "lesson_version": 1
+}
