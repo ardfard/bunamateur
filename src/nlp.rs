@@ -5339,6 +5339,13 @@ const UNIT16_EXTRA_SU_STEMS: &[&str] = &[
     "冷やし",
     "ひやし",
     "なくし",
+    "失くし",
+    "押し",
+    "おし",
+    "起こし",
+    "おこし",
+    "回し",
+    "まわし",
     "殺し",
     "ころし",
     "倒し",
@@ -6049,9 +6056,9 @@ fn is_unit16_intransitive_te_aru_host(tokens: &[AnalyzedToken], host_idx: usize)
         .any(|p| joined.ends_with(p))
 }
 
-/// Host-anchored 〜てある / 〜である (transitive V-て/で + ある family or negative てない / てなかった).
-/// Rejects copula/location である / であっても / ではありません, てないでください, ている negative,
-/// てありがとう, and intransitives.
+/// Host-anchored 〜てある / 〜である (transitive V-て/で + ある family).
+/// Rejects copula/location である / であっても / ではありません, casual てない / てなかった
+/// (ambiguous with ている negative), てないでください, ている negative, てありがとう, and intransitives.
 fn match_te_aru(tokens: &[AnalyzedToken], _plain_text: &str) -> Option<String> {
     for (idx, tok) in tokens.iter().enumerate() {
         if idx == 0 {
@@ -6068,18 +6075,12 @@ fn match_te_aru(tokens: &[AnalyzedToken], _plain_text: &str) -> Option<String> {
                     | "ありませんでした"
                     | "あって"
             );
-        let is_te_nai = tok.lemma == "ない"
-            && matches!(tok.surface.as_str(), "ない" | "なかった")
-            && tokens[idx - 1].surface != "い"
-            && !tokens[idx - 1].surface.ends_with("ない")
-            && tokens.get(idx + 1).is_none_or(|n| n.surface != "で");
-        if !is_aru && !is_te_nai {
+        if !is_aru {
             continue;
         }
-        if is_aru
-            && tokens
-                .get(idx + 1)
-                .is_some_and(|n| matches!(n.surface.as_str(), "く" | "き" | "け" | "か" | "こ"))
+        if tokens
+            .get(idx + 1)
+            .is_some_and(|n| matches!(n.surface.as_str(), "く" | "き" | "け" | "か" | "こ"))
         {
             continue;
         }
@@ -19841,6 +19842,10 @@ mod tests {
             "落としてしまった。",
             "落としちゃった。",
             "貸しちゃいました。",
+            "押しちゃった。",
+            "起こしちゃった。",
+            "回しちゃった。",
+            "失くしちゃった。",
             "急いでいたから、メールを消しちゃいました。",
             "寝る前に宿題をやってしまいましょう。",
             "やってしまおう。",
@@ -19862,6 +19867,10 @@ mod tests {
             "🌸落としてしまった。",
             "🌸落としちゃった。",
             "🌸貸しちゃいました。",
+            "🌸押しちゃった。",
+            "🌸起こしちゃった。",
+            "🌸回しちゃった。",
+            "🌸失くしちゃった。",
             "🌸急いでいたから、メールを消しちゃいました。",
             "🌸寝る前に宿題をやってしまいましょう。",
             "🌸忘れてしまいそうです。",
@@ -19949,8 +19958,6 @@ mod tests {
             "🌸壁にはってある。",
             "書いてありません。",
             "書いてありませんでした。",
-            "名前が書いてない。",
-            "書いてなかった。",
             "メモが書いてあって助かった。",
             "ゆでてある。",
             "茹でてある。",
@@ -19961,7 +19968,6 @@ mod tests {
             "仕舞ってある。",
             "🌸書いてありません。",
             "🌸書いてありませんでした。",
-            "🌸名前が書いてない。",
             "🌸メモが書いてあって助かった。",
             "🌸ゆでてある。",
             "🌸茹でてある。",
@@ -20033,6 +20039,25 @@ mod tests {
             "🌸出てある。",
             "🌸でてある。",
             "🌸ドアが閉まってある。",
+            // Casual ている negatives (〜てない / 〜てなかった) must not match 〜てある
+            "まだ食べてない。",
+            "まだ来てない。",
+            "行ってない。",
+            "寝てない。",
+            "雨は降ってない。",
+            "食べてなかった。",
+            "書いてない。",
+            "名前が書いてない。",
+            "書いてなかった。",
+            "🌸まだ食べてない。",
+            "🌸まだ来てない。",
+            "🌸行ってない。",
+            "🌸寝てない。",
+            "🌸雨は降ってない。",
+            "🌸食べてなかった。",
+            "🌸書いてない。",
+            "🌸名前が書いてない。",
+            "🌸書いてなかった。",
         ] {
             miss("te-aru", text);
             gate_miss("〈te-aru〉", text);

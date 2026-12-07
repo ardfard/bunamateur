@@ -726,6 +726,12 @@ fn try_te_shimau_near_miss(
             "register",
         ));
     }
+    if !in_form.contracted && target_forms.iter().all(|tf| tf.contracted) {
+        return Some((
+            "Almost! Spoken cards expect the casual 〜ちゃう / 〜じゃう contraction rather than full 〜てしまう / 〜でしまう.".into(),
+            "register",
+        ));
+    }
     if in_form.contracted
         && in_form.polite
         && !target_forms
@@ -2202,6 +2208,71 @@ mod tests {
                     }
                 }
             }
+        }
+
+        // P2-2 (Round 2): symmetric register check — spoken contracted-only targets + full 〜てしまう / 〜でしまう -> AlmostRight[register]
+        for prefix in ["", "😀", "🌸"] {
+            let full_phrase_in = format!("{prefix}読んでしまった");
+            let (_, cat_full) = try_unit16_near_miss(
+                &n(&full_phrase_in),
+                &[n("読んじゃった")],
+                "",
+                "te-shimau",
+                "",
+                "",
+            )
+            .expect("full-phrase contracted-only near-miss");
+            assert_eq!(cat_full, "register");
+            match grade_answer(
+                &full_phrase_in,
+                "読んじゃった",
+                &[],
+                "",
+                "te-shimau",
+                "",
+                "",
+            ) {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(category, "register");
+                    assert!(hint.contains("ちゃう"));
+                }
+                other => panic!(
+                    "expected AlmostRight[register] for {full_phrase_in} on 読んじゃった, got {other:?}"
+                ),
+            }
+
+            let suffix_in = format!("{prefix}てしまった");
+            match grade_answer(
+                &suffix_in,
+                "ちゃった",
+                &[],
+                "",
+                "te-shimau",
+                "。",
+                "[電車|でんしゃ]に[傘|かさ]を[忘|わす]れ",
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => {
+                    assert_eq!(category, "register");
+                }
+                other => panic!(
+                    "expected AlmostRight[register] for {suffix_in} on ちゃった, got {other:?}"
+                ),
+            }
+
+            // Card with both ちゃう and てしまう alt still accepts てしまう as Correct.
+            let eat_in = format!("{prefix}てしまう");
+            assert!(matches!(
+                grade_answer(
+                    &eat_in,
+                    "ちゃう",
+                    &["てしまう".to_string()],
+                    "",
+                    "te-shimau",
+                    "。",
+                    "ケーキが[好|す]きだから、いつも[全部|ぜんぶ][食|た]べ",
+                ),
+                GradeOutcome::Correct { .. }
+            ));
         }
     }
 
