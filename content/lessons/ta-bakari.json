@@ -1,0 +1,247 @@
+{
+  "meaning": "〜たばかり · just did; recently (from the speaker's perspective)",
+  "gist": "Verb た-form + ばかり (だ/です) says an action happened recently in the speaker's mind. Unlike 〜たところだ (strictly moments ago), 〜たばかり works for seconds ago OR days, weeks, months, or even years ago when it still feels brand-new ([先月|せんげつ][日本|にほん]に[来|き]たばかりです). Before a noun it takes の ([買|か]ったばかりの[本|ほん]), and before ので it takes な ([来|き]たばかりなので).",
+  "formation": {
+    "columns": [
+      "Slot",
+      "Pattern",
+      "Example",
+      "Note"
+    ],
+    "rows": [
+      [
+        "Predicate (polite / plain)",
+        "Vた + ばかりです / ばかりだ",
+        "[日本|にほん]に[来|き]たばかりです",
+        "Never use [辞書形|じしょけい] (×[来|く]るばかり)"
+      ],
+      [
+        "Before a noun",
+        "Vた + ばかりの + [名詞|めいし]",
+        "[昨日|きのう][買|か]ったばかりの[靴|くつ]",
+        "Takes の, never ×な before nouns"
+      ],
+      [
+        "Before ので / だから",
+        "Vた + ばかりなので / ばかりだから",
+        "[来|き]たばかりなので、よくわかりません",
+        "Takes な before ので; だ before から"
+      ],
+      [
+        "Past frame",
+        "Vた + ばかりでした / ばかりだった",
+        "その[時|とき]は[始|はじ]めたばかりでした",
+        "\"Had just started\" at that past time"
+      ]
+    ],
+    "note": "Always build from the plain た-form, never the dictionary form (×[来|く]るばかり) or ます-form (×[来|き]ましたばかり). Before a noun, use の ([買|か]ったばかりの[本|ほん], NOT ×[買|か]ったばかりな[本|ほん]). Before ので, keep な ([来|き]たばかりなので, NOT ×[来|き]たばかりので)."
+  },
+  "explanation": "**〜たばかり** expresses that an action was completed recently **from the speaker's point of view**. The key feature of たばかり is that recency is subjective: you can use it for something that happened five minutes ago (さっき[起|お]きたばかりです) AND for something that happened days, weeks, months, or even a year ago if it still feels fresh ([先月|せんげつ][日本|にほん]に[来|き]たばかりです, [去年|きょねん][結婚|けっこん]したばかりです).\n\nBecause ばかり behaves like a noun/な-word depending on where it sits, pay close attention to what follows it. At the end of a sentence, use ばかりです or ばかりだ (and in casual speech だ is often dropped: [今|いま][帰|かえ]ったばかり). Before a noun, link with **の**: [昨日|きのう][買|か]ったばかりの[本|ほん] (\"a book I just bought yesterday\") — never ×な before a noun. Before **ので**, link with **な**: [先月|せんげつ][来|き]たばかりなので、まだ[道|みち]がわかりません (\"Because I just came last month, I still don't know the streets\"). Before から or けど, add だ in plain style: [来|き]たばかりだから / [来|き]たばかりだけど.\n\nWatch out for a completely different grammar point you will meet later in Unit 25: **ばかり** meaning \"only / nothing but\" (ゲームばかりしています = \"He does nothing but play games\"). For \"just did,\" you MUST use the **た-form** before ばかり — never the dictionary form (×[来|く]るばかり) and never the て-form.",
+  "senses": [
+    {
+      "label": "Subjectively recent completion (minutes to months ago)",
+      "body": "Works whenever an event still feels new or recent to the speaker.",
+      "example_ruby": "[先月|せんげつ][日本|にほん]に[来|き]たばかりです。",
+      "example_en": "I just came to Japan last month."
+    },
+    {
+      "label": "Modifying a noun: 〜たばかりの + Noun",
+      "body": "Links to a following noun with の (never ×な).",
+      "example_ruby": "これは[先週|せんしゅう][買|か]ったばかりのパソコンです。",
+      "example_en": "This is a laptop I just bought last week."
+    },
+    {
+      "label": "Giving a reason: 〜たばかりなので / 〜たばかりだから",
+      "body": "Takes な before ので (and だ before から or けど).",
+      "example_ruby": "[引っ越|ひっこ]したばかりなので、まだ[部屋|へや]が[片付|かたづ]いていません。",
+      "example_en": "Because I just moved in, my room isn't tidied up yet."
+    },
+    {
+      "label": "Past perspective: 〜たばかりだった / でした",
+      "body": "Describes something that had just happened at a past point in time.",
+      "example_ruby": "その[時|とき]は、この[会社|かいしゃ]に[入|はい]ったばかりでした。",
+      "example_en": "At that time, I had just joined this company."
+    }
+  ],
+  "register_context": "〜たばかりです / 〜たばかりでした is standard polite speech. Casual speech uses 〜たばかりだ or drops だ (たった[今|いま][起|お]きたばかり！). In casual conversation, you may also hear emphatic 〜たばっかり (さっき[食|た]べたばっかりだよ), which has the same meaning but sounds informal; keep 〜たばかり in polite speech and writing.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[先月|せんげつ][日本|にほん]に[来|く]るばかりです。",
+      "right_ruby": "[先月|せんげつ][日本|にほん]に[来|き]たばかりです。",
+      "why": "To mean \"just did,\" ばかり must attach to the plain た-form (来た), never the dictionary form (×来る)."
+    },
+    {
+      "wrong_ruby": "これは[昨日|きのう][買|か]ったばかりな[本|ほん]です。",
+      "right_ruby": "これは[昨日|きのう][買|か]ったばかりの[本|ほん]です。",
+      "why": "Before a noun, ばかり links with の (買ったばかりの本), never ×な."
+    },
+    {
+      "wrong_ruby": "[日本|にほん]に[来|き]たばかりので、まだ[友達|ともだち]がいません。",
+      "right_ruby": "[日本|にほん]に[来|き]たばかりなので、まだ[友達|ともだち]がいません。",
+      "why": "Before ので, insert な: 〜たばかりなので, not ×〜たばかりので."
+    },
+    {
+      "wrong_ruby": "[今|いま]、[朝|あさ]ご[飯|はん]を[食|た]べましたばかりです。",
+      "right_ruby": "[今|いま]、[朝|あさ]ご[飯|はん]を[食|た]べたばかりです。",
+      "why": "Always use the plain た-form before ばかり, never the polite ます/ました form."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "tokoro-da",
+      "label": "〜たばかり vs 〜たところだ",
+      "summary": "たばかり covers subjective recency (even weeks or months ago) and can modify nouns with の; たところだ is strictly seconds or minutes ago.",
+      "ex_a_ruby": "[先月|せんげつ][日本|にほん]に[来|き]たばかりです。",
+      "ex_a_en": "I just came to Japan last month.",
+      "ex_b_ruby": "たった[今|いま]、[駅|えき]に[着|つ]いたところです。",
+      "ex_b_en": "I just arrived at the station a moment ago."
+    },
+    {
+      "other_slug": "contrast-just-did",
+      "label": "たばかり vs たところ (full comparison)",
+      "summary": "Side-by-side rules on time words (たった今 vs 先月), noun modification (〜たばかりの N), and why ×先月来たところ is wrong.",
+      "ex_a_ruby": "[三日|みっか][前|まえ]に[買|か]ったばかりの[靴|くつ]です。",
+      "ex_a_en": "These are shoes I just bought three days ago.",
+      "ex_b_ruby": "ちょうど[今|いま]、[家|いえ]に[帰|かえ]ったところです。",
+      "ex_b_en": "I just got home right this moment."
+    },
+    {
+      "other_slug": null,
+      "label": "Later (Unit 25): 〜たばかり (just did) vs 〜ばかり (only / nothing but)",
+      "summary": "Vた + ばかり means \"just did.\" Later in Unit 25 you will meet N/Vて + ばかり meaning \"nothing but / always doing.\"",
+      "ex_a_ruby": "[日本|にほん]に[来|き]たばかりです。",
+      "ex_a_en": "I just came to Japan (recently).",
+      "ex_b_ruby": "[弟|おとうと]はゲームばかりしています。",
+      "ex_b_en": "My little brother does nothing but play games (Unit 25 · later)."
+    },
+    {
+      "other_slug": null,
+      "label": "〜たばかりの + Noun vs 〜たばかりなので",
+      "summary": "Use の when modifying a noun directly, and な when connecting into ので.",
+      "ex_a_ruby": "[買|か]ったばかりの[本|ほん]を[読|よ]んでいます。",
+      "ex_a_en": "I am reading a book I just bought.",
+      "ex_b_ruby": "[買|か]ったばかりなので、まだ[読|よ]んでいません。",
+      "ex_b_en": "Because I just bought it, I haven't read it yet."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[先月|せんげつ][日本|にほん]に[来|き]たばかりなので、まだ[生活|せいかつ]に[慣|な]れていません。",
+      "english": "Because I just came to Japan last month, I'm not used to life here yet.",
+      "note": "weeks/months ago · ばかりなので"
+    },
+    {
+      "ruby": "これは[昨日|きのう][買|か]ったばかりの[傘|かさ]です。",
+      "english": "This is an umbrella I just bought yesterday.",
+      "note": "たばかりの + Noun"
+    },
+    {
+      "ruby": "さっき[昼|ひる]ご[飯|はん]を[食|た]べたばかりだから、まだおなかがすいていません。",
+      "english": "Since I just ate lunch a little while ago, I'm not hungry yet.",
+      "note": "ばかりだから · plain"
+    },
+    {
+      "ruby": "[先週|せんしゅう]この[仕事|しごと]を[始|はじ]めたばかりです。",
+      "english": "I just started this job last week.",
+      "note": "subjective recency"
+    },
+    {
+      "ruby": "[去年|きょねん][結婚|けっこん]したばかりの[二人|ふたり]です。",
+      "english": "They are a couple who just got married last year.",
+      "note": "even a year ago if it feels new"
+    },
+    {
+      "ruby": "その[時|とき]は、[大学|だいがく]を[卒業|そつぎょう]したばかりでした。",
+      "english": "At that time, I had just graduated from university.",
+      "note": "past · ばかりでした"
+    },
+    {
+      "ruby": "まだ[起|お]きたばかりだけど、もう[出|で]かけなければなりません。",
+      "english": "I only just woke up, but I already have to leave.",
+      "note": "ばかりだけど · casual"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "きれいな[自転車|じてんしゃ]ですね。",
+      "english": "That's a nice bicycle."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ありがとう。[先週|せんしゅう][買|か]ったばかりなんです。",
+      "english": "Thanks. I just bought it last week."
+    },
+    {
+      "speaker": "A",
+      "ruby": "いいですね。[日本|にほん]の[道|みち]にはもう[慣|な]れましたか。",
+      "english": "Nice! Have you gotten used to Japanese roads yet?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、[先月|せんげつ][引|ひ]っ[越|こ]してきたばかりなので、まだ[地図|ちず]を[見|み]ながら[乗|の]っています。",
+      "english": "No, since I just moved here last month, I'm still riding while looking at a map."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[先月|せんげつ][日本|にほん]に[来|き]た（　）、まだ[道|みち]がよくわかりません。 (because I just came)",
+      "options": [
+        "ばかりの",
+        "ばかりなので",
+        "ばかりので"
+      ],
+      "answer_idx": 1,
+      "why": "Before ので, ばかり takes な: 来たばかりなので. ×ばかりの cannot link straight to ので, and ×ばかりので drops な."
+    },
+    {
+      "prompt": "これは[昨日|きのう][買|か]った（　）[靴|くつ]です。 (shoes I just bought)",
+      "options": [
+        "ばかりの",
+        "ばかりな",
+        "ばかりだ"
+      ],
+      "answer_idx": 0,
+      "why": "When modifying a noun directly, use の: 買ったばかりの靴, never ×な or ×だ."
+    },
+    {
+      "prompt": "[去年|きょねん]この[仕事|しごと]を（　）。 (just started · feels recent)",
+      "options": [
+        "始めるばかりです",
+        "始めましたばかりです",
+        "始めたばかりです"
+      ],
+      "answer_idx": 2,
+      "why": "Attach ばかり to the plain た-form: 始めたばかりです (never dictionary form ×始める or polite ×始めました)."
+    },
+    {
+      "prompt": "[一週間|いっしゅうかん][前|まえ]に[東京|とうきょう]へ（　）。 (just came · still feels recent)",
+      "options": [
+        "来るところです",
+        "来たばかりです",
+        "来たところです"
+      ],
+      "answer_idx": 1,
+      "why": "A week ago (一週間前に) is too long ago for たところ (moments ago), so only subjective たばかり fits: 来たばかりです."
+    },
+    {
+      "prompt": "Fix the error: ×[今|いま]、[朝|あさ]ご[飯|はん]を[食|た]べるばかりです。 (I just ate breakfast)",
+      "options": [
+        "今、朝ご飯を食べますばかりです。",
+        "今、朝ご飯を食べたばかりの。",
+        "今、朝ご飯を食べたばかりです。"
+      ],
+      "answer_idx": 2,
+      "why": "\"Just did\" requires the plain た-form before ばかり + です/だ: 食べたばかりです."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-past"
+    ],
+    "next": [
+      "contrast-just-did"
+    ]
+  },
+  "lesson_version": 1
+}

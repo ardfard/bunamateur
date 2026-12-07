@@ -160,12 +160,12 @@ UNITS: list[dict] = [
     ["te-shimau", "〜てしまう", "Finish completely; regret; ちゃう", "te-form", "keep"],
     ["jidoushi-tadoushi", "Transitive / intransitive pairs", "開ける・開く, 消す・消える: who did it vs what happened", "wo-object,ga-subject", "keep"],
     ["te-aru", "〜てある", "A state someone left on purpose", "jidoushi-tadoushi,te-iru", "keep"],
-    ["tokoro-da", "〜ところだ", "About to, in the middle of, just did", "plain-past,te-iru", "new"],
-    ["ta-bakari", "〜たばかり", "Just did, recently", "plain-past", "split:bakari"],
-    ["te-kuru-iku", "〜てくる / 〜ていく", "Change toward now or onward; go and come back", "te-form", "new"],
-    ["mama", "〜まま", "Leaving a state unchanged", "noun-modifier", "new"],
-    ["naide-without", "〜ないで (without doing)", "Doing Y without doing X", "plain-nonpast", "new"],
-    ["fukugou-doushi", "〜始める / 〜終わる / 〜続ける / 〜出す", "Start, finish, keep doing", "masu-form", "new"],
+    ["tokoro-da", "〜ところだ", "About to, in the middle of, just did", "plain-past,te-iru", "keep"],
+    ["ta-bakari", "〜たばかり", "Just did, recently", "plain-past", "keep"],
+    ["te-kuru-iku", "〜てくる / 〜ていく", "Change toward now or onward; go and come back", "te-form", "keep"],
+    ["mama", "〜まま", "Leaving a state unchanged", "noun-modifier", "keep"],
+    ["naide-without", "〜ないで (without doing)", "Doing Y without doing X", "plain-nonpast", "keep"],
+    ["fukugou-doushi", "〜始める / 〜終わる / 〜続ける / 〜出す", "Start, finish, keep doing", "masu-form", "keep"],
   ], "contrasts": ["contrast-te-iru-te-aru: 開いている vs 開けてある", "contrast-just-did: たところ vs たばかり"], "dojo": "Transitive/intransitive pair drill", "reading": "Moving into a new apartment" },
   { "n": 17, "level": "N4", "title": "Purpose, effort and concession", "goal": "Goals, deadlines, how-to, and even-though.", "points": [
     ["tame-ni", "〜ために", "In order to (purpose)", "plain-nonpast", "keep"],
@@ -269,6 +269,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-evidential": "keep",
     "contrast-certainty": "keep",
     "contrast-te-iru-te-aru": "keep",
+    "contrast-just-did": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

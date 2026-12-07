@@ -1,0 +1,223 @@
+{
+  "meaning": "〜たところ vs 〜たばかり · moments ago vs subjectively recent",
+  "gist": "Both attach to Verb た-form and translate as \"just did,\" so time cues split them cleanly. 〜たところだ marks objective clock time — literally seconds or a couple of minutes ago (たった[今|いま][着|つ]いたところです). 〜たばかり marks subjective recency — it still feels fresh, even days, weeks, or months later ([先月|せんげつ][日本|にほん]に[来|き]たばかりです; ×[先月|せんげつ][来|き]たところです). Only 〜たばかり modifies nouns with の ([買|か]ったばかりの[靴|くつ]).",
+  "formation": {
+    "columns": [
+      "Feature",
+      "Vた + ところだ / です",
+      "Vた + ばかりだ / です"
+    ],
+    "rows": [
+      [
+        "Time range",
+        "Strictly moments ago (seconds / minutes)",
+        "Moments ago OR days / weeks / months ago"
+      ],
+      [
+        "Time cues",
+        "たった[今|いま] / ちょうど[今|いま]",
+        "さっき / [三日|みっか][前|まえ] / [先月|せんげつ] / [去年|きょねん]"
+      ],
+      [
+        "Modify a noun",
+        "Cannot use ×Vたところの + [名詞|めいし]",
+        "Vた + ばかりの + [名詞|めいし] ([買|か]ったばかりの[本|ほん])"
+      ],
+      [
+        "Before ので",
+        "Vた + ところなので",
+        "Vた + ばかりなので"
+      ],
+      [
+        "Other verb hosts",
+        "Also takes V[辞書形|じしょけい] / Vている",
+        "Only Vた for \"just did\""
+      ]
+    ],
+    "note": "Ask two quick questions: (1) Did it happen days, weeks, or months ago ([三日|みっか][前|まえ], [先週|せんしゅう], [先月|せんげつ], [去年|きょねん])? Then ONLY 〜たばかり works — ×[先月|せんげつ][来|き]たところです is wrong. (2) Does it modify a noun directly ([買|か]った＿＿[靴|くつ])? Then ONLY 〜たばかりの works — never ×[買|か]ったところの."
+  },
+  "explanation": "English translates both **〜たところだ** and **〜たばかり** as \"just did,\" and both attach directly to the **た-form**, making them one of N4's classic trouble pairs. The split comes down to **objective clock time** versus **how recent it feels to the speaker**.\n\n**〜たところだ / 〜ところです** marks an exact moment right after an action finishes — literally seconds or a couple of minutes ago. It pairs naturally with たった[今|いま] or ちょうど[今|いま] (たった[今|いま]、[家|いえ]に[帰|かえ]ったところです). Because it points to the physical finish line, it clashes with longer spans like [昨日|きのう], [先週|せんしゅう], or [先月|せんげつ] (×[先月|せんげつ][日本|にほん]に[来|き]たところです is ungrammatical). Remember too that ところ also works with V[辞書形|じしょけい] (\"just about to\") and Vている (\"right in the middle of\").\n\n**〜たばかり (だ/です)** expresses **subjective recency**: the event still feels brand-new to the speaker, whether it happened two minutes ago (さっき[起|お]きたばかりです) or weeks, months, or a year ago ([先月|せんげつ][日本|にほん]に[来|き]たばかりです, [三日|みっか][前|まえ]に[仕事|しごと]を[始|はじ]めたばかりです). Unlike 〜たところ, 〜たばかり also links directly to a noun with **の** ([先週|せんしゅう][買|か]ったばかりのカメラ) and takes **な** before ので ([来|き]たばかりなので).",
+  "senses": [
+    {
+      "label": "〜たところだ — strictly moments ago",
+      "body": "Objective immediate completion; pairs with たった[今|いま] or ちょうど.",
+      "example_ruby": "たった[今|いま]、[駅|えき]に[着|つ]いたところです。",
+      "example_en": "I just arrived at the station a moment ago."
+    },
+    {
+      "label": "〜たばかり — subjectively recent (even weeks or months ago)",
+      "body": "Works for any recent event that still feels fresh; pairs with [三日|みっか][前|まえ] or [先月|せんげつ].",
+      "example_ruby": "[先月|せんげつ][日本|にほん]に[来|き]たばかりです。",
+      "example_en": "I just came to Japan last month."
+    },
+    {
+      "label": "Noun modifier: 〜たばかりの + Noun (only ばかり)",
+      "body": "Only ばかり takes の to modify a following noun directly.",
+      "example_ruby": "これは[三日|みっか][前|まえ]に[買|か]ったばかりの[靴|くつ]です。",
+      "example_en": "These are shoes I just bought three days ago."
+    },
+    {
+      "label": "About to vs just did (V辞書形 + ところ)",
+      "body": "Do not confuse Vた + ところ (just finished) with V[辞書形|じしょけい] + ところ (just about to).",
+      "example_ruby": "これから[晩|ばん]ご[飯|はん]を[食|た]べるところです。",
+      "example_en": "I'm just about to eat dinner now."
+    }
+  ],
+  "register_context": "Compare polite 〜たところです / 〜たばかりです and casual 〜たところだ / 〜たばかりだ (or bare 〜たところ / 〜たばかり). In casual speech, たばかり can become emphatic 〜たばっかり. When an action happened just seconds ago (たった[今|いま][着|つ]いた), both forms can describe the event, with たところ stressing the exact moment on the clock and たばかり stressing how fresh it feels; once days or weeks have passed, only たばかり works.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[先月|せんげつ][日本|にほん]に[来|き]たところです。",
+      "right_ruby": "[先月|せんげつ][日本|にほん]に[来|き]たばかりです。",
+      "why": "たところ only describes something that ended moments ago. With longer periods like 先月 or 三日前, use たばかり."
+    },
+    {
+      "wrong_ruby": "これは[先週|せんしゅう][買|か]ったところのカメラです。",
+      "right_ruby": "これは[先週|せんしゅう][買|か]ったばかりのカメラです。",
+      "why": "たところ cannot modify a noun with の. Use たばかりの + Noun: 買ったばかりのカメラ."
+    },
+    {
+      "wrong_ruby": "[三日|みっか][前|まえ]に[始|はじ]めるばかりです。",
+      "right_ruby": "[三日|みっか][前|まえ]に[始|はじ]めたばかりです。",
+      "why": "Both patterns require the plain た-form (始めた), never the dictionary form (×始める)."
+    },
+    {
+      "wrong_ruby": "たった[今|いま]、[家|いえ]に[帰|かえ]ったのところです。",
+      "right_ruby": "たった[今|いま]、[家|いえ]に[帰|かえ]ったところです。",
+      "why": "Attach ところ directly to the verb without inserting の: 帰ったところです."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "tokoro-da",
+      "label": "〜たところだ — objective immediate moment",
+      "summary": "Pinpoints the moment seconds or minutes after an action finishes (and also handles V辞書形 \"about to\" and Vている \"in the middle of\").",
+      "ex_a_ruby": "たった[今|いま]、[授業|じゅぎょう]が[終|お]わったところです。",
+      "ex_a_en": "Class just finished a moment ago.",
+      "ex_b_ruby": "[今|いま]から[授業|じゅぎょう]が[始|はじ]まるところです。",
+      "ex_b_en": "Class is just about to start now."
+    },
+    {
+      "other_slug": "ta-bakari",
+      "label": "〜たばかり — subjective recency",
+      "summary": "Covers events that still feel new even days, weeks, or months later, and links to nouns with の (〜たばかりの N) or ので (〜たばかりなので).",
+      "ex_a_ruby": "[先月|せんげつ][日本|にほん]に[来|き]たばかりなので、まだ[慣|な]れていません。",
+      "ex_a_en": "Because I just came to Japan last month, I'm not used to it yet.",
+      "ex_b_ruby": "[昨日|きのう][買|か]ったばかりの[本|ほん]をなくしてしまいました。",
+      "ex_b_en": "I accidentally lost a book I just bought yesterday."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "たった[今|いま]、[駅|えき]に[着|つ]いたところです。",
+      "english": "I just arrived at the station a moment ago.",
+      "note": "たところ · moments ago"
+    },
+    {
+      "ruby": "[先月|せんげつ][日本|にほん]に[来|き]たばかりです。",
+      "english": "I just came to Japan last month.",
+      "note": "たばかり · weeks/months ago"
+    },
+    {
+      "ruby": "[三日|みっか][前|まえ]にこの[仕事|しごと]を[始|はじ]めたばかりなので、まだよくわかりません。",
+      "english": "Because I just started this job three days ago, I still don't understand it well.",
+      "note": "たばかりなので · 3 days ago"
+    },
+    {
+      "ruby": "これは[先週|せんしゅう][買|か]ったばかりの[靴|くつ]です。",
+      "english": "These are shoes I just bought last week.",
+      "note": "たばかりの + Noun"
+    },
+    {
+      "ruby": "ちょうど[今|いま]、[晩|ばん]ご[飯|はん]を[食|た]べ[終|お]わったところです。",
+      "english": "I just finished eating dinner right now.",
+      "note": "たところ · right after finishing"
+    },
+    {
+      "ruby": "これから[出|で]かけるところです。",
+      "english": "I'm just about to head out.",
+      "note": "V辞書形 + ところ · about to"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "あ、もしもし、[今|いま]どこですか。",
+      "english": "Oh, hello — where are you right now?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "たった[今|いま]、[駅|えき]に[着|つ]いたところです。[田中|たなか]さんは？",
+      "english": "I just arrived at the station a moment ago. How about you, Tanaka-san?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "[私|わたし]もカフェに[入|はい]ったところです。あ、[新|あたら]しい[靴|くつ]ですね！",
+      "english": "I also just walked into the cafe. Oh, new shoes!"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ、[三日|みっか][前|まえ]に[買|か]ったばかりなんです。",
+      "english": "Yes, I just bought them three days ago."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[先月|せんげつ][日本|にほん]に（　）ので、まだ[生活|せいかつ]に[慣|な]れていません。 (came last month — feels recent)",
+      "options": [
+        "来たところな",
+        "来たばかりな",
+        "来るところな"
+      ],
+      "answer_idx": 1,
+      "why": "Time cue 先月 (last month) requires subjective たばかり, and before ので it takes な: 来たばかりなので."
+    },
+    {
+      "prompt": "これは[三日|みっか][前|まえ]に[買|か]った（　）[靴|くつ]です。 (bought 3 days ago)",
+      "options": [
+        "ところの",
+        "ばかりな",
+        "ばかりの"
+      ],
+      "answer_idx": 2,
+      "why": "Both 三日前 and modifying a noun directly (〜の靴) require ばかりの: 買ったばかりの靴."
+    },
+    {
+      "prompt": "たった[今|いま]、[駅|えき]に（　）。 (just arrived moments ago)",
+      "options": [
+        "着いたところです",
+        "着くところです",
+        "着くばかりです"
+      ],
+      "answer_idx": 0,
+      "why": "Completed moments ago (たった今) uses Vた + ところです → 着いたところです. 着くところ means \"about to arrive,\" and ×着くばかり is ungrammatical."
+    },
+    {
+      "prompt": "[去年|きょねん][結婚|けっこん]した（　）。 (got married last year — still feels fresh)",
+      "options": [
+        "ところです",
+        "ばかりです",
+        "ところでした"
+      ],
+      "answer_idx": 1,
+      "why": "Last year (去年) is far too long ago for たところ, so only subjective たばかり works: 結婚したばかりです."
+    },
+    {
+      "prompt": "「もう[晩|ばん]ご[飯|はん]を[食|た]べましたか。」「いいえ、ちょうど[今|いま]これから（　）。」 (just about to eat)",
+      "options": [
+        "食べたところです",
+        "食べたばかりです",
+        "食べるところです"
+      ],
+      "answer_idx": 2,
+      "why": "With \"No, starting now\" (いいえ、これから), only V辞書形 + ところ (\"just about to eat\") fits: 食べるところです."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "tokoro-da",
+      "ta-bakari"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

@@ -1,0 +1,249 @@
+{
+  "meaning": "〜始める / 〜終わる / 〜続ける / 〜出す (・〜合う) · start, finish, keep doing, burst into, do together",
+  "gist": "Attach these compound verb endings directly to the verb ます-stem (just like 〜すぎる from Unit 9): 〜[始|はじ]める (start), 〜[終|お]わる (finish), 〜[続|つづ]ける (keep doing), 〜[出|だ]す (suddenly burst into), and 〜[合|あ]う (do together / mutually). Never use the dictionary form (×[食|た]べる[始|はじ]める) or て-form (×[食|た]べて[始|はじ]める).",
+  "formation": {
+    "columns": [
+      "Ending",
+      "Type & Meaning",
+      "Attach to",
+      "Example"
+    ],
+    "rows": [
+      [
+        "〜[始|はじ]める",
+        "ichidan · start doing",
+        "V[ます形語幹|ますけいごかん]",
+        "[雨|あめ]が[降|ふ]り[始|はじ]めました"
+      ],
+      [
+        "〜[終|お]わる",
+        "godan · finish doing",
+        "V[ます形語幹|ますけいごかん]",
+        "[本|ほん]を[読|よ]み[終|お]わりました"
+      ],
+      [
+        "〜[続|つづ]ける",
+        "ichidan · keep doing",
+        "V[ます形語幹|ますけいごかん]",
+        "[毎日|まいにち][走|はし]り[続|つづ]けています"
+      ],
+      [
+        "〜[出|だ]す",
+        "godan · suddenly start",
+        "V[ます形語幹|ますけいごかん]",
+        "[急|きゅう]に[赤|あか]ちゃんが[泣|な]き[出|だ]した"
+      ],
+      [
+        "〜[合|あ]う",
+        "godan · do mutually",
+        "V[ます形語幹|ますけいごかん]",
+        "[友達|ともだち]と[話|はな]し[合|あ]います"
+      ]
+    ],
+    "note": "Always attach to the ます-stem (drop ます): [食|た]べ[始|はじ]める, [書|か]き[終|お]わる, [勉強|べんきょう]し[続|つづ]ける. Never use dictionary form (×[食|た]べる[始|はじ]める, ×[書|か]く[終|お]わる) or て-form (×[食|た]べて[始|はじ]める). Watch verb groups: [始|はじ]める / [続|つづ]ける are ichidan ([始|はじ]めます), while [終|お]わる / [出|だ]す / [合|あ]う are godan ([終|お]わります / [出|だ]します / [合|あ]います)."
+  },
+  "explanation": "In Unit 9 you saw how **〜すぎる** attaches to the **verb ます-stem** to express \"do too much\" ([食|た]べすぎる). Japanese builds many everyday aspect and action compounds in the exact same way by attaching a second verb directly to the **ます-stem** (the part before ます).\n\nFive essential compound endings cover how an action unfolds or involves others: **〜[始|はじ]める** (start doing), **〜[終|お]わる** (finish doing), **〜[続|つづ]ける** (continue doing), **〜[出|だ]す** (suddenly start / burst into doing), and **〜[合|あ]う** (do together / mutually, as in [話|はな]し[合|あ]う \"discuss together\" or [助|たす]け[合|あ]う \"help each other\"). Never insert て or keep る/う before these endings: say [読|よ]み[始|はじ]める and [書|か]き[終|お]わる, never ×[読|よ]んで[始|はじ]める or ×[書|か]く[終|お]わる.\n\nKeep **〜[始|はじ]める** and **〜[出|だ]す** distinct. **〜[始|はじ]める** is neutral and works for gradual, natural, or planned starts ([桜|さくら]が[咲|さ]き[始|はじ]めた, [来年|らいねん]から[働|はたら]き[始|はじ]めます). **〜[出|だ]す** feels sudden, unexpected, or spontaneous ([急|きゅう]に[雨|あめ]が[降|ふ]り[出|だ]した, みんなが[笑|わら]い[出|だ]した), so it does not fit a scheduled future plan (×[来年|らいねん]から[働|はたら]き[出|だ]します).",
+  "senses": [
+    {
+      "label": "〜始める — start doing (gradual or planned)",
+      "body": "Masu-stem + [始|はじ]める (ichidan). Works for both natural events and deliberate plans.",
+      "example_ruby": "[桜|さくら]が[咲|さ]き[始|はじ]めました。",
+      "example_en": "The cherry blossoms have started blooming."
+    },
+    {
+      "label": "〜終わる — finish doing",
+      "body": "Masu-stem + [終|お]わる (godan: [終|お]わります / [終|お]わった). Marks finishing an activity.",
+      "example_ruby": "やっとこの[本|ほん]を[読|よ]み[終|お]わりました。",
+      "example_en": "I finally finished reading this book."
+    },
+    {
+      "label": "〜続ける — keep doing / continue",
+      "body": "Masu-stem + [続|つづ]ける (ichidan). Shows ongoing persistence or repeated continuation.",
+      "example_ruby": "[三時間|さんじかん]も[歩|ある]き[続|つづ]けて、[疲|つか]れました。",
+      "example_en": "I kept walking for three whole hours and got tired."
+    },
+    {
+      "label": "〜出す — suddenly start / burst into",
+      "body": "Masu-stem + [出|だ]す (godan: [出|だ]します / [出|だ]した). Unexpected, sudden, or involuntary start.",
+      "example_ruby": "[空|そら]が[暗|くら]くなって、[急|きゅう]に[雨|あめ]が[降|ふ]り[出|だ]しました。",
+      "example_en": "The sky grew dark, and it suddenly started raining."
+    },
+    {
+      "label": "〜合う — do together / mutually",
+      "body": "Masu-stem + [合|あ]う (godan: [合|あ]います / [合|あ]った). Often pairs with 〜と.",
+      "example_ruby": "みんなで[大切|たいせつ]なことを[話|はな]し[合|あ]いました。",
+      "example_en": "Everyone discussed the important matter together."
+    }
+  ],
+  "register_context": "All five compound verbs conjugate just like normal verbs: 〜[始|はじ]めます / 〜[始|はじ]めた / 〜[終|お]わりました / 〜[続|つづ]けています / 〜[出|だ]しました. They work seamlessly across casual, polite, and written Japanese. Notice that [始|はじ]める and [続|つづ]ける are ichidan ([始|はじ]めて, [続|つづ]けない), while [終|お]わる, [出|だ]す, and [合|あ]う are godan ([終|お]わって, [出|だ]さない, [合|あ]って).",
+  "mistakes": [
+    {
+      "wrong_ruby": "ケーキを[食|た]べる[始|はじ]めました。",
+      "right_ruby": "ケーキを[食|た]べ[始|はじ]めました。",
+      "why": "Attach compound endings to the ます-stem (食べ), never to the dictionary form (×食べる始める)."
+    },
+    {
+      "wrong_ruby": "[本|ほん]を[読|よ]んで[始|はじ]めました。",
+      "right_ruby": "[本|ほん]を[読|よ]み[始|はじ]めました。",
+      "why": "Do not use the て-form before 〜始める / 〜終わる / 〜続ける. Use the ます-stem: 読み始めました."
+    },
+    {
+      "wrong_ruby": "レポートを[書|か]く[終|お]わりました。",
+      "right_ruby": "レポートを[書|か]き[終|お]わりました。",
+      "why": "書く has ます-stem 書き, so use 書き終わりました, never dictionary form ×書く終わりました."
+    },
+    {
+      "wrong_ruby": "[来年|らいねん]から[日本|にほん]の[会社|かいしゃ]で[働|はたら]き[出|だ]します。",
+      "right_ruby": "[来年|らいねん]から[日本|にほん]の[会社|かいしゃ]で[働|はたら]き[始|はじ]めます。",
+      "why": "〜出す expresses a sudden or unexpected start, so it clashes with planned future schedules. Use 〜始める for planned starts."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "sugiru",
+      "label": "〜始める / 〜終わる / 〜続ける vs 〜すぎる (same ます-stem compounds)",
+      "summary": "All attach directly to the verb ます-stem. すぎる marks excess (\"too much\"), while 始める / 終わる / 続ける / 出す track how an action starts, continues, or finishes.",
+      "ex_a_ruby": "[昨日|きのう]ケーキを[食|た]べすぎました。",
+      "ex_a_en": "I ate too much cake yesterday.",
+      "ex_b_ruby": "[今|いま]からケーキを[食|た]べ[始|はじ]めます。",
+      "ex_b_en": "I'm going to start eating the cake now."
+    },
+    {
+      "other_slug": null,
+      "label": "〜始める (planned / gradual start) vs 〜出す (sudden / burst-out start)",
+      "summary": "〜始める is neutral and fits planned schedules or gradual change; 〜出す highlights sudden, unexpected, or emotional outbursts.",
+      "ex_a_ruby": "[来月|らいげつ]からピアノを[習|なら]い[始|はじ]めます。",
+      "ex_a_en": "I'll start taking piano lessons next month (planned).",
+      "ex_b_ruby": "[赤|あか]ちゃんが[急|きゅう]に[泣|な]き[出|だ]しました。",
+      "ex_b_en": "The baby suddenly burst out crying (unexpected)."
+    },
+    {
+      "other_slug": null,
+      "label": "〜始める vs 〜続ける vs 〜終わる (action timeline)",
+      "summary": "One verb moves through its beginning (始める), ongoing stretch (続ける), and completion (終わる) on the same ます-stem.",
+      "ex_a_ruby": "[朝|あさ][九時|くじ]から[宿題|しゅくだい]をし[始|はじ]めました。",
+      "ex_a_en": "I started doing homework at 9 a.m.",
+      "ex_b_ruby": "[昼|ひる][十二時|じゅうにじ]にやっとし[終|お]わりました。",
+      "ex_b_en": "I finally finished doing it at noon."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[去年|きょねん]から[日本語|にほんご]を[勉強|べんきょう]し[始|はじ]めました。",
+      "english": "I started studying Japanese last year.",
+      "note": "する → し始める"
+    },
+    {
+      "ruby": "やっとこの[小説|しょうせつ]を[読|よ]み[終|お]わった。",
+      "english": "I finally finished reading this novel.",
+      "note": "godan · 読み終わる"
+    },
+    {
+      "ruby": "[毎日|まいにち][日記|にっき]を[書|か]き[続|つづ]けています。",
+      "english": "I have been continuing to write a diary every day.",
+      "note": "書き続ける · habit"
+    },
+    {
+      "ruby": "おもしろい[話|はなし]を[聞|き]いて、みんなが[笑|わら]い[出|だ]しました。",
+      "english": "Hearing the funny story, everyone burst out laughing.",
+      "note": "sudden start · 笑い出す"
+    },
+    {
+      "ruby": "[困|こま]ったときは、いつも[家族|かぞく]で[助|たす]け[合|あ]います。",
+      "english": "When we are in trouble, our family always helps one another.",
+      "note": "mutual · 助け合う"
+    },
+    {
+      "ruby": "[雨|あめ]が[一日中|いちにちじゅう][降|ふ]り[続|つづ]いています。",
+      "english": "It has been raining continuously all day long.",
+      "note": "降り続ける"
+    },
+    {
+      "ruby": "みんなで[旅行|りょこう]の[計画|けいかく]を[話|はな]し[合|あ]いましょう。",
+      "english": "Let's discuss the trip plans together.",
+      "note": "話し合う · mutual"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "あ、もうすぐ[桜|さくら]が[咲|さ]き[始|はじ]めますね。",
+      "english": "Oh, the cherry blossoms will start blooming soon, won't they?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "そうですね。でも、[今日|きょう]は[急|きゅう]に[雨|あめ]が[降|ふ]り[出|だ]しましたよ。",
+      "english": "Yes. Though today it suddenly started raining."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[本当|ほんとう]だ！[朝|あさ]は[晴|は]れていたんですけどね。あっ、レポートはもう[書|か]き[終|お]わりましたか。",
+      "english": "You're right! It was sunny in the morning, though. Oh, did you finish writing your report?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、まだ[半分|はんぶん]です。でも、[今日|きょう][中|じゅう]に[書|か]き[終|お]わりたいので、これから[頑張|がんば]って[書|か]き[続|つづ]けます。",
+      "english": "No, I'm only halfway done. But I want to finish writing it today, so I'll keep writing hard from now."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[昨日|きのう]この[本|ほん]をやっと（　）。 (finished reading)",
+      "options": [
+        "読む終わりました",
+        "読み終わりました",
+        "読んで終わりました"
+      ],
+      "answer_idx": 1,
+      "why": "Compound endings attach to the verb ます-stem (読み), never dictionary form (×読む) or て-form (×読んで)."
+    },
+    {
+      "prompt": "[空|そら]が[暗|くら]くなって、[急|きゅう]に[雨|あめ]が（　）。 (suddenly started raining)",
+      "options": [
+        "降り出しました",
+        "降る出しました",
+        "降って出しました"
+      ],
+      "answer_idx": 0,
+      "why": "Suddenly starting uses ます-stem + 出す → 降り出しました (never dictionary or て-form)."
+    },
+    {
+      "prompt": "[来年|らいねん]の[四月|しがつ]から[新|あたら]しい[会社|かいしゃ]で（　）。 (planned future start: will begin working)",
+      "options": [
+        "働き出します",
+        "働く始めます",
+        "働き始めます"
+      ],
+      "answer_idx": 2,
+      "why": "Planned or scheduled starts use 〜始める (働き始めます). 〜出す implies an unexpected or sudden burst, and ×働く始めます wrongly uses the dictionary form."
+    },
+    {
+      "prompt": "これから[卒業|そつぎょう]まで、[毎日|まいにち][漢字|かんじ]を（　）つもりです。 (keep practicing)",
+      "options": [
+        "練習し続ける",
+        "練習する続ける",
+        "練習して続ける"
+      ],
+      "answer_idx": 0,
+      "why": "する verbs have ます-stem し, giving 練習し続ける."
+    },
+    {
+      "prompt": "[大切|たいせつ]なことなので、[家族|かぞく]とよく（　）つもりです。 (discuss together with each other)",
+      "options": [
+        "話す合う",
+        "話して合う",
+        "話し合う"
+      ],
+      "answer_idx": 2,
+      "why": "Mutual \"do together\" uses ます-stem + 合う → 話し合う (from 話します)."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "masu-form",
+      "sugiru"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

@@ -1,0 +1,243 @@
+{
+  "meaning": "〜まま · leaving a state unchanged; while still in that state",
+  "gist": "〜まま shows that a state stays unchanged while another action happens or as time passes: めがねをかけたまま[寝|ね]た (fell asleep with glasses still on), [靴|くつ]のまま[入|はい]った (went inside with shoes still on). Attach まま to Vた, Vない, Nの, い-adj, or な-adj + な — never dictionary form (×つけるまま) and never bare Noun without の (×[靴|くつ]まま).",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Verb た-form",
+        "Vた + まま",
+        "テレビをつけたまま[寝|ね]た"
+      ],
+      [
+        "Verb ない-form",
+        "Vない + まま",
+        "[朝|あさ]ご[飯|はん]を[食|た]べないまま[出|で]かけた"
+      ],
+      [
+        "Noun",
+        "N + の + まま",
+        "[靴|くつ]のまま[部屋|へや]に[入|はい]る"
+      ],
+      [
+        "い-adjective",
+        "い-adj + まま",
+        "[部屋|へや]は[暗|くら]いままです"
+      ],
+      [
+        "な-adjective",
+        "な-adj + な + まま",
+        "[部屋|へや]がきれいなままです"
+      ],
+      [
+        "Demonstratives",
+        "このまま / そのまま / あのまま",
+        "そのまま[置|お]いておいてください"
+      ]
+    ],
+    "note": "Action states take Vた + まま (つけたまま) or Vない + まま ([食|た]べないまま) — NEVER the dictionary form (×つけるまま) or て-form (×つけてまま). Nouns MUST take の ([靴|くつ]のまま, not ×[靴|くつ]まま), and な-adjectives MUST take な ([静|しず]かなまま, not ×[静|しず]かまま)."
+  },
+  "explanation": "Normally when you turn on a TV or put on shoes, you turn them off or take them off before the next step. **〜まま** spotlights the opposite: a condition is **left unchanged**, and another action happens on top of it (or the condition just stays that way).\n\nFor verbs, use **Vた + まま** when an action put something into a state and it stays there (めがねをかけたまま[寝|ね]てしまった = \"I fell asleep with my glasses still on\"; [窓|まど]を[開|あ]けたまま[出|で]かけた = \"I went out leaving the window open\"), and **Vない + まま** when something stays undone ([朝|あさ]ご[飯|はん]を[食|た]べないまま[学校|がっこう]へ[行|い]った = \"I went to school without having eaten breakfast\"). Never attach まま to the dictionary form (×つけるまま) or て-form (×つけてまま).\n\nNouns and adjectives follow the same rules as noun modifiers: **Noun + の + まま** ([靴|くつ]のまま), **い-adj + まま** ([冷|つめ]たいまま), and **な-adj + な + まま** ([静|しず]かなまま). The set words **そのまま** (\"just as it is\"), **このまま** (\"just like this / as we are\"), and **あのまま** (\"the way it was\") are used constantly in everyday conversation, along with **〜ままにする** (\"leave it that way\") and **〜ままです** (\"remains as-is\").",
+  "senses": [
+    {
+      "label": "Vた + まま — leaving a resulting state unchanged",
+      "body": "An action already put something into a state, and it stays that way during the next event.",
+      "example_ruby": "テレビをつけたまま[寝|ね]てしまいました。",
+      "example_en": "I fell asleep with the TV still on."
+    },
+    {
+      "label": "Vない + まま — leaving something undone",
+      "body": "The state of not having done X continues while doing Y.",
+      "example_ruby": "[朝|あさ]ご[飯|はん]を[食|た]べないまま[会社|かいしゃ]へ[行|い]きました。",
+      "example_en": "I went to work without having eaten breakfast."
+    },
+    {
+      "label": "Noun + の + まま / Adjective + まま",
+      "body": "Keep the noun (with の) or adjective (な-adj with な) condition unchanged.",
+      "example_ruby": "[靴|くつ]のまま[家|いえ]に[入|はい]ってはいけません。",
+      "example_en": "You must not go into the house with your shoes on."
+    },
+    {
+      "label": "そのまま / このまま — just as it is",
+      "body": "Demonstratives package \"keep it as-is\" neatly without repeating a verb.",
+      "example_ruby": "コートは[脱|ぬ]がないで、そのまま[座|すわ]ってください。",
+      "example_en": "Don't take off your coat — please just sit down as you are."
+    }
+  ],
+  "register_context": "〜まま works naturally in both polite and casual speech, and appears often in notices and instructions ([靴|くつ]のままでどうぞ / このままお[待|ま]ちください → note in everyday plain polite, このまま[待|ま]ってください). When leaving something unchanged intentionally, pair with にしておく (そのままにしておきます) or ままだ / ままです ([部屋|へや]はきれいなままです).",
+  "mistakes": [
+    {
+      "wrong_ruby": "テレビをつけるまま[寝|ね]てしまいました。",
+      "right_ruby": "テレビをつけたまま[寝|ね]てしまいました。",
+      "why": "Never attach まま to a verb's dictionary form. Use the plain た-form for an ongoing resulting state: つけたまま."
+    },
+    {
+      "wrong_ruby": "[靴|くつ]まま[部屋|へや]に[入|はい]らないでください。",
+      "right_ruby": "[靴|くつ]のまま[部屋|へや]に[入|はい]らないでください。",
+      "why": "Nouns always need の before まま: 靴のまま, never ×靴まま."
+    },
+    {
+      "wrong_ruby": "[部屋|へや]が[静|しず]かままです。",
+      "right_ruby": "[部屋|へや]が[静|しず]かなままです。",
+      "why": "な-adjectives must keep な before まま: 静かなまま, not ×静かまま."
+    },
+    {
+      "wrong_ruby": "[窓|まど]を[開|あ]けてまま[出|で]かけました。",
+      "right_ruby": "[窓|まど]を[開|あ]けたまま[出|で]かけました。",
+      "why": "まま attaches to the た-form (開けたまま), never to the て-form (×開けてまま)."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "Later (Unit 25): 〜まま vs 〜っぱなし",
+      "summary": "〜まま neutrally states that a condition stayed unchanged (good, neutral, or accidental). Later 〜っぱなし carries frustration that something was carelessly left on or undone.",
+      "ex_a_ruby": "コートを[着|き]たまま[話|はな]しました。",
+      "ex_a_en": "We talked with our coats still on (neutral).",
+      "ex_b_ruby": "ドアを[開|あ]けっぱなしにしないでください。",
+      "ex_b_en": "Please don't leave the door wide open (careless; Unit 25 · later)."
+    },
+    {
+      "other_slug": null,
+      "label": "そのまま / 〜たまま vs 〜ておく / 〜てある",
+      "summary": "まま keeps an existing condition untouched; ておく prepares or leaves something intentionally for later; てある reports a deliberate setup.",
+      "ex_a_ruby": "テーブルの[上|うえ]にそのまま[置|お]いてあります。",
+      "ex_a_en": "It has been left right there on the table as-is.",
+      "ex_b_ruby": "[窓|まど]を[開|あ]けておきます。",
+      "ex_b_en": "I'll open and leave the window open (on purpose for later)."
+    },
+    {
+      "other_slug": null,
+      "label": "〜ないまま vs 〜ないで",
+      "summary": "〜ないまま emphasizes remaining in the undone state; 〜ないで simply skips action X while doing action Y.",
+      "ex_a_ruby": "[朝|あさ]ご[飯|はん]を[食|た]べないまま[昼|ひる]まで[働|はたら]いた。",
+      "ex_a_en": "I worked until noon still having eaten no breakfast.",
+      "ex_b_ruby": "[朝|あさ]ご[飯|はん]を[食|た]べないで[来|き]た。",
+      "ex_b_en": "I came without eating breakfast."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "めがねをかけたまま[寝|ね]てしまいました。",
+      "english": "I fell asleep with my glasses still on.",
+      "note": "Vた + まま · accidental"
+    },
+    {
+      "ruby": "[日本|にほん]では、[靴|くつ]のまま[家|いえ]に[入|はい]りません。",
+      "english": "In Japan, people don't go inside a house with their shoes on.",
+      "note": "Noun + の + まま"
+    },
+    {
+      "ruby": "[昨日|きのう]は[宿題|しゅくだい]をしないまま[寝|ね]てしまった。",
+      "english": "Yesterday I fell asleep without having done my homework.",
+      "note": "Vない + まま"
+    },
+    {
+      "ruby": "このスープは[冷|つめ]たいまま[飲|の]んでもおいしいですよ。",
+      "english": "This soup is delicious even if you drink it cold as-is.",
+      "note": "い-adj + まま"
+    },
+    {
+      "ruby": "[十年|じゅうねん]たっても、この[町|まち]は[静|しず]かなままです。",
+      "english": "Even after ten years pass, this town remains quiet.",
+      "note": "な-adj + な + まま"
+    },
+    {
+      "ruby": "その[本|ほん]はテーブルの[上|うえ]にそのままにしておいてください。",
+      "english": "Please leave that book on the table just as it is.",
+      "note": "そのままにする"
+    },
+    {
+      "ruby": "[電気|でんき]をつけたまま[出|で]かけてしまった。",
+      "english": "I accidentally went out leaving the light on.",
+      "note": "Vた + まま"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "こんにちは。あっ、[靴|くつ]を[脱|ぬ]いだほうがいいですか。",
+      "english": "Hello. Oh, should I take off my shoes?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、ここはオフィスですから、[靴|くつ]のまま[入|はい]ってください。コートも[着|き]たままでいいですよ。",
+      "english": "No, this is an office, so please come in with your shoes on. You can keep your coat on too."
+    },
+    {
+      "speaker": "A",
+      "ruby": "ありがとうございます。この[傘|かさ]はどこに[置|お]きましょうか。",
+      "english": "Thank you. Where should I put this umbrella?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[開|ひら]いたままそこに[置|お]くと[危|あぶ]ないので、[閉|し]めてから[傘立|かさた]てに[入|い]れてください。",
+      "english": "If you put it there left open it's dangerous, so please close it and put it in the umbrella stand."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[電気|でんき]を（　）、[寝|ね]てしまいました。 (left the light on)",
+      "options": [
+        "つけるまま",
+        "つけたまま",
+        "つけてまま"
+      ],
+      "answer_idx": 1,
+      "why": "Leaving a resulting state unchanged uses Vた + まま: つけたまま, never dictionary form (×つける) or て-form (×つけて)."
+    },
+    {
+      "prompt": "[日本|にほん]では[靴|くつ]（　）[家|いえ]に[入|はい]ってはいけません。 (with shoes still on)",
+      "options": [
+        "のまま",
+        "まま",
+        "なまま"
+      ],
+      "answer_idx": 0,
+      "why": "Nouns link to まま with の: 靴のまま."
+    },
+    {
+      "prompt": "[今朝|けさ]は[時間|じかん]がなくて、[朝|あさ]ご[飯|はん]を（　）[出|で]かけました。 (left without having eaten · using まま)",
+      "options": [
+        "食べなかったまま",
+        "食べませんまま",
+        "食べないまま"
+      ],
+      "answer_idx": 2,
+      "why": "An undone state takes the plain non-past negative Vない + まま: 食べないまま (never past ×食べなかったまま or ×食べませんまま)."
+    },
+    {
+      "prompt": "この[公園|こうえん]は[昔|むかし]からずっと（　）です。 (has remained quiet)",
+      "options": [
+        "静かなまま",
+        "静かまま",
+        "静かのまま"
+      ],
+      "answer_idx": 0,
+      "why": "な-adjectives must keep な before まま: 静かなままです."
+    },
+    {
+      "prompt": "コートは[脱|ぬ]がないで、（　）[座|すわ]ってください。 (just as you are)",
+      "options": [
+        "あのまま",
+        "そのまま",
+        "どんなまま"
+      ],
+      "answer_idx": 1,
+      "why": "そのまま means \"just as you are / just as it is\" right now."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "noun-modifier",
+      "plain-past",
+      "plain-nonpast"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

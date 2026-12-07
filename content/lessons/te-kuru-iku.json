@@ -1,0 +1,242 @@
+{
+  "meaning": "〜てくる / 〜ていく · bring/take; go do & return / do & go; change up to now / into the future",
+  "gist": "Attach くる (toward the speaker / up to now) or いく (away from the speaker / into the future) to the verb て-form. Together they cover three everyday jobs: (1) direction in space ([持|も]ってくる bring vs [持|も]っていく take), (2) action sequence ([買|か]ってくる go buy & come back vs [食|た]べていく eat & then go), and (3) change over time ([寒|さむ]くなってきた got cold up to now vs [増|ふ]えていく will keep increasing from here).",
+  "formation": {
+    "columns": [
+      "Sense",
+      "〜てくる (toward / up to now)",
+      "〜ていく (away / into future)",
+      "Polite / Past"
+    ],
+    "rows": [
+      [
+        "Direction in space",
+        "[持|も]ってくる (bring) / [連|つ]れてくる",
+        "[持|も]っていく (take) / [連|つ]れていく",
+        "[持|も]ってきます / いきました"
+      ],
+      [
+        "Action sequence",
+        "[買|か]ってくる (go buy & come back)",
+        "[食|た]べていく (eat & then go)",
+        "[買|か]ってきた / [食|た]べていった"
+      ],
+      [
+        "Change over time",
+        "[寒|さむ]くなってきた (gotten cold)",
+        "[増|ふ]えていく (keep growing onward)",
+        "わかってきた / [頑張|がんば]っていく"
+      ],
+      [
+        "Negative forms",
+        "[持|も]ってこない (don't bring)",
+        "[持|も]っていかない (don't take)",
+        "きません / いきません"
+      ]
+    ],
+    "note": "Build the regular て-form (or で-form for む・ぶ・ぬ・ぐ) first, then add くる or いく in hiragana: [飲|の]んでくる, [買|か]っていく. Remember くる is irregular ([来|き]ます / [来|き]た / [来|こ]ない) and いく is godan ([行|い]きます / [行|い]った / [行|い]かない). Never attach くる/いく directly to the ます-stem (×[持|も]ちくる) or dictionary form (×[持|も]つくる)."
+  },
+  "explanation": "In Japanese, **〜てくる** and **〜ていく** track movement relative to the speaker's position in space or in time. **〜てくる** moves **toward** the speaker or **up to now**, while **〜ていく** moves **away** from the speaker or **from now onward**.\n\n**1. Physical direction (space):** Pair movement verbs with how something travels. [持|も]ってくる means \"bring (here)\" and [持|も]っていく means \"take (away from here)\"; [連|つ]れてくる means \"bring (a person/pet)\" and [連|つ]れていく means \"take (a person/pet).\" A person walking toward you is [歩|ある]いてくる; walking away is [歩|ある]いていく.\n\n**2. Action sequence:** Outside physical carrying, Vて + **くる** often means \"go somewhere, do X, and **come right back**\": ちょっとトイレに[行|い]ってきます (\"I'll go to the restroom and come right back\"), コーヒーを[買|か]ってきます (\"I'll go buy coffee and come back\"). By contrast, Vて + **いく** means \"do X first and **then go** on your way\": [朝|あさ]ご[飯|はん]を[食|た]べていきます (\"I'll eat breakfast before heading out\").\n\n**3. Change over time:** Put yourself at \"now\" on a timeline. **〜てくる / 〜てきた** shows a change emerging or developing up to the present moment ([最近|さいきん][寒|さむ]くなってきました = \"It has gotten cold lately\"; [雨|あめ]が[降|ふ]ってきました = \"It started raining\"). **〜ていく / 〜ていく** shows a trend continuing from now into the future (これからも[日本語|にほんご]を[勉強|べんきょう]していきます = \"I'll keep studying Japanese from now on\"; これから[暑|あつ]くなっていきます = \"It will keep getting hotter from here\").",
+  "senses": [
+    {
+      "label": "Physical direction — bring vs take (toward / away)",
+      "body": "〜てくる brings toward the speaker's place; 〜ていく takes away from here.",
+      "example_ruby": "[明日|あした]、[辞書|じしょ]を[持|も]ってきてください。 ／ [家|いえ]から[傘|かさ]を[持|も]っていきます。",
+      "example_en": "Please bring your dictionary tomorrow. / I'll take an umbrella from home."
+    },
+    {
+      "label": "Sequence — go do X and come back (〜てくる)",
+      "body": "Leave briefly to do something, then return to where you started.",
+      "example_ruby": "ちょっとスーパーで[牛乳|ぎゅうにゅう]を[買|か]ってきます。",
+      "example_en": "I'll run to the supermarket, buy some milk, and come right back."
+    },
+    {
+      "label": "Sequence — do X and then go (〜ていく)",
+      "body": "Finish an action here or on the way before going onward.",
+      "example_ruby": "[家|いえ]で[朝|あさ]ご[飯|はん]を[食|た]べていきます。",
+      "example_en": "I'll eat breakfast at home before I go."
+    },
+    {
+      "label": "Change up to now — 〜てくる / 〜てきた",
+      "body": "A change or state gradually approaches or emerges at the present moment.",
+      "example_ruby": "[最近|さいきん]、[朝|あさ]がだんだん[寒|さむ]くなってきました。",
+      "example_en": "Lately, mornings have been getting colder."
+    },
+    {
+      "label": "Change into the future — 〜ていく",
+      "body": "An ongoing effort or trend continues from now onward into the future.",
+      "example_ruby": "これからも[毎日|まいにち][日本語|にほんご]を[勉強|べんきょう]していきます。",
+      "example_en": "I will keep studying Japanese every day from now on."
+    }
+  ],
+  "register_context": "Polite speech uses 〜てきます / 〜てきました and 〜ていきます / 〜ていきました; casual speech uses 〜てくる / 〜てきた and 〜ていく / 〜ていった (often pronounced 〜てく in fast casual speech, as in [持|も]ってく, though write full ていく). In weather and change statements, [雨|あめ]が[降|ふ]ってきた (\"It's started raining\") always uses くる because the rain arrives into the speaker's scene.",
+  "mistakes": [
+    {
+      "wrong_ruby": "（[家|いえ]を[出|で]るとき）[雨|あめ]が[降|ふ]りそうだから、[傘|かさ]を[持|も]ってきます。",
+      "right_ruby": "（[家|いえ]を[出|で]るとき）[雨|あめ]が[降|ふ]りそうだから、[傘|かさ]を[持|も]っていきます。",
+      "why": "When carrying something away from where you currently are (leaving home), use 持っていく (take), not 持ってくる (bring here)."
+    },
+    {
+      "wrong_ruby": "[最近|さいきん]、だんだん[暖|あたた]かくなっていきます。",
+      "right_ruby": "[最近|さいきん]、だんだん[暖|あたた]かくなってきました。",
+      "why": "Change developing up to the present moment (with 最近) uses 〜てきた / 〜てきました, whereas 〜ていく looks ahead into the future."
+    },
+    {
+      "wrong_ruby": "ちょっとトイレに[行|い]っていきます。（Coming right back to the room.）",
+      "right_ruby": "ちょっとトイレに[行|い]ってきます。",
+      "why": "\"Go do X and come right back\" uses 〜てくる (行ってきます), not 〜ていく."
+    },
+    {
+      "wrong_ruby": "[明日|あした]、パソコンを[持|も]ちきてください。",
+      "right_ruby": "[明日|あした]、パソコンを[持|も]ってきてください。",
+      "why": "Always build the regular て-form (持つ → 持って) before adding くる or いく, never the ます-stem."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "〜てくる vs 〜ていく (physical direction: bring vs take)",
+      "summary": "くる moves toward the speaker's location (bring); いく moves away from the speaker's location (take).",
+      "ex_a_ruby": "[友達|ともだち]がケーキを[持|も]ってきてくれました。",
+      "ex_a_en": "My friend brought a cake over (toward me).",
+      "ex_b_ruby": "[友達|ともだち]の[家|いえ]へケーキを[持|も]っていきます。",
+      "ex_b_en": "I'll take a cake to my friend's house (away from here)."
+    },
+    {
+      "other_slug": null,
+      "label": "〜てくる vs 〜ていく (sequence: return vs onward)",
+      "summary": "Vて + くる means go do something and return here. Vて + いく means do something first and then go onward.",
+      "ex_a_ruby": "ちょっとコンビニでパンを[買|か]ってきます。",
+      "ex_a_en": "I'll go buy bread at the convenience store and come back.",
+      "ex_b_ruby": "[家|いえ]でパンを[食|た]べていきます。",
+      "ex_b_en": "I'll eat bread at home before I head out."
+    },
+    {
+      "other_slug": null,
+      "label": "〜てきた vs 〜ていく (timeline: up to now vs future)",
+      "summary": "〜てきた tracks change leading up to now; 〜ていく tracks change or action continuing from now into the future.",
+      "ex_a_ruby": "[日本語|にほんご]が[少|すこ]しずつわかってきました。",
+      "ex_a_en": "I've gradually come to understand Japanese (up to now).",
+      "ex_b_ruby": "これからも[漢字|かんじ]を[覚|おぼ]えていきます。",
+      "ex_b_en": "I will keep memorizing kanji from now on (into the future)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[明日|あした]、カメラを[持|も]ってきますか。",
+      "english": "Will you bring your camera tomorrow?",
+      "note": "bring here · direction"
+    },
+    {
+      "ruby": "[公園|こうえん]へ[犬|いぬ]を[連|つ]れていきます。",
+      "english": "I'm going to take my dog to the park.",
+      "note": "take someone/pet away"
+    },
+    {
+      "ruby": "ちょっと[手|て]を[洗|あら]ってきます。",
+      "english": "I'll go wash my hands and come right back.",
+      "note": "sequence · go & return"
+    },
+    {
+      "ruby": "[駅|えき]で[切符|きっぷ]を[買|か]っていきます。",
+      "english": "I'll buy a ticket at the station on my way.",
+      "note": "sequence · do & go onward"
+    },
+    {
+      "ruby": "あっ、[雨|あめ]が[降|ふ]ってきましたよ。",
+      "english": "Oh, it started raining!",
+      "note": "emerging change · ってきた"
+    },
+    {
+      "ruby": "[最近|さいきん]、[日本|にほん]の[生活|せいかつ]に[慣|な]れてきました。",
+      "english": "Lately, I've been getting used to life in Japan.",
+      "note": "change up to now"
+    },
+    {
+      "ruby": "これから[日本|にほん]の[人口|じんこう]は[減|へ]っていくでしょう。",
+      "english": "From now on, Japan's population will probably keep decreasing.",
+      "note": "trend into future"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[今日|きょう]は[寒|さむ]いですね。[朝|あさ]から[雪|ゆき]も[降|ふ]ってきましたよ。",
+      "english": "It's cold today, isn't it? It even started snowing this morning."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[本当|ほんとう]だ。これからもっと[寒|さむ]くなっていくでしょうね。",
+      "english": "You're right. It'll probably keep getting colder from here on."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうですね。あ、ちょっとコンビニで[温|あたた]かいお[茶|ちゃ]を[買|か]ってきますね。",
+      "english": "Yeah. Oh, I'll quickly go buy some hot tea at the convenience store and come right back."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ありがとう。じゃあ、[私|わたし]はここで[資料|しりょう]を[読|よ]んで[待|ま]っています。",
+      "english": "Thanks. Then I'll read the handouts and wait here."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "（[家|いえ]から[会社|かいしゃ]へ[出|で]かけるとき）[雨|あめ]が[降|ふ]りそうだから、[傘|かさ]を（　）。 (take it with me away from home)",
+      "options": [
+        "持ってきます",
+        "持っていきます",
+        "持ってあります"
+      ],
+      "answer_idx": 1,
+      "why": "Taking something away from your current location uses 持っていきます, while bringing toward here uses 持ってきます."
+    },
+    {
+      "prompt": "ちょっと[図書館|としょかん]で[本|ほん]を（　）。 (go borrow it and come right back)",
+      "options": [
+        "借りてきます",
+        "借りていきます",
+        "借りるきます"
+      ],
+      "answer_idx": 0,
+      "why": "\"Go do X and come back\" uses Vて + くる → 借りてきます."
+    },
+    {
+      "prompt": "[最近|さいきん]、[夜|よる]がだんだん[涼|すず]しく（　）。 (change up to now)",
+      "options": [
+        "なっていきます",
+        "なっていました",
+        "なってきました"
+      ],
+      "answer_idx": 2,
+      "why": "A gradual change leading up to now (with 最近) uses 〜てきました: 涼しくなってきました."
+    },
+    {
+      "prompt": "これからも[毎日|まいにち][日本語|にほんご]を[頑張|がんば]って（　）。 (continue into the future)",
+      "options": [
+        "勉強していきます",
+        "勉強してきます",
+        "勉強していきました"
+      ],
+      "answer_idx": 0,
+      "why": "Continuing an action from now into the future (これから) uses 〜ていきます."
+    },
+    {
+      "prompt": "おなかがすいているから、[家|いえ]で[朝|あさ]ご[飯|はん]を（　）。 (eat first and then leave)",
+      "options": [
+        "食べてきます",
+        "食べています",
+        "食べていきます"
+      ],
+      "answer_idx": 2,
+      "why": "\"Do X first and then go\" uses Vて + いく → 食べていきます."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-form"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

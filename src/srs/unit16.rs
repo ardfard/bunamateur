@@ -1,15 +1,23 @@
-//! Unit 16 Part 1 grading: 〜てしまう (and 〜ちゃう/〜じゃう), 自動詞・他動詞 pairs,
-//! 〜てある, and contrast 開いている vs 開けてある (`contrast-te-iru-te-aru`).
+//! Unit 16 grading:
+//! Part 1: 〜てしまう (and 〜ちゃう/〜じゃう), 自動詞・他動詞 pairs, 〜てある, `contrast-te-iru-te-aru`.
+//! Part 2: 〜ところだ, 〜たばかり, 〜てくる/〜ていく, 〜まま, 〜ないで, 複合動詞, `contrast-just-did`.
 //!
 //! Strictly gated on `is_unit16_slug(grammar_slug)` so Units 1–15 stay untouched.
 //! All string surgery uses `strip_prefix` / `strip_suffix` / `char_indices` / `chars`.
 
-/// Unit 16 Part 1 grammar slugs.
+/// All Unit 16 grammar slugs (Part 1 + Part 2).
 const UNIT16_SLUGS: &[&str] = &[
     "te-shimau",
     "jidoushi-tadoushi",
     "te-aru",
     "contrast-te-iru-te-aru",
+    "tokoro-da",
+    "ta-bakari",
+    "te-kuru-iku",
+    "mama",
+    "naide-without",
+    "fukugou-doushi",
+    "contrast-just-did",
 ];
 
 fn is_unit16_slug(slug: &str) -> bool {
@@ -90,6 +98,9 @@ fn has_doubled_desu_or_after_conflict(s: &str, after: &str) -> bool {
         || s.ends_with("ましたです")
         || s.ends_with("たです")
         || s.ends_with("だです")
+        || s.ends_with("だったです")
+        || s.ends_with("ですだ")
+        || s.ends_with("でしただ")
         || s.ends_with("うです")
         || s.ends_with("るです")
         || s.ends_with("しまわないです")
@@ -117,6 +128,7 @@ fn has_doubled_desu_or_after_conflict(s: &str, after: &str) -> bool {
             || s.ends_with("あった")
             || s.ends_with("いる")
             || s.ends_with("いた")
+            || s.ends_with('だ')
             || s.ends_with('た')
             || s.ends_with('う')
             || s.ends_with('る');
@@ -1894,6 +1906,1984 @@ fn try_contrast_te_iru_te_aru_near_miss(
 }
 
 // ---------------------------------------------------------------------------
+// 3. Unit 16 Part 2: tokoro-da / ta-bakari / contrast-just-did
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TokoroAspect {
+    Empty,
+    DictOrOther,
+    TeIru { contracted: bool },
+    Past,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct TokoroForm<'a> {
+    host: &'a str,
+    aspect: TokoroAspect,
+    polite: bool,
+    past: bool,
+    bare: bool,
+}
+
+fn classify_tokoro_host(host: &str) -> Option<TokoroAspect> {
+    if host.is_empty() {
+        return Some(TokoroAspect::Empty);
+    }
+    if host.ends_with('て')
+        || host.ends_with('で')
+        || host.ends_with('の')
+        || host.ends_with("ます")
+        || host.ends_with("ました")
+        || host.ends_with("ません")
+    {
+        return None;
+    }
+    if host.ends_with("ている") || host.ends_with("でいる") {
+        return Some(TokoroAspect::TeIru { contracted: false });
+    }
+    if host.ends_with("てる") || host.ends_with("でる") {
+        return Some(TokoroAspect::TeIru { contracted: true });
+    }
+    if is_bad_unit16_past_stem(host) {
+        return None;
+    }
+    if host.ends_with('た') || host.ends_with('だ') {
+        return Some(TokoroAspect::Past);
+    }
+    if matches!(
+        host.chars().next_back(),
+        Some('う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'る')
+    ) {
+        return Some(TokoroAspect::DictOrOther);
+    }
+    None
+}
+
+fn parse_tokoro_form(s: &str) -> Option<TokoroForm<'_>> {
+    for (tail, polite, past, bare) in [
+        ("ところでした", true, true, false),
+        ("ところだった", false, true, false),
+        ("ところです", true, false, false),
+        ("ところだ", false, false, false),
+        ("ところ", false, false, true),
+    ] {
+        if let Some(host) = s.strip_suffix(tail) {
+            let aspect = classify_tokoro_host(host)?;
+            return Some(TokoroForm {
+                host,
+                aspect,
+                polite,
+                past,
+                bare,
+            });
+        }
+    }
+    None
+}
+
+fn is_bad_unit16_past_stem(host: &str) -> bool {
+    if host.ends_with("んた") || host.ends_with("っだ") || host.ends_with("かった") {
+        // Note: 買った / 勝った end in った, whereas 高かった / よかった end in かった.
+        if host.ends_with("かった") && host != "かった" {
+            return true;
+        }
+        if host.ends_with("んた") || host.ends_with("っだ") {
+            return true;
+        }
+    }
+    host.ends_with("来った")
+        || host.ends_with("きった")
+        || host.ends_with("始めった")
+        || host.ends_with("はじめった")
+        || host.ends_with("食べった")
+        || host.ends_with("たべった")
+        || host.ends_with("見った")
+        || host.ends_with("寝った")
+        || host.ends_with("書った")
+        || host.ends_with("貼いた")
+        || host.ends_with("なかった")
+}
+
+fn is_i_or_e_row_masu_stem_char(c: char) -> bool {
+    matches!(
+        c,
+        'い' | 'き'
+            | 'ぎ'
+            | 'し'
+            | 'じ'
+            | 'ち'
+            | 'に'
+            | 'ひ'
+            | 'び'
+            | 'み'
+            | 'り'
+            | 'え'
+            | 'け'
+            | 'げ'
+            | 'せ'
+            | 'ぜ'
+            | 'ね'
+            | 'へ'
+            | 'べ'
+            | 'め'
+            | 'れ'
+    )
+}
+
+fn tokoro_host_matches(in_host: &str, t_host: &str) -> bool {
+    if in_host == t_host {
+        return true;
+    }
+    // Match 書いている ↔ 書いてる / かいている ↔ かいてる.
+    let norm_contracted = |h: &str| {
+        if let Some(p) = h.strip_suffix("てる") {
+            format!("{p}ている")
+        } else if let Some(p) = h.strip_suffix("でる") {
+            format!("{p}でいる")
+        } else {
+            h.to_string()
+        }
+    };
+    norm_contracted(in_host) == norm_contracted(t_host)
+}
+
+fn is_tokoro_da_structural_error(
+    s: &str,
+    targets: &[String],
+    before: &str,
+    after: &str,
+    assembled: &str,
+) -> bool {
+    if has_doubled_desu_or_after_conflict(s, after) {
+        return true;
+    }
+    if s.starts_with("のところ")
+        || s.contains("ますところ")
+        || s.contains("ましたところ")
+        || s.contains("ませんところ")
+        || s.contains("ところな")
+        || s.contains("ところの")
+        || s.contains("ところだです")
+        || s.contains("ところだったです")
+        || s.contains("ところですだ")
+        || s.contains("ところたです")
+    {
+        return true;
+    }
+    if let Some(idx) = assembled.find("ところ") {
+        let host = &assembled[..idx];
+        if host.ends_with('て')
+            || host.ends_with('で')
+            || host.ends_with('の')
+            || host.ends_with("ます")
+            || host.ends_with("ました")
+            || host.ends_with("ません")
+            || is_bad_unit16_past_stem(host)
+        {
+            return true;
+        }
+        // Reject Verb-ますstem + ところ (e.g. 食べところ / 書きところ / 終わりところ),
+        // keeping V-ている / V-てる / V-た / V-dict valid.
+        if !host.ends_with("ている")
+            && !host.ends_with("でいる")
+            && host
+                .chars()
+                .next_back()
+                .is_some_and(is_i_or_e_row_masu_stem_char)
+            && !(host == "い" || host.ends_with("いい"))
+        {
+            return true;
+        }
+    }
+    // Check ばかり errors when learner tries ばかり on a tokoro-da card.
+    if s.contains("ばかり") || s.contains("ばっかり") {
+        if s.contains("ばかりな")
+            || s.contains("ばっかりな")
+            || s.contains("ばかりだです")
+            || is_ta_bakari_bad_host(assembled)
+        {
+            return true;
+        }
+        if !before.is_empty()
+            && !before.ends_with('た')
+            && !before.ends_with('だ')
+            && parse_bakari_form(s).is_some_and(|b| b.host.is_empty())
+        {
+            return true;
+        }
+    }
+    let _ = targets;
+    false
+}
+
+#[derive(Debug, Clone, Copy)]
+struct BakariForm<'a> {
+    host: &'a str,
+    emphatic: bool, // ばっかり
+    polite: bool,
+    past: bool,
+    bare: bool,
+    noni: bool,
+}
+
+fn parse_bakari_form(s: &str) -> Option<BakariForm<'_>> {
+    for (tail, emphatic, polite, past, bare, noni) in [
+        ("ばかりなのに", false, false, false, false, true),
+        ("ばっかりなのに", true, false, false, false, true),
+        ("ばかりでした", false, true, true, false, false),
+        ("ばかりだった", false, false, true, false, false),
+        ("ばかりです", false, true, false, false, false),
+        ("ばかりだ", false, false, false, false, false),
+        ("ばかり", false, false, false, true, false),
+        ("ばっかりでした", true, true, true, false, false),
+        ("ばっかりだった", true, false, true, false, false),
+        ("ばっかりです", true, true, false, false, false),
+        ("ばっかりだ", true, false, false, false, false),
+        ("ばっかり", true, false, false, true, false),
+    ] {
+        if let Some(host) = s.strip_suffix(tail) {
+            return Some(BakariForm {
+                host,
+                emphatic,
+                polite,
+                past,
+                bare,
+                noni,
+            });
+        }
+    }
+    None
+}
+
+fn is_ta_bakari_bad_host(assembled: &str) -> bool {
+    let idx = assembled
+        .find("ばかり")
+        .or_else(|| assembled.find("ばっかり"));
+    let Some(idx) = idx else {
+        return false;
+    };
+    let host = &assembled[..idx];
+    if host.is_empty() {
+        return false;
+    }
+    if !(host.ends_with('た') || host.ends_with('だ')) {
+        return true;
+    }
+    is_bad_unit16_past_stem(host) || host.ends_with("ていた") || host.ends_with("でいた")
+}
+
+fn is_ta_bakari_structural_error(
+    s: &str,
+    targets: &[String],
+    before: &str,
+    after: &str,
+    assembled: &str,
+) -> bool {
+    if has_doubled_desu_or_after_conflict(s, after) {
+        return true;
+    }
+    if s == "だけ" || s.ends_with("だけ") {
+        return true;
+    }
+    if s.contains("ばかりだです")
+        || s.contains("ばっかりだです")
+        || s.contains("ばかりですです")
+        || s.contains("ばかりのの")
+        || s.contains("ばかりだの")
+        || s.contains("ばかりですの")
+    {
+        return true;
+    }
+    for bad_na in ["ばかりな", "ばっかりな"] {
+        if let Some(pos) = s.find(bad_na) {
+            let tail = &s[pos + bad_na.len()..];
+            if !(tail.starts_with("のに")
+                || tail.starts_with("ので")
+                || tail.starts_with("んだ")
+                || tail.starts_with("んです")
+                || tail == "の")
+            {
+                return true;
+            }
+        }
+    }
+    if (after.starts_with('の') || after.starts_with("なので"))
+        && (s.ends_with('な')
+            || s.ends_with('の')
+            || s.ends_with('だ')
+            || s.ends_with("です")
+            || s.ends_with("だった")
+            || s.ends_with("でした")
+            || s.ends_with("なので")
+            || s.ends_with("なのに"))
+    {
+        return true;
+    }
+    if after.starts_with('、')
+        && targets.iter().all(|t| t.ends_with("のに"))
+        && (s.ends_with("ののに")
+            || s.ends_with("だのに")
+            || s.ends_with("ですのに")
+            || s == "ばかりのに"
+            || s == "ばっかりのに")
+    {
+        return true;
+    }
+    if s.contains("ところ") {
+        return is_tokoro_da_structural_error(s, targets, before, after, assembled);
+    }
+    is_ta_bakari_bad_host(assembled)
+}
+
+fn try_tokoro_da_near_miss(
+    s: &str,
+    targets: &[String],
+    before: &str,
+    after: &str,
+) -> Option<(String, &'static str)> {
+    let sentence_end = after.is_empty() || after.starts_with('。');
+    // ばかりだ / ばかりです on a たところ card (only when grammatical after jp_before + before jp_after).
+    if sentence_end && let Some(bf) = parse_bakari_form(s) {
+        let target_past = targets
+            .iter()
+            .filter_map(|t| parse_tokoro_form(t))
+            .any(|tf| {
+                tf.aspect == TokoroAspect::Past
+                    || (tf.aspect == TokoroAspect::Empty && before.ends_with('た'))
+            });
+        if target_past && !bf.noni && !bf.bare {
+            let host_ok = if bf.host.is_empty() {
+                before.ends_with('た') || before.ends_with('だ')
+            } else {
+                !is_bad_unit16_past_stem(bf.host)
+                    && (bf.host.ends_with('た') || bf.host.ends_with('だ'))
+                    && targets
+                        .iter()
+                        .filter_map(|t| parse_tokoro_form(t))
+                        .any(|tf| tf.host == bf.host)
+            };
+            if host_ok {
+                return Some((
+                    "Close! 〜たばかり means it feels recent to you; 〜たところ emphasizes literally moments ago.".into(),
+                    "synonym",
+                ));
+            }
+        }
+        return None;
+    }
+
+    let in_form = parse_tokoro_form(s)?;
+    let target_forms: Vec<TokoroForm<'_>> = targets
+        .iter()
+        .filter_map(|t| parse_tokoro_form(t))
+        .filter(|tf| tokoro_host_matches(in_form.host, tf.host))
+        .collect();
+    if target_forms.is_empty() {
+        // Also check same-verb aspect swap (e.g. 書いたところです on 書いているところです).
+        if let Some(in_verb) = in_form
+            .host
+            .strip_suffix("ている")
+            .or_else(|| in_form.host.strip_suffix("てる"))
+            .or_else(|| in_form.host.strip_suffix("た"))
+            && targets
+                .iter()
+                .filter_map(|t| parse_tokoro_form(t))
+                .any(|tf| {
+                    tf.host.starts_with(in_verb) || in_verb == "書い" && tf.host.starts_with("書い")
+                })
+        {
+            return Some((
+                "Almost! Check the verb aspect before ところ: dictionary = about to, 〜ている = right in the middle of, 〜た = just finished.".into(),
+                "synonym",
+            ));
+        }
+        return None;
+    }
+    if in_form.bare && target_forms.iter().all(|tf| !tf.bare) {
+        return Some((
+            "Almost! Complete the expression with 〜だ (plain) or 〜です (polite).".into(),
+            "register",
+        ));
+    }
+    if target_forms.iter().all(|tf| tf.past != in_form.past) {
+        return Some(tense_msg(!in_form.past));
+    }
+    if matches!(in_form.aspect, TokoroAspect::TeIru { contracted: true })
+        && target_forms
+            .iter()
+            .all(|tf| tf.aspect == TokoroAspect::TeIru { contracted: false })
+    {
+        return Some((
+            "Almost! 〜てる drops い in casual speech — write out 〜ている.".into(),
+            "register",
+        ));
+    }
+    if target_forms.iter().all(|tf| tf.polite != in_form.polite) {
+        return Some(register_msg(in_form.polite));
+    }
+    None
+}
+
+fn try_ta_bakari_near_miss(
+    s: &str,
+    targets: &[String],
+    before: &str,
+    after: &str,
+) -> Option<(String, &'static str)> {
+    let sentence_end = after.is_empty() || after.starts_with('。');
+    if sentence_end && let Some(tf) = parse_tokoro_form(s) {
+        let host_ok = if tf.host.is_empty() {
+            before.ends_with('た') || before.ends_with('だ')
+        } else {
+            tf.aspect == TokoroAspect::Past
+                && targets
+                    .iter()
+                    .filter_map(|t| parse_bakari_form(t))
+                    .any(|bf| bf.host == tf.host)
+        };
+        if host_ok && !tf.bare {
+            return Some((
+                "Close! 〜たところ means literally seconds/minutes ago; 〜たばかり expresses subjective recency (even days, weeks, or months ago).".into(),
+                "synonym",
+            ));
+        }
+        return None;
+    }
+
+    let in_form = parse_bakari_form(s)?;
+    let target_forms: Vec<BakariForm<'_>> = targets
+        .iter()
+        .filter_map(|t| parse_bakari_form(t))
+        .filter(|tf| tf.host == in_form.host && tf.noni == in_form.noni)
+        .collect();
+    if target_forms.is_empty() {
+        return None;
+    }
+    if in_form.emphatic && target_forms.iter().all(|tf| !tf.emphatic) {
+        return Some((
+            "Almost! 〜ばっかり is the casual emphatic variant of 〜ばかり.".into(),
+            "register",
+        ));
+    }
+    if in_form.bare && target_forms.iter().all(|tf| !tf.bare) {
+        return Some((
+            "Almost! Complete the predicate with 〜だ (plain) or 〜です (polite).".into(),
+            "register",
+        ));
+    }
+    if !in_form.bare && target_forms.iter().all(|tf| tf.bare) && sentence_end {
+        return None;
+    }
+    if target_forms.iter().all(|tf| tf.past != in_form.past) {
+        return Some(tense_msg(!in_form.past));
+    }
+    if target_forms.iter().all(|tf| tf.polite != in_form.polite) {
+        return Some(register_msg(in_form.polite));
+    }
+    None
+}
+
+fn is_contrast_just_did_structural_error(
+    s: &str,
+    targets: &[String],
+    before: &str,
+    after: &str,
+    assembled: &str,
+) -> bool {
+    is_tokoro_da_structural_error(s, targets, before, after, assembled)
+        || is_ta_bakari_structural_error(s, targets, before, after, assembled)
+}
+
+fn try_contrast_just_did_near_miss(
+    s: &str,
+    targets: &[String],
+    before: &str,
+    after: &str,
+) -> Option<(String, &'static str)> {
+    let sentence_end = after.is_empty() || after.starts_with('。');
+    if !sentence_end {
+        return None;
+    }
+    let wants_tokoro = targets.iter().any(|t| parse_tokoro_form(t).is_some());
+    let wants_bakari = targets.iter().any(|t| parse_bakari_form(t).is_some());
+
+    if wants_tokoro && let Some(bf) = parse_bakari_form(s) {
+        let host_ok = bf.host.is_empty() && (before.ends_with('た') || before.ends_with('だ'));
+        if host_ok && !bf.bare && !bf.noni {
+            return Some((
+                "Close! 〜たばかりだ expresses subjective recency (even days/weeks ago); 〜たところだ emphasizes literally moments ago.".into(),
+                "synonym",
+            ));
+        }
+        return None;
+    }
+    if wants_bakari && let Some(tf) = parse_tokoro_form(s) {
+        let host_ok = tf.host.is_empty() && (before.ends_with('た') || before.ends_with('だ'));
+        if host_ok && !tf.bare {
+            return Some((
+                "Close! 〜たところだ means literally seconds/minutes ago; 〜たばかりだ expresses subjective recency (even days/weeks/months ago).".into(),
+                "synonym",
+            ));
+        }
+        return None;
+    }
+    if wants_tokoro {
+        return try_tokoro_da_near_miss(s, targets, before, after);
+    }
+    if wants_bakari {
+        return try_ta_bakari_near_miss(s, targets, before, after);
+    }
+    None
+}
+
+// ---------------------------------------------------------------------------
+// 4. 〜てくる / 〜ていく (`te-kuru-iku`)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TeDir {
+    Kuru,
+    Iku,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct TeKuruIkuForm<'a> {
+    host: &'a str,
+    takes_de: bool,
+    dir: TeDir,
+    polite: bool,
+    past: bool,
+    neg: bool,
+    contracted: bool,
+}
+
+const TE_KURU_IKU_TAILS: &[(&str, TeDir, bool, bool, bool, bool)] = &[
+    ("いきませんでした", TeDir::Iku, true, true, true, false),
+    ("行きませんでした", TeDir::Iku, true, true, true, false),
+    ("きませんでした", TeDir::Kuru, true, true, true, false),
+    ("来ませんでした", TeDir::Kuru, true, true, true, false),
+    ("いかなかった", TeDir::Iku, false, true, true, false),
+    ("行かなかった", TeDir::Iku, false, true, true, false),
+    ("こなかった", TeDir::Kuru, false, true, true, false),
+    ("来なかった", TeDir::Kuru, false, true, true, false),
+    ("いきません", TeDir::Iku, true, false, true, false),
+    ("行きません", TeDir::Iku, true, false, true, false),
+    ("いきました", TeDir::Iku, true, true, false, false),
+    ("行きました", TeDir::Iku, true, true, false, false),
+    ("きません", TeDir::Kuru, true, false, true, false),
+    ("来ません", TeDir::Kuru, true, false, true, false),
+    ("きました", TeDir::Kuru, true, true, false, false),
+    ("来ました", TeDir::Kuru, true, true, false, false),
+    ("いきます", TeDir::Iku, true, false, false, false),
+    ("行きます", TeDir::Iku, true, false, false, false),
+    ("いかない", TeDir::Iku, false, false, true, false),
+    ("行かない", TeDir::Iku, false, false, true, false),
+    ("きます", TeDir::Kuru, true, false, false, false),
+    ("来ます", TeDir::Kuru, true, false, false, false),
+    ("こない", TeDir::Kuru, false, false, true, false),
+    ("来ない", TeDir::Kuru, false, false, true, false),
+    ("いった", TeDir::Iku, false, true, false, false),
+    ("行った", TeDir::Iku, false, true, false, false),
+    ("きた", TeDir::Kuru, false, true, false, false),
+    ("来た", TeDir::Kuru, false, true, false, false),
+    ("いく", TeDir::Iku, false, false, false, false),
+    ("行く", TeDir::Iku, false, false, false, false),
+    ("くる", TeDir::Kuru, false, false, false, false),
+    ("来る", TeDir::Kuru, false, false, false, false),
+    ("った", TeDir::Iku, false, true, false, true),
+    ("く", TeDir::Iku, false, false, false, true),
+];
+
+fn parse_te_kuru_iku_form(s: &str) -> Option<TeKuruIkuForm<'_>> {
+    for &(tail, dir, polite, past, neg, contracted) in TE_KURU_IKU_TAILS {
+        if let Some(before_tail) = s.strip_suffix(tail) {
+            if let Some(host) = before_tail.strip_suffix('て') {
+                return Some(TeKuruIkuForm {
+                    host,
+                    takes_de: false,
+                    dir,
+                    polite,
+                    past,
+                    neg,
+                    contracted,
+                });
+            }
+            if let Some(host) = before_tail.strip_suffix('で') {
+                return Some(TeKuruIkuForm {
+                    host,
+                    takes_de: true,
+                    dir,
+                    polite,
+                    past,
+                    neg,
+                    contracted,
+                });
+            }
+        }
+    }
+    None
+}
+
+fn te_kuru_iku_host_key(host: &str) -> &str {
+    match host {
+        "持っ" => "もっ",
+        "届け" => "とどけ",
+        "寒くなっ" => "さむくなっ",
+        "混ん" => "こん",
+        _ => host,
+    }
+}
+
+fn is_te_kuru_iku_structural_error(s: &str, targets: &[String], before: &str, after: &str) -> bool {
+    if has_doubled_desu_or_after_conflict(s, after) {
+        return true;
+    }
+    if s.contains("ますます")
+        || s.contains("ましたます")
+        || s.contains("きたた")
+        || s.contains("ったた")
+        || s.contains("くにな")
+        || s.contains("んて")
+        || s.contains("っで")
+        || s.contains("っじゃ")
+        || s.contains("てて")
+        || s.contains("でて")
+        || s.contains("きった")
+        || s.contains("来った")
+        || s.contains("いきた")
+        || s.contains("行きた")
+        || s.contains("いいた")
+    {
+        return true;
+    }
+    let target_needs_te = before.ends_with('っ') && targets.iter().any(|t| t.starts_with('て'));
+    if target_needs_te && !s.starts_with('て') {
+        return true;
+    }
+    let target_needs_de = before.ends_with('ん') && targets.iter().any(|t| t.starts_with('で'));
+    if target_needs_de && !s.starts_with('で') {
+        return true;
+    }
+    for bad_te in [
+        "持ちて",
+        "もちて",
+        "持て",
+        "もて",
+        "読みて",
+        "飲みて",
+        "買いて",
+        "取りて",
+        "待ちて",
+        "走りて",
+        "書きて",
+        "聞きて",
+        "混みて",
+        "こみて",
+        "なりて",
+    ] {
+        if s.contains(bad_te) {
+            return true;
+        }
+    }
+    // Check missing て / で before くる / いく inside `s` (longest tail wins!).
+    if let Some(&(tail, _, _, _, _, contracted)) = TE_KURU_IKU_TAILS
+        .iter()
+        .find(|&&(tail, _, _, _, _, _)| s.ends_with(tail))
+        && !contracted
+        && let Some(prefix) = s.strip_suffix(tail)
+    {
+        if prefix.is_empty() && !target_needs_te && !target_needs_de {
+            // Missing verb+て/で on full-form cards (e.g. 明日お菓子を【きます】).
+            return true;
+        }
+        if !prefix.is_empty() && !prefix.ends_with('て') && !prefix.ends_with('で') {
+            // Missing て/で between host and くる/いく (×持ちくる, ×寒くなりきた, ×増えいく).
+            return true;
+        }
+    }
+    // Check host voicing / stem mismatch against card targets (catches ×寒くなてきた / ×混できます).
+    if let Some(in_f) = parse_te_kuru_iku_form(s) {
+        let target_forms: Vec<TeKuruIkuForm<'_>> = targets
+            .iter()
+            .filter_map(|t| parse_te_kuru_iku_form(t))
+            .collect();
+        if !target_forms.is_empty()
+            && !target_forms.iter().any(|tf| {
+                te_kuru_iku_host_key(tf.host) == te_kuru_iku_host_key(in_f.host)
+                    && tf.takes_de == in_f.takes_de
+            })
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn try_te_kuru_iku_near_miss(
+    s: &str,
+    targets: &[String],
+    _before: &str,
+    _after: &str,
+) -> Option<(String, &'static str)> {
+    let in_f = parse_te_kuru_iku_form(s)?;
+    let in_key = te_kuru_iku_host_key(in_f.host);
+    let matching_host: Vec<TeKuruIkuForm<'_>> = targets
+        .iter()
+        .filter_map(|t| parse_te_kuru_iku_form(t))
+        .filter(|tf| te_kuru_iku_host_key(tf.host) == in_key && tf.takes_de == in_f.takes_de)
+        .collect();
+    if matching_host.is_empty() {
+        return None;
+    }
+    if matching_host.iter().all(|tf| tf.dir != in_f.dir) {
+        return Some((
+            "Almost! 〜てくる brings the action/change toward here or up to now; 〜ていく moves away or onward into the future.".into(),
+            "synonym",
+        ));
+    }
+    let same_dir: Vec<TeKuruIkuForm<'_>> = matching_host
+        .into_iter()
+        .filter(|tf| tf.dir == in_f.dir)
+        .collect();
+    if same_dir.iter().all(|tf| tf.neg != in_f.neg) {
+        return Some(polarity_msg(!in_f.neg));
+    }
+    if same_dir.iter().all(|tf| tf.past != in_f.past) {
+        return Some(tense_msg(!in_f.past));
+    }
+    if in_f.contracted && same_dir.iter().all(|tf| !tf.contracted) {
+        return Some((
+            "Almost! 〜てく / 〜てった is a casual spoken contraction — write out 〜ていく / 〜ていった.".into(),
+            "register",
+        ));
+    }
+    if same_dir.iter().all(|tf| tf.polite != in_f.polite) {
+        return Some(register_msg(in_f.polite));
+    }
+    None
+}
+
+// ---------------------------------------------------------------------------
+// 5. 〜まま (`mama`)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy)]
+struct MamaForm<'a> {
+    host: &'a str,
+    polite: bool,
+    past: bool,
+    bare: bool,
+    adverbial_suffix: bool, // ままで / ままに
+}
+
+fn parse_mama_form(s: &str) -> Option<MamaForm<'_>> {
+    for (tail, polite, past, bare, adv) in [
+        ("ままでした", true, true, false, false),
+        ("ままだった", false, true, false, false),
+        ("ままです", true, false, false, false),
+        ("ままだ", false, false, false, false),
+        ("ままで", false, false, false, true),
+        ("ままに", false, false, false, true),
+        ("まま", false, false, true, false),
+    ] {
+        if let Some(host) = s.strip_suffix(tail) {
+            return Some(MamaForm {
+                host,
+                polite,
+                past,
+                bare,
+                adverbial_suffix: adv,
+            });
+        }
+    }
+    None
+}
+
+fn is_mama_bad_host(host: &str) -> bool {
+    if host.is_empty() {
+        return false;
+    }
+    if matches!(host, "その" | "この" | "あの" | "どの") {
+        return false;
+    }
+    let Some(last) = host.chars().next_back() else {
+        return false;
+    };
+    if !matches!(last, 'た' | 'だ' | 'い' | 'の' | 'な') {
+        return true;
+    }
+    if last == 'だ' && !host.ends_with("んだ") && !host.ends_with("いだ") {
+        return true;
+    }
+    if last == 'い'
+        && [
+            "きれい",
+            "綺麗",
+            "きらい",
+            "嫌い",
+            "ゆうめい",
+            "有名",
+            "とくい",
+            "得意",
+        ]
+        .iter()
+        .any(|na| host.ends_with(na))
+    {
+        return true;
+    }
+    if last == 'の'
+        && let Some(before_no) = host.strip_suffix('の')
+        && before_no
+            .chars()
+            .next_back()
+            .is_some_and(|c| matches!(c, 'る' | 'た' | 'て' | 'で'))
+    {
+        return true;
+    }
+    if last == 'な'
+        && let Some(before_na) = host.strip_suffix('な')
+        && before_na
+            .chars()
+            .next_back()
+            .is_some_and(|c| matches!(c, 'る' | 'た' | 'て' | 'で'))
+    {
+        return true;
+    }
+    false
+}
+
+fn is_mama_structural_error(
+    s: &str,
+    targets: &[String],
+    before: &str,
+    after: &str,
+    assembled: &str,
+) -> bool {
+    if has_doubled_desu_or_after_conflict(s, after) {
+        return true;
+    }
+    if s.contains("だまま")
+        || s.contains("ままな")
+        || s.contains("ままだです")
+        || s.contains("ままですです")
+    {
+        return true;
+    }
+    // Missing な after な-adj (e.g. きれい + 【まま】 + です).
+    if targets.iter().all(|t| t.starts_with("なまま")) && (s == "まま" || s.starts_with("まま"))
+    {
+        return true;
+    }
+    // Predicate copula before a following verb clause (e.g. 電気をつけた【ままだ】寝てしまいました).
+    let sentence_end = after.is_empty() || after.starts_with('。');
+    if !sentence_end
+        && !after.starts_with("です")
+        && (s.ends_with("だ")
+            || s.ends_with("です")
+            || s.ends_with("だった")
+            || s.ends_with("でした"))
+    {
+        return true;
+    }
+    if !before.ends_with('な')
+        && !before.ends_with('の')
+        && let Some(idx) = assembled.find("まま")
+    {
+        let host = &assembled[..idx];
+        if is_mama_bad_host(host) {
+            return true;
+        }
+    } else if let Some(idx) = assembled.find("まま") {
+        let host = &assembled[..idx];
+        if is_mama_bad_host(host) {
+            return true;
+        }
+    }
+    false
+}
+
+fn try_mama_near_miss(
+    s: &str,
+    targets: &[String],
+    _before: &str,
+    after: &str,
+) -> Option<(String, &'static str)> {
+    let in_f = parse_mama_form(s)?;
+    let target_forms: Vec<MamaForm<'_>> = targets
+        .iter()
+        .filter_map(|t| parse_mama_form(t))
+        .filter(|tf| tf.host == in_f.host)
+        .collect();
+    if target_forms.is_empty() {
+        return None;
+    }
+    let sentence_end = after.is_empty() || after.starts_with('。');
+    if !sentence_end {
+        if !after.starts_with("です") && in_f.adverbial_suffix {
+            return Some((
+                "Almost! 〜まま already links directly here — you don't need extra で / に (though 〜まま(で/に) is also heard).".into(),
+                "grammar",
+            ));
+        }
+        return None;
+    }
+    if in_f.adverbial_suffix {
+        return None;
+    }
+    if target_forms.iter().all(|tf| tf.past != in_f.past) {
+        return Some(tense_msg(!in_f.past));
+    }
+    if in_f.bare && target_forms.iter().all(|tf| !tf.bare) {
+        return Some((
+            "Almost! Complete the sentence with 〜だ (plain) or 〜です (polite).".into(),
+            "register",
+        ));
+    }
+    if target_forms.iter().all(|tf| tf.polite != in_f.polite) {
+        return Some(register_msg(in_f.polite));
+    }
+    None
+}
+
+// ---------------------------------------------------------------------------
+// 6. 〜ないで (without doing: `naide-without`)
+// ---------------------------------------------------------------------------
+
+fn is_naide_without_structural_error(s: &str, targets: &[String], after: &str) -> bool {
+    if has_doubled_desu_or_after_conflict(s, after) {
+        return true;
+    }
+    if s.ends_with("なくで")
+        || s.ends_with("ないて")
+        || s.contains("ないでなく")
+        || s.ends_with("ないでください")
+        || s.ends_with("ないでです")
+        || s.ends_with("ないです")
+        || s == "しずに"
+        || s.ends_with("しずに")
+        || s.starts_with("きない")
+        || s.starts_with("きなく")
+        || s == "きずに"
+    {
+        return true;
+    }
+    for bad in [
+        "使あないで",
+        "買あないで",
+        "洗あないで",
+        "笑あないで",
+        "持ちないで",
+        "もちないで",
+        "休みないで",
+        "やすみないで",
+        "使いないで",
+        "つかいないで",
+        "食べるないで",
+        "使うないで",
+        "持つないで",
+        "休むないで",
+        "するないで",
+        "来るないで",
+        "食べらないで",
+    ] {
+        if s == bad || s.ends_with(bad) {
+            return true;
+        }
+    }
+    if let Some(in_stem) = s
+        .strip_suffix("ないで")
+        .or_else(|| s.strip_suffix("なくて"))
+        .or_else(|| s.strip_suffix("ずに"))
+    {
+        let is_zuni = s.ends_with("ずに");
+        let target_stems: Vec<&str> = targets
+            .iter()
+            .filter_map(|t| t.strip_suffix("ないで"))
+            .collect();
+        if !target_stems.is_empty() {
+            let matches = if is_zuni {
+                target_stems.iter().any(|ts| {
+                    if *ts == "し" {
+                        in_stem == "せ"
+                    } else {
+                        in_stem == *ts
+                    }
+                })
+            } else {
+                target_stems.contains(&in_stem)
+            };
+            if !matches {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn try_naide_without_near_miss(
+    s: &str,
+    targets: &[String],
+    _before: &str,
+    _after: &str,
+) -> Option<(String, &'static str)> {
+    let target_stems: Vec<&str> = targets
+        .iter()
+        .filter_map(|t| t.strip_suffix("ないで"))
+        .collect();
+    if target_stems.is_empty() {
+        return None;
+    }
+    if let Some(in_stem) = s.strip_suffix("ずに") {
+        let host_ok = target_stems.iter().any(|ts| {
+            if *ts == "し" {
+                in_stem == "せ"
+            } else {
+                in_stem == *ts
+            }
+        });
+        if host_ok {
+            return Some((
+                "Almost! 〜ずに is the formal/written equivalent of 〜ないで; this card expects spoken 〜ないで.".into(),
+                "register",
+            ));
+        }
+        return None;
+    }
+    if let Some(in_stem) = s.strip_suffix("なくて")
+        && target_stems.contains(&in_stem)
+    {
+        return Some((
+            "Almost! 〜なくて expresses a reason or sequence ('because not ~'); this card needs 〜ないで ('without doing ~').".into(),
+            "synonym",
+        ));
+    }
+    None
+}
+
+// ---------------------------------------------------------------------------
+// 7. 複合動詞 (`fukugou-doushi`)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum FukugouV2 {
+    Hajimeru,
+    Owaru,
+    Tsuzukeru,
+    Dasu,
+    Au,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct FukugouForm<'a> {
+    v1: &'a str,
+    v2: FukugouV2,
+    polite: bool,
+    past: bool,
+    ongoing: bool,
+    contracted: bool,
+    neg: bool,
+}
+
+const FUKUGOU_V2_ENDINGS: &[(&str, FukugouV2, bool, bool, bool, bool, bool)] = &[
+    // (suffix, v2, polite, past, ongoing, contracted, neg)
+    (
+        "始めませんでした",
+        FukugouV2::Hajimeru,
+        true,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "はじめませんでした",
+        FukugouV2::Hajimeru,
+        true,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "始めません",
+        FukugouV2::Hajimeru,
+        true,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "はじめません",
+        FukugouV2::Hajimeru,
+        true,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "始めました",
+        FukugouV2::Hajimeru,
+        true,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "はじめました",
+        FukugouV2::Hajimeru,
+        true,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "始めます",
+        FukugouV2::Hajimeru,
+        true,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "はじめます",
+        FukugouV2::Hajimeru,
+        true,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "始めなかった",
+        FukugouV2::Hajimeru,
+        false,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "はじめなかった",
+        FukugouV2::Hajimeru,
+        false,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "始めない",
+        FukugouV2::Hajimeru,
+        false,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "はじめない",
+        FukugouV2::Hajimeru,
+        false,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "始めています",
+        FukugouV2::Hajimeru,
+        true,
+        false,
+        true,
+        false,
+        false,
+    ),
+    (
+        "はじめています",
+        FukugouV2::Hajimeru,
+        true,
+        false,
+        true,
+        false,
+        false,
+    ),
+    (
+        "始めている",
+        FukugouV2::Hajimeru,
+        false,
+        false,
+        true,
+        false,
+        false,
+    ),
+    (
+        "はじめている",
+        FukugouV2::Hajimeru,
+        false,
+        false,
+        true,
+        false,
+        false,
+    ),
+    (
+        "始めた",
+        FukugouV2::Hajimeru,
+        false,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "はじめた",
+        FukugouV2::Hajimeru,
+        false,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "始める",
+        FukugouV2::Hajimeru,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "はじめる",
+        FukugouV2::Hajimeru,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "終わりませんでした",
+        FukugouV2::Owaru,
+        true,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "おわりませんでした",
+        FukugouV2::Owaru,
+        true,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "終わりません",
+        FukugouV2::Owaru,
+        true,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "おわりません",
+        FukugouV2::Owaru,
+        true,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "終わりました",
+        FukugouV2::Owaru,
+        true,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "おわりました",
+        FukugouV2::Owaru,
+        true,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "終わります",
+        FukugouV2::Owaru,
+        true,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "おわります",
+        FukugouV2::Owaru,
+        true,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "終わらなかった",
+        FukugouV2::Owaru,
+        false,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "おわらなかった",
+        FukugouV2::Owaru,
+        false,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "終わらない",
+        FukugouV2::Owaru,
+        false,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "おわらない",
+        FukugouV2::Owaru,
+        false,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "終わった",
+        FukugouV2::Owaru,
+        false,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "おわった",
+        FukugouV2::Owaru,
+        false,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "終わる",
+        FukugouV2::Owaru,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "おわる",
+        FukugouV2::Owaru,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "続けませんでした",
+        FukugouV2::Tsuzukeru,
+        true,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "つづけませんでした",
+        FukugouV2::Tsuzukeru,
+        true,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "続けません",
+        FukugouV2::Tsuzukeru,
+        true,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "つづけません",
+        FukugouV2::Tsuzukeru,
+        true,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "続けていました",
+        FukugouV2::Tsuzukeru,
+        true,
+        true,
+        true,
+        false,
+        false,
+    ),
+    (
+        "つづけていました",
+        FukugouV2::Tsuzukeru,
+        true,
+        true,
+        true,
+        false,
+        false,
+    ),
+    (
+        "続けています",
+        FukugouV2::Tsuzukeru,
+        true,
+        false,
+        true,
+        false,
+        false,
+    ),
+    (
+        "つづけています",
+        FukugouV2::Tsuzukeru,
+        true,
+        false,
+        true,
+        false,
+        false,
+    ),
+    (
+        "続けていた",
+        FukugouV2::Tsuzukeru,
+        false,
+        true,
+        true,
+        false,
+        false,
+    ),
+    (
+        "つづけていた",
+        FukugouV2::Tsuzukeru,
+        false,
+        true,
+        true,
+        false,
+        false,
+    ),
+    (
+        "続けている",
+        FukugouV2::Tsuzukeru,
+        false,
+        false,
+        true,
+        false,
+        false,
+    ),
+    (
+        "つづけている",
+        FukugouV2::Tsuzukeru,
+        false,
+        false,
+        true,
+        false,
+        false,
+    ),
+    (
+        "続けてます",
+        FukugouV2::Tsuzukeru,
+        true,
+        false,
+        true,
+        true,
+        false,
+    ),
+    (
+        "つづけてます",
+        FukugouV2::Tsuzukeru,
+        true,
+        false,
+        true,
+        true,
+        false,
+    ),
+    (
+        "続けてる",
+        FukugouV2::Tsuzukeru,
+        false,
+        false,
+        true,
+        true,
+        false,
+    ),
+    (
+        "つづけてる",
+        FukugouV2::Tsuzukeru,
+        false,
+        false,
+        true,
+        true,
+        false,
+    ),
+    (
+        "続けました",
+        FukugouV2::Tsuzukeru,
+        true,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "つづけました",
+        FukugouV2::Tsuzukeru,
+        true,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "続けます",
+        FukugouV2::Tsuzukeru,
+        true,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "つづけます",
+        FukugouV2::Tsuzukeru,
+        true,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "続けた",
+        FukugouV2::Tsuzukeru,
+        false,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "つづけた",
+        FukugouV2::Tsuzukeru,
+        false,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "続ける",
+        FukugouV2::Tsuzukeru,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "つづける",
+        FukugouV2::Tsuzukeru,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "出しませんでした",
+        FukugouV2::Dasu,
+        true,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "だしませんでした",
+        FukugouV2::Dasu,
+        true,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "出しません",
+        FukugouV2::Dasu,
+        true,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "だしません",
+        FukugouV2::Dasu,
+        true,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "出しました",
+        FukugouV2::Dasu,
+        true,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "だしました",
+        FukugouV2::Dasu,
+        true,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "出します",
+        FukugouV2::Dasu,
+        true,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "だします",
+        FukugouV2::Dasu,
+        true,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "出さなかった",
+        FukugouV2::Dasu,
+        false,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "ださなかった",
+        FukugouV2::Dasu,
+        false,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "出さない",
+        FukugouV2::Dasu,
+        false,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "ださない",
+        FukugouV2::Dasu,
+        false,
+        false,
+        false,
+        false,
+        true,
+    ),
+    ("出した", FukugouV2::Dasu, false, true, false, false, false),
+    ("だした", FukugouV2::Dasu, false, true, false, false, false),
+    ("出す", FukugouV2::Dasu, false, false, false, false, false),
+    ("だす", FukugouV2::Dasu, false, false, false, false, false),
+    (
+        "合いませんでした",
+        FukugouV2::Au,
+        true,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "あいませんでした",
+        FukugouV2::Au,
+        true,
+        true,
+        false,
+        false,
+        true,
+    ),
+    ("合いません", FukugouV2::Au, true, false, false, false, true),
+    ("あいません", FukugouV2::Au, true, false, false, false, true),
+    ("合いました", FukugouV2::Au, true, true, false, false, false),
+    ("あいました", FukugouV2::Au, true, true, false, false, false),
+    ("合います", FukugouV2::Au, true, false, false, false, false),
+    ("あいます", FukugouV2::Au, true, false, false, false, false),
+    (
+        "合わなかった",
+        FukugouV2::Au,
+        false,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "あわなかった",
+        FukugouV2::Au,
+        false,
+        true,
+        false,
+        false,
+        true,
+    ),
+    ("合わない", FukugouV2::Au, false, false, false, false, true),
+    ("あわない", FukugouV2::Au, false, false, false, false, true),
+    ("合った", FukugouV2::Au, false, true, false, false, false),
+    ("あった", FukugouV2::Au, false, true, false, false, false),
+    ("合う", FukugouV2::Au, false, false, false, false, false),
+    ("あう", FukugouV2::Au, false, false, false, false, false),
+];
+
+fn is_valid_fukugou_v1(v1: &str) -> bool {
+    if v1.is_empty() {
+        return false;
+    }
+    if v1.ends_with('て') || v1.ends_with('で') {
+        return matches!(
+            v1,
+            "捨て"
+                | "すて"
+                | "立て"
+                | "たて"
+                | "建て"
+                | "育て"
+                | "そだて"
+                | "当て"
+                | "あて"
+                | "混ぜ"
+                | "まぜ"
+                | "撫で"
+                | "なで"
+                | "茹で"
+                | "ゆで"
+        );
+    }
+    if v1.ends_with("ます") || v1.ends_with("ました") || v1.ends_with("ません") {
+        return false;
+    }
+    v1.chars().next_back().is_some_and(|c| {
+        matches!(
+            c,
+            'い' | 'き'
+                | 'ぎ'
+                | 'し'
+                | 'じ'
+                | 'ち'
+                | 'に'
+                | 'ひ'
+                | 'び'
+                | 'み'
+                | 'り'
+                | 'え'
+                | 'け'
+                | 'げ'
+                | 'せ'
+                | 'ぜ'
+                | 'ね'
+                | 'へ'
+                | 'べ'
+                | 'め'
+                | 'れ'
+                | '見'
+                | '着'
+                | '寝'
+                | '出'
+                | '来'
+                | '似'
+                | '煮'
+        )
+    })
+}
+
+fn fukugou_v1_to_kana_key(v1: &str) -> &str {
+    match v1 {
+        "降り" => "ふり",
+        "書き" => "かき",
+        "覚え" => "おぼえ",
+        "泣き" => "なき",
+        "話し" => "はなし",
+        "笑い" => "わらい",
+        "食べ" => "たべ",
+        "読み" => "よみ",
+        "飲み" => "のみ",
+        "走り" => "はしり",
+        _ => v1,
+    }
+}
+
+fn parse_fukugou_form(s: &str) -> Option<FukugouForm<'_>> {
+    for &(tail, v2, polite, past, ongoing, contracted, neg) in FUKUGOU_V2_ENDINGS {
+        if let Some(v1) = s.strip_suffix(tail)
+            && is_valid_fukugou_v1(v1)
+        {
+            return Some(FukugouForm {
+                v1,
+                v2,
+                polite,
+                past,
+                ongoing,
+                contracted,
+                neg,
+            });
+        }
+    }
+    None
+}
+
+fn is_fukugou_doushi_structural_error(s: &str, targets: &[String], after: &str) -> bool {
+    if has_doubled_desu_or_after_conflict(s, after) {
+        return true;
+    }
+    if s.contains("始めった")
+        || s.contains("始ました")
+        || s.contains("始まり")
+        || s.contains("始まる")
+        || s.contains("はじまり")
+        || s.contains("はじまる")
+        || s.contains("終わりった")
+        || s.contains("終わったた")
+        || s.contains("続いた")
+        || s.contains("続く")
+        || s.contains("出さった")
+        || s.contains("合いた")
+        || s.contains("あいた")
+    {
+        return true;
+    }
+    for &(tail, _, _, _, _, _, _) in FUKUGOU_V2_ENDINGS {
+        if let Some(v1) = s.strip_suffix(tail)
+            && !v1.is_empty()
+            && !is_valid_fukugou_v1(v1)
+        {
+            return true;
+        }
+    }
+    if let Some(in_f) = parse_fukugou_form(s) {
+        let target_v1s: Vec<&str> = targets
+            .iter()
+            .filter_map(|t| parse_fukugou_form(t))
+            .map(|tf| fukugou_v1_to_kana_key(tf.v1))
+            .collect();
+        if !target_v1s.is_empty() && !target_v1s.contains(&fukugou_v1_to_kana_key(in_f.v1)) {
+            return true;
+        }
+    }
+    false
+}
+
+fn try_fukugou_doushi_near_miss(
+    s: &str,
+    targets: &[String],
+    _before: &str,
+    _after: &str,
+) -> Option<(String, &'static str)> {
+    let in_f = parse_fukugou_form(s)?;
+    let in_key = fukugou_v1_to_kana_key(in_f.v1);
+    let target_forms: Vec<FukugouForm<'_>> = targets
+        .iter()
+        .filter_map(|t| parse_fukugou_form(t))
+        .filter(|tf| fukugou_v1_to_kana_key(tf.v1) == in_key)
+        .collect();
+    if target_forms.is_empty() {
+        return None;
+    }
+    let wants_hajimeru = target_forms.iter().all(|tf| tf.v2 == FukugouV2::Hajimeru);
+    let wants_dasu = target_forms.iter().all(|tf| tf.v2 == FukugouV2::Dasu);
+    if (wants_hajimeru && in_f.v2 == FukugouV2::Dasu)
+        || (wants_dasu && in_f.v2 == FukugouV2::Hajimeru)
+    {
+        return Some((
+            "Almost! 〜始める means starting intentionally/gradually; 〜出す means bursting out suddenly.".into(),
+            "synonym",
+        ));
+    }
+    let same_v2: Vec<FukugouForm<'_>> = target_forms
+        .into_iter()
+        .filter(|tf| tf.v2 == in_f.v2)
+        .collect();
+    if same_v2.is_empty() {
+        return None;
+    }
+    if in_f.contracted && same_v2.iter().all(|tf| !tf.contracted) {
+        return Some((
+            "Almost! 〜てる drops い in casual speech — write out 〜ている.".into(),
+            "register",
+        ));
+    }
+    if same_v2.iter().all(|tf| tf.neg != in_f.neg) {
+        return Some(polarity_msg(!in_f.neg));
+    }
+    if same_v2.iter().all(|tf| tf.ongoing != in_f.ongoing) {
+        return Some((
+            "Almost! Check the aspect — this sentence needs the ongoing 〜ている form.".into(),
+            "tense",
+        ));
+    }
+    if same_v2.iter().all(|tf| tf.past != in_f.past) {
+        return Some(tense_msg(!in_f.past));
+    }
+    if same_v2.iter().all(|tf| tf.polite != in_f.polite) {
+        return Some(register_msg(in_f.polite));
+    }
+    None
+}
+
+// ---------------------------------------------------------------------------
 // Public hooks wired into src/srs.rs
 // ---------------------------------------------------------------------------
 
@@ -1927,6 +3917,15 @@ pub(super) fn is_unit16_structural_error(
         "contrast-te-iru-te-aru" => {
             is_contrast_te_iru_te_aru_structural_error(s, targets, &before, &after)
         }
+        "tokoro-da" => is_tokoro_da_structural_error(s, targets, &before, &after, &assembled),
+        "ta-bakari" => is_ta_bakari_structural_error(s, targets, &before, &after, &assembled),
+        "contrast-just-did" => {
+            is_contrast_just_did_structural_error(s, targets, &before, &after, &assembled)
+        }
+        "te-kuru-iku" => is_te_kuru_iku_structural_error(s, targets, &before, &after),
+        "mama" => is_mama_structural_error(s, targets, &before, &after, &assembled),
+        "naide-without" => is_naide_without_structural_error(s, targets, &after),
+        "fukugou-doushi" => is_fukugou_doushi_structural_error(s, targets, &after),
         _ => false,
     }
 }
@@ -1957,6 +3956,13 @@ pub(super) fn try_unit16_near_miss(
         "contrast-te-iru-te-aru" => {
             try_contrast_te_iru_te_aru_near_miss(s, targets, &before, &after)
         }
+        "tokoro-da" => try_tokoro_da_near_miss(s, targets, &before, &after),
+        "ta-bakari" => try_ta_bakari_near_miss(s, targets, &before, &after),
+        "contrast-just-did" => try_contrast_just_did_near_miss(s, targets, &before, &after),
+        "te-kuru-iku" => try_te_kuru_iku_near_miss(s, targets, &before, &after),
+        "mama" => try_mama_near_miss(s, targets, &before, &after),
+        "naide-without" => try_naide_without_near_miss(s, targets, &before, &after),
+        "fukugou-doushi" => try_fukugou_doushi_near_miss(s, targets, &before, &after),
         _ => None,
     }
 }
@@ -2367,5 +4373,215 @@ mod tests {
         .expect("plain state");
         assert_eq!(c_state, "synonym");
         assert!(h_state.contains("plain state"));
+    }
+
+    #[test]
+    fn unit16_part2_unit_checks_and_emoji_parity() {
+        // tokoro-da: 食べるところでした / ところでした / ところだった never Incorrect
+        for prefix in ["", "😀", "🌸"] {
+            let i1 = format!("{prefix}食べるところでした");
+            assert!(matches!(
+                grade_answer(&i1, "食べるところでした", &[], "", "tokoro-da", "。", ""),
+                GradeOutcome::Correct { .. }
+            ));
+            match grade_answer(
+                &i1,
+                "食べるところです",
+                &["食べるところだ".into()],
+                "",
+                "tokoro-da",
+                "。",
+                "",
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+                other => panic!("expected AlmostRight[tense] for {i1}, got {other:?}"),
+            }
+            let i2 = format!("{prefix}ところでした");
+            match grade_answer(
+                &i2,
+                "ところです",
+                &["ところだ".into()],
+                "",
+                "tokoro-da",
+                "。",
+                "これから[出|で]かける",
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+                other => panic!("expected AlmostRight[tense] for {i2}, got {other:?}"),
+            }
+            let i3 = format!("{prefix}ところだった");
+            match grade_answer(
+                &i3,
+                "ところです",
+                &["ところだ".into()],
+                "",
+                "tokoro-da",
+                "。",
+                "これから[出|で]かける",
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+                other => panic!("expected AlmostRight[tense] for {i3}, got {other:?}"),
+            }
+        }
+
+        // tokoro-da structural errors & jp_before-aware ばかり synonym
+        for bad in [
+            "食べますところ",
+            "終わりますところです",
+            "食べてところ",
+            "書いてところです",
+            "終わってところ",
+            "食べるのところ",
+            "食べたのところ",
+            "ところだです",
+        ] {
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}{bad}");
+                assert_eq!(
+                    grade_answer(
+                        &input,
+                        "ところです",
+                        &["ところだ".into()],
+                        "",
+                        "tokoro-da",
+                        "。",
+                        ""
+                    ),
+                    GradeOutcome::Incorrect,
+                    "{input} must be Incorrect on tokoro-da"
+                );
+            }
+        }
+        // ばかり on dict tokoro-da card must be Incorrect (×出かけるばかりです),
+        // while ばかり on たところ card is AlmostRight[synonym]!
+        assert_eq!(
+            grade_answer(
+                "ばかりです",
+                "ところです",
+                &["ところだ".into()],
+                "",
+                "tokoro-da",
+                "。",
+                "これから[出|で]かける",
+            ),
+            GradeOutcome::Incorrect
+        );
+        match grade_answer(
+            "🌸ばかりです",
+            "ところです",
+            &["ところだ".into()],
+            "",
+            "tokoro-da",
+            "。",
+            "たった[今|いま]、[駅|えき]に[着|つ]いた",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+            other => panic!("expected synonym for 🌸ばかりです on 着いたところ, got {other:?}"),
+        }
+
+        // ta-bakari structural & near-misses (including jp_after safety)
+        for bad in [
+            "来るばかりです",
+            "始めるばかりです",
+            "始まるばかりです",
+            "食べるばかりです",
+            "来ばかりです",
+            "着きばかりです",
+            "読んたばかりです",
+            "飲んたばかりです",
+        ] {
+            for prefix in ["", "🌸"] {
+                let input = format!("{prefix}{bad}");
+                assert_eq!(
+                    grade_answer(
+                        &input,
+                        "始めたばかりです",
+                        &[],
+                        "",
+                        "ta-bakari",
+                        "。",
+                        "[三日前|みっかまえ]に[新|あたら]しい[仕事|しごと]を",
+                    ),
+                    GradeOutcome::Incorrect,
+                    "{input} must fail ta-bakari"
+                );
+            }
+        }
+        assert_eq!(
+            grade_answer(
+                "ばかりな",
+                "ばかり",
+                &[],
+                "",
+                "ta-bakari",
+                "の[靴|くつ]がもう[汚|よご]れた。",
+                "[昨日|きのう][買|か]った",
+            ),
+            GradeOutcome::Incorrect
+        );
+        // ところ on ___の靴 must NOT be AlmostRight
+        assert_eq!(
+            grade_answer(
+                "ところです",
+                "ばかり",
+                &[],
+                "",
+                "ta-bakari",
+                "の[靴|くつ]がもう[汚|よご]れた。",
+                "[昨日|きのう][買|か]った",
+            ),
+            GradeOutcome::Incorrect
+        );
+        // ばっかり -> register
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}ばっかりです");
+            match grade_answer(
+                &input,
+                "ばかりです",
+                &["ばかりだ".into()],
+                "",
+                "ta-bakari",
+                "。",
+                "[先月|せんげつ][日本|にほん]に[来|き]た",
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+                other => panic!("expected register for {input}, got {other:?}"),
+            }
+        }
+
+        // naide-without: ずに -> register, なくて -> synonym, ×しずに / ×食べなくで -> Incorrect
+        for (ans, input, exp_cat) in [
+            ("食べないで", "食べずに", "register"),
+            ("使わないで", "使わずに", "register"),
+            ("しないで", "せずに", "register"),
+            ("来ないで", "来ずに", "register"),
+            ("持たないで", "持たずに", "register"),
+            ("休まないで", "休まずに", "register"),
+            ("食べないで", "🌸食べずに", "register"),
+            ("しないで", "🌸せずに", "register"),
+            ("食べないで", "食べなくて", "synonym"),
+            ("食べないで", "🌸食べなくて", "synonym"),
+        ] {
+            match grade_answer(input, ans, &[], "", "naide-without", "。", "") {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, exp_cat),
+                other => panic!("expected {exp_cat} for {input} on {ans}, got {other:?}"),
+            }
+        }
+        for (ans, bad) in [
+            ("しないで", "しずに"),
+            ("食べないで", "食べなくで"),
+            ("食べないで", "食べないて"),
+            ("来ないで", "きないで"),
+            ("来ないで", "来ないでなく"),
+            ("来ないで", "こなくで"),
+        ] {
+            for prefix in ["", "🌸"] {
+                let input = format!("{prefix}{bad}");
+                assert_eq!(
+                    grade_answer(&input, ans, &[], "", "naide-without", "。", ""),
+                    GradeOutcome::Incorrect
+                );
+            }
+        }
     }
 }

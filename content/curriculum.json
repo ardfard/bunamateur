@@ -1993,10 +1993,10 @@
             "plain-past",
             "te-iru"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 134
         },
         {
@@ -2006,10 +2006,10 @@
           "prerequisites": [
             "plain-past"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "split:bakari",
+          "source": "keep",
           "sort_order": 135
         },
         {
@@ -2019,10 +2019,10 @@
           "prerequisites": [
             "te-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 136
         },
         {
@@ -2032,10 +2032,10 @@
           "prerequisites": [
             "noun-modifier"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 137
         },
         {
@@ -2045,10 +2045,10 @@
           "prerequisites": [
             "plain-nonpast"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 138
         },
         {
@@ -2058,10 +2058,10 @@
           "prerequisites": [
             "masu-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 139
         },
         {
@@ -2086,10 +2086,10 @@
             "tokoro-da",
             "ta-bakari"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 141
         }
       ]
@@ -3262,7 +3262,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 164,
+    "seed_slug_count": 171,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3283,6 +3283,7 @@
       "contrast-evidential",
       "contrast-giving",
       "contrast-intention",
+      "contrast-just-did",
       "contrast-kara-node",
       "contrast-koto-ni-suru-naru",
       "contrast-mae-ato-tekara",
@@ -3300,6 +3301,7 @@
       "demo-suggestion",
       "deshou",
       "desu-da",
+      "fukugou-doushi",
       "ga-subject",
       "garu",
       "hazu-da",
@@ -3329,6 +3331,7 @@
       "koto-ni-suru",
       "koto-wa-nai",
       "mae-ni",
+      "mama",
       "masenka-mashou",
       "masu-form",
       "mitai",
@@ -3338,6 +3341,7 @@
       "na-adjective",
       "nagara",
       "naide-kudasai",
+      "naide-without",
       "nakereba-naranai",
       "nakute-mo-ii",
       "nanika-nanimo",
@@ -3375,6 +3379,7 @@
       "sou-da-hearsay",
       "sugiru",
       "suki-jouzu",
+      "ta-bakari",
       "ta-koto-ga-aru",
       "tai",
       "tame-ni",
@@ -3389,6 +3394,7 @@
       "te-kara",
       "te-kudasai",
       "te-kureru",
+      "te-kuru-iku",
       "te-miru",
       "te-mo-even-if",
       "te-mo-ii",
@@ -3406,6 +3412,7 @@
       "to-with",
       "toka-toka",
       "toki",
+      "tokoro-da",
       "tsumori",
       "tte",
       "uchi-ni",
