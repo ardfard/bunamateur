@@ -3069,6 +3069,53 @@ mod tests {
         assert_eq!(cat2, "register");
         assert!(h2.contains("かも"));
 
+        for input in ["かもしれないです", "🌸かもしれないです"] {
+            let (h_kamo, cat_kamo) = try_unit15_near_miss(
+                &n(input),
+                &kamo,
+                "",
+                "kamo-shirenai",
+                "。",
+                "[午後|ごご]から[雨|あめ]が[降|ふ]る",
+            )
+            .expect("かもしれないです register on kamo-shirenai");
+            assert_eq!(cat_kamo, "register");
+            assert_eq!(
+                h_kamo,
+                "Colloquial polite かもしれないです is heard, though かもしれません is standard polite."
+            );
+            match crate::srs::grade_answer(
+                input,
+                "かもしれません",
+                &[n("かもしれない")],
+                "polite • might rain",
+                "kamo-shirenai",
+                "。",
+                "[午後|ごご]から[雨|あめ]が[降|ふ]る",
+            ) {
+                crate::srs::GradeOutcome::AlmostRight { hint, category } => {
+                    assert_eq!(category, "register");
+                    assert_eq!(
+                        hint,
+                        "Colloquial polite かもしれないです is heard, though かもしれません is standard polite."
+                    );
+                }
+                other => panic!("expected register AlmostRight for {input}, got {other:?}"),
+            }
+        }
+        assert_eq!(
+            crate::srs::grade_answer(
+                "かもしれないです",
+                "かもしれません",
+                &[],
+                "",
+                "kamo-shirenai",
+                "です。",
+                "[午後|ごご]から[雨|あめ]が[降|ふ]る",
+            ),
+            crate::srs::GradeOutcome::Incorrect
+        );
+
         // Well-formed verb host: みたい ↔ ようだ synonym.
         let you = [n("ようです")];
         let (_h3, cat3) =
