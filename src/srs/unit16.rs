@@ -2379,6 +2379,12 @@ fn try_ta_bakari_near_miss(
         return Some(tense_msg(!in_form.past));
     }
     if target_forms.iter().all(|tf| tf.polite != in_form.polite) {
+        if in_form.polite && after.starts_with("だけど") {
+            return Some((
+                "Almost! Drop です before だけど — say ばかりだけど (casual 〜たばかり is used before だけど / だから).".into(),
+                "register",
+            ));
+        }
         return Some(register_msg(in_form.polite));
     }
     None
@@ -3350,6 +3356,242 @@ const FUKUGOU_V2_ENDINGS: &[(&str, FukugouV2, bool, bool, bool, bool, bool)] = &
         false,
     ),
     (
+        "終えませんでした",
+        FukugouV2::Owaru,
+        true,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "おえませんでした",
+        FukugouV2::Owaru,
+        true,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "終えません",
+        FukugouV2::Owaru,
+        true,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "おえません",
+        FukugouV2::Owaru,
+        true,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "終えていました",
+        FukugouV2::Owaru,
+        true,
+        true,
+        true,
+        false,
+        false,
+    ),
+    (
+        "おえていました",
+        FukugouV2::Owaru,
+        true,
+        true,
+        true,
+        false,
+        false,
+    ),
+    (
+        "終えています",
+        FukugouV2::Owaru,
+        true,
+        false,
+        true,
+        false,
+        false,
+    ),
+    (
+        "おえています",
+        FukugouV2::Owaru,
+        true,
+        false,
+        true,
+        false,
+        false,
+    ),
+    (
+        "終えていた",
+        FukugouV2::Owaru,
+        false,
+        true,
+        true,
+        false,
+        false,
+    ),
+    (
+        "おえていた",
+        FukugouV2::Owaru,
+        false,
+        true,
+        true,
+        false,
+        false,
+    ),
+    (
+        "終えている",
+        FukugouV2::Owaru,
+        false,
+        false,
+        true,
+        false,
+        false,
+    ),
+    (
+        "おえている",
+        FukugouV2::Owaru,
+        false,
+        false,
+        true,
+        false,
+        false,
+    ),
+    (
+        "終えてます",
+        FukugouV2::Owaru,
+        true,
+        false,
+        true,
+        true,
+        false,
+    ),
+    (
+        "おえてます",
+        FukugouV2::Owaru,
+        true,
+        false,
+        true,
+        true,
+        false,
+    ),
+    (
+        "終えてる",
+        FukugouV2::Owaru,
+        false,
+        false,
+        true,
+        true,
+        false,
+    ),
+    (
+        "おえてる",
+        FukugouV2::Owaru,
+        false,
+        false,
+        true,
+        true,
+        false,
+    ),
+    (
+        "終えました",
+        FukugouV2::Owaru,
+        true,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "おえました",
+        FukugouV2::Owaru,
+        true,
+        true,
+        false,
+        false,
+        false,
+    ),
+    (
+        "終えます",
+        FukugouV2::Owaru,
+        true,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "おえます",
+        FukugouV2::Owaru,
+        true,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "終えなかった",
+        FukugouV2::Owaru,
+        false,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "おえなかった",
+        FukugouV2::Owaru,
+        false,
+        true,
+        false,
+        false,
+        true,
+    ),
+    (
+        "終えない",
+        FukugouV2::Owaru,
+        false,
+        false,
+        false,
+        false,
+        true,
+    ),
+    (
+        "おえない",
+        FukugouV2::Owaru,
+        false,
+        false,
+        false,
+        false,
+        true,
+    ),
+    ("終えた", FukugouV2::Owaru, false, true, false, false, false),
+    ("おえた", FukugouV2::Owaru, false, true, false, false, false),
+    (
+        "終える",
+        FukugouV2::Owaru,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
+        "おえる",
+        FukugouV2::Owaru,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ),
+    (
         "続けませんでした",
         FukugouV2::Tsuzukeru,
         true,
@@ -3835,6 +4077,7 @@ fn is_fukugou_doushi_structural_error(s: &str, targets: &[String], after: &str) 
         || s.contains("はじまる")
         || s.contains("終わりった")
         || s.contains("終わったた")
+        || s.contains("終えった")
         || s.contains("続いた")
         || s.contains("続く")
         || s.contains("出さった")
@@ -4585,6 +4828,26 @@ mod tests {
                 GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
                 other => panic!("expected register for {input}, got {other:?}"),
             }
+            // P3-5: ta-bakari #5 (after = だけど...) -> specific "Drop です before だけど" hint
+            let input_desu = format!("{prefix}ばかりです");
+            match grade_answer(
+                &input_desu,
+                "ばかり",
+                &[],
+                "",
+                "ta-bakari",
+                "だけど、もう[汚|よご]れてしまった。",
+                "[昨日|きのう][掃除|そうじ]した",
+            ) {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(category, "register");
+                    assert_eq!(
+                        hint,
+                        "Almost! Drop です before だけど — say ばかりだけど (casual 〜たばかり is used before だけど / だから)."
+                    );
+                }
+                other => panic!("expected register for {input_desu}, got {other:?}"),
+            }
         }
 
         // mama: P2-6 そのままに before non-する verb -> AlmostRight[grammar];
@@ -4697,6 +4960,56 @@ mod tests {
                     grade_answer(&input, ans, &[], "", "naide-without", "。", ""),
                     GradeOutcome::Incorrect,
                     "{input} on {ans} must be Incorrect"
+                );
+            }
+        }
+
+        // P3-4: fukugou-doushi #1 終える / 終えます / かきおえる / かきおえます -> AlmostRight[tense]
+        let fukugou_alts: Vec<String> = [
+            "かきおわりました",
+            "書き終わった",
+            "かきおわった",
+            "書き終えました",
+            "かきおえました",
+            "書き終えた",
+            "かきおえた",
+        ]
+        .into_iter()
+        .map(String::from)
+        .collect();
+        for prefix in ["", "😀", "🌸"] {
+            for nonpast in ["書き終える", "書き終えます", "かきおえる", "かきおえます"]
+            {
+                let input = format!("{prefix}{nonpast}");
+                match grade_answer(
+                    &input,
+                    "書き終わりました",
+                    &fukugou_alts,
+                    "",
+                    "fukugou-doushi",
+                    "。",
+                    "ようやく[宿題|しゅくだい]を",
+                ) {
+                    GradeOutcome::AlmostRight { category, .. } => {
+                        assert_eq!(category, "tense", "expected tense for {input}")
+                    }
+                    other => panic!("expected AlmostRight[tense] for {input}, got {other:?}"),
+                }
+            }
+            for bad in ["書く終えます", "書いて終えます", "書き終えった"] {
+                let input = format!("{prefix}{bad}");
+                assert_eq!(
+                    grade_answer(
+                        &input,
+                        "書き終わりました",
+                        &fukugou_alts,
+                        "",
+                        "fukugou-doushi",
+                        "。",
+                        "ようやく[宿題|しゅくだい]を",
+                    ),
+                    GradeOutcome::Incorrect,
+                    "{input} must be Incorrect"
                 );
             }
         }

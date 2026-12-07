@@ -6369,6 +6369,54 @@ fn is_unit16_verb_te_host_before(
     })
 }
 
+fn is_unit16_suru_stem_prefix(prev_kanji: &str) -> bool {
+    let pchars: Vec<char> = prev_kanji.chars().collect();
+    let kanji_tail = pchars.iter().rev().take_while(|c| is_kanji(**c)).count();
+    kanji_tail >= 2
+        || (1..=5.min(pchars.len())).any(|len| {
+            let cand: String = pchars[pchars.len() - len..].iter().collect();
+            lexicon_has_kind(&cand, WordKind::SuruNoun)
+        })
+}
+
+fn is_unit16_iadj_katta_before(before_ka: &str) -> bool {
+    if before_ka.ends_with('よ') || before_ka.ends_with('良') {
+        return true;
+    }
+    let iadj_cand = format!("{before_ka}い");
+    let hira: Vec<char> = iadj_cand
+        .chars()
+        .rev()
+        .take_while(|c| is_hiragana(*c) && *c != 'を')
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect();
+    if hira.len() >= 3 && iadj_cand.ends_with("しい") {
+        return true;
+    }
+    if (2..=6.min(hira.len())).any(|len| {
+        let cand: String = hira[hira.len() - len..].iter().collect();
+        let boundary_ok =
+            len == hira.len() || is_unit16_clean_kana_boundary(&hira, hira.len() - len);
+        boundary_ok
+            && is_i_adjective_dict_form(&cand)
+            && !is_na_adjective_dict(&cand)
+            && !is_non_i_adj_word(&cand)
+    }) {
+        return true;
+    }
+    let chars: Vec<char> = iadj_cand.chars().collect();
+    (2..=6.min(chars.len())).any(|len| {
+        let start = chars.len() - len;
+        let cand: String = chars[start..].iter().collect();
+        cand.chars().any(is_kanji)
+            && is_i_adjective_dict_form(&cand)
+            && !is_na_adjective_dict(&cand)
+            && !is_non_i_adj_word(&cand)
+    })
+}
+
 /// Shared verifier for plain-past `Verb [た/だ]` hosts (excluding adjectives `かった`,
 /// copula `だった`, desiderative/negative past, standalone `ある`/`いる`, and nouns
 /// ending in `た` like `明日` / `歌` / `また` / `パスタ`).
@@ -6413,14 +6461,9 @@ fn is_unit16_verb_past_before(
             }
             if !tok.surface.chars().any(is_kanji)
                 && let Some(before_ka) = before.strip_suffix("かった")
+                && is_unit16_iadj_katta_before(before_ka)
             {
-                let iadj_cand = format!("{before_ka}い");
-                if is_shattered_kana_iadj_before(&iadj_cand)
-                    || looks_like_shii_i_adj_host_surface(&iadj_cand)
-                    || before_ka.ends_with('よ')
-                {
-                    return false;
-                }
+                return false;
             }
             if reject_aru_iru && matches!(tok.lemma.as_str(), "ある" | "いる") {
                 return false;
@@ -6533,12 +6576,7 @@ fn is_unit16_verb_past_before(
             if is_unit16_clean_kana_boundary(&bchars, bchars.len()) {
                 return true;
             }
-            let iadj_cand = format!("{before_ka}い");
-            if is_shattered_kana_iadj_before(&iadj_cand)
-                || looks_like_shii_i_adj_host_surface(&iadj_cand)
-                || before_ka.ends_with('よ')
-                || before_ka.ends_with('良')
-            {
+            if is_unit16_iadj_katta_before(before_ka) {
                 return false;
             }
             was_unclean_katta = true;
@@ -6704,9 +6742,11 @@ fn is_unit16_verb_nai_before(
             if let Some(stem_tok) = tok.surface.strip_suffix("ない")
                 && stem_tok.chars().count() == 1
                 && stem_tok.chars().all(is_hiragana)
-                && before
-                    .strip_suffix(stem_tok)
-                    .is_some_and(|p| p.chars().next_back().is_some_and(is_kanji))
+                && let Some(prev_kanji) = before.strip_suffix(stem_tok)
+                && prev_kanji.chars().next_back().is_some_and(is_kanji)
+                && !(stem_tok == "し"
+                    && tok.lemma == "する"
+                    && is_unit16_suru_stem_prefix(prev_kanji))
             {
                 return false;
             }
@@ -6875,6 +6915,40 @@ fn tokoro_da_after_ok(after: &str) -> bool {
     false
 }
 
+fn is_unit16_verb_dict_before(before: &str) -> bool {
+    let chars: Vec<char> = before.chars().collect();
+    if let Some(stem) = before.strip_suffix('る') {
+        let schars: Vec<char> = stem.chars().collect();
+        for len in 1..=6.min(schars.len()) {
+            let start = schars.len() - len;
+            let cand: String = schars[start..].iter().collect();
+            let has_kanji = cand.chars().any(is_kanji);
+            let boundary_ok = if has_kanji {
+                start == 0 || !is_kanji(schars[start - 1])
+            } else {
+                len >= 2 && is_unit16_clean_kana_boundary(&schars, start)
+            };
+            if boundary_ok && UNIT16_EXTRA_ICHIDAN_STEMS.contains(&cand.as_str()) {
+                return true;
+            }
+        }
+    }
+    for len in 2..=5.min(chars.len()) {
+        let start = chars.len() - len;
+        let cand: String = chars[start..].iter().collect();
+        let has_kanji = cand.chars().any(is_kanji);
+        let boundary_ok = if has_kanji {
+            start == 0 || !is_kanji(chars[start - 1])
+        } else {
+            is_unit16_clean_kana_boundary(&chars, start)
+        };
+        if boundary_ok && UNIT16_EXTRA_GODAN_DICTS.contains(&cand.as_str()) {
+            return true;
+        }
+    }
+    false
+}
+
 fn tokoro_da_verb_dict_before(tokens: &[AnalyzedToken], before: &str, tokoro_byte: usize) -> bool {
     if before.ends_with("ある") || before.ends_with("いる") {
         // Standalone ある / いる before ところ is place-noun ("a place where...").
@@ -6895,7 +6969,7 @@ fn tokoro_da_verb_dict_before(tokens: &[AnalyzedToken], before: &str, tokoro_byt
             return false;
         }
     }
-    is_shattered_verb_dict_before(before)
+    is_shattered_verb_dict_before(before) || is_unit16_verb_dict_before(before)
 }
 
 fn is_tokoro_da_clean_kana_match(te_host: &str, stem: &str, allow_ha: bool) -> Option<usize> {
@@ -6943,6 +7017,16 @@ fn is_tokoro_da_progressive_adverb_before(prefix: &str) -> bool {
 }
 
 fn contains_tokoro_da_place_frame_prefix(tokens: &[AnalyzedToken], prefix: &str) -> bool {
+    contains_tokoro_da_place_frame_prefix_in_range(tokens, prefix, 0, prefix.len())
+}
+
+fn contains_tokoro_da_place_frame_prefix_in_range(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    start_byte: usize,
+    end_byte: usize,
+) -> bool {
+    let prefix = &plain_text[start_byte..end_byte];
     if prefix.is_empty() {
         return false;
     }
@@ -6951,12 +7035,16 @@ fn contains_tokoro_da_place_frame_prefix(tokens: &[AnalyzedToken], prefix: &str)
         "そこは",
         "あそこは",
         "どこは",
+        "ここが",
+        "そこが",
+        "あそこが",
+        "どこが",
         "こちらは",
         "そちらは",
         "あちらは",
         "どちらは",
     ] {
-        if let Some(idx) = prefix.find(pat) {
+        for (idx, _) in prefix.match_indices(pat) {
             let prev = prefix[..idx].chars().next_back();
             if prev.is_none_or(|c| !is_hiragana(c) || is_tte_boundary_particle(c)) {
                 return true;
@@ -7081,10 +7169,14 @@ fn contains_tokoro_da_place_frame_prefix(tokens: &[AnalyzedToken], prefix: &str)
     // Also reject pronoun / person-suffix + が/の or place-noun + は via token stream before the verb.
     let mut byte_pos = 0usize;
     for (idx, tok) in tokens.iter().enumerate() {
-        if byte_pos >= prefix.len() {
+        let tok_start = byte_pos;
+        byte_pos += tok.surface.len();
+        if tok_start < start_byte {
+            continue;
+        }
+        if tok_start >= end_byte {
             break;
         }
-        byte_pos += tok.surface.len();
         let Some(next) = tokens.get(idx + 1) else {
             break;
         };
@@ -7255,6 +7347,160 @@ fn is_tokoro_da_stative_or_place_te_host(
     false
 }
 
+fn has_tokoro_da_immediate_cue(sent_prefix: &str, include_yatto: bool) -> bool {
+    if sent_prefix.is_empty() {
+        return false;
+    }
+    for cue in ["たった今", "ただ今"] {
+        for (idx, _) in sent_prefix.match_indices(cue) {
+            let prev = sent_prefix[..idx].chars().next_back();
+            if prev.is_none_or(|c| !is_kanji(c) && (!is_hiragana(c) || is_tte_boundary_particle(c)))
+            {
+                return true;
+            }
+        }
+    }
+    for (idx, _) in sent_prefix.match_indices("今") {
+        let prev = sent_prefix[..idx].chars().next_back();
+        let prev_ok =
+            prev.is_none_or(|c| !is_kanji(c) && (!is_hiragana(c) || is_tte_boundary_particle(c)));
+        let after = &sent_prefix[idx + "今".len()..];
+        let not_ima_compound = ![
+            "年", "週", "月", "日", "朝", "夜", "晩", "回", "後", "度", "頃", "ごろ", "まで",
+            "さら", "更", "季", "世", "学", "期", "冬", "夏", "春", "秋",
+        ]
+        .iter()
+        .any(|s| after.starts_with(s));
+        if prev_ok && not_ima_compound {
+            return true;
+        }
+    }
+    for (idx, _) in sent_prefix.match_indices("いま") {
+        let prev = sent_prefix[..idx].chars().next_back();
+        let prev_ok = prev.is_none_or(|c| !is_hiragana(c) || is_tte_boundary_particle(c));
+        let after = &sent_prefix[idx + "いま".len()..];
+        let not_ima_compound = !["まで", "ごろ", "さら", "す", "せ", "し"]
+            .iter()
+            .any(|s| after.starts_with(s));
+        if prev_ok && not_ima_compound {
+            return true;
+        }
+    }
+    for cue in ["たったいま", "ただいま", "ちょうど", "丁度", "さっき"] {
+        let is_kanji_cue = cue.chars().any(is_kanji);
+        for (idx, _) in sent_prefix.match_indices(cue) {
+            let prev = sent_prefix[..idx].chars().next_back();
+            let prev_ok = prev.is_none_or(|c| {
+                (!is_kanji_cue || !is_kanji(c)) && (!is_hiragana(c) || is_tte_boundary_particle(c))
+            });
+            if prev_ok {
+                return true;
+            }
+        }
+    }
+    if include_yatto {
+        for cue in ["やっと", "ようやく"] {
+            for (idx, _) in sent_prefix.match_indices(cue) {
+                let prev = sent_prefix[..idx].chars().next_back();
+                if prev.is_none_or(|c| !is_hiragana(c) || is_tte_boundary_particle(c)) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+fn is_tokoro_da_biographical_past_host(sent_prefix: &str) -> bool {
+    for kanji_host in ["生まれた", "育った", "住んだ", "通った", "勤めた", "務めた"]
+    {
+        if sent_prefix.ends_with(kanji_host) {
+            return true;
+        }
+    }
+    for kana_host in ["うまれた", "そだった", "すんだ", "かよった", "つとめた"] {
+        if is_tokoro_da_clean_kana_match(sent_prefix, kana_host, true).is_some() {
+            return true;
+        }
+    }
+    false
+}
+
+fn contains_tokoro_da_past_span_time_word(sent_prefix: &str) -> bool {
+    if sent_prefix.is_empty() {
+        return false;
+    }
+    for w in ["去年", "昔", "先週", "先月"] {
+        if sent_prefix.contains(w) {
+            return true;
+        }
+    }
+    for w in ["むかし", "おととし"] {
+        for (idx, _) in sent_prefix.match_indices(w) {
+            let prev = sent_prefix[..idx].chars().next_back();
+            if prev.is_none_or(|c| !is_hiragana(c) || is_tte_boundary_particle(c)) {
+                return true;
+            }
+        }
+    }
+    for (idx, _) in sent_prefix.match_indices("この前") {
+        let prev = sent_prefix[..idx].chars().next_back();
+        if prev.is_none_or(|c| !is_kanji(c) && (!is_hiragana(c) || is_tte_boundary_particle(c))) {
+            return true;
+        }
+    }
+    for w in ["年前", "か月前", "ヶ月前", "ヵ月前", "週間前", "日前"] {
+        for (idx, _) in sent_prefix.match_indices(w) {
+            let prev = sent_prefix[..idx].chars().next_back();
+            let valid_num = prev.is_none_or(|c| {
+                c.is_ascii_digit()
+                    || ('０'..='９').contains(&c)
+                    || matches!(
+                        c,
+                        '一' | '二'
+                            | '三'
+                            | '四'
+                            | '五'
+                            | '六'
+                            | '七'
+                            | '八'
+                            | '九'
+                            | '十'
+                            | '百'
+                            | '千'
+                            | '万'
+                            | '何'
+                            | '数'
+                            | '半'
+                    )
+            });
+            if valid_num {
+                return true;
+            }
+        }
+    }
+    for (idx, _) in sent_prefix.match_indices("前に") {
+        let before_mae = &sent_prefix[..idx];
+        let prev = before_mae.chars().next_back();
+        if prev.is_none_or(|c| (!is_kanji(c) && !is_hiragana(c)) || matches!(c, 'は' | 'も' | 'が'))
+            || [
+                "ずっと",
+                "かなり",
+                "だいぶ",
+                "少し",
+                "すこし",
+                "もっと",
+                "はるか",
+            ]
+            .iter()
+            .any(|adv| before_mae.ends_with(adv))
+        {
+            return true;
+        }
+    }
+    false
+}
+
 /// Host-anchored 〜ところだ (aspectual: V-dict / V-ている / V-てる / V-た + ところだ).
 /// Rejects noun ところ (いいところ / 静かなところ / 私のところ / 行くところがない),
 /// Unit 21 ところへ / ところに, standalone あるところ / いるところ, stative V-ている hosts,
@@ -7308,9 +7554,26 @@ fn match_tokoro_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String>
         if te_iru_hit {
             return Some("〈tokoro-da〉".into());
         }
-        // 2. V-た / V-だ (excluding standalone ある/いる & adjectives)
+        // 2. V-た / V-だ (excluding standalone ある/いる, adjectives, place frames,
+        // biographical/place hosts without immediate cues, and past-span time words)
         if is_unit16_verb_past_before(tokens, plain_text, i, true) {
-            return Some("〈tokoro-da〉".into());
+            let sentence_start = before
+                .rfind(['。', '！', '？', '!', '?', '\n'])
+                .map_or(0, |p| p + before[p..].chars().next().unwrap().len_utf8());
+            let sent_prefix = &before[sentence_start..];
+            let blocked_past_tokoro = contains_tokoro_da_past_span_time_word(sent_prefix)
+                || (!has_tokoro_da_immediate_cue(sent_prefix, false)
+                    && is_tokoro_da_biographical_past_host(sent_prefix))
+                || (!has_tokoro_da_immediate_cue(sent_prefix, true)
+                    && contains_tokoro_da_place_frame_prefix_in_range(
+                        tokens,
+                        plain_text,
+                        sentence_start,
+                        i,
+                    ));
+            if !blocked_past_tokoro {
+                return Some("〈tokoro-da〉".into());
+            }
         }
         // 3. V-dict (excluding standalone ある/いる)
         if tokoro_da_verb_dict_before(tokens, before, i) {
@@ -7746,7 +8009,7 @@ fn naide_without_after_ok(after: &str) -> bool {
     }
     if matches!(first, '、' | ',') {
         let after_comma = trimmed[first.len_utf8()..].trim_start_matches(char::is_whitespace);
-        return after_comma.chars().next().is_some_and(|c| !is_end_punct(c));
+        return naide_without_after_ok(after_comma);
     }
     // Reject sentence-final particles (よ/ね/な/わ/さ/の/ぞ/ぜ/か) at end or before punctuation.
     let mut rest = trimmed;
@@ -7991,6 +8254,14 @@ fn is_unit16_single_kana_ichidan_stem_before_v2(chars: &[char], before: &str, v2
     }
 }
 
+fn is_unit16_clean_shini_before(before: &str) -> bool {
+    before.strip_suffix("しに").is_some_and(|pre| {
+        pre.chars()
+            .next_back()
+            .is_none_or(|c| !is_kanji(c) && (!is_hiragana(c) || matches!(c, 'が' | 'は' | 'も')))
+    })
+}
+
 fn is_unit16_masu_stem_before_v2(
     tokens: &[AnalyzedToken],
     before: &str,
@@ -8039,6 +8310,7 @@ fn is_unit16_masu_stem_before_v2(
     // Exclude particles / connectors unless genuine multi-char verb stem (死に / 捨て / 立て).
     if matches!(last_ch, 'に' | 'へ' | 'で')
         && !before.ends_with("死に")
+        && !is_unit16_clean_shini_before(before)
         && !UNIT16_ICHIDAN_TE_DE_STEMS
             .iter()
             .any(|s| s.ends_with('で') && before.ends_with(s))
@@ -8063,10 +8335,20 @@ fn is_unit16_masu_stem_before_v2(
             return prev.glosses.iter().any(|g| g == "(masu-stem)")
                 || is_masu_stem(&prev.surface, &prev.lemma);
         }
-        if matches!(
-            prev.pos.as_str(),
-            "particle" | "conjunction" | "punctuation" | "adverb" | "pronoun" | "i-adj" | "na-adj"
-        ) {
+        let is_shini_ni = prev.surface == "に"
+            && (before.ends_with("死に") || is_unit16_clean_shini_before(before));
+        if !is_shini_ni
+            && matches!(
+                prev.pos.as_str(),
+                "particle"
+                    | "conjunction"
+                    | "punctuation"
+                    | "adverb"
+                    | "pronoun"
+                    | "i-adj"
+                    | "na-adj"
+            )
+        {
             return false;
         }
     }
@@ -8181,7 +8463,7 @@ fn match_fukugou_doushi(tokens: &[AnalyzedToken], plain_text: &str) -> Option<St
                 && tok.surface.chars().all(is_kanji)
                 && matches!(
                     plain_text[..i].chars().next_back(),
-                    Some('見' | '着' | '寝' | '出' | '似' | '煮' | '居')
+                    Some('見' | '着' | '寝' | '出' | '来' | '似' | '煮' | '居')
                 );
             if tok.pos != "verb" && !straddles_kanji_v1_v2 {
                 continue;
@@ -22282,6 +22564,36 @@ mod tests {
             "🌸たった今、駅に着いたところです。",
             "🌸今書いてるところです。",
             "🌸分かったところです。",
+            // P2-B: immediate-cue & non-place-frame たところ hits (bare + 🌸)
+            "赤ちゃんが今生まれたところです",
+            "🌸赤ちゃんが今生まれたところです",
+            "たった今駅に着いたところです",
+            "🌸たった今駅に着いたところです",
+            "今起きたところです",
+            "🌸今起きたところです",
+            "仕事が終わったところだから",
+            "🌸仕事が終わったところだから",
+            "終わったところだ",
+            "🌸終わったところだ",
+            "休んだところです",
+            "🌸休んだところです",
+            "名前に驚いたところです",
+            "🌸名前に驚いたところです",
+            // P3-3: dictionary-form tokoro-da stems from Unit 16 private lists (bare + 🌸)
+            "生まれるところです",
+            "🌸生まれるところです",
+            "別れるところだ",
+            "🌸別れるところだ",
+            "連れるところです",
+            "🌸連れるところです",
+            "つけるところです",
+            "🌸つけるところです",
+            "呼ぶところです",
+            "🌸呼ぶところです",
+            "頼むところです",
+            "🌸頼むところです",
+            "死ぬところです",
+            "🌸死ぬところです",
         ] {
             hit("tokoro-da", text);
             gate_hit("〈tokoro-da〉", text);
@@ -22332,6 +22644,47 @@ mod tests {
             "🌸私が知っているところ。",
             "🌸父が勤めているところです。",
             "🌸ここは私が働いているところです。",
+            // P2-B: place frames, biographical hosts, and past-span time words on たところ
+            "ここは私が生まれたところです",
+            "🌸ここは私が生まれたところです",
+            "京都は私が生まれたところだ",
+            "🌸京都は私が生まれたところだ",
+            "私が生まれたところです",
+            "🌸私が生まれたところです",
+            "生まれたところ",
+            "🌸生まれたところ",
+            "私が育ったところです",
+            "🌸私が育ったところです",
+            "ここが事故が起きたところです",
+            "🌸ここが事故が起きたところです",
+            "去年行ったところです",
+            "🌸去年行ったところです",
+            "前に泊まったところです",
+            "🌸前に泊まったところです",
+            "先月来たところです",
+            "🌸先月来たところです",
+            "私が住んだところです",
+            "🌸私が住んだところです",
+            "学校に通ったところです",
+            "🌸学校に通ったところです",
+            "会社に勤めたところです",
+            "🌸会社に勤めたところです",
+            "三日前に来たところです",
+            "🌸三日前に来たところです",
+            "二年前行ったところです",
+            "🌸二年前行ったところです",
+            "一か月前に来たところです",
+            "🌸一か月前に来たところです",
+            "二週間前に来たところです",
+            "🌸二週間前に来たところです",
+            "昔住んだところです",
+            "🌸昔住んだところです",
+            "むかし住んだところです",
+            "🌸むかし住んだところです",
+            "おととし来たところです",
+            "🌸おととし来たところです",
+            "この前来たところです",
+            "🌸この前来たところです",
         ] {
             miss("tokoro-da", text);
             gate_miss("〈tokoro-da〉", text);
@@ -22393,6 +22746,14 @@ mod tests {
             "🌸甘いものばかり食べる。",
             "🌸漫画を読んでばかりいる。",
             "🌸高かったばかりに買えなかった。",
+            // P3-2: leading emoji/decorative prefix must never break i-adj + かった exclusion
+            "🌸わかかったばかり",
+            "🌸わかかったばかり。",
+            "😀わかかったばかり",
+            "🌸高かったばかりに",
+            "🌸高かったばかり",
+            "🌸こわかったばかり",
+            "🌸おいしかったばかり",
         ] {
             miss("ta-bakari", text);
             gate_miss("〈ta-bakari〉", text);
@@ -22504,6 +22865,11 @@ mod tests {
             "🌸荷物はそのまま置いておいてください。",
             "🌸犬を連れたまま入りました。",
             "🌸泳がないまま帰った。",
+            // P2-A: kanji suru-noun + しないまま (bare + 🌸)
+            "結婚しないまま。",
+            "🌸結婚しないまま。",
+            "運動しないまま。",
+            "🌸運動しないまま。",
         ] {
             hit("mama", text);
             gate_hit("〈mama〉", text);
@@ -22523,6 +22889,8 @@ mod tests {
             "静かままです。",
             "食べるのままです。",
             "急いでまま。",
+            "話しないまま。",
+            "🌸話しないまま。",
             "🌸ママに聞いた。",
             "🌸いままでありがとう。",
             "🌸窓を開けるまま出かけた。",
@@ -22575,6 +22943,26 @@ mod tests {
             "🌸呼ばないで始めた。",
             "🌸頼まないで自分でやった。",
             "🌸死なないで生き残った。",
+            // P2-A: kanji suru-noun + しないで (bare + 🌸)
+            "勉強しないで寝た。",
+            "🌸勉強しないで寝た。",
+            "心配しないで待つ。",
+            "🌸心配しないで待つ。",
+            "電話しないで来ました。",
+            "🌸電話しないで来ました。",
+            "掃除しないで出かけた。",
+            "🌸掃除しないで出かけた。",
+            "練習しないで試合に出た。",
+            "🌸練習しないで試合に出た。",
+            "遠慮しないで食べた。",
+            "🌸遠慮しないで食べた。",
+            "何も準備しないで行った。",
+            "🌸何も準備しないで行った。",
+            "買い物しないで帰った。",
+            "🌸買い物しないで帰った。",
+            // P3-1: comma + clause continues
+            "誰にも言わないで、一人で行った。",
+            "🌸誰にも言わないで、一人で行った。",
         ] {
             hit("naide-without", text);
             gate_hit("〈naide-without〉", text);
@@ -22608,7 +22996,13 @@ mod tests {
             "言いないで寝た。",
             "買いないで寝た。",
             "飲みないで寝た。",
+            "買いないで。",
+            "飲みないで。",
+            "話しないで。",
             "急いで帰った。",
+            "泣かないで、ね。",
+            "泣かないで、よね。",
+            "泣かないで、。",
             "🌸食べないでください。",
             "🌸学生じゃないです。",
             "🌸食べなくていい。",
@@ -22619,6 +23013,10 @@ mod tests {
             "🌸食べないで",
             "🌸食べないでいい。",
             "🌸言いないで。",
+            "🌸買いないで。",
+            "🌸飲みないで。",
+            "🌸話しないで。",
+            "🌸泣かないで、ね。",
         ] {
             miss("naide-without", text);
             gate_miss("〈naide-without〉", text);
@@ -22668,6 +23066,17 @@ mod tests {
             "🌸着始める。",
             "🌸み始めました。",
             "🌸ね始めた。",
+            // P3-3: 来始める / きはじめる / 死に始める (bare + 🌸)
+            "来始める",
+            "🌸来始める",
+            "来始めた",
+            "🌸来始めた",
+            "きはじめる",
+            "🌸きはじめる",
+            "死に始める",
+            "🌸死に始める",
+            "しに始める",
+            "🌸しに始める",
         ] {
             hit("fukugou-doushi", text);
             gate_hit("〈fukugou-doushi〉", text);
@@ -22702,6 +23111,7 @@ mod tests {
             "出た。",
             "学校で始める。",
             "私に合う。",
+            "話しに出す。",
             "🌸仕事が始まる。",
             "🌸間に合う。",
             "🌸いただきます。",
