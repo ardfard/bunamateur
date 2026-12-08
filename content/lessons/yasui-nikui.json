@@ -1,0 +1,264 @@
+{
+  "meaning": "〜やすい / 〜にくい · easy to do / hard to do; tends to",
+  "gist": "Attach やすい (easy to) or にくい (hard to) directly to the verb ます-stem: [使|つか]いやすい (easy to use), [読|よ]みにくい (hard to read). With natural or intransitive verbs ([壊|こわ]れやすい, [風邪|かぜ]をひきやすい), やすい also means \"tends to / prone to.\" Both conjugate like regular い-adjectives ([使|つか]いやすかった, [読|よ]みにくくない, [分|わ]かりやすく). Always use the ます-stem (never ×[読|よ]むやすい), and never confuse auxiliary 〜やすい with the standalone adjective [安|やす]い (\"cheap\").",
+  "formation": {
+    "columns": [
+      "Form",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Basic (Vます-stem)",
+        "Vます-stem + やすい / にくい",
+        "[書|か]きやすい / [読|よ]みにくい / しやすい",
+        "Never dictionary form (×[読|よ]むやすい)"
+      ],
+      [
+        "Negative",
+        "〜やすくない(です) / 〜にくくない(です)",
+        "この[靴|くつ]はあまり[歩|ある]きやすくないです",
+        "い-adjective negative (never ×やすいません)"
+      ],
+      [
+        "Past",
+        "〜やすかった(です) / 〜にくかった(です)",
+        "[先生|せんせい]の[説明|せつめい]は[分|わ]かりやすかった",
+        "い-adjective past (never ×やすいでした)"
+      ],
+      [
+        "Adverb / て-form",
+        "〜やすく / 〜にくく / 〜やすくて",
+        "[分|わ]かりやすく[説明|せつめい]します / [使|つか]いやすくて[便利|べんり]です",
+        "Modifies verbs (なる / する) or links clauses"
+      ],
+      [
+        "Before a noun",
+        "〜やすい N / 〜にくい N",
+        "[住|す]みやすい[町|まち] / [壊|こわ]れにくいコップ",
+        "Attach directly to noun (no な)"
+      ]
+    ],
+    "note": "Always attach to the verb ます-stem (drop ます): [読|よ]みます → [読|よ]みやすい, [使|つか]います → [使|つか]いやすい, します → しやすい, [来|き]ます → [来|き]にくい. Never use dictionary form (×[読|よ]むやすい), て-form (×[話|はな]してにくい), or full ます-form (×[使|つか]いますやすい). Write auxiliary 〜やすい in hiragana; standalone [安|やす]い means \"cheap.\""
+  },
+  "explanation": "**Vます-stem + やすい / にくい** describes how easy or difficult it is to perform an action because of an item's or situation's qualities: この[辞書|じしょ]はとても[使|つか]いやすいです (\"This dictionary is very easy to use\"), その[字|じ]は[小|ちい]さくて[読|よ]みにくいです (\"That handwriting is small and hard to read\"). With **する** verbs use **しやすい / しにくい**, and with **[来|く]る** use **[来|き]やすい / [来|き]にくい**.\n\nOnce attached, **〜やすい** and **〜にくい** behave completely like **い-adjectives**. You can conjugate them to the past (**[分|わ]かりやすかったです**), the negative (**[歩|ある]きやすくないです / やすくありません**), the **て**-form (**[使|つか]いやすくて[軽|かる]い**), the adverbial **く**-form (**[分|わ]かりやすく[書|か]く**, **[見|み]にくくなる**), and directly before nouns (**[住|す]みやすい[町|まち]**). With intransitive or involuntary verbs like **[壊|こわ]れる**, **[割|わ]れる**, **[忘|わす]れる**, **[太|ふと]る**, or **[風邪|かぜ]をひく**, **〜やすい** also expresses a **natural tendency** (\"prone to / tends to\"): このグラスは[割|わ]れやすい (\"This glass breaks easily\").\n\nWatch out for two classic traps. First, never attach やすい / にくい to the dictionary form (×[読|よ]むやすい) or て-form (×[読|よ]んでにくい) — only the **ます-stem** works, just like **〜すぎる** and **〜[方|かた]**. Second, keep auxiliary **〜やすい** (\"easy to\", written in hiragana after a verb stem) cleanly distinct from the standalone adjective **[安|やす]い** (\"inexpensive / cheap\").",
+  "senses": [
+    {
+      "label": "〜やすい — easy to do",
+      "body": "The object or condition makes the action smooth and effortless.",
+      "example_ruby": "この[辞書|じしょ]はとても[使|つか]いやすいです。",
+      "example_en": "This dictionary is very easy to use."
+    },
+    {
+      "label": "〜にくい — hard / difficult to do",
+      "body": "Physical or practical features make the action awkward or hard.",
+      "example_ruby": "その[字|じ]は[小|ちい]さくて[読|よ]みにくいです。",
+      "example_en": "That handwriting is small and hard to read."
+    },
+    {
+      "label": "〜やすい — natural tendency (\"tends to / prone to\")",
+      "body": "With intransitive or involuntary verbs, やすい marks how easily something happens by nature.",
+      "example_ruby": "このグラスは[割|わ]れやすいから、[気|き]をつけてね。",
+      "example_en": "This glass breaks easily, so be careful."
+    },
+    {
+      "label": "い-adjective conjugations (past, negative, adverbial)",
+      "body": "Conjugates identically to い-adjectives: やすかった, やすくない, やすく + V, やすくて.",
+      "example_ruby": "[先生|せんせい]の[説明|せつめい]はとても[分|わ]かりやすかったです。",
+      "example_en": "The teacher's explanation was very easy to understand."
+    }
+  ],
+  "register_context": "〜やすい / 〜にくい are neutral and common across everyday conversation, product reviews, instructions, and writing. Add です for polite speech ([使|つか]いやすいです, [分|わ]かりやすかったです), and drop です for casual speech ([歩|ある]きにくいね). When an object's ease changes, use 〜やすくなる / 〜にくくなる ([夜|よる]になると[歩|ある]きにくくなります).",
+  "mistakes": [
+    {
+      "wrong_ruby": "この[本|ほん]は[漢字|かんじ]が[少|すく]なくて[読|よ]むやすいです。",
+      "right_ruby": "この[本|ほん]は[漢字|かんじ]が[少|すく]なくて[読|よ]みやすいです。",
+      "why": "Attach やすい to the ます-stem (読み), never the dictionary form (×読むやすい)."
+    },
+    {
+      "wrong_ruby": "[先生|せんせい]の[説明|せつめい]は[分|わ]かりやすいでした。",
+      "right_ruby": "[先生|せんせい]の[説明|せつめい]は[分|わ]かりやすかったです。",
+      "why": "やすい conjugates like an い-adjective, so the polite past is やすかったです, never ×やすいでした."
+    },
+    {
+      "wrong_ruby": "この[道|みち]は[暗|くら]くて[歩|ある]いてにくいです。",
+      "right_ruby": "この[道|みち]は[暗|くら]くて[歩|ある]きにくいです。",
+      "why": "Do not use the て-form before にくい. Always use the ます-stem: 歩きにくいです."
+    },
+    {
+      "wrong_ruby": "この[靴|くつ]はあまり[歩|ある]きやすいません。",
+      "right_ruby": "この[靴|くつ]はあまり[歩|ある]きやすくないです。",
+      "why": "Because やすい is an い-adjective suffix, its polite negative is やすくないです / やすくありません, never ×やすいません."
+    },
+    {
+      "wrong_ruby": "この[店|みせ]の[服|ふく]は[安|やす]やすいです。(Meaning: cheap)",
+      "right_ruby": "この[店|みせ]の[服|ふく]は[安|やす]いです。",
+      "why": "Standalone 安い means \"cheap\" and attaches directly to nouns/subjects. Verb ます-stem + やすい means \"easy to\" and is written in hiragana."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "masu-form",
+      "label": "〜ます stem + 〜やすい / 〜にくい",
+      "summary": "Drop ます to get the stem that hosts やすい and にくい, then conjugate the whole word as an い-adjective.",
+      "ex_a_ruby": "このペンで[書|か]きます。",
+      "ex_a_en": "I write with this pen (ます-form).",
+      "ex_b_ruby": "このペンはとても[書|か]きやすいです。",
+      "ex_b_en": "This pen is very easy to write with (ます-stem + やすい)."
+    },
+    {
+      "other_slug": "kata",
+      "label": "〜やすい / 〜にくい (easy/hard to) vs 〜方 (how to)",
+      "summary": "Both attach to the exact same verb ます-stem. やすい / にくい are い-adjectives describing ease/difficulty; 方 creates a noun meaning \"way of doing.\"",
+      "ex_a_ruby": "この[漢字|かんじ]は[覚|おぼ]えやすいです。",
+      "ex_a_en": "This kanji is easy to remember (adjective).",
+      "ex_b_ruby": "この[漢字|かんじ]の[覚|おぼ]え[方|かた]を[教|おし]えてください。",
+      "ex_b_en": "Please teach me how to remember this kanji (noun)."
+    },
+    {
+      "other_slug": null,
+      "label": "〜やすい (easy to) vs 安い (cheap)",
+      "summary": "Standalone adjective 安い means \"inexpensive / cheap.\" Auxiliary 〜やすい after a verb ます-stem means \"easy to do\" or \"tends to.\"",
+      "ex_a_ruby": "この[靴|くつ]はとても[安|やす]いです。",
+      "ex_a_en": "These shoes are very cheap (standalone adjective).",
+      "ex_b_ruby": "この[靴|くつ]はとても[歩|ある]きやすいです。",
+      "ex_b_en": "These shoes are very easy to walk in (verb stem + やすい)."
+    },
+    {
+      "other_slug": null,
+      "label": "〜やすい (ease of action) vs 〜やすい (natural tendency)",
+      "summary": "With controllable actions, やすい means \"easy to do.\" With intransitive / involuntary verbs, it means \"tends to / prone to.\"",
+      "ex_a_ruby": "このアプリは[使|つか]いやすいです。",
+      "ex_a_en": "This app is easy to use (ease of action).",
+      "ex_b_ruby": "[冬|ふゆ]は[風邪|かぜ]をひきやすいです。",
+      "ex_b_en": "In winter it's easy to catch a cold / people tend to catch colds (tendency)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "この[辞書|じしょ]はとても[使|つか]いやすいです。",
+      "english": "This dictionary is very easy to use.",
+      "note": "ます-stem + やすい"
+    },
+    {
+      "ruby": "その[字|じ]は[小|ちい]さくて[読|よ]みにくいです。",
+      "english": "That handwriting is small and hard to read.",
+      "note": "ます-stem + にくい"
+    },
+    {
+      "ruby": "[先生|せんせい]の[説明|せつめい]は[分|わ]かりやすかった。",
+      "english": "The teacher's explanation was easy to understand.",
+      "note": "casual past · やすかった"
+    },
+    {
+      "ruby": "この[靴|くつ]はあまり[歩|ある]きやすくないです。",
+      "english": "These shoes aren't very easy to walk in.",
+      "note": "polite negative · やすくないです"
+    },
+    {
+      "ruby": "この[道|みち]は[夜|よる]になると[歩|ある]きにくい。",
+      "english": "This road becomes hard to walk along at night.",
+      "note": "casual · にくい"
+    },
+    {
+      "ruby": "このグラスは[割|わ]れやすいから、[気|き]をつけてね。",
+      "english": "This glass breaks easily, so be careful.",
+      "note": "tendency · intransitive verb"
+    },
+    {
+      "ruby": "[誰|だれ]にでも[分|わ]かりやすく[説明|せつめい]しました。",
+      "english": "I explained it in a way easy for anyone to understand.",
+      "note": "adverbial やすく + verb"
+    },
+    {
+      "ruby": "ここは[駅|えき]から[近|ちか]くて、[住|す]みやすい[町|まち]です。",
+      "english": "This is close to the station and an easy town to live in.",
+      "note": "noun modifier · 住みやすい町"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[新|あたら]しい[靴|くつ]を[買|か]いましたね。どうですか。",
+      "english": "You bought new shoes, didn't you? How are they?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい、[軽|かる]くてとても[歩|ある]きやすいですよ。それに、[汚|よご]れにくいです。",
+      "english": "Yes, they're light and very easy to walk in. Plus, they don't get dirty easily."
+    },
+    {
+      "speaker": "A",
+      "ruby": "いいですね。[前|まえ]の[靴|くつ]はどうでしたか。",
+      "english": "Nice. How were your previous shoes?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[安|やす]かったんですが、ちょっと[重|おも]くてあまり[歩|ある]きやすくなかったんです。",
+      "english": "They were cheap, but a bit heavy and not very easy to walk in."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "この[漢字|かんじ]の[本|ほん]はとても（　）。 (easy to read)",
+      "options": [
+        "読むやすいです",
+        "読みやすいです",
+        "読んでやすいです"
+      ],
+      "answer_idx": 1,
+      "why": "Attach やすい to the verb ます-stem (読み), never dictionary form (×読むやすい) or て-form (×読んでやすい)."
+    },
+    {
+      "prompt": "[昨日|きのう]の[授業|じゅぎょう]では、[先生|せんせい]の[説明|せつめい]がとても（　）。 (was easy to understand · polite past)",
+      "options": [
+        "分かりやすかったです",
+        "分かりやすいでした",
+        "分かるやすかったです"
+      ],
+      "answer_idx": 0,
+      "why": "やすい conjugates like an い-adjective, so its polite past is やすかったです (never ×やすいでした), on the ます-stem 分かり."
+    },
+    {
+      "prompt": "この[靴|くつ]はあまり（　）。 (not easy to walk in)",
+      "options": [
+        "歩きやすいません",
+        "歩くやすくないです",
+        "歩きやすくないです"
+      ],
+      "answer_idx": 2,
+      "why": "Negative of an い-adjective suffix is やすくないです, attached to the ます-stem 歩き."
+    },
+    {
+      "prompt": "この[皿|さら]は（　）から、[丁寧|ていねい]に[洗|あら]ってください。 (breaks easily · tendency)",
+      "options": [
+        "割れやすい",
+        "割れるやすい",
+        "安いです"
+      ],
+      "answer_idx": 0,
+      "why": "Verb ます-stem + やすい (割れやすい) expresses a natural tendency (\"breaks easily\"). Standalone 安い means \"cheap\"."
+    },
+    {
+      "prompt": "[新|あたら]しい[学生|がくせい]にも（　）[説明|せつめい]しました。 (in an easy-to-understand way · adverb)",
+      "options": [
+        "分かりやすい",
+        "分かりやすく",
+        "分かりやすくて"
+      ],
+      "answer_idx": 1,
+      "why": "To modify the following verb 説明しました, turn the い-adjective into the adverbial く-form: 分かりやすく."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "masu-form",
+      "i-adjective"
+    ],
+    "next": [
+      "kata"
+    ]
+  },
+  "lesson_version": 1
+}

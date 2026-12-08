@@ -1,0 +1,259 @@
+{
+  "meaning": "〜までに · by (a deadline; no later than)",
+  "gist": "Time / event noun + までに marks a deadline by which a one-time or completed action happens — \"by 5 o'clock / no later than Friday\": [五時|ごじ]までにレポートを[提出|ていしゅつ]します. Unlike continuous まで (\"until\": [五時|ごじ]まで[待|ま]つ), までに requires an action that finishes by that cutoff. Never use までに with continuous waiting or staying (×[五時|ごじ]までに[待|ま]つ), and never drop に on a deadline (×[五時|ごじ]まで[出|だ]す). Verbs before までに take the plain dictionary form: [電車|でんしゃ]が[来|く]るまでに[買|か]います.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Clock time",
+        "Time + までに",
+        "[五時|ごじ]までに[帰|かえ]ります",
+        "Never stack time に (×[五時|ごじ]にまでに)"
+      ],
+      [
+        "Day / date / relative time",
+        "Day / Time N + までに",
+        "[来週|らいしゅう]の[金曜日|きんようび]までに[出|だ]してください",
+        "Works directly with [今日|きょう]・[明日|あした]・[来週|らいしゅう]"
+      ],
+      [
+        "Event noun",
+        "Event N + までに",
+        "[会議|かいぎ]までに[資料|しりょう]を[作|つく]ります",
+        "No の before までに (direct attach)"
+      ],
+      [
+        "Verb clause",
+        "V[辞書形|じしょけい] + までに",
+        "[授業|じゅぎょう]が[始|はじ]まるまでに[教室|きょうしつ]に[入|はい]ります",
+        "Always non-past dictionary form, even if main verb is past"
+      ]
+    ],
+    "note": "Attach までに directly without time に (×[五時|ごじ]にまでに). Verb clauses before までに use the plain dictionary form ([始|はじ]まるまでに, [帰|かえ]るまでに) — never ます-form (×[始|はじ]まりますまでに) or た-form (×[始|はじ]まったまでに). Pair までに with one-time completion verbs ([出|だ]す, [提出|ていしゅつ]する, [帰|かえ]る, [決|き]める, [終|お]わる, [申|もう]し[込|こ]む), not continuous states ([待|ま]つ, いる, [勉強|べんきょう]する)."
+  },
+  "explanation": "**〜までに** sets a deadline or cutoff point (\"by / no later than\"): the action must take place or finish at some point before or right at that limit. When you say [五時|ごじ]までにレポートを[提出|ていしゅつ]します (\"I will submit the report by five\"), you might hand it in at three, four, or five o'clock — any time up to the deadline. By contrast, bare time **に** pins the action to one exact clock point ([五時|ごじ]に[帰|かえ]ります = \"I go home at five\").\n\nKeep **までに** sharply separated from **まで** (\"until\"). **まで** covers a **continuous action or state** that lasts all the way up to the boundary, such as [待|ま]つ, いる, [勉強|べんきょう]する, [働|はたら]く, or [開|あ]いている ([五時|ごじ]まで[待|ま]ちます = \"I will wait until five\"). **までに** requires a **one-time or completed action** such as [提出|ていしゅつ]する, [出|だ]す, [帰|かえ]る, [送|おく]る, [返|かえ]す, [終|お]わる, or [申|もう]し[込|こ]む. Saying ×[五時|ごじ]までに[待|ま]つ is ungrammatical because waiting is continuous; conversely, ×[五時|ごじ]まで[出|だ]す fails to mark a submission deadline.\n\n**までに** also attaches directly to a **plain dictionary verb** to mean \"by the time V happens\": [電車|でんしゃ]が[来|く]るまでに[切符|きっぷ]を[買|か]います, or [母|はは]が[帰|かえ]るまでに[部屋|へや]を[片|かた]づけました. Notice that just like **〜[前|まえ]に**, the verb before までに stays in the **non-past dictionary form** even when the main clause is in the past tense.",
+  "senses": [
+    {
+      "label": "Time or date deadline (\"by / no later than\")",
+      "body": "A single or completed action finishes at or before that clock time or day.",
+      "example_ruby": "[五時|ごじ]までにこのレポートを[提出|ていしゅつ]してください。",
+      "example_en": "Please submit this report by five o'clock."
+    },
+    {
+      "label": "Event deadline (Event N + までに)",
+      "body": "Completed in time for a scheduled event; attach directly without の.",
+      "example_ruby": "[来週|らいしゅう]の[会議|かいぎ]までに[資料|しりょう]を[準備|じゅんび]しておきます。",
+      "example_en": "I'll prepare the materials in advance by next week's meeting."
+    },
+    {
+      "label": "Verb deadline (V辞書形 + までに)",
+      "body": "Complete the main action before another event takes place.",
+      "example_ruby": "[電車|でんしゃ]が[出|で]るまでに、お[弁当|べんとう]を[買|か]いましょう。",
+      "example_en": "Let's buy a bento before / by the time the train departs."
+    },
+    {
+      "label": "Past deadline (main clause past, verb before までに non-past)",
+      "body": "Finished before a past cutoff; the verb right before までに still stays in the dictionary form.",
+      "example_ruby": "[母|はは]が[帰|かえ]るまでに、[晩|ばん]ご[飯|はん]を[作|つく]りました。",
+      "example_en": "I made dinner by the time my mother got home."
+    }
+  ],
+  "register_context": "〜までに is neutral and standard in everyday speech, school assignments, office deadlines, invitations, and travel plans. Because までに replaces time に, do not stack them (×[明日|あした]にまでに / ×[五時|ごじ]にまでに). Like から and まで, までに attaches cleanly to [今日|きょう], [明日|あした], [今週|こんしゅう], and [来週|らいしゅう].",
+  "mistakes": [
+    {
+      "wrong_ruby": "[五時|ごじ]までにここで[待|ま]っています。",
+      "right_ruby": "[五時|ごじ]までここで[待|ま]っています。",
+      "why": "Waiting is a continuous state, so it cannot take deadline までに. Use まで (\"until\"): 五時まで待っています."
+    },
+    {
+      "wrong_ruby": "[五時|ごじ]まで[宿題|しゅくだい]を[出|だ]してください。",
+      "right_ruby": "[五時|ごじ]までに[宿題|しゅくだい]を[出|だ]してください。",
+      "why": "Handing in homework is a one-time deadline action, not a continuous activity. Use までに (\"by\"): 五時までに出してください."
+    },
+    {
+      "wrong_ruby": "[来週|らいしゅう]の[金曜日|きんようび]にまでに[返事|へんじ]をください。",
+      "right_ruby": "[来週|らいしゅう]の[金曜日|きんようび]までに[返事|へんじ]をください。",
+      "why": "Never stack time に before までに. Attach までに directly to the time or date noun."
+    },
+    {
+      "wrong_ruby": "[授業|じゅぎょう]が[始|はじ]まりますまでに[教室|きょうしつ]に[来|き]てください。",
+      "right_ruby": "[授業|じゅぎょう]が[始|はじ]まるまでに[教室|きょうしつ]に[来|き]てください。",
+      "why": "Verbs before までに must be in the plain dictionary form (始まる), never the polite ます-form."
+    },
+    {
+      "wrong_ruby": "[友達|ともだち]が[来|き]たまでに[部屋|へや]を[掃除|そうじ]しました。",
+      "right_ruby": "[友達|ともだち]が[来|く]るまでに[部屋|へや]を[掃除|そうじ]しました。",
+      "why": "Even when the main sentence is past tense, the verb before までに stays in the non-past dictionary form (来るまでに)."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "kara-made",
+      "label": "〜までに (by a deadline) vs 〜まで (until)",
+      "summary": "までに marks a cutoff by which a punctual action finishes. まで marks how long a continuous action or state lasts.",
+      "ex_a_ruby": "[五時|ごじ]までに[帰|かえ]ります。",
+      "ex_a_en": "I will go home by five o'clock (deadline).",
+      "ex_b_ruby": "[五時|ごじ]まで[図書館|としょかん]で[勉強|べんきょう]します。",
+      "ex_b_en": "I will study at the library until five o'clock (continuous)."
+    },
+    {
+      "other_slug": "contrast-made-madeni",
+      "label": "Full comparison: まで vs までに",
+      "summary": "Verb-type checklist and side-by-side examples for choosing between continuous まで and deadline までに.",
+      "ex_a_ruby": "[六時|ろくじ]まで[待|ま]ちます。",
+      "ex_a_en": "I will wait until six (continuous).",
+      "ex_b_ruby": "[六時|ろくじ]までに[書類|しょるい]を[送|おく]ります。",
+      "ex_b_en": "I will send the documents by six (deadline)."
+    },
+    {
+      "other_slug": null,
+      "label": "〜までに (by) vs time に (at)",
+      "summary": "Time に names one specific moment when an action happens. までに gives a window ending at that deadline.",
+      "ex_a_ruby": "[十時|じゅうじ]にホテルに[着|つ]きました。",
+      "ex_a_en": "I arrived at the hotel at 10 o'clock (exact time).",
+      "ex_b_ruby": "[十時|じゅうじ]までにチェックインしてください。",
+      "ex_b_en": "Please check in by 10 o'clock (anytime up to 10)."
+    },
+    {
+      "other_slug": null,
+      "label": "V辞書形 + までに (by the time) vs V辞書形 + 前に (before)",
+      "summary": "Both use the dictionary form. 前に simply sequences A before B; までに emphasizes completing A ahead of a cutoff.",
+      "ex_a_ruby": "[寝|ね]る[前|まえ]に[歯|は]をみがきます。",
+      "ex_a_en": "I brush my teeth before going to bed (sequence).",
+      "ex_b_ruby": "[雨|あめ]が[降|ふ]るまでに[家|いえ]に[帰|かえ]りたいです。",
+      "ex_b_en": "I want to get home by the time it starts raining (cutoff)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[五時|ごじ]までにこのレポートを[提出|ていしゅつ]してください。",
+      "english": "Please submit this report by five o'clock.",
+      "note": "time deadline · polite request"
+    },
+    {
+      "ruby": "[来週|らいしゅう]の[月曜日|げつようび]までにウェブサイトで[申|もう]し[込|こ]んでください。",
+      "english": "Please apply on the website by next Monday.",
+      "note": "day deadline · 申し込む"
+    },
+    {
+      "ruby": "[明日|あした]までに[本|ほん]を[図書館|としょかん]に[返|かえ]さなければなりません。",
+      "english": "I have to return the book to the library by tomorrow.",
+      "note": "deadline + なければならない"
+    },
+    {
+      "ruby": "[電車|でんしゃ]が[来|く]るまでに、[切符|きっぷ]を[買|か]っておきます。",
+      "english": "I'll buy the ticket in advance by the time the train comes.",
+      "note": "V辞書形 + までに"
+    },
+    {
+      "ruby": "[夏休|なつやす]みまでにこの[本|ほん]を[読|よ]み[終|お]わりたいです。",
+      "english": "I want to finish reading this book by summer vacation.",
+      "note": "season/event deadline"
+    },
+    {
+      "ruby": "[今日|きょう]の[夕方|ゆうがた]までに[連絡|れんらく]しますね。",
+      "english": "I'll contact you by this evening, okay?",
+      "note": "casual polite promise"
+    },
+    {
+      "ruby": "[夜|よる][十時|じゅうじ]までに[家|いえ]に[帰|かえ]らなければなりません。",
+      "english": "I must get home by ten at night.",
+      "note": "curfew deadline"
+    },
+    {
+      "ruby": "[先生|せんせい]が[教室|きょうしつ]に[来|く]るまでに、[宿題|しゅくだい]を[書|か]き[終|お]わりました。",
+      "english": "I finished writing the homework by the time the teacher came to the classroom.",
+      "note": "past narrative · non-past verb before までに"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[明日|あした]のパーティーの[準備|じゅんび]は[終|お]わりましたか。",
+      "english": "Have you finished preparing for tomorrow's party?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "まだです。[今日|きょう]の[五時|ごじ]までに[飲|の]み[物|もの]を[買|か]い[終|お]わる[予定|よてい]です。",
+      "english": "Not yet. I plan to finish buying the drinks by five o'clock today."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうですか。じゃあ、[私|わたし]は[五時|ごじ]まで[学校|がっこう]で[待|ま]っていますね。",
+      "english": "I see. Then I'll wait at school until five o'clock."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ありがとう。[田中|たなか]さんが[来|く]るまでに[部屋|へや]もきれいにしましょう。",
+      "english": "Thanks. Let's clean up the room by the time Tanaka-san arrives too."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[金曜日|きんようび]（　）この[書類|しょるい]を[提出|ていしゅつ]してください。 (by Friday · deadline)",
+      "options": [
+        "まで",
+        "にまでに",
+        "までに"
+      ],
+      "answer_idx": 2,
+      "why": "Submitting a document by a deadline requires までに (金曜日にまでに wrongly stacks に)."
+    },
+    {
+      "prompt": "[五時|ごじ]（　）ここで[待|ま]っていますから、[心配|しんぱい]しないでください。 (until 5 o'clock · continuous)",
+      "options": [
+        "まで",
+        "までに",
+        "にまで"
+      ],
+      "answer_idx": 0,
+      "why": "Waiting is continuous, so use まで (\"until\"), never までに (×五時までに待っています)."
+    },
+    {
+      "prompt": "[電車|でんしゃ]が（　）までに、お[弁当|べんとう]を[買|か]いましょう。 (by the time the train leaves)",
+      "options": [
+        "出ます",
+        "出る",
+        "出た"
+      ],
+      "answer_idx": 1,
+      "why": "Verb clauses before までに always take the plain dictionary form (出るまでに)."
+    },
+    {
+      "prompt": "Fix the error: ×[母|はは]が[帰|かえ]ったまでに、[部屋|へや]を[片|かた]づけました。",
+      "options": [
+        "母が帰りますまでに、部屋を片づけました。",
+        "母が帰るまで、部屋を片づけました。",
+        "母が帰るまでに、部屋を片づけました。"
+      ],
+      "answer_idx": 2,
+      "why": "Even in a past sentence, the verb before までに stays in the plain non-past dictionary form: 帰るまでに."
+    },
+    {
+      "prompt": "Pick the correct sentence meaning \"I'll return the book by tomorrow.\"",
+      "options": [
+        "明日まで本を返します。",
+        "明日までに本を返します。",
+        "明日にまでに本を返します。"
+      ],
+      "answer_idx": 1,
+      "why": "Returning a book by a deadline takes までに directly after 明日 (no に stacking, and not continuous まで)."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "kara-made",
+      "ni-time",
+      "plain-nonpast"
+    ],
+    "next": [
+      "contrast-made-madeni"
+    ]
+  },
+  "lesson_version": 1
+}

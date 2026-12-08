@@ -141,11 +141,11 @@
       "ex_b_en": "It seems he caught a cold. (inference from evidence)"
     },
     {
-      "other_slug": null,
-      "label": "Later (Unit 17 part 2): 〜のような / 〜のように (like N)",
-      "summary": "Later in Unit 17 part 2 you will learn Noun + のような / のように for similes (\"like N\") — never confuse that with Noun + のために (\"for N\").",
+      "other_slug": "no-you-na",
+      "label": "〜のような / 〜のように (like N) vs 〜のために / 〜ように (purpose)",
+      "summary": "Noun + のような / のように expresses a simile (\"like N\") or representative example — never confuse that with Noun + のために (\"for N\") or Verb + ように (\"so that\").",
       "ex_a_ruby": "[鳥|とり]のように[空|そら]を[飛|と]びたいです。",
-      "ex_a_en": "I want to fly in the sky like a bird. (simile — Unit 17 part 2)",
+      "ex_a_en": "I want to fly in the sky like a bird. (simile)",
       "ex_b_ruby": "[健康|けんこう]のために、[毎日|まいにち][運動|うんどう]しています。",
       "ex_b_en": "I exercise every day for my health. (purpose — Noun + のために)"
     }

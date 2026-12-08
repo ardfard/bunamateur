@@ -171,11 +171,11 @@ UNITS: list[dict] = [
     ["tame-ni", "〜ために", "In order to (purpose)", "plain-nonpast", "keep"],
     ["you-ni-purpose", "〜ように (so that)", "Purpose with non-volitional and potential verbs", "potential", "keep"],
     ["you-ni-suru", "〜ようにする", "Making an effort to", "you-ni-purpose", "keep"],
-    ["made-ni", "〜までに", "By (a deadline)", "kara-made", "new"],
+    ["made-ni", "〜までに", "By (a deadline)", "kara-made", "keep"],
     ["yasui-nikui", "〜やすい / 〜にくい", "Easy / hard to do", "masu-form", "keep"],
-    ["kata", "〜方", "How to do", "masu-form", "new"],
+    ["kata", "〜方", "How to do", "masu-form", "keep"],
     ["noni", "〜のに", "Even though (unexpected)", "plain-past", "keep"],
-    ["no-you-na", "〜のような / 〜のように", "Like N: similes and examples", "you-da", "new"],
+    ["no-you-na", "〜のような / 〜のように", "Like N: similes and examples", "you-da", "keep"],
     ["koto-ga-aru-sometimes", "〜ことがある (sometimes)", "There are times when", "ta-koto-ga-aru", "keep:N3→N4"],
   ], "contrasts": ["contrast-tame-youni: ために vs ように", "contrast-made-madeni: まで vs までに"], "dojo": "", "reading": "A study-tips column" },
   { "n": 18, "level": "N4", "title": "Voice and politeness", "goal": "Passive, causative and the basics of keigo.", "points": [
@@ -271,6 +271,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-te-iru-te-aru": "keep",
     "contrast-just-did": "keep",
     "contrast-tame-youni": "keep",
+    "contrast-made-madeni": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

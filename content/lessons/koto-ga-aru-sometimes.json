@@ -1,0 +1,242 @@
+{
+  "meaning": "〜ことがある（時々） · sometimes; there are times when",
+  "gist": "Verb [辞書形|じしょけい] / ない-form + ことがある / ことがあります means \"sometimes / there are times when\" something happens or does not happen: [時々|ときどき][遅刻|ちこく]することがあります (I am sometimes late), [昼|ひる]ごはんを[食|た]べないことがあります (sometimes I don't eat lunch). Never use the た-form when you mean \"sometimes\" — Vた + ことがある means past life experience (\"have done before\"): [遅刻|ちこく]することがある (sometimes late) vs [遅刻|ちこく]したことがある (have been late before). Past occasional habits put past tense on ある → ことがあった.",
+  "formation": {
+    "columns": [
+      "Meaning",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Sometimes happens",
+        "V[辞書形|じしょけい] + ことがある / あります",
+        "たまに[終電|しゅうでん]を[逃|のが]すことがある",
+        "Never use た-form here (that means experience)"
+      ],
+      [
+        "Sometimes doesn't",
+        "Vない + ことがある / あります",
+        "[忙|いそが]しいときは[昼|ひる]ご[飯|はん]を[食|た]べないことがあります",
+        "Plain ない-form (never ×ませんことがある)"
+      ],
+      [
+        "Used to sometimes (past)",
+        "V[辞書形|じしょけい] / Vない + ことがあった / ありました",
+        "[昔|むかし]はよく[迷子|まいご]になることがあった",
+        "Past tense goes on あった, NOT on the verb before こと"
+      ],
+      [
+        "Contrast: Past experience",
+        "Vた + ことがある / あります",
+        "[遅刻|ちこく]したことがあります",
+        "\"Have been late before\" (Unit 8)"
+      ]
+    ],
+    "note": "Attach ことがある directly to the plain non-past verb ([辞書形|じしょけい] or ない-form) — never the ます-form (×[遅刻|ちこく]しますことがある), never insert の (×[遅刻|ちこく]することのがある), and never use the た-form when you mean \"sometimes\" ([遅刻|ちこく]したことがある = \"have been late before\"). For past occasional habits, keep the verb non-past and put past tense on ある: ことがあった / ありました."
+  },
+  "explanation": "**V[辞書形|じしょけい] / Vない + ことがある / ことがあります** means that an event happens on some occasions — \"sometimes / there are times when.\" It pairs naturally with frequency adverbs like **[時々|ときどき]** and **たまに**: たまに[終電|しゅうでん]を[逃|のが]すことがある (\"Occasionally I miss the last train\"), [冬|ふゆ]でもこの[地域|ちいき]は[暖|あたた]かくなることがあります (\"Even in winter, there are times when this region gets warm\"). Putting the **ない-form** before ことがある means there are times when something *doesn't* happen: [忙|いそが]しいときは、[昼|ひる]ごはんを[食|た]べないことがあります, [疲|つか]れていても[眠|ねむ]れないことがある.\n\nThe most important thing to watch is the **verb shape before ことがある**, which creates a total meaning split with Unit 8's **〜たことがある**:\n- **Non-past ([辞書形|じしょけい] / ない) + ことがある** = \"sometimes / there are times when\" ([遅刻|ちこく]することがある = \"I am sometimes late\").\n- **Past (た-form) + ことがある** = \"have the experience of having done\" ([遅刻|ちこく]したことがある = \"I have been late before\").\n\nWhen talking about something that **used to happen occasionally in the past**, keep the verb before こと in the **non-past form** and put past tense on **ある → あった / ありました**: [昔|むかし]はよく[迷子|まいご]になることがあった (\"In the past, there were times when I got lost\"). Also avoid pairing 〜ことがある with **いつも** (\"always\") for a current routine, because 〜ことがある specifically implies \"only on some occasions.\"",
+  "senses": [
+    {
+      "label": "Occasional event (V辞書形 + ことがある)",
+      "body": "Something happens sometimes; often paired with [時々|ときどき] or たまに.",
+      "example_ruby": "たまに[終電|しゅうでん]を[逃|のが]すことがあります。",
+      "example_en": "Occasionally I miss the last train."
+    },
+    {
+      "label": "Occasional non-occurrence (Vない + ことがある)",
+      "body": "There are times when someone does not or cannot do the action.",
+      "example_ruby": "[忙|いそが]しいときは、[昼|ひる]ごはんを[食|た]べないことがあります。",
+      "example_en": "When I'm busy, there are times when I don't eat lunch."
+    },
+    {
+      "label": "Past occasional habit (V辞書形 / Vない + ことがあった)",
+      "body": "Used to happen from time to time; past tense goes on ある → あった.",
+      "example_ruby": "[昔|むかし]はよく[迷子|まいご]になることがあった。",
+      "example_en": "In the past, there were times when I got lost."
+    },
+    {
+      "label": "Asking whether it ever happens (〜ことがありますか)",
+      "body": "Asks if an occasional event occurs in the listener's routine.",
+      "example_ruby": "[寝坊|ねぼう]して[遅刻|ちこく]することがありますか。",
+      "example_en": "Are there times when you oversleep and are late?"
+    }
+  ],
+  "register_context": "〜ことがあります / ことがありました is neutral-polite; 〜ことがある / ことがあった is plain. Casual conversation often drops が: たまに[遅刻|ちこく]することあるよ / [昼|ひる]ご[飯|はん][食|た]べないことある？ Notice that 〜ことがある is softer and more objective than simply saying [時々|ときどき]〜します, highlighting that situations vary.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[時々|ときどき][会社|かいしゃ]に[遅刻|ちこく]したことがあります。(Meaning: I am sometimes late.)",
+      "right_ruby": "[時々|ときどき][会社|かいしゃ]に[遅刻|ちこく]することがあります。",
+      "why": "た-form + ことがある means past life experience (\"have been late before\"). \"Sometimes\" requires the plain non-past dictionary form: 遅刻することがあります."
+    },
+    {
+      "wrong_ruby": "[忙|いそが]しいときは、[昼|ひる]ごはんを[食|た]べませんことがあります。",
+      "right_ruby": "[忙|いそが]しいときは、[昼|ひる]ごはんを[食|た]べないことがあります。",
+      "why": "Attach ことがある to the plain ない-form (食べない), never to polite ます / ません."
+    },
+    {
+      "wrong_ruby": "[昔|むかし]はよく[迷子|まいご]になったことがあった。",
+      "right_ruby": "[昔|むかし]はよく[迷子|まいご]になることがあった。",
+      "why": "For past occasional events (\"there were times when...\"), keep the verb before こと in non-past (なる) and put the past tense on あった."
+    },
+    {
+      "wrong_ruby": "[冬|ふゆ]でもこの[地域|ちいき]は[暖|あたた]かくなるのことがあります。",
+      "right_ruby": "[冬|ふゆ]でもこの[地域|ちいき]は[暖|あたた]かくなることがあります。",
+      "why": "Never insert の between the verb and ことがある: なることがあります, not ×なるのことがあります."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "ta-koto-ga-aru",
+      "label": "〜ことがある (sometimes) vs 〜たことがある (past experience)",
+      "summary": "Dictionary / ない-form + ことがある = \"sometimes / there are times when.\" た-form + ことがある = \"have done before (experience).\"",
+      "ex_a_ruby": "[私|わたし]は[時々|ときどき][遅刻|ちこく]することがある。",
+      "ex_a_en": "I am sometimes late (occasional habit).",
+      "ex_b_ruby": "[私|わたし]は[一度|いちど][遅刻|ちこく]したことがある。",
+      "ex_b_en": "I have been late once before (past experience)."
+    },
+    {
+      "other_slug": null,
+      "label": "V辞書形 + ことがある vs Vない + ことがある",
+      "summary": "Use the dictionary form for something that sometimes happens, and the ない-form for something that sometimes fails to happen.",
+      "ex_a_ruby": "[疲|つか]れた[日|ひ]は、ソファで[寝|ね]てしまうことがあります。",
+      "ex_a_en": "On tired days, there are times when I end up falling asleep on the sofa.",
+      "ex_b_ruby": "[疲|つか]れていても、[眠|ねむ]れないことがあります。",
+      "ex_b_en": "Even when I'm tired, there are times when I can't sleep."
+    },
+    {
+      "other_slug": null,
+      "label": "〜ことがある (sometimes) vs いつも Vます (always)",
+      "summary": "〜ことがある marks occasional occurrence (compatible with 時々 / たまに), so do not combine it with いつも (\"always\").",
+      "ex_a_ruby": "たまに[朝|あさ]ごはんを[食|た]べないことがあります。",
+      "ex_a_en": "Occasionally there are times when I don't eat breakfast.",
+      "ex_b_ruby": "いつも[朝|あさ]ごはんを[食|た]べます。",
+      "ex_b_en": "I always eat breakfast."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[忙|いそが]しいときは、[昼|ひる]ごはんを[食|た]べないことがあります。",
+      "english": "When I'm busy, there are times when I don't eat lunch.",
+      "note": "Vない + ことがあります"
+    },
+    {
+      "ruby": "たまに[終電|しゅうでん]を[逃|のが]すことがある。",
+      "english": "Occasionally I miss the last train.",
+      "note": "casual · V辞書形 + ことがある"
+    },
+    {
+      "ruby": "[冬|ふゆ]でもこの[地域|ちいき]は[暖|あたた]かくなることがあります。",
+      "english": "Even in winter, there are times when this region gets warm.",
+      "note": "natural phenomenon"
+    },
+    {
+      "ruby": "[寝坊|ねぼう]して[遅刻|ちこく]することがありますか。",
+      "english": "Are there times when you oversleep and are late?",
+      "note": "polite question"
+    },
+    {
+      "ruby": "[昔|むかし]はよく[迷子|まいご]になることがあった。",
+      "english": "In the past, there were times when I got lost.",
+      "note": "past occasional · ことがあった"
+    },
+    {
+      "ruby": "[疲|つか]れていても[眠|ねむ]れないことがある。",
+      "english": "Even when tired, there are times when I can't sleep.",
+      "note": "potential negative + ことがある"
+    },
+    {
+      "ruby": "[時々|ときどき]、[日本語|にほんご]で[夢|ゆめ]を[見|み]ることがあります。",
+      "english": "Sometimes I dream in Japanese.",
+      "note": "時々 + ことがあります"
+    },
+    {
+      "ruby": "[学生|がくせい]のときは、[夜|よる]おそくまで[勉強|べんきょう]することがありました。",
+      "english": "When I was a student, there were times when I studied until late at night.",
+      "note": "polite past · ことがありました"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[田中|たなか]さんは[毎日|まいにち][昼|ひる]ごはんを[食|た]べますか。",
+      "english": "Tanaka-san, do you eat lunch every day?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、[仕事|しごと]が[忙|いそが]しいときは、[食|た]べないことがありますよ。",
+      "english": "No, when work is busy, there are times when I don't eat."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうなんですか。[体|からだ]に[気|き]をつけてくださいね。[私|わたし]はたまに[寝坊|ねぼう]して[朝|あさ]ごはんを[食|た]べないことがあります。",
+      "english": "Really? Please take care of your health. As for me, sometimes I oversleep and don't eat breakfast."
+    },
+    {
+      "speaker": "B",
+      "ruby": "お[互|たが]いに[無理|むり]をしないようにしましょうね。",
+      "english": "Let's both try not to overdo it, okay?"
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[時々|ときどき][電車|でんしゃ]に[遅|おく]れて[遅刻|ちこく]（　）。 (I am sometimes late)",
+      "options": [
+        "したことがあります",
+        "することがあります",
+        "しますことがあります"
+      ],
+      "answer_idx": 1,
+      "why": "\"Sometimes\" requires the plain non-past dictionary form + ことがあります (遅刻することがあります). た-form means past experience."
+    },
+    {
+      "prompt": "[忙|いそが]しいときは、[昼|ひる]ごはんを（　）ことがあります。 (sometimes don't eat)",
+      "options": [
+        "食べない",
+        "食べません",
+        "食べた"
+      ],
+      "answer_idx": 0,
+      "why": "Attach ことがある to the plain ない-form (食べない), never ます/ません or た-form here."
+    },
+    {
+      "prompt": "[昔|むかし]はよく[道|みち]に[迷|まよ]う（　）。 (there were times in the past when I got lost)",
+      "options": [
+        "ことがあります",
+        "ことのあった",
+        "ことがあった"
+      ],
+      "answer_idx": 2,
+      "why": "Past occasional habits keep the verb non-past (迷う) and put past tense on ある: ことがあった."
+    },
+    {
+      "prompt": "[私|わたし]は[一度|いちど]だけ[遅刻|ちこく]（　）。 (I have been late once before — past experience)",
+      "options": [
+        "したことがあります",
+        "することがあります",
+        "することがあった"
+      ],
+      "answer_idx": 0,
+      "why": "Past life experience (\"have been late before\") takes the た-form: 遅刻したことがあります."
+    },
+    {
+      "prompt": "[疲|つか]れていても、なかなか（　）ことがあります。 (sometimes I can't sleep)",
+      "options": [
+        "眠れる",
+        "眠れない",
+        "眠れました"
+      ],
+      "answer_idx": 1,
+      "why": "\"Sometimes cannot sleep\" uses plain potential negative + ことがあります: 眠れないことがあります."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ta-koto-ga-aru",
+      "plain-nonpast"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

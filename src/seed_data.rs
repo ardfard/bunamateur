@@ -370,7 +370,7 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
         caution: "Cannot be followed by commands, requests, or volition ('even though it's raining, let's go!' is unnatural with のに—use ても).",
         confusable_with: "のに (actual event + surprise/regret) vs ても (hypothetical 'even if' / neutral).",
         pitch_note: "の＼に.",
-        match_patterns: &["のに"],
+        match_patterns: &["〈noni〉"],
         initial_srs: 4,
         initial_due_offset_hours: Some(-1),
         initial_ghost: 2,
@@ -1080,6 +1080,13 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         topic: "Daily Life & Moving",
         content_ruby: "[先週|せんしゅう]、[新|あたら]しいアパートに[引|ひ]っ[越|こ]してきたばかりなので、まだ[部屋|へや]が[片付|かたづ]いていません。[昨日|きのう]、[先|さき]に[大|おお]きい[荷物|にもつ]は[部屋|へや]に[運|はこ]んでおきました。でも、[疲|つか]れていたので、[段|だん]ボールを[開|あ]けないまま、[朝|あさ]まで[寝|ね]てしまいました。[今朝|けさ]は[朝|あさ]ご[飯|はん]も[食|た]べないで、[部屋|へや]を[片付|かたづ]け[始|はじ]めました。[風|かぜ]でドアが[閉|し]まってしまいましたが、[暑|あつ]いので[窓|まど]は[開|あ]けてあります。[玄関|げんかん]の[電気|でんき]もつけてあります。そして、[今|いま]、やっと[荷物|にもつ]を[整理|せいり]し[終|お]わったところです。ちょっとおなかがすいたので、コンビニへお[弁当|べんとう]を[買|か]いに[行|い]ってきます。これからこの[町|まち]に[長|なが]く[住|す]み[続|つづ]けていくのが[楽|たの]しみです。",
         english: "Since I just moved into a new apartment last week, the room isn't tidy yet. Yesterday, I carried the big luggage into the room ahead of time. However, because I was tired, I ended up sleeping until morning without opening the cardboard boxes. This morning, without even eating breakfast, I started tidying up the room. The door blew shut in the wind, but since it's hot, the window is left open on purpose. The entryway light is also left on. And just now, I finally finished organizing my things. Since I'm a little hungry, I'm going to go buy a boxed lunch at the convenience store and come right back. From now on, I'm looking forward to continuing to live in this town for a long time.",
+    },
+    SeedPassage {
+        title: "日本語の勉強のコツ (A study-tips column)",
+        jlpt_level: "N4",
+        topic: "Study Tips & Language Learning",
+        content_ruby: "テストに[合格|ごうかく]するために、[毎日|まいにち][計画|けいかく]を[立|た]てて[勉強|べんきょう]しましょう。[大切|たいせつ]なことは、[自分|じぶん]の[勉強|べんきょう]の[仕方|しかた]や[漢字|かんじ]の[覚|おぼ]え[方|かた]を[見|み]つけることです。[日本|にほん]のニュースは[漢字|かんじ]が[多|おお]くて[読|よ]みにくいかもしれませんが、やさしい[本|ほん]から[始|はじ]めると[読|よ]みやすいですよ。ときどき[忙|いそが]しくて[夜|よる]まで[仕事|しごと]が[終|お]わらないこともありますが、[寝|ね]る[前|まえ]に[五分|ごふん]だけでも[単語|たんご]を[見|み]るようにしています。[忘|わす]れないように、[友達|ともだち]との[会話|かいわ]のような[自然|しぜん]な[表現|ひょうげん]をノートに[書|か]いて、[子|こ]どものように[声|こえ]に[出|だ]して[練習|れんしゅう]してみてください。たくさん[勉強|べんきょう]したのに、すぐ[忘|わす]れてしまったら[悲|かな]しいですよね。そうならないように、[週末|しゅうまつ]までに[今週|こんしゅう]の[復習|ふくしゅう]をしておきましょう。",
+        english: "In order to pass the test, let's make a plan and study every day. What is important is finding your own way of studying and way of memorizing kanji. Japanese news has many kanji and may be hard to read, but if you start from easy books, they are easy to read. Sometimes I get busy and work doesn't finish until night, too, but I make an effort to look at vocabulary for even just five minutes before going to bed. So that you don't forget, try writing natural expressions—like those in a conversation with a friend—in a notebook and practicing them out loud like a child. Even though you studied a lot, it would be sad if you ended up forgetting right away, wouldn't it? So that doesn't happen, let's get this week's review done by the weekend.",
     },
 ];
 

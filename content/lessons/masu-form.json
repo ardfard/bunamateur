@@ -125,6 +125,24 @@
       "ex_a_en": "I am a student.",
       "ex_b_ruby": "[食|た]べます。",
       "ex_b_en": "I eat. / I will eat."
+    },
+    {
+      "other_slug": "yasui-nikui",
+      "label": "Later: 〜ます stem + 〜やすい / 〜にくい (easy / hard to do)",
+      "summary": "Later in N4, attach やすい (easy to) or にくい (hard to) directly to the verb ます-stem (drop ます).",
+      "ex_a_ruby": "この[辞書|じしょ]は[使|つか]いやすいです。",
+      "ex_a_en": "This dictionary is easy to use.",
+      "ex_b_ruby": "その[字|じ]は[小|ちい]さくて[読|よ]みにくいです。",
+      "ex_b_en": "That handwriting is small and hard to read."
+    },
+    {
+      "other_slug": "kata",
+      "label": "Later: 〜ます stem + 〜方 (how to do)",
+      "summary": "Later in N4, attach 方 (かた) to the verb ます-stem to build a noun meaning \"way of doing / how to do.\"",
+      "ex_a_ruby": "[漢字|かんじ]の[書|か]き[方|かた]を[教|おし]えてください。",
+      "ex_a_en": "Please teach me how to write this kanji.",
+      "ex_b_ruby": "このカメラの[使|つか]い[方|かた]がわかりません。",
+      "ex_b_en": "I don't know how to use this camera."
     }
   ],
   "examples": [

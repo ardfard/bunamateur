@@ -3721,6 +3721,495 @@
           "correct": "冷めないように"
         }
       ]
+    },
+    {
+      "label": "Unit 17 part 2 (deadlines, ease/difficulty, how-to, concession, simile) — strict grammar error hard-fails",
+      "pairs": [
+        {
+          "wrong": "始まったまでに",
+          "correct": "始まるまでに"
+        },
+        {
+          "wrong": "始まりますまでに",
+          "correct": "始まるまでに"
+        },
+        {
+          "wrong": "始まってまでに",
+          "correct": "始まるまでに"
+        },
+        {
+          "wrong": "はじまったまでに",
+          "correct": "はじまるまでに"
+        },
+        {
+          "wrong": "はじまりますまでに",
+          "correct": "はじまるまでに"
+        },
+        {
+          "wrong": "はじまってまでに",
+          "correct": "はじまるまでに"
+        },
+        {
+          "wrong": "出たまでに",
+          "correct": "出るまでに"
+        },
+        {
+          "wrong": "出ますまでに",
+          "correct": "出るまでに"
+        },
+        {
+          "wrong": "出てまでに",
+          "correct": "出るまでに"
+        },
+        {
+          "wrong": "でたまでに",
+          "correct": "でるまでに"
+        },
+        {
+          "wrong": "でますまでに",
+          "correct": "でるまでに"
+        },
+        {
+          "wrong": "でてまでに",
+          "correct": "でるまでに"
+        },
+        {
+          "wrong": "終わったまでに",
+          "correct": "終わるまでに"
+        },
+        {
+          "wrong": "終わりますまでに",
+          "correct": "終わるまでに"
+        },
+        {
+          "wrong": "終わってまでに",
+          "correct": "終わるまでに"
+        },
+        {
+          "wrong": "おわったまでに",
+          "correct": "おわるまでに"
+        },
+        {
+          "wrong": "おわりますまでに",
+          "correct": "おわるまでに"
+        },
+        {
+          "wrong": "おわってまでに",
+          "correct": "おわるまでに"
+        },
+        {
+          "wrong": "までにいます",
+          "correct": "までいます"
+        },
+        {
+          "wrong": "までにいる",
+          "correct": "までいる"
+        },
+        {
+          "wrong": "まで出します",
+          "correct": "までに出します"
+        },
+        {
+          "wrong": "までだします",
+          "correct": "までにだします"
+        },
+        {
+          "wrong": "まで出す",
+          "correct": "までに出す"
+        },
+        {
+          "wrong": "までだす",
+          "correct": "までにだす"
+        },
+        {
+          "wrong": "までに勉強します",
+          "correct": "まで勉強します"
+        },
+        {
+          "wrong": "までにべんきょうします",
+          "correct": "までべんきょうします"
+        },
+        {
+          "wrong": "までに勉強する",
+          "correct": "まで勉強する"
+        },
+        {
+          "wrong": "までにべんきょうする",
+          "correct": "までべんきょうする"
+        },
+        {
+          "wrong": "まで片付けます",
+          "correct": "までに片付けます"
+        },
+        {
+          "wrong": "までかたづけます",
+          "correct": "までにかたづけます"
+        },
+        {
+          "wrong": "まで片付ける",
+          "correct": "までに片付ける"
+        },
+        {
+          "wrong": "までかたづける",
+          "correct": "までにかたづける"
+        },
+        {
+          "wrong": "にくいでした",
+          "correct": "にくいです"
+        },
+        {
+          "wrong": "にくいだ",
+          "correct": "にくい"
+        },
+        {
+          "wrong": "やすいかった",
+          "correct": "やすかった"
+        },
+        {
+          "wrong": "やすいかったです",
+          "correct": "やすかったです"
+        },
+        {
+          "wrong": "やすかっただ",
+          "correct": "やすかった"
+        },
+        {
+          "wrong": "やすかったでした",
+          "correct": "やすかったです"
+        },
+        {
+          "wrong": "やすくないでした",
+          "correct": "やすくないです"
+        },
+        {
+          "wrong": "やすくないだ",
+          "correct": "やすくない"
+        },
+        {
+          "wrong": "やすいない",
+          "correct": "やすくない"
+        },
+        {
+          "wrong": "やすいないです",
+          "correct": "やすくないです"
+        },
+        {
+          "wrong": "やすいありません",
+          "correct": "やすくありません"
+        },
+        {
+          "wrong": "を書き方",
+          "correct": "の書き方"
+        },
+        {
+          "wrong": "を書く方",
+          "correct": "の書き方"
+        },
+        {
+          "wrong": "の書く方",
+          "correct": "の書き方"
+        },
+        {
+          "wrong": "の書いて方",
+          "correct": "の書き方"
+        },
+        {
+          "wrong": "の書きます方",
+          "correct": "の書き方"
+        },
+        {
+          "wrong": "をかきかた",
+          "correct": "のかきかた"
+        },
+        {
+          "wrong": "のかくかた",
+          "correct": "のかきかた"
+        },
+        {
+          "wrong": "のかいてかた",
+          "correct": "のかきかた"
+        },
+        {
+          "wrong": "のかきますかた",
+          "correct": "のかきかた"
+        },
+        {
+          "wrong": "を読み方",
+          "correct": "の読み方"
+        },
+        {
+          "wrong": "を読む方",
+          "correct": "の読み方"
+        },
+        {
+          "wrong": "の読む方",
+          "correct": "の読み方"
+        },
+        {
+          "wrong": "の読んで方",
+          "correct": "の読み方"
+        },
+        {
+          "wrong": "の読みます方",
+          "correct": "の読み方"
+        },
+        {
+          "wrong": "をよみかた",
+          "correct": "のよみかた"
+        },
+        {
+          "wrong": "のよむかた",
+          "correct": "のよみかた"
+        },
+        {
+          "wrong": "のよんでかた",
+          "correct": "のよみかた"
+        },
+        {
+          "wrong": "のよみますかた",
+          "correct": "のよみかた"
+        },
+        {
+          "wrong": "を使う方",
+          "correct": "の使い方"
+        },
+        {
+          "wrong": "を使った方",
+          "correct": "の使い方"
+        },
+        {
+          "wrong": "の使う方",
+          "correct": "の使い方"
+        },
+        {
+          "wrong": "の使って方",
+          "correct": "の使い方"
+        },
+        {
+          "wrong": "の使います方",
+          "correct": "の使い方"
+        },
+        {
+          "wrong": "を使い方",
+          "correct": "の使い方"
+        },
+        {
+          "wrong": "のつかうかた",
+          "correct": "のつかいかた"
+        },
+        {
+          "wrong": "をつかいかた",
+          "correct": "のつかいかた"
+        },
+        {
+          "wrong": "のつかってかた",
+          "correct": "のつかいかた"
+        },
+        {
+          "wrong": "のつかいますかた",
+          "correct": "のつかいかた"
+        },
+        {
+          "wrong": "作る方",
+          "correct": "作り方"
+        },
+        {
+          "wrong": "作って方",
+          "correct": "作り方"
+        },
+        {
+          "wrong": "作ります方",
+          "correct": "作り方"
+        },
+        {
+          "wrong": "つくるかた",
+          "correct": "つくりかた"
+        },
+        {
+          "wrong": "つくってかた",
+          "correct": "つくりかた"
+        },
+        {
+          "wrong": "つくりますかた",
+          "correct": "つくりかた"
+        },
+        {
+          "wrong": "行く方",
+          "correct": "行き方"
+        },
+        {
+          "wrong": "行って方",
+          "correct": "行き方"
+        },
+        {
+          "wrong": "行きます方",
+          "correct": "行き方"
+        },
+        {
+          "wrong": "いくかた",
+          "correct": "いきかた"
+        },
+        {
+          "wrong": "いってかた",
+          "correct": "いきかた"
+        },
+        {
+          "wrong": "いきますかた",
+          "correct": "いきかた"
+        },
+        {
+          "wrong": "食べる方",
+          "correct": "食べ方"
+        },
+        {
+          "wrong": "食べて方",
+          "correct": "食べ方"
+        },
+        {
+          "wrong": "食べます方",
+          "correct": "食べ方"
+        },
+        {
+          "wrong": "たべるかた",
+          "correct": "たべかた"
+        },
+        {
+          "wrong": "たべてかた",
+          "correct": "たべかた"
+        },
+        {
+          "wrong": "たべますかた",
+          "correct": "たべかた"
+        },
+        {
+          "wrong": "だのに",
+          "correct": "なのに"
+        },
+        {
+          "wrong": "でのに",
+          "correct": "なのに"
+        },
+        {
+          "wrong": "のにだ",
+          "correct": "のに"
+        },
+        {
+          "wrong": "のにです",
+          "correct": "のに"
+        },
+        {
+          "wrong": "夢ような",
+          "correct": "夢のような"
+        },
+        {
+          "wrong": "ゆめような",
+          "correct": "ゆめのような"
+        },
+        {
+          "wrong": "夢だような",
+          "correct": "夢のような"
+        },
+        {
+          "wrong": "夢なような",
+          "correct": "夢のような"
+        },
+        {
+          "wrong": "絵ような",
+          "correct": "絵のような"
+        },
+        {
+          "wrong": "えような",
+          "correct": "えのような"
+        },
+        {
+          "wrong": "絵だような",
+          "correct": "絵のような"
+        },
+        {
+          "wrong": "絵なような",
+          "correct": "絵のような"
+        },
+        {
+          "wrong": "鳥ように",
+          "correct": "鳥のように"
+        },
+        {
+          "wrong": "とりように",
+          "correct": "とりのように"
+        },
+        {
+          "wrong": "鳥だように",
+          "correct": "鳥のように"
+        },
+        {
+          "wrong": "鳥なように",
+          "correct": "鳥のように"
+        },
+        {
+          "wrong": "だような",
+          "correct": "のような"
+        },
+        {
+          "wrong": "なような",
+          "correct": "のような"
+        },
+        {
+          "wrong": "にような",
+          "correct": "のような"
+        },
+        {
+          "wrong": "だように",
+          "correct": "のように"
+        },
+        {
+          "wrong": "なように",
+          "correct": "のように"
+        },
+        {
+          "wrong": "にように",
+          "correct": "のように"
+        },
+        {
+          "wrong": "ことがあるです",
+          "correct": "ことがあります"
+        },
+        {
+          "wrong": "ことがあったです",
+          "correct": "ことがありました"
+        },
+        {
+          "wrong": "ことをある",
+          "correct": "ことがある"
+        },
+        {
+          "wrong": "ことをあります",
+          "correct": "ことがあります"
+        },
+        {
+          "wrong": "ことにある",
+          "correct": "ことがある"
+        },
+        {
+          "wrong": "ことにあります",
+          "correct": "ことがあります"
+        },
+        {
+          "wrong": "ことがいる",
+          "correct": "ことがある"
+        },
+        {
+          "wrong": "ことがいます",
+          "correct": "ことがあります"
+        },
+        {
+          "wrong": "ことがいた",
+          "correct": "ことがあった"
+        },
+        {
+          "wrong": "ことがいました",
+          "correct": "ことがありました"
+        }
+      ]
     }
   ]
 }
