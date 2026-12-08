@@ -242,6 +242,9 @@ fn is_you_ni_suru_structural_error(s: &str, before: &str, after: &str) -> bool {
     if has_doubled_desu_or_after_conflict(s, after) {
         return true;
     }
+    if s.starts_with("にする") {
+        return true;
+    }
     if s.contains("ようにに") || s.contains("ようのに") {
         return true;
     }
@@ -457,6 +460,10 @@ fn is_potential_or_non_volitional_or_negative_host(host: &str) -> bool {
         "治る",
         "なおる",
         "直る",
+        "座れる",
+        "すわれる",
+        "会える",
+        "あえる",
     ] {
         if let Some(head) = host.strip_suffix(verb) {
             let head_len = head.chars().count();
@@ -560,7 +567,7 @@ fn verb_stem_from_target(t: &str) -> Option<&str> {
     if base.is_empty() { None } else { Some(base) }
 }
 
-fn verb_hosts_compatible_for_near_miss(in_host: &str, target: &str) -> bool {
+fn verb_hosts_compatible_for_near_miss(in_host: &str, target: &str, in_is_you_ni: bool) -> bool {
     let Some(t_host) = verb_stem_from_target(target) else {
         return false;
     };
@@ -572,7 +579,9 @@ fn verb_hosts_compatible_for_near_miss(in_host: &str, target: &str) -> bool {
     {
         return true;
     }
-    false
+    in_is_you_ni
+        && (target.ends_with("ために") || target.ends_with("ため"))
+        && godan_potential_dict_form(in_host).is_some_and(|dict| dict == t_host)
 }
 
 fn is_purpose_structural_error(
@@ -613,14 +622,18 @@ fn is_purpose_structural_error(
         return true;
     }
 
-    // Doubled の (`健康の` + `のために`) or の inserted after a verb (`働く` + `のために` / `買うのために`)
+    // Doubled の (`健康の` + `のために`) or の inserted after a verb (`働く` + `のために` / `忘れない` + `のために`)
     if before.ends_with('の') && s.starts_with('の') {
         return true;
     }
     if s.starts_with('の')
         && !before.is_empty()
         && !before.ends_with('の')
-        && (ends_with_u_row(before) || before.ends_with('た') || before.ends_with('だ'))
+        && (ends_with_u_row(before)
+            || before.ends_with('た')
+            || before.ends_with('だ')
+            || before.ends_with("ない")
+            || before.ends_with("なかった"))
     {
         return true;
     }
@@ -628,7 +641,32 @@ fn is_purpose_structural_error(
         && let Some(verb_before_no) = host.strip_suffix('の')
         && (ends_with_u_row(verb_before_no)
             || verb_before_no.ends_with('た')
-            || verb_before_no.ends_with('だ'))
+            || verb_before_no.ends_with('だ')
+            || verb_before_no.ends_with("ない")
+            || verb_before_no.ends_with("なかった"))
+    {
+        return true;
+    }
+
+    // `にするために` / `にために` / `にように` stacks after verb hosts (`忘れない` + `にするために`)
+    if (s.starts_with("にする") || s.starts_with("にため") || s.starts_with("によう"))
+        && !before.is_empty()
+        && (before.ends_with("ない")
+            || before.ends_with("なかった")
+            || ends_with_u_row(before)
+            || before.ends_with('た')
+            || before.ends_with('だ'))
+    {
+        return true;
+    }
+
+    // Garbage `るように` / `ないように` / `るために` / `ないために` attached after already-conjugated host
+    if !card_expects_verb_in_blank
+        && (ends_with_u_row(before) || before.ends_with("ない") || before.ends_with("なかった"))
+        && (s.starts_with("るよう")
+            || s.starts_with("ないよう")
+            || s.starts_with("るため")
+            || s.starts_with("ないため"))
     {
         return true;
     }
@@ -695,6 +733,17 @@ fn is_purpose_structural_error(
         if host.is_empty() {
             return true;
         }
+        if let Some(pre) = host
+            .strip_suffix("にする")
+            .or_else(|| host.strip_suffix('に'))
+            && (pre.ends_with("ない")
+                || pre.ends_with("なかった")
+                || ends_with_u_row(pre)
+                || pre.ends_with('た')
+                || pre.ends_with('だ'))
+        {
+            return true;
+        }
         // Missing の after noun (`健康ために`)
         if ends_with_bare_noun_without_no(host) {
             return true;
@@ -726,7 +775,7 @@ fn is_purpose_structural_error(
             && let Some((in_host, _)) = strip_tame_suffix(s)
             && !targets
                 .iter()
-                .any(|t| verb_hosts_compatible_for_near_miss(in_host, t))
+                .any(|t| verb_hosts_compatible_for_near_miss(in_host, t, false))
         {
             return true;
         }
@@ -734,6 +783,17 @@ fn is_purpose_structural_error(
 
     if let Some(host) = combined.strip_suffix("ように") {
         if host.is_empty() || host.ends_with('の') {
+            return true;
+        }
+        if let Some(pre) = host
+            .strip_suffix("にする")
+            .or_else(|| host.strip_suffix('に'))
+            && (pre.ends_with("ない")
+                || pre.ends_with("なかった")
+                || ends_with_u_row(pre)
+                || pre.ends_with('た')
+                || pre.ends_with('だ'))
+        {
             return true;
         }
         if host.ends_with("ます") && !after_is_sentence_end(raw_after) {
@@ -759,7 +819,7 @@ fn is_purpose_structural_error(
             && let Some(in_host) = s.strip_suffix("ように")
             && !targets
                 .iter()
-                .any(|t| verb_hosts_compatible_for_near_miss(in_host, t))
+                .any(|t| verb_hosts_compatible_for_near_miss(in_host, t, true))
         {
             return true;
         }
@@ -803,12 +863,21 @@ fn try_purpose_near_miss(
         ));
     }
 
+    let youni_after_ok = after_is_clause_or_sentence_end(raw_after)
+        || (!after.starts_with(['に', 'で', 'だ'])
+            && !after.starts_with("です")
+            && !after.starts_with("する")
+            && !after.starts_with("します")
+            && !after.starts_with("なる")
+            && !after.starts_with("なります"));
+
     // Bare `ように` on a volitional-verb card expecting `ために`
     if s == "ように"
         && targets.iter().any(|t| t == "ために")
         && !before.ends_with('の')
         && ends_with_u_row(before)
         && !is_potential_or_non_volitional_or_negative_host(before)
+        && youni_after_ok
     {
         return Some((
             "Almost! 〜ために fits controllable actions by the same subject; 〜ように is used for potential, negative, or non-volitional outcomes.".into(),
@@ -816,13 +885,33 @@ fn try_purpose_near_miss(
         ));
     }
     if let Some(host) = s.strip_suffix("ように")
-        && targets.iter().any(|t| t == &format!("{host}ために"))
-        && !is_potential_or_non_volitional_or_negative_host(host)
+        && youni_after_ok
     {
-        return Some((
-            "Almost! 〜ために fits controllable actions by the same subject; 〜ように is used for potential, negative, or non-volitional outcomes.".into(),
-            "synonym",
-        ));
+        if targets.iter().any(|t| t == &format!("{host}ために"))
+            && !is_potential_or_non_volitional_or_negative_host(host)
+        {
+            return Some((
+                "Almost! 〜ために fits controllable actions by the same subject; 〜ように is used for potential, negative, or non-volitional outcomes.".into(),
+                "synonym",
+            ));
+        }
+        if let Some(dict) = godan_potential_dict_form(host)
+            && targets.iter().any(|t| t == &format!("{dict}ために"))
+        {
+            return Some((
+                "Almost! 〜ために fits controllable actions by the same subject; 〜ように pairs with the potential form for enabling an ability/state.".into(),
+                "synonym",
+            ));
+        }
+        if let Some(noun) = host.strip_suffix("する")
+            && !before.ends_with('が')
+            && targets.iter().any(|t| t == &format!("{noun}できるように"))
+        {
+            return Some((
+                "Almost! This card cues the potential form (〜できる) with 〜ように; using the volitional 〜する verb shifts the focus away from potential capability.".into(),
+                "synonym",
+            ));
+        }
     }
 
     // Volitional `…するために` on a potential `…できるように` card (e.g. 合格するために vs 合格できるように)
@@ -1081,6 +1170,265 @@ mod tests {
                 GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, expected_cat),
                 other => panic!("you-ni-suru {input} expected AlmostRight, got {other:?}"),
             }
+        }
+    }
+
+    #[test]
+    fn unit17_round1_fixes_p2_3_p3_5_p3_6_and_known_incorrect() {
+        // P2-3: のために after ない-host + にするために / にために / にように stacks -> hard Incorrect
+        for (slug, before, target, alts, bad_list) in [
+            (
+                "you-ni-purpose",
+                "[忘|わす]れない",
+                "ように",
+                vec![],
+                vec![
+                    "のために",
+                    "のため",
+                    "ないのために",
+                    "にするために",
+                    "にために",
+                    "にように",
+                ],
+            ),
+            (
+                "contrast-tame-youni",
+                "[遅刻|ちこく]しない",
+                "ように",
+                vec![],
+                vec![
+                    "のために",
+                    "のため",
+                    "ないのために",
+                    "にするために",
+                    "にために",
+                    "にように",
+                ],
+            ),
+            (
+                "you-ni-purpose",
+                "N4の[試験|しけん]に",
+                "合格できるように",
+                vec!["ごうかくできるように"],
+                vec!["ないのために", "合格するにするために"],
+            ),
+            (
+                "contrast-tame-youni",
+                "[自分|じぶん]の[店|みせ]を",
+                "開くために",
+                vec!["ひらくために"],
+                vec![
+                    "ないのために",
+                    "開くにするために",
+                    "開くにために",
+                    "開くにように",
+                ],
+            ),
+            (
+                "tame-ni",
+                "[日本|にほん]へ[行|い]く",
+                "ために",
+                vec![],
+                vec!["のために", "にするために", "にために", "にように"],
+            ),
+            (
+                "you-ni-suru",
+                "[次|つぎ]からは[遅刻|ちこく]しない",
+                "ようにします",
+                vec!["ようにする"],
+                vec!["にするために", "にする"],
+            ),
+        ] {
+            let alt_vec: Vec<String> = alts.iter().map(|s| (*s).to_string()).collect();
+            for bad in bad_list {
+                for prefix in ["", "😀", "🌸"] {
+                    let input = format!("{prefix}{bad}");
+                    assert_eq!(
+                        grade_answer(
+                            &input,
+                            target,
+                            &alt_vec,
+                            "",
+                            slug,
+                            "、がんばります。",
+                            before
+                        ),
+                        GradeOutcome::Incorrect,
+                        "P2-3: {slug} {before} + {input} must grade hard Incorrect"
+                    );
+                }
+            }
+        }
+
+        // P3-5: !card_expects_verb_in_blank + conjugated before + るよう/ないよう/るため/ないため -> hard Incorrect
+        for (slug, before, target, bad) in [
+            ("tame-ni", "[日本|にほん]へ[行|い]く", "ために", "るように"),
+            (
+                "tame-ni",
+                "[日本|にほん]へ[行|い]く",
+                "ために",
+                "ないように",
+            ),
+            ("tame-ni", "[日本|にほん]へ[行|い]く", "ために", "るために"),
+            (
+                "tame-ni",
+                "[日本|にほん]へ[行|い]く",
+                "ために",
+                "ないために",
+            ),
+            ("you-ni-purpose", "[忘|わす]れない", "ように", "るように"),
+            ("you-ni-purpose", "[忘|わす]れない", "ように", "ないように"),
+            ("you-ni-purpose", "[忘|わす]れない", "ように", "るために"),
+            ("you-ni-purpose", "[忘|わす]れない", "ように", "ないために"),
+            (
+                "contrast-tame-youni",
+                "[黒板|こくばん]の[字|じ]が[見|み]える",
+                "ように",
+                "るように",
+            ),
+            (
+                "contrast-tame-youni",
+                "[黒板|こくばん]の[字|じ]が[見|み]える",
+                "ように",
+                "ないように",
+            ),
+            (
+                "contrast-tame-youni",
+                "いつでも[使|つか]える",
+                "ように",
+                "るように",
+            ),
+            (
+                "contrast-tame-youni",
+                "いつでも[使|つか]える",
+                "ように",
+                "ないように",
+            ),
+        ] {
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}{bad}");
+                assert_eq!(
+                    grade_answer(&input, target, &[], "", slug, "、メモします。", before),
+                    GradeOutcome::Incorrect,
+                    "P3-5: {slug} {before} + {input} must grade hard Incorrect"
+                );
+            }
+        }
+
+        // P3-4 non-volitional additions: 座れるために / 会えるために -> hard Incorrect
+        for (before, bad) in [
+            ("[前|まえ]の[席|せき]に", "座れるために"),
+            ("[前|まえ]の[席|せき]に", "すわれるために"),
+            ("[友達|ともだち]に", "会えるために"),
+            ("[友達|ともだち]に", "あえるために"),
+        ] {
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}{bad}");
+                assert_eq!(
+                    grade_answer(
+                        &input,
+                        "座れるように",
+                        &[],
+                        "",
+                        "you-ni-purpose",
+                        "、早く来ました。",
+                        before
+                    ),
+                    GradeOutcome::Incorrect,
+                    "non-volitional {before} + {input} must be Incorrect"
+                );
+            }
+        }
+
+        // P3-6: 開けるように / ひらけるように on 開くために, and 合格するように on 合格できるように -> AlmostRight[synonym]
+        for (slug, before, after, target, alts, cand) in [
+            (
+                "contrast-tame-youni",
+                "[自分|じぶん]の[店|みせ]を",
+                "、お[金|かね]を[貯|た]めています。",
+                "開くために",
+                vec!["ひらくために"],
+                "開けるように",
+            ),
+            (
+                "contrast-tame-youni",
+                "[自分|じぶん]の[店|みせ]を",
+                "、お[金|かね]を[貯|た]めています。",
+                "開くために",
+                vec!["ひらくために"],
+                "ひらけるように",
+            ),
+            (
+                "you-ni-purpose",
+                "N4の[試験|しけん]に",
+                "、[毎日|まいにち][勉強|べんきょう]しています。",
+                "合格できるように",
+                vec!["ごうかくできるように"],
+                "合格するように",
+            ),
+            (
+                "you-ni-purpose",
+                "N4の[試験|しけん]に",
+                "、[毎日|まいにち][勉強|べんきょう]しています。",
+                "合格できるように",
+                vec!["ごうかくできるように"],
+                "ごうかくするように",
+            ),
+        ] {
+            let alt_vec: Vec<String> = alts.iter().map(|s| (*s).to_string()).collect();
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}{cand}");
+                match grade_answer(&input, target, &alt_vec, "", slug, after, before) {
+                    GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+                    other => {
+                        panic!("P3-6: expected AlmostRight[synonym] for {input}, got {other:?}")
+                    }
+                }
+            }
+        }
+
+        // P3-6 negative guards: 開けるために / ひらけるために on 開くために, and ungrammatical context stay Incorrect
+        for prefix in ["", "😀", "🌸"] {
+            for bad in ["開けるために", "ひらけるために"] {
+                let input = format!("{prefix}{bad}");
+                assert_eq!(
+                    grade_answer(
+                        &input,
+                        "開くために",
+                        &["ひらくために".into()],
+                        "",
+                        "contrast-tame-youni",
+                        "、お金を貯めています。",
+                        "[自分|じぶん]の[店|みせ]を"
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            let bad_ga = format!("{prefix}合格するように");
+            assert_eq!(
+                grade_answer(
+                    &bad_ga,
+                    "合格できるように",
+                    &["ごうかくできるように".into()],
+                    "",
+                    "you-ni-purpose",
+                    "、毎日勉強しています。",
+                    "N4の[試験|しけん]が"
+                ),
+                GradeOutcome::Incorrect
+            );
+            assert_eq!(
+                grade_answer(
+                    &format!("{prefix}合格するように"),
+                    "合格できるように",
+                    &["ごうかくできるように".into()],
+                    "",
+                    "you-ni-purpose",
+                    "になります。",
+                    "N4の[試験|しけん]に"
+                ),
+                GradeOutcome::Incorrect
+            );
         }
     }
 }
