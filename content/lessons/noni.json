@@ -1,6 +1,6 @@
 {
-  "meaning": "even though / despite (unexpected, frustrating result)",
-  "gist": "のに after a plain clause marks a real situation whose outcome contradicts expectation — surprise, regret, or frustration. Verb / い-adjective plain + のに; nouns and な-adjectives take な + のに (日曜日なのに). Do not follow のに with a command, request, or volitional; for \"even if, let's…\" use ても.",
+  "meaning": "〜のに · even though / despite (unexpected, frustrating result)",
+  "gist": "のに after a plain clause marks a real situation whose outcome contradicts expectation — surprise, regret, or frustration. Verb / い-[形容詞|けいようし] plain + のに; nouns and な-[形容詞|けいようし] take な + のに ([日曜日|にちようび]なのに, [静|しず]かなのに). Never follow のに with a command, request, or volitional (×[高|たか]いのに[買|か]ってください / ×[雨|あめ]が[降|ふ]っているのに、[行|い]きましょう); for \"even if, let's…\" use ても.",
   "formation": {
     "columns": [
       "Host",
@@ -10,7 +10,7 @@
     "rows": [
       [
         "Verb (plain)",
-        "V普通形 + のに",
+        "V[普通形|ふつうけい] + のに",
         "[雨|あめ]が[降|ふ]ったのに"
       ],
       [
@@ -29,9 +29,9 @@
         "[日曜日|にちようび]なのに"
       ]
     ],
-    "note": "Attach のに to the plain form — never ます/です (*降りますのに). Nouns and な-adjectives need な (日曜日なのに), not だ (*日曜日だのに). い-adjectives take no な (*忙しいなのに)."
+    "note": "Attach のに to the plain form — never ます / です (×[降|ふ]りますのに). Nouns and な-[形容詞|けいようし] need な ([日曜日|にちようび]なのに, [静|しず]かなのに), never だ (×[日曜日|にちようび]だのに) or bare stem (×[学生|がくせい]のに, ×[静|しず]かのに). い-[形容詞|けいようし] take no な (×[忙|いそが]しいなのに)."
   },
-  "explanation": "のに links a known fact to a result that goes against what you expected: 約束したのに、彼は来なかった = \"Even though he promised, he didn't come.\" The first clause is real (not hypothetical); the second carries surprise, disappointment, or frustration. Nouns and な-adjectives insert な: 日曜日なのに、会社で働かなければなりません. Unlike softer けど / けれど, のに does not lead into invitations or requests — *雨が降っているのに、行きましょう is unnatural; use ても for \"even if / even though, let's…\". A different N3 のに marks purpose with evaluative / utility predicates (かかる, 使う, 便利だ, 必要だ, 役に立つ): 駅まで行くのに十分かかります — same form, different meaning. Regular volitional motion verbs like 走る take ために / ように, not purpose のに.",
+  "explanation": "**のに** links a known fact to a result that goes against what you expected: [約束|やくそく]したのに、[彼|かれ]は[来|こ]なかった (\"Even though he promised, he didn't come\"). The first clause is real (not hypothetical); the second carries surprise, disappointment, or frustration.\n\nNouns and な-[形容詞|けいようし] insert **な**: [日曜日|にちようび]なのに、[会社|かいしゃ]で[働|はたら]かなければなりません / [静|しず]かなのに、[眠|ねむ]れない. い-[形容詞|けいようし] attach directly without な ([忙|いそが]しいのに, [高|たか]いのに). Unlike softer けど / けれど, **のに** cannot lead into commands, requests, or volitional invitations — ×[高|たか]いのに、[買|か]ってください and ×[雨|あめ]が[降|ふ]っているのに、[行|い]きましょう are ungrammatical; use **ても** for \"even if / even though, let's…\".\n\nDo not confuse concessive **のに** with a separate N3 look-alike **のに** meaning \"in order to / for doing\" in time or cost expressions (such as [駅|えき]まで[行|い]くのに[十分|じゅっぷん]かかります — \"It takes ten minutes to get to the station\").",
   "senses": [
     {
       "label": "Despite a real fact (surprise / frustration)",
@@ -41,51 +41,56 @@
     },
     {
       "label": "Noun / な-adjective + なのに",
-      "body": "Also: [静|しず]かなのに、[眠|ねむ]れない。 \"Even though it's quiet, I can't sleep.\"",
+      "body": "Also: [静|しず]かなのに、[眠|ねむ]れない (\"Even though it's quiet, I can't sleep.\").",
       "example_ruby": "[日曜日|にちようび]なのに、[会社|かいしゃ]で[働|はたら]かなければなりません。",
       "example_en": "Even though it is Sunday, I have to work at the company."
     },
     {
       "label": "Broken expectation / disappointment",
-      "body": "Common after promises, effort, or medicine — the expected good result fails.",
-      "example_ruby": "[約束|やくそく]したのに、[彼|かれ]は[来|こ]なかった。",
-      "example_en": "Even though he promised, he didn't come."
+      "body": "Common after effort, promises, or medicine — the expected good result fails.",
+      "example_ruby": "たくさん[勉強|べんきょう]したのに、[試験|しけん]に[合格|ごうかく]できませんでした。",
+      "example_en": "Even though I studied a lot, I couldn't pass the exam."
     },
     {
-      "label": "Not for invitations after のに",
+      "label": "No requests or invitations after のに",
       "body": "のに cannot close into a command, request, or volitional. For \"even if it's raining, let's go,\" use ても.",
       "example_ruby": "[雨|あめ]が[降|ふ]っていても、[行|い]きましょう。",
       "example_en": "Even if it's raining, let's go."
     }
   ],
-  "register_context": "のに is everyday spoken and written Japanese; it often sounds emotional (complaint, regret, surprise). Soften with んだけど when you only want a gentle contrast before a request. けど / けれど concede more mildly and can lead into invitations; のに pushes the contradiction. Do not use this concessive のに before ください / ましょう / 〜よう — that reading is unnatural.",
+  "register_context": "のに is everyday spoken and written Japanese; it often sounds emotional (complaint, regret, surprise). Soften with んだけど when you only want a gentle contrast before a request. けど / けれど concede more mildly and can lead into invitations; のに pushes the contradiction. Do not use concessive のに before ください / ましょう / 〜よう — that combination is ungrammatical.",
   "mistakes": [
     {
       "wrong_ruby": "[日曜日|にちようび]だのに、[仕事|しごと]をしなければなりません。",
       "right_ruby": "[日曜日|にちようび]なのに、[仕事|しごと]をしなければなりません。",
-      "why": "Nouns take な + のに (日曜日なのに), never だのに."
+      "why": "Nouns take な + のに (日曜日なのに), never ×だのに or bare ×のに (×学生のに)."
+    },
+    {
+      "wrong_ruby": "ここは[静|しず]かのに、よく[眠|ねむ]れません。",
+      "right_ruby": "ここは[静|しず]かなのに、よく[眠|ねむ]れません。",
+      "why": "な-adjectives must take な before のに (静かなのに), never bare stem ×静かのに or ×静かだのに."
     },
     {
       "wrong_ruby": "[忙|いそが]しいなのに、[手伝|てつだ]ってくれた。",
       "right_ruby": "[忙|いそが]しいのに、[手伝|てつだ]ってくれた。",
-      "why": "い-adjectives attach directly to のに — do not insert な (*忙しいなのに)."
+      "why": "い-adjectives attach directly to のに — do not insert な (×忙しいなのに)."
     },
     {
       "wrong_ruby": "[雨|あめ]が[降|ふ]っているのに、[行|い]きましょう。",
       "right_ruby": "[雨|あめ]が[降|ふ]っていても、[行|い]きましょう。",
-      "why": "のに cannot be followed by a volitional / invitation. Use ても (\"even if\") or rephrase without のに."
+      "why": "のに cannot be followed by a volitional invitation or request (such as ×高いのに買ってください). Use ても (\"even if / even though\") instead."
     },
     {
       "wrong_ruby": "[約束|やくそく]しますのに、[彼|かれ]は[来|こ]なかった。",
       "right_ruby": "[約束|やくそく]したのに、[彼|かれ]は[来|こ]なかった。",
-      "why": "のに attaches to the plain form (約束した), never the ます-form (*約束しますのに)."
+      "why": "のに attaches to the plain form (約束した), never the ます-form (×約束しますのに)."
     }
   ],
   "contrasts": [
     {
-      "other_slug": null,
+      "other_slug": "te-mo-even-if",
       "label": "のに vs ても",
-      "summary": "のに = real situation + unexpected / frustrating result. ても = \"even if / even though\" and can lead into invitations or advice.",
+      "summary": "のに = real situation + unexpected / frustrating result (cannot precede requests or invitations). ても = \"even if / even though\" and can lead into invitations, requests, or advice.",
       "ex_a_ruby": "[雨|あめ]が[降|ふ]っているのに、[彼|かれ]は[出|で]かけた。",
       "ex_a_en": "Even though it's raining, he went out. (speaker's surprise)",
       "ex_b_ruby": "[雨|あめ]が[降|ふ]っても、ピクニックに[行|い]きます。",
@@ -94,16 +99,16 @@
     {
       "other_slug": null,
       "label": "のに vs けど / けれど",
-      "summary": "のに stresses contradiction and often frustration; けど / けれど are softer concessions and can lead into a request or invitation. When the listener is busy, soften further (お忙しいところ…).",
+      "summary": "のに stresses contradiction and often frustration; けど / けれど / が are softer concessions and can smoothly lead into a request or invitation.",
       "ex_a_ruby": "[忙|いそが]しいのに、[手伝|てつだ]ってくれた。",
       "ex_a_en": "Even though you're busy, you helped me. (surprised / moved)",
-      "ex_b_ruby": "お[忙|いそが]しいところすみませんが、[手伝|てつだ]ってもらえますか。",
-      "ex_b_en": "Sorry to bother you when you're busy, but could you help me? (soft concession → request)"
+      "ex_b_ruby": "すみませんが、[今|いま][手伝|てつだ]ってもらえますか。",
+      "ex_b_en": "Sorry to bother you, but could you help me right now? (soft lead-in with が → request)"
     },
     {
       "other_slug": null,
       "label": "Concessive のに vs purpose のに (N3)",
-      "summary": "Same surface form, different grammar. Concessive のに = \"even though.\" Purpose のに (N3) = \"in order to / for doing,\" pairing with かかる / 使う / 便利だ / 必要だ / 役に立つ-type predicates — not regular volitional motion verbs like 走る (use ために / ように).",
+      "summary": "Same surface form, different grammar. Concessive のに = \"even though.\" Purpose のに (N3) = \"in order to / for doing\" in time, cost, or utility statements — whereas regular volitional goals take ために / ように.",
       "ex_a_ruby": "[薬|くすり]を[飲|の]んだのに、まだ[熱|ねつ]が[下|さ]がらない。",
       "ex_a_en": "Even though I took medicine, my fever still won't go down.",
       "ex_b_ruby": "[駅|えき]まで[行|い]くのに[十分|じゅっぷん]かかります。",
@@ -123,7 +128,7 @@
     {
       "ruby": "[約束|やくそく]したのに、[彼|かれ]は[来|こ]なかった。",
       "english": "Even though he promised, he didn't come.",
-      "note": "lead · frustration at unmet expectation"
+      "note": "frustration at unmet expectation"
     },
     {
       "ruby": "[日曜日|にちようび]なのに、[会社|かいしゃ]で[働|はたら]かなければなりません。",
@@ -139,11 +144,6 @@
       "ruby": "[雨|あめ]が[降|ふ]っているのに、[彼|かれ]はピクニックに[行|い]った。",
       "english": "Even though it's raining, he went on a picnic.",
       "note": "casual · surprise at contradictory result"
-    },
-    {
-      "ruby": "[日曜日|にちようび]なのに、[仕事|しごと]をしなければなりません。",
-      "english": "Even though it's Sunday, I have to work.",
-      "note": "noun · なのに (extra seed)"
     },
     {
       "ruby": "[薬|くすり]を[飲|の]んだのに、まだ[熱|ねつ]が[下|さ]がらない。",
@@ -195,39 +195,61 @@
   ],
   "checks": [
     {
-      "prompt": "一生懸命勉強した（　）、試験に落ちた。",
+      "prompt": "[日曜日|にちようび]（　）、[仕事|しごと]をしなければなりません。 (even though it's Sunday · noun)",
       "options": [
-        "から",
-        "のに",
-        "ために"
-      ],
-      "answer_idx": 1,
-      "why": "Frustration at unmet expectation → のに. から / ために would give a reason or purpose reading, not \"even though.\""
-    },
-    {
-      "prompt": "日曜日（　）、仕事をしなければなりません。",
-      "options": [
-        "なのに",
         "だのに",
+        "なのに",
         "のに"
       ],
-      "answer_idx": 0,
-      "why": "Noun + のに needs な (日曜日なのに). *だのに and bare のに after a noun are wrong."
+      "answer_idx": 1,
+      "why": "Nouns take な + のに (日曜日なのに). ×だのに and bare ×のに after a noun (×学生のに) are ungrammatical."
     },
     {
-      "prompt": "雨が降って（　）、行きましょう。",
+      "prompt": "この[部屋|へや]は（　）、よく[眠|ねむ]れません。 (even though it's quiet · な-adj)",
+      "options": [
+        "静かのに",
+        "静かだのに",
+        "静かなのに"
+      ],
+      "answer_idx": 2,
+      "why": "な-adjectives must insert な before のに: 静かなのに (never ×静かのに or ×静かだのに)."
+    },
+    {
+      "prompt": "[彼|かれ]は（　）、いつも[親切|しんせつ]に[手伝|てつだ]ってくれます。 (even though he's busy · い-adj)",
+      "options": [
+        "忙しいのに",
+        "忙しいなのに",
+        "忙しいだのに"
+      ],
+      "answer_idx": 0,
+      "why": "い-adjectives attach directly to のに without な or だ: 忙しいのに."
+    },
+    {
+      "prompt": "[雨|あめ]が[降|ふ]って（　）、[行|い]きましょう。 (even though it's raining, let's go!)",
       "options": [
         "いるのに",
-        "いても"
+        "いても",
+        "いたのに"
       ],
       "answer_idx": 1,
-      "why": "Invitation after contrast → て + いても (降っていても). *降っているても is ungrammatical; いるのに cannot lead into 行きましょう."
+      "why": "のに cannot lead into a volitional invitation (×行きましょう) or request (×買ってください). Use ても (降っていても) instead."
+    },
+    {
+      "prompt": "Which sentence uses concessive のに (\"even though\" — unexpected contrast), NOT purpose or an invalid request?",
+      "options": [
+        "駅まで行くのに十分かかります。",
+        "高いのに、買ってください。",
+        "薬を飲んだのに、まだ熱が下がりません。"
+      ],
+      "answer_idx": 2,
+      "why": "薬を飲んだのに、まだ熱が下がりません expresses unexpected contrast (\"even though\"). 駅まで行くのに十分かかります is the separate N3 time/cost purpose のに, and ×高いのに買ってください wrongly puts a request after のに."
     }
   ],
   "related": {
     "prerequisites": [
-      "plain form (Dojo)",
-      "な-adjective + な"
+      "plain-past",
+      "na-adjective",
+      "te-mo-even-if"
     ],
     "next": []
   },

@@ -2150,10 +2150,10 @@
           "prerequisites": [
             "kara-made"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 145
         },
         {
@@ -2176,10 +2176,10 @@
           "prerequisites": [
             "masu-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 147
         },
         {
@@ -2202,10 +2202,10 @@
           "prerequisites": [
             "you-da"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 149
         },
         {
@@ -2243,10 +2243,10 @@
             "kara-made",
             "made-ni"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 152
         }
       ]
@@ -3262,7 +3262,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 173,
+    "seed_slug_count": 177,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3286,6 +3286,7 @@
       "contrast-just-did",
       "contrast-kara-node",
       "contrast-koto-ni-suru-naru",
+      "contrast-made-madeni",
       "contrast-mae-ato-tekara",
       "contrast-ni-de",
       "contrast-ni-he",
@@ -3322,6 +3323,7 @@
       "kamo-shirenai",
       "kara-made",
       "kara-reason",
+      "kata",
       "kawari-ni",
       "kedo-ga",
       "kono-sono-ano",
@@ -3331,6 +3333,7 @@
       "koto-ni-naru",
       "koto-ni-suru",
       "koto-wa-nai",
+      "made-ni",
       "mae-ni",
       "mama",
       "masenka-mashou",
@@ -3362,6 +3365,7 @@
       "ni-yotte",
       "no-ga-jouzu",
       "no-noun-link",
+      "no-you-na",
       "node",
       "noni",
       "noun-modifier",

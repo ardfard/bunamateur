@@ -1,0 +1,256 @@
+{
+  "meaning": "〜方 · way of doing; how to do",
+  "gist": "Attach [方|かた] directly to a verb ます-stem to make a noun meaning \"way of doing / how to do\": [漢字|かんじ]の[書|か]き[方|かた] (how to write kanji), [読|よ]み[方|かた] (how to read), [使|つか]い[方|かた] (how to use). Because the result is a noun, any object marked by を switches to の (never ×[漢字|かんじ]を[書|か]き[方|かた]), and する verbs split as Noun + の + し[方|かた] ([料理|りょうり]のし[方|かた]). Always use the ます-stem (never ×[書|か]く[方|かた]), and distinguish [方|かた] (\"way\" / polite \"person\": あの[方|かた]) from [方|ほう]がいい (\"had better\").",
+  "formation": {
+    "columns": [
+      "Verb group",
+      "Pattern",
+      "Example (with object)",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Godan (u-verbs)",
+        "Vます-stem + [方|かた]",
+        "[漢字|かんじ]の[書|か]き[方|かた] / [本|ほん]の[読|よ]み[方|かた]",
+        "を changes to の (never ×[漢字|かんじ]を[書|か]き[方|かた])"
+      ],
+      [
+        "Ichidan (ru-verbs)",
+        "Vます-stem + [方|かた]",
+        "[魚|さかな]の[食|た]べ[方|かた] / [覚|おぼ]え[方|かた]",
+        "Drop る and add [方|かた]"
+      ],
+      [
+        "する verbs",
+        "N + の + し[方|かた]",
+        "[料理|りょうり]のし[方|かた] / [勉強|べんきょう]のし[方|かた]",
+        "Noun + する inserts の before し[方|かた]"
+      ],
+      [
+        "Irregular [来|く]る",
+        "[来|き] + [方|かた]",
+        "[駅|えき]からの[来|き][方|かた]",
+        "Stem is [来|き] (き), never ×く[方|かた]"
+      ],
+      [
+        "With other particles",
+        "N + へ・で・から・と + の + Vます-stem + [方|かた]",
+        "[駅|えき]への[行|い]き[方|かた] / はしでの[食|た]べ[方|かた]",
+        "Particles before a noun link with の"
+      ]
+    ],
+    "note": "Vます-stem + [方|かた] forms a NOUN, so direct objects marked by を MUST change to の ([漢字|かんじ]を[書|か]く → [漢字|かんじ]の[書|か]き[方|かた], never ×[漢字|かんじ]を[書|か]き[方|かた]). Never attach [方|かた] to the dictionary form (×[書|か]く[方|かた]) or て-form (×[書|か]いて[方|かた]). Notice that [方|かた] (\"way of doing\" or polite \"person\" in あの[方|かた]) has a completely different reading and job from [方|ほう] in 〜[方|ほう]がいい (\"had better\")."
+  },
+  "explanation": "**Vます-stem + [方|かた]** turns a verb into a **noun** meaning \"how to do V\" or \"way of doing V\": [読|よ]み[方|かた] (how to read), [書|か]き[方|かた] (how to write), [使|つか]い[方|かた] (how to use), [作|つく]り[方|かた] (how to make), [行|い]き[方|かた] (how to get there). Always use the **ます-stem** (drop ます), never the dictionary form (×[書|か]く[方|かた]) or て-form (×[書|か]いて[方|かた]).\n\nBecause the resulting word is a **noun**, particles in front of it follow **noun-linking rules**. A direct object marked by **を** must switch to **の**: [漢字|かんじ]を[書|か]く becomes **[漢字|かんじ]の[書|か]き[方|かた]** (never ×[漢字|かんじ]を[書|か]き[方|かた]), and カメラを[使|つか]う becomes **カメラの[使|つか]い[方|かた]**. With **Noun + する** verbs ([勉強|べんきょう]する, [予約|よやく]する), insert **の** before **し[方|かた]**: **[勉強|べんきょう]のし[方|かた]**, **[予約|よやく]のし[方|かた]**. Other particles such as へ, で, から, and と also add **の** before the noun: **[駅|えき]への[行|い]き[方|かた]** (\"how to get to the station\"), **はしでの[食|た]べ[方|かた]** (\"how to eat with chopsticks\").\n\nKeep three uses of **[方|かた]・[方|ほう]** clearly apart:\n- **Vます-stem + [方|かた]** = \"how to do / way of doing\" ([漢字|かんじ]の[読|よ]み[方|かた]).\n- **あの[方|かた] / どなた** = polite word for a person (\"that person / who\"): あの[方|かた]は[田中|たなか]さんです.\n- **〜[方|ほう]がいい / こちらの[方|ほう]** = \"side / alternative / had better\" (read **ほう**): [早|はや]く[寝|ね]た[方|ほう]がいいです.",
+  "senses": [
+    {
+      "label": "Method or how-to (\"how to V\")",
+      "body": "Asking or explaining the steps or method for an action; object を becomes の.",
+      "example_ruby": "この[漢字|かんじ]の[読|よ]み[方|かた]を[教|おし]えてください。",
+      "example_en": "Please teach me how to read this kanji."
+    },
+    {
+      "label": "Noun + の + し方 (for する verbs)",
+      "body": "Split Noun + する verbs with の before し[方|かた].",
+      "example_ruby": "ホテルの[予約|よやく]のし[方|かた]がわかりません。",
+      "example_en": "I don't know how to make a hotel reservation."
+    },
+    {
+      "label": "Manner or personal style (\"way of V-ing\")",
+      "body": "Describes how someone performs an action, often paired with adjectives.",
+      "example_ruby": "[田中|たなか]さんは[話|はな]し[方|かた]がとても[丁寧|ていねい]です。",
+      "example_en": "Tanaka-san's way of speaking is very polite."
+    }
+  ],
+  "register_context": "Vます-stem + [方|かた] is neutral and extremely common in everyday conversation, directions, manuals, recipes, and classroom questions (〜[方|かた]を[教|おし]えてください, 〜[方|かた]がわかりません). Because the whole phrase is a noun, it pairs smoothly with が, を, は, です, and noun modifiers ([正|ただ]しい[書|か]き[方|かた], [簡単|かんたん]な[作|つく]り[方|かた]).",
+  "mistakes": [
+    {
+      "wrong_ruby": "[漢字|かんじ]を[書|か]き[方|かた]がわかりません。",
+      "right_ruby": "[漢字|かんじ]の[書|か]き[方|かた]がわかりません。",
+      "why": "書き方 is a noun, so the object particle を must change to の: 漢字の書き方."
+    },
+    {
+      "wrong_ruby": "このアプリの[使|つか]う[方|かた]を[教|おし]えてください。",
+      "right_ruby": "このアプリの[使|つか]い[方|かた]を[教|おし]えてください。",
+      "why": "Always attach 方 to the ます-stem (使い), never to the dictionary form (×使う方)."
+    },
+    {
+      "wrong_ruby": "ケーキを[作|つく]って[方|かた]を[習|なら]いました。",
+      "right_ruby": "ケーキの[作|つく]り[方|かた]を[習|なら]いました。",
+      "why": "Do not use the て-form (×作って方) or keep を. Use の + ます-stem + 方: ケーキの作り方."
+    },
+    {
+      "wrong_ruby": "[日本語|にほんご]を[勉強|べんきょう]する[方|かた]を[聞|き]きました。",
+      "right_ruby": "[日本語|にほんご]の[勉強|べんきょう]のし[方|かた]を[聞|き]きました。",
+      "why": "For Noun + する verbs, insert の before し方 and change を to の: 日本語の勉強のし方."
+    },
+    {
+      "wrong_ruby": "もっと[野菜|やさい]を[食|た]べた[方|かた]がいいですよ。",
+      "right_ruby": "もっと[野菜|やさい]を[食|た]べた[方|ほう]がいいですよ。",
+      "why": "In 〜ほうがいい (\"had better\"), the kanji 方 is read ほう (side/choice), not かた."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "masu-form",
+      "label": "〜ます stem + 〜方",
+      "summary": "Drop ます from any verb to get its stem, then attach 方 (かた) to build a noun meaning \"how to do / way of doing.\"",
+      "ex_a_ruby": "この[漢字|かんじ]を[読|よ]みます。",
+      "ex_a_en": "I read this kanji (ます-form).",
+      "ex_b_ruby": "この[漢字|かんじ]の[読|よ]み[方|かた]がわかりません。",
+      "ex_b_en": "I don't know how to read this kanji (ます-stem + 方)."
+    },
+    {
+      "other_slug": "yasui-nikui",
+      "label": "〜方 (how to) vs 〜やすい / 〜にくい (easy / hard to)",
+      "summary": "Both attach to the verb ます-stem. 方 turns the verb into a noun (\"way of doing\"); やすい / にくい turn it into an い-adjective (\"easy / hard to do\").",
+      "ex_a_ruby": "このカメラの[使|つか]い[方|かた]を[教|おし]えてください。",
+      "ex_a_en": "Please teach me how to use this camera (noun).",
+      "ex_b_ruby": "このカメラはとても[使|つか]いやすいです。",
+      "ex_b_en": "This camera is very easy to use (adjective)."
+    },
+    {
+      "other_slug": null,
+      "label": "〜方 (かた: how to) vs あの方 (かた: polite person)",
+      "summary": "Both are pronounced かた. After a verb ます-stem, 方 means \"way of doing\"; after この / その / あの, 方 is a polite noun meaning \"person.\"",
+      "ex_a_ruby": "[日本語|にほんご]の[話|はな]し[方|かた]が[上手|じょうず]ですね。",
+      "ex_a_en": "Your way of speaking Japanese is good, isn't it?",
+      "ex_b_ruby": "あの[方|かた]は[新|あたら]しい[先生|せんせい]の[山田|やまだ]さんです。",
+      "ex_b_en": "That person over there is the new teacher, Yamada-san."
+    },
+    {
+      "other_slug": null,
+      "label": "〜方 (かた: way of doing) vs 〜ほうがいい (ほう: had better)",
+      "summary": "Vます-stem + 方 (かた) means \"how to do.\" Vた / Vない + 方 (ほう) がいい gives advice (\"had better\").",
+      "ex_a_ruby": "おいしいお[茶|ちゃ]のいれ[方|かた]を[調|しら]べました。",
+      "ex_a_en": "I looked up how to make delicious tea (かた).",
+      "ex_b_ruby": "[早|はや]く[寝|ね]た[方|ほう]がいいですよ。",
+      "ex_b_en": "You had better go to bed early (ほう)."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "この[漢字|かんじ]の[読|よ]み[方|かた]がわかりません。",
+      "english": "I don't know how to read this kanji.",
+      "note": "を → の · 読み方"
+    },
+    {
+      "ruby": "[新|あたら]しいパソコンの[使|つか]い[方|かた]を[習|なら]っています。",
+      "english": "I'm learning how to use my new computer.",
+      "note": "パソコンの使い方"
+    },
+    {
+      "ruby": "[駅|えき]への[行|い]き[方|かた]を[教|おし]えてもらえませんか。",
+      "english": "Could you tell me how to get to the station?",
+      "note": "へ + の + 行き方"
+    },
+    {
+      "ruby": "カレーの[作|つく]り[方|かた]はとても[簡単|かんたん]です。",
+      "english": "How to make curry is very simple.",
+      "note": "を → の · 作り方"
+    },
+    {
+      "ruby": "[友達|ともだち]が[料理|りょうり]のし[方|かた]を[教|おし]えてくれました。",
+      "english": "My friend taught me how to cook.",
+      "note": "Noun + の + し方"
+    },
+    {
+      "ruby": "[田中|たなか]さんは[話|はな]し[方|かた]が[優|やさ]しくて、[好|す]きです。",
+      "english": "Tanaka-san has a gentle way of speaking, so I like them.",
+      "note": "manner / style"
+    },
+    {
+      "ruby": "はしでの[食|た]べ[方|かた]を[練習|れんしゅう]しています。",
+      "english": "I am practicing how to eat with chopsticks.",
+      "note": "で + の + 食べ方"
+    },
+    {
+      "ruby": "この[町|まち]への[来|き][方|かた]を[地図|ちず]で[調|しら]べました。",
+      "english": "I checked how to come to this town on a map.",
+      "note": "来る → 来方 (きかた)"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "すみません、この[切符|きっぷ]の[買|か]い[方|かた]がわからないんですが。",
+      "english": "Excuse me, I don't know how to buy this ticket."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ああ、[簡単|かんたん]ですよ。まず、ここを[押|お]してからお[金|かね]を[入|い]れます。",
+      "english": "Oh, it's easy. First you press here, and then put the money in."
+    },
+    {
+      "speaker": "A",
+      "ruby": "ありがとうございます。それから、[美術館|びじゅつかん]への[行|い]き[方|かた]も[教|おし]えてもらえますか。",
+      "english": "Thank you. Also, could you tell me how to get to the art museum?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい、いいですよ。[東口|ひがしぐち]を[出|で]てまっすぐ[歩|ある]くと[着|つ]きます。",
+      "english": "Yes, sure. If you go out the east exit and walk straight, you'll get there."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "この[漢字|かんじ]（　）を[教|おし]えてください。 (how to write this kanji)",
+      "options": [
+        "を書き方",
+        "の書き方",
+        "の書く方"
+      ],
+      "answer_idx": 1,
+      "why": "Use the ます-stem (書き) + 方, and change the object particle を to の because 書き方 is a noun."
+    },
+    {
+      "prompt": "[新|あたら]しいカメラの（　）がわかりません。 (how to use)",
+      "options": [
+        "使い方",
+        "使う方",
+        "使って方"
+      ],
+      "answer_idx": 0,
+      "why": "Attach 方 to the ます-stem (使い), never dictionary form (×使う方) or て-form (×使って方)."
+    },
+    {
+      "prompt": "[日本語|にほんご]の[勉強|べんきょう]（　）を[先生|せんせい]に[聞|き]きました。 (how to study)",
+      "options": [
+        "する方",
+        "して方",
+        "のし方"
+      ],
+      "answer_idx": 2,
+      "why": "Noun + する verbs split with の before し方: 日本語の勉強のし方."
+    },
+    {
+      "prompt": "[駅|えき]（　）[行|い]き[方|かた]がわからなくて、[困|こま]っています。 (how to get to the station)",
+      "options": [
+        "への",
+        "へ",
+        "を"
+      ],
+      "answer_idx": 0,
+      "why": "Direction へ adds の before the noun 行き方: 駅への行き方."
+    },
+    {
+      "prompt": "もっと[早|はや]く[寝|ね]た（　）がいいですよ。 (\"you had better go to bed earlier\" — advice)",
+      "options": [
+        "方（かた）",
+        "方（ほう）",
+        "しかた"
+      ],
+      "answer_idx": 1,
+      "why": "In the advice pattern 〜ほうがいい, 方 is read ほう (side/choice), not かた (way of doing / person)."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "masu-form",
+      "no-noun-link"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

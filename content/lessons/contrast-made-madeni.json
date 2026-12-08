@@ -1,0 +1,242 @@
+{
+  "meaning": "まで vs までに · continuous until vs deadline by",
+  "gist": "Both follow a time or verb, so look at whether the main action lasts over a stretch or finishes once by a cutoff. Use **まで** (\"until\") for **continuous actions or states** that keep going up to that time ([待|ま]つ, いる, [勉強|べんきょう]する, [開|あ]いている). Use **までに** (\"by\") for **one-time / deadline actions** that finish at or before that time ([出|だ]す, [帰|かえ]る, [送|おく]る, [終|お]わる, [申|もう]し[込|こ]む). Never say ×[五時|ごじ]までに[待|ま]つ or ×[五時|ごじ]までレポートを[出|だ]す.",
+  "formation": {
+    "columns": [
+      "Feature",
+      "〜まで (until)",
+      "〜までに (by)"
+    ],
+    "rows": [
+      [
+        "Time shape",
+        "Action / state stretches up to X",
+        "Action happens / finishes at or before X"
+      ],
+      [
+        "Typical verbs",
+        "[待|ま]つ, いる, [勉強|べんきょう]する, [働|はたら]く, [開|あ]いている, [寝|ね]る",
+        "[出|だ]す, [帰|かえ]る, [送|おく]る, [終|お]わる, [申|もう]し[込|こ]む, [返|かえ]す"
+      ],
+      [
+        "Verb clause host",
+        "V[辞書形|じしょけい] + まで ([来|く]るまで[待|ま]つ)",
+        "V[辞書形|じしょけい] + までに ([来|く]るまでに[作|つく]る)"
+      ],
+      [
+        "Place endpoint?",
+        "Yes ([駅|えき]まで[歩|ある]く)",
+        "No (time / event deadline only)"
+      ],
+      [
+        "Example",
+        "[五時|ごじ]まで[図書館|としょかん]で[勉強|べんきょう]します",
+        "[五時|ごじ]までにレポートを[出|だ]します"
+      ]
+    ],
+    "note": "Ask one quick question: **Does the action keep going continuously until the clock hits X, or is X a finish-line deadline?** Continuous ([待|ま]つ, いる, [勉強|べんきょう]する, [開|あ]いている) → まで. Punctual deadline ([出|だ]す, [帰|かえ]る, [送|おく]る, [終|お]わる, [申|もう]し[込|こ]む) → までに. Neither particle stacks with time に (×[五時|ごじ]にまで / ×[五時|ごじ]にまでに)."
+  },
+  "explanation": "English speakers often mix up **まで** (\"until\") and **までに** (\"by\") because both set an upper limit in time. In Japanese, the **nature of the main verb** decides which one you need.\n\nUse **まで** when an action or state **continues uninterrupted** all the way to the boundary: [五時|ごじ]まで[待|ま]ちます (\"I'll wait until 5\"), [夜|よる][八時|はちじ]まで[開|あ]いています (\"It is open until 8 p.m.\"), [来週|らいしゅう]まで[日本|にほん]にいます (\"I'll be in Japan until next week\"), [三時|さんじ]から[五時|ごじ]まで[勉強|べんきょう]します (\"I study from 3 to 5\"). Because waiting, being somewhere, studying, and staying open stretch across time, pairing them with **までに** (×[五時|ごじ]までに[待|ま]ちます) is ungrammatical.\n\nUse **までに** when a **one-time action or completion** must occur **by or before** the deadline: [五時|ごじ]までにレポートを[出|だ]してください (\"Please turn in the report by 5\"), [明日|あした]までに[返事|へんじ]を[送|おく]ります (\"I'll send a reply by tomorrow\"), [金曜日|きんようび]までに[申|もう]し[込|こ]んでください (\"Please apply by Friday\"), [十時|じゅうじ]までに[家|いえ]に[帰|かえ]ります (\"I'll go home by 10\"). The exact same rule holds after **V[辞書形|じしょけい]**: [電車|でんしゃ]が[来|く]る**まで**[待|ま]ちます (wait until the train arrives) versus [電車|でんしゃ]が[来|く]る**までに**[切符|きっぷ]を[買|か]います (buy the ticket by the time the train arrives). Remember also that physical distance (\"as far as the station\") always uses **まで** ([駅|えき]まで), never **までに**.",
+  "senses": [
+    {
+      "label": "まで — continuous action or state (\"until\")",
+      "body": "Waiting, staying, studying, working, or being open all the way up to the end point.",
+      "example_ruby": "この[図書館|としょかん]は[夜|よる][八時|はちじ]まで[開|あ]いています。",
+      "example_en": "This library is open until eight at night."
+    },
+    {
+      "label": "までに — one-time completion deadline (\"by\")",
+      "body": "Submitting, returning, sending, finishing, or applying before or at the cutoff.",
+      "example_ruby": "[金曜日|きんようび]までにこの[書類|しょるい]を[出|だ]してください。",
+      "example_en": "Please submit these documents by Friday."
+    },
+    {
+      "label": "Same time word, different verb → まで vs までに",
+      "body": "Staying until tomorrow uses まで; contacting by tomorrow uses までに.",
+      "example_ruby": "[明日|あした]までここにいますが、[今日|きょう]の[五時|ごじ]までにメールを[送|おく]ります。",
+      "example_en": "I'll be here until tomorrow, and I'll send the email by five today."
+    },
+    {
+      "label": "Verb clause: V辞書形 + まで vs V辞書形 + までに",
+      "body": "Waiting until V happens (まで) vs finishing an action before V happens (までに).",
+      "example_ruby": "[友達|ともだち]が[来|く]るまで[待|ま]って、[来|く]るまでに[部屋|へや]を[片|かた]づけます。",
+      "example_en": "I'll wait until my friend comes, and tidy the room by the time they arrive."
+    }
+  ],
+  "register_context": "Both まで and までに are standard across polite and casual Japanese. Opening hours often end with 〜までです ([九時|くじ]から[五時|ごじ]までです), while assignment and application rules rely on 〜までに + [出|だ]してください / [申|もう]し[込|こ]んでください.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[五時|ごじ]までに[駅|えき]で[待|ま]っています。",
+      "right_ruby": "[五時|ごじ]まで[駅|えき]で[待|ま]っています。",
+      "why": "Waiting is continuous, so it requires まで (\"until\"), never までに."
+    },
+    {
+      "wrong_ruby": "[来週|らいしゅう]の[月曜日|げつようび]までレポートを[出|だ]してください。",
+      "right_ruby": "[来週|らいしゅう]の[月曜日|げつようび]までにレポートを[出|だ]してください。",
+      "why": "Submitting a report is a single deadline action, not a continuous state — use までに (\"by\")."
+    },
+    {
+      "wrong_ruby": "[明日|あした]の[午後|ごご]にまでに[連絡|れんらく]します。",
+      "right_ruby": "[明日|あした]の[午後|ごご]までに[連絡|れんらく]します。",
+      "why": "Do not insert time に before まで or までに."
+    },
+    {
+      "wrong_ruby": "[駅|えき]までに[自転車|じてんしゃ]で[行|い]きます。",
+      "right_ruby": "[駅|えき]まで[自転車|じてんしゃ]で[行|い]きます。",
+      "why": "Place endpoints (\"as far as the station\") always take まで, never までに."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "kara-made",
+      "label": "〜まで (until — continuous duration & route)",
+      "summary": "Used for actions and states that continue up to a time (待つ, いる, 勉強する, 開いている) and for physical distance.",
+      "ex_a_ruby": "[六時|ろくじ]まで[勉強|べんきょう]しました。",
+      "ex_a_en": "I studied until six o'clock.",
+      "ex_b_ruby": "[東京|とうきょう]から[大阪|おおさか]まで[新幹線|しんかんせん]で[行|い]きます。",
+      "ex_b_en": "I go from Tokyo to Osaka by shinkansen."
+    },
+    {
+      "other_slug": "made-ni",
+      "label": "〜までに (by — deadline for one-time action)",
+      "summary": "Used for actions that must happen or finish by a deadline (出す, 帰る, 送る, 終わる, 申し込む).",
+      "ex_a_ruby": "[五時|ごじ]までに[宿題|しゅくだい]を[出|だ]します。",
+      "ex_a_en": "I'll hand in the homework by five o'clock.",
+      "ex_b_ruby": "[金曜日|きんようび]までに[申|もう]し[込|こ]んでください。",
+      "ex_b_en": "Please apply by Friday."
+    },
+    {
+      "other_slug": null,
+      "label": "V辞書形 + まで vs V辞書形 + までに",
+      "summary": "Both attach to the plain dictionary form; verb continuity in the main clause separates them.",
+      "ex_a_ruby": "[雨|あめ]がやむまで[待|ま]ちましょう。",
+      "ex_a_en": "Let's wait until the rain stops.",
+      "ex_b_ruby": "[暗|くら]くなるまでに[家|いえ]に[帰|かえ]りましょう。",
+      "ex_b_en": "Let's get home by the time it gets dark."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[三時|さんじ]まで[図書室|としょしつ]で[待|ま]っています。",
+      "english": "I'll be waiting in the library until three.",
+      "note": "まで · continuous 待つ"
+    },
+    {
+      "ruby": "[三時|さんじ]までにこの[本|ほん]を[返|かえ]さなければなりません。",
+      "english": "I have to return this book by three.",
+      "note": "までに · punctual 返す"
+    },
+    {
+      "ruby": "この[店|みせ]は[夜|よる][九時|くじ]まで[開|あ]いています。",
+      "english": "This shop is open until nine at night.",
+      "note": "まで · continuous state 開いている"
+    },
+    {
+      "ruby": "[今日|きょう]の[五時|ごじ]までにメールを[送|おく]ります。",
+      "english": "I'll send the email by five o'clock today.",
+      "note": "までに · punctual 送る"
+    },
+    {
+      "ruby": "[来月|らいげつ]まで[日本|にほん]にいます。",
+      "english": "I'll be in Japan until next month.",
+      "note": "まで · continuous いる"
+    },
+    {
+      "ruby": "[来週|らいしゅう]の[火曜日|かようび]までに[申|もう]し[込|こ]んでください。",
+      "english": "Please apply by next Tuesday.",
+      "note": "までに · deadline 申し込む"
+    },
+    {
+      "ruby": "[夜|よる][十一時|じゅういちじ]まで[勉強|べんきょう]しました。",
+      "english": "I studied until eleven at night.",
+      "note": "まで · continuous 勉強する"
+    },
+    {
+      "ruby": "[明日|あした]までにこの[本|ほん]を[読|よ]み[終|お]わりたいです。",
+      "english": "I want to finish reading this book by tomorrow.",
+      "note": "までに · completion"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[図書館|としょかん]は[何時|なんじ]まで[開|あ]いていますか。",
+      "english": "Until what time is the library open?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[今日|きょう]は[八時|はちじ]まで[開|あ]いていますよ。[六時|ろくじ]までそこで[勉強|べんきょう]するつもりです。",
+      "english": "Today it's open until eight. I plan to study there until six."
+    },
+    {
+      "speaker": "A",
+      "ruby": "じゃあ、[私|わたし]も[行|い]きます。あ、でも[先生|せんせい]に[五時|ごじ]までにメールを[送|おく]らなければなりません。",
+      "english": "Then I'll go too. Oh, though I have to send an email to the teacher by five."
+    },
+    {
+      "speaker": "B",
+      "ruby": "じゃあ、そのあと[五時|ごじ]まで[待|ま]っていますね。その[間|あいだ]に[旅行|りょこう]の[申|もう]し[込|こ]みも[明日|あした]までにしましょう。",
+      "english": "Then I'll wait until five after that. And let's also submit the trip application by tomorrow."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "このスーパーは[夜|よる][十時|じゅうじ]（　）[開|あ]いています。 (open until 10 p.m.)",
+      "options": [
+        "までに",
+        "まで",
+        "にまで"
+      ],
+      "answer_idx": 1,
+      "why": "開いている (\"is open\") is a continuous state lasting up to 10 p.m., so use まで (\"until\")."
+    },
+    {
+      "prompt": "[今週|こんしゅう]の[金曜日|きんようび]（　）[作文|さくぶん]を[出|だ]してください。 (submit by Friday)",
+      "options": [
+        "まで",
+        "にまでに",
+        "までに"
+      ],
+      "answer_idx": 2,
+      "why": "Submitting an essay is a one-time deadline action, so use までに (\"by\") without に."
+    },
+    {
+      "prompt": "[電車|でんしゃ]が[来|く]る（　）[駅|えき]で[待|ま]っています。 (wait until the train arrives)",
+      "options": [
+        "まで",
+        "までに",
+        "に"
+      ],
+      "answer_idx": 0,
+      "why": "Waiting is continuous, so \"wait until the train comes\" takes まで."
+    },
+    {
+      "prompt": "[友達|ともだち]が[来|く]る（　）ケーキを[作|つく]り[終|お]わりたいです。 (finish making the cake by the time my friend comes)",
+      "options": [
+        "まで",
+        "までに",
+        "で"
+      ],
+      "answer_idx": 1,
+      "why": "Finishing an action before a cutoff takes までに."
+    },
+    {
+      "prompt": "[来月|らいげつ]の[十日|とおか]（　）ウェブサイトで[申|もう]し[込|こ]んでください。 (apply by the 10th of next month)",
+      "options": [
+        "までに",
+        "まで",
+        "から"
+      ],
+      "answer_idx": 0,
+      "why": "Applying by a cutoff date is a one-time deadline action → までに."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "kara-made",
+      "made-ni"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

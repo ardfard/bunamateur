@@ -1,20 +1,30 @@
-//! Unit 17 Part 1 grading:
-//! 〜ために (`tame-ni`), 〜ように (`you-ni-purpose`), 〜ようにする (`you-ni-suru`),
+//! Unit 17 grading:
+//! Part 1: 〜ために (`tame-ni`), 〜ように (`you-ni-purpose`), 〜ようにする (`you-ni-suru`),
 //! and `contrast-tame-youni`.
+//! Part 2: 〜までに (`made-ni`), 〜やすい / 〜にくい (`yasui-nikui`), 〜方 (`kata`),
+//! 〜のに (`noni`), 〜のような / 〜のように (`no-you-na`), 〜ことがある (`koto-ga-aru-sometimes`),
+//! and `contrast-made-madeni`.
 //!
 //! Strictly gated on `is_unit17_slug(grammar_slug)` so Units 1–16 stay untouched.
 //! All string surgery uses `strip_prefix` / `strip_suffix` / `char_indices` / `chars`.
 
-/// All Unit 17 Part 1 grammar slugs.
-const UNIT17_PART1_SLUGS: &[&str] = &[
+/// All Unit 17 (Part 1 + Part 2) grammar slugs.
+const UNIT17_SLUGS: &[&str] = &[
     "tame-ni",
     "you-ni-purpose",
     "you-ni-suru",
     "contrast-tame-youni",
+    "made-ni",
+    "yasui-nikui",
+    "kata",
+    "noni",
+    "no-you-na",
+    "koto-ga-aru-sometimes",
+    "contrast-made-madeni",
 ];
 
 fn is_unit17_slug(slug: &str) -> bool {
-    UNIT17_PART1_SLUGS.contains(&slug)
+    UNIT17_SLUGS.contains(&slug)
 }
 
 fn is_kana_char(c: char) -> bool {
@@ -928,10 +938,779 @@ fn try_purpose_near_miss(
 }
 
 // ---------------------------------------------------------------------------
+// 3. Unit 17 Part 2 grading:
+//    `made-ni`, `contrast-made-madeni`, `yasui-nikui`, `kata`, `noni`,
+//    `no-you-na`, `koto-ga-aru-sometimes`
+// ---------------------------------------------------------------------------
+
+fn after_allows_desu(raw_after: &str) -> bool {
+    after_is_clause_or_sentence_end(raw_after)
+        || raw_after.starts_with("から")
+        || raw_after.starts_with("けど")
+        || raw_after.starts_with("けれど")
+        || raw_after.starts_with("ので")
+        || raw_after.starts_with('が')
+        || raw_after.starts_with('よ')
+        || raw_after.starts_with('ね')
+}
+
+// --- 3a. 〜までに (`made-ni`) & `contrast-made-madeni` ---
+
+fn made_ni_verb_stem_from_target(t: &str) -> Option<&str> {
+    t.strip_suffix("までに").filter(|h| !h.is_empty())
+}
+
+fn is_made_ni_structural_error(
+    s: &str,
+    targets: &[String],
+    before: &str,
+    after: &str,
+    raw_after: &str,
+) -> bool {
+    if has_doubled_desu_or_after_conflict(s, after) {
+        return true;
+    }
+    let card_wants_madeni = targets.iter().all(|t| t.contains("までに"));
+    let card_wants_made_only = targets
+        .iter()
+        .all(|t| t.contains("まで") && !t.contains("までに"));
+    let card_expects_verb_in_blank = targets
+        .iter()
+        .all(|t| !t.starts_with("まで") && t.contains("までに"));
+
+    if card_wants_madeni && s.contains("まで") && !s.contains("までに") {
+        return true;
+    }
+    if card_wants_made_only && s.contains("までに") {
+        return true;
+    }
+    if s.starts_with('に')
+        || before.ends_with('に')
+        || s.contains("までにに")
+        || s.contains("までの")
+        || s.contains("までのに")
+        || s.contains("までにだ")
+        || s.contains("までにです")
+        || s.contains("までだ")
+        || s.contains("までです")
+    {
+        return true;
+    }
+    if (s.ends_with("です") || s.ends_with('だ')) && !after_allows_desu(raw_after) {
+        return true;
+    }
+    if s == "まえに" || (card_expects_verb_in_blank && matches!(s, "までに" | "まで")) {
+        return true;
+    }
+
+    if let Some(host) = s
+        .strip_suffix("までに")
+        .or_else(|| s.strip_suffix("まで"))
+        .or_else(|| s.strip_suffix("まえに"))
+        .filter(|h| !h.is_empty())
+    {
+        if host.ends_with("ます")
+            || host.ends_with("ました")
+            || host.ends_with("ません")
+            || host.ends_with("ませんでした")
+            || host.ends_with('て')
+            || host.ends_with('で')
+            || host.ends_with('た')
+            || host.ends_with('だ')
+            || host.ends_with("ない")
+            || host.ends_with("なかった")
+        {
+            return true;
+        }
+        if card_expects_verb_in_blank
+            && !targets
+                .iter()
+                .any(|t| made_ni_verb_stem_from_target(t) == Some(host))
+        {
+            return true;
+        }
+    }
+
+    // Future time words (`来週`, `明日`) cannot take past tense on `contrast-made-madeni` verb cards.
+    (before.contains("来週") || before.contains("明日"))
+        && (s.ends_with("いました")
+            || s.ends_with("いた")
+            || s.ends_with("しました")
+            || s.ends_with("した")
+            || s.ends_with("出しました")
+            || s.ends_with("出した")
+            || s.ends_with("だしました")
+            || s.ends_with("だした")
+            || s.ends_with("片付けました")
+            || s.ends_with("片付けた")
+            || s.ends_with("かたづけました")
+            || s.ends_with("かたづけた"))
+}
+
+fn try_made_ni_near_miss(
+    s: &str,
+    targets: &[String],
+    before: &str,
+    raw_after: &str,
+) -> Option<(String, &'static str)> {
+    let card_expects_verb_in_blank = targets
+        .iter()
+        .all(|t| !t.starts_with("まで") && t.contains("までに"));
+    if card_expects_verb_in_blank
+        && let Some(host) = s.strip_suffix("まえに")
+        && targets
+            .iter()
+            .any(|t| made_ni_verb_stem_from_target(t) == Some(host))
+        && after_is_clause_or_sentence_end(raw_after)
+    {
+        return Some((
+            "Almost! 〜前に marks general sequence ('before V happens'); 〜までに emphasizes completing an action by a deadline ('by the time V happens').".into(),
+            "synonym",
+        ));
+    }
+    // Past tense on present/future `contrast-made-madeni` verb-ending cards when context permits.
+    if !before.contains("来週") && !before.contains("明日") && after_is_sentence_end(raw_after)
+    {
+        for (past_end, pres_end) in [
+            ("出しました", "出します"),
+            ("出した", "出す"),
+            ("だしました", "だします"),
+            ("だした", "だす"),
+            ("勉強しました", "勉強します"),
+            ("勉強した", "勉強する"),
+            ("べんきょうしました", "べんきょうします"),
+            ("べんきょうした", "べんきょうする"),
+        ] {
+            if let Some(pre) = s.strip_suffix(past_end)
+                && targets.iter().any(|t| t == &format!("{pre}{pres_end}"))
+            {
+                return Some(tense_msg(false));
+            }
+        }
+    }
+    None
+}
+
+// --- 3b. 〜やすい / 〜にくい (`yasui-nikui`) ---
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum YasuiNikuiRoot {
+    Yasui,
+    Nikui,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct YasuiNikuiForm {
+    root: YasuiNikuiRoot,
+    past: bool,
+    neg: bool,
+    polite: bool,
+}
+
+fn parse_yasui_nikui_form(s: &str) -> Option<YasuiNikuiForm> {
+    let (root, tail) = if let Some(t) = s.strip_prefix("やす") {
+        (YasuiNikuiRoot::Yasui, t)
+    } else {
+        let t = s.strip_prefix("にく")?;
+        (YasuiNikuiRoot::Nikui, t)
+    };
+    let (past, neg, polite) = match tail {
+        "い" => (false, false, false),
+        "いです" => (false, false, true),
+        "かった" => (true, false, false),
+        "かったです" => (true, false, true),
+        "くない" => (false, true, false),
+        "くないです" | "くありません" => (false, true, true),
+        "くなかった" => (true, true, false),
+        "くなかったです" | "くありませんでした" => (true, true, true),
+        _ => return None,
+    };
+    Some(YasuiNikuiForm {
+        root,
+        past,
+        neg,
+        polite,
+    })
+}
+
+fn is_yasui_nikui_structural_error(
+    s: &str,
+    targets: &[String],
+    after: &str,
+    raw_after: &str,
+) -> bool {
+    if has_doubled_desu_or_after_conflict(s, after) {
+        return true;
+    }
+    if s.contains('安') {
+        return true;
+    }
+    let target_yasui = targets.iter().any(|t| t.contains("やす"));
+    let target_nikui = targets.iter().any(|t| t.contains("にく"));
+    if (s.contains("やす") && target_nikui && !target_yasui)
+        || (s.contains("にく") && target_yasui && !target_nikui)
+    {
+        return true;
+    }
+    if let Some(in_f) = parse_yasui_nikui_form(s) {
+        if in_f.polite && !after_allows_desu(raw_after) {
+            return true;
+        }
+        return false;
+    }
+    // Any malformed verb prefix (読むやすい, 読んでやすい, 読みますやすい) or bad adj conjugation
+    // (やすいかった, にくいでした, やすいだ, やすいない, やすいありません, やすいません, …).
+    true
+}
+
+fn try_yasui_nikui_near_miss(
+    s: &str,
+    targets: &[String],
+    raw_after: &str,
+) -> Option<(String, &'static str)> {
+    let in_f = parse_yasui_nikui_form(s)?;
+    let t_forms: Vec<YasuiNikuiForm> = targets
+        .iter()
+        .filter_map(|t| parse_yasui_nikui_form(t))
+        .collect();
+    if t_forms.is_empty() {
+        return None;
+    }
+    if t_forms.iter().all(|tf| tf.root != in_f.root) {
+        return None;
+    }
+    if t_forms.iter().all(|tf| tf.neg != in_f.neg) {
+        return Some(polarity_msg(!in_f.neg));
+    }
+    if t_forms.iter().all(|tf| tf.past != in_f.past) {
+        return Some(tense_msg(!in_f.past));
+    }
+    if t_forms.iter().all(|tf| tf.polite != in_f.polite) && after_allows_desu(raw_after) {
+        return Some(register_msg(in_f.polite));
+    }
+    None
+}
+
+// --- 3c. 〜方 (`kata`) ---
+
+const KATA_ICHIDAN_TE_DE_STEMS: &[&str] = &[
+    "捨て",
+    "すて",
+    "建て",
+    "たて",
+    "立て",
+    "育て",
+    "そだて",
+    "当て",
+    "あて",
+    "混ぜ",
+    "まぜ",
+    "乗せ",
+    "のせ",
+];
+
+fn strip_kata_suffix(s: &str) -> Option<&str> {
+    // Note: `normalize_jp` folds kanji `方` -> `ほう`.
+    s.strip_suffix("かた").or_else(|| s.strip_suffix("ほう"))
+}
+
+fn is_kata_structural_error(
+    s: &str,
+    targets: &[String],
+    before: &str,
+    after: &str,
+    raw_after: &str,
+) -> bool {
+    if has_doubled_desu_or_after_conflict(s, after) {
+        return true;
+    }
+    if before.ends_with('の') && s.starts_with('の') {
+        return true;
+    }
+    if s.starts_with('を') || before.ends_with('を') {
+        return true;
+    }
+    if (s.ends_with("です") || s.ends_with('だ')) && !after_is_sentence_end(raw_after) {
+        return true;
+    }
+    if matches!(
+        s,
+        "かた"
+            | "ほう"
+            | "のかた"
+            | "のほう"
+            | "ほうが"
+            | "方がいい"
+            | "ほうがいい"
+            | "たほう"
+            | "ないほう"
+    ) {
+        return true;
+    }
+    if targets.iter().all(|t| t.starts_with('の'))
+        && !before.ends_with('の')
+        && !s.starts_with('の')
+    {
+        return true;
+    }
+    let Some(host) = strip_kata_suffix(s) else {
+        return s.contains("ほう") || s.contains("かた");
+    };
+    let stem = host
+        .strip_prefix('の')
+        .or_else(|| host.strip_prefix('を'))
+        .unwrap_or(host);
+    if stem.is_empty() {
+        return true;
+    }
+    if stem.ends_with("ます")
+        || stem.ends_with("ました")
+        || stem.ends_with("ません")
+        || stem.ends_with("ませんでした")
+        || stem.ends_with('た')
+        || stem.ends_with('だ')
+        || stem.ends_with("ない")
+        || stem.ends_with("なかった")
+        || ends_with_u_row(stem)
+    {
+        return true;
+    }
+    if (stem.ends_with('て') || stem.ends_with('で'))
+        && !KATA_ICHIDAN_TE_DE_STEMS.iter().any(|ok| stem.ends_with(ok))
+    {
+        return true;
+    }
+    let target_stems_match = targets.iter().any(|t| {
+        strip_kata_suffix(t)
+            .map(|h| h.strip_prefix('の').unwrap_or(h))
+            .is_some_and(|ts| ts == stem)
+    });
+    !target_stems_match
+}
+
+// --- 3d. 〜のに (`noni`) ---
+
+fn is_noni_structural_error(
+    s: &str,
+    targets: &[String],
+    before: &str,
+    after: &str,
+    raw_after: &str,
+) -> bool {
+    if has_doubled_desu_or_after_conflict(s, after) {
+        return true;
+    }
+    if s.contains("だのに")
+        || s.contains("でのに")
+        || s.contains("ますのに")
+        || s.contains("ましたのに")
+        || s.contains("ませんのに")
+        || s.contains("ませんでしたのに")
+        || s.contains("ですのに")
+        || s.contains("でしたのに")
+        || s.contains("てのに")
+        || s.contains("のにのに")
+        || s.starts_with("のにだ")
+        || s.starts_with("のにです")
+        || s.starts_with("のにだった")
+        || s.starts_with("のにでした")
+        || s.ends_with("のにだ")
+        || s.ends_with("のにです")
+        || s.ends_with("のにだった")
+        || s.ends_with("のにでした")
+    {
+        return true;
+    }
+    if (s.ends_with("です") || s.ends_with('だ')) && !after_is_sentence_end(raw_after) {
+        return true;
+    }
+    if s.contains("ください")
+        || s.contains("下さい")
+        || s.contains("ましょう")
+        || s.contains("なさい")
+    {
+        return true;
+    }
+    if targets.iter().all(|t| t == "なのに") && !before.ends_with('な') && s == "のに" {
+        return true;
+    }
+    if targets.iter().all(|t| t == "のに") && (s == "なのに" || s.ends_with("なのに")) {
+        return true;
+    }
+    if let Some(pre) = s.strip_suffix("のに")
+        && !pre.is_empty()
+    {
+        if let Some(before_na) = pre.strip_suffix('な') {
+            if before_na.is_empty()
+                || before_na.ends_with('な')
+                || before_na.ends_with('だ')
+                || ends_with_u_row(before_na)
+                || (before_na.ends_with('い')
+                    && crate::nlp::is_i_adjective_dict_form(before_na)
+                    && !crate::nlp::is_na_adjective_dict(before_na))
+            {
+                return true;
+            }
+        } else {
+            let godan_da_past = pre.ends_with("んだ") || pre.ends_with("いだ");
+            if (pre.ends_with('だ') && !godan_da_past)
+                || pre.ends_with("です")
+                || pre.ends_with("ます")
+                || pre.ends_with('て')
+                || pre.ends_with('で')
+                || ends_with_bare_noun_without_no(pre)
+            {
+                return true;
+            }
+        }
+    }
+    // Block ungrammatical CONFUSABLE_GRAMMAR attachments on `noni` cards:
+    // - `ても` never attaches to plain dictionary/past/noun/な-adj hosts
+    // - `でも` only works after bare noun/na-adj (not な / verb / た / だ)
+    // - `けど`/`けれど`/`けれども`/`ものの`/`が` fail on bare noun (`日曜日けど`) or trailing `な` (`日曜日なけど`)
+    // - `にもかかわらず` fails on trailing `な` (`日曜日なにもかかわらず`)
+    if s == "ても" {
+        return true;
+    }
+    if s == "でも"
+        && (before.ends_with('な')
+            || ends_with_u_row(before)
+            || before.ends_with('た')
+            || before.ends_with('だ'))
+    {
+        return true;
+    }
+    if matches!(s, "けど" | "けれど" | "けれども" | "ものの" | "が")
+        && (before.ends_with('な') || targets.iter().all(|t| t == "なのに"))
+    {
+        return true;
+    }
+    if s == "にもかかわらず" && before.ends_with('な') {
+        return true;
+    }
+    false
+}
+
+fn try_noni_near_miss(s: &str, targets: &[String], before: &str) -> Option<(String, &'static str)> {
+    if before.ends_with('な') {
+        return None;
+    }
+    if targets.iter().all(|t| t == "のに") {
+        if matches!(s, "けど" | "けれど" | "けれども" | "が") {
+            return Some((
+                "Almost! Close contrast family: けど / が is a softer 'but', while のに stresses stronger surprise or frustration.".into(),
+                "synonym",
+            ));
+        }
+        if s == "にもかかわらず" {
+            return Some((
+                "Almost! 〜にもかかわらず is the formal/written counterpart of 〜のに.".into(),
+                "synonym",
+            ));
+        }
+        if s == "ものの" {
+            return Some((
+                "Almost! 〜ものの is a calm, written concession, while 〜のに carries stronger surprise or regret.".into(),
+                "synonym",
+            ));
+        }
+    }
+    if targets.iter().all(|t| t == "なのに") {
+        if matches!(
+            s,
+            "だけど"
+                | "だけれど"
+                | "だけれども"
+                | "ですが"
+                | "ですけど"
+                | "ですけれど"
+                | "ですけれども"
+                | "だが"
+        ) {
+            return Some((
+                "Almost! Close contrast family: だけど / ですが is a softer 'but', while なのに stresses stronger surprise or frustration.".into(),
+                "synonym",
+            ));
+        }
+        if s == "にもかかわらず" {
+            return Some((
+                "Almost! 〜にもかかわらず is the formal/written counterpart of 〜なのに.".into(),
+                "synonym",
+            ));
+        }
+        if s == "でも" {
+            return Some((
+                "Almost! 〜でも means 'even (on Sunday)', while 〜なのに highlights a surprising/frustrating actual contrast.".into(),
+                "synonym",
+            ));
+        }
+    }
+    None
+}
+
+// --- 3e. 〜のような / 〜のように (`no-you-na`) ---
+
+fn is_no_you_na_structural_error(s: &str, targets: &[String], before: &str, after: &str) -> bool {
+    if has_doubled_desu_or_after_conflict(s, after) {
+        return true;
+    }
+    if s.contains("のみたい") || (before.ends_with('の') && s.contains("みたい")) {
+        return true;
+    }
+    if s.contains("だよう")
+        || s.contains("なよう")
+        || s.contains("によう")
+        || s.contains("ですよう")
+        || s.contains("ののよう")
+    {
+        return true;
+    }
+    if targets.iter().all(|t| t.starts_with('の'))
+        && !before.ends_with('の')
+        && s.contains("よう")
+        && !s.starts_with('の')
+    {
+        return true;
+    }
+    if (s.contains("ような") || s.contains("ように"))
+        && !s.contains("のよう")
+        && !(before.ends_with('の') && (s.starts_with("ような") || s.starts_with("ように")))
+    {
+        return true;
+    }
+    if s == "よう"
+        || s.ends_with("よう")
+        || s.ends_with("ようだ")
+        || s.ends_with("ようです")
+        || s.ends_with("ようだった")
+        || s.ends_with("ようでした")
+        || s.ends_with("ようで")
+        || s.ends_with("ようなだ")
+        || s.ends_with("ようなです")
+        || s.ends_with("ようにだ")
+        || s.ends_with("ようにです")
+    {
+        return true;
+    }
+    if s.ends_with("ような") && targets.iter().all(|t| t.ends_with("ように")) {
+        return true;
+    }
+    if s.ends_with("ように") && targets.iter().all(|t| t.ends_with("ような")) {
+        return true;
+    }
+    if s.ends_with("みたいな") && targets.iter().all(|t| t.ends_with("ように")) {
+        return true;
+    }
+    if s.ends_with("みたいに") && targets.iter().all(|t| t.ends_with("ような")) {
+        return true;
+    }
+    false
+}
+
+fn try_no_you_na_near_miss(
+    s: &str,
+    targets: &[String],
+    before: &str,
+) -> Option<(String, &'static str)> {
+    if targets.iter().all(|t| t.ends_with("ような"))
+        && let Some(in_host) = s.strip_suffix("みたいな")
+        && !(in_host.is_empty() && before.ends_with('の'))
+        && targets
+            .iter()
+            .any(|t| t.strip_suffix("のような") == Some(in_host))
+    {
+        return Some((
+            "Almost! 〜みたいな is the casual spoken equivalent of 〜のような; this card wants 〜のような.".into(),
+            "register",
+        ));
+    }
+    if targets.iter().all(|t| t.ends_with("ように"))
+        && let Some(in_host) = s.strip_suffix("みたいに")
+        && !(in_host.is_empty() && before.ends_with('の'))
+        && targets
+            .iter()
+            .any(|t| t.strip_suffix("のように") == Some(in_host))
+    {
+        return Some((
+            "Almost! 〜みたいに is the casual spoken equivalent of 〜のように; this card wants 〜のように.".into(),
+            "register",
+        ));
+    }
+    None
+}
+
+// --- 3f. 〜ことがある (`koto-ga-aru-sometimes`) ---
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct KotoSometimesForm {
+    past: bool,
+    polite: bool,
+}
+
+fn parse_koto_sometimes_form(s: &str) -> Option<KotoSometimesForm> {
+    match s {
+        "ことがある" => Some(KotoSometimesForm {
+            past: false,
+            polite: false,
+        }),
+        "ことがあります" => Some(KotoSometimesForm {
+            past: false,
+            polite: true,
+        }),
+        "ことがあった" => Some(KotoSometimesForm {
+            past: true,
+            polite: false,
+        }),
+        "ことがありました" => Some(KotoSometimesForm {
+            past: true,
+            polite: true,
+        }),
+        _ => None,
+    }
+}
+
+fn koto_sometimes_past_host_matches_before(past_host: &str, before: &str) -> bool {
+    if past_host.is_empty() || before.is_empty() {
+        return false;
+    }
+    if before.ends_with("する") && past_host == "した" {
+        return true;
+    }
+    if before.ends_with("なる") && past_host == "なった" {
+        return true;
+    }
+    // Direct dictionary-form suffix of `before` (e.g. 逃す->逃した, 遅刻する->遅刻した, 迷子になる->迷子になった)
+    let bchars: Vec<char> = before.chars().collect();
+    for len in 2..=8.min(bchars.len()) {
+        let dict_cand: String = bchars[bchars.len() - len..].iter().collect();
+        if super::expected_plain_past(&dict_cand).as_deref() == Some(past_host) {
+            return true;
+        }
+    }
+    // Negative host before `ことがある` (食べない->食べた/たべた, 眠れない->眠れた/ねむれた)
+    if let Some(stem) = before.strip_suffix("ない") {
+        let schars: Vec<char> = stem.chars().collect();
+        for len in 1..=6.min(schars.len()) {
+            let s_cand: String = schars[schars.len() - len..].iter().collect();
+            let cand_dict = format!("{s_cand}る");
+            if crate::nlp::is_ichidan_verb_dict(&cand_dict)
+                || matches!(s_cand.as_str(), "眠れ" | "ねむれ" | "食べ" | "たべ")
+            {
+                let expected = format!("{s_cand}た");
+                if past_host == expected {
+                    return true;
+                }
+            }
+        }
+    }
+    // Kana past answers matching the kanji verb at the end of `before`
+    (before.ends_with("食べない") && past_host == "たべた")
+        || (before.ends_with("逃す") && past_host == "のがした")
+        || (before.ends_with("遅刻する") && past_host == "ちこくした")
+        || (before.ends_with("暖かくなる") && past_host == "あたたかくなった")
+        || (before.ends_with("迷子になる") && past_host == "まいごになった")
+        || (before.ends_with("眠れない") && past_host == "ねむれた")
+}
+
+fn strip_ta_koto_ga_aru(s: &str) -> Option<&str> {
+    s.strip_suffix("ことがあります")
+        .or_else(|| s.strip_suffix("ことがある"))
+}
+
+fn is_koto_ga_aru_sometimes_structural_error(s: &str, before: &str, after: &str) -> bool {
+    if has_doubled_desu_or_after_conflict(s, after) {
+        return true;
+    }
+    for bad_tail in [
+        "ことがあるです",
+        "ことがあったです",
+        "ことあるです",
+        "ことがあるだ",
+        "ことがあっただ",
+        "ことをある",
+        "ことをあります",
+        "ことをあった",
+        "ことをありました",
+        "ことにある",
+        "ことにあります",
+        "ことにあった",
+        "ことにありました",
+        "ことがいる",
+        "ことがいます",
+        "ことがいた",
+        "ことがいました",
+        "ますことがある",
+        "ますことがあります",
+        "ませんことがある",
+        "ましたことがある",
+        "てことがある",
+        "でことがある",
+        "のことがある",
+        "のことがあります",
+        "ことのある",
+        "たことがあった",
+        "たことがありました",
+        "だことがあった",
+        "だことがありました",
+    ] {
+        if s == bad_tail || s.ends_with(bad_tail) {
+            return true;
+        }
+    }
+    if matches!(s, "こと" | "ことが" | "ある" | "あります" | "あった" | "が") {
+        return true;
+    }
+    if let Some(host) = strip_ta_koto_ga_aru(s) {
+        if host == "だ" {
+            return true;
+        }
+        if !host.is_empty()
+            && host != "た"
+            && !koto_sometimes_past_host_matches_before(host, before)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn try_koto_ga_aru_sometimes_near_miss(
+    s: &str,
+    targets: &[String],
+    before: &str,
+) -> Option<(String, &'static str)> {
+    if matches!(s, "たことがある" | "たことがあります")
+        || strip_ta_koto_ga_aru(s).is_some_and(|host| {
+            !host.is_empty() && koto_sometimes_past_host_matches_before(host, before)
+        })
+    {
+        return Some((
+            "Almost! Verb た-form + ことがある means past experience ('have done before'). For 'sometimes happens,' use the plain dictionary or ない-form + ことがある!".into(),
+            "synonym",
+        ));
+    }
+    let in_f = parse_koto_sometimes_form(s)?;
+    let t_forms: Vec<KotoSometimesForm> = targets
+        .iter()
+        .filter_map(|t| parse_koto_sometimes_form(t))
+        .collect();
+    if t_forms.is_empty() {
+        return None;
+    }
+    if t_forms.iter().all(|tf| tf.past != in_f.past) {
+        return Some(tense_msg(!in_f.past));
+    }
+    if t_forms.iter().all(|tf| tf.polite != in_f.polite) {
+        return Some(register_msg(in_f.polite));
+    }
+    None
+}
+
+// ---------------------------------------------------------------------------
 // Public hooks called from `src/srs.rs`
 // ---------------------------------------------------------------------------
 
-/// Unit 17 Part 1 hard `Incorrect` formation errors (must run before near-miss and typo).
+/// Unit 17 hard `Incorrect` formation errors (must run before near-miss and typo).
 pub(super) fn is_unit17_structural_error(
     norm_in: &str,
     targets: &[String],
@@ -949,14 +1728,25 @@ pub(super) fn is_unit17_structural_error(
     }
     let before = plain_jp_context(jp_before);
     let after = plain_jp_context(jp_after);
-    if grammar_slug == "you-ni-suru" {
-        return is_you_ni_suru_structural_error(s, &before, &after);
-    }
     let raw_after = raw_jp_after_context(jp_after);
-    is_purpose_structural_error(s, targets, &before, &after, &raw_after)
+    match grammar_slug {
+        "you-ni-suru" => is_you_ni_suru_structural_error(s, &before, &after),
+        "tame-ni" | "you-ni-purpose" | "contrast-tame-youni" => {
+            is_purpose_structural_error(s, targets, &before, &after, &raw_after)
+        }
+        "made-ni" | "contrast-made-madeni" => {
+            is_made_ni_structural_error(s, targets, &before, &after, &raw_after)
+        }
+        "yasui-nikui" => is_yasui_nikui_structural_error(s, targets, &after, &raw_after),
+        "kata" => is_kata_structural_error(s, targets, &before, &after, &raw_after),
+        "noni" => is_noni_structural_error(s, targets, &before, &after, &raw_after),
+        "no-you-na" => is_no_you_na_structural_error(s, targets, &before, &after),
+        "koto-ga-aru-sometimes" => is_koto_ga_aru_sometimes_structural_error(s, &before, &after),
+        _ => false,
+    }
 }
 
-/// Unit 17 Part 1 grammatical near-misses (`AlmostRight` with identical bare / emoji parity).
+/// Unit 17 grammatical near-misses (`AlmostRight` with identical bare / emoji parity).
 pub(super) fn try_unit17_near_miss(
     norm_in: &str,
     targets: &[String],
@@ -974,11 +1764,22 @@ pub(super) fn try_unit17_near_miss(
     }
     let before = plain_jp_context(jp_before);
     let after = plain_jp_context(jp_after);
-    if grammar_slug == "you-ni-suru" {
-        return try_you_ni_suru_near_miss(s, targets, &before, &after);
-    }
     let raw_after = raw_jp_after_context(jp_after);
-    try_purpose_near_miss(s, targets, &before, &after, &raw_after)
+    match grammar_slug {
+        "you-ni-suru" => try_you_ni_suru_near_miss(s, targets, &before, &after),
+        "tame-ni" | "you-ni-purpose" | "contrast-tame-youni" => {
+            try_purpose_near_miss(s, targets, &before, &after, &raw_after)
+        }
+        "made-ni" | "contrast-made-madeni" => {
+            try_made_ni_near_miss(s, targets, &before, &raw_after)
+        }
+        "yasui-nikui" => try_yasui_nikui_near_miss(s, targets, &raw_after),
+        "kata" => None,
+        "noni" => try_noni_near_miss(s, targets, &before),
+        "no-you-na" => try_no_you_na_near_miss(s, targets, &before),
+        "koto-ga-aru-sometimes" => try_koto_ga_aru_sometimes_near_miss(s, targets, &before),
+        _ => None,
+    }
 }
 
 #[cfg(test)]
@@ -1429,6 +2230,290 @@ mod tests {
                 ),
                 GradeOutcome::Incorrect
             );
+        }
+    }
+
+    #[test]
+    fn unit17_part2_slug_gate_and_traps() {
+        // Earlier units remain untouched by Unit 17 Part 2 gate.
+        for slug in [
+            "kara-made",
+            "ta-koto-ga-aru",
+            "you-da",
+            "mitai",
+            "te-mo-even-if",
+        ] {
+            assert!(!is_unit17_slug(slug));
+            assert!(!is_unit17_structural_error(
+                "までに",
+                &["まで".into()],
+                "",
+                slug,
+                "待ちます。",
+                "5時"
+            ));
+            assert!(
+                try_unit17_near_miss(
+                    "食べたことがある",
+                    &["たことがある".into()],
+                    "",
+                    slug,
+                    "。",
+                    "寿司を"
+                )
+                .is_none()
+            );
+        }
+
+        // Bare / 😀 / 🌸 parity across all 7 Unit 17 Part 2 slugs.
+        for prefix in ["", "😀", "🌸"] {
+            // 1. made-ni & contrast-made-madeni
+            assert!(matches!(
+                grade_answer(
+                    &format!("{prefix}までに"),
+                    "までに",
+                    &[],
+                    "",
+                    "made-ni",
+                    "[返|かえ]してください。",
+                    "この[本|ほん]は[金曜日|きんようび]"
+                ),
+                GradeOutcome::Correct { .. }
+            ));
+            for bad in ["まで", "にまでに", "までにに", "までです", "前に"] {
+                assert_eq!(
+                    grade_answer(
+                        &format!("{prefix}{bad}"),
+                        "までに",
+                        &[],
+                        "",
+                        "made-ni",
+                        "[返|かえ]してください。",
+                        "この[本|ほん]は[金曜日|きんようび]"
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            for bad in [
+                "始まったまでに",
+                "始まりますまでに",
+                "始まってまでに",
+                "始まるまで",
+                "までに",
+            ] {
+                assert_eq!(
+                    grade_answer(
+                        &format!("{prefix}{bad}"),
+                        "始まるまでに",
+                        &["はじまるまでに".into()],
+                        "",
+                        "made-ni",
+                        "、[料理|りょうり]を[作|つく]っておきましょう。",
+                        "パーティーが"
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            assert_eq!(
+                grade_answer(
+                    &format!("{prefix}までに片付けました"),
+                    "までに片付けます",
+                    &[],
+                    "",
+                    "contrast-made-madeni",
+                    "。",
+                    "[部屋|へや]は[明日|あした]"
+                ),
+                GradeOutcome::Incorrect
+            );
+
+            // 2. yasui-nikui
+            for bad in [
+                "にくい",
+                "やすいかった",
+                "やすいだ",
+                "読むやすい",
+                "読んでやすい",
+                "読みますやすい",
+                "安い",
+            ] {
+                assert_eq!(
+                    grade_answer(
+                        &format!("{prefix}{bad}"),
+                        "やすいです",
+                        &["やすい".into()],
+                        "",
+                        "yasui-nikui",
+                        "。",
+                        "この[辞書|じしょ]はとても[使|つか]い"
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            match grade_answer(
+                &format!("{prefix}やすかった"),
+                "やすいです",
+                &["やすい".into()],
+                "",
+                "yasui-nikui",
+                "。",
+                "この[辞書|じしょ]はとても[使|つか]い",
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+                other => panic!("expected tense on yasui-nikui, got {other:?}"),
+            }
+            match grade_answer(
+                &format!("{prefix}やすいです"),
+                "やすかった",
+                &["やすかったです".into()],
+                "",
+                "yasui-nikui",
+                "。",
+                "[先生|せんせい]の[説明|せつめい]は[分|わ]かり",
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+                other => panic!("expected tense on yasui-nikui past card, got {other:?}"),
+            }
+
+            // 3. kata
+            for bad in [
+                "を書き方",
+                "をかきかた",
+                "を書く方",
+                "の書く方",
+                "のかくかた",
+                "の書いて方",
+                "の書きます方",
+                "書き方",
+                "の書方",
+                "方",
+                "ほうが",
+            ] {
+                assert_eq!(
+                    grade_answer(
+                        &format!("{prefix}{bad}"),
+                        "の書き方",
+                        &["のかきかた".into()],
+                        "",
+                        "kata",
+                        "を[教|おし]えてください。",
+                        "この[漢字|かんじ]"
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            assert_eq!(
+                grade_answer(
+                    &format!("{prefix}の作り方"),
+                    "作り方",
+                    &["つくりかた".into()],
+                    "",
+                    "kata",
+                    "を[知|し]っていますか。",
+                    "おいしいケーキの"
+                ),
+                GradeOutcome::Incorrect
+            );
+
+            // 4. noni
+            for bad in [
+                "だのに",
+                "でのに",
+                "のにだ",
+                "のにです",
+                "のに",
+                "ても",
+                "けど",
+            ] {
+                assert_eq!(
+                    grade_answer(
+                        &format!("{prefix}{bad}"),
+                        "なのに",
+                        &[],
+                        "",
+                        "noni",
+                        "、[仕事|しごと]をしなければなりません。",
+                        "[日曜日|にちようび]"
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            for bad in ["なのに", "けど", "ても", "にもかかわらず"] {
+                assert_eq!(
+                    grade_answer(
+                        &format!("{prefix}{bad}"),
+                        "のに",
+                        &[],
+                        "",
+                        "noni",
+                        "、[会社|かいしゃ]で[働|はたら]かなければなりません。",
+                        "[日曜日|にちようび]な"
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+
+            // 5. no-you-na
+            for bad in [
+                "ような",
+                "ように",
+                "だような",
+                "なような",
+                "にような",
+                "ようだ",
+                "ようです",
+            ] {
+                assert_eq!(
+                    grade_answer(
+                        &format!("{prefix}{bad}"),
+                        "のような",
+                        &[],
+                        "",
+                        "no-you-na",
+                        "[場所|ばしょ]に[行|い]ってみたいです。",
+                        "[映画|えいが]"
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            match grade_answer(
+                &format!("{prefix}みたいに"),
+                "のように",
+                &[],
+                "",
+                "no-you-na",
+                "[冷|つめ]たいです。",
+                "[今日|きょう]は[手|て]が[氷|こおり]",
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+                other => panic!("expected register for みたいに, got {other:?}"),
+            }
+
+            // 6. koto-ga-aru-sometimes
+            match grade_answer(
+                &format!("{prefix}ことがある"),
+                "ことがあった",
+                &["ことがありました".into()],
+                "",
+                "koto-ga-aru-sometimes",
+                "。",
+                "[昔|むかし]はよく[迷子|まいご]になる",
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
+                other => panic!("expected tense on koto-ga-aru-sometimes past card, got {other:?}"),
+            }
+            match grade_answer(
+                &format!("{prefix}食べたことがある"),
+                "ことがあります",
+                &["ことがある".into()],
+                "",
+                "koto-ga-aru-sometimes",
+                "。",
+                "[忙|いそが]しいときは、[昼|ひる]ごはんを[食|た]べない",
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+                other => panic!("expected synonym for 食べたことがある, got {other:?}"),
+            }
         }
     }
 }
