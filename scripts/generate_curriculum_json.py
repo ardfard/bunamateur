@@ -169,7 +169,7 @@ UNITS: list[dict] = [
   ], "contrasts": ["contrast-te-iru-te-aru: 開いている vs 開けてある", "contrast-just-did: たところ vs たばかり"], "dojo": "Transitive/intransitive pair drill", "reading": "Moving into a new apartment" },
   { "n": 17, "level": "N4", "title": "Purpose, effort and concession", "goal": "Goals, deadlines, how-to, and even-though.", "points": [
     ["tame-ni", "〜ために", "In order to (purpose)", "plain-nonpast", "keep"],
-    ["you-ni-purpose", "〜ように (so that)", "Purpose with non-volitional and potential verbs", "potential", "new"],
+    ["you-ni-purpose", "〜ように (so that)", "Purpose with non-volitional and potential verbs", "potential", "keep"],
     ["you-ni-suru", "〜ようにする", "Making an effort to", "you-ni-purpose", "keep"],
     ["made-ni", "〜までに", "By (a deadline)", "kara-made", "new"],
     ["yasui-nikui", "〜やすい / 〜にくい", "Easy / hard to do", "masu-form", "keep"],
@@ -270,6 +270,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-certainty": "keep",
     "contrast-te-iru-te-aru": "keep",
     "contrast-just-did": "keep",
+    "contrast-tame-youni": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

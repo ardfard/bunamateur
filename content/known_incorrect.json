@@ -3524,6 +3524,203 @@
           "correct": "わらいだしました"
         }
       ]
+    },
+    {
+      "label": "Unit 17 part 1: purpose ために vs ように (potential/non-volitional/negative + ために), you-ni-suru missing に / godan しる errors, and ために / ように stem malformations.",
+      "pairs": [
+        {
+          "wrong": "聞こえるために",
+          "correct": "聞こえるように"
+        },
+        {
+          "wrong": "きこえるために",
+          "correct": "きこえるように"
+        },
+        {
+          "wrong": "合格できるために",
+          "correct": "合格できるように"
+        },
+        {
+          "wrong": "ごうかくできるために",
+          "correct": "ごうかくできるように"
+        },
+        {
+          "wrong": "読めるために",
+          "correct": "読めるように"
+        },
+        {
+          "wrong": "よめるために",
+          "correct": "よめるように"
+        },
+        {
+          "wrong": "話せるために",
+          "correct": "話せるように"
+        },
+        {
+          "wrong": "はなせるために",
+          "correct": "はなせるように"
+        },
+        {
+          "wrong": "冷めないために",
+          "correct": "冷めないように"
+        },
+        {
+          "wrong": "さめないために",
+          "correct": "さめないように"
+        },
+        {
+          "wrong": "ようしています",
+          "correct": "ようにしています"
+        },
+        {
+          "wrong": "ようしている",
+          "correct": "ようにしている"
+        },
+        {
+          "wrong": "ようします",
+          "correct": "ようにします"
+        },
+        {
+          "wrong": "ようする",
+          "correct": "ようにする"
+        },
+        {
+          "wrong": "ようした",
+          "correct": "ようにした"
+        },
+        {
+          "wrong": "ようしました",
+          "correct": "ようにしました"
+        },
+        {
+          "wrong": "ようにしります",
+          "correct": "ようにします"
+        },
+        {
+          "wrong": "ようにしっています",
+          "correct": "ようにしています"
+        },
+        {
+          "wrong": "ようにしっている",
+          "correct": "ようにしている"
+        },
+        {
+          "wrong": "ようにしる",
+          "correct": "ようにする"
+        },
+        {
+          "wrong": "ようにしった",
+          "correct": "ようにした"
+        },
+        {
+          "wrong": "ようにしりました",
+          "correct": "ようにしました"
+        },
+        {
+          "wrong": "ためです",
+          "correct": "ために"
+        },
+        {
+          "wrong": "ためのに",
+          "correct": "ために"
+        },
+        {
+          "wrong": "ためにで",
+          "correct": "ために"
+        },
+        {
+          "wrong": "開けてために",
+          "correct": "開くために"
+        },
+        {
+          "wrong": "開きましたために",
+          "correct": "開くために"
+        },
+        {
+          "wrong": "開きますために",
+          "correct": "開くために"
+        },
+        {
+          "wrong": "開いてために",
+          "correct": "開くために"
+        },
+        {
+          "wrong": "ひらいてために",
+          "correct": "ひらくために"
+        },
+        {
+          "wrong": "ひらきますために",
+          "correct": "ひらくために"
+        },
+        {
+          "wrong": "ひらきましたために",
+          "correct": "ひらくために"
+        },
+        {
+          "wrong": "合格できために",
+          "correct": "合格できるように"
+        },
+        {
+          "wrong": "ごうかくできために",
+          "correct": "ごうかくできるように"
+        },
+        {
+          "wrong": "聞こえてために",
+          "correct": "聞こえるように"
+        },
+        {
+          "wrong": "きこえてために",
+          "correct": "きこえるように"
+        },
+        {
+          "wrong": "読めために",
+          "correct": "読めるように"
+        },
+        {
+          "wrong": "よめために",
+          "correct": "よめるように"
+        },
+        {
+          "wrong": "聞こえますように",
+          "correct": "聞こえるように"
+        },
+        {
+          "wrong": "聞こえてように",
+          "correct": "聞こえるように"
+        },
+        {
+          "wrong": "合格できますように",
+          "correct": "合格できるように"
+        },
+        {
+          "wrong": "合格できてように",
+          "correct": "合格できるように"
+        },
+        {
+          "wrong": "読めますように",
+          "correct": "読めるように"
+        },
+        {
+          "wrong": "読めてように",
+          "correct": "読めるように"
+        },
+        {
+          "wrong": "話せますように",
+          "correct": "話せるように"
+        },
+        {
+          "wrong": "話せてように",
+          "correct": "話せるように"
+        },
+        {
+          "wrong": "冷めますように",
+          "correct": "冷めないように"
+        },
+        {
+          "wrong": "冷めてように",
+          "correct": "冷めないように"
+        }
+      ]
     }
   ]
 }

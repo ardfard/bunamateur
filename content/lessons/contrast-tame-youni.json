@@ -1,0 +1,233 @@
+{
+  "meaning": "〜ために vs 〜ように · controllable action/noun goal vs non-volitional/potential/negative goal",
+  "gist": "Both translate as \"in order to / so that,\" so Japanese splits them cleanly by verb control, subject, and host. Use 〜ために with controllable volitional verbs that share the same subject ([車|くるま]を[買|か]うために[貯金|ちょきん]する), or with [名詞|めいし] + の ([健康|けんこう]のために[走|はし]る). Use 〜ように with potential verbs ([話|はな]せるように, [合格|ごうかく]できるように), perception or state verbs ([聞|き]こえるように, わかるように), negative verbs ([忘|わす]れないように), and different subjects ([子|こ]どもが[読|よ]めるように). Never pair potential or negative verbs with ために (×[聞|き]こえるために, ×[合格|ごうかく]できるために, ×[忘|わす]れないために).",
+  "formation": {
+    "columns": [
+      "Feature",
+      "〜ために",
+      "〜ように"
+    ],
+    "rows": [
+      [
+        "Verb control",
+        "Volitional / controllable action (V[辞書形|じしょけい])",
+        "Potential, non-volitional state, or negative verb"
+      ],
+      [
+        "Subject rule",
+        "Same subject in both clauses",
+        "Same OR different subject allowed"
+      ],
+      [
+        "Noun host",
+        "N + の + ために ([健康|けんこう]のために)",
+        "Not for purpose (×[健康|けんこう]のように = simile)"
+      ],
+      [
+        "Negative goal",
+        "Never takes Vない (×[忘|わす]れないために)",
+        "Vない + ように ([忘|わす]れないように)"
+      ],
+      [
+        "Example",
+        "[日本|にほん]で[働|はたら]くために[勉強|べんきょう]します",
+        "[日本語|にほんご]が[話|はな]せるように[練習|れんしゅう]します"
+      ]
+    ],
+    "note": "Run three quick checks: (1) Is the host a noun ([家族|かぞく], [健康|けんこう])? Use 〜のために. (2) Is the verb potential ([話|はな]せる, [合格|ごうかく]できる), perception ([聞|き]こえる, [見|み]える), state (わかる, [冷|さ]めない), or negative ([忘|わす]れない, [遅|おく]れない)? Use 〜ように — never ×[聞|き]こえるために or ×[合格|ごうかく]できるために. (3) Does the goal clause have a different subject ([子|こ]どもが[読|よ]める＿＿)? Use 〜ように."
+  },
+  "explanation": "English translates both **〜ために** and **〜ように** as \"in order to\" or \"so that,\" which makes them one of N4's most common mix-ups. In Japanese, the grammar of the **goal clause itself** tells you which connector is valid.\n\n**〜ために** attaches to **controllable, deliberate actions** where **both clauses have the same subject** ([大学|だいがく]に[入|はい]るために[勉強|べんきょう]します, [日本|にほん]へ[行|い]くためにお[金|かね]を[貯|た]めています), or to **Noun + の** for a beneficiary or goal noun ([家族|かぞく]のために[働|はたら]きます, [健康|けんこう]のために[歩|ある]きます). Look closely at one verb pair: [試験|しけん]に[合格|ごうかく]する**ために** (volitional action: \"in order to pass\") versus [試験|しけん]に[合格|ごうかく]できる**ように** (potential verb: \"so that I can pass\"). Switching to the potential form automatically switches ために to ように.\n\n**〜ように** is required whenever the goal is an **ability or potential** ([日本語|にほんご]が[話|はな]せるように, [漢字|かんじ]が[書|か]けるように), a **non-volitional perception or state** (よく[聞|き]こえるように, [遠|とお]くから[見|み]えるように, よくわかるように, [冷|さ]めないように), a **negative goal** ([忘|わす]れないように, [遅|おく]れないように, [風邪|かぜ]をひかないように), or an outcome with a **different subject** ([子|こ]どもが[読|よ]めるようにひらがなで[書|か]きます). Never put potential or negative verbs before ために (×[聞|き]こえるために, ×[合格|ごうかく]できるために, ×[忘|わす]れないために), and never put のように after a noun to mean \"for\" (×[健康|けんこう]のように).",
+  "senses": [
+    {
+      "label": "〜ために — controllable action with same subject",
+      "body": "Direct volitional action carried out by the same actor.",
+      "example_ruby": "[車|くるま]を[買|か]うために、お[金|かね]を[貯|た]めています。",
+      "example_en": "I am saving money in order to buy a car."
+    },
+    {
+      "label": "〜のために — noun goal or beneficiary",
+      "body": "For someone's benefit or for a noun goal; の is mandatory.",
+      "example_ruby": "[家族|かぞく]のために、[毎日|まいにち][頑張|がんば]っています。",
+      "example_en": "I work hard every day for the sake of my family."
+    },
+    {
+      "label": "〜ように — potential, non-volitional, or negative goal",
+      "body": "Required for potential forms, perception/state verbs, and all Vない goals.",
+      "example_ruby": "よく[聞|き]こえるように、[前|まえ]の[席|せき]に[座|すわ]りました。",
+      "example_en": "I sat in the front seat so that I could hear well."
+    },
+    {
+      "label": "〜ように — different subject in the goal clause",
+      "body": "One person acts so that another person reaches a desired state.",
+      "example_ruby": "[子|こ]どもが[読|よ]めるように、ひらがなで[書|か]きました。",
+      "example_en": "I wrote it in hiragana so that children can read it."
+    }
+  ],
+  "register_context": "Compare both in neutral polite speech (〜ています / 〜ます). Both are core everyday N4 patterns. Remember that the verb shape right before the blank often settles the choice on the spot: dictionary volitional verb or Noun + の → ために; potential, negative, perception/state verb, or different subject → ように.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[先生|せんせい]の[声|こえ]がよく[聞|き]こえるために、[前|まえ]の[席|せき]に[座|すわ]りました。",
+      "right_ruby": "[先生|せんせい]の[声|こえ]がよく[聞|き]こえるように、[前|まえ]の[席|せき]に[座|すわ]りました。",
+      "why": "聞こえる (audible on its own) is non-volitional and cannot take ために. Use ように: 聞こえるように."
+    },
+    {
+      "wrong_ruby": "[試験|しけん]に[合格|ごうかく]できるために、[毎日|まいにち][勉強|べんきょう]しています。",
+      "right_ruby": "[試験|しけん]に[合格|ごうかく]できるように、[毎日|まいにち][勉強|べんきょう]しています。",
+      "why": "Never pair a potential verb (合格できる) with ために. Use ように (合格できるように), or switch to the volitional verb 合格するために."
+    },
+    {
+      "wrong_ruby": "[大切|たいせつ]な[言葉|ことば]を[忘|わす]れないために、ノートに[書|か]きました。",
+      "right_ruby": "[大切|たいせつ]な[言葉|ことば]を[忘|わす]れないように、ノートに[書|か]きました。",
+      "why": "Negative goals (忘れない, 遅れない) always require ように, never ために."
+    },
+    {
+      "wrong_ruby": "[健康|けんこう]のように、[毎日|まいにち][野菜|やさい]を[食|た]べています。",
+      "right_ruby": "[健康|けんこう]のために、[毎日|まいにち][野菜|やさい]を[食|た]べています。",
+      "why": "Noun + のように means \"like [Noun]\" (simile), not \"for [Noun]\". Use Noun + のために for a noun goal."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "tame-ni",
+      "label": "〜ために — volitional action or noun + の",
+      "summary": "Used for deliberate, controllable goals sharing the same subject, and for Noun + の + ために (beneficiary / goal noun).",
+      "ex_a_ruby": "[日本|にほん]で[働|はたら]くために、[日本語|にほんご]を[勉強|べんきょう]しています。",
+      "ex_a_en": "I am studying Japanese in order to work in Japan. (volitional action)",
+      "ex_b_ruby": "[健康|けんこう]のために、[毎朝|まいあさ][走|はし]っています。",
+      "ex_b_en": "I run every morning for my health. (noun + のために)"
+    },
+    {
+      "other_slug": "you-ni-purpose",
+      "label": "〜ように — potential, negative, state, or different subject",
+      "summary": "Used when the goal is an ability, non-volitional state/perception, negative outcome, or involves a different subject.",
+      "ex_a_ruby": "[日本語|にほんご]が[話|はな]せるように、[毎日|まいにち][練習|れんしゅう]しています。",
+      "ex_a_en": "I practice every day so that I can speak Japanese. (potential goal)",
+      "ex_b_ruby": "[忘|わす]れないように、カレンダーに[書|か]いておきます。",
+      "ex_b_en": "I'll write it on the calendar so that I don't forget. (negative goal)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[試験|しけん]に[合格|ごうかく]するために、[毎日|まいにち][勉強|べんきょう]しています。",
+      "english": "I study every day in order to pass the exam.",
+      "note": "ために · volitional action"
+    },
+    {
+      "ruby": "[試験|しけん]に[合格|ごうかく]できるように、[毎日|まいにち][勉強|べんきょう]しています。",
+      "english": "I study every day so that I can pass the exam.",
+      "note": "ように · potential verb"
+    },
+    {
+      "ruby": "[先生|せんせい]の[話|はなし]を[聞|き]くために、[早|はや]く[教室|きょうしつ]に[来|き]ました。",
+      "english": "I came to the classroom early in order to listen to the teacher's talk.",
+      "note": "ために · volitional 聞く"
+    },
+    {
+      "ruby": "[先生|せんせい]の[声|こえ]がよく[聞|き]こえるように、[前|まえ]の[席|せき]に[座|すわ]りました。",
+      "english": "I sat in the front seat so that I could hear the teacher's voice clearly.",
+      "note": "ように · non-volitional 聞こえる"
+    },
+    {
+      "ruby": "[家族|かぞく]のために、[一生懸命|いっしょうけんめい][働|はたら]いています。",
+      "english": "I work hard for the sake of my family.",
+      "note": "のために · noun beneficiary"
+    },
+    {
+      "ruby": "[風邪|かぜ]をひかないように、[暖|あたた]かくして[寝|ね]ます。",
+      "english": "I sleep warmly so that I don't catch a cold.",
+      "note": "ように · negative goal"
+    },
+    {
+      "ruby": "[子|こ]どもが[読|よ]めるように、ひらがなで[書|か]きました。",
+      "english": "I wrote it in hiragana so that children can read it.",
+      "note": "ように · different subject"
+    },
+    {
+      "ruby": "[家|いえ]を[買|か]うために、お[金|かね]を[貯|た]めています。",
+      "english": "I am saving money in order to buy a house.",
+      "note": "ために · same-subject goal"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[最近|さいきん]、[毎朝|まいあさ][早|はや]く[起|お]きて[走|はし]っていますね。",
+      "english": "You've been waking up early and running every morning lately, haven't you?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ、[健康|けんこう]のために[始|はじ]めました。[病気|びょうき]にならないように、[毎日|まいにち][続|つづ]けています。",
+      "english": "Yes, I started it for my health. I keep it up every day so that I don't get sick."
+    },
+    {
+      "speaker": "A",
+      "ruby": "すごいですね。[午後|ごご]はよく[図書館|としょかん]に[行|い]きますか。",
+      "english": "That's great. Do you often go to the library in the afternoon?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[日本|にほん]の[大学|だいがく]に[入|はい]るために[勉強|べんきょう]しているんです。[漢字|かんじ]がもっと[読|よ]めるように、[毎日|まいにち][練習|れんしゅう]しています。",
+      "english": "Yes. I'm studying in order to enter a Japanese university. I practice every day so that I can read more kanji."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[先生|せんせい]の[声|こえ]がよく[聞|き]こえる（　）、[前|まえ]の[席|せき]に[座|すわ]りました。 (so that I could hear clearly · non-volitional)",
+      "options": [
+        "ために",
+        "ように",
+        "のための"
+      ],
+      "answer_idx": 1,
+      "why": "聞こえる is non-volitional (sound reaching your ears), so ×聞こえるために is ungrammatical. Only ように fits."
+    },
+    {
+      "prompt": "[約束|やくそく]の[時間|じかん]に[遅|おく]れない（　）、[早|はや]く[出|で]ました。 (so as not to be late · negative)",
+      "options": [
+        "ために",
+        "ための",
+        "ように"
+      ],
+      "answer_idx": 2,
+      "why": "Negative verbs (遅れない) never take ために; negative goals always require ように."
+    },
+    {
+      "prompt": "[家族|かぞく]（　）、[毎日|まいにち][一生懸命|いっしょうけんめい][働|はたら]いています。 (for the sake of my family · noun)",
+      "options": [
+        "のために",
+        "のように",
+        "ように"
+      ],
+      "answer_idx": 0,
+      "why": "家族 is a noun beneficiary (\"for my family\"), so it requires のために. 家族のように means \"like family\", not \"for family\"."
+    },
+    {
+      "prompt": "[試験|しけん]に（　）、[毎日|まいにち][復習|ふくしゅう]しています。 (so that I can pass · potential)",
+      "options": [
+        "合格できるために",
+        "合格できるように",
+        "合格するのように"
+      ],
+      "answer_idx": 1,
+      "why": "Potential 合格できる requires ように (合格できるように). ×合格できるために wrongly pairs a potential verb with ために, and ×合格するのように wrongly inserts の after a verb."
+    },
+    {
+      "prompt": "[自分|じぶん]の[車|くるま]を（　）、お[金|かね]を[貯|た]めています。 (in order to buy · deliberate goal, same subject)",
+      "options": [
+        "買うために",
+        "買うように",
+        "買えるために"
+      ],
+      "answer_idx": 0,
+      "why": "買う is a controllable volitional verb with the same subject, so 買うために is right. 買うように does not fit a controllable same-subject action, and ×買えるために wrongly pairs potential 買える with ために."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "tame-ni",
+      "you-ni-purpose"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

@@ -1,0 +1,254 @@
+{
+  "meaning": "〜ために · in order to; for the sake of (deliberate goal / beneficiary)",
+  "gist": "[辞書形|じしょけい] + ために marks a deliberate, controllable goal (\"in order to\"): [日本|にほん]で[働|はたら]くために、[日本語|にほんご]を[勉強|べんきょう]しています. Both clauses must share the same subject, and the verb before ために must be something you can directly control. [名詞|めいし] + の + ために marks who or what benefits (\"for the sake of\"): [健康|けんこう]のために[歩|ある]いています. Potential, negative, and non-volitional goals take ように instead — never ×[合格|ごうかく]できるために or ×[忘|わす]れないために.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Volitional verb (same subject)",
+        "V[辞書形|じしょけい] + ために",
+        "[車|くるま]を[買|か]うために、お[金|かね]を[貯|た]めています",
+        "Controllable action; same subject in both clauses"
+      ],
+      [
+        "Noun (beneficiary / goal)",
+        "N + の + ために",
+        "[家族|かぞく]のために[働|はたら]いています",
+        "Always keep の (never ×[家族|かぞく]ために)"
+      ],
+      [
+        "Modifying a noun",
+        "V[辞書形|じしょけい] / Nの + ための + N",
+        "[留学|りゅうがく]のための[準備|じゅんび]をしています",
+        "Switch に to の directly before a noun"
+      ],
+      [
+        "Sentence-final predicate",
+        "V[辞書形|じしょけい] / Nの + ためだ / ためです",
+        "これは[自分|じぶん]の[将来|しょうらい]のためです",
+        "Drops に before だ or です"
+      ]
+    ],
+    "note": "Use ONLY the plain dictionary form of a controllable verb ([買|か]う, [行|い]く, [合格|ごうかく]する) or [名詞|めいし] + の ([健康|けんこう]の) before ために. Never attach ために to ます-form (×[行|い]きますために), て-form (×[行|い]ってために), potential verbs (×[合格|ごうかく]できるために, ×[聞|き]こえるために), or negative verbs (×[忘|わす]れないために) — those non-volitional and negative goals require ように."
+  },
+  "explanation": "**V[辞書形|じしょけい] + ために** states a conscious, deliberate goal (\"in order to do X\"). Two strict rules govern this pattern. First, the verb before ために must be a **controllable, volitional action** — something the actor chooses to do, such as [日本|にほん]へ[行|い]く, [家|いえ]を[建|た]てる, or [試験|しけん]に[合格|ごうかく]する. Second, **both clauses must have the same subject**: the person pursuing the goal and the person performing the supporting action are the same ([私|わたし]は[日本|にほん]で[働|はたら]くために、[私|わたし]は[毎日|まいにち][勉強|べんきょう]しています).\n\n**N + の + ために** expresses doing something for a person's benefit or for a goal noun (\"for / for the sake of\"): [家族|かぞく]のために[働|はたら]きます, [健康|けんこう]のために[毎朝|まいあさ][走|はし]っています. Never drop **の** after a noun (×[健康|けんこう]ために). When ため modifies a following noun, change に to の: [仕事|しごと]のためのパソコン, [日本語|にほんご]を[勉強|べんきょう]するための[本|ほん]. At the end of a sentence, drop に before だ / です: これは[健康|けんこう]のためです.\n\nKeep ために cleanly apart from **〜ように**: whenever the goal is a potential ability (×[話|はな]せるために), a perception or state you cannot force (×[聞|き]こえるために, ×わかるために), a negative outcome to avoid (×[忘|わす]れないために), or a different person's action, Japanese requires **ように** instead. Note that ために also has a formal \"because of\" sense ([台風|たいふう]のために), which is covered later in Unit 19.",
+  "senses": [
+    {
+      "label": "Deliberate goal (V辞書形 + ために)",
+      "body": "Controllable action pursued on purpose by the same subject.",
+      "example_ruby": "[日本|にほん]へ[行|い]くために、お[金|かね]を[貯|た]めています。",
+      "example_en": "I am saving money in order to go to Japan."
+    },
+    {
+      "label": "Beneficiary or goal noun (N + の + ために)",
+      "body": "For someone's sake or for a noun goal; の is always required.",
+      "example_ruby": "[健康|けんこう]のために、[毎日|まいにち][野菜|やさい]を[食|た]べています。",
+      "example_en": "I eat vegetables every day for the sake of my health."
+    },
+    {
+      "label": "Modifying a noun (〜ための + N)",
+      "body": "Replace に with の when placing the purpose directly before a noun.",
+      "example_ruby": "これは[大学|だいがく]に[入|はい]るための[勉強|べんきょう]です。",
+      "example_en": "This is studying for entering university."
+    },
+    {
+      "label": "Sentence-final predicate (〜ためだ / ためです)",
+      "body": "States the purpose at the end of a sentence without に.",
+      "example_ruby": "それはみんな[家族|かぞく]のためです。",
+      "example_en": "That is all for the sake of my family."
+    }
+  ],
+  "register_context": "〜ために is neutral and fits both everyday polite speech ([勉強|べんきょう]するために[買|か]いました) and more formal or written styles. In formal writing or speeches, に is sometimes dropped after ため ([日本|にほん]で[働|はたら]くため、[来日|らいにち]しました). For immediate movement right now (\"go somewhere to do X\"), V-stem + に[行|い]く ([買|か]いに[行|い]く) is lighter than ために, which sounds more planned or long-term.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[試験|しけん]に[合格|ごうかく]できるために、[毎日|まいにち][勉強|べんきょう]しています。",
+      "right_ruby": "[試験|しけん]に[合格|ごうかく]できるように、[毎日|まいにち][勉強|べんきょう]しています。",
+      "why": "Potential verbs such as 合格できる (can pass) are non-volitional and cannot take ために. Use ように (合格できるように), or use the volitional verb 合格するために."
+    },
+    {
+      "wrong_ruby": "[先生|せんせい]の[声|こえ]がよく[聞|き]こえるために、[前|まえ]の[席|せき]に[座|すわ]りました。",
+      "right_ruby": "[先生|せんせい]の[声|こえ]がよく[聞|き]こえるように、[前|まえ]の[席|せき]に[座|すわ]りました。",
+      "why": "聞こえる (audible by itself) is non-volitional, so ×聞こえるために is ungrammatical. Use ように: 聞こえるように."
+    },
+    {
+      "wrong_ruby": "[大切|たいせつ]なことを[忘|わす]れないために、メモを[書|か]きました。",
+      "right_ruby": "[大切|たいせつ]なことを[忘|わす]れないように、メモを[書|か]きました。",
+      "why": "Negative verbs (忘れない, 遅れない) cannot attach to ために. Negative goals always use ように."
+    },
+    {
+      "wrong_ruby": "[健康|けんこう]ために、[毎日|まいにち][歩|ある]いています。",
+      "right_ruby": "[健康|けんこう]のために、[毎日|まいにち][歩|ある]いています。",
+      "why": "Nouns always require の before ために: 健康のために, never ×健康ために."
+    },
+    {
+      "wrong_ruby": "[日本|にほん]へ[行|い]きますために、アルバイトをしています。",
+      "right_ruby": "[日本|にほん]へ[行|い]くために、アルバイトをしています。",
+      "why": "Attach ために directly to the plain dictionary form (行く), never the polite ます-form (×行きますために) or て-form (×行ってために)."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "you-ni-purpose",
+      "label": "〜ために vs 〜ように (so that)",
+      "summary": "ために takes controllable volitional verbs (same subject) or Noun + の. ように takes potential, negative, non-volitional state verbs, or different subjects.",
+      "ex_a_ruby": "[車|くるま]を[買|か]うために、お[金|かね]を[貯|た]めています。",
+      "ex_a_en": "I am saving money in order to buy a car. (volitional action)",
+      "ex_b_ruby": "[日本語|にほんご]が[話|はな]せるように、[毎日|まいにち][練習|れんしゅう]しています。",
+      "ex_b_en": "I practice every day so that I can speak Japanese. (potential goal)"
+    },
+    {
+      "other_slug": "contrast-tame-youni",
+      "label": "Full comparison: 〜ために vs 〜ように",
+      "summary": "Side-by-side breakdown of verb type, subject rules, noun hosts, and negative goals.",
+      "ex_a_ruby": "[試験|しけん]に[合格|ごうかく]するために、[毎日|まいにち][復習|ふくしゅう]します。",
+      "ex_a_en": "I review every day in order to pass the exam.",
+      "ex_b_ruby": "[試験|しけん]に[合格|ごうかく]できるように、[毎日|まいにち][復習|ふくしゅう]します。",
+      "ex_b_en": "I review every day so that I can pass the exam."
+    },
+    {
+      "other_slug": null,
+      "label": "〜ために vs V-stem + に行く",
+      "summary": "V-stem + に行く means going somewhere right now to perform an action there. ために states a broader or longer-term purpose.",
+      "ex_a_ruby": "[本|ほん]を[買|か]いに[本屋|ほんや]へ[行|い]きます。",
+      "ex_a_en": "I'm going to the bookstore to buy a book. (movement purpose)",
+      "ex_b_ruby": "[自分|じぶん]の[店|みせ]を[開|ひら]くために、お[金|かね]を[貯|た]めています。",
+      "ex_b_en": "I am saving money in order to open my own shop. (broader goal)"
+    },
+    {
+      "other_slug": null,
+      "label": "Later (Unit 19): 〜ために (because of — formal cause)",
+      "summary": "Later in Unit 19 you will meet a separate sense of ために meaning \"due to / because of\" in formal causes (for example, after weather or accidents).",
+      "ex_a_ruby": "[日本|にほん]へ[行|い]くために、[準備|じゅんび]をしています。",
+      "ex_a_en": "I am preparing in order to go to Japan. (purpose — Unit 17)",
+      "ex_b_ruby": "[台風|たいふう]のために、[電車|でんしゃ]が[止|と]まりました。",
+      "ex_b_en": "The trains stopped because of the typhoon. (formal cause — Unit 19)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[日本|にほん]で[働|はたら]くために、[日本語|にほんご]を[勉強|べんきょう]しています。",
+      "english": "I am studying Japanese in order to work in Japan.",
+      "note": "volitional verb · same subject"
+    },
+    {
+      "ruby": "[健康|けんこう]のために、[毎朝|まいあさ][公園|こうえん]を[散歩|さんぽ]しています。",
+      "english": "I take a walk in the park every morning for my health.",
+      "note": "noun + のために · goal noun"
+    },
+    {
+      "ruby": "[家族|かぞく]のために、[一生懸命|いっしょうけんめい][働|はたら]いています。",
+      "english": "I work hard for the sake of my family.",
+      "note": "noun + のために · beneficiary"
+    },
+    {
+      "ruby": "[新|あたら]しいカメラを[買|か]うために、アルバイトを[始|はじ]めました。",
+      "english": "I started a part-time job in order to buy a new camera.",
+      "note": "volitional verb · past result"
+    },
+    {
+      "ruby": "これは[仕事|しごと]のためのパソコンです。",
+      "english": "This is a laptop for work.",
+      "note": "noun + のための + noun"
+    },
+    {
+      "ruby": "[留学|りゅうがく]するための[準備|じゅんび]がもうすぐ[終|お]わります。",
+      "english": "My preparations for studying abroad will finish soon.",
+      "note": "verb + ための + noun"
+    },
+    {
+      "ruby": "[毎日|まいにち][練習|れんしゅう]しているのは、[試合|しあい]に[勝|か]つためです。",
+      "english": "The reason I practice every day is to win the match.",
+      "note": "sentence-final ためです"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[最近|さいきん]、[週|しゅう]に[三回|さんかい]もアルバイトをしていますね。",
+      "english": "Lately you've been working part-time three times a week, haven't you?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ、[来年|らいねん][日本|にほん]へ[留学|りゅうがく]するために、お[金|かね]を[貯|た]めているんです。",
+      "english": "Yes, I'm saving money in order to study abroad in Japan next year."
+    },
+    {
+      "speaker": "A",
+      "ruby": "すごいですね。もう[留学|りゅうがく]のための[準備|じゅんび]も[始|はじ]めましたか。",
+      "english": "That's great. Have you already started preparing for studying abroad too?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[日本|にほん]の[友達|ともだち]とたくさん[話|はな]すために、[毎日|まいにち][会話|かいわ]の[練習|れんしゅう]もしています。",
+      "english": "Yes. I'm also practicing conversation every day in order to talk a lot with my Japanese friends."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[家族|かぞく]（　）[一生懸命|いっしょうけんめい][働|はたら]いています。 (for the sake of my family)",
+      "options": [
+        "ために",
+        "ように",
+        "のために"
+      ],
+      "answer_idx": 2,
+      "why": "Nouns require の before ために: 家族のために. Dropping の (×家族ために) is ungrammatical, and ように cannot express a noun beneficiary."
+    },
+    {
+      "prompt": "[日本|にほん]へ（　）ために、アルバイトをしています。 (in order to go)",
+      "options": [
+        "行く",
+        "行きます",
+        "行って"
+      ],
+      "answer_idx": 0,
+      "why": "ために attaches directly to the plain dictionary form (行く), never the ます-form (×行きますために) or て-form (×行ってために)."
+    },
+    {
+      "prompt": "これは[留学|りゅうがく]（　）[準備|じゅんび]です。 (preparations for studying abroad)",
+      "options": [
+        "ために",
+        "のための",
+        "ように"
+      ],
+      "answer_idx": 1,
+      "why": "Before a noun (準備), change に to の: 留学のための準備."
+    },
+    {
+      "prompt": "[試験|しけん]に[合格|ごうかく]できる（　）、[毎日|まいにち][復習|ふくしゅう]しています。 (so that I can pass · potential)",
+      "options": [
+        "ために",
+        "ための",
+        "ように"
+      ],
+      "answer_idx": 2,
+      "why": "合格できる is a potential verb (non-volitional), so it requires ように (合格できるように), never ×合格できるために."
+    },
+    {
+      "prompt": "[新|あたら]しい[車|くるま]を（　）、[毎月|まいつき]お[金|かね]を[貯|た]めています。 (in order to buy · deliberate goal)",
+      "options": [
+        "買うために",
+        "買うのために",
+        "買えますために"
+      ],
+      "answer_idx": 0,
+      "why": "Controllable volitional verb dictionary form + ために: 買うために. Never insert の after a verb (×買うのために) or use ます-form (×買えますために)."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-nonpast",
+      "no-noun-link"
+    ],
+    "next": [
+      "you-ni-purpose",
+      "contrast-tame-youni"
+    ]
+  },
+  "lesson_version": 1
+}

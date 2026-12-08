@@ -120,9 +120,9 @@
       "ex_b_en": "I've become able to drink alcohol. (ability)"
     },
     {
-      "other_slug": null,
-      "label": "ようになる vs ようにする (preview)",
-      "summary": "ようになる describes a change that came about. ようにする is about making an effort, and it is covered in Unit 17.",
+      "other_slug": "you-ni-suru",
+      "label": "Later: 〜ようになる vs 〜ようにする",
+      "summary": "ようになる describes a change that came about. ようにする (Unit 17) is about making a conscious effort.",
       "ex_a_ruby": "[毎日|まいにち][野菜|やさい]を[食|た]べるようになりました。",
       "ex_a_en": "I've come to eat vegetables every day. (a change happened)",
       "ex_b_ruby": "[毎日|まいにち][野菜|やさい]を[食|た]べるようにしています。",

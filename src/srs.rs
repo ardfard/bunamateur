@@ -16,6 +16,8 @@ mod unit15;
 use unit15::{is_unit15_structural_error, try_unit15_emoji_exact_correct, try_unit15_near_miss};
 mod unit16;
 use unit16::{is_unit16_structural_error, try_unit16_emoji_exact_correct, try_unit16_near_miss};
+mod unit17;
+use unit17::{is_unit17_structural_error, try_unit17_emoji_exact_correct, try_unit17_near_miss};
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
 pub const MAX_NEAR_MISS_RETRIES: u32 = 2;
@@ -4174,6 +4176,12 @@ pub fn grade_answer(
     if is_unit16_structural_error(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before) {
         return GradeOutcome::Incorrect;
     }
+    if let Some(matched) = try_unit17_emoji_exact_correct(&norm_in, &targets, grammar_slug) {
+        return GradeOutcome::Correct { matched };
+    }
+    if is_unit17_structural_error(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before) {
+        return GradeOutcome::Incorrect;
+    }
 
     // 0a. Unit 11 near-misses (potential ら抜き / ことができる, そう hearsay, てみる kanji, し register).
     // Exact host-checked transforms of a target, so they cannot overlap the structural checks below.
@@ -4212,6 +4220,13 @@ pub fn grade_answer(
     // 0a6. Unit 16 part 1 near-misses (てしまう / 自動詞・他動詞 / てある / 開いている vs 開けてある).
     if let Some((hint, category)) =
         try_unit16_near_miss(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before)
+    {
+        return GradeOutcome::AlmostRight { hint, category };
+    }
+
+    // 0a7. Unit 17 part 1 near-misses (tame-ni / you-ni-purpose / you-ni-suru / contrast-tame-youni).
+    if let Some((hint, category)) =
+        try_unit17_near_miss(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before)
     {
         return GradeOutcome::AlmostRight { hint, category };
     }
@@ -4563,7 +4578,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 809);
+        assert_eq!(known_incorrect_pairs().len(), 857);
     }
 
     #[test]
@@ -14891,8 +14906,8 @@ mod tests {
         // Every one of the 108 Unit 16 Part 2 known_incorrect pairs must match a seed card
         // and grade hard Incorrect both bare and 🌸-prefixed!
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 809);
-        for (wrong, correct) in &pairs[701..] {
+        assert_eq!(pairs.len(), 857);
+        for (wrong, correct) in &pairs[701..809] {
             let (slug, s) = cards
                 .iter()
                 .find(|(_, s)| {
@@ -14948,6 +14963,249 @@ mod tests {
                     grade_seed_card(slug, answer, input),
                     GradeOutcome::Incorrect,
                     "{slug}/{answer}: cross-unit {input} must grade Incorrect (not typo)"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn unit17_part1_end_to_end_grading() {
+        let all_grammar = crate::seed_data_extra::all_seed_grammar();
+        for slug in [
+            "tame-ni",
+            "you-ni-purpose",
+            "you-ni-suru",
+            "contrast-tame-youni",
+        ] {
+            let g = all_grammar
+                .iter()
+                .find(|g| g.slug == slug)
+                .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                let alts: Vec<String> = s.alt_answers.iter().map(|a| (*a).to_string()).collect();
+                for prefix in ["", "😀", "🌸"] {
+                    let ans_in = format!("{prefix}{}", s.answer);
+                    assert!(
+                        matches!(
+                            grade_answer(
+                                &ans_in,
+                                s.answer,
+                                &alts,
+                                s.hint,
+                                slug,
+                                s.jp_after,
+                                s.jp_before
+                            ),
+                            GradeOutcome::Correct { .. }
+                        ),
+                        "{slug}: {ans_in} should be Correct"
+                    );
+                    for alt in &alts {
+                        let alt_in = format!("{prefix}{alt}");
+                        assert!(
+                            matches!(
+                                grade_answer(
+                                    &alt_in,
+                                    s.answer,
+                                    &alts,
+                                    s.hint,
+                                    slug,
+                                    s.jp_after,
+                                    s.jp_before
+                                ),
+                                GradeOutcome::Correct { .. }
+                            ),
+                            "{slug}: {alt_in} should be Correct"
+                        );
+                    }
+                }
+            }
+        }
+
+        // tame-ni & contrast-tame-youni: bare ため -> AlmostRight[grammar] (except 台風のため where ため is alt);
+        // volitional verb + ように -> AlmostRight[synonym]; Noun+の + ように -> hard Incorrect;
+        // potential/non-volitional/negative + ために -> hard Incorrect.
+        for prefix in ["", "😀", "🌸"] {
+            let tame = format!("{prefix}ため");
+            match grade_seed_card_matching("tame-ni", "ために", "働", &tame) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "grammar"),
+                other => panic!("tame-ni 働く + {tame} expected AlmostRight[grammar], got {other:?}"),
+            }
+            let youni = format!("{prefix}ように");
+            match grade_seed_card_matching("tame-ni", "ために", "行", &youni) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+                other => panic!("tame-ni 行く + {youni} expected AlmostRight[synonym], got {other:?}"),
+            }
+            match grade_seed_card_matching("contrast-tame-youni", "ために", "留学", &youni) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+                other => {
+                    panic!("contrast 留学する + {youni} expected AlmostRight[synonym], got {other:?}")
+                }
+            }
+            assert_eq!(
+                grade_seed_card_matching("tame-ni", "ために", "健康", &youni),
+                GradeOutcome::Incorrect,
+                "健康の + {youni} must be Incorrect"
+            );
+            assert_eq!(
+                grade_seed_card_matching("contrast-tame-youni", "ために", "家族", &youni),
+                GradeOutcome::Incorrect,
+                "家族の + {youni} must be Incorrect"
+            );
+            let bad_tame = format!("{prefix}ために");
+            assert_eq!(
+                grade_seed_card_matching("contrast-tame-youni", "ように", "見", &bad_tame),
+                GradeOutcome::Incorrect,
+                "見える + {bad_tame} must be Incorrect"
+            );
+            assert_eq!(
+                grade_seed_card_matching("contrast-tame-youni", "ように", "使", &bad_tame),
+                GradeOutcome::Incorrect,
+                "使える + {bad_tame} must be Incorrect"
+            );
+            assert_eq!(
+                grade_seed_card_matching("contrast-tame-youni", "ように", "遅刻", &bad_tame),
+                GradeOutcome::Incorrect,
+                "遅刻しない + {bad_tame} must be Incorrect"
+            );
+            assert_eq!(
+                grade_seed_card_matching("you-ni-purpose", "ように", "忘", &bad_tame),
+                GradeOutcome::Incorrect,
+                "忘れない + {bad_tame} must be Incorrect"
+            );
+            let hiraku_tame = format!("{prefix}開くため");
+            match grade_seed_card_matching("contrast-tame-youni", "開くために", "店", &hiraku_tame)
+            {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "grammar"),
+                other => panic!("{hiraku_tame} expected AlmostRight[grammar], got {other:?}"),
+            }
+            let hiraku_youni = format!("{prefix}開くように");
+            match grade_seed_card_matching(
+                "contrast-tame-youni",
+                "開くために",
+                "店",
+                &hiraku_youni,
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+                other => panic!("{hiraku_youni} expected AlmostRight[synonym], got {other:?}"),
+            }
+            let goukaku_tame = format!("{prefix}合格するために");
+            match grade_seed_card_matching(
+                "you-ni-purpose",
+                "合格できるように",
+                "N4",
+                &goukaku_tame,
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
+                other => panic!("{goukaku_tame} expected AlmostRight[synonym], got {other:?}"),
+            }
+        }
+
+        // you-ni-suru near-misses and errors across bare/😀/🌸
+        for prefix in ["", "😀", "🌸"] {
+            for (input, cat) in [
+                ("ようにします", "synonym"),
+                ("ようにする", "synonym"),
+                ("ようにした", "tense"),
+                ("ようにしました", "tense"),
+                ("ようにしていた", "tense"),
+                ("ようにしていました", "tense"),
+                ("ことにする", "synonym"),
+                ("ことにしました", "synonym"),
+                ("ようになる", "synonym"),
+                ("ようになりました", "synonym"),
+            ] {
+                let s = format!("{prefix}{input}");
+                match grade_seed_card_matching("you-ni-suru", "ようにしている", "声", &s) {
+                    GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, cat),
+                    other => panic!("you-ni-suru {s} expected AlmostRight[{cat}], got {other:?}"),
+                }
+            }
+            for (input, cat) in [
+                ("ようにしています", "synonym"),
+                ("ようにしている", "synonym"),
+                ("ようにしました", "tense"),
+                ("ようにした", "tense"),
+                ("ことにします", "synonym"),
+                ("ようになります", "synonym"),
+            ] {
+                let s = format!("{prefix}{input}");
+                match grade_seed_card_matching("you-ni-suru", "ようにします", "遅刻", &s) {
+                    GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, cat),
+                    other => panic!("you-ni-suru 遅刻 + {s} expected AlmostRight[{cat}], got {other:?}"),
+                }
+            }
+            for bad in [
+                "ようする",
+                "ようします",
+                "ようしている",
+                "ようしています",
+                "ようした",
+                "ようしました",
+                "ようにしります",
+                "ようにしっています",
+                "ようにしる",
+                "食べますようにする",
+                "食べてようにする",
+            ] {
+                let s = format!("{prefix}{bad}");
+                assert_eq!(
+                    grade_seed_card_matching("you-ni-suru", "ようにしています", "毎日", &s),
+                    GradeOutcome::Incorrect,
+                    "you-ni-suru {s} must grade Incorrect"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_unit17_part1_known_incorrect_pairs_hard_fail_on_seed_cards() {
+        let all_grammar = crate::seed_data_extra::all_seed_grammar();
+        let unit17_p1_slugs = [
+            "tame-ni",
+            "you-ni-purpose",
+            "you-ni-suru",
+            "contrast-tame-youni",
+        ];
+        let mut cards = Vec::new();
+        for slug in unit17_p1_slugs {
+            let g = all_grammar
+                .iter()
+                .find(|g| g.slug == slug)
+                .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                cards.push((slug, s));
+            }
+        }
+        let pairs = known_incorrect_pairs();
+        assert_eq!(pairs.len(), 857);
+        for (wrong, correct) in &pairs[809..] {
+            let (slug, s) = cards
+                .iter()
+                .find(|(_, s)| {
+                    normalize_jp(s.answer) == *correct
+                        || s.alt_answers.iter().any(|a| normalize_jp(a) == *correct)
+                })
+                .unwrap_or_else(|| {
+                    panic!(
+                        "no Unit 17 Part 1 seed card matches correct={correct:?} (wrong={wrong:?})"
+                    )
+                });
+            let alts: Vec<String> = s.alt_answers.iter().map(|a| (*a).to_string()).collect();
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}{wrong}");
+                assert_eq!(
+                    grade_answer(
+                        &input,
+                        s.answer,
+                        &alts,
+                        s.hint,
+                        slug,
+                        s.jp_after,
+                        s.jp_before
+                    ),
+                    GradeOutcome::Incorrect,
+                    "{slug}/{correct}: {input} must grade Incorrect"
                 );
             }
         }
