@@ -27,6 +27,10 @@ fn test_database_url() -> String {
     std::env::var("TEST_DATABASE_URL").unwrap_or_else(|_| DEFAULT_TEST_DATABASE_URL.to_string())
 }
 
+/// Every test in this binary drops and recreates the shared test schema, so DB-backed tests must
+/// hold this lock for their whole run (cargo runs tests within a binary in parallel).
+static DB_TEST_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 async fn reset_and_connect_test_db() -> PgPool {
     let url = test_database_url();
     let pool = PgPoolOptions::new()
@@ -76,6 +80,7 @@ fn test_sanitize_database_url_redacts_password() {
 
 #[tokio::test]
 async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
+    let _db_guard = DB_TEST_LOCK.lock().await;
     let pool = reset_and_connect_test_db().await;
 
     // 1. Run embedded migrations and idempotent curriculum seeding
@@ -600,6 +605,72 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         0,
         "a locked start must not start the point"
     );
+
+    // A stale "Learn New"/review card for the locked point: a near-miss answer (wrong tense on
+    // te-iru sentence[0]) must get the 409 lock response, not a 200 almost_right free retry.
+    let locked_sentence_id = get_grammar_detail(&pool, user_a_id, first_gid)
+        .await
+        .unwrap()
+        .expect("te-iru detail")
+        .sentences[0]
+        .id;
+    for mode in ["review", "lesson"] {
+        for is_ghost in [false, true] {
+            let near_miss_locked = client_a
+                .post(format!("{}/reviews/submit", base))
+                .header("X-CSRF-Token", &csrf_a)
+                .json(&json!({
+                    "grammar_id": first_gid,
+                    "sentence_id": locked_sentence_id,
+                    "user_input": "ていました",
+                    "mode": mode,
+                    "is_ghost": is_ghost
+                }))
+                .send()
+                .await
+                .unwrap();
+            assert_eq!(
+                near_miss_locked.status(),
+                StatusCode::CONFLICT,
+                "near-miss on a locked point ({mode}, ghost={is_ghost}) must be 409, not almost_right"
+            );
+            let body: Value = near_miss_locked.json().await.unwrap();
+            assert!(body["almost_right"].is_null());
+            assert_eq!(
+                body["missing_prereqs"].as_array().map(|a| a.len()),
+                Some(missing.len())
+            );
+        }
+    }
+    // Cram is not gated: the same near-miss still gets the free almost_right retry.
+    let cram_near_miss: Value = client_a
+        .post(format!("{}/reviews/submit", base))
+        .header("X-CSRF-Token", &csrf_a)
+        .json(&json!({
+            "grammar_id": first_gid,
+            "sentence_id": locked_sentence_id,
+            "user_input": "ていました",
+            "mode": "cram",
+            "is_ghost": false
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(cram_near_miss["almost_right"], Value::Bool(true));
+    let stage_after_near_miss: Option<i32> = sqlx::query_scalar(
+        "SELECT srs_stage FROM user_progress WHERE user_id = $1 AND grammar_id = $2",
+    )
+    .bind(user_a_id)
+    .bind(first_gid)
+    .fetch_optional(&pool)
+    .await
+    .unwrap();
+    assert_eq!(stage_after_near_miss.unwrap_or(0), 0);
 
     // Gating: te-iru has curriculum prerequisites. Mark them as having reached Guru for user A
     // (sticky max_srs_stage only, so srs_stage / total_learned stay untouched).
@@ -2097,4 +2168,251 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     oauth_server.abort();
     g_server.abort();
     server.abort();
+}
+
+async fn insert_plain_user(pool: &PgPool, name: &str, verified: bool) -> i64 {
+    sqlx::query_scalar(
+        "INSERT INTO users (email, username, password_hash, email_verified_at)
+         VALUES ($1, $2, 'x', CASE WHEN $3 THEN NOW() ELSE NULL END)
+         RETURNING id",
+    )
+    .bind(format!("{name}@example.com"))
+    .bind(name)
+    .bind(verified)
+    .fetch_one(pool)
+    .await
+    .unwrap()
+}
+
+#[derive(Debug, sqlx::FromRow, PartialEq)]
+struct WkSyncRow {
+    sync_status: String,
+    sync_progress_pages: i32,
+    sync_message: String,
+    sync_error: Option<String>,
+    sync_started_at: Option<chrono::DateTime<chrono::Utc>>,
+}
+
+async fn load_wk_sync_row(pool: &PgPool, user_id: i64) -> WkSyncRow {
+    sqlx::query_as(
+        "SELECT sync_status, sync_progress_pages, sync_message, sync_error, sync_started_at
+         FROM wk_profile WHERE user_id = $1",
+    )
+    .bind(user_id)
+    .fetch_one(pool)
+    .await
+    .unwrap()
+}
+
+/// A cancelled WaniKani run's in-flight writes are guarded on its own `sync_started_at` stamp at
+/// the DB level, so once a replacement run has stamped the row they become no-ops instead of
+/// clobbering the newer run's progress or terminal state.
+#[tokio::test]
+async fn test_wanikani_stale_run_writes_cannot_overwrite_newer_run() {
+    use bunamateur::db::{
+        begin_wanikani_sync_run, mark_wanikani_sync_progress, mark_wanikani_sync_run_progress,
+    };
+
+    let _db_guard = DB_TEST_LOCK.lock().await;
+    let pool = reset_and_connect_test_db().await;
+    run_migrations(&pool).await.unwrap();
+
+    let user_id = insert_plain_user(&pool, "wk_gen_guard", true).await;
+    sqlx::query("INSERT INTO wk_profile (user_id, api_token) VALUES ($1, 'enc:v1:test-token')")
+        .bind(user_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    // Run A starts and reports progress normally.
+    let run_a = begin_wanikani_sync_run(&pool, user_id, "Run A starting")
+        .await
+        .unwrap()
+        .expect("connected user gets a run stamp");
+    assert!(
+        mark_wanikani_sync_run_progress(&pool, user_id, run_a, "running", 1, 10, "A page 1", None)
+            .await
+            .unwrap()
+    );
+    assert_eq!(
+        load_wk_sync_row(&pool, user_id).await.sync_message,
+        "A page 1"
+    );
+
+    // Run A is cancelled and a fast replacement run B stamps the row.
+    tokio::time::sleep(Duration::from_millis(2)).await;
+    let run_b = begin_wanikani_sync_run(&pool, user_id, "Run B starting")
+        .await
+        .unwrap()
+        .expect("connected user gets a run stamp");
+    assert_ne!(
+        run_a, run_b,
+        "each run must get a distinct generation stamp"
+    );
+    let after_b_start = load_wk_sync_row(&pool, user_id).await;
+    assert_eq!(after_b_start.sync_started_at, Some(run_b));
+
+    // A's late progress, failure and completion-style writes all become no-ops.
+    for (status, msg, err) in [
+        ("running", "A stale page 9", None),
+        ("failed", "WaniKani sync failed", Some("A stale error")),
+        ("completed", "A stale completion", None),
+    ] {
+        let applied =
+            mark_wanikani_sync_run_progress(&pool, user_id, run_a, status, 9, 99, msg, err)
+                .await
+                .unwrap();
+        assert!(!applied, "stale run A write ({status}) must not apply");
+        assert_eq!(
+            load_wk_sync_row(&pool, user_id).await,
+            after_b_start,
+            "stale run A write ({status}) must not overwrite run B's row"
+        );
+    }
+
+    // B's own writes still land, including its terminal state.
+    assert!(
+        mark_wanikani_sync_run_progress(&pool, user_id, run_b, "running", 2, 20, "B page 2", None)
+            .await
+            .unwrap()
+    );
+    let b_progress = load_wk_sync_row(&pool, user_id).await;
+    assert_eq!(b_progress.sync_message, "B page 2");
+    assert_eq!(b_progress.sync_progress_pages, 2);
+    assert_eq!(b_progress.sync_started_at, Some(run_b));
+    assert!(
+        mark_wanikani_sync_run_progress(
+            &pool,
+            user_id,
+            run_b,
+            "failed",
+            0,
+            0,
+            "B failed",
+            Some("boom")
+        )
+        .await
+        .unwrap()
+    );
+    let b_failed = load_wk_sync_row(&pool, user_id).await;
+    assert_eq!(b_failed.sync_status, "failed");
+    assert_eq!(b_failed.sync_error.as_deref(), Some("boom"));
+    assert_eq!(b_failed.sync_started_at, None);
+
+    // After B's terminal write, neither stale run can resurrect a 'running' row.
+    for stale in [run_a, run_b] {
+        assert!(
+            !mark_wanikani_sync_run_progress(
+                &pool, user_id, stale, "running", 5, 5, "zombie", None
+            )
+            .await
+            .unwrap()
+        );
+    }
+    assert_eq!(load_wk_sync_row(&pool, user_id).await, b_failed);
+
+    // The unguarded request-path writer still works (no run ownership required).
+    mark_wanikani_sync_progress(&pool, user_id, "failed", 0, 0, "Failed to start", Some("x"))
+        .await
+        .unwrap();
+    assert_eq!(
+        load_wk_sync_row(&pool, user_id).await.sync_message,
+        "Failed to start"
+    );
+
+    // A disconnected user gets no run stamp.
+    sqlx::query("UPDATE wk_profile SET api_token = NULL WHERE user_id = $1")
+        .bind(user_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert!(
+        begin_wanikani_sync_run(&pool, user_id, "no token")
+            .await
+            .unwrap()
+            .is_none()
+    );
+}
+
+/// Concurrent Google callbacks for the same `sub` (e.g. a double-submitted redirect) that race to
+/// link an existing local account must all succeed and resolve to the same single user: the
+/// losers wait on the user row lock, then see the winner's link and refresh it instead of failing
+/// with an identity conflict.
+#[tokio::test]
+async fn test_concurrent_same_sub_google_callbacks_resolve_to_one_user() {
+    use bunamateur::db::upsert_google_user;
+    use bunamateur::oauth::GoogleProfile;
+
+    let _db_guard = DB_TEST_LOCK.lock().await;
+    let setup_pool = reset_and_connect_test_db().await;
+    run_migrations(&setup_pool).await.unwrap();
+    setup_pool.close().await;
+
+    const CALLBACKS: usize = 8;
+    // Enough connections that every callback holds its own transaction at once.
+    let pool = PgPoolOptions::new()
+        .max_connections(CALLBACKS as u32 + 2)
+        .connect(&test_database_url())
+        .await
+        .expect("connect test DB");
+
+    for (name, verified) in [("racer_verified", true), ("racer_unverified", false)] {
+        let user_id = insert_plain_user(&pool, name, verified).await;
+        let profile = GoogleProfile {
+            sub: format!("google-sub-{name}"),
+            email: format!("{name}@example.com"),
+            email_verified: true,
+            name: Some(name.to_string()),
+            picture: Some(format!("https://lh3.googleusercontent.com/{name}.png")),
+        };
+
+        let barrier = std::sync::Arc::new(tokio::sync::Barrier::new(CALLBACKS));
+        let mut handles = Vec::with_capacity(CALLBACKS);
+        for _ in 0..CALLBACKS {
+            let pool = pool.clone();
+            let profile = profile.clone();
+            let barrier = barrier.clone();
+            handles.push(tokio::spawn(async move {
+                barrier.wait().await;
+                upsert_google_user(&pool, &profile).await
+            }));
+        }
+
+        for handle in handles {
+            let (user, is_new) = handle
+                .await
+                .expect("callback task panicked")
+                .unwrap_or_else(|e| panic!("concurrent same-sub callback failed ({name}): {e}"));
+            assert_eq!(
+                user.id, user_id,
+                "{name}: every callback resolves to the same user"
+            );
+            assert!(
+                !is_new,
+                "{name}: an existing account is linked, never duplicated"
+            );
+        }
+
+        let identities: Vec<(i64, String)> = sqlx::query_as(
+            "SELECT user_id, provider_user_id FROM oauth_identities WHERE provider = 'google'
+               AND (provider_user_id = $1 OR user_id = $2)",
+        )
+        .bind(&profile.sub)
+        .bind(user_id)
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+        assert_eq!(
+            identities,
+            vec![(user_id, profile.sub.clone())],
+            "{name}: exactly one link"
+        );
+        let users_with_email: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM users WHERE LOWER(email) = LOWER($1)")
+                .bind(&profile.email)
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        assert_eq!(users_with_email, 1, "{name}: no duplicate user created");
+    }
 }
