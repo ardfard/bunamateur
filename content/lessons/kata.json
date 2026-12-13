@@ -28,10 +28,10 @@
         "Noun + する inserts の before し[方|かた]"
       ],
       [
-        "Irregular [来|く]る",
-        "[来|き] + [方|かた]",
-        "[駅|えき]からの[来|き][方|かた]",
-        "Stem is [来|き] (き), never ×く[方|かた]"
+        "Irregular [来|く]る / [行|い]く",
+        "[来|き] / [行|い]き + [方|かた]",
+        "[駅|えき]への[行|い]き[方|かた]",
+        "Stem is [来|き] (き) or [行|い]き; natives prefer 行き方 for \"how to get there\" (来方 is uncommon)"
       ],
       [
         "With other particles",
@@ -73,7 +73,7 @@
     {
       "wrong_ruby": "このアプリの[使|つか]う[方|かた]を[教|おし]えてください。",
       "right_ruby": "このアプリの[使|つか]い[方|かた]を[教|おし]えてください。",
-      "why": "Always attach 方 to the ます-stem (使い), never to the dictionary form (×使う方)."
+      "why": "Dictionary form + 方 can read as \"the person who uses.\" Attach 方 to the ます-stem (使い方 = how to use)."
     },
     {
       "wrong_ruby": "ケーキを[作|つく]って[方|かた]を[習|なら]いました。",
@@ -83,7 +83,7 @@
     {
       "wrong_ruby": "[日本語|にほんご]を[勉強|べんきょう]する[方|かた]を[聞|き]きました。",
       "right_ruby": "[日本語|にほんご]の[勉強|べんきょう]のし[方|かた]を[聞|き]きました。",
-      "why": "For Noun + する verbs, insert の before し方 and change を to の: 日本語の勉強のし方."
+      "why": "勉強する方 reads as \"the person who studies.\" For how-to with Noun + する, use の + し方: 日本語の勉強のし方."
     },
     {
       "wrong_ruby": "もっと[野菜|やさい]を[食|た]べた[方|かた]がいいですよ。",
@@ -166,9 +166,9 @@
       "note": "で + の + 食べ方"
     },
     {
-      "ruby": "この[町|まち]への[来|き][方|かた]を[地図|ちず]で[調|しら]べました。",
-      "english": "I checked how to come to this town on a map.",
-      "note": "来る → 来方 (きかた)"
+      "ruby": "この[町|まち]への[行|い]き[方|かた]を[地図|ちず]で[調|しら]べました。",
+      "english": "I checked how to get to this town on a map.",
+      "note": "行く → 行き方 (common \"how to get there\")"
     }
   ],
   "dialogue": [

@@ -9815,7 +9815,6 @@ const UNIT17_MADENI_KANA_WORDS: &[&str] = &[
     "しあい",
     "てすと",
     "あす",
-    "いま",
     "よる",
     "あさ",
     "ひる",
@@ -9871,9 +9870,6 @@ fn unit17_made_ni_after_is_continuous(after: &str) -> bool {
         "待つ",
         "待た",
         "まって",
-        "まち",
-        "まつ",
-        "また",
         "開いてい",
         "あいてい",
         "働いてい",
@@ -9891,6 +9887,40 @@ fn unit17_made_ni_after_is_continuous(after: &str) -> bool {
             return true;
         }
     }
+    // Kana 待つ: require a verb-form boundary so また連絡 / まつり / まちで are not rejected.
+    if let Some(rem) = cur.strip_prefix("まち")
+        && (rem.starts_with("ます")
+            || rem.starts_with("まし")
+            || rem.starts_with("ませ")
+            || rem.starts_with("ながら")
+            || rem.starts_with("続け")
+            || rem.starts_with("つづけ")
+            || rem.is_empty()
+            || rem.starts_with(|c: char| {
+                is_jp_punctuation(c) || matches!(c, 'か' | 'よ' | 'ね' | 'の' | 'わ' | 'さ')
+            }))
+    {
+        return true;
+    }
+    if let Some(rem) = cur.strip_prefix("まつ")
+        && (rem.is_empty()
+            || rem.starts_with(|c: char| {
+                is_jp_punctuation(c) || matches!(c, 'か' | 'よ' | 'ね' | 'の' | 'わ' | 'さ')
+            })
+            || rem.starts_with("から")
+            || rem.starts_with("ので")
+            || rem.starts_with("けど"))
+    {
+        return true;
+    }
+    if let Some(rem) = cur.strip_prefix("また")
+        && (rem.starts_with("ない")
+            || rem.starts_with("なかっ")
+            || rem.starts_with("ず")
+            || rem.starts_with("せ"))
+    {
+        return true;
+    }
     for iru in ["います", "いました", "いません", "いる", "いた", "いない"] {
         if let Some(rem) = cur.strip_prefix(iru)
             && (rem.is_empty()
@@ -9906,7 +9936,7 @@ fn unit17_made_ni_after_is_continuous(after: &str) -> bool {
     }
     for benkyou in ["勉強し", "勉強する", "べんきょうし", "べんきょうする"] {
         if let Some(rem) = cur.strip_prefix(benkyou)
-            && !["終わ", "終え", "おわ", "おえ", "始め", "はじめ"]
+            && !["終わ", "終え", "おわ", "おえ", "始め", "はじめ", "てお", "とい"]
                 .iter()
                 .any(|c| rem.starts_with(c))
         {
@@ -10488,6 +10518,7 @@ fn unit17_noni_after_is_purpose_or_contrast_prep(
         return true;
     }
     // Duration / cost phrase before かかる / 必要 / 使う (e.g. `10分かかります`, `十分かかります`)
+    // Also catch purpose predicates that are not clause-initial (タクシーを使いました).
     let first_seg = clause.split(['、', ',']).next().unwrap_or(clause);
     [
         "かかり",
@@ -10499,6 +10530,8 @@ fn unit17_noni_after_is_purpose_or_contrast_prep(
         "べんり",
         "役に立",
         "やくにた",
+        "使",
+        "つか",
     ]
     .iter()
     .any(|p| first_seg.contains(p))
@@ -26100,9 +26133,17 @@ mod tests {
             "寝るまでに終わらせます。",
             "店が閉まるまでに買いに行きます。",
             "暗くなるまでに家に帰りましょう。",
+            "五時までに、また連絡します。",
+            "金曜日までにまつりの準備をします。",
+            "週末までにまちで買い物します。",
+            "テストまでに勉強しておきます。",
+            "来週までに勉強し終えます。",
             "🌸週末までに今週の復習をしておきましょう。",
             "🌸パーティーが始まるまでに、料理を作っておきましょう。",
+            "🌸五時までに、また連絡します。",
             "😀あしたまでに部屋を片付けます。",
+            "😀金曜日までにまつりの準備をします。",
+            "😀テストまでに勉強しておきます。",
         ] {
             hit("made-ni", text);
             gate_hit("〈made-ni〉", text);
@@ -26122,6 +26163,7 @@ mod tests {
             "夜十時までに開いています。",
             "駅までに自転車で行きます。",
             "これまでに何度も行ったことがある。",
+            "いままでに何度も行った。",
             "始まったまでに。",
             "始まりますまでに。",
             "始まってまでに。",
@@ -26130,6 +26172,7 @@ mod tests {
             "🌸5時までに待ちます。",
             "🌸始まったまでに。",
             "😀これまでに何度も行ったことがある。",
+            "😀いままでに何度も行った。",
         ] {
             miss("made-ni", text);
             gate_miss("〈made-ni〉", text);
@@ -26251,7 +26294,7 @@ mod tests {
             "勉強の続け方を考えましょう。",
             "会話の始め方と終わり方を練習します。",
             "仕事の見つけ方を調べました。",
-            "この町への来方を地図で調べました。",
+            "この町への行き方を地図で調べました。",
             "国によって、挨拶の仕方が違います。",
             "自分の勉強の仕方や漢字の覚え方を見つけることです。",
             "ホテルの予約のし方がわかりません。",
@@ -26353,6 +26396,8 @@ mod tests {
             "漢字を覚えるのに便利です。",
             "作るのに時間がかかる。",
             "生きるのに必要です。",
+            "駅まで行くのにタクシーを使いました。",
+            "日本語を勉強するのによく辞書を使います。",
             "高いのに、買ってください。",
             "雨が降っているのに、行きましょう。",
             "遅いのに食べよう。",
@@ -26369,9 +26414,11 @@ mod tests {
             "約束しますのに。",
             "のに。",
             "🌸駅まで行くのに10分かかります。",
+            "🌸駅まで行くのにタクシーを使いました。",
             "🌸高いのに、買ってください。",
             "🌸静かなのに対して、弟はにぎやかだ。",
             "😀学生のに。",
+            "😀日本語を勉強するのによく辞書を使います。",
         ] {
             miss("noni", text);
             gate_miss("〈noni〉", text);
@@ -26397,9 +26444,13 @@ mod tests {
             "まるでえのようなけしきですね。",
             "とりのようにとびたいです。",
             "こおりのようにつめたいです。",
+            "彼女は歌手のように歌が上手です。",
+            "友達のような先生に習いたいです。",
             "🌸友達との会話のような自然な表現です。",
             "🌸子どものように声に出して練習してみてください。",
+            "🌸彼女は歌手のように歌が上手です。",
             "😀まるで夢のような話ですね。",
+            "😀友達のような先生に習いたいです。",
         ] {
             hit("no-you-na", text);
             gate_hit("〈no-you-na〉", text);
@@ -26415,6 +26466,8 @@ mod tests {
             "話せるようになりました。",
             "そのように言いました。",
             "このような問題があります。",
+            "どのように書けばいいですか。",
+            "あのように話してください。",
             "夢ような話ですね。",
             "鳥ように飛びたい。",
             "夢だような話。",
@@ -26426,6 +26479,7 @@ mod tests {
             "🌸雨が降っているようです。",
             "🌸忘れないようにメモします。",
             "😀そのように言いました。",
+            "😀どのように書けばいいですか。",
         ] {
             miss("no-you-na", text);
             gate_miss("〈no-you-na〉", text);

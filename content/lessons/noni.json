@@ -29,7 +29,7 @@
         "[日曜日|にちようび]なのに"
       ]
     ],
-    "note": "Attach のに to the plain form — never ます / です (×[降|ふ]りますのに). Nouns and な-[形容詞|けいようし] need な ([日曜日|にちようび]なのに, [静|しず]かなのに), never だ (×[日曜日|にちようび]だのに) or bare stem (×[学生|がくせい]のに, ×[静|しず]かのに). い-[形容詞|けいようし] take no な (×[忙|いそが]しいなのに)."
+    "note": "At N4, attach のに to the plain form (×[降|ふ]りますのに). Polite ますのに / ですのに can appear in very formal speech, but learners should use the plain form. Nouns and な-[形容詞|けいようし] need な ([日曜日|にちようび]なのに, [静|しず]かなのに), never だ (×[日曜日|にちようび]だのに) or bare stem (×[学生|がくせい]のに, ×[静|しず]かのに). い-[形容詞|けいようし] take no な (×[忙|いそが]しいなのに)."
   },
   "explanation": "**のに** links a known fact to a result that goes against what you expected: [約束|やくそく]したのに、[彼|かれ]は[来|こ]なかった (\"Even though he promised, he didn't come\"). The first clause is real (not hypothetical); the second carries surprise, disappointment, or frustration.\n\nNouns and な-[形容詞|けいようし] insert **な**: [日曜日|にちようび]なのに、[会社|かいしゃ]で[働|はたら]かなければなりません / [静|しず]かなのに、[眠|ねむ]れない. い-[形容詞|けいようし] attach directly without な ([忙|いそが]しいのに, [高|たか]いのに). Unlike softer けど / けれど, **のに** cannot lead into commands, requests, or volitional invitations — ×[高|たか]いのに、[買|か]ってください and ×[雨|あめ]が[降|ふ]っているのに、[行|い]きましょう are ungrammatical; use **ても** for \"even if / even though, let's…\".\n\nDo not confuse concessive **のに** with a separate N3 look-alike **のに** meaning \"in order to / for doing\" in time or cost expressions (such as [駅|えき]まで[行|い]くのに[十分|じゅっぷん]かかります — \"It takes ten minutes to get to the station\").",
   "senses": [
@@ -83,7 +83,7 @@
     {
       "wrong_ruby": "[約束|やくそく]しますのに、[彼|かれ]は[来|こ]なかった。",
       "right_ruby": "[約束|やくそく]したのに、[彼|かれ]は[来|こ]なかった。",
-      "why": "のに attaches to the plain form (約束した), never the ます-form (×約束しますのに)."
+      "why": "At N4, attach のに to the plain form (約束した / 約束する). Prefer that over polite ますのに (formal speech sometimes allows ますのに / ですのに)."
     }
   ],
   "contrasts": [

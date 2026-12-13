@@ -66,9 +66,9 @@
   "register_context": "〜ことがあります / ことがありました is neutral-polite; 〜ことがある / ことがあった is plain. Casual conversation often drops が: たまに[遅刻|ちこく]することあるよ / [昼|ひる]ご[飯|はん][食|た]べないことある？ Notice that 〜ことがある is softer and more objective than simply saying [時々|ときどき]〜します, highlighting that situations vary.",
   "mistakes": [
     {
-      "wrong_ruby": "[時々|ときどき][会社|かいしゃ]に[遅刻|ちこく]したことがあります。(Meaning: I am sometimes late.)",
+      "wrong_ruby": "[時々|ときどき][会社|かいしゃ]に[遅刻|ちこく]したことがあります。",
       "right_ruby": "[時々|ときどき][会社|かいしゃ]に[遅刻|ちこく]することがあります。",
-      "why": "た-form + ことがある means past life experience (\"have been late before\"). \"Sometimes\" requires the plain non-past dictionary form: 遅刻することがあります."
+      "why": "Grammatical, but it means past experience (\"I have been late at times\"). For \"I am sometimes late,\" use the plain non-past dictionary form: 遅刻することがあります."
     },
     {
       "wrong_ruby": "[忙|いそが]しいときは、[昼|ひる]ごはんを[食|た]べませんことがあります。",
@@ -78,7 +78,7 @@
     {
       "wrong_ruby": "[昔|むかし]はよく[迷子|まいご]になったことがあった。",
       "right_ruby": "[昔|むかし]はよく[迷子|まいご]になることがあった。",
-      "why": "For past occasional events (\"there were times when...\"), keep the verb before こと in non-past (なる) and put the past tense on あった."
+      "why": "Grammatical as past-perfect experience, but for past occasional habits keep the verb before こと in non-past (なる) and put the past tense on あった."
     },
     {
       "wrong_ruby": "[冬|ふゆ]でもこの[地域|ちいき]は[暖|あたた]かくなるのことがあります。",

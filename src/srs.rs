@@ -15408,7 +15408,7 @@ mod tests {
                 other => panic!("expected AlmostRight[register] for 夢みたいな, got {other:?}"),
             }
 
-            // koto-ga-aru-sometimes: Vた + ことがある -> AlmostRight[synonym]; malformed -> Incorrect
+            // koto-ga-aru-sometimes: bare/retyped Vた + ことがある is ungrammatical on these cards
             for (ans, needle, exp) in [
                 ("ことがあります", "ごはん", "食べたことがある"),
                 ("ことがあります", "ごはん", "たことがある"),
@@ -15417,17 +15417,16 @@ mod tests {
                 ("ことがあります", "して", "遅刻したことがある"),
                 ("ことがある", "れていても", "眠れたことがある"),
             ] {
-                match grade_seed_card_matching(
-                    "koto-ga-aru-sometimes",
-                    ans,
-                    needle,
-                    &format!("{prefix}{exp}"),
-                ) {
-                    GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
-                    other => panic!(
-                        "expected AlmostRight[synonym] for {prefix}{exp} on {needle}, got {other:?}"
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "koto-ga-aru-sometimes",
+                        ans,
+                        needle,
+                        &format!("{prefix}{exp}"),
                     ),
-                }
+                    GradeOutcome::Incorrect,
+                    "expected Incorrect for {prefix}{exp} on {needle}"
+                );
             }
             for bad in [
                 "ことがあるです",
@@ -15436,6 +15435,8 @@ mod tests {
                 "逃すたことがある",
                 "泳いだことがある",
                 "だことがある",
+                "たことがある",
+                "たことがあります",
             ] {
                 assert_eq!(
                     grade_seed_card_matching(

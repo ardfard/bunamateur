@@ -34,9 +34,9 @@
         "Always non-past dictionary form, even if main verb is past"
       ]
     ],
-    "note": "Attach までに directly without time に (×[五時|ごじ]にまでに). Verb clauses before までに use the plain dictionary form ([始|はじ]まるまでに, [帰|かえ]るまでに) — never ます-form (×[始|はじ]まりますまでに) or た-form (×[始|はじ]まったまでに). Pair までに with one-time completion verbs ([出|だ]す, [提出|ていしゅつ]する, [帰|かえ]る, [決|き]める, [終|お]わる, [申|もう]し[込|こ]む), not continuous states ([待|ま]つ, いる, [勉強|べんきょう]する)."
+    "note": "Attach までに directly without time に (×[五時|ごじ]にまでに). Verb clauses before までに use the plain dictionary form ([始|はじ]まるまでに, [帰|かえ]るまでに) — never ます-form (×[始|はじ]まりますまでに) or た-form (×[始|はじ]まったまでに). Pair までに with one-time completion verbs ([出|だ]す, [提出|ていしゅつ]する, [帰|かえ]る, [決|き]める, [終|お]わる, [申|もう]し[込|こ]む), not continuous waiting or staying ([待|ま]つ, いる). For study, continuous [勉強|べんきょう]し[続|つづ]ける takes まで (especially with から…まで), while finishing study by a deadline ([勉強|べんきょう]しておく / [終|お]える) can take までに."
   },
-  "explanation": "**〜までに** sets a deadline or cutoff point (\"by / no later than\"): the action must take place or finish at some point before or right at that limit. When you say [五時|ごじ]までにレポートを[提出|ていしゅつ]します (\"I will submit the report by five\"), you might hand it in at three, four, or five o'clock — any time up to the deadline. By contrast, bare time **に** pins the action to one exact clock point ([五時|ごじ]に[帰|かえ]ります = \"I go home at five\").\n\nKeep **までに** sharply separated from **まで** (\"until\"). **まで** covers a **continuous action or state** that lasts all the way up to the boundary, such as [待|ま]つ, いる, [勉強|べんきょう]する, [働|はたら]く, or [開|あ]いている ([五時|ごじ]まで[待|ま]ちます = \"I will wait until five\"). **までに** requires a **one-time or completed action** such as [提出|ていしゅつ]する, [出|だ]す, [帰|かえ]る, [送|おく]る, [返|かえ]す, [終|お]わる, or [申|もう]し[込|こ]む. Saying ×[五時|ごじ]までに[待|ま]つ is ungrammatical because waiting is continuous; conversely, ×[五時|ごじ]まで[出|だ]す fails to mark a submission deadline.\n\n**までに** also attaches directly to a **plain dictionary verb** to mean \"by the time V happens\": [電車|でんしゃ]が[来|く]るまでに[切符|きっぷ]を[買|か]います, or [母|はは]が[帰|かえ]るまでに[部屋|へや]を[片|かた]づけました. Notice that just like **〜[前|まえ]に**, the verb before までに stays in the **non-past dictionary form** even when the main clause is in the past tense.",
+  "explanation": "**〜までに** sets a deadline or cutoff point (\"by / no later than\"): the action must take place or finish at some point before or right at that limit. When you say [五時|ごじ]までにレポートを[提出|ていしゅつ]します (\"I will submit the report by five\"), you might hand it in at three, four, or five o'clock — any time up to the deadline. By contrast, bare time **に** pins the action to one exact clock point ([五時|ごじ]に[帰|かえ]ります = \"I go home at five\").\n\nKeep **までに** sharply separated from **まで** (\"until\"). **まで** covers a **continuous action or state** that lasts all the way up to the boundary, such as [待|ま]つ, いる, [働|はたら]く, or [開|あ]いている ([五時|ごじ]まで[待|ま]ちます = \"I will wait until five\"). Continuous studying across a span also takes **まで** ([三時|さんじ]から[五時|ごじ]まで[勉強|べんきょう]します), while finishing study by a deadline can take **までに** ([テスト|てすと]までに[勉強|べんきょう]しておく). **までに** requires a **one-time or completed action** such as [提出|ていしゅつ]する, [出|だ]す, [帰|かえ]る, [送|おく]る, [返|かえ]す, [終|お]わる, or [申|もう]し[込|こ]む. Saying ×[五時|ごじ]までに[待|ま]つ is ungrammatical because waiting is continuous; conversely, ×[五時|ごじ]まで[出|だ]す fails to mark a submission deadline.\n\n**までに** also attaches directly to a **plain dictionary verb** to mean \"by the time V happens\": [電車|でんしゃ]が[来|く]るまでに[切符|きっぷ]を[買|か]います, or [母|はは]が[帰|かえ]るまでに[部屋|へや]を[片|かた]づけました. Notice that just like **〜[前|まえ]に**, the verb before までに stays in the **non-past dictionary form** even when the main clause is in the past tense.",
   "senses": [
     {
       "label": "Time or date deadline (\"by / no later than\")",
@@ -225,14 +225,14 @@
       "why": "Verb clauses before までに always take the plain dictionary form (出るまでに)."
     },
     {
-      "prompt": "Fix the error: ×[母|はは]が[帰|かえ]ったまでに、[部屋|へや]を[片|かた]づけました。",
+      "prompt": "Fix the error: ×[母|はは]が[帰|かえ]ったまでに、[部屋|へや]を[片|かた]づけました。 (by the time Mother got home)",
       "options": [
         "母が帰りますまでに、部屋を片づけました。",
         "母が帰るまで、部屋を片づけました。",
         "母が帰るまでに、部屋を片づけました。"
       ],
       "answer_idx": 2,
-      "why": "Even in a past sentence, the verb before までに stays in the plain non-past dictionary form: 帰るまでに."
+      "why": "Even in a past sentence, the verb before までに stays in the plain non-past dictionary form: 帰るまでに. Continuous 帰るまで means \"until Mother got home,\" which is a different meaning."
     },
     {
       "prompt": "Pick the correct sentence meaning \"I'll return the book by tomorrow.\"",

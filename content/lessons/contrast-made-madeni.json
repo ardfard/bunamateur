@@ -1,6 +1,6 @@
 {
   "meaning": "まで vs までに · continuous until vs deadline by",
-  "gist": "Both follow a time or verb, so look at whether the main action lasts over a stretch or finishes once by a cutoff. Use **まで** (\"until\") for **continuous actions or states** that keep going up to that time ([待|ま]つ, いる, [勉強|べんきょう]する, [開|あ]いている). Use **までに** (\"by\") for **one-time / deadline actions** that finish at or before that time ([出|だ]す, [帰|かえ]る, [送|おく]る, [終|お]わる, [申|もう]し[込|こ]む). Never say ×[五時|ごじ]までに[待|ま]つ or ×[五時|ごじ]までレポートを[出|だ]す.",
+  "gist": "Both follow a time or verb, so look at whether the main action lasts over a stretch or finishes once by a cutoff. Use **まで** (\"until\") for **continuous actions or states** that keep going up to that time ([待|ま]つ, いる, [開|あ]いている; also [勉強|べんきょう]し[続|つづ]ける / から…まで[勉強|べんきょう]する). Use **までに** (\"by\") for **one-time / deadline actions** that finish at or before that time ([出|だ]す, [帰|かえ]る, [送|おく]る, [終|お]わる, [申|もう]し[込|こ]む; also [勉強|べんきょう]しておく / [終|お]える). Never say ×[五時|ごじ]までに[待|ま]つ or ×[五時|ごじ]までレポートを[出|だ]す.",
   "formation": {
     "columns": [
       "Feature",
@@ -15,8 +15,8 @@
       ],
       [
         "Typical verbs",
-        "[待|ま]つ, いる, [勉強|べんきょう]する, [働|はたら]く, [開|あ]いている, [寝|ね]る",
-        "[出|だ]す, [帰|かえ]る, [送|おく]る, [終|お]わる, [申|もう]し[込|こ]む, [返|かえ]す"
+        "[待|ま]つ, いる, [働|はたら]く, [開|あ]いている, [寝|ね]る, [勉強|べんきょう]し[続|つづ]ける",
+        "[出|だ]す, [帰|かえ]る, [送|おく]る, [終|お]わる, [申|もう]し[込|こ]む, [勉強|べんきょう]しておく"
       ],
       [
         "Verb clause host",
@@ -34,13 +34,13 @@
         "[五時|ごじ]までにレポートを[出|だ]します"
       ]
     ],
-    "note": "Ask one quick question: **Does the action keep going continuously until the clock hits X, or is X a finish-line deadline?** Continuous ([待|ま]つ, いる, [勉強|べんきょう]する, [開|あ]いている) → まで. Punctual deadline ([出|だ]す, [帰|かえ]る, [送|おく]る, [終|お]わる, [申|もう]し[込|こ]む) → までに. Neither particle stacks with time に (×[五時|ごじ]にまで / ×[五時|ごじ]にまでに)."
+    "note": "Ask one quick question: **Does the action keep going continuously until the clock hits X, or is X a finish-line deadline?** Continuous ([待|ま]つ, いる, [開|あ]いている; [勉強|べんきょう]し[続|つづ]ける / から…まで[勉強|べんきょう]する) → まで. Punctual deadline ([出|だ]す, [帰|かえ]る, [送|おく]る, [終|お]わる, [申|もう]し[込|こ]む; [勉強|べんきょう]しておく / [終|お]える) → までに. Neither particle stacks with time に (×[五時|ごじ]にまで / ×[五時|ごじ]にまでに)."
   },
-  "explanation": "English speakers often mix up **まで** (\"until\") and **までに** (\"by\") because both set an upper limit in time. In Japanese, the **nature of the main verb** decides which one you need.\n\nUse **まで** when an action or state **continues uninterrupted** all the way to the boundary: [五時|ごじ]まで[待|ま]ちます (\"I'll wait until 5\"), [夜|よる][八時|はちじ]まで[開|あ]いています (\"It is open until 8 p.m.\"), [来週|らいしゅう]まで[日本|にほん]にいます (\"I'll be in Japan until next week\"), [三時|さんじ]から[五時|ごじ]まで[勉強|べんきょう]します (\"I study from 3 to 5\"). Because waiting, being somewhere, studying, and staying open stretch across time, pairing them with **までに** (×[五時|ごじ]までに[待|ま]ちます) is ungrammatical.\n\nUse **までに** when a **one-time action or completion** must occur **by or before** the deadline: [五時|ごじ]までにレポートを[出|だ]してください (\"Please turn in the report by 5\"), [明日|あした]までに[返事|へんじ]を[送|おく]ります (\"I'll send a reply by tomorrow\"), [金曜日|きんようび]までに[申|もう]し[込|こ]んでください (\"Please apply by Friday\"), [十時|じゅうじ]までに[家|いえ]に[帰|かえ]ります (\"I'll go home by 10\"). The exact same rule holds after **V[辞書形|じしょけい]**: [電車|でんしゃ]が[来|く]る**まで**[待|ま]ちます (wait until the train arrives) versus [電車|でんしゃ]が[来|く]る**までに**[切符|きっぷ]を[買|か]います (buy the ticket by the time the train arrives). Remember also that physical distance (\"as far as the station\") always uses **まで** ([駅|えき]まで), never **までに**.",
+  "explanation": "English speakers often mix up **まで** (\"until\") and **までに** (\"by\") because both set an upper limit in time. In Japanese, the **nature of the main verb** decides which one you need.\n\nUse **まで** when an action or state **continues uninterrupted** all the way to the boundary: [五時|ごじ]まで[待|ま]ちます (\"I'll wait until 5\"), [夜|よる][八時|はちじ]まで[開|あ]いています (\"It is open until 8 p.m.\"), [来週|らいしゅう]まで[日本|にほん]にいます (\"I'll be in Japan until next week\"), [三時|さんじ]から[五時|ごじ]まで[勉強|べんきょう]します (\"I study from 3 to 5\"). Waiting, being somewhere, and staying open stretch across time, so pairing them with **までに** (×[五時|ごじ]までに[待|ま]ちます) is ungrammatical. Bare [勉強|べんきょう]する is a typical continuous example with a から…まで span; finishing study by a cutoff ([テスト|てすと]までに[勉強|べんきょう]しておく) can take **までに**.\n\nUse **までに** when a **one-time action or completion** must occur **by or before** the deadline: [五時|ごじ]までにレポートを[出|だ]してください (\"Please turn in the report by 5\"), [明日|あした]までに[返事|へんじ]を[送|おく]ります (\"I'll send a reply by tomorrow\"), [金曜日|きんようび]までに[申|もう]し[込|こ]んでください (\"Please apply by Friday\"), [十時|じゅうじ]までに[家|いえ]に[帰|かえ]ります (\"I'll go home by 10\"). The exact same rule holds after **V[辞書形|じしょけい]**: [電車|でんしゃ]が[来|く]る**まで**[待|ま]ちます (wait until the train arrives) versus [電車|でんしゃ]が[来|く]る**までに**[切符|きっぷ]を[買|か]います (buy the ticket by the time the train arrives). Remember also that physical distance (\"as far as the station\") always uses **まで** ([駅|えき]まで), never **までに**.",
   "senses": [
     {
       "label": "まで — continuous action or state (\"until\")",
-      "body": "Waiting, staying, studying, working, or being open all the way up to the end point.",
+      "body": "Waiting, staying, working, or being open all the way up to the end point; continuous studying across a span also fits.",
       "example_ruby": "この[図書館|としょかん]は[夜|よる][八時|はちじ]まで[開|あ]いています。",
       "example_en": "This library is open until eight at night."
     },
@@ -90,7 +90,7 @@
     {
       "other_slug": "kara-made",
       "label": "〜まで (until — continuous duration & route)",
-      "summary": "Used for actions and states that continue up to a time (待つ, いる, 勉強する, 開いている) and for physical distance.",
+      "summary": "Used for actions and states that continue up to a time (待つ, いる, 開いている; 勉強し続ける / から…まで勉強する) and for physical distance.",
       "ex_a_ruby": "[六時|ろくじ]まで[勉強|べんきょう]しました。",
       "ex_a_en": "I studied until six o'clock.",
       "ex_b_ruby": "[東京|とうきょう]から[大阪|おおさか]まで[新幹線|しんかんせん]で[行|い]きます。",
@@ -149,7 +149,7 @@
     {
       "ruby": "[夜|よる][十一時|じゅういちじ]まで[勉強|べんきょう]しました。",
       "english": "I studied until eleven at night.",
-      "note": "まで · continuous 勉強する"
+      "note": "まで · continuous studying across a span"
     },
     {
       "ruby": "[明日|あした]までにこの[本|ほん]を[読|よ]み[終|お]わりたいです。",

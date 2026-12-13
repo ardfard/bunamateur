@@ -28,21 +28,15 @@
         "Often paired with まるで (\"just like\")"
       ],
       [
-        "Demonstrative",
-        "この / その / あのような・ように",
-        "このような[問題|もんだい] / そのように[言|い]いました",
-        "この・その・あの attach directly without の"
-      ],
-      [
-        "Verb clause (\"as / just like\")",
-        "V[普通形|ふつうけい] + ような / ように",
-        "[先生|せんせい]が[言|い]ったように[書|か]きました",
-        "Verbs attach directly without の"
+        "Look-alike (not this lesson)",
+        "このような / Vた + ように",
+        "このような[問題|もんだい] / [言|い]ったように[書|か]いた",
+        "Demonstratives and plain verb clauses do not use Noun + の + よう"
       ]
     ],
-    "note": "Nouns ALWAYS require の before よう: [夢|ゆめ]のような, [鳥|とり]のように (never ×[夢|ゆめ]ような, ×[鳥|とり]ように). Choose ような before a noun ([冬|ふゆ]のような[寒|さむ]い[日|ひ]) and ように before a verb or adjective ([氷|こおり]のように[冷|つめ]たい). Never confuse N + のように (\"like N\") with N + のために (\"for N\"): ×[健康|けんこう]のように[運動|うんどう]します means \"exercise like health\" instead of [健康|けんこう]のために."
+    "note": "Nouns ALWAYS require の before よう: [夢|ゆめ]のような, [鳥|とり]のように (never ×[夢|ゆめ]ような, ×[鳥|とり]ように). Choose ような when よう attaches directly before a noun ([夢|ゆめ]のような[話|はなし]), and ように before a verb or adjective ([氷|こおり]のように[冷|つめ]たい). In [冬|ふゆ]のように[寒|さむ]い[日|ひ], のように modifies the adjective 寒い, so ように is fine. Never confuse N + のように (\"like N\") with N + のために (\"for N\"): ×[健康|けんこう]のように[運動|うんどう]します means \"exercise like health\" instead of [健康|けんこう]のために."
   },
-  "explanation": "**N + のような + N** and **N + のように + V / Adj** express two closely related meanings: **simile** (\"like N / as if N\") and **representative example** (\"such as N / things like N\"). For similes, compare the quality or manner of something to a classic image: [夢|ゆめ]のような[一日|いちにち] (\"a day like a dream\"), [鳥|とり]のように[空|そら]を[飛|と]びたい (\"I want to fly in the sky like a bird\"), [氷|こおり]のように[冷|つめ]たい (\"as cold as ice\"). Adding **まるで** at the start makes the simile even more vivid: まるで[春|はる]のように[暖|あたた]かい.\n\nFor representative examples, **N1 のような N2** names N1 as a typical member of category N2: [京都|きょうと]のような[古|ふる]い[町|まち] (\"an old town like Kyoto\"), すしやてんぷらのような[日本|にほん]の[料理|りょうり] (\"Japanese dishes such as sushi and tempura\"). With demonstratives, say **このような / そのような / あのような** (\"like this/that\") and **このように / そのように** (\"in this/that way\"). Plain verb clauses can also precede ような / ように without の to mean \"the kind of N that…\" or \"in the way that…\" ([先生|せんせい]が[言|い]ったように[作|つく]りました).\n\nAlways keep three rules straight:\n1) **Keep の after nouns!** Unlike casual **みたい** ([夢|ゆめ]みたい), **よう** always requires **の** after nouns (×[夢|ゆめ]ような, ×[鳥|とり]ように are ungrammatical).\n2) **ような vs ように:** Use **ような** only before a noun, and **ように** before a verb or adjective.\n3) **Simile vs Inference & Purpose:** Evidential **ようだ** (Unit 15) guesses from evidence that something is actually true ([彼|かれ]は[学生|がくせい]のようだ = \"it seems he's a student\"), whereas **〜のような / のように** draws a comparison ([彼|かれ]は[子供|こども]のように[笑|わら]う = \"he laughs like a child\"). And purpose uses **V + ように** or **N + のために** — never use **N + のように** to mean \"for N.\"",
+  "explanation": "**N + のような + N** and **N + のように + V / Adj** express two closely related meanings: **simile** (\"like N / as if N\") and **representative example** (\"such as N / things like N\"). For similes, compare the quality or manner of something to a classic image: [夢|ゆめ]のような[一日|いちにち] (\"a day like a dream\"), [鳥|とり]のように[空|そら]を[飛|と]びたい (\"I want to fly in the sky like a bird\"), [氷|こおり]のように[冷|つめ]たい (\"as cold as ice\"). Adding **まるで** at the start makes the simile even more vivid: まるで[春|はる]のように[暖|あたた]かい.\n\nFor representative examples, **N1 のような N2** names N1 as a typical member of category N2: [京都|きょうと]のような[古|ふる]い[町|まち] (\"an old town like Kyoto\"), すしやてんぷらのような[日本|にほん]の[料理|りょうり] (\"Japanese dishes such as sushi and tempura\"). This lesson targets **Noun + の + よう**; look-alikes such as **このような / そのように** (demonstratives without の) and **Vた + ように** (\"just as…\") are different patterns.\n\nAlways keep three rules straight:\n1) **Keep の after nouns!** Unlike casual **みたい** ([夢|ゆめ]みたい), **よう** always requires **の** after nouns (×[夢|ゆめ]ような, ×[鳥|とり]ように are ungrammatical).\n2) **ような vs ように:** Use **ような** when よう attaches directly before a noun, and **ように** before a verb or adjective. In [冬|ふゆ]のように[寒|さむ]い[日|ひ], のように modifies the adjective 寒い, so ように is fine.\n3) **Simile vs Inference & Purpose:** Evidential **ようだ** (Unit 15) guesses from evidence that something is actually true ([彼|かれ]は[学生|がくせい]のようだ = \"it seems he's a student\"), whereas **〜のような / のように** draws a comparison ([彼|かれ]は[子供|こども]のように[笑|わら]う = \"he laughs like a child\"). And purpose uses **V + ように** or **N + のために** — never use **N + のように** to mean \"for N.\"",
   "senses": [
     {
       "label": "Simile modifying a noun (N + のような + N)",
@@ -63,10 +57,10 @@
       "example_en": "I want to try living in a quiet town like Kyoto."
     },
     {
-      "label": "Demonstrative / clause \"in the way that\"",
-      "body": "このような / そのように, or plain verb + ように (\"just as…\").",
-      "example_ruby": "[先生|せんせい]が[言|い]ったように[書|か]いてみました。",
-      "example_en": "I tried writing it just as the teacher said."
+      "label": "Noun simile with adjective quality (N + のように + Adj)",
+      "body": "Compare how strong a quality is to a noun image; の is still required.",
+      "example_ruby": "[彼女|かのじょ]は[歌手|かしゅ]のように[歌|うた]が[上手|じょうず]です。",
+      "example_en": "She sings as well as a singer."
     }
   ],
   "register_context": "〜のような / 〜のように is neutral and natural across polite conversation, descriptions, speeches, and essays. In casual conversation with friends, 〜みたいな / 〜みたいに often takes its place ([夢|ゆめ]みたいな[話|はなし], [子供|こども]みたいに[笑|わら]う). Remember that casual みたい drops の, whereas ような / ように always keep の after nouns.",
@@ -82,9 +76,9 @@
       "why": "Nouns always require の before ように: 鳥のように, never ×鳥ように."
     },
     {
-      "wrong_ruby": "[冬|ふゆ]のように[寒|さむ]い[日|ひ]が[続|つづ]いています。",
-      "right_ruby": "[冬|ふゆ]のような[寒|さむ]い[日|ひ]が[続|つづ]いています。",
-      "why": "Because the whole phrase modifies the noun 日 (\"cold days like winter\"), use ような, not ように."
+      "wrong_ruby": "まるで[夢|ゆめ]のように[話|はなし]ですね。",
+      "right_ruby": "まるで[夢|ゆめ]のような[話|はなし]ですね。",
+      "why": "Directly before a noun (話) use のような. のように attaches to a verb or adjective (氷のように冷たい)."
     },
     {
       "wrong_ruby": "この[水|みず]は[氷|こおり]のような[冷|つめ]たいです。",
@@ -94,7 +88,7 @@
     {
       "wrong_ruby": "[健康|けんこう]のように、[毎日|まいにち][野菜|やさい]を[食|た]べています。",
       "right_ruby": "[健康|けんこう]のために、[毎日|まいにち][野菜|やさい]を[食|た]べています。",
-      "why": "Noun + のように means \"like [Noun]\", not \"for the sake of [Noun]\". Use Noun + のために for purpose: 健康のために."
+      "why": "Grammatical as a simile, but it means \"eat vegetables every day like health\" — the wrong meaning. Use Noun + のために for purpose: 健康のために."
     }
   ],
   "contrasts": [
@@ -167,14 +161,14 @@
       "note": "example listing"
     },
     {
-      "ruby": "このような[問題|もんだい]は[一人|ひとり]で[考|かんが]えないで、すぐ[相談|そうだん]してください。",
-      "english": "For problems like this, please don't think alone — consult someone right away.",
-      "note": "demonstrative このような"
+      "ruby": "[彼女|かのじょ]は[歌手|かしゅ]のように[歌|うた]が[上手|じょうず]です。",
+      "english": "She sings as well as a singer.",
+      "note": "simile · のように + Adj"
     },
     {
-      "ruby": "[先生|せんせい]が[言|い]ったように[発音|はつおん]してみてください。",
-      "english": "Please try pronouncing it the way the teacher said.",
-      "note": "verb clause + ように"
+      "ruby": "[友達|ともだち]のような[先生|せんせい]に[習|なら]いたいです。",
+      "english": "I want to learn from a teacher who is like a friend.",
+      "note": "representative example · のような + N"
     }
   ],
   "dialogue": [

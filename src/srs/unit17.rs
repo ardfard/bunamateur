@@ -1569,55 +1569,12 @@ fn parse_koto_sometimes_form(s: &str) -> Option<KotoSometimesForm> {
     }
 }
 
-fn koto_sometimes_past_host_matches_before(past_host: &str, before: &str) -> bool {
-    if past_host.is_empty() || before.is_empty() {
-        return false;
-    }
-    if before.ends_with("する") && past_host == "した" {
-        return true;
-    }
-    if before.ends_with("なる") && past_host == "なった" {
-        return true;
-    }
-    // Direct dictionary-form suffix of `before` (e.g. 逃す->逃した, 遅刻する->遅刻した, 迷子になる->迷子になった)
-    let bchars: Vec<char> = before.chars().collect();
-    for len in 2..=8.min(bchars.len()) {
-        let dict_cand: String = bchars[bchars.len() - len..].iter().collect();
-        if super::expected_plain_past(&dict_cand).as_deref() == Some(past_host) {
-            return true;
-        }
-    }
-    // Negative host before `ことがある` (食べない->食べた/たべた, 眠れない->眠れた/ねむれた)
-    if let Some(stem) = before.strip_suffix("ない") {
-        let schars: Vec<char> = stem.chars().collect();
-        for len in 1..=6.min(schars.len()) {
-            let s_cand: String = schars[schars.len() - len..].iter().collect();
-            let cand_dict = format!("{s_cand}る");
-            if crate::nlp::is_ichidan_verb_dict(&cand_dict)
-                || matches!(s_cand.as_str(), "眠れ" | "ねむれ" | "食べ" | "たべ")
-            {
-                let expected = format!("{s_cand}た");
-                if past_host == expected {
-                    return true;
-                }
-            }
-        }
-    }
-    // Kana past answers matching the kanji verb at the end of `before`
-    (before.ends_with("食べない") && past_host == "たべた")
-        || (before.ends_with("逃す") && past_host == "のがした")
-        || (before.ends_with("遅刻する") && past_host == "ちこくした")
-        || (before.ends_with("暖かくなる") && past_host == "あたたかくなった")
-        || (before.ends_with("迷子になる") && past_host == "まいごになった")
-        || (before.ends_with("眠れない") && past_host == "ねむれた")
-}
-
 fn strip_ta_koto_ga_aru(s: &str) -> Option<&str> {
     s.strip_suffix("ことがあります")
         .or_else(|| s.strip_suffix("ことがある"))
 }
 
-fn is_koto_ga_aru_sometimes_structural_error(s: &str, before: &str, after: &str) -> bool {
+fn is_koto_ga_aru_sometimes_structural_error(s: &str, _before: &str, after: &str) -> bool {
     if has_doubled_desu_or_after_conflict(s, after) {
         return true;
     }
@@ -1660,16 +1617,12 @@ fn is_koto_ga_aru_sometimes_structural_error(s: &str, before: &str, after: &str)
     if matches!(s, "こと" | "ことが" | "ある" | "あります" | "あった" | "が") {
         return true;
     }
-    if let Some(host) = strip_ta_koto_ga_aru(s) {
-        if host == "だ" {
-            return true;
-        }
-        if !host.is_empty()
-            && host != "た"
-            && !koto_sometimes_past_host_matches_before(host, before)
-        {
-            return true;
-        }
+    // These cards already end `jp_before` with a dictionary / ない-form verb, so any
+    // pasted た-form host (bare たことがある or 食べたことがある) is ungrammatical.
+    if let Some(host) = strip_ta_koto_ga_aru(s)
+        && !host.is_empty()
+    {
+        return true;
     }
     false
 }
@@ -1677,18 +1630,8 @@ fn is_koto_ga_aru_sometimes_structural_error(s: &str, before: &str, after: &str)
 fn try_koto_ga_aru_sometimes_near_miss(
     s: &str,
     targets: &[String],
-    before: &str,
+    _before: &str,
 ) -> Option<(String, &'static str)> {
-    if matches!(s, "たことがある" | "たことがあります")
-        || strip_ta_koto_ga_aru(s).is_some_and(|host| {
-            !host.is_empty() && koto_sometimes_past_host_matches_before(host, before)
-        })
-    {
-        return Some((
-            "Almost! Verb た-form + ことがある means past experience ('have done before'). For 'sometimes happens,' use the plain dictionary or ない-form + ことがある!".into(),
-            "synonym",
-        ));
-    }
     let in_f = parse_koto_sometimes_form(s)?;
     let t_forms: Vec<KotoSometimesForm> = targets
         .iter()
@@ -2502,18 +2445,30 @@ mod tests {
                 GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "tense"),
                 other => panic!("expected tense on koto-ga-aru-sometimes past card, got {other:?}"),
             }
-            match grade_answer(
-                &format!("{prefix}食べたことがある"),
-                "ことがあります",
-                &["ことがある".into()],
-                "",
-                "koto-ga-aru-sometimes",
-                "。",
-                "[忙|いそが]しいときは、[昼|ひる]ごはんを[食|た]べない",
-            ) {
-                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "synonym"),
-                other => panic!("expected synonym for 食べたことがある, got {other:?}"),
-            }
+            assert_eq!(
+                grade_answer(
+                    &format!("{prefix}食べたことがある"),
+                    "ことがあります",
+                    &["ことがある".into()],
+                    "",
+                    "koto-ga-aru-sometimes",
+                    "。",
+                    "[忙|いそが]しいときは、[昼|ひる]ごはんを[食|た]べない",
+                ),
+                GradeOutcome::Incorrect
+            );
+            assert_eq!(
+                grade_answer(
+                    &format!("{prefix}たことがある"),
+                    "ことがあります",
+                    &["ことがある".into()],
+                    "",
+                    "koto-ga-aru-sometimes",
+                    "。",
+                    "[忙|いそが]しいときは、[昼|ひる]ごはんを[食|た]べない",
+                ),
+                GradeOutcome::Incorrect
+            );
         }
     }
 }
