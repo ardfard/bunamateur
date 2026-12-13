@@ -10519,8 +10519,12 @@ fn unit17_noni_after_is_purpose_or_contrast_prep(
     }
     // Duration / cost phrase before かかる / 必要 / 使う (e.g. `10分かかります`, `十分かかります`)
     // Also catch purpose predicates that are not clause-initial (タクシーを使いました).
+    // Affirmative 使う only — not potential/negative 使えない, and not concessive なかなか….
     let first_seg = clause.split(['、', ',']).next().unwrap_or(clause);
-    [
+    if ["なかなか"].iter().any(|m| first_seg.contains(m)) {
+        return false;
+    }
+    let purpose_mid = [
         "かかり",
         "かかる",
         "かかっ",
@@ -10530,8 +10534,38 @@ fn unit17_noni_after_is_purpose_or_contrast_prep(
         "べんり",
         "役に立",
         "やくにた",
-        "使",
-        "つか",
+        "使いました",
+        "使います",
+        "使った",
+        "使う",
+        "使って",
+        "つかいました",
+        "つかいます",
+        "つかった",
+        "つかう",
+        "つかって",
+    ]
+    .iter()
+    .any(|p| first_seg.contains(p));
+    if !purpose_mid {
+        return false;
+    }
+    // Potential / negative 使える・使わない are not purpose "use X to…".
+    ![
+        "使えない",
+        "使えません",
+        "使えなかっ",
+        "使えず",
+        "使わない",
+        "使いません",
+        "使わなかっ",
+        "使わず",
+        "つかえない",
+        "つかえません",
+        "つかえなかっ",
+        "つかわない",
+        "つかいません",
+        "つかわなかっ",
     ]
     .iter()
     .any(|p| first_seg.contains(p))
@@ -26385,6 +26419,9 @@ mod tests {
             "🌸たくさん勉強したのに、すぐ忘れてしまったら悲しいですよね。",
             "🌸日曜日なのに、会社で働かなければなりません。",
             "😀忙しいのに、丁寧に説明してくれた。",
+            "毎日勉強するのに、なかなか上手に使えない。",
+            "🌸毎日勉強するのに、なかなか上手に使えない。",
+            "😀毎日勉強するのに、なかなか上手に使えない。",
         ] {
             hit("noni", text);
             gate_hit("〈noni〉", text);
@@ -26397,6 +26434,7 @@ mod tests {
             "作るのに時間がかかる。",
             "生きるのに必要です。",
             "駅まで行くのにタクシーを使いました。",
+            "駅へ行くのにタクシーを使いました。",
             "日本語を勉強するのによく辞書を使います。",
             "高いのに、買ってください。",
             "雨が降っているのに、行きましょう。",
