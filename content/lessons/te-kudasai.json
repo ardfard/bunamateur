@@ -188,7 +188,7 @@
     {
       "other_slug": "kenjougo",
       "label": "確認してください vs ご確認ください",
-      "summary": "確認してください is everyday てください. ご確認ください is a formal honorific request (email / notices).",
+      "summary": "確認してください is everyday てください. ご確認ください is an honorific (尊敬語) request form used in email and notices.",
       "ex_a_ruby": "[確認|かくにん]してください。",
       "ex_a_en": "Please confirm. (てください)",
       "ex_b_ruby": "ご[確認|かくにん]ください。",
