@@ -15725,10 +15725,10 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "「[宿題|しゅくだい]を",
                 jp_after: "！」",
                 answer: "しろ",
-                alt_answers: &["せよ"],
+                alt_answers: &[],
                 hint: "(blank) · imperative of する (Do your homework!)",
                 english: "\"Do your homework!\"",
-                nuance_note: "する → しろ (せよ is a formal/written variant accepted).",
+                nuance_note: "する → しろ. せよ is the written-style imperative of する (signs, exam instructions, orders); in speech the rough command is しろ.",
             },
             SeedSentence {
                 jp_before: "「[早|はや]く",
