@@ -13228,14 +13228,15 @@ fn na_prohibition_boundary_ok(plain_text: &str, at: usize, form: &str) -> bool {
     {
         return false;
     }
-    // Reject every くなって by default (review 4918699520). Re-allow only verb
-    // hosts 動/行/泣/聞/書/歩/働/置 before 言-quotative or って、.
+    // Reject every くなって by default (review 4918699520 / 4919011873).
+    // Re-allow only allowlisted kanji く-verb hosts before 言-quotative or って、.
     // Adj く + って言* (遅くなって言った) must not tag.
     if form == "くな" && after.starts_with("って") {
         let quoted = ["って言わ", "って言っ", "って言い", "って言う"]
             .iter()
             .any(|q| after.starts_with(q));
-        // Kanji く-verb hosts only (not kana — い ends adj stems like かわいくなって).
+        // Kanji く-verb hosts only (review 4919011873; not kana — い ends adj stems).
+        // 開 covers ひらく/あく.
         let verb_host = [
             "動", "行", "泣", "聞", "書", "歩", "働", "置", "近づ", "開", "引", "弾", "吹", "履",
             "描", "抜", "驚",
@@ -29707,13 +29708,34 @@ mod tests {
             "😀行くなって言われた。",
             "🌸泣くなって言った。",
             "😀泣くなって言った。",
-            // r4919011873: more く verbs with quotative って
+            // review 4919011873: more く-verb quotative hits (kanji hosts)
             "近づくなって言われた。",
             "開くなって言われた。",
             "弾くなって言われた。",
+            "引くなって言う。",
+            "履くなって言う。",
+            "吹くなって言う。",
+            "描くなって言う。",
+            "抜くなって言う。",
             "驚くなって言った。",
             "🌸近づくなって言われた。",
             "😀開くなって言われた。",
+            "🌸弾くなって言われた。",
+            "😀引くなって言う。",
+            "🌸履くなって言う。",
+            "😀吹くなって言う。",
+            "🌸描くなって言う。",
+            "😀抜くなって言う。",
+            "🌸驚くなって言った。",
+            "😀近づくなって言われた。",
+            "🌸開くなって言われた。",
+            "😀弾くなって言われた。",
+            "🌸引くなって言う。",
+            "😀履くなって言う。",
+            "🌸吹くなって言う。",
+            "😀描くなって言う。",
+            "🌸抜くなって言う。",
+            "😀驚くなって言った。",
             // r4917770732 quoted しろと… / しろって
             "勉強しろと先生に言われた。",
             "勉強しろと母に怒られた。",
