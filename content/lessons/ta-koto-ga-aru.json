@@ -118,7 +118,7 @@
       "ex_b_en": "I ate breakfast this morning (specific past)"
     },
     {
-      "other_slug": null,
+      "other_slug": "koto-ga-aru-sometimes",
       "label": "たことがある vs ことがある (dictionary)",
       "summary": "Past experience vs \"sometimes / there are times when\".",
       "ex_a_ruby": "[北海道|ほっかいどう]に[行|い]ったことがある。",

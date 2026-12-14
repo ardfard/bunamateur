@@ -99,6 +99,15 @@
       "ex_a_en": "Even if it rains, I'll go.",
       "ex_b_ruby": "[早|はや]く[帰|かえ]ってもいいです。",
       "ex_b_en": "You may go home early."
+    },
+    {
+      "other_slug": "noni",
+      "label": "Later: 〜ても vs 〜のに",
+      "summary": "ても means \"even if / even though\" and works for hypothetical conditions or invitations. Later in N4, のに marks a real fact with an unexpected or frustrating result, and cannot precede requests or invitations.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]っても、[行|い]きます。",
+      "ex_a_en": "Even if it rains, I'll go (hypothetical / determination).",
+      "ex_b_ruby": "[雨|あめ]が[降|ふ]っているのに、[彼|かれ]は[出|で]かけた。",
+      "ex_b_en": "Even though it is raining, he went out (surprise at real event)."
     }
   ],
   "examples": [

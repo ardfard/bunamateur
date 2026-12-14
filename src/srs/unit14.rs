@@ -346,7 +346,11 @@ fn bad_blank_ba_fills(target: &str) -> Vec<String> {
             );
         }
         "なければ" => {
-            out.extend(["なれば", "ないば", "なくば"].iter().map(|s| (*s).to_string()));
+            out.extend(
+                ["なれば", "ないば", "なくば"]
+                    .iter()
+                    .map(|s| (*s).to_string()),
+            );
         }
         "よければ" => {
             out.extend(
@@ -395,7 +399,10 @@ fn bad_blank_nara_fills(target: &str) -> Vec<String> {
             .iter()
             .map(|s| (*s).to_string())
             .collect(),
-        "のなら" => ["のだなら", "だなら"].iter().map(|s| (*s).to_string()).collect(),
+        "のなら" => ["のだなら", "だなら"]
+            .iter()
+            .map(|s| (*s).to_string())
+            .collect(),
         _ => Vec::new(),
     }
 }
@@ -406,7 +413,10 @@ fn bad_blank_to_fills(target: &str) -> Vec<String> {
         return Vec::new();
     }
     // Bare blank fills only — full …ますと is register AlmostRight, not structural.
-    ["ますと", "ですと"].iter().map(|s| (*s).to_string()).collect()
+    ["ますと", "ですと"]
+        .iter()
+        .map(|s| (*s).to_string())
+        .collect()
 }
 
 // ---------------------------------------------------------------------------
@@ -808,7 +818,8 @@ fn is_disallowed_noun_nara_form(norm_in: &str, targets: &[String], jp_before: &s
         }
     }
     // Bare のなら / んなら on a noun-host blank card.
-    if matches!(s, "のなら" | "んなら") || matches_exact_or_emoji_prefix(s, "のなら")
+    if matches!(s, "のなら" | "んなら")
+        || matches_exact_or_emoji_prefix(s, "のなら")
         || matches_exact_or_emoji_prefix(s, "んなら")
     {
         let host = plain_jp_before(jp_before);
@@ -925,29 +936,32 @@ fn bad_full_ba_variants(target: &str) -> Vec<String> {
         }
         out.push(format!("{t}った")); // ×食べればった / ×書けばった
         // Ichidan: 食べれば → also ×食べるば already via dict; ensure 食べますば
-        if e == 'れ' && (is_ichidan_verb_dict(&dict) || prefix.chars().next_back().is_some_and(|c| {
-            matches!(
-                c,
-                'え' | 'け'
-                    | 'げ'
-                    | 'せ'
-                    | 'ぜ'
-                    | 'て'
-                    | 'で'
-                    | 'ね'
-                    | 'べ'
-                    | 'め'
-                    | 'れ'
-                    | 'い'
-                    | 'き'
-                    | 'ぎ'
-                    | 'じ'
-                    | 'ち'
-                    | 'び'
-                    | 'み'
-                    | 'り'
-            )
-        })) {
+        if e == 'れ'
+            && (is_ichidan_verb_dict(&dict)
+                || prefix.chars().next_back().is_some_and(|c| {
+                    matches!(
+                        c,
+                        'え' | 'け'
+                            | 'げ'
+                            | 'せ'
+                            | 'ぜ'
+                            | 'て'
+                            | 'で'
+                            | 'ね'
+                            | 'べ'
+                            | 'め'
+                            | 'れ'
+                            | 'い'
+                            | 'き'
+                            | 'ぎ'
+                            | 'じ'
+                            | 'ち'
+                            | 'び'
+                            | 'み'
+                            | 'り'
+                    )
+                }))
+        {
             out.push(format!("{prefix}ますば"));
         }
     }
@@ -1175,7 +1189,9 @@ fn is_extra_formation_pair(norm_in: &str, targets: &[String]) -> bool {
     for &(wrong, correct) in PAIRS {
         let c = super::normalize_jp(correct);
         let w = super::normalize_jp(wrong);
-        if targets.iter().any(|t| t == &c || strip_question_tail(t) == correct)
+        if targets
+            .iter()
+            .any(|t| t == &c || strip_question_tail(t) == correct)
             && matches_exact_or_emoji_prefix(s, &w)
         {
             return true;
@@ -1184,7 +1200,9 @@ fn is_extra_formation_pair(norm_in: &str, targets: &[String]) -> bool {
     // Dictionary+ば against a godan/ichidan ば target with same prefix host.
     for t in targets {
         let tt = strip_question_tail(t);
-        if let Some(stem_e) = tt.strip_suffix('ば').filter(|st| !st.is_empty() && !is_bare_ba_fill(tt))
+        if let Some(stem_e) = tt
+            .strip_suffix('ば')
+            .filter(|st| !st.is_empty() && !is_bare_ba_fill(tt))
             && let Some(e) = last_char(stem_e)
             && let Some(u) = e_to_u(e)
         {
@@ -1377,14 +1395,12 @@ fn try_ba_extended_pattern_near_miss(
         return None;
     }
     let s = strip_question_tail(norm_in);
-    let is_ext = strip_ba_ii(s).is_some() || strip_ba_yokatta(s).is_some() || matches!(
-        s,
-        "ばいい"
-            | "ばよい"
-            | "ばいいです"
-            | "ばよかった"
-            | "ばよかったです"
-    );
+    let is_ext = strip_ba_ii(s).is_some()
+        || strip_ba_yokatta(s).is_some()
+        || matches!(
+            s,
+            "ばいい" | "ばよい" | "ばいいです" | "ばよかった" | "ばよかったです"
+        );
     if !is_ext {
         return None;
     }
@@ -1564,29 +1580,27 @@ fn same_host_conditional_swap(
             }
         };
 
-        let bare_pair = (is_bare_to(tt)
-            || is_bare_tara(tt)
-            || is_bare_nara(tt)
-            || is_bare_ba_fill(tt))
-            && (is_bare_to(s)
-                || is_bare_tara(s)
-                || is_bare_nara(s)
-                || is_bare_ba_fill(s)
-                || matches!(
-                    s,
-                    "ば" | "れば"
-                        | "ければ"
-                        | "たら"
-                        | "だら"
-                        | "なら"
-                        | "のなら"
-                        | "んなら"
-                        | "と"
-                        | "ったら"
-                        | "かったら"
-                        | "いと"
-                        | "いなら"
-                ));
+        let bare_pair =
+            (is_bare_to(tt) || is_bare_tara(tt) || is_bare_nara(tt) || is_bare_ba_fill(tt))
+                && (is_bare_to(s)
+                    || is_bare_tara(s)
+                    || is_bare_nara(s)
+                    || is_bare_ba_fill(s)
+                    || matches!(
+                        s,
+                        "ば" | "れば"
+                            | "ければ"
+                            | "たら"
+                            | "だら"
+                            | "なら"
+                            | "のなら"
+                            | "んなら"
+                            | "と"
+                            | "ったら"
+                            | "かったら"
+                            | "いと"
+                            | "いなら"
+                    ));
 
         if bare_pair {
             continue;
@@ -1669,7 +1683,10 @@ fn try_bare_conditional_swap(
             target_kind = Some("to");
         } else if targets.iter().any(|t| is_bare_tara(strip_question_tail(t))) {
             target_kind = Some("tara");
-        } else if targets.iter().any(|t| is_bare_ba_fill(strip_question_tail(t))) {
+        } else if targets
+            .iter()
+            .any(|t| is_bare_ba_fill(strip_question_tail(t)))
+        {
             target_kind = Some("ba");
         } else if targets.iter().any(|t| is_bare_nara(strip_question_tail(t))) {
             target_kind = Some("nara");
@@ -1998,8 +2015,10 @@ fn is_ba_ii_target(t: &str) -> bool {
 
 fn is_ba_yokatta_target(t: &str) -> bool {
     let t = strip_question_tail(t);
-    matches!(t, "ばよかった" | "ばよかったです" | "ればよかった" | "ればよかったです")
-        || strip_ba_yokatta_tail(t).is_some_and(|h| !h.is_empty())
+    matches!(
+        t,
+        "ばよかった" | "ばよかったです" | "ればよかった" | "ればよかったです"
+    ) || strip_ba_yokatta_tail(t).is_some_and(|h| !h.is_empty())
 }
 
 fn is_tara_dou_target(t: &str) -> bool {
@@ -2029,7 +2048,8 @@ fn is_to_ii_target(t: &str) -> bool {
 fn is_te_mo_even_if_target(t: &str) -> bool {
     let t = strip_question_tail(t);
     // Permission てもいい is a different pattern.
-    if t.contains("てもいい") || t.contains("でもいい") || t.contains("てもよろしい") {
+    if t.contains("てもいい") || t.contains("でもいい") || t.contains("てもよろしい")
+    {
         return false;
     }
     matches!(t, "ても" | "でも") || t.ends_with("ても") || t.ends_with("でも")
@@ -2037,8 +2057,10 @@ fn is_te_mo_even_if_target(t: &str) -> bool {
 
 fn is_baai_wa_target(t: &str) -> bool {
     let t = strip_question_tail(t);
-    matches!(t, "場合は" | "場合に" | "場合には" | "ばあいは" | "ばあいに")
-        || t.ends_with("場合は")
+    matches!(
+        t,
+        "場合は" | "場合に" | "場合には" | "ばあいは" | "ばあいに"
+    ) || t.ends_with("場合は")
         || t.ends_with("場合に")
         || t.ends_with("場合には")
         || t.ends_with("ばあいは")
@@ -2081,10 +2103,7 @@ fn looks_like_dou_sureba_ii(s: &str) -> bool {
 
 fn looks_like_te_ite_mo(s: &str) -> bool {
     let s = strip_question_tail(s);
-    s == "ていても"
-        || s == "でいても"
-        || s.ends_with("ていても")
-        || s.ends_with("でいても")
+    s == "ていても" || s == "でいても" || s.ends_with("ていても") || s.ends_with("でいても")
 }
 
 fn looks_like_tara_yokatta(s: &str) -> bool {
@@ -2127,14 +2146,10 @@ fn is_part2_formation_error(norm_in: &str, targets: &[String], jp_before: &str) 
     // Doubled onbin blank fills on tara hosts: 行っ+ったら / 飲ん+んだら.
     // (ba-card 会っ+ったら cross-swaps stay allowed via bare_ba_swap_well_formed.)
     if targets_want_tara(targets) || targets_want_tara_dou(targets) {
-        if before_host.ends_with('っ')
-            && (s == "ったら" || s.starts_with("ったら"))
-        {
+        if before_host.ends_with('っ') && (s == "ったら" || s.starts_with("ったら")) {
             return true;
         }
-        if before_host.ends_with('ん')
-            && (s == "んだら" || s.starts_with("んだら"))
-        {
+        if before_host.ends_with('ん') && (s == "んだら" || s.starts_with("んだら")) {
             return true;
         }
         if s.contains("っったら") || s.contains("んんだら") {
@@ -2375,14 +2390,14 @@ fn tara_dou_voicing_mismatch(raw: &str, targets: &[String], before: &str) -> boo
         forms.push(format!("{before}{raw}"));
     }
     for form in &forms {
-        let Some((uh, in_da)) = strip_tara_dou_correct_ending(form).or_else(|| {
-            strip_tara_dou_family(strip_question_tail(form))
-        }) else {
+        let Some((uh, in_da)) = strip_tara_dou_correct_ending(form)
+            .or_else(|| strip_tara_dou_family(strip_question_tail(form)))
+        else {
             continue;
         };
         for t in targets {
-            let Some((th, t_da)) = strip_tara_dou_correct_ending(t)
-                .or_else(|| strip_tara_dou_family(t))
+            let Some((th, t_da)) =
+                strip_tara_dou_correct_ending(t).or_else(|| strip_tara_dou_family(t))
             else {
                 continue;
             };
@@ -2403,10 +2418,7 @@ fn tara_dou_voicing_mismatch(raw: &str, targets: &[String], before: &str) -> boo
 /// Full-form 行ったらいかがですか / 行ったらどうでしょうか match the same host + た/だ
 /// as 行ったらどうですか → Correct (same rule as short-blank seed alts).
 /// Decorative emoji prefixes stay out of Correct (multibyte junk contract).
-pub(super) fn tara_dou_correct_ending_variant(
-    norm_in: &str,
-    targets: &[String],
-) -> Option<String> {
+pub(super) fn tara_dou_correct_ending_variant(norm_in: &str, targets: &[String]) -> Option<String> {
     let s = norm_in;
     // Reject emoji/punct-prefixed junk — do not strip_decorative_prefix here.
     if s.chars()
@@ -2438,10 +2450,9 @@ fn is_tara_dou_register_variant(s: &str, targets: &[String]) -> bool {
     }
     let s = strip_question_tail(raw_in);
     // Accepted primary/alt forms (incl. たらいかがですか seed alts) are Correct, not register.
-    if targets
-        .iter()
-        .any(|t| strip_question_tail(t) == s || matches_exact_or_emoji_prefix(raw_in, strip_question_tail(t)))
-    {
+    if targets.iter().any(|t| {
+        strip_question_tail(t) == s || matches_exact_or_emoji_prefix(raw_in, strip_question_tail(t))
+    }) {
         return false;
     }
     // Correct-grade endings with matching host+voicing are Correct upstream.
@@ -2543,10 +2554,7 @@ fn normalize_part2_ii_register_core(s: &str) -> Option<String> {
     None
 }
 
-fn try_part2_ii_register_normalize(
-    s: &str,
-    targets: &[String],
-) -> Option<(String, &'static str)> {
+fn try_part2_ii_register_normalize(s: &str, targets: &[String]) -> Option<(String, &'static str)> {
     let in_core = normalize_part2_ii_register_core(s)?;
     for t in targets {
         let tt = strip_question_tail(t);
@@ -2632,7 +2640,9 @@ fn try_part2_contrast_near_miss(
     // どうすればいい ↔ どうしたらいい (both ask-forms).
     if targets_want_ba_ii(targets) || grammar_slug == "ba-ii" {
         if looks_like_dou_sureba_ii(s)
-            && targets.iter().any(|t| looks_like_dou_shitara_ii(strip_question_tail(t)))
+            && targets
+                .iter()
+                .any(|t| looks_like_dou_shitara_ii(strip_question_tail(t)))
         {
             return Some((
                 "Almost! どうすればいいですか and どうしたらいいですか both ask what to do — this card cues one route."
@@ -2641,7 +2651,9 @@ fn try_part2_contrast_near_miss(
             ));
         }
         if looks_like_dou_shitara_ii(s)
-            && targets.iter().any(|t| looks_like_dou_sureba_ii(strip_question_tail(t)))
+            && targets
+                .iter()
+                .any(|t| looks_like_dou_sureba_ii(strip_question_tail(t)))
         {
             return Some((
                 "Almost! どうしたらいいですか and どうすればいいですか both ask what to do — this card cues one route."
@@ -2773,10 +2785,7 @@ fn try_part2_contrast_near_miss(
         }
 
         // Full-form grammatical たら on 場合は → AlmostRight; bare たら/だら stay Incorrect.
-        if is_tara_conditional_target(s)
-            && !is_bare_tara(s)
-            && !s.contains("場合")
-        {
+        if is_tara_conditional_target(s) && !is_bare_tara(s) && !s.contains("場合") {
             let built = built_conditional_form(s, jp_before);
             if !is_malformed_conditional(s) && !is_malformed_conditional(&built) {
                 return Some((
@@ -2863,8 +2872,7 @@ mod tests {
             ""
         ));
         assert!(
-            try_unit14_near_miss(&n("書くば"), &kakeba, "", "ba-conditional", "",
-"").is_none()
+            try_unit14_near_miss(&n("書くば"), &kakeba, "", "ba-conditional", "", "").is_none()
         );
 
         let tabereba = vec![n("食べれば")];
@@ -3053,8 +3061,14 @@ mod tests {
     #[test]
     fn blank_fill_formation_errors() {
         let reba = vec![n("れば")];
-        assert!(is_unit14_structural_error(&n("るば"), &reba, "", "ba-conditional", "",
-""));
+        assert!(is_unit14_structural_error(
+            &n("るば"),
+            &reba,
+            "",
+            "ba-conditional",
+            "",
+            ""
+        ));
         assert!(is_unit14_structural_error(
             &n("ますば"),
             &reba,
@@ -3131,10 +3145,7 @@ mod tests {
             "",
             ""
         ));
-        assert!(
-            try_unit14_near_miss(&n("と"), &tara, hint, "tara-conditional", "",
-"").is_none()
-        );
+        assert!(try_unit14_near_miss(&n("と"), &tara, hint, "tara-conditional", "", "").is_none());
 
         let full = n("行くと早く行ってください");
         let nara = vec![n("なら")];
@@ -3168,8 +3179,7 @@ mod tests {
             ""
         ));
         assert!(
-            try_unit14_near_miss(&n("と"), &tara, discovery, "tara-conditional", "",
-"").is_none()
+            try_unit14_near_miss(&n("と"), &tara, discovery, "tara-conditional", "", "").is_none()
         );
     }
 
@@ -3194,7 +3204,7 @@ mod tests {
             "automatic result • when spring comes",
             "to-conditional",
             "",
-            ""
+            "",
         )
         .expect("なら on と card");
         assert_eq!(cat_nara, "synonym");
@@ -3207,7 +3217,7 @@ mod tests {
             "automatic seasonal result",
             "to-conditional",
             "",
-            ""
+            "",
         )
         .expect("full tara on to");
         assert_eq!(cat2, "synonym");
@@ -3219,8 +3229,15 @@ mod tests {
 
         let reba = vec![n("れば")];
         assert!(
-            try_unit14_near_miss(&n("たら"), &reba, "general result", "ba-conditional", "", "")
-                .is_none()
+            try_unit14_near_miss(
+                &n("たら"),
+                &reba,
+                "general result",
+                "ba-conditional",
+                "",
+                ""
+            )
+            .is_none()
         );
         // 練習す+ったら is malformed → not AlmostRight.
         assert!(
@@ -3265,22 +3282,16 @@ mod tests {
             "after completion",
             "tara-conditional",
             "",
-            ""
+            "",
         )
         .expect("行きましたら");
         assert_eq!(cat, "register");
         assert!(h.contains("ましたら") || h.contains("polite") || h.contains("register"));
 
         let bare = vec![n("たら")];
-        let (h2, cat2) = try_unit14_near_miss(
-            &n("行きましたら"),
-            &bare,
-            "",
-            "tara-conditional",
-            "",
-            ""
-        )
-        .expect("行きましたら on bare たら");
+        let (h2, cat2) =
+            try_unit14_near_miss(&n("行きましたら"), &bare, "", "tara-conditional", "", "")
+                .expect("行きましたら on bare たら");
         assert_eq!(cat2, "register");
         assert!(h2.contains("ましたら") || h2.contains("polite"));
 
@@ -3294,8 +3305,7 @@ mod tests {
             ""
         ));
         assert!(
-            try_unit14_near_miss(&n("ますたら"), &bare, "", "tara-conditional", "",
-"").is_none()
+            try_unit14_near_miss(&n("ますたら"), &bare, "", "tara-conditional", "", "").is_none()
         );
         let tsuitara = vec![n("着いたら")];
         assert!(is_unit14_structural_error(
@@ -3307,9 +3317,15 @@ mod tests {
             ""
         ));
         assert!(
-            try_unit14_near_miss(&n("着きますたら"), &tsuitara, "", "tara-conditional", "",
-"")
-                .is_none()
+            try_unit14_near_miss(
+                &n("着きますたら"),
+                &tsuitara,
+                "",
+                "tara-conditional",
+                "",
+                ""
+            )
+            .is_none()
         );
     }
 
@@ -3341,33 +3357,39 @@ mod tests {
         assert_eq!(cat2, "register");
         assert!(h2.contains("んなら") || h2.contains("のなら"));
 
-        assert!(try_unit14_near_miss(
-            &n("のなら"),
-            &nara,
-            "casual noun topic",
-            "nara-conditional",
-            "",
-            "寿司",
-        )
-        .is_none());
-        assert!(try_unit14_near_miss(
-            &n("んなら"),
-            &nara,
-            "casual noun topic",
-            "nara-conditional",
-            "",
-            "学生",
-        )
-        .is_none());
-        assert!(try_unit14_near_miss(
-            &n("寿司のなら"),
-            &[n("寿司なら")],
-            "casual noun topic",
-            "nara-conditional",
-            "",
-            "寿司",
-        )
-        .is_none());
+        assert!(
+            try_unit14_near_miss(
+                &n("のなら"),
+                &nara,
+                "casual noun topic",
+                "nara-conditional",
+                "",
+                "寿司",
+            )
+            .is_none()
+        );
+        assert!(
+            try_unit14_near_miss(
+                &n("んなら"),
+                &nara,
+                "casual noun topic",
+                "nara-conditional",
+                "",
+                "学生",
+            )
+            .is_none()
+        );
+        assert!(
+            try_unit14_near_miss(
+                &n("寿司のなら"),
+                &[n("寿司なら")],
+                "casual noun topic",
+                "nara-conditional",
+                "",
+                "寿司",
+            )
+            .is_none()
+        );
     }
 
     #[test]
@@ -3381,10 +3403,8 @@ mod tests {
             "、ください。",
             ""
         ));
-        assert!(try_unit14_near_miss(&n("なら"), &to, "automatic", "to-and", "",
-"").is_none());
-        assert!(try_unit14_near_miss(&n("たら"), &to, "automatic", "", "",
-"").is_none());
+        assert!(try_unit14_near_miss(&n("なら"), &to, "automatic", "to-and", "", "").is_none());
+        assert!(try_unit14_near_miss(&n("たら"), &to, "automatic", "", "", "").is_none());
     }
 
     #[test]
@@ -3396,7 +3416,7 @@ mod tests {
             "general result",
             "ba-conditional",
             "",
-            ""
+            "",
         )
         .expect("ba yokatta");
         assert_eq!(cat, "synonym");
@@ -3411,20 +3431,13 @@ mod tests {
         ));
 
         let kakeba = vec![n("書けば")];
-        let (h2, _) = try_unit14_near_miss(
-            &n("書けばよかった"),
-            &kakeba,
-            "",
-            "ba-conditional",
-            "",
-            ""
-        )
-        .expect("full ba yokatta");
+        let (h2, _) =
+            try_unit14_near_miss(&n("書けばよかった"), &kakeba, "", "ba-conditional", "", "")
+                .expect("full ba yokatta");
         assert!(h2.contains("ばよかった") || h2.contains("core") || h2.contains("ばいい"));
 
         let (h3, _) =
-            try_unit14_near_miss(&n("ばいい"), &reba, "", "ba-conditional", "",
-"").expect("ba ii");
+            try_unit14_near_miss(&n("ばいい"), &reba, "", "ba-conditional", "", "").expect("ba ii");
         assert!(h3.contains("ばいい") || h3.contains("core"));
     }
 
@@ -3447,10 +3460,7 @@ mod tests {
             "",
             ""
         ));
-        assert!(
-            try_unit14_near_miss(&n("たら"), &ikou, "", "ba-conditional", "",
-"").is_none()
-        );
+        assert!(try_unit14_near_miss(&n("たら"), &ikou, "", "ba-conditional", "", "").is_none());
     }
 
     #[test]
@@ -3467,24 +3477,34 @@ mod tests {
             "😀だなら",
         ] {
             let nrm = n(s);
-            let _ = is_unit14_structural_error(&nrm, &[n("書けば")], "", "ba-conditional", "",
-"");
-            let _ = is_unit14_structural_error(&nrm, &[n("食べれば")], "", "ba-conditional", "",
-"");
-            let _ = is_unit14_structural_error(&nrm, &[n("安かったら")], "", "tara-conditional", "",
-"");
+            let _ = is_unit14_structural_error(&nrm, &[n("書けば")], "", "ba-conditional", "", "");
+            let _ =
+                is_unit14_structural_error(&nrm, &[n("食べれば")], "", "ba-conditional", "", "");
+            let _ = is_unit14_structural_error(
+                &nrm,
+                &[n("安かったら")],
+                "",
+                "tara-conditional",
+                "",
+                "",
+            );
             let _ = is_unit14_structural_error(
                 &nrm,
                 &[n("たら")],
                 "request after completion",
                 "tara-conditional",
                 "",
-                ""
+                "",
             );
-            let _ = try_unit14_near_miss(&nrm, &[n("と")], "automatic result", "to-conditional", "",
-"");
-            let _ = try_unit14_near_miss(&nrm, &[n("れば")], "", "ba-conditional", "",
-"");
+            let _ = try_unit14_near_miss(
+                &nrm,
+                &[n("と")],
+                "automatic result",
+                "to-conditional",
+                "",
+                "",
+            );
+            let _ = try_unit14_near_miss(&nrm, &[n("れば")], "", "ba-conditional", "", "");
         }
         assert!(is_unit14_structural_error(
             &n("😀書くば"),
@@ -3508,7 +3528,7 @@ mod tests {
             "automatic result",
             "to-conditional",
             "",
-            ""
+            "",
         )
         .expect("emoji nara");
         assert_eq!(cat, "synonym");
@@ -3533,8 +3553,7 @@ mod tests {
             ("なら", vec![n("なら")], "nara-conditional"),
         ] {
             assert!(
-                !is_unit14_structural_error(&n(ans), &targets, "", slug, "",
-""),
+                !is_unit14_structural_error(&n(ans), &targets, "", slug, "", ""),
                 "{ans} must not be structural"
             );
         }
@@ -3564,15 +3583,17 @@ mod tests {
             "",
             "練習す",
         ));
-        assert!(try_unit14_near_miss(
-            &n("ったら"),
-            &[n("れば")],
-            "",
-            "ba-conditional",
-            "",
-            "練習す",
-        )
-        .is_none());
+        assert!(
+            try_unit14_near_miss(
+                &n("ったら"),
+                &[n("れば")],
+                "",
+                "ba-conditional",
+                "",
+                "練習す",
+            )
+            .is_none()
+        );
 
         assert!(is_unit14_structural_error(
             &n("たら"),
@@ -3599,15 +3620,17 @@ mod tests {
             "",
             "行く",
         ));
-        assert!(try_unit14_near_miss(
-            &n("行くたら"),
-            &[n("なら")],
-            "",
-            "nara-conditional",
-            "",
-            "行く",
-        )
-        .is_none());
+        assert!(
+            try_unit14_near_miss(
+                &n("行くたら"),
+                &[n("なら")],
+                "",
+                "nara-conditional",
+                "",
+                "行く",
+            )
+            .is_none()
+        );
 
         assert!(is_unit14_structural_error(
             &n("安いければ"),
@@ -3617,15 +3640,17 @@ mod tests {
             "",
             "",
         ));
-        assert!(try_unit14_near_miss(
-            &n("安いければ"),
-            &[n("安かったら")],
-            "",
-            "tara-conditional",
-            "",
-            "",
-        )
-        .is_none());
+        assert!(
+            try_unit14_near_miss(
+                &n("安いければ"),
+                &[n("安かったら")],
+                "",
+                "tara-conditional",
+                "",
+                "",
+            )
+            .is_none()
+        );
 
         assert!(is_unit14_structural_error(
             &n("春になるたら"),
@@ -3635,15 +3660,17 @@ mod tests {
             "",
             "",
         ));
-        assert!(try_unit14_near_miss(
-            &n("春になるたら"),
-            &[n("春になると")],
-            "automatic",
-            "to-conditional",
-            "",
-            "",
-        )
-        .is_none());
+        assert!(
+            try_unit14_near_miss(
+                &n("春になるたら"),
+                &[n("春になると")],
+                "automatic",
+                "to-conditional",
+                "",
+                "",
+            )
+            .is_none()
+        );
         assert!(is_unit14_structural_error(
             &n("行くたら"),
             &[n("行くと")],
@@ -3661,15 +3688,17 @@ mod tests {
             "",
             "",
         ));
-        assert!(try_unit14_near_miss(
-            &n("帰りたら"),
-            &[n("帰ったら")],
-            "",
-            "tara-conditional",
-            "",
-            "",
-        )
-        .is_none());
+        assert!(
+            try_unit14_near_miss(
+                &n("帰りたら"),
+                &[n("帰ったら")],
+                "",
+                "tara-conditional",
+                "",
+                "",
+            )
+            .is_none()
+        );
     }
 
     #[test]
@@ -3721,15 +3750,9 @@ mod tests {
             ("安かったのなら", "安かったなら"),
             ("😀行ったのなら", "行ったなら"),
         ] {
-            let (h, cat) = try_unit14_near_miss(
-                &n(input),
-                &[n(target)],
-                "",
-                "nara-conditional",
-                "",
-                "",
-            )
-            .unwrap_or_else(|| panic!("{input} on {target} must be AlmostRight register"));
+            let (h, cat) =
+                try_unit14_near_miss(&n(input), &[n(target)], "", "nara-conditional", "", "")
+                    .unwrap_or_else(|| panic!("{input} on {target} must be AlmostRight register"));
             assert_eq!(cat, "register", "{input}");
             assert!(
                 h.contains("のなら") || h.contains("んなら") || h.contains("register"),
@@ -3790,26 +3813,12 @@ mod tests {
             ("😀学生んなら", "学生なら"),
         ] {
             assert!(
-                is_unit14_structural_error(
-                    &n(input),
-                    &[n(target)],
-                    "",
-                    "nara-conditional",
-                    "",
-                    "",
-                ),
+                is_unit14_structural_error(&n(input), &[n(target)], "", "nara-conditional", "", "",),
                 "{input}"
             );
             assert!(
-                try_unit14_near_miss(
-                    &n(input),
-                    &[n(target)],
-                    "",
-                    "nara-conditional",
-                    "",
-                    "",
-                )
-                .is_none(),
+                try_unit14_near_miss(&n(input), &[n(target)], "", "nara-conditional", "", "",)
+                    .is_none(),
                 "{input} must not be AlmostRight"
             );
         }
@@ -3824,15 +3833,9 @@ mod tests {
             ("静かなのなら", "静かなら"),
             ("😀寿司なのなら", "寿司なら"),
         ] {
-            let (_, cat) = try_unit14_near_miss(
-                &n(input),
-                &[n(target)],
-                "",
-                "nara-conditional",
-                "",
-                "",
-            )
-            .unwrap_or_else(|| panic!("{input} must be register AlmostRight"));
+            let (_, cat) =
+                try_unit14_near_miss(&n(input), &[n(target)], "", "nara-conditional", "", "")
+                    .unwrap_or_else(|| panic!("{input} must be register AlmostRight"));
             assert_eq!(cat, "register", "{input}");
         }
         assert!(is_unit14_structural_error(

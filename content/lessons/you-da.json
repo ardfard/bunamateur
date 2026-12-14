@@ -117,6 +117,15 @@
       "ex_a_en": "It seems it will rain (from what I can see).",
       "ex_b_ruby": "[雨|あめ]が[降|ふ]るそうだ。",
       "ex_b_en": "I heard it will rain."
+    },
+    {
+      "other_slug": "no-you-na",
+      "label": "Later: 〜ようだ (inference) vs 〜のような / 〜のように (simile: like N)",
+      "summary": "Evidential ようだ guesses what is likely true from observation. Later in N4, N + のような / のように compares something to a noun (\"like N\") or gives a representative example (\"such as N\").",
+      "ex_a_ruby": "[彼|かれ]は[学生|がくせい]のようだ。",
+      "ex_a_en": "He seems to be a student (inference from evidence).",
+      "ex_b_ruby": "[鳥|とり]のように[空|そら]を[飛|と]びたいです。",
+      "ex_b_en": "I want to fly in the sky like a bird (simile)."
     }
   ],
   "examples": [
