@@ -170,12 +170,55 @@ fn fold_kata_hou_kata_suffix(s: &str) -> String {
     }
 }
 
+/// Strip decorative prefix + the same punct/whitespace / kana fold as `normalize_jp`,
+/// but do **not** fold kanji (so typed 方 stays 方; typed ほう stays ほう).
+fn strip_raw_for_kata_ending_check(user_input: &str) -> String {
+    strip_decorative_prefix(user_input)
+        .trim()
+        .chars()
+        .filter(|c| {
+            !c.is_whitespace()
+                && !matches!(
+                    c,
+                    '。' | '、' | '！' | '？' | '.' | ',' | '!' | '?' | '〜' | '～' | '「' | '」'
+                )
+        })
+        .map(|c| {
+            let code = c as u32;
+            if (0x30A1..=0x30F6).contains(&code) {
+                char::from_u32(code - 0x60).unwrap_or(c)
+            } else {
+                c
+            }
+        })
+        .collect::<String>()
+        .to_lowercase()
+}
+
+/// True when raw input (before 方→ほう fold) ends with the accepted 〜方 spellings.
+/// Typed kana ほう is the wrong reading for this grammar and must stay Incorrect.
+pub(super) fn raw_ends_with_kata_方_or_kata(user_input: &str) -> bool {
+    let raw = strip_raw_for_kata_ending_check(user_input);
+    raw.ends_with('方') || raw.ends_with("かた")
+}
+
+/// Typed trailing ほう on a `kata` card (wrong reading; must not typo-AlmostRight vs 方).
+pub(super) fn raw_ends_with_typed_hou(user_input: &str) -> bool {
+    strip_raw_for_kata_ending_check(user_input).ends_with("ほう")
+}
+
+/// Accept trailing かた ↔ 方 on `kata` cards only when the **raw** input ends with
+/// `方` or `かた` (never typed `ほう`, which `normalize_jp` would otherwise equate to 方).
 pub(super) fn try_unit17_kata_hou_kata_correct(
+    user_input: &str,
     norm_in: &str,
     targets: &[String],
     grammar_slug: &str,
 ) -> Option<String> {
     if grammar_slug != "kata" {
+        return None;
+    }
+    if !raw_ends_with_kata_方_or_kata(user_input) {
         return None;
     }
     let s = strip_decorative_prefix(norm_in);
@@ -189,7 +232,9 @@ pub(super) fn try_unit17_kata_hou_kata_correct(
         .cloned()
 }
 
-/// Casual ことも / こともあります is Correct on dictionary ことがある cards (same tense/register).
+/// ことも / こともあります / こともあった / こともありました is Correct on dictionary
+/// ことがある cards (same tense/register). も adds "there are also times when", which
+/// fits this pattern — always Correct, never AlmostRight[synonym].
 /// た-form hosts stay Incorrect via `is_koto_ga_aru_sometimes_structural_error`.
 pub(super) fn try_unit17_koto_mo_correct(
     norm_in: &str,
@@ -2381,6 +2426,9 @@ mod tests {
                 "の書方",
                 "方",
                 "ほうが",
+                // Typed kana ほう is the wrong 〜方 reading (normalize_jp folds 方→ほう).
+                "のかきほう",
+                "の書きほう",
             ] {
                 assert_eq!(
                     grade_answer(
@@ -2394,6 +2442,23 @@ mod tests {
                     ),
                     GradeOutcome::Incorrect
                 );
+            }
+            for (ans, alts, bad) in [
+                (
+                    "作り方",
+                    vec!["つくりかた".into()],
+                    ["つくりほう", "作りほう"],
+                ),
+                ("食べ方", vec!["たべかた".into()], ["たべほう", "食べほう"]),
+                ("行き方", vec!["いきかた".into()], ["いきほう", "行きほう"]),
+            ] {
+                for b in bad {
+                    assert_eq!(
+                        grade_answer(&format!("{prefix}{b}"), ans, &alts, "", "kata", "。", ""),
+                        GradeOutcome::Incorrect,
+                        "typed ほう must be Incorrect for {b}"
+                    );
+                }
             }
             assert_eq!(
                 grade_answer(
@@ -2519,6 +2584,7 @@ mod tests {
                 ),
                 GradeOutcome::Incorrect
             );
+            // こともある / こともあります is Correct (も = "also times when"; never AlmostRight[synonym]).
             assert!(matches!(
                 grade_answer(
                     &format!("{prefix}こともあります"),
@@ -2533,7 +2599,56 @@ mod tests {
             ));
             assert!(matches!(
                 grade_answer(
+                    &format!("{prefix}こともある"),
+                    "ことがある",
+                    &["ことがあります".into()],
+                    "",
+                    "koto-ga-aru-sometimes",
+                    "。",
+                    "[たまに|たまに][終電|しゅうでん]を[逃|のが]す",
+                ),
+                GradeOutcome::Correct { .. }
+            ));
+            // Past こともあった / こともありました against past cards.
+            assert!(matches!(
+                grade_answer(
+                    &format!("{prefix}こともあった"),
+                    "ことがあった",
+                    &["ことがありました".into()],
+                    "",
+                    "koto-ga-aru-sometimes",
+                    "。",
+                    "[昔|むかし]はよく[迷子|まいご]になる",
+                ),
+                GradeOutcome::Correct { .. }
+            ));
+            assert!(matches!(
+                grade_answer(
+                    &format!("{prefix}こともありました"),
+                    "ことがあった",
+                    &["ことがありました".into()],
+                    "",
+                    "koto-ga-aru-sometimes",
+                    "。",
+                    "[昔|むかし]はよく[迷子|まいご]になる",
+                ),
+                GradeOutcome::Correct { .. }
+            ));
+            assert!(matches!(
+                grade_answer(
                     &format!("{prefix}の書きかた"),
+                    "の書き方",
+                    &["のかきかた".into()],
+                    "",
+                    "kata",
+                    "を[教|おし]えてください。",
+                    "この[漢字|かんじ]",
+                ),
+                GradeOutcome::Correct { .. }
+            ));
+            assert!(matches!(
+                grade_answer(
+                    &format!("{prefix}のかきかた"),
                     "の書き方",
                     &["のかきかた".into()],
                     "",

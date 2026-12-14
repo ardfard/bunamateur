@@ -63,7 +63,7 @@
       "example_en": "Are there times when you oversleep and are late?"
     }
   ],
-  "register_context": "〜ことがあります / ことがありました is neutral-polite; 〜ことがある / ことがあった is plain. Casual conversation often drops が: たまに[遅刻|ちこく]することあるよ / [昼|ひる]ご[飯|はん][食|た]べないことある？ Notice that 〜ことがある is softer and more objective than simply saying [時々|ときどき]〜します, highlighting that situations vary.",
+  "register_context": "〜ことがあります / ことがありました is neutral-polite; 〜ことがある / ことがあった is plain. Casual conversation often drops が: たまに[遅刻|ちこく]することあるよ / [昼|ひる]ご[飯|はん][食|た]べないことある？ Notice that 〜ことがある is softer and more objective than simply saying [時々|ときどき]〜します, highlighting that situations vary. も can replace が: こともある / こともあります (past: こともあった / こともありました) adds the sense \"there are also times when\".",
   "mistakes": [
     {
       "wrong_ruby": "[時々|ときどき][会社|かいしゃ]に[遅刻|ちこく]したことがあります。",
