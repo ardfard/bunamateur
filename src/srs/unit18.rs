@@ -680,7 +680,9 @@ fn wrong_causative_passive_forms(base: &str, tail: &str, long: bool) -> Vec<Stri
         }
     } else {
         // `base` already ends in a-row (飲ま / 書か): taught ×飲まさせられた, ×書かせれた, …
+        // ×書かさせる (causative shape without passive) on short CP cards.
         push_unique(&mut forms, format!("{base}させられ{tail}"));
+        push_unique(&mut forms, format!("{base}させ{tail}"));
         push_unique(&mut forms, format!("{base}せれ{tail}"));
         push_unique(&mut forms, format!("{base}れ{tail}"));
         push_unique(&mut forms, format!("{base}せ{tail}"));
@@ -1229,6 +1231,7 @@ mod tests {
             ("書かされる", "書かれる"),
             ("書かされる", "書かさせられる"),
             ("書かされる", "書かせれる"),
+            ("書かされる", "書かさせる"),
             ("食べさせられる", "食べさせれる"),
             ("食べさせる", "食べらせる"),
             ("食べさせる", "食べせる"),

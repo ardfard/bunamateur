@@ -12631,6 +12631,26 @@ fn match_causative_surface_fallback(tokens: &[AnalyzedToken], plain_text: &str) 
 /// Lexical a-stems that take ordinary される / せられる (知らせる / 合わせる / す-verb passive…),
 /// not productive causative-passive.
 fn is_causative_passive_lexical_a_stem(before: &str) -> bool {
+    // No productive godan a-stem ends in だ / や / は (冷やされた / やせられ / …).
+    if before.ends_with('だ') || before.ends_with('や') || before.ends_with('は') {
+        return true;
+    }
+    // Particle + される (準備がされて / 電話はされ) — except real ぐ-verb a-stems.
+    if before.ends_with('が') {
+        const GU_A: &[&str] = &[
+            "急が",
+            "泳が",
+            "脱が",
+            "騒が",
+            "稼が",
+            "いそが",
+            "およが",
+            "ぬが",
+            "さわが",
+            "かせが",
+        ];
+        return !GU_A.iter().any(|s| before.ends_with(s));
+    }
     [
         "済ま", "すま", "任せ", "まか", "任", "話", "はな", "出", "渡", "わた", "知ら", "しら",
         "合わ", "あわ", "励ま", "だま", "悩ま", "動か", "驚か",
@@ -12816,12 +12836,14 @@ fn match_sasete_kudasai(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<S
             continue;
         }
         // Lexical せる te hosts: before ends just before せて, so check a-stems too.
+        // やすませてください ends with すま but is 休む causative, not 済ます.
         if [
             "見せ", "着せ", "乗せ", "任せ", "混ぜ", "寄せ", "知ら", "しら", "合わ", "あわ", "済ま",
             "すま", "まか",
         ]
         .iter()
         .any(|s| before.ends_with(s))
+            && !before.ends_with("やすま")
         {
             continue;
         }
@@ -12901,10 +12923,17 @@ fn match_meireikei(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<String
         "急げ",
         "いそげ",
         "言え",
-        "いえ",
+        // kana いえ is polite "no" / 家 — keep kanji 言え only
         "黙れ",
         "だまれ",
         "やれ",
+        "出せ",
+        "返せ",
+        "取れ",
+        "使え",
+        "持て",
+        "話せ",
+        "作れ",
     ];
     for imp in GODAN_E {
         if let Some(at) = find_substring(plain_text, imp)
@@ -13026,13 +13055,24 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
         return true;
     }
     // Pattern ろ (食べろ / やめろ / 開けろ): host may be kanji + stem kana or multi-mora
-    // kana; right boundary already constrains false hits (ところ / 後ろ stay clean).
-    // Reject いろいろ (…ろ + いろ) and similar reduplication.
+    // kana. Reject いろいろ (…ろ + いろ); むしろ/うしろ (む/う + しろ); bare いろ/きいろ.
     if matches!(kind, MeireiKind::Ro) {
-        return !before.ends_with('ろ');
+        if before.ends_with('ろ') {
+            return false;
+        }
+        if form == "しろ" {
+            return !before.ends_with('う') && !before.ends_with('む');
+        }
+        if form == "いろ" {
+            return before.ends_with('て') || before.ends_with('で') || before.ends_with('に');
+        }
+        return true;
     }
     // しろ after noun (勉強しろ) / adverb (早くしろ): allow kanji or i-row before し.
     if form == "しろ" || form == "せよ" {
+        if before.ends_with('う') || before.ends_with('む') {
+            return false;
+        }
         return at == 0
             || before.chars().next_back().is_some_and(|c| {
                 is_kanji(c)
@@ -13044,8 +13084,8 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
                     || (!is_kana(c) && !is_kanji(c))
             });
     }
-    // て/で + くれ (待ってくれ / やめてくれ)
-    if form == "くれ" {
+    // て/で + くれ (待ってくれ / やめてくれ); て + こい (出てこい)
+    if form == "くれ" || form == "こい" || form == "来い" {
         return at == 0
             || before.ends_with('て')
             || before.ends_with('で')
@@ -13098,6 +13138,17 @@ fn na_prohibition_boundary_ok(plain_text: &str, at: usize, form: &str) -> bool {
     // 寒くなって / 暖かくなって: adverbial く + なって (なる), not dict+な.
     if form == "くな" && after.starts_with("って") {
         return false;
+    }
+    // どうなって / そうなって / こうなって; だろうな / でしょうな
+    if form == "うな" {
+        if before.ends_with("だろ") || before.ends_with("でしょ") {
+            return false;
+        }
+        if after.starts_with("って")
+            && (before.ends_with('ど') || before.ends_with('そ') || before.ends_with('こ'))
+        {
+            return false;
+        }
     }
     let after_ok = after.is_empty()
         || after.starts_with('」')
@@ -13165,14 +13216,18 @@ fn match_nasai(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         if !ok_prev {
             continue;
         }
-        // Right boundary: end / punct / ね / よ
+        // Right boundary: end / punct / ね / よ / quoted と・って / ？
         let after_ok = after.is_empty()
             || after.starts_with('。')
             || after.starts_with('！')
             || after.starts_with('!')
+            || after.starts_with('？')
+            || after.starts_with('?')
             || after.starts_with('」')
             || after.starts_with('ね')
             || after.starts_with('よ')
+            || after.starts_with('と')
+            || after.starts_with("って")
             || after.starts_with('、');
         if after_ok {
             return Some("〈nasai〉".into());
@@ -29364,10 +29419,23 @@ mod tests {
             "予定を合わせられない。",
             "時間を合わせられますか。",
             "😀予定を合わせられない。",
+            // r4917147033
+            "なかなかやせられない。",
+            "やせられません。",
+            "準備がされています。",
+            "発表がされました。",
+            "電話はされましたか。",
+            "冷やされた。",
+            "🌸なかなかやせられない。",
+            "😀準備がされています。",
         ];
         for text in cp_misses {
             miss("causative-passive", text);
             gate_miss("〈causative-passive〉", text);
+        }
+        for text in ["急がされた。", "泳がせられた。", "🌸急がされた。"] {
+            hit("causative-passive", text);
+            gate_hit("〈causative-passive〉", text);
         }
 
         let sk_hits = [
@@ -29382,6 +29450,10 @@ mod tests {
             "終わらせてください。",
             "使わせてください。",
             "聞かせてください。",
+            // r4917147047 kana 休ませて
+            "やすませてください。",
+            "🌸やすませてください。",
+            "😀やすませてください。",
         ];
         for text in sk_hits {
             hit("sasete-kudasai", text);
@@ -29455,6 +29527,23 @@ mod tests {
             "行けよ。",
             "見ろよ。",
             "待て、シューズを履け。",
+            "言うな！",
+            "そんなことを言うなって言われた。",
+            "なんとかしろ！",
+            "ゆっくりしろ！",
+            "ここにいろ！",
+            "じっとしていろ！",
+            // r4917147053
+            "金を出せ！",
+            "返せ！",
+            "使え！",
+            "取れ！",
+            "持て！",
+            "出てこい！",
+            "ついてこい！",
+            "連れてこい！",
+            "🌸金を出せ！",
+            "😀出てこい！",
         ];
         for text in mei_hits {
             hit("meireikei", text);
@@ -29500,6 +29589,25 @@ mod tests {
             "だろう。",
             "いいな。",
             "行きたいな。",
+            // r4917146981 / r4917146995 / r4917147009
+            "どうなっていますか。",
+            "これからどうなっていくのだろう。",
+            "そうなって困った。",
+            "こうなってしまった。",
+            "明日は雨だろうな。",
+            "彼は来るだろうなと思った。",
+            "いえ、違います。",
+            "いえ、けっこうです。",
+            "「いえ、大丈夫です。」",
+            "いえと学校。",
+            "むしろ、こちらのほうがいいです。",
+            "うしろと前を見てください。",
+            "車のうしろ、危ないよ。",
+            "このいろ、かわいいね。",
+            "きいろと赤。",
+            "🌸どうなっていますか。",
+            "😀いえ、違います。",
+            "🌸むしろ、こちらのほうがいいです。",
         ];
         for text in mei_misses {
             miss("meireikei", text);
@@ -29528,6 +29636,12 @@ mod tests {
             "食べなさいね。",
             "🌸歯を磨きなさい。",
             "😀走りなさい。",
+            // r4917147020 quoted なさい
+            "早く寝なさいと言われた。",
+            "母に勉強しなさいと言われました。",
+            "早く起きなさいって言われた。",
+            "🌸早く寝なさいと言われた。",
+            "😀母に勉強しなさいと言われました。",
         ];
         for text in nasai_hits {
             hit("nasai", text);
