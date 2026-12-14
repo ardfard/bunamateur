@@ -1,6 +1,6 @@
 {
   "meaning": "謙譲語 · humble speech (lower yourself)",
-  "gist": "**[謙譲語|けんじょうご]** lowers **your** action toward the other person. Special verbs: [参|まい]る ([行|い]く/[来|く]る), [申|もう]す/[申|もう]し[上|あ]げる ([言|い]う), [頂|いただ]く (もらう/[食|た]べる), [拝|はい][見|けん]する ([見|み]る), [致|いた]す (する), [伺|うかが]う ([聞|き]く/[訪|おとず]れる), おる (いる), [存|ぞん]じる ([知|し]る), お[目|め]にかかる ([会|あ]う), [差|さ]し[上|あ]げる (あげる). Productive patterns: お+stem+する/いたす and ご+noun+する — only when the action affects or benefits the other person.",
+  "gist": "**[謙譲語|けんじょうご]** lowers **your** action toward the other person. Special verbs: [参|まい]る ([行|い]く/[来|く]る), [申|もう]す/[申|もう]し[上|あ]げる ([言|い]う), [頂|いただ]く (もらう/[食|た]べる), [拝|はい][見|けん]する ([見|み]る), [致|いた]す (する), [伺|うかが]う ([聞|き]く/[訪|たず]ねる), おる (いる), [存|ぞん]じる ([知|し]る), お[目|め]にかかる ([会|あ]う), [差|さ]し[上|あ]げる (あげる). Productive patterns: お+stem+する/いたす and ご+noun+する — only when the action affects or benefits the other person.",
   "formation": {
     "columns": [
       "Pattern",
@@ -30,13 +30,13 @@
       ],
       [
         "Self-introduction",
-        "〜と申す (もうす)",
+        "〜と申します",
         "[田中|たなか]と[申|もう]します"
       ]
     ],
     "note": "Humble forms describe **your** (or your in-group's) action toward a higher person — never the other person's action: ×[先生|せんせい]が[参|まい]ります, ×[私|わたし]がいらっしゃいます, ×[社長|しゃちょう]がお[待|ま]ちします. Use お〜する only when the action benefits or involves the other; reading alone for yourself is not お[読|よ]みします. (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
   },
-  "explanation": "**[謙譲語|けんじょうご]** lowers **your** action in relation to the listener or a respected third person (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]).\n\n1. **Special verbs**: [参|まい]る, [申|もう]す / [申|もう]し[上|あ]げる, [頂|いただ]く, [拝|はい][見|けん]する, [致|いた]す, [伺|うかが]う, おる, [存|ぞん]じる / [存|ぞん]じております, お[目|め]にかかる, [差|さ]し[上|あ]げる.\n2. **お+stem+する / いたす**: お[待|ま]ちします, お[送|おく]りいたします — the stem action must affect or benefit the other person.\n3. **ご+noun+する**: ご[案内|あんない]します, ご[連絡|れんらく]します.\n4. **Email / shop register**: 〜と[申|もう]します; お[送|おく]りいたします; よろしくお[願|ねが]いいたします.\n\n**Direction**: [尊敬語|そんけいご] raises **their** action; [謙譲語|けんじょうご] lowers **yours**. Mixing them is a direction error.\n\nWhat it is **not**: using humble verbs for the teacher's actions; てください as a full substitute for business humble closings; stacking the wrong direction (×[お客様|おきゃくさま]が[拝|はい][見|けん]してください).",
+  "explanation": "**[謙譲語|けんじょうご]** lowers **your** action in relation to the listener or a respected third person (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]).\n\n1. **Special verbs**: [参|まい]る, [申|もう]す / [申|もう]し[上|あ]げる, [頂|いただ]く, [拝|はい][見|けん]する, [致|いた]す, [伺|うかが]う, おる, [存|ぞん]じる / [存|ぞん]じております, お[目|め]にかかる, [差|さ]し[上|あ]げる.\n2. **お+stem+する / いたす**: お[待|ま]ちします, お[送|おく]りいたします — the stem action must affect or benefit the other person.\n3. **ご+noun+する**: ご[案内|あんない]します, ご[連絡|れんらく]します.\n4. **Email / shop register**: 〜と[申|もう]します; お[送|おく]りいたします; よろしくお[願|ねが]いいたします.\n\n**Direction**: [尊敬語|そんけいご] raises **their** action; [謙譲語|けんじょうご] lowers **yours**. Mixing them is a direction error.\n\nWhat it is **not**: using humble verbs for the teacher's actions; てください as a full substitute for business humble closings; stacking the wrong direction (×お[客|きゃく][様|さま]が[拝|はい][見|けん]してください).",
   "senses": [
     {
       "label": "Special verbs (speaker)",
@@ -75,7 +75,7 @@
       "example_en": "I will deliver it (to you)."
     }
   ],
-  "register_context": "Business email and shop/service speech: いつもお[世話|せわ]になっております, 〜と[申|もう]します, お[送|おく]りいたします, よろしくお[願|ねが]いいたします. Front-desk and email writers lower their own actions toward customers. Do not put humble verbs on the customer's or teacher's actions — that is the wrong direction.",
+  "register_context": "Business email and shop/service speech: いつもお[世|せ][話|わ]になっております, 〜と[申|もう]します, お[送|おく]りいたします, よろしくお[願|ねが]いいたします. Front-desk and email writers lower their own actions toward customers. Do not put humble verbs on the customer's or teacher's actions — that is the wrong direction.",
   "mistakes": [
     {
       "wrong_ruby": "[先生|せんせい]が[参|まい]ります。",
@@ -93,7 +93,7 @@
       "why": "お待ちします is humble (I wait). For the president waiting, use honorific お待ちになる."
     },
     {
-      "wrong_ruby": "[お客様|おきゃくさま]が[拝|はい][見|けん]してください。",
+      "wrong_ruby": "お[客|きゃく][様|さま]が[拝|はい][見|けん]してください。",
       "right_ruby": "ご[覧|らん]ください。",
       "why": "拝見する is humble \"I look.\" Asking a customer to look uses honorific ご覧ください."
     },
@@ -120,8 +120,8 @@
     },
     {
       "other_slug": "te-kudasai",
-      "label": "ご確認ください vs 確認してください",
-      "summary": "ご確認ください is a formal honorific request to the other. 確認してください is everyday てください.",
+      "label": "ご確認ください (honorific request in emails) vs 確認してください",
+      "summary": "ご確認ください is an honorific request often seen in emails (not humble 謙譲語). 確認してください is everyday てください.",
       "ex_a_ruby": "ご[確認|かくにん]ください。",
       "ex_a_en": "Please confirm. (formal / email)",
       "ex_b_ruby": "[確認|かくにん]してください。",
@@ -133,7 +133,7 @@
       "summary": "いただく is humble もらう (and meal greeting). ていただけませんか is the soft polite request chunk built on that humble verb.",
       "ex_a_ruby": "[名刺|めいし]を[頂|いただ]きました。",
       "ex_a_en": "I received a business card. (humble)",
-      "ex_b_ruby": "[名前|なまえ]を[書|か]いて[頂|いただ]けませんか。",
+      "ex_b_ruby": "[名前|なまえ]を[書|か]いていただけませんか。",
       "ex_b_en": "Could you write your name for me?"
     }
   ],
@@ -187,7 +187,7 @@
     },
     {
       "speaker": "客",
-      "ruby": "[佐藤|さとう]さん、[見積|みつも]もりを[見|み]たいのですが。",
+      "ruby": "[佐藤|さとう]さん、[見|み][積|つ]もりを[見|み]たいのですが。",
       "english": "Sato-san, I'd like to see the estimate."
     },
     {
@@ -225,7 +225,7 @@
         "make the teacher come"
       ],
       "answer_idx": 1,
-      "why": "伺う is humble 聞く / 訪れる for the speaker's action."
+      "why": "伺う is humble 聞く / 訪ねる for the speaker's action."
     },
     {
       "prompt": "お[送|おく]りいたします means:",
@@ -251,11 +251,11 @@
       "prompt": "Email closing — I will send the file:",
       "options": [
         "ファイルをお送りいたします",
-        "ファイルがいらっしゃいます",
-        "ファイルを召し上がります"
+        "ファイルをお送りになります",
+        "ファイルを送ってください"
       ],
       "answer_idx": 0,
-      "why": "お送りいたします is the humble \"I will send\" pattern for email."
+      "why": "お送りいたします is the humble \"I will send\" pattern for email. ×お送りになります is wrong-direction honorific; 送ってください is a plain request to the other."
     }
   ],
   "related": {
@@ -267,5 +267,5 @@
     ],
     "next": []
   },
-  "lesson_version": 1
+  "lesson_version": 2
 }

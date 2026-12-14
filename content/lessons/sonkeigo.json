@@ -1,6 +1,6 @@
 {
   "meaning": "尊敬語 · honorific speech (raise the other)",
-  "gist": "**[尊敬語|そんけいご]** raises the **other** person's action — never your own. Special verbs replace everyday ones: [行|い]く/[来|く]る/[居|い]る → いらっしゃる; [言|い]う → おっしゃる; [食|た]べる/[飲|の]む → [召|め]し[上|あ]がる; [見|み]る → ご[覧|らん]になる; する → なさる; くれる → くださる. Productive patterns: お+stem+になる / ご+Sino-Japanese+になる, and shop requests お〜ください / ご〜ください. Light honorific られる ([帰|かえ]られる) is softer than these forms.",
+  "gist": "**[尊敬語|そんけいご]** raises the **other** person's action — never your own. Special verbs replace everyday ones: [行|い]く/[来|く]る/いる → いらっしゃる; [言|い]う → おっしゃる; [食|た]べる/[飲|の]む → [召|め]し[上|あ]がる; [見|み]る → ご[覧|らん]になる; する → なさる; くれる → くださる. Productive patterns: お+stem+になる / ご+Sino-Japanese+になる, and shop requests お〜ください / ご〜ください. Light honorific られる ([帰|かえ]られる) is softer than these forms.",
   "formation": {
     "columns": [
       "Pattern",
@@ -11,7 +11,7 @@
       [
         "Special verbs",
         "replace everyday verb",
-        "[行|い]く/[来|く]る/[居|い]る → いらっしゃる / [言|い]う → おっしゃる / [食|た]べる → [召|め]し[上|あ]がる"
+        "[行|い]く/[来|く]る/いる → いらっしゃる / [言|い]う → おっしゃる / [食|た]べる → [召|め]し[上|あ]がる"
       ],
       [
         "ます forms (irregular)",
@@ -41,7 +41,7 @@
     ],
     "note": "ます forms of いらっしゃる/おっしゃる/なさる/くださる are いらっしゃいます, おっしゃいます, なさいます, くださいます — never ×いらっしゃります / ×おっしゃります / ×なさります / ×くださります. Do not build お〜になる from special-verb stems: ×お[見|み]になる, ×お[来|き]になる, ×お[行|い]きになる (use ご[覧|らん]になる / いらっしゃる). (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
   },
-  "explanation": "**[尊敬語|そんけいご]** raises the **other** person's action (customer, teacher, boss) — not yours. Core toolkit (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]):\n\n1. **Special verbs**: いらっしゃる ([行|い]く/[来|く]る/[居|い]る), おっしゃる ([言|い]う), [召|め]し[上|あ]がる ([食|た]べる/[飲|の]む), ご[覧|らん]になる ([見|み]る), なさる (する), くださる (くれる), ご[存|ぞん]じだ ([知|し]っている), お[休|やす]みになる ([寝|ね]る).\n2. **Irregular ます**: いらっしゃいます, おっしゃいます, なさいます, くださいます.\n3. **お+stem+になる** / **ご+Sino-Japanese+になる**: お[読|よ]みになる, ご[利用|りよう]になる.\n4. **お/ご〜ください**: common in shops and announcements (お[待|ま]ちください, ご[利用|りよう]ください).\n5. **Light honorific られる**: [帰|かえ]られる is respectful but lower than お〜になる / special verbs — see contrast-rareru.\n\n**Naturalness notes** (not formation errors): お[食|た]べになる is understood but [召|め]し[上|あ]がる is preferred; お[召|め]し[上|あ]がりになる is widely accepted.\n\nWhat it is **not**: [謙譲語|けんじょうご] (lower **your** action — kenjougo); plain てください toward a superior when a higher form is expected; stacking honorifics into ×おっしゃられる.",
+  "explanation": "**[尊敬語|そんけいご]** raises the **other** person's action (customer, teacher, boss) — not yours. Core toolkit (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]):\n\n1. **Special verbs**: いらっしゃる ([行|い]く/[来|く]る/いる), おっしゃる ([言|い]う), [召|め]し[上|あ]がる ([食|た]べる/[飲|の]む), ご[覧|らん]になる ([見|み]る), なさる (する), くださる (くれる), ご[存|ぞん]じだ ([知|し]っている), お[休|やす]みになる ([寝|ね]る).\n2. **Irregular ます**: いらっしゃいます, おっしゃいます, なさいます, くださいます.\n3. **お+stem+になる** / **ご+Sino-Japanese+になる**: お[読|よ]みになる, ご[利用|りよう]になる.\n4. **お/ご〜ください**: common in shops and announcements (お[待|ま]ちください, ご[利用|りよう]ください).\n5. **Light honorific られる**: [帰|かえ]られる is respectful but lower than お〜になる / special verbs — see contrast-rareru.\n\n**Naturalness notes** (not formation errors): お[食|た]べになる is understood but [召|め]し[上|あ]がる is preferred; お[召|め]し[上|あ]がりになる is widely accepted.\n\nWhat it is **not**: [謙譲語|けんじょうご] (lower **your** action — kenjougo); plain てください toward a superior when a higher form is expected; stacking honorifics into ×おっしゃられる.",
   "senses": [
     {
       "label": "Special verbs",
@@ -58,8 +58,8 @@
     {
       "label": "ご+noun+になる",
       "body": "Honorific with Sino-Japanese verbal nouns.",
-      "example_ruby": "[お客様|おきゃくさま]がご[利用|りよう]になります。",
-      "example_en": "Customers use (this service)."
+      "example_ruby": "[先生|せんせい]はよくこの[図書館|としょかん]をご[利用|りよう]になります。",
+      "example_en": "The teacher often uses this library. (honorific)"
     },
     {
       "label": "お/ご〜ください",
@@ -157,13 +157,13 @@
       "summary": "お食べになる is understood but less natural than 召し上がる. Prefer the special verb for eat/drink.",
       "ex_a_ruby": "[召|め]し[上|あ]がってください。",
       "ex_a_en": "Please help yourself / please eat. (preferred)",
-      "ex_b_ruby": "お[食|た]べになってください。",
-      "ex_b_en": "Please eat. (understood; less natural than 召し上がる)"
+      "ex_b_ruby": "お[食|た]べになりますか。",
+      "ex_b_en": "Will you eat? (understood; less natural than 召し上がる)"
     },
     {
       "other_slug": null,
       "label": "お召し上がりになる (accepted)",
-      "summary": "お召し上がりになる stacks honorific pieces but is widely accepted in careful speech — treat as OK, not a formation error.",
+      "summary": "お召し上がりになる stacks honorific pieces but is widely used in careful speech.",
       "ex_a_ruby": "[召|め]し[上|あ]がりますか。",
       "ex_a_en": "Would you like something to eat? (召し上がる)",
       "ex_b_ruby": "お[召|め]し[上|あ]がりになりますか。",
@@ -202,12 +202,12 @@
       "note": "くださる · くれる"
     },
     {
-      "ruby": "お[名前|なまえ]をご[存|ぞん]じですか。",
-      "english": "Do you know the name?",
+      "ruby": "あの[方|かた]のお[名前|なまえ]をご[存|ぞん]じですか。",
+      "english": "Do you know that person's name?",
       "note": "ご存じだ · 知っている"
     },
     {
-      "ruby": "[お客様|おきゃくさま]、[少|すこ]しお[待|ま]ちください。",
+      "ruby": "お[客|きゃく][様|さま]、[少|すこ]しお[待|ま]ちください。",
       "english": "Please wait a moment, sir/madam.",
       "note": "お〜ください · shop"
     }
@@ -215,18 +215,23 @@
   "dialogue": [
     {
       "speaker": "店員",
-      "ruby": "いらっしゃいませ。コーヒーはいかがですか。",
-      "english": "Welcome. How about some coffee?"
+      "ruby": "いらっしゃいませ。[何|なに]を[召|め]し[上|あ]がりますか。",
+      "english": "Welcome. What would you like to have?"
     },
     {
       "speaker": "客",
-      "ruby": "はい、コーヒーをお[願|ねが]いします。",
-      "english": "Yes, coffee please."
+      "ruby": "コーヒーをお[願|ねが]いします。",
+      "english": "Coffee, please."
     },
     {
       "speaker": "店員",
-      "ruby": "[少|すこ]しお[待|ま]ちください。ホットのコーヒーを[召|め]し[上|あ]がってください。",
-      "english": "Please wait a moment. Please enjoy the hot coffee."
+      "ruby": "かしこまりました。[少々|しょうしょう]お[待|ま]ちください。",
+      "english": "Certainly. Please wait a moment."
+    },
+    {
+      "speaker": "店員",
+      "ruby": "どうぞ[召|め]し[上|あ]がってください。",
+      "english": "Please enjoy / please help yourself."
     },
     {
       "speaker": "客",
@@ -236,7 +241,7 @@
     {
       "speaker": "店員",
       "ruby": "どうぞごゆっくり。",
-      "english": "Please take your time / enjoy."
+      "english": "Please take your time."
     }
   ],
   "checks": [
@@ -253,11 +258,11 @@
     {
       "prompt": "ます form of おっしゃる:",
       "options": [
+        "おっしゃいます",
         "おっしゃります",
-        "おっしゃます",
-        "おっしゃいます"
+        "おっしゃます"
       ],
-      "answer_idx": 2,
+      "answer_idx": 0,
       "why": "おっしゃいます is the ます form. ×おっしゃります is ungrammatical."
     },
     {
@@ -274,10 +279,10 @@
       "prompt": "[見|み]る → honorific:",
       "options": [
         "お見になる",
-        "ご覧する",
-        "ご覧になる"
+        "ご覧になる",
+        "ご覧する"
       ],
-      "answer_idx": 2,
+      "answer_idx": 1,
       "why": "見る → ご覧になる. ×お見になる and ×ご覧する are wrong patterns."
     },
     {
@@ -302,5 +307,5 @@
       "contrast-rareru"
     ]
   },
-  "lesson_version": 1
+  "lesson_version": 2
 }

@@ -1092,8 +1092,8 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         title: "店内放送 (Shop announcement)",
         jlpt_level: "N4",
         topic: "Shopping & Politeness",
-        content_ruby: "いらっしゃいませ。[本日|ほんじつ]はご[来店|らいてん]いただき、ありがとうございます。[少々|しょうしょう]お[待|ま]ちください。[二番|にばん]のレジへどうぞ。こちらのクーポンをご[利用|りよう]ください。ご[質問|しつもん]がございましたら、スタッフまでお[声|こえ]をおかけください。",
-        english: "Welcome. Thank you for visiting our store today (ご来店 = coming to the shop). Please wait a moment. Please go to register number two. Please use this coupon. If you have any questions, please call a staff member.",
+        content_ruby: "いらっしゃいませ。[本日|ほんじつ]はご[来店|らいてん]いただき、ありがとうございます。ただいまレジが[混|こ]んでおります。[少々|しょうしょう]お[待|ま]ちください。[二番|にばん]レジもご[利用|りよう]ください。お[会計|かいけい]のときに、こちらのクーポンをご[利用|りよう]ください。ご[質問|しつもん]がございましたら、お[近|ちか]くのスタッフにお[声|こえ]をおかけください。",
+        english: "Welcome. Thank you for visiting our store today (ご来店 = coming to the shop). The registers are busy right now. Please wait a moment. Register 2 is also available. Please use this coupon when you pay. If you have any questions, please call a nearby staff member (お声をおかけください).",
     },
     SeedPassage {
         title: "ビジネスメール (A polite business email)",
