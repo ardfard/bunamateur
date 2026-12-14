@@ -13031,19 +13031,41 @@ fn find_substring(plain_text: &str, form: &str) -> Option<usize> {
         .map(|(i, _)| i)
 }
 
-/// Concessive pair `〜にしろ〜にしろ` with no sentence break between the two.
-/// Keeps single commands like `部屋をきれいにしろ！` / `静かにしろ。`.
-fn is_concessive_ni_shiro_pair(before: &str) -> bool {
-    let Some(idx) = before.rfind("にしろ") else {
-        return false;
+/// True when `between` has no sentence-level break (optional `、` is allowed).
+fn concessive_pair_between_ok(between: &str) -> bool {
+    !between
+        .chars()
+        .any(|c| matches!(c, '。' | '！' | '!' | '？' | '?' | '」' | '』' | '\n'))
+}
+
+/// Concessive pair `〜にしろ〜にしろ` / `〜にせよ〜にせよ` (either half).
+/// Optional `、` and light material between markers; keeps real imperatives like
+/// `部屋をきれいにしろ！` / `静かにしろ、と言った` / `早くしろ。`.
+fn is_concessive_ni_shiro_or_seyo_pair(plain_text: &str, at: usize, form: &str) -> bool {
+    let marker = match form {
+        "しろ" => "にしろ",
+        "せよ" => "にせよ",
+        _ => return false,
     };
-    let between = &before[idx + "にしろ".len()..];
-    !between.chars().any(|c| {
-        matches!(
-            c,
-            '。' | '！' | '!' | '？' | '?' | '、' | '」' | '』' | '\n'
-        )
-    })
+    if !plain_text[..at].ends_with('に') {
+        return false;
+    }
+    let marker_at = at - 'に'.len_utf8();
+    let before = &plain_text[..marker_at];
+    if let Some(idx) = before.rfind(marker) {
+        let between = &before[idx + marker.len()..];
+        if concessive_pair_between_ok(between) {
+            return true;
+        }
+    }
+    let after_form = &plain_text[at + form.len()..];
+    if let Some(rel) = after_form.find(marker) {
+        let between = &after_form[..rel];
+        if concessive_pair_between_ok(between) {
+            return true;
+        }
+    }
+    false
 }
 
 fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKind) -> bool {
@@ -13118,8 +13140,8 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
             {
                 return false;
             }
-            // Concessive 〜にしろ〜にしろ (男にしろ女にしろ); keep きれいにしろ / 静かにしろ.
-            if is_concessive_ni_shiro_pair(before) {
+            // Concessive 〜にしろ〜にしろ (either half; with/without 、).
+            if is_concessive_ni_shiro_or_seyo_pair(plain_text, at, form) {
                 return false;
             }
             // Reject bare しろとくろ (no kana/kanji before); keep 勉強しろと…
@@ -13154,8 +13176,8 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
         {
             return false;
         }
-        // Concessive 〜にしろ〜にしろ (男にしろ女にしろ); keep きれいにしろ / 静かにしろ.
-        if form == "しろ" && is_concessive_ni_shiro_pair(before) {
+        // Concessive 〜にしろ〜にしろ / 〜にせよ〜にせよ (either half; with/without 、).
+        if is_concessive_ni_shiro_or_seyo_pair(plain_text, at, form) {
             return false;
         }
         // Reject bare しろとくろ (no kana/kanji before); keep 勉強しろと先生に…
@@ -13560,6 +13582,9 @@ const O_VERB_STEMS: &[&str] = &[
     "みえ",
     "電話",
     "でんわ",
+    // Closed list: kana とおり contains particle-looking と, so open-stem scan rejects it.
+    "通り",
+    "とおり",
 ];
 
 /// Nouns rejected as お〜になる / お〜する hosts (fixed phrases / non-verb stems).
@@ -13595,7 +13620,7 @@ const O_NARU_REJECT_STEMS: &[&str] = &[
     "すし",
     "寿司",
     "鮨",
-    // Keep 通り/とおり out — お通りください is real keigo (Ardin 4919839037).
+    // Keep 通り/とおり out of rejects — お通り/おとおりください is real keigo.
     "におい",
     "匂い",
     "友だち",
@@ -13603,6 +13628,15 @@ const O_NARU_REJECT_STEMS: &[&str] = &[
     "昼休み",
     "ひるやすみ",
     "喋り",
+    // Everyday お＋noun false hits (Unit 18 reader leftovers)
+    "つり",
+    "釣り",
+    "しぼり",
+    "絞り",
+    "しまい",
+    "仕舞い",
+    "まけ",
+    "負け",
 ];
 
 /// Sino-Japanese verbal nouns for ご+N+になる / ご+N+ください / ご+N+する.
@@ -13655,6 +13689,8 @@ const GO_SINO_NOUNS: &[&str] = &[
     "じょうしゃ",
     "質問",
     "しつもん",
+    "安心",
+    "あんしん",
 ];
 
 /// Honorific special-verb family: generate conjugations from stems.
@@ -14362,10 +14398,20 @@ fn kenjougo_mousu_kana_ok(plain_text: &str, at: usize, form: &str) -> bool {
 }
 
 fn kenjougo_mairu_kana_ok(plain_text: &str, at: usize, form: &str) -> bool {
-    if !(form.starts_with("まい") || form.starts_with("まいる")) {
+    if !(form.starts_with("まい") || form.starts_with("まいる") || form.starts_with("参")) {
         return true;
     }
-    // Only kana 参る family needs the boundary (kanji 参り… is fine).
+    let before = &plain_text[..at];
+    // 〜にまいって / 〜に参って ("worn out by…"), not humble go.
+    // Keep 会社にまいります / まいります (masu family) tagged.
+    let te_worn_out = form == "まいって"
+        || form == "参って"
+        || form.starts_with("まいって")
+        || form.starts_with("参って");
+    if te_worn_out && before.ends_with('に') {
+        return false;
+    }
+    // Kanji 参る family otherwise fine.
     if form.starts_with("参") {
         return true;
     }
@@ -14377,13 +14423,13 @@ fn kenjougo_mairu_kana_ok(plain_text: &str, at: usize, form: &str) -> bool {
     }
     if matches!(form, "まいって" | "まいった" | "まいる" | "まいっ") || form == "まい"
     {
-        return kenjougo_left_particle_ok(&plain_text[..at]);
+        return kenjougo_left_particle_ok(before);
     }
     // Other まいり… (まいります already handled): allow without particle edge.
     if form.starts_with("まいり") {
         return true;
     }
-    kenjougo_left_particle_ok(&plain_text[..at])
+    kenjougo_left_particle_ok(before)
 }
 
 fn kenjougo_oru_blocked(plain_text: &str, at: usize, form: &str) -> bool {
@@ -14404,6 +14450,12 @@ fn kenjougo_oru_blocked(plain_text: &str, at: usize, form: &str) -> bool {
     }
     let before = &plain_text[..at];
     if before.ends_with('を') || before.ends_with('が') {
+        return true;
+    }
+    // におう / はおる false hits: kana おって・おった after に/は are lexical verbs,
+    // not humble おる. Keep 父はおりません / 東京に住んでおります.
+    let te_ta_oru = form.starts_with("おって") || form.starts_with("おった");
+    if te_ta_oru && (before.ends_with('に') || before.ends_with('は')) {
         return true;
     }
     // Allow after verb て, verb で-form (んで/いで), に, は, も — not particle で
@@ -14437,7 +14489,17 @@ fn match_kenjougo_o_go_suru(plain_text: &str) -> bool {
                 }
                 if matches!(
                     *stem,
-                    "菓子" | "かし" | "茶" | "ちゃ" | "なか" | "腹" | "はら" | "礼" | "れい"
+                    "菓子"
+                        | "かし"
+                        | "茶"
+                        | "ちゃ"
+                        | "なか"
+                        | "腹"
+                        | "はら"
+                        | "礼"
+                        | "れい"
+                        | "越し"
+                        | "こし"
                 ) {
                     continue;
                 }
@@ -14471,7 +14533,12 @@ fn match_kenjougo_o_go_suru(plain_text: &str) -> bool {
                 }
                 // Lexical お出かけ / お泊まり are not humble お〜する; keep
                 // お出かけになります / お泊まりになります as sonkeigo (Ardin 4919839037).
-                if matches!(stem, "出かけ" | "でかけ" | "泊まり" | "とまり") {
+                // お越しします is a lesson ✗ (not humble お〜する); keep
+                // お越しください / お越しになります as sonkeigo.
+                if matches!(
+                    stem,
+                    "出かけ" | "でかけ" | "泊まり" | "とまり" | "越し" | "こし"
+                ) {
                     continue;
                 }
                 let after_stem = &after_o[byte_idx..];
@@ -30877,11 +30944,15 @@ mod tests {
             "🌸落ち着け！",
             "😀戻れ！",
             "🌸勝て！",
-            // Follow-up: keep adverbial にしろ commands
+            // Follow-up: keep adverbial にしろ commands (not concessive pairs)
             "部屋をきれいにしろ！",
             "静かにしろ。",
+            "静かにしろ、と言った。",
+            "きれいにしろ！",
             "🌸部屋をきれいにしろ！",
             "😀静かにしろ。",
+            "🌸静かにしろ、と言った。",
+            "😀きれいにしろ！",
             // r4917770715 quotative dict+な (verb host only)
             "行くなって言われた。",
             "行くなと言われた。",
@@ -31031,10 +31102,17 @@ mod tests {
             "何にしろ、決めた。",
             "🌸どちらにしろ、行く。",
             "😀どっちにしろ、決めた。",
-            // Follow-up: concessive 〜にしろ〜にしろ (not imperative)
+            // Follow-up / PR #41: concessive 〜にしろ/にせよ pairs (either half; with/without 、)
             "男にしろ女にしろ、同じだ。",
+            "男にしろ、女にしろ、同じだ。",
             "田中にしろ鈴木にしろ、来ない。",
+            "男にせよ女にせよ、同じだ。",
+            "男にせよ、女にせよ、同じだ。",
             "🌸男にしろ女にしろ、同じだ。",
+            "😀男にしろ、女にしろ、同じだ。",
+            "🌸田中にしろ鈴木にしろ、来ない。",
+            "😀男にせよ女にせよ、同じだ。",
+            "🌸男にせよ、女にせよ、同じだ。",
             "😀田中にしろ鈴木にしろ、来ない。",
             // r4917770715 寒くなって / になって (not verb dict+な)
             "寒くなって、風邪をひいた。",
@@ -31269,8 +31347,13 @@ mod tests {
             // Ardin 4919839037
             "どうぞお通りください。",
             "こちらをお通りください。",
+            "おとおりください。",
             "お出かけになります。",
             "お泊まりになりますか。",
+            // ご+noun+ください
+            "ご安心ください。",
+            "ご確認ください。",
+            "ご連絡ください。",
         ];
         for text in son_hits {
             for v in variants(text) {
@@ -31293,6 +31376,8 @@ mod tests {
             // Ardin 4919486739 open-stem false hits (every listed example)
             "思ったとおりになりました。",
             "言ったとおりになった。",
+            "いつもどおり。",
+            "その通り。",
             "お金持ちになる。",
             "お年寄りになる。",
             "お祭りになります。",
@@ -31304,6 +31389,15 @@ mod tests {
             // Ardin 4919839037
             "お友だちになる。",
             "お昼休みになりました。",
+            // Unit 18 reader leftovers — everyday お＋noun
+            "おつりになります。",
+            "千円のおつりになります。",
+            "お釣りになります。",
+            "おつりください。",
+            "おしぼりください。",
+            "おしまいになりました。",
+            "お仕舞いになりました。",
+            "おまけします。",
         ];
         for text in son_misses {
             for v in variants(text) {
@@ -31359,6 +31453,7 @@ mod tests {
             "すぐまいります。",
             "これからまいります。",
             "明日まいります。",
+            "会社にまいります。",
             // Ardin 4919023994 offers / negatives
             "荷物をお持ちしましょうか。",
             "お手伝いしましょうか。",
@@ -31415,6 +31510,20 @@ mod tests {
             "お出かけします。",
             "友達の家にお泊まりした。",
             "お喋りしました。",
+            // Unit 18 reader leftovers
+            "おまけします。",
+            "暑さにまいっています。",
+            "花がにおっている。",
+            "コートをはおって。",
+            "お越しします。",
+            "おつりになります。",
+            "お釣りになります。",
+            "おつりください。",
+            "おしぼりください。",
+            "おしまいになりました。",
+            "お仕舞いになりました。",
+            "いつもどおり。",
+            "その通り。",
         ];
         for text in ken_misses {
             for v in variants(text) {
