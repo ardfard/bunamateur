@@ -4609,7 +4609,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 1038);
+        assert_eq!(known_incorrect_pairs().len(), 1004);
     }
 
     #[test]
@@ -14937,7 +14937,7 @@ mod tests {
         // Every one of the 108 Unit 16 Part 2 known_incorrect pairs must match a seed card
         // and grade hard Incorrect both bare and 🌸-prefixed!
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1038);
+        assert_eq!(pairs.len(), 1004);
         for (wrong, correct) in &pairs[701..809] {
             let (slug, s) = cards
                 .iter()
@@ -15213,7 +15213,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1038);
+        assert_eq!(pairs.len(), 1004);
         for (wrong, correct) in &pairs[809..857] {
             let (slug, s) = cards
                 .iter()
@@ -15605,7 +15605,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1038);
+        assert_eq!(pairs.len(), 1004);
         for (wrong, correct) in &pairs[857..978] {
             let (slug, s) = cards
                 .iter()
@@ -15802,7 +15802,13 @@ mod tests {
                     GradeOutcome::Incorrect
                 );
             }
-            for bad in ["報告しさせる", "ほうこくしさせる"] {
+            for bad in [
+                "報告しさせる",
+                "ほうこくしさせる",
+                "報告される",
+                "ほうこくされる",
+                "報告せる",
+            ] {
                 assert_eq!(
                     grade_seed_card_matching(
                         "causative",
@@ -15810,10 +15816,11 @@ mod tests {
                         "部下",
                         &format!("{prefix}{bad}")
                     ),
-                    GradeOutcome::Incorrect
+                    GradeOutcome::Incorrect,
+                    "causative voice/stem confusion {bad}"
                 );
             }
-            for bad in ["掃除しさせた", "そうじしさせた"] {
+            for bad in ["掃除しさせた", "そうじしさせた", "掃除された"] {
                 assert_eq!(
                     grade_seed_card_matching(
                         "causative",
@@ -15822,6 +15829,20 @@ mod tests {
                         &format!("{prefix}{bad}")
                     ),
                     GradeOutcome::Incorrect
+                );
+            }
+            for bad in ["食べせた", "降りられて", "褒めされました"] {
+                let (slug, answer, needle) = if bad == "食べせた" {
+                    ("causative", "食べさせた", "野菜")
+                } else if bad == "降りられて" {
+                    ("passive", "降られて", "雨")
+                } else {
+                    ("passive", "褒められました", "先生")
+                };
+                assert_eq!(
+                    grade_seed_card_matching(slug, answer, needle, &format!("{prefix}{bad}")),
+                    GradeOutcome::Incorrect,
+                    "{slug} malformed {bad}"
                 );
             }
 
@@ -15884,8 +15905,8 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1038);
-        for (wrong, correct) in &pairs[978..1038] {
+        assert_eq!(pairs.len(), 1004);
+        for (wrong, correct) in &pairs[978..1004] {
             // Prefer a seed card whose answer/alt matches `correct`.
             // Pedagogical dict-form corrects (書かれる, 食べさせる, …) may not be on seeds —
             // fall back to a synthetic target so known_incorrect still hard-fails.

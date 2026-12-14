@@ -226,6 +226,10 @@ fn wrong_passive_forms(p: &Passive<'_>) -> Vec<String> {
             // Extra ら on られ hosts (godan-る passives look like られ): 降らられて / 降ららる
             push_unique(&mut forms, format!("{base}らられ{}", p.tail));
             push_unique(&mut forms, format!("{base}らら{}", p.tail));
+            // Malformed: 褒めされる / 褒めされました
+            push_unique(&mut forms, format!("{base}され{}", p.tail));
+            // Godan-る hosts parse as Rare (降られ…); i-row + られ → 降りられて
+            push_unique(&mut forms, format!("{base}りられ{}", p.tail));
         }
         PassiveKind::Kuru => {
             let head = p.stem.strip_suffix("られ").unwrap_or(p.stem);
@@ -262,6 +266,10 @@ fn wrong_passive_forms(p: &Passive<'_>) -> Vec<String> {
             // Wrong a-row for う-verbs (わ → あ): 言あれる
             if a == 'わ' {
                 push_unique(&mut forms, format!("{pre}あれ{}", p.tail));
+            }
+            // i-row + られ (降りる-shaped): 降りられて for 降られて
+            if let Some(i) = a_row_to_i(a) {
+                push_unique(&mut forms, format!("{pre}{i}られ{}", p.tail));
             }
         }
     }
@@ -364,6 +372,9 @@ fn wrong_causative_forms(p: &Causative<'_>) -> Vec<String> {
             // Extra さ doubling on suru-noun style is covered by しさせ above;
             // also ×させさせる-like noise:
             push_unique(&mut forms, format!("{base}ささせ{}", p.tail));
+            // Voice confusion / truncated stems: 報告される, 食べせた, 報告せる
+            push_unique(&mut forms, format!("{base}され{}", p.tail));
+            push_unique(&mut forms, format!("{base}せ{}", p.tail));
         }
         CausKind::Kuru => {
             let head = p.stem.strip_suffix("させ").unwrap_or(p.stem);
@@ -696,6 +707,9 @@ mod tests {
             ("盗まれた", "盗まらた"),
             ("呼ばれます", "呼ばらます"),
             ("降られて", "降らられて"),
+            ("降られて", "降りられて"),
+            ("褒められました", "褒めされました"),
+            ("食べられた", "食べされた"),
         ];
         for &(target, wrong) in cases {
             let targets = vec![n(target)];
@@ -756,12 +770,28 @@ mod tests {
             ("泣かせた", "泣かさせた"),
             ("掃除させた", "掃除しさせた"),
             ("報告させる", "報告しさせる"),
+            ("報告させる", "報告される"),
+            ("報告させる", "報告せる"),
+            ("ほうこくさせる", "ほうこくされる"),
+            ("食べさせた", "食べせた"),
+            ("掃除させた", "掃除された"),
         ];
         for &(target, wrong) in cases {
             let targets = vec![n(target)];
             assert!(
                 is_unit18_structural_error(&n(wrong), &targets, "", "causative", "。", ""),
                 "{wrong} vs {target} should be structural"
+            );
+            assert!(
+                is_unit18_structural_error(
+                    &n(&format!("🌸{wrong}")),
+                    &targets,
+                    "",
+                    "causative",
+                    "。",
+                    ""
+                ),
+                "emoji {wrong} should be structural"
             );
         }
     }
