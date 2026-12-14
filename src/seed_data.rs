@@ -1092,14 +1092,14 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         title: "店内放送 (Shop announcement)",
         jlpt_level: "N4",
         topic: "Shopping & Politeness",
-        content_ruby: "いらっしゃいませ。[本日|ほんじつ]はご[来店|らいてん]いただき、ありがとうございます。[少々|しょうしょう]お[待|ま]ちください。レジは[二番|にばん]でございます。こちらのクーポンをご[利用|りよう]ください。ご[質問|しつもん]がございましたら、スタッフまでお[声|こえ]をかけてください。",
-        english: "Welcome. Thank you for visiting our store today (ご来店 = coming to the shop). Please wait a moment. Register number two is this way. Please use this coupon. If you have any questions, please speak to a staff member.",
+        content_ruby: "いらっしゃいませ。[本日|ほんじつ]はご[来店|らいてん]いただき、ありがとうございます。[少々|しょうしょう]お[待|ま]ちください。[二番|にばん]のレジへどうぞ。こちらのクーポンをご[利用|りよう]ください。ご[質問|しつもん]がございましたら、スタッフまでお[声|こえ]をおかけください。",
+        english: "Welcome. Thank you for visiting our store today (ご来店 = coming to the shop). Please wait a moment. Please go to register number two. Please use this coupon. If you have any questions, please call a staff member.",
     },
     SeedPassage {
         title: "ビジネスメール (A polite business email)",
         jlpt_level: "N4",
         topic: "Work & Email",
-        content_ruby: "いつもお[世話|せわ]になっております。[山田|やまだ][商事|しょうじ]の[佐藤|さとう]と[申|もう]します。[先日|せんじつ]お[話|はな]した[資料|しりょう]をお[送|おく]りいたします。ご[確認|かくにん]ください。[来週|らいしゅう]の[会議|かいぎ]の[時間|じかん]も、のちほどお[知|し]らせします。よろしくお[願|ねが]いいたします。",
+        content_ruby: "いつもお[世話|せわ]になっております。[山田|やまだ][商事|しょうじ]の[佐藤|さとう]と[申|もう]します。[先日|せんじつ]お[話|はな]しした[資料|しりょう]をお[送|おく]りいたします。ご[確認|かくにん]ください。[来週|らいしゅう]の[会議|かいぎ]の[時間|じかん]も、のちほどお[知|し]らせします。よろしくお[願|ねが]いいたします。",
         english: "Thank you for your continued support. I am Sato from Yamada Trading (商事 = trading company). I am sending the documents we talked about the other day. Please confirm them. I will also let you know the time of next week's meeting later. Thank you in advance.",
     },
 ];

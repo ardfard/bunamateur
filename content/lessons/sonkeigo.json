@@ -69,7 +69,7 @@
     },
     {
       "label": "くださる / ご覧になる",
-      "body": "くださる is honorific くれる; ご覧になる is honorific 見る.",
+      "body": "くださる is honorific くれる; ご[覧|らん]になる is honorific [見|み]る.",
       "example_ruby": "[先生|せんせい]が[本|ほん]をくださいます。",
       "example_en": "The teacher will give (us) a book."
     },
@@ -104,7 +104,7 @@
     },
     {
       "wrong_ruby": "[先生|せんせい]がお[見|み]になります。",
-      "right_ruby": "[先生|せんせい]が[覧|らん]になります。",
+      "right_ruby": "[先生|せんせい]がご[覧|らん]になります。",
       "why": "見る uses ご覧になる, not ×お見になる."
     },
     {
@@ -235,8 +235,8 @@
     },
     {
       "speaker": "店員",
-      "ruby": "ご[利用|りよう]くださいませ。",
-      "english": "Please enjoy / please make use of our service."
+      "ruby": "どうぞごゆっくり。",
+      "english": "Please take your time / enjoy."
     }
   ],
   "checks": [

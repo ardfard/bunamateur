@@ -30,7 +30,7 @@
       ],
       [
         "Self-introduction",
-        "〜と申します",
+        "〜と申す (もうす)",
         "[田中|たなか]と[申|もう]します"
       ]
     ],
@@ -58,7 +58,7 @@
     },
     {
       "label": "Self-introduction 申します",
-      "body": "〜と申します lowers how you name yourself.",
+      "body": "〜と[申|もう]します lowers how you name yourself.",
       "example_ruby": "[山田|やまだ]と[申|もう]します。",
       "example_en": "My name is Yamada. (humble)"
     },
@@ -70,12 +70,12 @@
     },
     {
       "label": "Only other-benefiting お〜する",
-      "body": "Do not use お読みします for reading only for yourself.",
+      "body": "Do not use お[読|よ]みします for reading only for yourself.",
       "example_ruby": "お[届|とど]けします。",
       "example_en": "I will deliver it (to you)."
     }
   ],
-  "register_context": "Business email and shop/service speech: いつもお[世|せ][話|わ]になっております, 〜と[申|もう]します, お[送|おく]りいたします, よろしくお[願|ねが]いいたします. Front-desk and email writers lower their own actions toward customers. Do not put humble verbs on the customer's or teacher's actions — that is the wrong direction.",
+  "register_context": "Business email and shop/service speech: いつもお[世話|せわ]になっております, 〜と[申|もう]します, お[送|おく]りいたします, よろしくお[願|ねが]いいたします. Front-desk and email writers lower their own actions toward customers. Do not put humble verbs on the customer's or teacher's actions — that is the wrong direction.",
   "mistakes": [
     {
       "wrong_ruby": "[先生|せんせい]が[参|まい]ります。",
