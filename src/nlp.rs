@@ -9941,9 +9941,14 @@ fn unit17_made_ni_after_is_continuous(after: &str) -> bool {
     // can be a deadline ("finish studying by…") and must remain taggable.
     for benkyou in [
         "勉強してい",
+        "勉強してる",
+        "勉強してた",
         "勉強してます",
+        "勉強しつづけ",
         "勉強し続け",
         "べんきょうしてい",
+        "べんきょうしてる",
+        "べんきょうしてた",
         "べんきょうしてます",
         "べんきょうしつづけ",
         "べんきょうし続け",
@@ -9953,6 +9958,19 @@ fn unit17_made_ni_after_is_continuous(after: &str) -> bool {
         }
     }
     false
+}
+
+/// `から…までに` + any 勉強/べんきょう after is a continuous study span (not a deadline).
+/// Bare `5時までに勉強します` / `テストまでに勉強してください` stay taggable (no から).
+fn unit17_made_ni_kara_benkyou_trap(before: &str, after: &str) -> bool {
+    if !before.contains("から") {
+        return false;
+    }
+    let clause = after
+        .split(['。', '！', '？', '!', '?'])
+        .next()
+        .unwrap_or(after);
+    clause.contains("勉強") || clause.contains("べんきょう")
 }
 
 fn unit17_made_ni_noun_host_before(
@@ -10022,8 +10040,9 @@ fn unit17_made_ni_noun_host_before(
 }
 
 /// Host-anchored 〜までに (deadline `<Time / Event Noun / それ / いつ> + までに` or
-/// `<Verb [Plain dict]> + までに`). Rejects continuous predicates (待つ/います/勉強します),
-/// plain まで, past/ます/て verbs + までに, doubled に, place nouns, and bare までに。.
+/// `<Verb [Plain dict]> + までに`). Rejects continuous predicates (待つ/います/勉強している),
+/// `から…までに` + 勉強/べんきょう spans, plain まで, past/ます/て verbs + までに, doubled に,
+/// place nouns, and bare までに。.
 fn match_made_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, _) in plain_text.char_indices() {
         let Some(after) = plain_text[i..].strip_prefix("までに") else {
@@ -10045,6 +10064,9 @@ fn match_made_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
             continue;
         }
         if unit17_made_ni_after_is_continuous(after) {
+            continue;
+        }
+        if unit17_made_ni_kara_benkyou_trap(before, after) {
             continue;
         }
         if unit17_made_ni_noun_host_before(tokens, before, i)
@@ -10547,8 +10569,20 @@ fn unit17_noni_after_is_purpose_or_contrast_prep(
     // Mid-clause affirmative 使う purpose (タクシーを使いました) ONLY when no comma
     // follows のに. Concessive のに typically has 、 before the surprising clause
     // (話せるのに、英語を使います) and must stay tagged as 〈noni〉.
+    //
+    // Comma-purpose cases are ambiguous (駅まで行くのに、タクシーを使いました。 /
+    // 料理するのに、この鍋を使います。) — leave current behavior (comma short-circuits
+    // purpose → stays tagged). Without a comma, still keep 〈noni〉 when the verb before
+    // のに is potential / non-volitional, or the main clause has concessive cues まだ /
+    // いつも (日本語が話せるのに英語を使います / 毎日練習するのにまだ辞書を使っています).
     let after_trim = trimmed.trim_start_matches(char::is_whitespace);
     if after_trim.starts_with('、') || after_trim.starts_with(',') {
+        return false;
+    }
+    if is_unit17_potential_or_non_volitional_verb_before(tokens, before, noni_byte)
+        || first_seg.contains("まだ")
+        || first_seg.contains("いつも")
+    {
         return false;
     }
     [
@@ -26213,6 +26247,14 @@ mod tests {
             "来週までに東京にいます。",
             "5時までに勉強している。",
             "5時までに勉強しています。",
+            "5時までに勉強してる。",
+            "5時までに勉強してた。",
+            "5時までに勉強しつづけます。",
+            "5時までに勉強し続けます。",
+            "5時までにべんきょうしてる。",
+            "5時までにべんきょうしてた。",
+            "毎日七時から九時までに勉強します。",
+            "七時から九時までに勉強します。",
             "五時までにまたなければなりません。",
             "五時までにまたなくていいです。",
             "夜十時までに開いています。",
@@ -26227,9 +26269,12 @@ mod tests {
             "🌸5時までに待ちます。",
             "🌸始まったまでに。",
             "🌸五時までにまたなければなりません。",
+            "🌸毎日七時から九時までに勉強します。",
             "😀これまでに何度も行ったことがある。",
             "😀いままでに何度も行った。",
             "😀五時までにまたなくていいです。",
+            "😀七時から九時までに勉強します。",
+            "😀5時までに勉強してる。",
         ] {
             miss("made-ni", text);
             gate_miss("〈made-ni〉", text);
@@ -26447,10 +26492,15 @@ mod tests {
             "彼は漢字が読めるのに、ひらがなを使います。",
             "毎日練習するのに、まだ辞書を使っています。",
             "弟は車を運転するのに、いつも電車を使います。",
+            // Without-comma concessives: potential before のに, or まだ/いつも in main clause.
+            "日本語が話せるのに英語を使います。",
+            "毎日練習するのにまだ辞書を使っています。",
             "🌸毎日勉強するのに、なかなか上手に使えない。",
             "🌸日本語が話せるのに、英語を使います。",
+            "🌸日本語が話せるのに英語を使います。",
             "😀毎日勉強するのに、なかなか上手に使えない。",
             "😀弟は車を運転するのに、いつも電車を使います。",
+            "😀毎日練習するのにまだ辞書を使っています。",
         ] {
             hit("noni", text);
             gate_hit("〈noni〉", text);

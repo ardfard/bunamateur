@@ -18,8 +18,9 @@ mod unit16;
 use unit16::{is_unit16_structural_error, try_unit16_emoji_exact_correct, try_unit16_near_miss};
 mod unit17;
 use unit17::{
-    is_unit17_structural_error, try_unit17_emoji_exact_correct, try_unit17_kata_hou_kata_correct,
-    try_unit17_koto_mo_correct, try_unit17_near_miss,
+    is_unit17_structural_error, raw_ends_with_kata_方_or_kata, raw_ends_with_typed_hou,
+    try_unit17_emoji_exact_correct, try_unit17_kata_hou_kata_correct, try_unit17_koto_mo_correct,
+    try_unit17_near_miss,
 };
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
@@ -4123,7 +4124,16 @@ pub fn grade_answer(
     jp_before: &str,
 ) -> GradeOutcome {
     if let Some(matched) = check_answer(user_input, primary, alts) {
-        return GradeOutcome::Correct { matched };
+        // kata: normalize_jp folds 方→ほう, so typed kana ほう must not grade Correct.
+        // Accept only when raw input ends with 方 or かた (same gate as folding path).
+        if grammar_slug != "kata" || raw_ends_with_kata_方_or_kata(user_input) {
+            return GradeOutcome::Correct { matched };
+        }
+    }
+    // kata typed ほう: reject before emoji-exact / typo (😀の書きほう == target after strip;
+    // いきほう is distance-1 from 行きほう).
+    if grammar_slug == "kata" && raw_ends_with_typed_hou(user_input) {
+        return GradeOutcome::Incorrect;
     }
 
     let norm_in = normalize_jp(user_input);
@@ -4182,11 +4192,15 @@ pub fn grade_answer(
     if let Some(matched) = try_unit17_emoji_exact_correct(&norm_in, &targets, grammar_slug) {
         return GradeOutcome::Correct { matched };
     }
-    // kata: 方 folds to ほう under normalize_jp; accept trailing かた as the same reading.
-    if let Some(matched) = try_unit17_kata_hou_kata_correct(&norm_in, &targets, grammar_slug) {
+    // kata: 方 folds to ほう under normalize_jp; accept trailing かた ↔ 方 only when raw
+    // input ends with 方/かた (typed ほう is the wrong reading → Incorrect).
+    if let Some(matched) =
+        try_unit17_kata_hou_kata_correct(user_input, &norm_in, &targets, grammar_slug)
+    {
         return GradeOutcome::Correct { matched };
     }
-    // koto-ga-aru-sometimes: こともある(ます) is Correct (が/も); Vた+ことがある stays Incorrect below.
+    // koto-ga-aru-sometimes: こともある(ます)/あった(ました) is Correct (が/も; "also times when"),
+    // not AlmostRight[synonym]. Vた+ことがある stays Incorrect below.
     if let Some(matched) = try_unit17_koto_mo_correct(&norm_in, &targets, grammar_slug) {
         return GradeOutcome::Correct { matched };
     }
@@ -15475,7 +15489,7 @@ mod tests {
                     GradeOutcome::Incorrect
                 );
             }
-            // ことも / こともあります is Correct (が/も variation; Passage 13 uses こともあります)
+            // ことも… is Correct (が/も; "also times when" — not AlmostRight[synonym])
             assert!(
                 matches!(
                     grade_seed_card_matching(
@@ -15500,11 +15514,36 @@ mod tests {
                 ),
                 "こともある should be Correct"
             );
+            assert!(
+                matches!(
+                    grade_seed_card_matching(
+                        "koto-ga-aru-sometimes",
+                        "ことがあった",
+                        "迷子",
+                        &format!("{prefix}こともあった"),
+                    ),
+                    GradeOutcome::Correct { .. }
+                ),
+                "こともあった should be Correct on past card"
+            );
+            assert!(
+                matches!(
+                    grade_seed_card_matching(
+                        "koto-ga-aru-sometimes",
+                        "ことがあった",
+                        "迷子",
+                        &format!("{prefix}こともありました"),
+                    ),
+                    GradeOutcome::Correct { .. }
+                ),
+                "こともありました should be Correct on past card"
+            );
 
-            // kata: trailing かた ↔ ほう (方) reading variants grade Correct; wrong stems stay Incorrect
+            // kata: trailing かた ↔ 方 grade Correct; typed ほう is Incorrect; wrong stems stay Incorrect
             for (ans, needle, good) in [
                 ("の書き方", "漢字", "の書きかた"),
                 ("の書き方", "漢字", "のかき方"),
+                ("の書き方", "漢字", "のかきかた"),
                 ("作り方", "ケーキ", "作りかた"),
                 ("作り方", "ケーキ", "つくり方"),
                 ("食べ方", "納豆", "食べかた"),
@@ -15518,6 +15557,22 @@ mod tests {
                         GradeOutcome::Correct { .. }
                     ),
                     "kata {good} should be Correct for {ans}"
+                );
+            }
+            for (ans, needle, bad) in [
+                ("の書き方", "漢字", "のかきほう"),
+                ("の書き方", "漢字", "の書きほう"),
+                ("作り方", "ケーキ", "つくりほう"),
+                ("作り方", "ケーキ", "作りほう"),
+                ("食べ方", "納豆", "たべほう"),
+                ("食べ方", "納豆", "食べほう"),
+                ("行き方", "駅", "いきほう"),
+                ("行き方", "駅", "行きほう"),
+            ] {
+                assert_eq!(
+                    grade_seed_card_matching("kata", ans, needle, &format!("{prefix}{bad}")),
+                    GradeOutcome::Incorrect,
+                    "typed ほう must be Incorrect for {bad}"
                 );
             }
             assert_eq!(
