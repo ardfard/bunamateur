@@ -42,7 +42,7 @@
     ],
     "note": "Attach せいで to a plain verb or い-adjective ([遅|おく]れた, [寒|さむ]い), to N + の ([雨|あめ]の), or to な-adj + な ([不便|ふべん]な). Never drop の after a noun (×[雨|あめ]せいで), never insert の after a verb (×[行|い]くのせいで), and never use ×だせいで after a な-adjective. Sentence-final せいだ / せいです states \"it's X's fault.\" せいか softens to a guessed cause and can appear even when the result is not clearly bad."
   },
-  "explanation": "**〜せいで** means \"because of…\" with **blame**: the speaker presents the result as **undesirable** and pins it on the cause. Classic pairs are [雨|あめ]のせいで[試合|しあい]が[中止|ちゅうし]になった, [寝不足|ねぶそく]のせいで[頭|あたま]が[痛|いた]い, and スマホを[見|み]すぎたせいで[目|め]が[疲|つか]れた.\n\nFormation matches おかげで and cause ために. **Nouns** need **の**: [事故|じこ]のせいで. **Verbs and い-adjectives** attach in the plain form with no の: [寝坊|ねぼう]したせいで, [寒|さむ]いせいで. **な-adjectives** take **な**: [不便|ふべん]なせいで. At sentence end, **せいだ / せいです** assigns blame: [遅刻|ちこく]したのは[電車|でんしゃ]が[遅|おく]れたせいです. **〜せいか** means \"maybe because…\" and marks an uncertain cause.\n\nDo not use せいで for a happy outcome you are thanking — that is **おかげで**. For a **neutral formal notice** (weather, accidents, service updates), prefer cause **ために**: [大雪|おおゆき]のため、[休校|きゅうこう]になった. Wrong polarity is a contrast choice, not an ungrammatical ✗ by itself.",
+  "explanation": "**〜せいで** means \"because of…\" with **blame**: the speaker presents the result as **undesirable** and pins it on the cause. Classic pairs are [雨|あめ]のせいで[試合|しあい]が[中止|ちゅうし]になった, [寝不足|ねぶそく]のせいで[頭|あたま]が[痛|いた]い, and スマホを[見|み]すぎたせいで[目|め]が[疲|つか]れた.\n\nFormation matches おかげで and cause ために. **Nouns** need **の**: [事故|じこ]のせいで. **Verbs and い-adjectives** attach in the plain form with no の: [寝坊|ねぼう]したせいで, [寒|さむ]いせいで. **な-adjectives** take **な**: [不便|ふべん]なせいで. At sentence end, **せいだ / せいです** assigns blame: [遅刻|ちこく]したのは[電車|でんしゃ]が[遅|おく]れたせいです. **〜せいか** means \"maybe because…\" and marks an uncertain cause.\n\nDo not use せいで for a happy outcome you are thanking — that is **おかげで**. For a **neutral formal notice** (weather, accidents, service updates), prefer cause **ために**: [大雪|おおゆき]のため、[休校|きゅうこう]になった. Choosing the wrong polarity (おかげで vs せいで) changes the attitude; compare them in the contrast lesson.",
   "senses": [
     {
       "label": "Noun + の + せいで (blame on a thing/event)",
@@ -190,7 +190,7 @@
     {
       "speaker": "A",
       "ruby": "どうして[試合|しあい]がなかったんですか。",
-      "english": "Why wasn't there a match?"
+      "english": "Why was there no match?"
     },
     {
       "speaker": "B",
@@ -199,13 +199,18 @@
     },
     {
       "speaker": "A",
-      "ruby": "そうなんですか。[今日|きょう]は[顔|かお]も[疲|つか]れて[見|み]えますね。",
-      "english": "I see. Your face looks tired today too."
+      "ruby": "[残念|ざんねん]でしたね。なんだか[疲|つか]れた[顔|かお]をしていますね。",
+      "english": "That's too bad. You look tired somehow."
     },
     {
       "speaker": "B",
-      "ruby": "ええ。[昨日|きのう]よく[寝|ね]られなかったせいで、[頭|あたま]が[痛|いた]いんです。[電車|でんしゃ]が[遅|おく]れたせいもあります。",
-      "english": "Yes. Because I couldn't sleep well yesterday, I have a headache. The delayed train is also to blame."
+      "ruby": "ええ。ゆうべよく[眠|ねむ]れなかったせいで、[頭|あたま]が[痛|いた]いんです。",
+      "english": "Yeah. Because I couldn't sleep well last night, I have a headache."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[寝不足|ねぶそく]のせいか、[私|わたし]も[今日|きょう]は[眠|ねむ]いです。",
+      "english": "Maybe because of lack of sleep, I feel sleepy today too."
     }
   ],
   "checks": [

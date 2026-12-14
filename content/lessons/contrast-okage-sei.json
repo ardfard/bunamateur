@@ -1,6 +1,6 @@
 {
   "meaning": "おかげで vs せいで vs ために · gratitude vs blame vs neutral formal cause",
-  "gist": "All three mark cause, but **attitude** chooses the form. **Good result + gratitude** → おかげで ([先生|せんせい]のおかげで[合格|ごうかく]した). **Bad result + blame** → せいで ([雨|あめ]のせいで[中止|ちゅうし]になった). **Neutral / formal notice** → ために ([事故|じこ]のために[遅|おく]れている). From Unit 17, から / ので can lead into requests and volition; おかげで / せいで / cause ために do not end in request, command, or volitional forms.",
+  "gist": "All three mark cause, but **attitude** chooses the form. **Good result + gratitude** → おかげで ([先生|せんせい]のおかげで[合格|ごうかく]した). **Bad result + blame** → せいで ([雨|あめ]のせいで[中止|ちゅうし]になった). **Neutral / formal notice** → ために ([事故|じこ]のために[遅|おく]れている) (日本語文型辞典 ため②; DBJG ために(2)). From Unit 17, から / ので can lead into requests and invitations; おかげで / せいで / cause ために cannot be followed by a request, command, invitation, or 〜ましょう — though a formal notice may announce a decision: [台風|たいふう]のため、[本日|ほんじつ]は[休業|きゅうぎょう]いたします。",
   "formation": {
     "columns": [
       "Feature",
@@ -40,9 +40,9 @@
         "[大雪|おおゆき]のため[休校|きゅうこう]になった"
       ]
     ],
-    "note": "Run two checks: (1) What is the result polarity, and how does the speaker feel — grateful, blaming, or flat/formal? (2) Is the sentence heading into a request, command, or volitional ending? If yes, prefer から / ので rather than おかげで / せいで / cause ために. Formation mistakes (missing の / な, extra の after verbs) are the same across all three."
+    "note": "Run two checks: (1) What is the result polarity, and how does the speaker feel — grateful, blaming, or flat/formal? (2) Is the sentence heading into a request, command, invitation, or 〜ましょう? If yes, prefer から / ので rather than おかげで / せいで / cause ために. Formation mistakes (missing の / な, extra の after verbs) are the same across all three."
   },
-  "explanation": "English \"because of / thanks to / due to\" covers three Japanese patterns that share one attachment table but differ in **speaker attitude**.\n\n**おかげで** credits a **good result** and shows **gratitude**: [先生|せんせい]のおかげで[合格|ごうかく]できました, [薬|くすり]を[飲|の]んだおかげでよくなった. **せいで** blames a **bad result**: [雨|あめ]のせいで[試合|しあい]が[中止|ちゅうし]になった, [寝不足|ねぶそく]のせいで[頭|あたま]が[痛|いた]い. **ために** (cause sense) states the cause **neutrally**, especially in formal notices: [事故|じこ]のために[電車|でんしゃ]が[遅|おく]れています, [大雪|おおゆき]のため、[休校|きゅうこう]になった.\n\nKeep two traps separate. First, **wrong attitude** is usually a contrast choice, not an ungrammatical form — thanking with せいで or blaming with おかげで is the wrong message. Second, **から / ので** (Unit 17 reason connectors) can naturally lead into **requests, suggestions, and volition** ([時間|じかん]がないから[行|い]きましょう / [雨|あめ]が[降|ふ]っているので[気|き]をつけてください). **おかげで / せいで / cause ために** introduce a cause noun phrase and do **not** end in request, command, or volitional forms. Also remember cause ために is not purpose ために: purpose needs a deliberate goal; cause needs a due-to reading with a non-volitional result.",
+  "explanation": "English \"because of / thanks to / due to\" covers three Japanese patterns that share one attachment table but differ in **speaker attitude**.\n\n**おかげで** credits a **good result** and shows **gratitude**: [先生|せんせい]のおかげで[合格|ごうかく]できました, [薬|くすり]を[飲|の]んだおかげでよくなった. **せいで** blames a **bad result**: [雨|あめ]のせいで[試合|しあい]が[中止|ちゅうし]になった, [寝不足|ねぶそく]のせいで[頭|あたま]が[痛|いた]い. **ために** (cause sense) states the cause **neutrally**, especially in formal notices (日本語文型辞典 ため②; DBJG ために(2)): [事故|じこ]のために[電車|でんしゃ]が[遅|おく]れています, [大雪|おおゆき]のため、[休校|きゅうこう]になった.\n\nKeep two traps separate. First, **wrong attitude** is usually a contrast choice, not an ungrammatical form — thanking with せいで or blaming with おかげで is the wrong message. Second, **から / ので** (Unit 17 reason connectors) can naturally lead into **requests, suggestions, and invitations** ([時間|じかん]がないから[行|い]きましょう / [雨|あめ]が[降|ふ]っているので[気|き]をつけてください). **おかげで / せいで / cause ために** cannot be followed by a request, command, invitation, or 〜ましょう; a formal notice may still announce a decision: [台風|たいふう]のため、[本日|ほんじつ]は[休業|きゅうぎょう]いたします. Also remember cause ために is not purpose ために: purpose needs a deliberate goal; cause needs a due-to reading.",
   "senses": [
     {
       "label": "おかげで — thanks to (grateful)",
@@ -63,8 +63,8 @@
       "example_en": "Due to an accident, the trains are delayed."
     },
     {
-      "label": "から / ので can take requests; these three do not",
-      "body": "Use から / ので before 〜てください / ましょう. Do not end おかげで / せいで / cause ために in a request or volitional form.",
+      "label": "から / ので can take requests; these three cannot",
+      "body": "Use から / ので before 〜てください / ましょう. Do not follow おかげで / せいで / cause ために with a request, command, invitation, or 〜ましょう.",
       "example_ruby": "[雨|あめ]が[降|ふ]っているので、[気|き]をつけて[帰|かえ]ってください。",
       "example_en": "It is raining, so please be careful on the way home."
     }
@@ -104,8 +104,8 @@
       "summary": "Choose おかげで when the outcome is desirable and the speaker is thankful.",
       "ex_a_ruby": "[薬|くすり]のおかげで、よくなりました。",
       "ex_a_en": "Thanks to the medicine, I got better. (grateful)",
-      "ex_b_ruby": "[薬|くすり]のせいで、よくなりました。",
-      "ex_b_en": "せいで would blame the medicine, which does not match a welcome recovery."
+      "ex_b_ruby": "[薬|くすり]のせいで、[眠|ねむ]くなりました。",
+      "ex_b_en": "Because of the medicine, I got sleepy. (blame — a side effect)"
     },
     {
       "other_slug": "sei-de",
@@ -113,8 +113,8 @@
       "summary": "Choose せいで when the outcome is undesirable and the speaker assigns fault.",
       "ex_a_ruby": "[寝不足|ねぶそく]のせいで、[頭|あたま]が[痛|いた]い。",
       "ex_a_en": "Because of lack of sleep, I have a headache. (blame)",
-      "ex_b_ruby": "[寝不足|ねぶそく]のおかげで、[頭|あたま]が[痛|いた]い。",
-      "ex_b_en": "おかげで would thank lack of sleep, which does not match a headache."
+      "ex_b_ruby": "よく[寝|ね]たおかげで、[頭|あたま]がすっきりしています。",
+      "ex_b_en": "Thanks to sleeping well, my head feels clear. (gratitude)"
     },
     {
       "other_slug": "tame-ni-cause",
@@ -194,8 +194,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "[雨|あめ]のせいで[中止|ちゅうし]です。でも、[駅|えき]のアナウンスでは[事故|じこ]のために[電車|でんしゃ]も[遅|おく]れているそうです。",
-      "english": "It's canceled because of the rain. And according to the station announcement, the trains are also delayed due to an accident."
+      "ruby": "[雨|あめ]のせいで[中止|ちゅうし]です。それに、[駅|えき]のアナウンスでは[事故|じこ]のために[電車|でんしゃ]も[遅|おく]れているそうです。",
+      "english": "It was canceled because of the rain. On top of that, the station announcement says the trains are delayed because of an accident."
     },
     {
       "speaker": "A",
@@ -204,8 +204,13 @@
     },
     {
       "speaker": "B",
-      "ruby": "はい。[先生|せんせい]のおかげで[合格|ごうかく]できました。[雨|あめ]が[降|ふ]っているので、[気|き]をつけて[帰|かえ]ってくださいね。",
-      "english": "Yes. Thanks to my teacher, I passed. It's raining, so please be careful on the way home."
+      "ruby": "はい。[先生|せんせい]のおかげで[合格|ごうかく]できました。",
+      "english": "Yes. Thanks to my teacher, I was able to pass."
+    },
+    {
+      "speaker": "A",
+      "ruby": "よかったですね。[雨|あめ]が[降|ふ]っているので、[気|き]をつけて[帰|かえ]ってくださいね。",
+      "english": "That's great. It's raining, so please be careful on the way home."
     }
   ],
   "checks": [
