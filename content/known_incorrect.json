@@ -4210,6 +4210,115 @@
           "correct": "ことがありました"
         }
       ]
+    },
+    {
+      "label": "Unit 18 part 1: passive / causative formation",
+      "pairs": [
+        {
+          "wrong": "褒めらました",
+          "correct": "褒められました"
+        },
+        {
+          "wrong": "ほめらました",
+          "correct": "ほめられました"
+        },
+        {
+          "wrong": "食べらた",
+          "correct": "食べられた"
+        },
+        {
+          "wrong": "たべらた",
+          "correct": "たべられた"
+        },
+        {
+          "wrong": "食べれた",
+          "correct": "食べられた"
+        },
+        {
+          "wrong": "たべれた",
+          "correct": "たべられた"
+        },
+        {
+          "wrong": "盗まらた",
+          "correct": "盗まれた"
+        },
+        {
+          "wrong": "ぬすまらた",
+          "correct": "ぬすまれた"
+        },
+        {
+          "wrong": "噛まらた",
+          "correct": "噛まれた"
+        },
+        {
+          "wrong": "かまらた",
+          "correct": "かまれた"
+        },
+        {
+          "wrong": "呼ばらます",
+          "correct": "呼ばれます"
+        },
+        {
+          "wrong": "よばらます",
+          "correct": "よばれます"
+        },
+        {
+          "wrong": "降らられて",
+          "correct": "降られて"
+        },
+        {
+          "wrong": "ふらられて",
+          "correct": "ふられて"
+        },
+        {
+          "wrong": "報告しさせる",
+          "correct": "報告させる"
+        },
+        {
+          "wrong": "ほうこくしさせる",
+          "correct": "ほうこくさせる"
+        },
+        {
+          "wrong": "食べらせた",
+          "correct": "食べさせた"
+        },
+        {
+          "wrong": "たべらせた",
+          "correct": "たべさせた"
+        },
+        {
+          "wrong": "書きさせます",
+          "correct": "書かせます"
+        },
+        {
+          "wrong": "かきさせます",
+          "correct": "かかせます"
+        },
+        {
+          "wrong": "遊ばさせた",
+          "correct": "遊ばせた"
+        },
+        {
+          "wrong": "あそばさせた",
+          "correct": "あそばせた"
+        },
+        {
+          "wrong": "泣かさせた",
+          "correct": "泣かせた"
+        },
+        {
+          "wrong": "なかさせた",
+          "correct": "なかせた"
+        },
+        {
+          "wrong": "掃除しさせた",
+          "correct": "掃除させた"
+        },
+        {
+          "wrong": "そうじしさせた",
+          "correct": "そうじさせた"
+        }
+      ]
     }
   ]
 }

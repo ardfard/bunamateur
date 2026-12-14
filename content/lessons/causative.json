@@ -1,0 +1,247 @@
+{
+  "meaning": "causative 〜させる · make / let someone do",
+  "gist": "The causative means the subject **makes** or **lets** someone do an action. る-verbs: drop る + させる ([食|た]べる → [食|た]べさせる). う-verbs: a-stem + せる ([書|か]く → [書|か]かせる; [言|い]う → [言|い]わせる). する → させる; [来|く]る → [来|こ]させる. Polite させます, te させて. With a direct object, the causee takes **に** ([子供|こども]に[野菜|やさい]を[食|た]べさせる). With an intransitive verb, the causee often takes **を** ([子供|こども]を[遊|あそ]ばせる).",
+  "formation": {
+    "columns": [
+      "Group",
+      "Rule",
+      "Example"
+    ],
+    "rows": [
+      [
+        "る-verb",
+        "drop る + させる",
+        "[食|た]べる → [食|た]べさせる / [見|み]る → [見|み]させる / [起|お]きる → [起|お]きさせる"
+      ],
+      [
+        "う-verb",
+        "a-stem + せる",
+        "[書|か]く → [書|か]かせる / [読|よ]む → [読|よ]ませる / [遊|あそ]ぶ → [遊|あそ]ばせる"
+      ],
+      [
+        "う-verb in う",
+        "う → わ + せる",
+        "[言|い]う → [言|い]わせる / [買|か]う → [買|か]わせる"
+      ],
+      [
+        "する / くる",
+        "する → させる; [来|く]る → [来|こ]させる",
+        "[掃除|そうじ]させる / [来|こ]させる"
+      ],
+      [
+        "Conjugation",
+        "causative = new る-verb",
+        "[食|た]べさせます / [食|た]べさせた / [食|た]べさせて"
+      ]
+    ],
+    "note": "う-verbs take the a-stem + せる ([書|か]かせる, never ×[書|か]きさせる or ×[言|い]あせる). する → させる (never ×しさせる). [来|く]る → [来|こ]させる (never ×[来|こ]させれる). Short colloquial causatives like [書|か]かす / [食|た]べさす exist in speech but are not the classroom target (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
+  },
+  "explanation": "**Make** vs **let** share the same form; context decides. [母|はは]は[子供|こども]に[野菜|やさい]を[食|た]べさせた often means \"made the child eat vegetables,\" while [子供|こども]を[公園|こうえん]で[遊|あそ]ばせた can mean \"let / made the child play in the park.\"\n\n**Particle rule** (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]): when the verb already has a direct object with **を**, the person caused to act takes **に** ([学生|がくせい]に[作文|さくぶん]を[書|か]かせる). When the verb is intransitive (no を-object), the causee often takes **を** ([妹|いもうと]を[泣|な]かせた). Do not put two を on the same clause.\n\nWhat it is **not**: causative-passive させられる (\"be made to do\" — Unit 18 part 2); させてください (\"please let me\" — part 2); 〜てもらう (\"have someone kindly do\" — different viewpoint; see the てあげる / てもらう lesson).",
+  "senses": [
+    {
+      "label": "Make someone do (transitive + に causee)",
+      "body": "Causee takes に when there is already an を-object.",
+      "example_ruby": "[母|はは]は[子供|こども]に[野菜|やさい]を[食|た]べさせた。",
+      "example_en": "Mother made the child eat vegetables."
+    },
+    {
+      "label": "Let / make (intransitive + を causee)",
+      "body": "With intransitive verbs, the causee often takes を.",
+      "example_ruby": "[母|はは]は[子供|こども]を[公園|こうえん]で[遊|あそ]ばせた。",
+      "example_en": "Mother let (or made) the child play in the park."
+    },
+    {
+      "label": "Classroom / work instructions",
+      "body": "Teachers and bosses often \"have\" people do tasks with the causative.",
+      "example_ruby": "[先生|せんせい]は[学生|がくせい]に[作文|さくぶん]を[書|か]かせます。",
+      "example_en": "The teacher has the students write essays."
+    },
+    {
+      "label": "Emotional \"make someone ~\"",
+      "body": "Common with verbs of feeling: [泣|な]かせる, [笑|わら]わせる, [安心|あんしん]させる.",
+      "example_ruby": "[兄|あに]は[妹|いもうと]を[泣|な]かせた。",
+      "example_en": "My older brother made my little sister cry."
+    }
+  ],
+  "register_context": "Causative is common in parenting, classroom, and workplace talk. Polite させます / させました fits careful speech; plain させる / させた fits narration. Short forms like [書|か]かす or [食|た]べさす are colloquial — recognize them, but use the standard [書|か]かせる / [食|た]べさせる. Do not confuse with humble させていただく or request させてください (later lessons).",
+  "mistakes": [
+    {
+      "wrong_ruby": "[子供|こども]に[野菜|やさい]を[食|た]べらせた。",
+      "right_ruby": "[子供|こども]に[野菜|やさい]を[食|た]べさせた。",
+      "why": "る-verb causative is させる (食べさせる), not ×食べらせる."
+    },
+    {
+      "wrong_ruby": "[学生|がくせい]に[作文|さくぶん]を[書|か]きさせた。",
+      "right_ruby": "[学生|がくせい]に[作文|さくぶん]を[書|か]かせた。",
+      "why": "う-verb causative uses the a-stem + せる: 書く → 書かせる. ×書きさせる wrongly uses the ます-stem."
+    },
+    {
+      "wrong_ruby": "[弟|おとうと]を[来|こ]させれた。",
+      "right_ruby": "[弟|おとうと]を[来|こ]させた。",
+      "why": "来る → 来させる. ×来させれる adds an extra れ."
+    },
+    {
+      "wrong_ruby": "[部屋|へや]を[掃除|そうじ]しさせた。",
+      "right_ruby": "[部屋|へや]を[掃除|そうじ]させた。",
+      "why": "する → させる (掃除させる). ×しさせる doubles し."
+    },
+    {
+      "wrong_ruby": "[子供|こども]を[野菜|やさい]を[食|た]べさせた。",
+      "right_ruby": "[子供|こども]に[野菜|やさい]を[食|た]べさせた。",
+      "why": "When the verb has an を-object (野菜を), the causee must take に — never two を."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "passive",
+      "label": "Causative vs passive",
+      "summary": "Causative させる = make/let someone do. Passive られる = something is done to the subject.",
+      "ex_a_ruby": "[母|はは]は[子供|こども]に[野菜|やさい]を[食|た]べさせた。",
+      "ex_a_en": "Mother made the child eat vegetables.",
+      "ex_b_ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
+      "ex_b_en": "My little brother ate my cake (on me)."
+    },
+    {
+      "other_slug": "te-ageru-morau",
+      "label": "Causative vs 〜てもらう",
+      "summary": "てもらう = \"I have someone kindly do X for me\" (favor). Causative = the subject causes the action, often with authority (parent, teacher), not necessarily a favor.",
+      "ex_a_ruby": "[先生|せんせい]は[学生|がくせい]に[作文|さくぶん]を[書|か]かせた。",
+      "ex_a_en": "The teacher had the students write essays. (causative · instruction)",
+      "ex_b_ruby": "[友|とも]だちに[宿題|しゅくだい]を[見|み]てもらった。",
+      "ex_b_en": "I had a friend look over my homework. (favor · てもらう)"
+    },
+    {
+      "other_slug": null,
+      "label": "Causee に vs を",
+      "summary": "With a direct object, causee = に. With an intransitive verb, causee often = を. English \"made …\" vs \"let …\" comes from context, not from a different conjugation.",
+      "ex_a_ruby": "[子供|こども]に[薬|くすり]を[飲|の]ませた。",
+      "ex_a_en": "I made the child take the medicine. (に · has を-object)",
+      "ex_b_ruby": "[子供|こども]を[外|そと]で[遊|あそ]ばせた。",
+      "ex_b_en": "I let the child play outside. (を · intransitive)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[母|はは]は[子供|こども]に[野菜|やさい]を[食|た]べさせた。",
+      "english": "Mother made the child eat vegetables.",
+      "note": "make · に causee + を object"
+    },
+    {
+      "ruby": "[先生|せんせい]は[学生|がくせい]に[作文|さくぶん]を[書|か]かせます。",
+      "english": "The teacher has the students write essays.",
+      "note": "classroom · polite"
+    },
+    {
+      "ruby": "[母|はは]は[子供|こども]を[公園|こうえん]で[遊|あそ]ばせた。",
+      "english": "Mother let the child play in the park.",
+      "note": "let/make · を causee · intransitive"
+    },
+    {
+      "ruby": "[兄|あに]は[妹|いもうと]を[泣|な]かせた。",
+      "english": "My older brother made my little sister cry.",
+      "note": "emotional causative"
+    },
+    {
+      "ruby": "[部長|ぶちょう]は[部下|ぶか]に[報告|ほうこく]させる。",
+      "english": "The department manager has subordinates report.",
+      "note": "する → させる"
+    },
+    {
+      "ruby": "[父|ちち]は[私|わたし]に[部屋|へや]を[掃除|そうじ]させた。",
+      "english": "Father made me clean the room.",
+      "note": "に causee · を object"
+    },
+    {
+      "ruby": "[子供|こども]を[早|はや]く[寝|ね]させます。",
+      "english": "I make the child go to bed early.",
+      "note": "る-verb · polite · を causee (intransitive)"
+    },
+    {
+      "ruby": "[弟|おとうと]に[本当|ほんとう]のことを[言|い]わせた。",
+      "english": "I made my little brother tell the truth.",
+      "note": "言う → 言わせる"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[子供|こども]に[野菜|やさい]を[食|た]べさせますか。",
+      "english": "Do you make your child eat vegetables?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[毎日|まいにち][少|すこ]し[食|た]べさせます。",
+      "english": "Yes. I make them eat a little every day."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[食|た]べないときはどうしますか。",
+      "english": "What do you do when they won't eat?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ときどき、デザートを[食|た]べさせてあげます。",
+      "english": "Sometimes I let them have dessert."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[母|はは]は[子供|こども]に[野菜|やさい]を（　）。 (made the child eat · past)",
+      "options": [
+        "食べさせた",
+        "食べられた",
+        "食べた"
+      ],
+      "answer_idx": 0,
+      "why": "Causative of 食べる is 食べさせる → past 食べさせた. 食べられた is passive; 食べた is active."
+    },
+    {
+      "prompt": "[書|か]く → causative dictionary form:",
+      "options": [
+        "書きさせる",
+        "書かれる",
+        "書かせる"
+      ],
+      "answer_idx": 2,
+      "why": "う-verb: a-stem + せる → 書かせる. ×書きさせる uses the wrong stem; 書かれる is passive."
+    },
+    {
+      "prompt": "[子供|こども]を[公園|こうえん]で（　）。 (let/made the child play · past)",
+      "options": [
+        "遊ばれた",
+        "遊んだ",
+        "遊ばせた"
+      ],
+      "answer_idx": 2,
+      "why": "遊ぶ → 遊ばせる → 遊ばせた. Intransitive causee takes を. 遊ばれた is passive-shaped; 遊んだ is active."
+    },
+    {
+      "prompt": "[子供|こども]（　）[薬|くすり]を[飲|の]ませた。 (made the child take medicine · particle)",
+      "options": [
+        "を",
+        "が",
+        "に"
+      ],
+      "answer_idx": 2,
+      "why": "When there is already an を-object (薬を), the causee takes に. ×子供を薬を… stacks two を."
+    },
+    {
+      "prompt": "する → causative:",
+      "options": [
+        "しさせる",
+        "させる",
+        "される"
+      ],
+      "answer_idx": 1,
+      "why": "する → させる. ×しさせる doubles し; される is passive."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-nonpast",
+      "passive"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

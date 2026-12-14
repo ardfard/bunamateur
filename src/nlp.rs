@@ -848,6 +848,14 @@ pub fn match_pattern_against_analysis(
         return match_koto_ga_aru_sometimes(tokens, plain_text);
     }
 
+    // Unit 18 part 1: host-anchored passive / causative (before potential so gate keys win).
+    if PASSIVE_PATTERNS.contains(&cleaned) {
+        return match_passive(tokens, plain_text);
+    }
+    if CAUSATIVE_PATTERNS.contains(&cleaned) {
+        return match_causative(tokens, plain_text);
+    }
+
     // Unit 11 そう: one classifier on the token before そう routes each pattern to its slug —
     // appearance (降りそう / 元気そう) vs hearsay (降るそうです), never standalone そう.
     // Keep SOU_HEARSAY_PATTERNS for backward-compat tests that still pass "そうです" etc.
@@ -2642,6 +2650,12 @@ const NO_YOU_NA_PATTERNS: &[&str] = &["〈no-you-na〉"];
 
 /// Seed `match_patterns` for Unit 17 part 2 〜ことがある (occasional occurrence — dictionary / ない form).
 const KOTO_GA_ARU_SOMETIMES_PATTERNS: &[&str] = &["〈koto-ga-aru-sometimes〉"];
+
+/// Seed `match_patterns` for Unit 18 part 1 passive 〜(ら)れる.
+const PASSIVE_PATTERNS: &[&str] = &["〈passive〉"];
+
+/// Seed `match_patterns` for Unit 18 part 1 causative 〜(さ)せる.
+const CAUSATIVE_PATTERNS: &[&str] = &["〈causative〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -11338,6 +11352,11 @@ fn is_agent_noun(tok: &AnalyzedToken) -> bool {
         "祖父",
         "医者",
         "みんな",
+        "学生",
+        "生徒",
+        "夫",
+        "妻",
+        "クラスメート",
     ];
     const DEMONSTRATIVES: &[&str] = &[
         "ここ",
@@ -11359,6 +11378,1169 @@ fn is_agent_noun(tok: &AnalyzedToken) -> bool {
         }
         _ => false,
     }
+}
+
+/// Lexical ichidan verbs ending in せる that are not productive causatives.
+const LEXICAL_SERU_ICHIDAN: &[&str] = &[
+    "知らせる",
+    "しらせる",
+    "合わせる",
+    "あわせる",
+    "済ませる",
+    "すませる",
+    "任せる",
+    "まかせる",
+    "見せる",
+    "みせる",
+    "着せる",
+    "きせる",
+    "乗せる",
+    "のせる",
+    "混ぜる",
+    "まぜる",
+    "寄せる",
+    "よせる",
+];
+
+fn gloss_is_passive(label: &str) -> bool {
+    label == "passive"
+        || label.starts_with("passive-")
+        || label.starts_with("passive/")
+        || label == "potential/passive"
+        || label.starts_with("potential/passive")
+}
+
+fn gloss_is_causative(label: &str) -> bool {
+    label == "causative" || label.starts_with("causative-")
+}
+
+fn is_a_row_kana(c: char) -> bool {
+    matches!(
+        c,
+        'あ' | 'か'
+            | 'が'
+            | 'さ'
+            | 'ざ'
+            | 'た'
+            | 'だ'
+            | 'な'
+            | 'は'
+            | 'ば'
+            | 'ぱ'
+            | 'ま'
+            | 'や'
+            | 'ら'
+            | 'わ'
+    )
+}
+
+/// Short causative-passive (飲まされる) vs ordinary す-verb passive (励まされた).
+fn surface_looks_like_causative_passive(surface: &str, lemma: Option<&str>) -> bool {
+    if surface.contains("させられ") {
+        return true;
+    }
+    if let Some(lem) = lemma {
+        // 励ます / だます / 動かす → …まされた is plain passive.
+        if lem.ends_with('す') && !matches!(lem, "する" | "為る") && surface.contains("され")
+        {
+            return false;
+        }
+    }
+    // Lexical す-verb passives (わたされた / こわされた) beat the a-row+され heuristic.
+    if let Some(i) = surface.find("され") {
+        let host = &surface[..i];
+        if is_lexical_su_verb_passive_stem(host)
+            || [
+                "励ま",
+                "だま",
+                "悩ま",
+                "動か",
+                "驚か",
+                "こわ",
+                "わた",
+                "荒ら",
+                "濡ら",
+                "散らか",
+                "甘やか",
+                "冷やか",
+                "脅か",
+                "落と",
+                "隠",
+                "壊",
+            ]
+            .iter()
+            .any(|s| host.ends_with(s))
+        {
+            return false;
+        }
+    }
+    for stem in [
+        "まされ",
+        "かされ",
+        "がされ",
+        "ばされ",
+        "わされ",
+        "なされ",
+        "たされ",
+        "らされ",
+    ] {
+        if let Some(idx) = surface.find(stem) {
+            let before = &surface[..idx];
+            if before
+                .chars()
+                .last()
+                .is_some_and(|c| is_kanji(c) || is_kana(c))
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn is_time_place_or_demonstrative_ni_host(tok: &AnalyzedToken) -> bool {
+    if matches!(
+        tok.surface.as_str(),
+        "ここ" | "そこ" | "あそこ" | "どこ" | "これ" | "それ" | "あれ" | "どれ"
+    ) {
+        return true;
+    }
+    // Exact short markers only (ends_with would drop 作家 / 店員 incorrectly).
+    const EXACT: &[&str] = &[
+        "時", "じ", "分", "朝", "昼", "晩", "夜", "今朝", "今日", "明日", "昨日", "毎日", "毎朝",
+        "今", "後", "前", "家", "駅", "店", "部屋", "教室", "日本", "東京", "会議",
+    ];
+    if EXACT.iter().any(|s| tok.surface == *s) {
+        return true;
+    }
+    if tok.surface == "学校" {
+        return true;
+    }
+    tok.surface.chars().any(|c| {
+        matches!(c, '時' | '分' | '秒') || c.is_ascii_digit() || ('０'..='９').contains(&c)
+    })
+}
+
+fn is_known_person_or_org_agent(surface: &str) -> bool {
+    matches!(
+        surface,
+        "雨" | "あめ"
+            | "風"
+            | "かぜ"
+            | "雪"
+            | "ゆき"
+            | "犬"
+            | "いぬ"
+            | "猫"
+            | "ねこ"
+            | "虫"
+            | "部下"
+            | "ぶか"
+            | "部長"
+            | "ぶちょう"
+            | "泥棒"
+            | "どろぼう"
+            | "誰"
+            | "だれ"
+            | "友だち"
+            | "友達"
+            | "ともだち"
+            | "弟"
+            | "妹"
+            | "兄"
+            | "姉"
+            | "母"
+            | "父"
+            | "先生"
+            | "子供"
+            | "子ども"
+            | "人"
+            | "警察"
+            | "警官"
+            | "男"
+            | "女"
+            | "店員"
+            | "お客様"
+            | "客"
+            | "会社"
+            | "作家"
+            | "医者"
+            | "医者さん"
+            | "学生"
+            | "生徒"
+            | "上司"
+            | "夫"
+            | "妻"
+            | "クラスメート"
+            | "隣の人"
+            | "知らない人"
+    ) || surface.ends_with("人")
+        || surface.ends_with("さん")
+        || surface.ends_with("ちゃん")
+        || surface.ends_with("くん")
+        || surface.ends_with("の子")
+        || surface.ends_with("たち")
+}
+
+fn is_passive_agent_host(tok: &AnalyzedToken) -> bool {
+    // Person/org agents win over time/place ends_with collisions (作家, 店員).
+    if is_known_person_or_org_agent(&tok.surface) || is_agent_noun(tok) {
+        return true;
+    }
+    if is_time_place_or_demonstrative_ni_host(tok) {
+        return false;
+    }
+    false
+}
+
+/// Ordinary dictionary す-verbs whose passive (励ます→励まされた) looks like short
+/// causative-passive. `a_stem` is the text *before* `され` (こわ / わた, not こわさ).
+fn is_lexical_su_verb_passive_stem(a_stem: &str) -> bool {
+    matches!(
+        a_stem,
+        "励ま"
+            | "だま"
+            | "騙ま"
+            | "悩ま"
+            | "動か"
+            | "驚か"
+            | "満た"
+            | "渡"
+            | "わた"
+            | "出"
+            | "だ"
+            | "直"
+            | "なお"
+            | "治"
+            | "返"
+            | "かえ"
+            | "消"
+            | "け"
+            | "落と"
+            | "おと"
+            | "隠"
+            | "かく"
+            | "壊"
+            | "こわ"
+            | "探"
+            | "捜"
+            | "さが"
+            | "汚"
+            | "よご"
+            | "沸"
+            | "わ"
+            | "荒ら"
+            | "濡ら"
+            | "散らか"
+            | "甘やか"
+            | "冷やか"
+            | "脅か"
+    )
+}
+
+fn strip_leading_non_jp(s: &str) -> &str {
+    let mut out = s;
+    while let Some(c) = out.chars().next() {
+        if is_kana(c) || is_kanji(c) {
+            break;
+        }
+        out = &out[c.len_utf8()..];
+    }
+    out
+}
+
+fn joined_before_particle(
+    tokens: &[AnalyzedToken],
+    particle_idx: usize,
+    max_parts: usize,
+) -> String {
+    let start = particle_idx.saturating_sub(max_parts);
+    let joined: String = tokens[start..particle_idx]
+        .iter()
+        .map(|t| t.surface.as_str())
+        .collect();
+    strip_leading_non_jp(&joined).to_string()
+}
+
+fn ni_host_is_passive_agent(
+    tokens: &[AnalyzedToken],
+    ni_idx: usize,
+    ambiguous_only: bool,
+    allow_any_non_time_place_noun: bool,
+) -> bool {
+    if ni_idx == 0 {
+        return false;
+    }
+    let prev = &tokens[ni_idx - 1];
+    if is_passive_agent_host(prev) {
+        return true;
+    }
+    let joined = joined_before_particle(tokens, ni_idx, 4);
+    const JOIN_AGENTS: &[&str] = &[
+        "友だち",
+        "友達",
+        "ともだち",
+        "子供",
+        "子ども",
+        "こども",
+        "警察",
+        "警官",
+        "男",
+        "女",
+        "店員",
+        "お客様",
+        "会社",
+        "作家",
+        "先生",
+        "部下",
+        "部長",
+        "弟",
+        "妹",
+        "兄",
+        "姉",
+        "母",
+        "父",
+        "犬",
+        "猫",
+        "雨",
+        "あめ",
+        "風",
+        "かぜ",
+        "雪",
+        "ゆき",
+        "学生",
+        "生徒",
+        "上司",
+        "夫",
+        "妻",
+        "クラスメート",
+        "隣の人",
+        "知らない人",
+        "知らない男",
+    ];
+    if JOIN_AGENTS.iter().any(|a| joined.ends_with(a))
+        || joined.ends_with("さん")
+        || joined.ends_with("ちゃん")
+        || joined.ends_with("くん")
+        || joined.ends_with("の子")
+        || joined.ends_with("たち")
+        || (joined.ends_with('人') && !joined.ends_with("日本人"))
+    {
+        return true;
+    }
+    if allow_any_non_time_place_noun
+        && matches!(prev.pos.as_str(), "noun" | "pronoun")
+        && !is_time_place_or_demonstrative_ni_host(prev)
+    {
+        return true;
+    }
+    if !ambiguous_only
+        && matches!(prev.pos.as_str(), "noun" | "pronoun")
+        && !is_time_place_or_demonstrative_ni_host(prev)
+    {
+        return true;
+    }
+    false
+}
+
+fn clause_has_ni_agent_strict(
+    tokens: &[AnalyzedToken],
+    verb_idx: usize,
+    ambiguous_only: bool,
+) -> bool {
+    clause_has_ni_agent_with_policy(tokens, verb_idx, ambiguous_only, false)
+}
+
+/// Motion verbs where に marks destination; org/place hosts are not agents.
+fn is_motion_verb_lemma(lemma: &str) -> bool {
+    matches!(
+        lemma,
+        "来る" | "くる" | "行く" | "いく" | "帰る" | "かえる" | "戻る" | "もどる"
+    )
+}
+
+/// Org/place nouns that are agents for some verbs (会社に認められた) but destinations
+/// with motion verbs (会社に来られる).
+fn is_org_place_destination_for_motion(surface: &str, joined: &str) -> bool {
+    const ORGS: &[&str] = &["会社"];
+    ORGS.iter().any(|o| surface == *o || joined.ends_with(o))
+}
+
+fn clause_has_ni_agent_with_policy(
+    tokens: &[AnalyzedToken],
+    verb_idx: usize,
+    ambiguous_only: bool,
+    allow_any_non_time_place_noun: bool,
+) -> bool {
+    let clause_start = tokens[..verb_idx]
+        .iter()
+        .rposition(|t| t.pos == "punctuation")
+        .map_or(0, |p| p + 1);
+    let verb_lemma = tokens.get(verb_idx).map(|t| t.lemma.as_str()).unwrap_or("");
+    let motion = is_motion_verb_lemma(verb_lemma);
+    (clause_start + 1..verb_idx).any(|j| {
+        if tokens[j].surface != "に" {
+            return false;
+        }
+        if !ni_host_is_passive_agent(tokens, j, ambiguous_only, allow_any_non_time_place_noun) {
+            return false;
+        }
+        // 会社に来られますか: 会社 is destination, not agent. Person agents
+        // (警察に来られた) still count.
+        if motion && j > 0 {
+            let joined = joined_before_particle(tokens, j, 4);
+            if is_org_place_destination_for_motion(&tokens[j - 1].surface, &joined) {
+                return false;
+            }
+        }
+        true
+    })
+}
+
+fn clause_has_wo_before(tokens: &[AnalyzedToken], verb_idx: usize) -> bool {
+    let clause_start = tokens[..verb_idx]
+        .iter()
+        .rposition(|t| t.pos == "punctuation")
+        .map_or(0, |p| p + 1);
+    tokens[clause_start..verb_idx]
+        .iter()
+        .any(|t| t.surface == "を")
+}
+
+/// Potential markers that keep ambiguous を+られ as potential, not passive.
+fn has_potential_context_markers(plain_text: &str) -> bool {
+    plain_text.contains("ますか")
+        || plain_text.contains("ようになり")
+        || plain_text.contains("ようになっ")
+        || plain_text.contains("たい")
+        || plain_text.contains("ことができる")
+}
+
+/// E1: ambiguous られ with を and *affirmative* past ending → passive
+/// (unless potential-marked). Negative past with を and no に-agent is almost
+/// always potential ("couldn't do X"), so なかった / なくて / ない / ません
+/// tails are excluded here; agent-marked negatives still match via the agent path.
+fn ambiguous_wo_past_passive(
+    tokens: &[AnalyzedToken],
+    verb_idx: usize,
+    surface_or_tail: &str,
+    plain_text: &str,
+) -> bool {
+    if has_potential_context_markers(plain_text) {
+        return false;
+    }
+    // `られなかった`.contains("られた") is true — reject negatives first.
+    if surface_or_tail.contains("なかった")
+        || surface_or_tail.contains("なくて")
+        || surface_or_tail.contains("られない")
+        || surface_or_tail.contains("られません")
+        || surface_or_tail.contains("ない")
+        || surface_or_tail.contains("ません")
+    {
+        return false;
+    }
+    let pastish = surface_or_tail.contains("られた")
+        || surface_or_tail.contains("られました")
+        || surface_or_tail.ends_with("られた")
+        || surface_or_tail.ends_with("られました")
+        || matches!(
+            surface_or_tail,
+            "られた" | "られました" | "求められた" | "求められました"
+        );
+    // Tail-only forms from surface fallback (affirmative past only).
+    let past_tail = matches!(surface_or_tail, "られた" | "られました")
+        || surface_or_tail.starts_with("られた")
+        || surface_or_tail.starts_with("られました");
+    if !(pastish || past_tail) {
+        return false;
+    }
+    // Non-past polite られます / dictionary られる stay untagged without agent.
+    if (surface_or_tail.contains("られます") && !surface_or_tail.contains("られました"))
+        || surface_or_tail.ends_with("られる")
+        || surface_or_tail == "られる"
+        || surface_or_tail == "られます"
+    {
+        // Allow only if clearly past (られました already handled).
+        if !surface_or_tail.contains("られた") && !surface_or_tail.contains("られました") {
+            return false;
+        }
+    }
+    clause_has_wo_before(tokens, verb_idx)
+}
+
+fn lemma_ru_potential_surface(tok: &AnalyzedToken) -> bool {
+    // Godan 〜る potentials: lemma 集まる → surface 集まれ… (never passive 集まられる).
+    // Not 来る/くる: potential and passive share 来られる.
+    let lemma = tok.lemma.as_str();
+    if matches!(lemma, "来る" | "くる") {
+        return false;
+    }
+    if !lemma.ends_with('る') || lemma.chars().count() < 2 {
+        return false;
+    }
+    let stem: String = lemma.chars().take(lemma.chars().count() - 1).collect();
+    tok.surface.starts_with(&format!("{stem}れ"))
+}
+
+fn shattered_short_causative_passive(tokens: &[AnalyzedToken], idx: usize) -> bool {
+    let tok = &tokens[idx];
+    let is_sareru = matches!(
+        tok.surface.as_str(),
+        "される" | "された" | "されて" | "されます" | "されました" | "されない"
+    ) || (tok.lemma == "する" && tok.surface.starts_with("され"));
+    if !is_sareru || idx == 0 {
+        return false;
+    }
+    let prev = &tokens[idx - 1];
+    // Walk back over shattered host pieces (散らか / 甘やか / 励 + ま).
+    if prev.surface.chars().count() == 1 && prev.surface.chars().next().is_some_and(is_a_row_kana) {
+        let mut stem = prev.surface.clone();
+        let mut j = idx - 1;
+        while j > 0 {
+            j -= 1;
+            let t = &tokens[j];
+            if t.pos == "punctuation" {
+                break;
+            }
+            // Keep walking over mis-tagged kana particles (わ in わた).
+            if t.pos == "particle"
+                && !(t.surface.chars().count() == 1
+                    && is_kana(t.surface.chars().next().unwrap_or(' ')))
+            {
+                break;
+            }
+            stem = format!("{}{}", t.surface, stem);
+            if is_lexical_su_verb_passive_stem(&stem) {
+                return false;
+            }
+        }
+        return true;
+    }
+    let combined = format!("{}{}", prev.surface, tok.surface);
+    if combined
+        .find("され")
+        .map(|i| &combined[..i])
+        .is_some_and(is_lexical_su_verb_passive_stem)
+    {
+        return false;
+    }
+    // Multi-token host immediately before される (荒ら / 濡ら).
+    if idx >= 2 {
+        let host = format!("{}{}", tokens[idx - 2].surface, prev.surface);
+        if is_lexical_su_verb_passive_stem(&host) {
+            return false;
+        }
+    }
+    surface_looks_like_causative_passive(&combined, None)
+}
+
+fn is_lexical_seru_lemma(lemma: &str, surface: &str) -> bool {
+    LEXICAL_SERU_ICHIDAN.contains(&lemma)
+        || LEXICAL_SERU_ICHIDAN.contains(&surface)
+        || matches!(
+            lemma,
+            "知らせる"
+                | "合わせる"
+                | "済ませる"
+                | "任せる"
+                | "見せる"
+                | "着せる"
+                | "乗せる"
+                | "混ぜる"
+                | "寄せる"
+                | "やせる"
+                | "痩せる"
+        )
+        || matches!(
+            surface,
+            "知らせる"
+                | "しらせる"
+                | "合わせる"
+                | "あわせる"
+                | "済ませる"
+                | "すませる"
+                | "任せる"
+                | "まかせる"
+                | "見せる"
+                | "やせる"
+                | "痩せる"
+        )
+}
+
+fn passive_lexical_before_blocked(before: &str) -> bool {
+    // `before` ends immediately before the れ… tail, so stems must NOT include trailing れ.
+    const STEMS: &[&str] = &[
+        "くれ",
+        "忘",
+        "わす",
+        "生ま",
+        "うま",
+        "疲",
+        "つか",
+        "入",
+        "はい",
+        "おく",
+        "はな",
+        "知",
+        "晴",
+        "売",
+        "作",
+        "登",
+        "のぼ",
+        "泊ま",
+        "がんば",
+        "あらわ",
+        "なが",
+        "わか",
+        "上が",
+        "あが",
+        "終わ",
+        "おわ",
+        "慣",
+        // Kana godan-る potential stems (tokenizer often splits these).
+        "すわ",
+        "とま",
+        "あつま",
+        "わた",
+    ];
+    STEMS.iter().any(|s| before.ends_with(s))
+        || before.ends_with("かもしれ")
+        || before.ends_with("かも知れ")
+        || before.ends_with("につれ")
+        || before.ends_with("に連れ")
+}
+
+fn godan_ru_verb_lemma(lemma: &str) -> bool {
+    // Unambiguous passives of godan 〜る: 〜られる is never the potential.
+    matches!(
+        lemma,
+        "殴る"
+            | "叱る"
+            | "取る"
+            | "撮る"
+            | "知る"
+            | "切る"
+            | "売る"
+            | "作る"
+            | "帰る"
+            | "走る"
+            | "座る"
+            | "怒る"
+            | "守る"
+            | "送る"
+            | "踊る"
+            | "触る"
+    )
+}
+
+/// Verbs whose に marks a recipient (not a passive agent) with an を-object.
+fn is_recipient_transfer_verb(lemma: &str) -> bool {
+    matches!(
+        lemma,
+        "かける"
+            | "掛ける"
+            | "伝える"
+            | "あげる"
+            | "上げる"
+            | "見せる"
+            | "教える"
+            | "届ける"
+            | "渡す"
+            | "わたす"
+    )
+}
+
+/// Negative or non-past られ… tail (recipient に must not count as agent).
+fn passive_tail_negative_or_nonpast(surface_or_tail: &str) -> bool {
+    let s = surface_or_tail;
+    if s.contains("なかった") || s.contains("なくて") || s.contains("ない") || s.contains("ません")
+    {
+        return true;
+    }
+    // Affirmative past / te keep the agent reading (かけられた / 教えられて).
+    if s.contains("られた")
+        || s.contains("られました")
+        || s.contains("られて")
+        || s.starts_with("れた")
+        || s.starts_with("れて")
+        || s == "た"
+        || s == "て"
+    {
+        return false;
+    }
+    // Non-past dictionary / polite / question.
+    true
+}
+
+fn recipient_transfer_stem_before(before: &str) -> bool {
+    // Include optional trailing ら for split `ら`+`れます` surfaces (見せら|れます).
+    const STEMS: &[&str] = &[
+        "かけ", "伝え", "あげ", "見せ", "教え", "届け", "渡し", "わた",
+    ];
+    STEMS
+        .iter()
+        .any(|s| before.ends_with(s) || before.ends_with(&format!("{s}ら")))
+}
+
+/// Recipient に on transfer verbs with negative/non-past → potential, not passive.
+/// (を is common but not required: 母に何もあげられなかった.)
+fn recipient_ni_blocks_passive_agent(
+    tokens: &[AnalyzedToken],
+    verb_idx: usize,
+    surface_or_tail: &str,
+    before: Option<&str>,
+) -> bool {
+    let lemma = tokens.get(verb_idx).map(|t| t.lemma.as_str()).unwrap_or("");
+    let verb_ok =
+        is_recipient_transfer_verb(lemma) || before.is_some_and(recipient_transfer_stem_before);
+    if !verb_ok {
+        return false;
+    }
+    passive_tail_negative_or_nonpast(surface_or_tail)
+}
+
+fn is_inanimate_subject_passive_verb(lemma: &str) -> bool {
+    matches!(lemma, "建てる" | "捨てる" | "植える")
+}
+
+fn clause_has_ha_or_ga_before(tokens: &[AnalyzedToken], verb_idx: usize) -> bool {
+    let clause_start = tokens[..verb_idx]
+        .iter()
+        .rposition(|t| t.pos == "punctuation")
+        .map_or(0, |p| p + 1);
+    tokens[clause_start..verb_idx]
+        .iter()
+        .any(|t| t.surface == "は" || t.surface == "が")
+}
+
+fn inanimate_passive_stem_before(before: &str) -> bool {
+    // Optional trailing ら for split `ら`+`れた` (建てら|れた).
+    const STEMS: &[&str] = &["建て", "捨て", "植え"];
+    STEMS
+        .iter()
+        .any(|s| before.ends_with(s) || before.ends_with(&format!("{s}ら")))
+}
+
+/// Ichidan inanimate-subject passive (建てられた / 捨てられていた) without a に-agent.
+fn ambiguous_inanimate_subject_passive(
+    tokens: &[AnalyzedToken],
+    verb_idx: usize,
+    surface_or_tail: &str,
+    plain_text: &str,
+    before: Option<&str>,
+) -> bool {
+    let lemma = tokens.get(verb_idx).map(|t| t.lemma.as_str()).unwrap_or("");
+    let stem_ok = is_inanimate_subject_passive_verb(lemma)
+        || before.is_some_and(inanimate_passive_stem_before);
+    if !stem_ok {
+        return false;
+    }
+    if has_potential_context_markers(plain_text) {
+        return false;
+    }
+    if clause_has_wo_before(tokens, verb_idx) {
+        return false;
+    }
+    if !clause_has_ha_or_ga_before(tokens, verb_idx) {
+        return false;
+    }
+    // Affirmative られた / られました / られて(いる…) only — not potentials.
+    let s = surface_or_tail;
+    if s.contains("ない") || s.contains("ません") || s.contains("なかった") || s.contains("なくて")
+    {
+        return false;
+    }
+    s.contains("られた")
+        || s.contains("られました")
+        || s.contains("られて")
+        || s.starts_with("れた")
+        || s.starts_with("れて")
+        || matches!(s, "られた" | "られました" | "られて" | "れた" | "れて")
+}
+
+/// Host-anchored passive 〜(ら)れる (`〈passive〉`).
+fn match_passive(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (idx, tok) in tokens.iter().enumerate() {
+        let Some(label) = tok
+            .glosses
+            .iter()
+            .find_map(|g| g.strip_prefix('(').and_then(|r| r.strip_suffix(')')))
+        else {
+            continue;
+        };
+        if !gloss_is_passive(label) {
+            continue;
+        }
+        if surface_looks_like_causative_passive(&tok.surface, Some(tok.lemma.as_str()))
+            || shattered_short_causative_passive(tokens, idx)
+        {
+            continue;
+        }
+        if LEXICAL_RERU_ICHIDAN.contains(&tok.lemma.as_str())
+            || matches!(
+                tok.lemma.as_str(),
+                "晴れる"
+                    | "忘れる"
+                    | "生まれる"
+                    | "疲れる"
+                    | "入れる"
+                    | "離れる"
+                    | "遅れる"
+                    | "くれる"
+                    | "売れる"
+                    | "慣れる"
+                    | "分かれる"
+                    | "現れる"
+                    | "流れる"
+            )
+        {
+            continue;
+        }
+        if lemma_ru_potential_surface(tok) {
+            continue;
+        }
+        if (tok.lemma == "知る" || tok.surface.starts_with("知ら"))
+            && !clause_has_ni_agent_strict(tokens, idx, true)
+        {
+            continue;
+        }
+        let ambiguous = label.starts_with("potential/passive");
+        if ambiguous {
+            let broad_godan_ru = godan_ru_verb_lemma(&tok.lemma);
+            let mut has_agent = clause_has_ni_agent_with_policy(tokens, idx, true, broad_godan_ru);
+            // Recipient に (友だちに電話をかけられなかった) is not a passive agent.
+            if has_agent && recipient_ni_blocks_passive_agent(tokens, idx, &tok.surface, None) {
+                has_agent = false;
+            }
+            // E1: past られた/られました + を (no potential markers) → passive.
+            // Non-past with を alone stays untagged.
+            // Inanimate-subject ichidan (建てられた / 捨てられた) with は/が, no を.
+            if !has_agent
+                && !ambiguous_wo_past_passive(tokens, idx, &tok.surface, plain_text)
+                && !ambiguous_inanimate_subject_passive(tokens, idx, &tok.surface, plain_text, None)
+            {
+                continue;
+            }
+        }
+        return Some("〈passive〉".into());
+    }
+    match_passive_surface_fallback(tokens, plain_text)
+}
+
+fn match_passive_surface_fallback(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    const TAILS: &[&str] = &[
+        "られませんでした",
+        "られなかった",
+        "られなくて",
+        "られました",
+        "られません",
+        "られます",
+        "られた",
+        "られて",
+        "られない",
+        "られる",
+        "れませんでした",
+        "れなかった",
+        "れなくて",
+        "れました",
+        "れません",
+        "れます",
+        "れた",
+        "れて",
+        "れない",
+        "れる",
+    ];
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let Some(tail) = TAILS.iter().find(|t| rest.starts_with(**t)) else {
+            continue;
+        };
+        let before = &plain_text[..i];
+        if before.is_empty() || passive_lexical_before_blocked(before) {
+            continue;
+        }
+        let full = format!("{before}{tail}");
+        let lemma = token_index_at_byte(tokens, i).map(|(ti, _)| tokens[ti].lemma.as_str());
+        if before.ends_with("させ") || surface_looks_like_causative_passive(&full, lemma) {
+            continue;
+        }
+        let Some((vidx, _)) = token_index_at_byte(tokens, i) else {
+            continue;
+        };
+        if lemma_ru_potential_surface(&tokens[vidx]) {
+            continue;
+        }
+        let Some(last) = before.chars().next_back() else {
+            continue;
+        };
+        // No verb has a passive in 〜やれる; やられる matches as やら+れる (last=ら).
+        if last == 'や' && !tail.starts_with("られ") {
+            continue;
+        }
+        // `られる` and the split `ら`+`れる` shape are potential/passive-ambiguous.
+        let ambiguous_rareru = tail.starts_with("られ") || last == 'ら';
+        if ambiguous_rareru {
+            let lemma_s = tokens[vidx].lemma.as_str();
+            let broad = godan_ru_verb_lemma(lemma_s);
+            let mut has_agent = clause_has_ni_agent_with_policy(tokens, vidx, true, broad);
+            if has_agent && recipient_ni_blocks_passive_agent(tokens, vidx, tail, Some(before)) {
+                has_agent = false;
+            }
+            // E1 documented rule: past られた/られました + を + no potential markers → passive;
+            // non-past with を → no tag. Strict agent otherwise.
+            // Inanimate-subject ichidan (建てられた) with は/が and no を.
+            if !has_agent
+                && !ambiguous_wo_past_passive(tokens, vidx, tail, plain_text)
+                && !ambiguous_inanimate_subject_passive(
+                    tokens,
+                    vidx,
+                    tail,
+                    plain_text,
+                    Some(before),
+                )
+            {
+                continue;
+            }
+        } else {
+            // P1: godan …れる requires a-row kana immediately before the tail.
+            if !is_a_row_kana(last) {
+                continue;
+            }
+            // Recipient potential with shattered tokens (見せ + られます) may land here
+            // when only the short れ… tail matched after せ.
+            if recipient_ni_blocks_passive_agent(tokens, vidx, tail, Some(before)) {
+                continue;
+            }
+            if !clause_has_ni_agent_strict(tokens, vidx, false)
+                && !clause_has_wo_before(tokens, vidx)
+            {
+                continue;
+            }
+        }
+        return Some("〈passive〉".into());
+    }
+    None
+}
+
+fn causative_te_followed_by_request_aux(plain_text: &str, te_start: usize, te_len: usize) -> bool {
+    let after = plain_text.get(te_start + te_len..).unwrap_or("");
+    let trimmed = after.trim_start_matches(char::is_whitespace);
+    // Prefixes cover all conjugations (もらえますか / もらった / いただいた…).
+    // させてあげる / させてくれた stay tagged (do not start with these).
+    trimmed.starts_with("ください")
+        || trimmed.starts_with("下さい")
+        || trimmed.starts_with("いただ")
+        || trimmed.starts_with("もら")
+}
+
+fn is_causative_lexical_boundary_char(c: char) -> bool {
+    matches!(
+        c,
+        '。' | '、'
+            | '」'
+            | '』'
+            | '）'
+            | ')'
+            | ' '
+            | '\u{3000}'
+            | 'を'
+            | 'が'
+            | 'に'
+            | 'は'
+            | 'も'
+            | 'で'
+            | 'と'
+            | 'へ'
+    ) || is_kanji(c)
+        || !(is_kana(c) || is_kanji(c)) // emoji / decorative / Latin
+}
+
+fn match_causative(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for tok in tokens.iter() {
+        let Some(label) = tok
+            .glosses
+            .iter()
+            .find_map(|g| g.strip_prefix('(').and_then(|r| r.strip_suffix(')')))
+        else {
+            continue;
+        };
+        if !gloss_is_causative(label) {
+            continue;
+        }
+        if surface_looks_like_causative_passive(&tok.surface, Some(tok.lemma.as_str())) {
+            continue;
+        }
+        if is_lexical_seru_lemma(&tok.lemma, &tok.surface) {
+            continue;
+        }
+        if [
+            "見せ",
+            "着せ",
+            "乗せ",
+            "知らせ",
+            "合わせ",
+            "済ませ",
+            "任せ",
+            "混ぜ",
+            "寄せ",
+            "しらせ",
+            "あわせ",
+            "すませ",
+            "まかせ",
+            "やせ",
+            "痩せ",
+        ]
+        .iter()
+        .any(|s| tok.surface.starts_with(s) || tok.lemma.starts_with(s))
+        {
+            continue;
+        }
+        if tok.glosses.iter().any(|g| g.contains("potential")) {
+            continue;
+        }
+        if (tok.surface.ends_with("させて") || tok.surface.ends_with("せて"))
+            && plain_text.find(&tok.surface).is_some_and(|at| {
+                causative_te_followed_by_request_aux(plain_text, at, tok.surface.len())
+            })
+        {
+            continue;
+        }
+        return Some("〈causative〉".into());
+    }
+    match_causative_surface_fallback(tokens, plain_text)
+}
+
+fn match_causative_surface_fallback(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    const TAILS: &[&str] = &[
+        "させました",
+        "させません",
+        "させます",
+        "させた",
+        "させて",
+        "させない",
+        "させる",
+        "せました",
+        "せません",
+        "せます",
+        "せた",
+        "せて",
+        "せない",
+        "せる",
+    ];
+    // Kanji lexical stems: always block regardless of preceding char.
+    const KANJI_STEMS: &[&str] = &[
+        "知ら", "合わ", "済ま", "任せ", "見せ", "着せ", "乗せ", "混ぜ", "寄せ", "痩せ", "痩",
+    ];
+    // Kana stems: only at a word boundary (particle/punct/emoji/kanji/start).
+    const KANA_STEMS: &[&str] = &[
+        "しら",
+        "あわ",
+        "すま",
+        "まかせ",
+        "まか",
+        "みせ",
+        "きせ",
+        "のせ",
+        "まぜ",
+        "よせ",
+        "やせ",
+    ];
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let Some(tail) = TAILS.iter().find(|t| rest.starts_with(**t)) else {
+            continue;
+        };
+        let before = &plain_text[..i];
+        if before.is_empty() {
+            continue;
+        }
+        if before.ends_with("させ") && tail.starts_with('れ') {
+            continue;
+        }
+        if KANJI_STEMS.iter().any(|s| before.ends_with(s)) {
+            continue;
+        }
+        if KANA_STEMS.iter().any(|s| {
+            before.ends_with(s)
+                && before.strip_suffix(s).is_none_or(|pre| {
+                    pre.is_empty()
+                        || pre
+                            .chars()
+                            .next_back()
+                            .is_some_and(is_causative_lexical_boundary_char)
+                        // Adverb before kana lexical stem: もうしらせ / すぐしら.
+                        || pre.ends_with("もう")
+                        || pre.ends_with("すぐ")
+                        || token_index_at_byte(tokens, i.saturating_sub(s.len()))
+                            .is_some_and(|(ti, _)| {
+                                ti > 0 && tokens[ti - 1].pos == "adverb"
+                            })
+                })
+        }) {
+            continue;
+        }
+        // す-verb potentials (はなせる / さがせる / 動かせる / だせる).
+        if matches!(
+            *tail,
+            "せる" | "せた" | "せて" | "せます" | "せました" | "せない" | "せません"
+        ) && !before.ends_with('さ')
+            && !before.ends_with("させ")
+        {
+            const POT_SU_STEMS: &[&str] = &["はな", "さが", "なお", "動か", "うごか", "だ", "わた"];
+            if POT_SU_STEMS.iter().any(|s| before.ends_with(s)) {
+                continue;
+            }
+            if token_index_at_byte(tokens, i)
+                .is_some_and(|(ti, _)| tokens[ti].glosses.iter().any(|g| g.contains("potential")))
+            {
+                continue;
+            }
+        }
+        let full = format!("{before}{tail}");
+        let lemma = token_index_at_byte(tokens, i).map(|(ti, _)| tokens[ti].lemma.as_str());
+        if surface_looks_like_causative_passive(&full, lemma) {
+            continue;
+        }
+        if (*tail == "させて" || *tail == "せて")
+            && causative_te_followed_by_request_aux(plain_text, i, tail.len())
+        {
+            continue;
+        }
+        let productive = before.ends_with('さ')
+            || before.ends_with("させ")
+            || [
+                "食べさ",
+                "見さ",
+                "書か",
+                "読ま",
+                "遊ば",
+                "泣か",
+                "言わ",
+                "飲ま",
+                "掃除さ",
+                "報告さ",
+                "来さ",
+                "こさ",
+                "行か",
+                "撮ら",
+            ]
+            .iter()
+            .any(|s| before.ends_with(s))
+            || (before.chars().next_back().is_some_and(is_a_row_kana)
+                && (tail.starts_with('せ') || tail.starts_with("させ")));
+        if !productive {
+            continue;
+        }
+        if before.ends_with('任') || before.ends_with("任せ") {
+            continue;
+        }
+        // やせる / やせた must never productive-match via a-row や.
+        if before.ends_with('や') || before.ends_with('痩') || before.ends_with("やせ") {
+            continue;
+        }
+        return Some("〈causative〉".into());
+    }
+    None
 }
 
 /// Potential verbs: godan e-row (話せる / 読めない), ichidan / 来る られる, and
@@ -27072,5 +28254,359 @@ mod tests {
             "yasui-nikui",
             "安かったんですが、ちょっと重くてあまり歩きませんでした。",
         );
+    }
+
+    #[test]
+    fn unit18_part1_passive_causative_reader_matchers_and_traps() {
+        let wk = WkSubjectLookup::default();
+        let slug_hits = |slug: &str, text: &str| unit11_slug_hits(&wk, slug, text);
+        let hit = |slug: &str, text: &str| {
+            assert!(
+                slug_hits(slug, text).is_some(),
+                "expected `{slug}` to tag `{text}` (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma, &t.glosses))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let miss = |slug: &str, text: &str| {
+            let got = slug_hits(slug, text);
+            assert!(
+                got.is_none(),
+                "expected `{slug}` NOT to tag `{text}`, matched {got:?} (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma, &t.glosses))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_hit = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                match_pattern_against_analysis(pat, text, &analysis).is_some(),
+                "expected `{pat}` to match `{text}`"
+            );
+        };
+        let gate_miss = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                match_pattern_against_analysis(pat, text, &analysis).is_none(),
+                "expected `{pat}` NOT to match `{text}`"
+            );
+        };
+
+        assert_eq!(PASSIVE_PATTERNS, &["〈passive〉"]);
+        assert_eq!(CAUSATIVE_PATTERNS, &["〈causative〉"]);
+
+        let passive_hits = [
+            "先生に褒められました。",
+            "弟にケーキを食べられた。",
+            "雨に降られて、試合が中止になった。",
+            "財布を盗まれた。",
+            "犬に噛まれた。",
+            "名前を呼ばれる。",
+            "先生に叱られました。",
+            "🙂先生に叱られた",
+            "🌸先生に褒められました。",
+            "😀弟にケーキを食べられた。",
+            "先生に褒められなかった。",
+            "先生に叱られなかった。",
+            "犬に噛まれなかった。",
+            "先生に叱られない。",
+            "先生に叱られませんでした。",
+            "友だちに励まされた。",
+            "妹に励まされて、頑張った。",
+            "友だちにだまされた。",
+            "🌸犬に噛まれなかった。",
+            "😀友だちに励まされた。",
+            // E1
+            "会議で意見を求められた。",
+            "🌸会議で意見を求められた。",
+            "会議で意見を求められました。",
+            "🌸会議で意見を求められました。",
+            // E5
+            "あめにふられた。",
+            "🌸あめにふられた。",
+            // Ardin agents
+            "警察に捕まえられた。",
+            "警察に止められた。",
+            "男に殴られた。",
+            "男に叱られた。",
+            "知らない男に見られた。",
+            "会社に認められた。",
+            "店員に間違えられた。",
+            "作家に褒められた。",
+            "🌸警察に捕まえられた。",
+            "🌸作家に褒められた。",
+            // す-verb passives
+            "弟にカメラをこわされた。",
+            "先生にプリントをわたされた。",
+            "泥棒に部屋を荒らされた。",
+            "弟に服を濡らされた。",
+            "子どもに部屋を散らかされた。",
+            "母に甘やかされて育った。",
+            "🌸弟にカメラをこわされた。",
+            "🌸母に甘やかされて育った。",
+            "夜遅く友だちに来られた。",
+            "🌸夜遅く友だちに来られた。",
+            // Everyday people agents
+            "女の子に話しかけられた。",
+            "男の子に話しかけられた。",
+            "子どもたちに見られた。",
+            "学生に見られた。",
+            "生徒に見られた。",
+            "上司に褒められた。",
+            "夫に褒められた。",
+            "妻に見られた。",
+            "クラスメートに助けられた。",
+            "🌸女の子に話しかけられた。",
+            "😀学生に見られた。",
+            "🌸上司に褒められた。",
+            "🌸先生に褒められなかった。",
+            "🌸会社に認められた。",
+            "😀警察に捕まえられた。",
+            // Recipient past still passive
+            "女の子に声をかけられた。",
+            "先生に教えられた。",
+            "🌸女の子に声をかけられた。",
+            // Inanimate-subject ichidan
+            "この寺は千年前に建てられた。",
+            "このビルは去年建てられた。",
+            "学校が建てられました。",
+            "ごみが捨てられていた。",
+            "木がたくさん植えられました。",
+            "🌸この寺は千年前に建てられた。",
+            "😀ごみが捨てられていた。",
+            "🌸木がたくさん植えられました。",
+        ];
+        for text in passive_hits {
+            hit("passive", text);
+            gate_hit("〈passive〉", text);
+        }
+
+        let passive_misses = [
+            "友達が本をくれました。",
+            "母がお弁当を作ってくれました。",
+            "名前を忘れた。",
+            "かばんに本を入れます。",
+            "授業に遅れた。",
+            "日本に生まれた。",
+            "彼はもう駅に着いているかもしれない。",
+            "時代の変化につれて、言葉の使い方も変わる。",
+            "富士山に登れる。",
+            "寿司を作れます。",
+            "先生に本をくれました。",
+            "弟に名前を忘れた。",
+            "彼は駅に着いているかもしれない。",
+            "六時に起きられますか。",
+            "毎朝五時に起きられるようになりました。",
+            "日本語で電話に出られるようになりたいです。",
+            "ここに来られてよかった。",
+            "納豆を食べられますか。",
+            "漢字をたくさん覚えられる。",
+            "一人で着物を着られます。",
+            "刺身が食べられる。",
+            "晴れる。",
+            "忘れる。",
+            "生まれる。",
+            "疲れる。",
+            "入れる。",
+            "離れる。",
+            "知られる。",
+            "飲まされる。",
+            "食べさせられる。",
+            "🌸友達が本をくれました。",
+            "😀名前を忘れた。",
+            "🌸六時に起きられますか。",
+            "😀納豆を食べられますか。",
+            "🌸漢字をたくさん覚えられる。",
+            "😀一人で着物を着られます。",
+            // Ardin potentials / lexical
+            "医者になれる。",
+            "ホテルに泊まれますか。",
+            "みんなで公園に集まれますか。",
+            "舞台に上がれる。",
+            "仕事をがんばれる。",
+            "十時に仕事を終われる。",
+            "日本の生活になれた。",
+            "三つのグループに分かれて話します。",
+            "駅をはなれた。",
+            "町に熊があらわれた。",
+            "川にながれた。",
+            "🌸医者になれる。",
+            "🌸ホテルに泊まれますか。",
+            "🌸みんなで公園に集まれますか。",
+            "🌸日本の生活になれた。",
+            "🌸駅をはなれた。",
+            "🌸川にながれた。",
+            // short causative-passive stays miss
+            "飲まされた。",
+            "待たされた。",
+            "歌わされた。",
+            "🌸飲まされた。",
+            // を+negative past is potential, not E1 passive
+            "忙しくて昼ご飯を食べられなかった。",
+            "漢字を覚えられなかった。",
+            "ドアを開けられなかった。",
+            "試験を受けられなかった。",
+            "あの人を忘れられなかった。",
+            "彼の名前を覚えられなくて、困った。",
+            "🌸漢字を覚えられなかった。",
+            "😀ドアを開けられなかった。",
+            "🌸忙しくて昼ご飯を食べられなかった。",
+            // 会社に + motion verb = destination, not agent
+            "明日会社に来られますか。",
+            "土曜日は会社に来られません。",
+            "病気で会社に来られなかった。",
+            "🌸明日会社に来られますか。",
+            "😀土曜日は会社に来られません。",
+            "🌸病気で会社に来られなかった。",
+            // Kana potentials (tokenizer-split stems)
+            "席にすわれますか。",
+            "ホテルにとまれますか。",
+            "公園にあつまれますか。",
+            "橋をわたれますか。",
+            "仕事をやれますか。",
+            "🌸席にすわれますか。",
+            "🌸ホテルにとまれますか。",
+            "😀橋をわたれますか。",
+            "🌸仕事をやれますか。",
+            // Recipient に + を + potential (negative / non-past)
+            "友だちに電話をかけられなかった。",
+            "友だちに電話をかけられません。",
+            "友だちに本当のことを伝えられない。",
+            "母に何もあげられなかった。",
+            "友だちに写真を見せられますか。",
+            "子供に漢字を教えられますか。",
+            "妻に電話をかけられますか。",
+            "学生に日本語を教えられるようになりたい。",
+            "🌸友だちに電話をかけられなかった。",
+            "😀友だちに本当のことを伝えられない。",
+            "🌸子供に漢字を教えられますか。",
+            // Inanimate potentials stay untagged
+            "家が建てられない。",
+            "この庭に家は建てられません。",
+            "家を建てられる。",
+            "捨てられない。",
+            "🌸家が建てられない。",
+            "😀家を建てられる。",
+        ];
+        for text in passive_misses {
+            miss("passive", text);
+            gate_miss("〈passive〉", text);
+        }
+
+        let causative_hits = [
+            "子どもに野菜を食べさせた。",
+            "学生に作文を書かせます。",
+            "子どもを公園で遊ばせた。",
+            "妹を泣かせた。",
+            "🙂部下に報告させる",
+            "🌸子どもに野菜を食べさせた。",
+            "😀学生に作文を書かせます。",
+            "母は子どもに野菜を食べさせた。子どもは「ケーキを食べさせてください」と言った。",
+            "母は子どもに野菜を食べさせた。子どもは「食べさせていただく」と言った。",
+        ];
+        for text in causative_hits {
+            hit("causative", text);
+            gate_hit("〈causative〉", text);
+        }
+
+        let causative_misses = [
+            "知らせる。",
+            "合わせる。",
+            "済ませる。",
+            "任せる。",
+            "見せる。",
+            "着せる。",
+            "乗せる。",
+            "みんなにしらせた。",
+            "仕事をまかせた。",
+            "仕事をすませた。",
+            "時計をあわせた。",
+            "英語がはなせる。",
+            "宝物をさがせる。",
+            "食べさせてください。",
+            "子どもを行かせてください。",
+            "写真を撮らせてください。",
+            "食べさせられた。",
+            "🌸みんなにしらせた。",
+            "😀英語がはなせる。",
+            "🌸子どもを行かせてください。",
+            // E2
+            "🌸知らせる。",
+            "🌸しらせる。",
+            "🌸任せる。",
+            "🌸済ませる。",
+            "🌸合わせる。",
+            "🌸見せる。",
+            // Ardin lexical せる regressions
+            "もう知らせました。",
+            "すぐ知らせる。",
+            "駅に着いたら知らせます。",
+            "もう済ませた。",
+            "早く済ませた。",
+            "電話で問い合わせた。",
+            "駅で待ち合わせた。",
+            "二つの色を組み合わせる。",
+            "彼はやせた。",
+            "三キロやせました。",
+            "🌸もう知らせました。",
+            "🌸すぐ知らせる。",
+            "🌸もう済ませた。",
+            "🌸電話で問い合わせた。",
+            "🌸彼はやせた。",
+            "🌸三キロやせました。",
+            // E4 いただく/もらう
+            "させていただく",
+            "させていただきます",
+            "先生に説明させていただきました",
+            "食べさせていただく",
+            "🌸させていただく",
+            "🌸させていただきます",
+            "🌸先生に説明させていただきました",
+            "🌸食べさせていただく",
+            // もら/いただ prefixes (all conjugations)
+            "写真を撮らせてもらえますか。",
+            "明日休ませてもらえませんか。",
+            "写真を撮らせてもらった。",
+            "早く帰らせてもらって、ありがとう。",
+            "発表させていただいた。",
+            "🌸写真を撮らせてもらえますか。",
+            "😀明日休ませてもらえませんか。",
+            "🌸写真を撮らせてもらった。",
+            "🌸発表させていただいた。",
+            // す-verb potentials + kana lexical after adverb
+            "この机を動かせますか。",
+            "車を動かせない。",
+            "お金をだせますか。",
+            "荷物をわたせますか。",
+            "もうしらせました。",
+            "すぐしらせます。",
+            "もうすませた。",
+            "🌸この机を動かせますか。",
+            "😀お金をだせますか。",
+            "🌸もうしらせました。",
+            "🌸すぐしらせます。",
+            "😀もうすませた。",
+        ];
+        for text in causative_misses {
+            miss("causative", text);
+            gate_miss("〈causative〉", text);
+        }
+
+        // させてあげる / させてくれた stay tagged causative
+        for text in [
+            "子供に遊ばせてあげた。",
+            "友達に休ませてくれた。",
+            "🌸子供に遊ばせてあげた。",
+            "😀友達に休ませてくれた。",
+        ] {
+            hit("causative", text);
+            gate_hit("〈causative〉", text);
+        }
     }
 }

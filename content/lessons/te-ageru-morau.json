@@ -103,6 +103,15 @@
       "ex_a_en": "I gave my friend a book.",
       "ex_b_ruby": "[友達|ともだち]に[道|みち]を[教|おし]えてあげました。",
       "ex_b_en": "I showed my friend the way (as a favor)."
+    },
+    {
+      "other_slug": "causative",
+      "label": "てもらう vs causative させる",
+      "summary": "てもらう = I receive a favor (someone kindly does X for me). Causative させる = I make or let someone do X, often with authority — not necessarily a favor.",
+      "ex_a_ruby": "[友|とも]だちに[宿題|しゅくだい]を[見|み]てもらった。",
+      "ex_a_en": "I had a friend look over my homework. (favor)",
+      "ex_b_ruby": "[先生|せんせい]は[学生|がくせい]に[作文|さくぶん]を[書|か]かせた。",
+      "ex_b_en": "The teacher had the students write essays. (causative · instruction)"
     }
   ],
   "examples": [
