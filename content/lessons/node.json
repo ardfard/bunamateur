@@ -113,6 +113,15 @@
       "ex_a_en": "I have a test tomorrow, so I will excuse myself first. (なので)",
       "ex_b_ruby": "[明日|あした]はテストだから、[先|さき]に[帰|かえ]る。",
       "ex_b_en": "I have a test tomorrow, so I am going home first. (だから)"
+    },
+    {
+      "other_slug": "contrast-okage-sei",
+      "label": "Later (Unit 19): ので vs おかげで / せいで / ために",
+      "summary": "ので can soften a reason before a polite request. Unit 19's おかげで / せいで / cause ために mark cause with attitude and then a result, not a request ending.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]っているので、[気|き]をつけて[帰|かえ]ってください。",
+      "ex_a_en": "It is raining, so please be careful on the way home. (soft reason + request)",
+      "ex_b_ruby": "[大雪|おおゆき]のため、[休校|きゅうこう]になりました。",
+      "ex_b_en": "Due to heavy snow, school was closed. (formal cause + result)"
     }
   ],
   "examples": [

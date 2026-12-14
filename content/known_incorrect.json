@@ -4557,6 +4557,63 @@
           "correct": "買います"
         }
       ]
+    },
+    {
+      "label": "Unit 19 part 1: おかげで / せいで / ために (cause) formation",
+      "pairs": [
+        {
+          "wrong": "なのおかげで",
+          "correct": "おかげで"
+        },
+        {
+          "wrong": "だおかげで",
+          "correct": "おかげで"
+        },
+        {
+          "wrong": "のおかげで",
+          "correct": "おかげで"
+        },
+        {
+          "wrong": "なのせいで",
+          "correct": "せいで"
+        },
+        {
+          "wrong": "だせいで",
+          "correct": "せいで"
+        },
+        {
+          "wrong": "のせいで",
+          "correct": "せいで"
+        },
+        {
+          "wrong": "のために",
+          "correct": "ために"
+        },
+        {
+          "wrong": "だために",
+          "correct": "ために"
+        },
+        {
+          "wrong": "なために",
+          "correct": "ために"
+        },
+        {
+          "wrong": "のおかげです",
+          "correct": "おかげです"
+        },
+        {
+          "wrong": "だおかげです",
+          "correct": "おかげです"
+        },
+        {
+          "wrong": "のせいです",
+          "correct": "せいです"
+        },
+        {
+          "wrong": "だせいです",
+          "correct": "せいです"
+        }
+      ]
     }
   ]
 }

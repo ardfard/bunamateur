@@ -156,6 +156,15 @@
       "ex_a_en": "We do not have time, so let us hurry.",
       "ex_b_ruby": "[電車|でんしゃ]が[遅|おく]れたので、[遅刻|ちこく]しました。",
       "ex_b_en": "The train was delayed, so I was late."
+    },
+    {
+      "other_slug": "contrast-okage-sei",
+      "label": "Later (Unit 19): から vs おかげで / せいで / ために",
+      "summary": "から can lead into suggestions and requests. Unit 19's おかげで / せいで / cause ために mark cause with attitude and then a result, not a command or invitation.",
+      "ex_a_ruby": "[時間|じかん]がありませんから、タクシーで[行|い]きましょう。",
+      "ex_a_en": "We don't have time, so let's go by taxi. (reason + suggestion)",
+      "ex_b_ruby": "[雨|あめ]のせいで、[試合|しあい]が[中止|ちゅうし]になりました。",
+      "ex_b_en": "Because of the rain, the match was canceled. (cause + result)"
     }
   ],
   "examples": [

@@ -120,9 +120,9 @@
       "ex_b_en": "I am saving money in order to open my own shop. (broader goal)"
     },
     {
-      "other_slug": null,
+      "other_slug": "tame-ni-cause",
       "label": "Later (Unit 19): 〜ために (because of — formal cause)",
-      "summary": "Later in Unit 19 you will meet a separate sense of ために meaning \"due to / because of\" in formal causes (for example, after weather or accidents).",
+      "summary": "Unit 19 covers a separate sense of ために meaning \"due to / because of\" in formal causes (for example, after weather or accidents).",
       "ex_a_ruby": "[日本|にほん]へ[行|い]くために、[準備|じゅんび]をしています。",
       "ex_a_en": "I am preparing in order to go to Japan. (purpose — Unit 17)",
       "ex_b_ruby": "[台風|たいふう]のために、[電車|でんしゃ]が[止|と]まりました。",
@@ -247,7 +247,8 @@
     ],
     "next": [
       "you-ni-purpose",
-      "contrast-tame-youni"
+      "contrast-tame-youni",
+      "tame-ni-cause"
     ]
   },
   "lesson_version": 1
