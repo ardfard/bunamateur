@@ -13595,6 +13595,10 @@ const O_NARU_REJECT_STEMS: &[&str] = &[
     "すし",
     "寿司",
     "鮨",
+    "とおり",
+    "通り",
+    "におい",
+    "匂い",
 ];
 
 /// Sino-Japanese verbal nouns for ご+N+になる / ご+N+ください / ご+N+する.
@@ -13824,11 +13828,15 @@ fn sonkeigo_special_forms() -> &'static [(String, KeigoRightEdge)] {
         for (form, edge) in [
             ("ご存じありません", KeigoRightEdge::Strict),
             ("ご存じない", KeigoRightEdge::Open),
+            ("ご存じでしょうか", KeigoRightEdge::Strict),
+            ("ご存じですか", KeigoRightEdge::Strict),
             ("ご存じです", KeigoRightEdge::Strict),
             ("ご存じだ", KeigoRightEdge::Strict),
             ("ご存じ", KeigoRightEdge::Strict),
             ("ご存知ありません", KeigoRightEdge::Strict),
             ("ご存知ない", KeigoRightEdge::Open),
+            ("ご存知でしょうか", KeigoRightEdge::Strict),
+            ("ご存知ですか", KeigoRightEdge::Strict),
             ("ご存知です", KeigoRightEdge::Strict),
             ("ご存知だ", KeigoRightEdge::Strict),
             ("ご存知", KeigoRightEdge::Strict),
@@ -13973,6 +13981,14 @@ fn kenjougo_special_forms() -> &'static [(String, KeigoRightEdge)] {
                 ta: Some("存じた"),
                 a_stem: Some("存じ"),
                 extras: &["存じております", "存じています", "存じます"],
+            },
+            KeigoVerbFamily {
+                masu_stem: "存じ上げ",
+                dict: Some("存じ上げる"),
+                te: Some("存じ上げて"),
+                ta: Some("存じ上げた"),
+                a_stem: Some("存じ上げ"),
+                extras: &[],
             },
             KeigoVerbFamily {
                 masu_stem: "ぞんじ",
@@ -31233,9 +31249,11 @@ mod tests {
             // Ardin 4919486761 / 4919486781
             "この映画をご覧になりませんか。",
             "先生はテレビをご覧になりません。",
+            "ごらんになりません。",
             "ご存じないですか。",
             "ご存じない方もいます。",
             "ご存じありませんか。",
+            "ご存じでしょうか。",
             "お着きになりました。",
             "おかけください。",
             "お支払いください。",
@@ -31258,13 +31276,17 @@ mod tests {
             "ご家族は元気ですか。",
             // Teacher P3-8 optional
             "しなさいます。",
-            // Ardin 4919486739 open-stem false hits
+            // Ardin 4919486739 open-stem false hits (every listed example)
             "思ったとおりになりました。",
             "言ったとおりになった。",
             "お金持ちになる。",
             "お年寄りになる。",
+            "お祭りになります。",
             "明日はお祭りになります。",
             "おすしください。",
+            "おしゃれします。",
+            "おかわりします。",
+            "いいにおいします。",
         ];
         for text in son_misses {
             for v in variants(text) {
@@ -31286,6 +31308,8 @@ mod tests {
             "お願いします。",
             "お願いする。",
             "存じております。",
+            "存じます。",
+            "存じ上げます。",
             "お目にかかります。",
             "差し上げます。",
             "しております。",
@@ -31355,7 +31379,13 @@ mod tests {
             "次の駅でおります。",
             "うまいって。",
             "もうしました。今から食べます。",
-            // Ardin 4919486739 open-stem false hits
+            // Ardin 4919486739 open-stem false hits (must miss both tags)
+            "思ったとおりになりました。",
+            "言ったとおりになった。",
+            "お金持ちになる。",
+            "お年寄りになる。",
+            "お祭りになります。",
+            "おすしください。",
             "おしゃれします。",
             "友達とおしゃべりしました。",
             "おかわりします。",
@@ -31363,6 +31393,7 @@ mod tests {
             // Ardin 4919486781 — honorific, not humble
             "ご存じないですか。",
             "ご存じない方もいます。",
+            "ご存じでしょうか。",
         ];
         for text in ken_misses {
             for v in variants(text) {

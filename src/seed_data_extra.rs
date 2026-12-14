@@ -16114,7 +16114,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 alt_answers: &["まいります"],
                 hint: "(blank) · I (humble) go to my office · 参る (not 伺う)",
                 english: "I (humble) will go to the office tomorrow.",
-                nuance_note: "参る is the humble of 行く / 来る; it is polite toward the listener, whatever the destination. 伺う is for visiting or asking the person you respect.",
+                nuance_note: "参る is the humble form of 行く / 来る. It shows politeness toward the listener, whatever the destination. 伺う is for visiting or asking a person you respect.",
             },
             SeedSentence {
                 jp_before: "[田中|たなか]と",
