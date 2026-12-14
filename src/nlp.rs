@@ -13672,7 +13672,7 @@ fn generate_keigo_family(fam: &KeigoVerbFamily) -> Vec<(String, KeigoRightEdge)>
         };
         out.push(((*extra).to_string(), edge));
     }
-    out.sort_by(|a, b| b.0.chars().count().cmp(&a.0.chars().count()));
+    out.sort_by_key(|a| std::cmp::Reverse(a.0.chars().count()));
     out.dedup_by(|a, b| a.0 == b.0);
     out
 }
@@ -13775,7 +13775,7 @@ fn sonkeigo_special_forms() -> &'static [(String, KeigoRightEdge)] {
         ] {
             out.push((form.to_string(), edge));
         }
-        out.sort_by(|a, b| b.0.chars().count().cmp(&a.0.chars().count()));
+        out.sort_by_key(|a| std::cmp::Reverse(a.0.chars().count()));
         out.dedup_by(|a, b| a.0 == b.0);
         out
     })
@@ -13957,7 +13957,7 @@ fn kenjougo_special_forms() -> &'static [(String, KeigoRightEdge)] {
         ] {
             out.push((form.to_string(), edge));
         }
-        out.sort_by(|a, b| b.0.chars().count().cmp(&a.0.chars().count()));
+        out.sort_by_key(|a| std::cmp::Reverse(a.0.chars().count()));
         out.dedup_by(|a, b| a.0 == b.0);
         out
     })
