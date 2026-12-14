@@ -1,0 +1,254 @@
+{
+  "meaning": "〜わけがない · there's no way…; it's impossible that… (strong denial)",
+  "gist": "Plain verb / い-adj + わけがない, N + の / である + わけがない, or な-adj + な / である + わけがない **strongly denies** any possibility — \"there's no way…\": [彼|かれ]が[嘘|うそ]をつくわけがない / そんなことが[本当|ほんとう]のわけがない. Casual **わけない** (dropping が) is common. Stronger and more emotional than reasoned **はずがない**.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb (plain)",
+        "V[普通形|ふつうけい] + わけがない / わけない",
+        "[間|ま]に[合|あ]うわけがない",
+        "Strong denial; casual speech may drop が"
+      ],
+      [
+        "い-adjective",
+        "い-adj + わけがない",
+        "[安|やす]いわけがない",
+        "Attach directly; never add の"
+      ],
+      [
+        "な-adjective",
+        "な-adj + な / である + わけがない",
+        "[簡単|かんたん]なわけがない",
+        "Use な or である — never ×だわけがない or bare ×な-adjわけがない"
+      ],
+      [
+        "Noun",
+        "N + の / である + わけがない",
+        "[本当|ほんとう]のわけがない",
+        "Keep の or である (never ×[本当|ほんとう]わけがない)"
+      ],
+      [
+        "Polite",
+        "…わけがありません",
+        "[忘|わす]れるわけがありません",
+        "Polite strong denial"
+      ]
+    ],
+    "note": "Formation matches わけだ: plain verb / い-adj, Nの・である, な-adjな・である. Never ×[学生|がくせい]わけがない or ×[静|しず]かわけがない. Casual わけない drops が. Written [訳|わけ]がない / [訳|わけ]ない is the same pattern. Soft partial negation is わけではない — a different strength."
+  },
+  "explanation": "**〜わけがない** is a **strong denial**: the speaker rejects the idea as impossible or absurd — \"there's no way…\" / \"it can't be…\". Typical lines are [彼|かれ]がそんな[嘘|うそ]をつくわけがない, [今|いま]から[間|ま]に[合|あ]うわけがない, and そんなことが[本当|ほんとう]のわけがない.\n\nFormation follows わけだ. **Verbs and い-adjectives** attach in the plain form; **nouns** take **の** or **である**; **な-adjectives** take **な** or **である**. Polite speech uses **わけがありません**. In casual talk, **わけない** (without が) is common.\n\nCompare carefully. **はずがない** also means \"there's no way,\" but it often sounds like a **reasoned** rejection of an expectation. **わけがない** feels more **emotional and blunt**. Soft **わけではない** only denies a total reading (\"not that / not necessarily\"). Affirming a conclusion is **わけだ**.",
+  "senses": [
+    {
+      "label": "Strong denial (\"there's no way\")",
+      "body": "Rules out a situation as impossible or absurd from the speaker's viewpoint.",
+      "example_ruby": "[彼|かれ]がそんな[嘘|うそ]をつくわけがない。",
+      "example_en": "There's no way he would tell a lie like that."
+    },
+    {
+      "label": "Noun / な-adjective hosts",
+      "body": "Nouns take の or である; な-adjectives take な or である.",
+      "example_ruby": "そんなことが[本当|ほんとう]のわけがない。",
+      "example_en": "There's no way something like that is true."
+    },
+    {
+      "label": "Casual わけない",
+      "body": "Dropping が is common in emotional casual speech — same strong denial.",
+      "example_ruby": "[今|いま]から[間|ま]に[合|あ]うわけないよ。",
+      "example_en": "There's no way we'll make it from now."
+    },
+    {
+      "label": "Polite わけがありません",
+      "body": "Keeps the strong denial in polite conversation.",
+      "example_ruby": "[田中|たなか]さんが[約束|やくそく]を[忘|わす]れるわけがありません。",
+      "example_en": "There's no way Tanaka-san would forget a promise."
+    }
+  ],
+  "register_context": "わけがない / わけがありません is everyday strong denial. Casual わけない sounds blunt and emotional. Prefer はずがない when you want a cooler, reasoned \"given what I know, that can't be.\" Prefer わけではない when you only need soft partial negation. Written [訳|わけ]がない is the same pattern.",
+  "mistakes": [
+    {
+      "wrong_ruby": "そんなことが[本当|ほんとう]わけがない。",
+      "right_ruby": "そんなことが[本当|ほんとう]のわけがない。",
+      "why": "Nouns need の (or である) before わけがない: 本当のわけがない. ×本当わけがない is missing the linker."
+    },
+    {
+      "wrong_ruby": "この[問題|もんだい]は[簡単|かんたん]わけがない。",
+      "right_ruby": "この[問題|もんだい]は[簡単|かんたん]なわけがない。",
+      "why": "な-adjectives take な (or である) before わけがない: 簡単なわけがない. ×簡単わけがない is missing な."
+    },
+    {
+      "wrong_ruby": "この[部屋|へや]は[静|しず]かだわけがない。",
+      "right_ruby": "この[部屋|へや]は[静|しず]かなわけがない。",
+      "why": "Before わけがない, な-adjectives take な or である, never bare だ. Use 静かなわけがない."
+    },
+    {
+      "wrong_ruby": "[間|ま]に[合|あ]うのわけがない。",
+      "right_ruby": "[間|ま]に[合|あ]うわけがない。",
+      "why": "Verbs attach directly to わけがない. Do not insert の after a verb."
+    },
+    {
+      "wrong_ruby": "[安|やす]いのわけがない。",
+      "right_ruby": "[安|やす]いわけがない。",
+      "why": "い-adjectives attach directly: 安いわけがない. Do not insert の."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "hazu-ga-nai",
+      "label": "わけがない vs はずがない",
+      "summary": "Both mean \"there's no way.\" はずがない often denies a reasoned expectation; わけがない sounds more emotional and blunt.",
+      "ex_a_ruby": "[彼|かれ]が[約束|やくそく]を[忘|わす]れるわけがない。",
+      "ex_a_en": "There's no way he would forget a promise. (blunt / emotional)",
+      "ex_b_ruby": "[彼|かれ]が[約束|やくそく]を[忘|わす]れるはずがない。",
+      "ex_b_en": "There's no way he would forget a promise. (reasoned from what you know)"
+    },
+    {
+      "other_slug": "wake-dewa-nai",
+      "label": "わけがない vs わけではない",
+      "summary": "わけがない is strong total denial. わけではない is soft partial negation (\"not that / not necessarily\").",
+      "ex_a_ruby": "[今|いま]から[間|ま]に[合|あ]うわけがない。",
+      "ex_a_en": "There's no way we'll make it from now. (strong)",
+      "ex_b_ruby": "[行|い]きたくないわけではない。",
+      "ex_b_en": "It's not that I don't want to go. (soft)"
+    },
+    {
+      "other_slug": "wake-da",
+      "label": "わけがない vs わけだ",
+      "summary": "わけがない denies possibility. わけだ affirms a logical conclusion (\"so that means / no wonder\").",
+      "ex_a_ruby": "[夏|なつ]に[雪|ゆき]が[降|ふ]るわけがない。",
+      "ex_a_en": "There's no way it would snow in summer.",
+      "ex_b_ruby": "[窓|まど]が[開|あ]いているから、[寒|さむ]いわけだ。",
+      "ex_b_en": "The window is open, so no wonder it's cold."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[彼|かれ]がそんな[嘘|うそ]をつくわけがない。",
+      "english": "There's no way he would tell a lie like that.",
+      "note": "verb · strong denial"
+    },
+    {
+      "ruby": "そんなことが[本当|ほんとう]のわけがない。",
+      "english": "There's no way something like that is true.",
+      "note": "noun + の"
+    },
+    {
+      "ruby": "[今|いま]から[間|ま]に[合|あ]うわけないよ。",
+      "english": "There's no way we'll make it from now.",
+      "note": "casual わけない"
+    },
+    {
+      "ruby": "[田中|たなか]さんが[約束|やくそく]を[忘|わす]れるわけがありません。",
+      "english": "There's no way Tanaka-san would forget a promise.",
+      "note": "polite わけがありません"
+    },
+    {
+      "ruby": "この[問題|もんだい]が[簡単|かんたん]なわけがない。",
+      "english": "There's no way this problem is easy.",
+      "note": "な-adj + な"
+    },
+    {
+      "ruby": "こんなに[安|やす]いわけがない。[何|なに]か[間違|まちが]いがある。",
+      "english": "There's no way it's this cheap. Something must be wrong.",
+      "note": "い-adj"
+    },
+    {
+      "ruby": "[昨日|きのう][会|あ]ったばかりなのに、[名前|なまえ]を[忘|わす]れるわけがない。",
+      "english": "We just met yesterday — there's no way I'd forget the name.",
+      "note": "verb · emotional"
+    },
+    {
+      "ruby": "[一人|ひとり]で[全部|ぜんぶ][終|お]わるわけがないよ。",
+      "english": "There's no way you'll finish everything alone.",
+      "note": "casual · prediction denied"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[田中|たなか]さんが[今日|きょう]の[会議|かいぎ]を[忘|わす]れたんじゃないですか。",
+      "english": "Didn't Tanaka-san forget today's meeting?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ、[忘|わす]れるわけがありません。[昨日|きのう]も[確認|かくにん]しました。",
+      "english": "No, there's no way he forgot. I confirmed again yesterday."
+    },
+    {
+      "speaker": "A",
+      "ruby": "でも、もう[三十分|さんじゅっぷん]も[遅|おく]れていますよ。",
+      "english": "But he's already thirty minutes late."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[電車|でんしゃ]の[事故|じこ]でもない[限|かぎ]り、わざと[来|こ]ないわけないですよ。",
+      "english": "Unless there's a train accident, there's no way he'd deliberately not come."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "そんなことが[本当|ほんとう]（　）。 (there's no way · noun)",
+      "options": [
+        "わけがない",
+        "なわけがない",
+        "のわけがない"
+      ],
+      "answer_idx": 2,
+      "why": "Nouns need の before わけがない: 本当のわけがない."
+    },
+    {
+      "prompt": "[彼|かれ]が[約束|やくそく]を[忘|わす]れる（　）。[昨日|きのう][確認|かくにん]したばかりだ。 (there's no way · strong)",
+      "options": [
+        "わけがない",
+        "わけではない",
+        "わけだ"
+      ],
+      "answer_idx": 0,
+      "why": "Strong denial uses わけがない. わけではない is soft partial negation, and わけだ affirms a conclusion."
+    },
+    {
+      "prompt": "この[問題|もんだい]は[簡単|かんたん]（　）。 (there's no way it's easy · な-adj)",
+      "options": [
+        "わけがない",
+        "なわけがない",
+        "だわけがない"
+      ],
+      "answer_idx": 1,
+      "why": "な-adjectives take な + わけがない: 簡単なわけがない. Never use ×簡単わけがない or ×簡単だわけがない."
+    },
+    {
+      "prompt": "[今|いま]から[間|ま]に[合|あ]う（　）よ。 (there's no way · casual)",
+      "options": [
+        "わけではない",
+        "わけです",
+        "わけない"
+      ],
+      "answer_idx": 2,
+      "why": "Casual strong denial often uses わけない (が dropped). わけではない is soft, and わけです affirms a conclusion."
+    },
+    {
+      "prompt": "[田中|たなか]さんがわざと[来|こ]ない（　）。 (there's no way · polite)",
+      "options": [
+        "わけがありません",
+        "わけではありません",
+        "わけです"
+      ],
+      "answer_idx": 0,
+      "why": "Polite strong denial is わけがありません. わけではありません is soft partial negation, and わけです affirms a conclusion."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "wake-da"
+    ],
+    "next": [
+      "kara-koso"
+    ]
+  },
+  "lesson_version": 1
+}

@@ -1,0 +1,254 @@
+{
+  "meaning": "〜わけではない · it doesn't (necessarily) mean…; not that… (soft partial negation)",
+  "gist": "Plain verb / い-adj + わけではない, N + の / である + わけではない, or な-adj + な / である + わけではない softly denies a **full or extreme reading**: [嫌|きら]いなわけではない / [全部|ぜんぶ][分|わ]かったわけではない. Often pairs with **[必|かなら]ずしも / みんな / [別|べつ]に**. Casual **わけじゃない** is the same pattern.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb (plain)",
+        "V[普通形|ふつうけい] + わけではない / わけじゃない",
+        "[行|い]きたくないわけではない",
+        "Soft denial; attach to the plain form"
+      ],
+      [
+        "い-adjective",
+        "い-adj + わけではない",
+        "[高|たか]いわけではない",
+        "Attach directly; never add の"
+      ],
+      [
+        "な-adjective",
+        "な-adj + な / である + わけではない",
+        "[嫌|きら]いなわけではない",
+        "Use な or である — never ×だわけではない or bare ×な-adjわけではない"
+      ],
+      [
+        "Noun",
+        "N + の / である + わけではない",
+        "[専門家|せんもんか]のわけではない",
+        "Keep の or である (never ×[専門家|せんもんか]わけではない)"
+      ],
+      [
+        "With hedges",
+        "[必|かなら]ずしも / みんな / [別|べつ]に + …わけではない",
+        "[必|かなら]ずしも[簡単|かんたん]なわけではない",
+        "These words make the \"not entirely / not all\" reading clear"
+      ]
+    ],
+    "note": "Formation matches わけだ: plain verb / い-adj, Nの・である, な-adjな・である. Never ×[学生|がくせい]わけではない or ×[静|しず]かわけではない. Polite わけではありません and casual わけじゃない are the same soft negation. Do not confuse with strong わけがない (\"there's no way\")."
+  },
+  "explanation": "**〜わけではない** is **soft, partial negation**: \"it doesn't (necessarily) mean…\" / \"it's not that…\". The speaker rejects an extreme or total reading without denying everything: [嫌|きら]いなわけではないが、あまり[好|す]きじゃない, [全部|ぜんぶ][覚|おぼ]えたわけではない, [別|べつ]に[怒|おこ]っているわけじゃない.\n\nIt often appears with **[必|かなら]ずしも** (\"not necessarily\"), **みんな / [全部|ぜんぶ]** (\"not everyone / not all\"), and **[別|べつ]に** (\"it's not that I'm particularly…\"). Formation is the same as わけだ: [行|い]きたくないわけではない, [高|たか]いわけではない, [便利|べんり]なわけではない, [専門家|せんもんか]のわけではない. Casual speech prefers **わけじゃない**; polite speech uses **わけではありません**.\n\nDo not swap this for **わけがない**, which is a strong emotional \"there's no way.\" Affirming a conclusion is **わけだ**. Soft \"not that…\" leaves room; strong denial closes the door.",
+  "senses": [
+    {
+      "label": "Soft partial negation (\"not that… / not necessarily…\")",
+      "body": "Denies a full or extreme reading while leaving a milder claim standing.",
+      "example_ruby": "[嫌|きら]いなわけではないが、あまり[好|す]きではありません。",
+      "example_en": "It's not that I dislike it, but I don't like it much."
+    },
+    {
+      "label": "With 必ずしも / みんな / 別に",
+      "body": "These hedges highlight \"not always / not everyone / not particularly.\"",
+      "example_ruby": "[必|かなら]ずしも[簡単|かんたん]なわけではない。",
+      "example_en": "It isn't necessarily easy."
+    },
+    {
+      "label": "Noun / な-adjective hosts",
+      "body": "Nouns take の or である; な-adjectives take な or である — same linkers as わけだ.",
+      "example_ruby": "[私|わたし]は[専門家|せんもんか]のわけではありません。",
+      "example_en": "It's not that I'm an expert."
+    },
+    {
+      "label": "Casual わけじゃない",
+      "body": "Everyday casual form of the same soft negation.",
+      "example_ruby": "[別|べつ]に[怒|おこ]っているわけじゃないよ。",
+      "example_en": "It's not that I'm angry or anything."
+    }
+  ],
+  "register_context": "わけではない / わけではありません fits careful conversation and polite speech when you want to soften a denial. わけじゃない is the casual everyday form. Pairing with [必|かなら]ずしも, みんな, [全部|ぜんぶ], or [別|べつ]に makes the partial reading clear. Use わけがない only when you mean strong \"there's no way,\" not soft \"not that…\".",
+  "mistakes": [
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]わけではない。",
+      "right_ruby": "[彼|かれ]は[学生|がくせい]のわけではない。",
+      "why": "Nouns need の (or である) before わけではない: 学生のわけではない. ×学生わけではない is missing the linker."
+    },
+    {
+      "wrong_ruby": "[部屋|へや]は[静|しず]かわけではない。",
+      "right_ruby": "[部屋|へや]は[静|しず]かなわけではない。",
+      "why": "な-adjectives take な (or である) before わけではない: 静かなわけではない. ×静かわけではない is missing な."
+    },
+    {
+      "wrong_ruby": "[便利|べんり]だわけではない。",
+      "right_ruby": "[便利|べんり]なわけではない。",
+      "why": "Before わけではない, な-adjectives take な or である, never bare だ. Use 便利なわけではない."
+    },
+    {
+      "wrong_ruby": "[行|い]きたくないのわけではない。",
+      "right_ruby": "[行|い]きたくないわけではない。",
+      "why": "Verbs and verbal phrases attach directly. Do not insert の after the host (×行きたくないのわけではない)."
+    },
+    {
+      "wrong_ruby": "[高|たか]いのわけじゃない。",
+      "right_ruby": "[高|たか]いわけじゃない。",
+      "why": "い-adjectives attach directly: 高いわけじゃない. Do not insert の."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "wake-da",
+      "label": "わけではない vs わけだ",
+      "summary": "わけではない softly denies a total reading. わけだ affirms the conclusion that follows from the evidence.",
+      "ex_a_ruby": "[嫌|きら]いなわけではない。",
+      "ex_a_en": "It's not that I dislike it. (soft partial denial)",
+      "ex_b_ruby": "[毎日|まいにち][練習|れんしゅう]しているから、[上手|じょうず]なわけだ。",
+      "ex_b_en": "You've practiced every day, so of course you're skilled. (conclusion)"
+    },
+    {
+      "other_slug": "wake-ga-nai",
+      "label": "わけではない vs わけがない",
+      "summary": "わけではない is soft and partial (\"not necessarily / not that…\"). わけがない is strong denial (\"there's no way\").",
+      "ex_a_ruby": "[行|い]きたくないわけではない。",
+      "ex_a_en": "It's not that I don't want to go. (soft)",
+      "ex_b_ruby": "[今|いま]から[間|ま]に[合|あ]うわけがない。",
+      "ex_b_en": "There's no way we'll make it from now. (strong)"
+    },
+    {
+      "other_slug": null,
+      "label": "わけではない with 必ずしも / みんな / 別に",
+      "summary": "These hedges lock in the partial reading: not always, not everyone, not particularly — not a total rejection.",
+      "ex_a_ruby": "[必|かなら]ずしも[全員|ぜんいん]が[賛成|さんせい]したわけではない。",
+      "ex_a_en": "It isn't that everyone necessarily agreed.",
+      "ex_b_ruby": "[別|べつ]に[怒|おこ]っているわけじゃない。",
+      "ex_b_en": "It's not that I'm particularly angry."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[嫌|きら]いなわけではないが、あまり[好|す]きではありません。",
+      "english": "It's not that I dislike it, but I don't like it much.",
+      "note": "な-adj + な · soft denial"
+    },
+    {
+      "ruby": "[必|かなら]ずしも[簡単|かんたん]なわけではない。",
+      "english": "It isn't necessarily easy.",
+      "note": "必ずしも"
+    },
+    {
+      "ruby": "[全部|ぜんぶ][分|わ]かったわけではありません。",
+      "english": "It isn't that I understood all of it.",
+      "note": "polite · 全部"
+    },
+    {
+      "ruby": "[別|べつ]に[怒|おこ]っているわけじゃないよ。",
+      "english": "It's not that I'm angry or anything.",
+      "note": "casual わけじゃない · 別に"
+    },
+    {
+      "ruby": "[私|わたし]は[専門家|せんもんか]のわけではないので、[間違|まちが]っているかもしれません。",
+      "english": "It's not that I'm an expert, so I might be wrong.",
+      "note": "noun + の"
+    },
+    {
+      "ruby": "[行|い]きたくないわけではないが、[今日|きょう]は[少|すこ]し[疲|つか]れています。",
+      "english": "It's not that I don't want to go, but I'm a bit tired today.",
+      "note": "verb phrase"
+    },
+    {
+      "ruby": "みんなが[知|し]っているわけじゃない。",
+      "english": "It isn't that everyone knows.",
+      "note": "みんな · casual"
+    },
+    {
+      "ruby": "[高|たか]いわけではないが、[安|やす]くもない。",
+      "english": "It isn't that it's expensive, but it isn't cheap either.",
+      "note": "い-adj"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[今日|きょう]のパーティー、[行|い]きたくないんですか。",
+      "english": "Don't you want to go to today's party?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[行|い]きたくないわけではないんです。[少|すこ]し[疲|つか]れているだけです。",
+      "english": "It's not that I don't want to go. I'm just a bit tired."
+    },
+    {
+      "speaker": "A",
+      "ruby": "ああ、そういうことですか。じゃあ、[短|みじか]く[寄|よ]るだけでもいいですよ。",
+      "english": "Ah, I see. Then just dropping by briefly is fine."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ありがとうございます。[別|べつ]に[嫌|きら]いなわけじゃないので、[行|い]ってみます。",
+      "english": "Thanks. It's not that I dislike it, so I'll go."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[嫌|きら]い（　）が、あまり[好|す]きではありません。 (not that I dislike it · soft)",
+      "options": [
+        "なわけではない",
+        "わけではない",
+        "だわけではない"
+      ],
+      "answer_idx": 0,
+      "why": "な-adjectives take な + わけではない: 嫌いなわけではない. ×嫌いわけではない and ×嫌いだわけではない are wrong."
+    },
+    {
+      "prompt": "[必|かなら]ずしも[全員|ぜんいん]が[賛成|さんせい]した（　）。 (not necessarily · soft partial)",
+      "options": [
+        "わけだ",
+        "わけがない",
+        "わけではない"
+      ],
+      "answer_idx": 2,
+      "why": "Soft partial negation with 必ずしも takes わけではない. わけだ affirms a conclusion, and わけがない is strong denial."
+    },
+    {
+      "prompt": "[私|わたし]は[専門家|せんもんか]（　）。 (it's not that I'm an expert · noun)",
+      "options": [
+        "わけではない",
+        "のわけではない",
+        "なわけではない"
+      ],
+      "answer_idx": 1,
+      "why": "Nouns need の before わけではない: 専門家のわけではない."
+    },
+    {
+      "prompt": "[別|べつ]に[怒|おこ]っている（　）よ。 (it's not that I'm angry · casual)",
+      "options": [
+        "わけじゃない",
+        "わけがない",
+        "わけだ"
+      ],
+      "answer_idx": 0,
+      "why": "Casual soft partial negation is わけじゃない. わけがない is strong \"there's no way,\" and わけだ affirms a conclusion."
+    },
+    {
+      "prompt": "[全部|ぜんぶ][覚|おぼ]えた（　）。まだ[練習|れんしゅう]が[必要|ひつよう]です。 (not that I memorized all of it · polite)",
+      "options": [
+        "わけがありません",
+        "わけです",
+        "わけではありません"
+      ],
+      "answer_idx": 2,
+      "why": "Polite soft partial negation uses わけではありません. わけがありません is strong denial, and わけです affirms a conclusion."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "wake-da"
+    ],
+    "next": [
+      "wake-ga-nai"
+    ]
+  },
+  "lesson_version": 1
+}
