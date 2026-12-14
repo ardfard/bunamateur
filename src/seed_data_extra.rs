@@ -15844,7 +15844,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
         jlpt_level: "N4",
         study_path: "Curriculum contrast",
         structure: "Context decides: が + られる (potential) · に + られる (passive) · 先生が帰られる (honorific recognition)",
-        nuance: "食べられる / 帰られる can be potential, passive, or honorific depending on the verb and cues. Use particles and who-does-what cues. Full 尊敬語 comes in a later lesson — honorific here is recognition only.",
+        nuance: "食べられる can be potential, passive, or honorific. 帰られる is passive or honorific only (potential: 帰れる). Use particles and who-does-what cues. Full 尊敬語 comes in a later lesson — honorific here is recognition only.",
         caution: "Each card has exactly one reading from the English cue. Do not treat honorific られる as something to produce yet.",
         confusable_with: "potential · passive · (later) sonkeigo.",
         pitch_note: "Same surface; meaning from context.",

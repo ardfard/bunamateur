@@ -13042,11 +13042,11 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
     {
         return false;
     }
-    // Potential / mid-sentence connective before 、 after が/も subject
-    // (このカードが使え、便利です / 日本語が話せ、…), not an imperative.
+    // Potential / mid-sentence connective before 、 after が/も/に
+    // (このカードが使え、… / 試合に勝て、…), not an imperative.
     if matches!(kind, MeireiKind::GodanE)
         && after.starts_with('、')
-        && (before.ends_with('が') || before.ends_with('も'))
+        && (before.ends_with('が') || before.ends_with('も') || before.ends_with('に'))
     {
         return false;
     }
@@ -13081,11 +13081,22 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
             if before.ends_with('う') || before.ends_with('む') || before.ends_with('は') {
                 return false;
             }
-            // Idiom どちらにしろ / どっちにしろ — not a command.
-            if before.ends_with("どちらに") || before.ends_with("どっちに") {
+            // Idiom どちらにしろ / どっちにしろ / いずれにしろ / 何にしろ
+            if before.ends_with("どちらに")
+                || before.ends_with("どっちに")
+                || before.ends_with("いずれに")
+                || before.ends_with("何に")
+            {
                 return false;
             }
-            if after.starts_with('と') && !after.starts_with("と言") && !after.starts_with("って")
+            // Reject bare しろとくろ (no kana/kanji before); keep 勉強しろと…
+            if after.starts_with('と')
+                && !after.starts_with("と言")
+                && !after.starts_with("って")
+                && !before
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| is_kana(c) || is_kanji(c))
             {
                 return false;
             }
@@ -13102,12 +13113,22 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
         if before.ends_with('う') || before.ends_with('む') || before.ends_with('は') {
             return false;
         }
-        // Idiom どちらにしろ / どっちにしろ — not a command.
-        if before.ends_with("どちらに") || before.ends_with("どっちに") {
+        // Idiom どちらにしろ / どっちにしろ / いずれにしろ / 何にしろ
+        if before.ends_with("どちらに")
+            || before.ends_with("どっちに")
+            || before.ends_with("いずれに")
+            || before.ends_with("何に")
+        {
             return false;
         }
-        // しろとくろ / しろとかげ: と + color/noun, not quotative と言…
-        if after.starts_with('と') && !after.starts_with("と言") && !after.starts_with("って")
+        // Reject bare しろとくろ (no kana/kanji before); keep 勉強しろと先生に…
+        if after.starts_with('と')
+            && !after.starts_with("と言")
+            && !after.starts_with("って")
+            && !before
+                .chars()
+                .next_back()
+                .is_some_and(|c| is_kana(c) || is_kanji(c))
         {
             return false;
         }
@@ -13185,13 +13206,16 @@ fn na_prohibition_boundary_ok(plain_text: &str, at: usize, form: &str) -> bool {
         return false;
     }
     // 寒くなって / 暖かくなって: adverbial く + なって (なる), not dict+な.
-    // Keep quotative dict+な: 行くなって言われた.
-    if form == "くな"
-        && after.starts_with("って")
-        && !after.starts_with("って言")
-        && !after.starts_with("って、")
-    {
-        return false;
+    // Keep quotative dict+な: 行くなって言われた / 泣くなって言った
+    // (narrow 言* conjugations — not って言葉 / って、).
+    if form == "くな" && after.starts_with("って") {
+        let quotative = after.starts_with("って言わ")
+            || after.starts_with("って言っ")
+            || after.starts_with("って言い")
+            || after.starts_with("って言う");
+        if !quotative {
+            return false;
+        }
     }
     // どうなって / そうなって / こうなって / もうなって; だろうな / でしょうな;
     // そうなとき / ようなところ (evidential / similative な, not prohibition).
@@ -29633,11 +29657,24 @@ mod tests {
             "勝て！",
             "🌸落ち着け！",
             "😀戻れ！",
-            // r4917529615 / review body: quotative dict+な
+            // r4917770715 quotative dict+な (verb host only)
             "行くなって言われた。",
             "行くなと言われた。",
+            "食べるなと言った。",
+            "泣くなって言った。",
             "🌸行くなって言われた。",
-            "😀行くなと言われた。",
+            "😀食べるなと言った。",
+            // r4917770732 quoted しろと… / しろって
+            "勉強しろと先生に言われた。",
+            "勉強しろと母に怒られた。",
+            "宿題をしろと父に言われた。",
+            "勉強しろと何度も言われた。",
+            "早くしろと怒られた。",
+            "静かにしろと叱られた。",
+            "勉強しろといわれた。",
+            "勉強しろって言われた。",
+            "🌸勉強しろと母に怒られた。",
+            "😀勉強しろって言われた。",
         ];
         for text in mei_hits {
             hit("meireikei", text);
@@ -29729,8 +29766,23 @@ mod tests {
             // review body: idiom どちらにしろ
             "どちらにしろ、行く。",
             "どっちにしろ、決めた。",
+            "いずれにしろ、行く。",
+            "何にしろ、決めた。",
             "🌸どちらにしろ、行く。",
             "😀どっちにしろ、決めた。",
+            // r4917770715 寒くなって / になって (not verb dict+な)
+            "寒くなって、風邪をひいた。",
+            "足が痛くなって、病院に行きました。",
+            "忙しくなって、会えない。",
+            "寒くなって言葉も出ない。",
+            "目が悪くなって、小さい字が読めなくなりました。",
+            "空が暗くなって、急に雨が降り出しました。",
+            "きれいになって、嬉しい。",
+            "🌸寒くなって、風邪をひいた。",
+            "😀きれいになって、嬉しい。",
+            // potential before 、 after に
+            "試合に勝て、嬉しかった。",
+            "🌸試合に勝て、嬉しかった。",
         ];
         for text in mei_misses {
             miss("meireikei", text);

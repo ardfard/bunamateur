@@ -901,32 +901,89 @@ fn is_nasai_structural_error(s: &str, targets: &[String]) -> bool {
     {
         return true;
     }
+    let Some(got) = s.strip_suffix("なさい") else {
+        return false;
+    };
+    if got.is_empty() {
+        return false;
+    }
+
+    // Bare-noun exception against ALL targets first: 勉強なさい / べんきょうなさい
+    // must stay typo even when the card also lists 勉強をしなさい.
+    for t in targets {
+        let Some(correct_stem) = t.strip_suffix("なさい") else {
+            continue;
+        };
+        if !correct_stem.ends_with('し') {
+            continue;
+        }
+        let noun = correct_stem.strip_suffix('し').unwrap_or("");
+        let noun_core = noun.strip_suffix('を').unwrap_or(noun);
+        if !noun_core.is_empty()
+            && (got == noun_core || got == noun || got == format!("{noun_core}を"))
+        {
+            return false;
+        }
+    }
+
     targets.iter().any(|t| {
         let Some(correct_stem) = t.strip_suffix("なさい") else {
-            return false;
-        };
-        if s == format!("{correct_stem}るなさい")
-            || s == format!("{correct_stem}てなさい")
-            || s == "しなさいます"
-        {
-            return true;
-        }
-        let Some(got) = s.strip_suffix("なさい") else {
             return false;
         };
         if got == correct_stem {
             return false;
         }
-        // Nなさい (勉強なさい) may stay typo when target is Nしなさい.
+        // する compounds: only す/さ/せ in place of し (not spelling slips).
         if correct_stem.ends_with('し') {
             let noun = correct_stem.strip_suffix('し').unwrap_or("");
-            if !noun.is_empty() && got == noun {
-                return false;
+            let noun_core = noun.strip_suffix('を').unwrap_or(noun);
+            for bad in ["す", "さ", "せ"] {
+                if got == format!("{noun_core}{bad}")
+                    || got == format!("{noun}{bad}")
+                    || got == format!("{noun_core}を{bad}")
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        // Right host + ら/り/れ (食べらなさい / 寝りなさい / 答えりなさい).
+        for bad in ["ら", "り", "れ"] {
+            if got == format!("{correct_stem}{bad}") {
+                return true;
             }
         }
-        // Any other stem + なさい is a hard formation error.
-        !got.is_empty()
+        // Godan a-stem on i-stem hosts (書きなさい → ×書かなさい).
+        if let Some(a_stem) = nasai_i_stem_to_a_stem(correct_stem)
+            && got == a_stem
+        {
+            return true;
+        }
+        false
     })
+}
+
+/// ます-stem ending in i-row kana → a-stem (書き → 書か, 急ぎ → 急が).
+fn nasai_i_stem_to_a_stem(stem: &str) -> Option<String> {
+    let mut chars: Vec<char> = stem.chars().collect();
+    let last = chars.pop()?;
+    let a = match last {
+        'き' => 'か',
+        'ぎ' => 'が',
+        'し' => 'さ',
+        'じ' => 'ざ',
+        'ち' => 'た',
+        'に' => 'な',
+        'ひ' => 'は',
+        'び' => 'ば',
+        'ぴ' => 'ぱ',
+        'み' => 'ま',
+        'り' => 'ら',
+        'い' => 'わ',
+        _ => return None,
+    };
+    chars.push(a);
+    Some(chars.into_iter().collect())
 }
 
 // ---------------------------------------------------------------------------
@@ -979,7 +1036,21 @@ pub(super) fn is_unit18_structural_error(
                 || is_causative_passive_structural_error(s, targets)
         }
         // Potential ら抜き on ichidan targets keeps its register path; Godan passives hard-fail.
+        // 帰られる (Rare) is honorific/passive only — potential 帰れる must be Incorrect.
         "contrast-rareru" => targets.iter().any(|t| {
+            if matches!(t.as_str(), "帰られる" | "かえられる") {
+                return matches!(
+                    s,
+                    "帰れる"
+                        | "かえれる"
+                        | "帰らせる"
+                        | "かえらせる"
+                        | "帰らされる"
+                        | "かえらされる"
+                        | "帰られれる"
+                        | "かえられれる"
+                );
+            }
             parse_passive(t).is_some_and(|p| {
                 p.kind == PassiveKind::Godan
                     && is_passive_structural_error(s, std::slice::from_ref(t))
@@ -1549,12 +1620,107 @@ mod tests {
                 ""
             ));
         }
-        // Nなさい may stay non-structural (typo path)
+        // Nなさい may stay non-structural (typo path), including multi-target cards
+        let benkyou_targets = [
+            n("勉強しなさい"),
+            n("べんきょうしなさい"),
+            n("勉強をしなさい"),
+            n("べんきょうをしなさい"),
+        ];
         assert!(!is_unit18_structural_error(
             &n("勉強なさい"),
-            &[n("勉強しなさい")],
+            &benkyou_targets,
             "",
             "nasai",
+            "。",
+            ""
+        ));
+        assert!(!is_unit18_structural_error(
+            &n("べんきょうなさい"),
+            &benkyou_targets,
+            "",
+            "nasai",
+            "。",
+            ""
+        ));
+        assert!(!is_unit18_structural_error(
+            &n("掃除なさい"),
+            &[n("掃除しなさい"), n("そうじしなさい")],
+            "",
+            "nasai",
+            "。",
+            ""
+        ));
+        // Spelling slips on the right host stay typo (not structural)
+        assert!(!is_unit18_structural_error(
+            &n("べんきょしなさい"),
+            &benkyou_targets,
+            "",
+            "nasai",
+            "。",
+            ""
+        ));
+        assert!(!is_unit18_structural_error(
+            &n("そじしなさい"),
+            &[n("掃除しなさい"), n("そうじしなさい")],
+            "",
+            "nasai",
+            "。",
+            ""
+        ));
+        assert!(!is_unit18_structural_error(
+            &n("こたええなさい"),
+            &[n("答えなさい"), n("こたえなさい")],
+            "",
+            "nasai",
+            "。",
+            ""
+        ));
+
+        // r4917770757: 帰れる on 帰られる honorific card → Incorrect
+        let kaeru_targets = vec![n("帰られる"), n("かえられる")];
+        for wrong in [
+            "帰れる",
+            "かえれる",
+            "帰らせる",
+            "帰らされる",
+            "帰られれる",
+            "かえられれる",
+        ] {
+            assert!(
+                is_unit18_structural_error(
+                    &n(wrong),
+                    &kaeru_targets,
+                    "",
+                    "contrast-rareru",
+                    "。",
+                    ""
+                ),
+                "contrast-rareru {wrong}"
+            );
+            assert!(is_unit18_structural_error(
+                &n(&format!("🌸{wrong}")),
+                &kaeru_targets,
+                "",
+                "contrast-rareru",
+                "。",
+                ""
+            ));
+            assert!(is_unit18_structural_error(
+                &n(&format!("😀{wrong}")),
+                &kaeru_targets,
+                "",
+                "contrast-rareru",
+                "。",
+                ""
+            ));
+        }
+        // ら抜き on ichidan potential card must NOT become structural via Rare arm
+        assert!(!is_unit18_structural_error(
+            &n("食べれる"),
+            &[n("食べられる")],
+            "",
+            "contrast-rareru",
             "。",
             ""
         ));
