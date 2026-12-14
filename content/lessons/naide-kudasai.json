@@ -133,6 +133,15 @@
       "ex_a_en": "Please don't open the window.",
       "ex_b_ruby": "[朝|あさ]ご[飯|はん]を[食|た]べないで[来|き]ました。",
       "ex_b_en": "I came without eating breakfast."
+    },
+    {
+      "other_slug": "nasai",
+      "label": "ないでください vs なさい",
+      "summary": "ないでください asks someone not to do something. なさい commands someone to do something (parent/teacher).",
+      "ex_a_ruby": "[走|はし]らないでください。",
+      "ex_a_en": "Please don't run.",
+      "ex_b_ruby": "[走|はし]りなさい。",
+      "ex_b_en": "Run. (なさい command)"
     }
   ],
   "examples": [

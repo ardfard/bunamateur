@@ -146,6 +146,15 @@
       "ex_a_en": "I can eat sashimi. (potential)",
       "ex_b_ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
       "ex_b_en": "My little brother ate my cake (on me). (passive)"
+    },
+    {
+      "other_slug": "contrast-rareru",
+      "label": "Potential vs other られる readings",
+      "summary": "食べられる can be potential or passive (or honorific recognition). Sort by が/に cues and English.",
+      "ex_a_ruby": "[刺身|さしみ]が[食|た]べられる。",
+      "ex_a_en": "I can eat sashimi. (potential)",
+      "ex_b_ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
+      "ex_b_en": "My little brother ate my cake (on me). (passive)"
     }
   ],
   "examples": [

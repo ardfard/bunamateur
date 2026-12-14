@@ -118,6 +118,24 @@
       "ex_a_en": "I was praised by the teacher. (everyday に)",
       "ex_b_ruby": "この[本|ほん]は[夏目漱石|なつめそうせき]によって[書|か]かれた。",
       "ex_b_en": "This book was written by Natsume Sōseki. (written-style によって)"
+    },
+    {
+      "other_slug": "causative-passive",
+      "label": "Passive vs causative-passive",
+      "summary": "Passive られる = something is done to the subject. Causative-passive させられる = the subject is made to perform an action.",
+      "ex_a_ruby": "[先生|せんせい]に[叱|しか]られた。",
+      "ex_a_en": "I was scolded by the teacher. (passive)",
+      "ex_b_ruby": "[先生|せんせい]に[作文|さくぶん]を[書|か]かせられた。",
+      "ex_b_en": "I was made to write an essay by the teacher. (causative-passive)"
+    },
+    {
+      "other_slug": "contrast-rareru",
+      "label": "When られる is potential / passive / honorific",
+      "summary": "Same られる shape: sort by cue (が + ability vs に-agent vs honorific recognition).",
+      "ex_a_ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
+      "ex_a_en": "My little brother ate my cake (on me). (passive)",
+      "ex_b_ruby": "[刺身|さしみ]が[食|た]べられる。",
+      "ex_b_en": "I can eat sashimi. (potential)"
     }
   ],
   "examples": [
@@ -243,7 +261,8 @@
       "potential"
     ],
     "next": [
-      "causative"
+      "causative",
+      "causative-passive"
     ]
   },
   "lesson_version": 1

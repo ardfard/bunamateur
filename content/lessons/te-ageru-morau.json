@@ -112,6 +112,15 @@
       "ex_a_en": "I had a friend look over my homework. (favor)",
       "ex_b_ruby": "[先生|せんせい]は[学生|がくせい]に[作文|さくぶん]を[書|か]かせた。",
       "ex_b_en": "The teacher had the students write essays. (causative · instruction)"
+    },
+    {
+      "other_slug": "sasete-kudasai",
+      "label": "てもらう vs させてください",
+      "summary": "てもらう = have someone kindly do X for you. させてください = ask to be allowed to do X yourself.",
+      "ex_a_ruby": "[友|とも]だちに[説明|せつめい]してもらった。",
+      "ex_a_en": "I had a friend explain it for me.",
+      "ex_b_ruby": "[説明|せつめい]させてください。",
+      "ex_b_en": "Please let me explain."
     }
   ],
   "examples": [

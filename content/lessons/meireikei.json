@@ -1,0 +1,244 @@
+{
+  "meaning": "imperative 命令形 · do it! / don't!",
+  "gist": "The plain **imperative** orders someone directly. う-verbs: e-stem ([行|い]け, [書|か]け, [待|ま]て). る-verbs: drop る + ろ ([食|た]べろ, [見|み]ろ). する → しろ; [来|く]る → こい. **Negative**: dictionary form + な ([行|い]くな, [触|さわ]るな, [食|た]べるな). Register is rough / male / signs / sports / quoted speech — not soft classroom requests.",
+  "formation": {
+    "columns": [
+      "Group",
+      "Rule",
+      "Example"
+    ],
+    "rows": [
+      [
+        "う-verb",
+        "e-stem (命令形)",
+        "[行|い]く → [行|い]け / [書|か]く → [書|か]け / [待|ま]つ → [待|ま]て / [読|よ]む → [読|よ]め"
+      ],
+      [
+        "る-verb",
+        "drop る + ろ",
+        "[食|た]べる → [食|た]べろ / [見|み]る → [見|み]ろ / [起|お]きる → [起|お]きろ"
+      ],
+      [
+        "する / くる",
+        "する → しろ; [来|く]る → こい",
+        "[勉強|べんきょう]しろ / こい"
+      ],
+      [
+        "Negative",
+        "dictionary + な",
+        "[行|い]くな / [触|さわ]るな / [食|た]べるな / するな"
+      ]
+    ],
+    "note": "る-verb imperative is 〜ろ ([食|た]べろ), never ×[食|た]べれ. [来|く]る is こい, never ×[来|こ]ろ. する is しろ, never ×しれ. Negative is **dictionary + な** ([行|い]くな), not ×[行|い]けな. This lesson does **not** teach casual stem+な ([食|た]べな) — leave that out for now (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
+  },
+  "explanation": "The imperative (命令形) is a blunt command: [止|と]まれ, [頑張|がんば]れ, [見|み]ろ. Positive formation (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]): う-verb → e-row; る-verb → ろ; する → しろ; [来|く]る → こい. Negative: attach な to the dictionary form ([触|さわ]るな = \"don't touch\").\n\n**Register**: rough or male speech, sports cheers, traffic signs, and quoted fiction. It is stronger and less polite than てください or なさい. Learners should **recognize** signs and quotes more often than produce the form toward teachers or strangers.\n\nWhat it is **not**: なさい (parent/teacher command — next lesson); てはいけない (prohibition with いけません); てください (polite request). Casual stem+な ([食|た]べな) is **out of scope** here — do not learn it in this lesson.",
+  "senses": [
+    {
+      "label": "Positive imperative (う-verb)",
+      "body": "e-stem: 行け, 書け, 待て, 読め.",
+      "example_ruby": "[止|と]まれ！",
+      "example_en": "Stop! (sign / sharp order)"
+    },
+    {
+      "label": "Positive imperative (る-verb / する / 来る)",
+      "body": "食べろ / 見ろ; しろ; こい.",
+      "example_ruby": "[頑張|がんば]れ！",
+      "example_en": "Hang in there! / Go for it!"
+    },
+    {
+      "label": "Negative imperative",
+      "body": "Dictionary + な: 行くな, 触るな, 食べるな.",
+      "example_ruby": "[触|さわ]るな。",
+      "example_en": "Don't touch."
+    },
+    {
+      "label": "Quoted / sports / signs",
+      "body": "Often seen on signs, in cheers, or inside quotes rather than soft face-to-face talk.",
+      "example_ruby": "[先生|せんせい]が「[走|はし]れ！」と[言|い]った。",
+      "example_en": "The teacher said, \"Run!\""
+    }
+  ],
+  "register_context": "Imperatives sound rough. Use them for recognition on signs (止まれ), sports (頑張れ), fiction, and quoted speech. Prefer てください or なさい when speaking politely to teachers, customers, or strangers. Male casual speech may use them among close friends — still strong.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[食|た]べれ！",
+      "right_ruby": "[食|た]べろ！",
+      "why": "る-verb imperative is 食べろ. ×食べれ is wrong (e-stem is for う-verbs)."
+    },
+    {
+      "wrong_ruby": "[来|こ]ろ！",
+      "right_ruby": "こい！",
+      "why": "来る → こい. ×来ろ is wrong."
+    },
+    {
+      "wrong_ruby": "しれ！",
+      "right_ruby": "しろ！",
+      "why": "する → しろ. ×しれ is wrong."
+    },
+    {
+      "wrong_ruby": "[行|い]けな。",
+      "right_ruby": "[行|い]くな。",
+      "why": "Negative imperative is dictionary + な: 行くな. ×行けな mixes imperative stem with な."
+    },
+    {
+      "wrong_ruby": "[待|ま]つろ！",
+      "right_ruby": "[待|ま]て！",
+      "why": "う-verb 待つ → 待て (e-stem). ×待つろ wrongly adds ろ."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "nasai",
+      "label": "Imperative vs なさい",
+      "summary": "行け / 食べろ are rough imperatives. 行きなさい / 食べなさい are parent/teacher commands — still firm, but a different register.",
+      "ex_a_ruby": "[早|はや]く[食|た]べろ！",
+      "ex_a_en": "Eat already! (rough imperative)",
+      "ex_b_ruby": "[早|はや]く[食|た]べなさい。",
+      "ex_b_en": "Eat promptly. (なさい · parent/teacher)"
+    },
+    {
+      "other_slug": "te-wa-ikenai",
+      "label": "行くな vs 行ってはいけません",
+      "summary": "辞書形+な is a blunt \"don't.\" てはいけません is a rule-style prohibition.",
+      "ex_a_ruby": "[触|さわ]るな。",
+      "ex_a_en": "Don't touch. (blunt)",
+      "ex_b_ruby": "[触|さわ]ってはいけません。",
+      "ex_b_en": "You must not touch. (rule / prohibition)"
+    },
+    {
+      "other_slug": "te-kudasai",
+      "label": "Imperative vs てください",
+      "summary": "てください is a polite request. The imperative is a blunt order.",
+      "ex_a_ruby": "[待|ま]て！",
+      "ex_a_en": "Wait! (imperative)",
+      "ex_b_ruby": "[待|ま]ってください。",
+      "ex_b_en": "Please wait. (てください)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[止|と]まれ！",
+      "english": "Stop!",
+      "note": "sign / sharp order · う-verb"
+    },
+    {
+      "ruby": "[頑張|がんば]れ！",
+      "english": "Go for it!",
+      "note": "sports / cheer"
+    },
+    {
+      "ruby": "[早|はや]く[来|こ]い！",
+      "english": "Come quick!",
+      "note": "来る → こい"
+    },
+    {
+      "ruby": "[宿題|しゅくだい]をしろ！",
+      "english": "Do your homework!",
+      "note": "する → しろ"
+    },
+    {
+      "ruby": "[触|さわ]るな。",
+      "english": "Don't touch.",
+      "note": "negative · dictionary + な"
+    },
+    {
+      "ruby": "[危|あぶ]ない。[行|い]くな！",
+      "english": "It's dangerous. Don't go!",
+      "note": "negative imperative"
+    },
+    {
+      "ruby": "[見|み]ろ、あの[山|やま]！",
+      "english": "Look at that mountain!",
+      "note": "る-verb · 見ろ"
+    },
+    {
+      "ruby": "[先生|せんせい]が「[走|はし]れ！」と[叫|さけ]んだ。",
+      "english": "The teacher shouted, \"Run!\"",
+      "note": "quoted imperative"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[試合|しあい]が[始|はじ]まるよ。[頑張|がんば]れ！",
+      "english": "The match is starting. Go for it!"
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん！[待|ま]て、シューズを[忘|わす]れた。",
+      "english": "Yeah! Wait — I forgot my shoes."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[早|はや]く[取|と]ってこい！",
+      "english": "Hurry and go get them!"
+    },
+    {
+      "speaker": "B",
+      "ruby": "わかった。[触|さわ]るな、そのバッグ。",
+      "english": "Got it. Don't touch that bag."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[食|た]べる → imperative:",
+      "options": [
+        "食べれ",
+        "食べろ",
+        "食べな"
+      ],
+      "answer_idx": 1,
+      "why": "る-verb imperative is 食べろ. ×食べれ is wrong; casual stem+な is out of scope here."
+    },
+    {
+      "prompt": "[来|く]る → imperative:",
+      "options": [
+        "こい",
+        "来ろ",
+        "来れ"
+      ],
+      "answer_idx": 0,
+      "why": "来る → こい. ×来ろ and ×来れ are wrong."
+    },
+    {
+      "prompt": "する → imperative:",
+      "options": [
+        "すれ",
+        "しれ",
+        "しろ"
+      ],
+      "answer_idx": 2,
+      "why": "する → しろ. ×しれ / ×すれ are wrong."
+    },
+    {
+      "prompt": "\"Don't go\" (blunt negative imperative):",
+      "options": [
+        "行くな",
+        "行けな",
+        "行かないでください"
+      ],
+      "answer_idx": 0,
+      "why": "Dictionary + な → 行くな. ×行けな is wrong; 行かないでください is a polite request not to go."
+    },
+    {
+      "prompt": "[書|か]く → imperative:",
+      "options": [
+        "書きろ",
+        "書け",
+        "書か"
+      ],
+      "answer_idx": 1,
+      "why": "う-verb e-stem: 書け. ×書きろ wrongly uses ろ; ×書か is incomplete."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-nonpast",
+      "te-wa-ikenai"
+    ],
+    "next": [
+      "nasai"
+    ]
+  },
+  "lesson_version": 1
+}

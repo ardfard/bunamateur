@@ -148,6 +148,15 @@
       "ex_a_en": "Please open the window. (instruction)",
       "ex_b_ruby": "[窓|まど]を[開|あ]けていただけませんか。",
       "ex_b_en": "Could you open the window? (soft question)"
+    },
+    {
+      "other_slug": "sasete-kudasai",
+      "label": "てください vs させてください",
+      "summary": "てください = please do (listener). させてください = please let me do (speaker).",
+      "ex_a_ruby": "[駅|えき]まで[行|い]ってください。",
+      "ex_a_en": "Please go to the station.",
+      "ex_b_ruby": "[駅|えき]まで[行|い]かせてください。",
+      "ex_b_en": "Please let me go to the station."
     }
   ],
   "examples": [

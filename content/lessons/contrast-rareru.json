@@ -1,0 +1,242 @@
+{
+  "meaning": "〜られる · potential vs passive vs honorific (by context)",
+  "gist": "The same **られる** shape can be **potential** (\"can …\"), **passive** (\"be …ed / have … done\"), or **honorific** (respectful recognition). Context decides: [刺身|さしみ]**が**[食|た]べられる → potential; [弟|おとうと]**に**ケーキを[食|た]べられた → passive; [先生|せんせい]が[来|こ]られる → honorific recognition only. Full 尊敬語 comes next — no other keigo in this lesson.",
+  "formation": {
+    "columns": [
+      "Reading",
+      "Cue",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Potential",
+        "ability · often が on the thing",
+        "[刺身|さしみ]が[食|た]べられる / [漢字|かんじ]が[読|よ]める"
+      ],
+      [
+        "Passive",
+        "に-agent · \"(was) …ed\" / suffering",
+        "[弟|おとうと]にケーキを[食|た]べられた / [先生|せんせい]に[褒|ほ]められた"
+      ],
+      [
+        "Honorific (recognition)",
+        "respected person as subject · no \"can\" / \"was …ed\" cue",
+        "[先生|せんせい]が[来|こ]られる / [社長|しゃちょう]が[話|はな]される"
+      ],
+      [
+        "Decision order",
+        "English cue + particles first",
+        "が + ability → potential; に + affected subject → passive; exalted subject → honorific"
+      ]
+    ],
+    "note": "Each sentence has **one** best reading from the cue. Do not force all three meanings onto every られる. Full 尊敬語 (honorific system) comes later — here only recognize that [先生|せんせい]が[来|こ]られる can be respectful \"the teacher comes,\" not \"can come\" or \"is come\" (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
+  },
+  "explanation": "る-verbs share **られる** for potential and passive; some honorific uses also look like られる / される. Sort by **cue** (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]):\n\n1. **Potential**: ability — [刺身|さしみ]が[食|た]べられる (\"I can eat sashimi\"). Often が marks what you can do; no に-agent of suffering.\n2. **Passive**: subject is affected — [弟|おとうと]にケーキを[食|た]べられた (\"My brother ate my cake on me\"). Look for に-agent and \"was …ed / had … done.\"\n3. **Honorific (recognition only)**: [先生|せんせい]が[来|こ]られる can mean the teacher comes (respectful). Do not treat this as potential or passive without a matching English cue.\n\n**One-line keigo note**: full 尊敬語 comes next — this lesson does not teach other keigo.\n\nWhat it is **not**: causative-passive させられる (\"be made to\"); a free choice of any reading when the cue is clear.",
+  "senses": [
+    {
+      "label": "Potential reading",
+      "body": "Ability; often が on the object of ability.",
+      "example_ruby": "[刺身|さしみ]が[食|た]べられる。",
+      "example_en": "I can eat sashimi."
+    },
+    {
+      "label": "Passive reading",
+      "body": "Subject affected; agent with に.",
+      "example_ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
+      "example_en": "My little brother ate my cake (on me)."
+    },
+    {
+      "label": "Honorific recognition",
+      "body": "Respected subject; recognize only — full 尊敬語 later.",
+      "example_ruby": "[先生|せんせい]が[来|こ]られる。",
+      "example_en": "The teacher will come. (honorific recognition)"
+    },
+    {
+      "label": "Pick one reading from the cue",
+      "body": "Do not invent a second meaning when particles and English already decide.",
+      "example_ruby": "[先生|せんせい]に[褒|ほ]められた。",
+      "example_en": "I was praised by the teacher. (passive · に-agent)"
+    }
+  ],
+  "register_context": "Potential and passive are everyday. Honorific られる / される toward teachers and customers is careful speech — recognize [先生|せんせい]が[来|こ]られる here; learn the full 尊敬語 system in a later lesson. Casual ら抜き potentials ([食|た]べれる) are not the focus of this contrast.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[刺身|さしみ]が[食|た]べられる。 (read as \"sashimi was eaten\")",
+      "right_ruby": "[刺身|さしみ]が[食|た]べられる。 (potential: can eat)",
+      "why": "が + ability cue → potential. A passive reading needs a に-agent and an affected subject."
+    },
+    {
+      "wrong_ruby": "[弟|おとうと]にケーキを[食|た]べられた。 (read as \"can eat\")",
+      "right_ruby": "[弟|おとうと]にケーキを[食|た]べられた。 (passive / suffering)",
+      "why": "に-agent + suffering cue → passive, not potential."
+    },
+    {
+      "wrong_ruby": "[先生|せんせい]が[来|こ]られる。 (forced as \"the teacher can come\")",
+      "right_ruby": "[先生|せんせい]が[来|こ]られる。 (honorific recognition)",
+      "why": "With a respected subject and no ability cue, prefer honorific recognition — full 尊敬語 later."
+    },
+    {
+      "wrong_ruby": "[漢字|かんじ]が[読|よ]める。＝[漢字|かんじ]が[読|よ]まれる。",
+      "right_ruby": "[漢字|かんじ]が[読|よ]める。 (potential of 読む)",
+      "why": "う-verb potential is 読める, not 読まれる. 読まれる is passive (\"be read\")."
+    },
+    {
+      "wrong_ruby": "[先生|せんせい]に[褒|ほ]められた。 (read as honorific \"teacher praises\")",
+      "right_ruby": "[先生|せんせい]に[褒|ほ]められた。 (passive: I was praised)",
+      "why": "に marks the agent acting on the subject → passive. Honorific recognition usually has the respected person as が-subject."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "potential",
+      "label": "Potential cues",
+      "summary": "Ability reading: often が on the thing you can do; English \"can …\".",
+      "ex_a_ruby": "[刺身|さしみ]が[食|た]べられる。",
+      "ex_a_en": "I can eat sashimi. (potential)",
+      "ex_b_ruby": "[漢字|かんじ]が[読|よ]める。",
+      "ex_b_en": "I can read the kanji. (う-verb potential 読める)"
+    },
+    {
+      "other_slug": "passive",
+      "label": "Passive cues",
+      "summary": "Affected subject + に-agent; English \"was …ed / had … done.\"",
+      "ex_a_ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
+      "ex_a_en": "My little brother ate my cake (on me). (passive)",
+      "ex_b_ruby": "[先生|せんせい]に[褒|ほ]められた。",
+      "ex_b_en": "I was praised by the teacher. (passive)"
+    },
+    {
+      "other_slug": null,
+      "label": "Honorific recognition (no separate lesson link)",
+      "summary": "先生が来られる can be respectful \"the teacher comes.\" Full 尊敬語 comes later — recognize only; do not drill other keigo here.",
+      "ex_a_ruby": "[先生|せんせい]が[来|こ]られる。",
+      "ex_a_en": "The teacher will come. (honorific recognition)",
+      "ex_b_ruby": "[社長|しゃちょう]が[話|はな]される。",
+      "ex_b_en": "The company president will speak. (honorific recognition)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[刺身|さしみ]が[食|た]べられる。",
+      "english": "I can eat sashimi.",
+      "note": "potential · が"
+    },
+    {
+      "ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
+      "english": "My little brother ate my cake (on me).",
+      "note": "passive · suffering"
+    },
+    {
+      "ruby": "[先生|せんせい]が[来|こ]られる。",
+      "english": "The teacher will come. (honorific recognition)",
+      "note": "honorific · recognition only"
+    },
+    {
+      "ruby": "[先生|せんせい]に[叱|しか]られた。",
+      "english": "I was scolded by the teacher.",
+      "note": "passive · に-agent"
+    },
+    {
+      "ruby": "[難|むずか]しい[漢字|かんじ]が[読|よ]める。",
+      "english": "I can read difficult kanji.",
+      "note": "potential · う-verb 読める"
+    },
+    {
+      "ruby": "[雨|あめ]に[降|ふ]られた。",
+      "english": "I got caught in the rain.",
+      "note": "passive · intransitive suffering"
+    },
+    {
+      "ruby": "[社長|しゃちょう]が[明日|あした][話|はな]される。",
+      "english": "The company president will speak tomorrow. (honorific recognition)",
+      "note": "honorific recognition"
+    },
+    {
+      "ruby": "この[靴|くつ]が[履|は]ける。",
+      "english": "I can wear these shoes. / These shoes fit.",
+      "note": "potential · う-verb"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[刺身|さしみ]、[食|た]べられますか。",
+      "english": "Can you eat sashimi?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい、[食|た]べられます。きのうは[弟|おとうと]にケーキを[食|た]べられました。",
+      "english": "Yes, I can. Yesterday my little brother ate my cake on me."
+    },
+    {
+      "speaker": "A",
+      "ruby": "え、そうですか。[先生|せんせい]はもう[来|こ]られますか。",
+      "english": "Oh really? Will the teacher be here soon? (honorific recognition)"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい、もうすぐ[来|こ]られると[思|おも]います。",
+      "english": "Yes, I think the teacher will come soon."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[刺身|さしみ]が[食|た]べられる。 Best reading:",
+      "options": [
+        "Passive: sashimi was eaten",
+        "Potential: can eat sashimi",
+        "Honorific: sashimi respectfully eats"
+      ],
+      "answer_idx": 1,
+      "why": "が + ability context → potential."
+    },
+    {
+      "prompt": "[弟|おとうと]にケーキを[食|た]べられた。 Best reading:",
+      "options": [
+        "Potential: can eat cake",
+        "Honorific: brother respectfully eats",
+        "Passive: had my cake eaten (on me)"
+      ],
+      "answer_idx": 2,
+      "why": "に-agent + suffering → passive."
+    },
+    {
+      "prompt": "[先生|せんせい]が[来|こ]られる。 Best reading (recognition):",
+      "options": [
+        "Honorific: the teacher comes (respectful)",
+        "Potential: the teacher can come",
+        "Passive: the teacher is come by someone"
+      ],
+      "answer_idx": 0,
+      "why": "Respected が-subject with no ability/passive cue → honorific recognition. Full 尊敬語 later."
+    },
+    {
+      "prompt": "[先生|せんせい]に[褒|ほ]められた。 Best reading:",
+      "options": [
+        "Potential: can praise the teacher",
+        "Passive: I was praised by the teacher",
+        "Honorific: the teacher was praised respectfully as subject"
+      ],
+      "answer_idx": 1,
+      "why": "に marks the agent; the (unspoken) subject was praised → passive."
+    },
+    {
+      "prompt": "[漢字|かんじ]が[読|よ]める。 This is:",
+      "options": [
+        "Passive of 読む",
+        "Honorific of 読む",
+        "Potential of 読む"
+      ],
+      "answer_idx": 2,
+      "why": "う-verb potential is 読める. Passive would be 読まれる."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "potential",
+      "passive"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

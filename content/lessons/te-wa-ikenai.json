@@ -147,6 +147,15 @@
       "ex_a_en": "You must not eat.",
       "ex_b_ruby": "[食|た]べてもいいです。",
       "ex_b_en": "You may eat."
+    },
+    {
+      "other_slug": "meireikei",
+      "label": "てはいけません vs な (imperative negative)",
+      "summary": "てはいけません is a rule-style prohibition. Dictionary+な is a blunt \"don't.\"",
+      "ex_a_ruby": "[触|さわ]ってはいけません。",
+      "ex_a_en": "You must not touch.",
+      "ex_b_ruby": "[触|さわ]るな。",
+      "ex_b_en": "Don't touch. (blunt imperative negative)"
     }
   ],
   "examples": [
