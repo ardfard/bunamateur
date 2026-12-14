@@ -239,6 +239,10 @@ fn wrong_passive_forms(p: &Passive<'_>) -> Vec<String> {
             push_unique(&mut forms, format!("{base}され{}", p.tail));
             // Godan-る hosts parse as Rare (降られ…); i-row + られ → 降りられて
             push_unique(&mut forms, format!("{base}りられ{}", p.tail));
+            // Voice swaps / short causative-passive on られ hosts (降らされて / 降らせて / 降るれて)
+            push_unique(&mut forms, format!("{base}らされ{}", p.tail));
+            push_unique(&mut forms, format!("{base}らせ{}", p.tail));
+            push_unique(&mut forms, format!("{base}るれ{}", p.tail));
         }
         PassiveKind::Kuru => {
             let head = p.stem.strip_suffix("られ").unwrap_or(p.stem);
@@ -276,6 +280,8 @@ fn wrong_passive_forms(p: &Passive<'_>) -> Vec<String> {
             push_unique(&mut forms, format!("{pre}{a}ら{}", p.tail));
             // Short causative-passive shape (a-stem + され): 盗まされた / 噛まされた / 呼ばされます
             push_unique(&mut forms, format!("{pre}{a}され{}", p.tail));
+            // Causative shape on passive card (a-stem + せ): 盗ませた / 噛ませた / 呼ばせます
+            push_unique(&mut forms, format!("{pre}{a}せ{}", p.tail));
             // Dictionary u-row + れ + same tense tail: 盗むれた / 噛むれた
             if let Some(u) = a_row_to_u(a) {
                 push_unique(&mut forms, format!("{pre}{u}れ{}", p.tail));
@@ -418,6 +424,10 @@ fn wrong_causative_forms(p: &Causative<'_>) -> Vec<String> {
             }
             // Extra さ: 遊ばさせる / 泣かさせる
             push_unique(&mut forms, format!("{pre}{a}させ{}", p.tail));
+            // Passive swap on causative card: 書かれます / 遊ばれた / 泣かれた
+            push_unique(&mut forms, format!("{pre}{a}れ{}", p.tail));
+            // Stem + れ after せ: 書かせれます
+            push_unique(&mut forms, format!("{pre}{a}せれ{}", p.tail));
             // Wrong a-row for う-verbs (わ → あ): 言あせる
             if a == 'わ' {
                 push_unique(&mut forms, format!("{pre}あせ{}", p.tail));
@@ -684,17 +694,17 @@ pub(super) fn try_unit18_near_miss(
     }
 }
 
-/// For Unit 18 only: compare typos against the decorative-stripped input so bare and
-/// 🌸/😀 paths agree. Other units keep the global typo path unchanged.
-pub(super) fn unit18_typo_compare_input<'a>(norm_in: &'a str, grammar_slug: &str) -> &'a str {
+/// For Unit 18 only: strip 🌸/😀 once so bare and emoji-prefixed inputs share every
+/// subsequent grading path (structural, boundary, typo). Other units unchanged.
+pub(super) fn unit18_grade_input(norm_in: String, grammar_slug: &str) -> String {
     if !is_unit18_slug(grammar_slug) {
         return norm_in;
     }
-    let stripped = strip_decorative_prefix(norm_in);
-    if stripped.is_empty() {
+    let stripped = strip_decorative_prefix(&norm_in);
+    if stripped.is_empty() || stripped == norm_in {
         norm_in
     } else {
-        stripped
+        stripped.to_string()
     }
 }
 
@@ -782,6 +792,12 @@ mod tests {
             ("褒められました", "褒めれれました"),
             ("食べられた", "食べれれた"),
             ("噛まれた", "噛らまれた"),
+            ("降られて", "降らされて"),
+            ("降られて", "降らせて"),
+            ("降られて", "降るれて"),
+            ("盗まれた", "盗ませた"),
+            ("噛まれた", "噛ませた"),
+            ("呼ばれます", "呼ばせます"),
         ];
         for &(target, wrong) in cases {
             let targets = vec![n(target)];
@@ -853,6 +869,10 @@ mod tests {
             ("掃除させた", "掃除された"),
             ("掃除させた", "掃除しせた"),
             ("食べさせた", "食べれさせた"),
+            ("書かせます", "書かれます"),
+            ("書かせます", "書かせれます"),
+            ("遊ばせた", "遊ばれた"),
+            ("泣かせた", "泣かれた"),
         ];
         for &(target, wrong) in cases {
             let targets = vec![n(target)];

@@ -11721,6 +11721,131 @@ fn godan_ru_verb_lemma(lemma: &str) -> bool {
     )
 }
 
+/// Verbs whose に marks a recipient (not a passive agent) with an を-object.
+fn is_recipient_transfer_verb(lemma: &str) -> bool {
+    matches!(
+        lemma,
+        "かける"
+            | "掛ける"
+            | "伝える"
+            | "あげる"
+            | "上げる"
+            | "見せる"
+            | "教える"
+            | "届ける"
+            | "渡す"
+            | "わたす"
+    )
+}
+
+/// Negative or non-past られ… tail (recipient に must not count as agent).
+fn passive_tail_negative_or_nonpast(surface_or_tail: &str) -> bool {
+    let s = surface_or_tail;
+    if s.contains("なかった") || s.contains("なくて") || s.contains("ない") || s.contains("ません")
+    {
+        return true;
+    }
+    // Affirmative past / te keep the agent reading (かけられた / 教えられて).
+    if s.contains("られた")
+        || s.contains("られました")
+        || s.contains("られて")
+        || s.starts_with("れた")
+        || s.starts_with("れて")
+        || s == "た"
+        || s == "て"
+    {
+        return false;
+    }
+    // Non-past dictionary / polite / question.
+    true
+}
+
+fn recipient_transfer_stem_before(before: &str) -> bool {
+    // Include optional trailing ら for split `ら`+`れます` surfaces (見せら|れます).
+    const STEMS: &[&str] = &[
+        "かけ", "伝え", "あげ", "見せ", "教え", "届け", "渡し", "わた",
+    ];
+    STEMS
+        .iter()
+        .any(|s| before.ends_with(s) || before.ends_with(&format!("{s}ら")))
+}
+
+/// Recipient に on transfer verbs with negative/non-past → potential, not passive.
+/// (を is common but not required: 母に何もあげられなかった.)
+fn recipient_ni_blocks_passive_agent(
+    tokens: &[AnalyzedToken],
+    verb_idx: usize,
+    surface_or_tail: &str,
+    before: Option<&str>,
+) -> bool {
+    let lemma = tokens.get(verb_idx).map(|t| t.lemma.as_str()).unwrap_or("");
+    let verb_ok =
+        is_recipient_transfer_verb(lemma) || before.is_some_and(recipient_transfer_stem_before);
+    if !verb_ok {
+        return false;
+    }
+    passive_tail_negative_or_nonpast(surface_or_tail)
+}
+
+fn is_inanimate_subject_passive_verb(lemma: &str) -> bool {
+    matches!(lemma, "建てる" | "捨てる" | "植える")
+}
+
+fn clause_has_ha_or_ga_before(tokens: &[AnalyzedToken], verb_idx: usize) -> bool {
+    let clause_start = tokens[..verb_idx]
+        .iter()
+        .rposition(|t| t.pos == "punctuation")
+        .map_or(0, |p| p + 1);
+    tokens[clause_start..verb_idx]
+        .iter()
+        .any(|t| t.surface == "は" || t.surface == "が")
+}
+
+fn inanimate_passive_stem_before(before: &str) -> bool {
+    // Optional trailing ら for split `ら`+`れた` (建てら|れた).
+    const STEMS: &[&str] = &["建て", "捨て", "植え"];
+    STEMS
+        .iter()
+        .any(|s| before.ends_with(s) || before.ends_with(&format!("{s}ら")))
+}
+
+/// Ichidan inanimate-subject passive (建てられた / 捨てられていた) without a に-agent.
+fn ambiguous_inanimate_subject_passive(
+    tokens: &[AnalyzedToken],
+    verb_idx: usize,
+    surface_or_tail: &str,
+    plain_text: &str,
+    before: Option<&str>,
+) -> bool {
+    let lemma = tokens.get(verb_idx).map(|t| t.lemma.as_str()).unwrap_or("");
+    let stem_ok = is_inanimate_subject_passive_verb(lemma)
+        || before.is_some_and(inanimate_passive_stem_before);
+    if !stem_ok {
+        return false;
+    }
+    if has_potential_context_markers(plain_text) {
+        return false;
+    }
+    if clause_has_wo_before(tokens, verb_idx) {
+        return false;
+    }
+    if !clause_has_ha_or_ga_before(tokens, verb_idx) {
+        return false;
+    }
+    // Affirmative られた / られました / られて(いる…) only — not potentials.
+    let s = surface_or_tail;
+    if s.contains("ない") || s.contains("ません") || s.contains("なかった") || s.contains("なくて")
+    {
+        return false;
+    }
+    s.contains("られた")
+        || s.contains("られました")
+        || s.contains("られて")
+        || s.starts_with("れた")
+        || s.starts_with("れて")
+        || matches!(s, "られた" | "られました" | "られて" | "れた" | "れて")
+}
+
 /// Host-anchored passive 〜(ら)れる (`〈passive〉`).
 fn match_passive(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (idx, tok) in tokens.iter().enumerate() {
@@ -11770,10 +11895,18 @@ fn match_passive(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         let ambiguous = label.starts_with("potential/passive");
         if ambiguous {
             let broad_godan_ru = godan_ru_verb_lemma(&tok.lemma);
-            let has_agent = clause_has_ni_agent_with_policy(tokens, idx, true, broad_godan_ru);
+            let mut has_agent = clause_has_ni_agent_with_policy(tokens, idx, true, broad_godan_ru);
+            // Recipient に (友だちに電話をかけられなかった) is not a passive agent.
+            if has_agent && recipient_ni_blocks_passive_agent(tokens, idx, &tok.surface, None) {
+                has_agent = false;
+            }
             // E1: past られた/られました + を (no potential markers) → passive.
             // Non-past with を alone stays untagged.
-            if !has_agent && !ambiguous_wo_past_passive(tokens, idx, &tok.surface, plain_text) {
+            // Inanimate-subject ichidan (建てられた / 捨てられた) with は/が, no を.
+            if !has_agent
+                && !ambiguous_wo_past_passive(tokens, idx, &tok.surface, plain_text)
+                && !ambiguous_inanimate_subject_passive(tokens, idx, &tok.surface, plain_text, None)
+            {
                 continue;
             }
         }
@@ -11837,15 +11970,33 @@ fn match_passive_surface_fallback(tokens: &[AnalyzedToken], plain_text: &str) ->
         if ambiguous_rareru {
             let lemma_s = tokens[vidx].lemma.as_str();
             let broad = godan_ru_verb_lemma(lemma_s);
-            let has_agent = clause_has_ni_agent_with_policy(tokens, vidx, true, broad);
+            let mut has_agent = clause_has_ni_agent_with_policy(tokens, vidx, true, broad);
+            if has_agent && recipient_ni_blocks_passive_agent(tokens, vidx, tail, Some(before)) {
+                has_agent = false;
+            }
             // E1 documented rule: past られた/られました + を + no potential markers → passive;
             // non-past with を → no tag. Strict agent otherwise.
-            if !has_agent && !ambiguous_wo_past_passive(tokens, vidx, tail, plain_text) {
+            // Inanimate-subject ichidan (建てられた) with は/が and no を.
+            if !has_agent
+                && !ambiguous_wo_past_passive(tokens, vidx, tail, plain_text)
+                && !ambiguous_inanimate_subject_passive(
+                    tokens,
+                    vidx,
+                    tail,
+                    plain_text,
+                    Some(before),
+                )
+            {
                 continue;
             }
         } else {
             // P1: godan …れる requires a-row kana immediately before the tail.
             if !is_a_row_kana(last) {
+                continue;
+            }
+            // Recipient potential with shattered tokens (見せ + られます) may land here
+            // when only the short れ… tail matched after せ.
+            if recipient_ni_blocks_passive_agent(tokens, vidx, tail, Some(before)) {
                 continue;
             }
             if !clause_has_ni_agent_strict(tokens, vidx, false)
@@ -27783,6 +27934,19 @@ mod tests {
             "🌸先生に褒められなかった。",
             "🌸会社に認められた。",
             "😀警察に捕まえられた。",
+            // Recipient past still passive
+            "女の子に声をかけられた。",
+            "先生に教えられた。",
+            "🌸女の子に声をかけられた。",
+            // Inanimate-subject ichidan
+            "この寺は千年前に建てられた。",
+            "このビルは去年建てられた。",
+            "学校が建てられました。",
+            "ごみが捨てられていた。",
+            "木がたくさん植えられました。",
+            "🌸この寺は千年前に建てられた。",
+            "😀ごみが捨てられていた。",
+            "🌸木がたくさん植えられました。",
         ];
         for text in passive_hits {
             hit("passive", text);
@@ -27876,6 +28040,25 @@ mod tests {
             "🌸ホテルにとまれますか。",
             "😀橋をわたれますか。",
             "🌸仕事をやれますか。",
+            // Recipient に + を + potential (negative / non-past)
+            "友だちに電話をかけられなかった。",
+            "友だちに電話をかけられません。",
+            "友だちに本当のことを伝えられない。",
+            "母に何もあげられなかった。",
+            "友だちに写真を見せられますか。",
+            "子供に漢字を教えられますか。",
+            "妻に電話をかけられますか。",
+            "学生に日本語を教えられるようになりたい。",
+            "🌸友だちに電話をかけられなかった。",
+            "😀友だちに本当のことを伝えられない。",
+            "🌸子供に漢字を教えられますか。",
+            // Inanimate potentials stay untagged
+            "家が建てられない。",
+            "この庭に家は建てられません。",
+            "家を建てられる。",
+            "捨てられない。",
+            "🌸家が建てられない。",
+            "😀家を建てられる。",
         ];
         for text in passive_misses {
             miss("passive", text);

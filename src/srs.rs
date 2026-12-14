@@ -24,7 +24,7 @@ use unit17::{
 mod unit18;
 use unit18::{
     is_unit18_structural_error, try_unit18_emoji_exact_correct, try_unit18_near_miss,
-    unit18_typo_compare_input,
+    unit18_grade_input,
 };
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
@@ -4131,7 +4131,7 @@ pub fn grade_answer(
         return GradeOutcome::Correct { matched };
     }
 
-    let norm_in = normalize_jp(user_input);
+    let mut norm_in = normalize_jp(user_input);
     if normalize_kedo_variant_to_target(&norm_in, &normalize_jp(primary)) {
         return GradeOutcome::Correct {
             matched: primary.to_string(),
@@ -4156,6 +4156,14 @@ pub fn grade_answer(
         if !n.is_empty() && !targets.contains(&n) {
             targets.push(n);
         }
+    }
+
+    // Unit 18: strip 🌸/😀 once before step 0 so structural / boundary / typo paths agree.
+    norm_in = unit18_grade_input(norm_in, grammar_slug);
+    if let Some(matched) = targets.iter().find(|t| t.as_str() == norm_in) {
+        return GradeOutcome::Correct {
+            matched: matched.clone(),
+        };
     }
 
     // Tara-dou Correct-grade endings (いかがですか / どうでしょうか) on full-form cards —
@@ -4587,15 +4595,13 @@ pub fn grade_answer(
     // Incorrect via `is_other_curriculum_form` (documented in
     // `te_iru_madeni_curriculum_form_blocks_typo_on_deimasu`).
     //
-    // Unit 18: strip 🌸/😀 before the distance check so bare and emoji-prefixed
-    // 1-kana slips (e.g. まいた for ました) agree. Units 11–17 are unchanged.
-    let typo_in = unit18_typo_compare_input(&norm_in, grammar_slug);
-    if typo_in.chars().count() >= 3 && !is_other_curriculum_form(typo_in, &targets) {
+    // 6. Minor 1-character kana typo (Unit 18 already stripped above).
+    if norm_in.chars().count() >= 3 && !is_other_curriculum_form(&norm_in, &targets) {
         let typo_hit = targets.iter().any(|t| {
             t.chars().count() >= 3
-                && levenshtein_chars(typo_in, t) == 1
-                && (is_fixed_expression_internal_typo(typo_in, t)
-                    || !is_restricted_typo(typo_in, t))
+                && levenshtein_chars(&norm_in, t) == 1
+                && (is_fixed_expression_internal_typo(&norm_in, t)
+                    || !is_restricted_typo(&norm_in, t))
         });
         if typo_hit {
             return GradeOutcome::AlmostRight {
@@ -16010,6 +16016,77 @@ mod tests {
                         "synthetic {slug}/{correct}: {input} must grade Incorrect"
                     );
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn unit18_voice_swap_incorrect_bare_and_emoji_parity() {
+        let cases: &[(&str, &str, &str, &str)] = &[
+            ("passive", "降られて", "雨", "降らされて"),
+            ("passive", "降られて", "雨", "降らせて"),
+            ("passive", "降られて", "雨", "降るれて"),
+            ("passive", "盗まれた", "財布", "盗ませた"),
+            ("passive", "噛まれた", "犬", "噛ませた"),
+            ("passive", "呼ばれます", "名前", "呼ばせます"),
+            ("causative", "書かせます", "作文", "書かれます"),
+            ("causative", "書かせます", "作文", "書かせれます"),
+            ("causative", "遊ばせた", "公園", "遊ばれた"),
+            ("causative", "泣かせた", "妹", "泣かれた"),
+        ];
+        for prefix in ["", "🌸", "😀"] {
+            for &(slug, answer, needle, bad) in cases {
+                assert_eq!(
+                    grade_seed_card_matching(slug, answer, needle, &format!("{prefix}{bad}")),
+                    GradeOutcome::Incorrect,
+                    "{slug} {prefix}{bad} on {answer} must be Incorrect"
+                );
+            }
+            // Keep prior add-on guarantees
+            assert_eq!(
+                grade_seed_card_matching(
+                    "passive",
+                    "褒められました",
+                    "先生",
+                    &format!("{prefix}褒られました")
+                ),
+                GradeOutcome::Incorrect
+            );
+            assert_eq!(
+                grade_seed_card_matching(
+                    "passive",
+                    "食べられた",
+                    "ケーキ",
+                    &format!("{prefix}食べれれた")
+                ),
+                GradeOutcome::Incorrect
+            );
+            assert_eq!(
+                grade_seed_card_matching(
+                    "passive",
+                    "噛まれた",
+                    "犬",
+                    &format!("{prefix}噛らまれた")
+                ),
+                GradeOutcome::Incorrect
+            );
+            assert_eq!(
+                grade_seed_card_matching(
+                    "causative",
+                    "食べさせた",
+                    "野菜",
+                    &format!("{prefix}食べれさせた")
+                ),
+                GradeOutcome::Incorrect
+            );
+            match grade_seed_card_matching(
+                "passive",
+                "褒められました",
+                "先生",
+                &format!("{prefix}褒められまいた"),
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "typo"),
+                other => panic!("褒められまいた must stay typo ({prefix:?}): {other:?}"),
             }
         }
     }
