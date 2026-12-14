@@ -4636,7 +4636,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 1004);
+        assert_eq!(known_incorrect_pairs().len(), 1033);
     }
 
     #[test]
@@ -14964,7 +14964,7 @@ mod tests {
         // Every one of the 108 Unit 16 Part 2 known_incorrect pairs must match a seed card
         // and grade hard Incorrect both bare and 🌸-prefixed!
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1004);
+        assert_eq!(pairs.len(), 1033);
         for (wrong, correct) in &pairs[701..809] {
             let (slug, s) = cards
                 .iter()
@@ -15240,7 +15240,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1004);
+        assert_eq!(pairs.len(), 1033);
         for (wrong, correct) in &pairs[809..857] {
             let (slug, s) = cards
                 .iter()
@@ -15673,7 +15673,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1004);
+        assert_eq!(pairs.len(), 1033);
         for (wrong, correct) in &pairs[857..978] {
             let (slug, s) = cards
                 .iter()
@@ -16025,7 +16025,8 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1004);
+        assert_eq!(pairs.len(), 1033);
+        // Part 1 block remains pairs[978..1004]; part 2 is [1004..1033].
         for (wrong, correct) in &pairs[978..1004] {
             // Prefer a seed card whose answer/alt matches `correct`.
             // Pedagogical dict-form corrects (書かれる, 食べさせる, …) may not be on seeds —
@@ -16069,6 +16070,56 @@ mod tests {
                         grade_answer(&input, correct, &[], "", slug, "。", ""),
                         GradeOutcome::Incorrect,
                         "synthetic {slug}/{correct}: {input} must grade Incorrect"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_unit18_part2_known_incorrect_pairs_hard_fail_on_seed_cards() {
+        let all_grammar = crate::seed_data_extra::all_seed_grammar();
+        let unit18_slugs = ["causative-passive", "sasete-kudasai", "meireikei", "nasai"];
+        let mut cards = Vec::new();
+        for slug in unit18_slugs {
+            let Some(g) = all_grammar.iter().find(|g| g.slug == slug) else {
+                return;
+            };
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                cards.push((slug, s));
+            }
+        }
+        let pairs = known_incorrect_pairs();
+        assert_eq!(pairs.len(), 1033);
+        for (wrong, correct) in &pairs[1004..1033] {
+            if let Some((slug, s)) = cards.iter().find(|(_, s)| {
+                normalize_jp(s.answer) == *correct
+                    || s.alt_answers.iter().any(|a| normalize_jp(a) == *correct)
+            }) {
+                let alts: Vec<String> = s.alt_answers.iter().map(|a| (*a).to_string()).collect();
+                for prefix in ["", "😀", "🌸"] {
+                    let input = format!("{prefix}{wrong}");
+                    assert_eq!(
+                        grade_answer(
+                            &input,
+                            s.answer,
+                            &alts,
+                            s.hint,
+                            slug,
+                            s.jp_after,
+                            s.jp_before
+                        ),
+                        GradeOutcome::Incorrect,
+                        "{slug}/{correct}: {input} must grade Incorrect"
+                    );
+                }
+            } else {
+                for prefix in ["", "😀", "🌸"] {
+                    let input = format!("{prefix}{wrong}");
+                    assert_eq!(
+                        grade_answer(&input, correct, &[], "", "causative-passive", "。", ""),
+                        GradeOutcome::Incorrect,
+                        "synthetic {correct}: {input} must grade Incorrect"
                     );
                 }
             }

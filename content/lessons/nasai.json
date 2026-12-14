@@ -1,0 +1,243 @@
+{
+  "meaning": "〜なさい · do … (parent / teacher command)",
+  "gist": "**ます-stem** + なさい gives a firm command from a parent or teacher: [食|た]べなさい, [早|はや]く[寝|ね]なさい, [勉強|べんきょう]しなさい. Test instructions often use it: [次|つぎ]の[問題|もんだい]に[答|こた]えなさい. Softer than the rough imperative ([食|た]べろ), but **not** the polite request てください.",
+  "formation": {
+    "columns": [
+      "Group",
+      "Rule",
+      "Example"
+    ],
+    "rows": [
+      [
+        "う-verb",
+        "ます-stem + なさい",
+        "[書|か]きます → [書|か]きなさい / [急|いそ]ぎます → [急|いそ]ぎなさい"
+      ],
+      [
+        "る-verb",
+        "ます-stem + なさい",
+        "[食|た]べます → [食|た]べなさい / [早|はや]く[寝|ね]なさい"
+      ],
+      [
+        "する / くる",
+        "しなさい / [来|き]なさい",
+        "[勉強|べんきょう]しなさい / [早|はや]く[来|き]なさい"
+      ],
+      [
+        "Test / worksheet style",
+        "stem + なさい",
+        "[次|つぎ]の[問題|もんだい]に[答|こた]えなさい / [漢字|かんじ]を[書|か]きなさい"
+      ]
+    ],
+    "note": "Attach なさい to the **ます-stem**, not the dictionary form: [食|た]べなさい, never ×[食|た]べるなさい. Do not use ×[食|た]べてなさい (て + なさい is not this pattern). [食|た]べていなさい (\"keep eating\") is a different form: ている + なさい. ×しなさいます is wrong for the command. This is **not** てください (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
+  },
+  "explanation": "**なさい** commands from a higher-status caregiver or teacher to a child or student: [静|しず]かにしなさい, [歯|は]を[磨|みが]きなさい. Formation: ます-stem + なさい (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]).\n\n**School tests and worksheets** often end instructions with なさい: [次|つぎ]の[問題|もんだい]に[答|こた]えなさい (\"Answer the following questions\"). Recognize this written style.\n\n**Register vs other commands**: rougher than てください; softer / different social slot than the plain imperative ろ / e-stem. Learners should not use なさい toward teachers, bosses, or strangers — that direction is wrong.\n\nWhat it is **not**: てください (polite request); ないでください (please don't); rough [食|た]べろ / [行|い]け.",
+  "senses": [
+    {
+      "label": "Parent to child",
+      "body": "Everyday home commands: eat, sleep, study, tidy up.",
+      "example_ruby": "[早|はや]く[寝|ね]なさい。",
+      "example_en": "Go to bed promptly."
+    },
+    {
+      "label": "Teacher to student",
+      "body": "Classroom instructions with stem + なさい.",
+      "example_ruby": "[静|しず]かにしなさい。",
+      "example_en": "Be quiet."
+    },
+    {
+      "label": "Test / worksheet instructions",
+      "body": "Written なさい on exams and drills.",
+      "example_ruby": "[次|つぎ]の[問題|もんだい]に[答|こた]えなさい。",
+      "example_en": "Answer the following questions."
+    },
+    {
+      "label": "する / 来る",
+      "body": "しなさい; [来|き]なさい (きなさい).",
+      "example_ruby": "[宿題|しゅくだい]をしなさい。",
+      "example_en": "Do your homework."
+    }
+  ],
+  "register_context": "なさい is for parents, teachers, and test paper instructions. It is firm but not as rough as [食|た]べろ. Do not use it upward (to teachers or bosses). Prefer てください for polite requests to equals or superiors.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[食|た]べるなさい。",
+      "right_ruby": "[食|た]べなさい。",
+      "why": "なさい attaches to the ます-stem: 食べなさい. ×食べるなさい keeps the dictionary る."
+    },
+    {
+      "wrong_ruby": "[食|た]べりなさい。",
+      "right_ruby": "[食|た]べなさい。",
+      "why": "ます-stem is 食べ. ×食べりなさい inserts an extra り."
+    },
+    {
+      "wrong_ruby": "[勉強|べんきょう]しなさいます。",
+      "right_ruby": "[勉強|べんきょう]しなさい。",
+      "why": "The command form is しなさい. ×しなさいます wrongly adds polite ます."
+    },
+    {
+      "wrong_ruby": "[食|た]べらなさい。",
+      "right_ruby": "[食|た]べなさい。",
+      "why": "Use the ます-stem 食べ + なさい. ×食べらなさい inserts an extra ら."
+    },
+    {
+      "wrong_ruby": "[書|か]かなさい。",
+      "right_ruby": "[書|か]きなさい。",
+      "why": "Use the ます-stem: 書きなさい. ×書かなさい uses the a-stem."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "meireikei",
+      "label": "なさい vs imperative",
+      "summary": "食べなさい is parent/teacher command. 食べろ is a rough imperative.",
+      "ex_a_ruby": "[早|はや]く[食|た]べなさい。",
+      "ex_a_en": "Eat promptly. (なさい)",
+      "ex_b_ruby": "[早|はや]く[食|た]べろ！",
+      "ex_b_en": "Eat already! (imperative)"
+    },
+    {
+      "other_slug": "te-kudasai",
+      "label": "なさい vs てください",
+      "summary": "てください is a polite request. なさい is a firm downward command — not interchangeable.",
+      "ex_a_ruby": "[座|すわ]ってください。",
+      "ex_a_en": "Please sit down. (てください)",
+      "ex_b_ruby": "[座|すわ]りなさい。",
+      "ex_b_en": "Sit down. (なさい · teacher/parent)"
+    },
+    {
+      "other_slug": "naide-kudasai",
+      "label": "なさい vs ないでください",
+      "summary": "なさい tells someone to do something. ないでください asks someone not to do something.",
+      "ex_a_ruby": "[走|はし]りなさい。",
+      "ex_a_en": "Run. (command to do)",
+      "ex_b_ruby": "[走|はし]らないでください。",
+      "ex_b_en": "Please don't run."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[早|はや]く[寝|ね]なさい。",
+      "english": "Go to bed promptly.",
+      "note": "parent · る-verb stem"
+    },
+    {
+      "ruby": "[野菜|やさい]を[食|た]べなさい。",
+      "english": "Eat your vegetables.",
+      "note": "parent"
+    },
+    {
+      "ruby": "[勉強|べんきょう]しなさい。",
+      "english": "Study.",
+      "note": "する → しなさい"
+    },
+    {
+      "ruby": "[次|つぎ]の[問題|もんだい]に[答|こた]えなさい。",
+      "english": "Answer the following questions.",
+      "note": "test instruction"
+    },
+    {
+      "ruby": "[漢字|かんじ]を[書|か]きなさい。",
+      "english": "Write the kanji.",
+      "note": "worksheet · う-verb"
+    },
+    {
+      "ruby": "[静|しず]かにしなさい。",
+      "english": "Be quiet.",
+      "note": "teacher"
+    },
+    {
+      "ruby": "[歯|は]を[磨|みが]きなさい。",
+      "english": "Brush your teeth.",
+      "note": "parent"
+    },
+    {
+      "ruby": "[早|はや]く[来|き]なさい。",
+      "english": "Come promptly.",
+      "note": "来る → 来なさい"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "母",
+      "ruby": "もう[十時|じゅうじ]よ。[早|はや]く[寝|ね]なさい。",
+      "english": "It's already ten. Go to bed promptly."
+    },
+    {
+      "speaker": "子供",
+      "ruby": "あと[五分|ごふん]だけ…。",
+      "english": "Just five more minutes…"
+    },
+    {
+      "speaker": "母",
+      "ruby": "だめ。[歯|は]を[磨|みが]きなさい。",
+      "english": "No. Brush your teeth."
+    },
+    {
+      "speaker": "子供",
+      "ruby": "はい…。",
+      "english": "Okay…"
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[食|た]べる → なさい command:",
+      "options": [
+        "食べるなさい",
+        "食べなさい",
+        "食べてなさい"
+      ],
+      "answer_idx": 1,
+      "why": "ます-stem + なさい → 食べなさい. ×食べるなさい and ×食べてなさい are wrong for this command."
+    },
+    {
+      "prompt": "する → なさい:",
+      "options": [
+        "しなさいます",
+        "するなさい",
+        "しなさい"
+      ],
+      "answer_idx": 2,
+      "why": "する → しなさい. ×しなさいます and ×するなさい are wrong."
+    },
+    {
+      "prompt": "Test-style command with なさい: [次|つぎ]の[問題|もんだい]に（　）。",
+      "options": [
+        "答えるなさい",
+        "答えろ",
+        "答えなさい"
+      ],
+      "answer_idx": 2,
+      "why": "Worksheet/test instructions typically use 答えなさい. ×答えるなさい keeps dictionary る; ×答えろ is the blunt imperative."
+    },
+    {
+      "prompt": "[書|か]く → なさい:",
+      "options": [
+        "書きなさい",
+        "書かなさい",
+        "書くなさい"
+      ],
+      "answer_idx": 0,
+      "why": "ます-stem: 書きなさい. ×書かなさい uses the a-stem; ×書くなさい keeps dictionary く."
+    },
+    {
+      "prompt": "Toward a teacher, prefer:",
+      "options": [
+        "もう一度言いなさい",
+        "もう一度言ってください",
+        "もう一度言え"
+      ],
+      "answer_idx": 1,
+      "why": "なさい and the imperative are not used upward. てください is the polite request."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "masu-form",
+      "meireikei",
+      "sasete-kudasai"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

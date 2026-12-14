@@ -1,4 +1,5 @@
-//! Unit 18 grading (Part 1): passive `〜(ら)れる` and causative `〜(さ)せる`.
+//! Unit 18 grading (Parts 1–2): passive / causative / causative-passive /
+//! させてください / imperative / なさい / voice contrasts.
 //!
 //! Strictly gated on `is_unit18_slug(grammar_slug)` so Units 1–17 stay untouched.
 //! All string surgery uses `strip_prefix` / `strip_suffix` / `char_indices` / `chars`
@@ -10,9 +11,23 @@
 //! when the host-checked target is the standard `書かせる` / `食べさせる`-type form.
 //! Formation errors (`×書かられる`, `×食べらる`, `×書きさせる`, `×しさせる`, ら抜き
 //! `食べれる` on passive cards, …) remain hard Incorrect.
+//!
+//! # Part 2 notes
+//! Causative-passive cards list short and long forms as answer/alt where both exist;
+//! す-verbs / する / ru-verbs accept only the long form. Casual stem+な (食べな) is
+//! not taught and is not graded as なさい.
 
-/// Unit 18 Part 1 grammar slugs.
-const UNIT18_SLUGS: &[&str] = &["passive", "causative"];
+/// Unit 18 Parts 1–2 grammar slugs.
+const UNIT18_SLUGS: &[&str] = &[
+    "passive",
+    "causative",
+    "causative-passive",
+    "sasete-kudasai",
+    "meireikei",
+    "nasai",
+    "contrast-rareru",
+    "contrast-voice",
+];
 
 fn is_unit18_slug(slug: &str) -> bool {
     UNIT18_SLUGS.contains(&slug)
@@ -618,6 +633,360 @@ fn try_short_causative_near_miss(s: &str, targets: &[String]) -> Option<(String,
 }
 
 // ---------------------------------------------------------------------------
+// Causative-passive / させてください / meireikei / nasai
+// ---------------------------------------------------------------------------
+
+fn parse_causative_passive_stem(target: &str) -> Option<(&str, &'static str, bool)> {
+    let (stem, tail) = split_voice_tail(target)?;
+    // Long ru/する: …させられ… (食べさせられ / 話させられ)
+    if let Some(head) = stem.strip_suffix("させられ") {
+        return Some((head, tail, true));
+    }
+    // Long godan: a-stem + せられ… (書かせられ / 飲ませられ) — base includes a-row.
+    if let Some(head) = stem.strip_suffix("せられ")
+        && head.chars().next_back().is_some_and(is_a_row)
+    {
+        return Some((head, tail, true));
+    }
+    // Short godan: a-stem + され… (書かされ / 飲まされ)
+    if stem.ends_with("され") {
+        let head = stem.strip_suffix("され").unwrap_or(stem);
+        return Some((head, tail, false));
+    }
+    None
+}
+
+fn wrong_causative_passive_forms(base: &str, tail: &str, long: bool) -> Vec<String> {
+    let mut forms = Vec::new();
+    if long {
+        // Distinguish ru/する long (base=食べ) from godan long (base=書か, ends in a-row).
+        if base.chars().next_back().is_some_and(is_a_row) {
+            // Godan long 書かせられ…: ×書かさせられる, ×書かせれる, voice swaps
+            push_unique(&mut forms, format!("{base}させられ{tail}"));
+            push_unique(&mut forms, format!("{base}せれ{tail}"));
+            push_unique(&mut forms, format!("{base}れ{tail}"));
+            push_unique(&mut forms, format!("{base}せ{tail}"));
+        } else {
+            // ×食べさせれる, ×しさせられる, ×来させられれる, ×話さされる,
+            // truncated ×食べれた / ×食べせた; doubled ×食べささせられた
+            push_unique(&mut forms, format!("{base}させれ{tail}"));
+            push_unique(&mut forms, format!("{base}しさせられ{tail}"));
+            push_unique(&mut forms, format!("{base}ささせられ{tail}"));
+            push_unique(&mut forms, format!("{base}させられれ{tail}"));
+            push_unique(&mut forms, format!("{base}さされ{tail}"));
+            push_unique(&mut forms, format!("{base}られ{tail}"));
+            push_unique(&mut forms, format!("{base}させ{tail}"));
+            push_unique(&mut forms, format!("{base}れ{tail}"));
+            push_unique(&mut forms, format!("{base}せ{tail}"));
+        }
+    } else {
+        // `base` already ends in a-row (飲ま / 書か): taught ×飲まさせられた, ×書かせれた, …
+        // ×書かさせる (causative shape without passive) on short CP cards.
+        push_unique(&mut forms, format!("{base}させられ{tail}"));
+        push_unique(&mut forms, format!("{base}させ{tail}"));
+        push_unique(&mut forms, format!("{base}せれ{tail}"));
+        push_unique(&mut forms, format!("{base}れ{tail}"));
+        push_unique(&mut forms, format!("{base}せ{tail}"));
+    }
+    // Common absolute wrongs regardless of host parsing
+    push_unique(&mut forms, format!("しさせられ{tail}"));
+    forms
+}
+
+fn is_causative_passive_structural_error(s: &str, targets: &[String]) -> bool {
+    // Absolute formation errors called out in the lesson.
+    const ABSOLUTE: &[&str] = &[
+        "話さされる",
+        "はなさされる",
+        "食べさせれる",
+        "たべさせれる",
+        "書かさせられる",
+        "かかさせられる",
+        "来させられれる",
+        "こさせられれる",
+        "しさせられる",
+    ];
+    if ABSOLUTE.contains(&s) {
+        return true;
+    }
+    targets.iter().any(|t| {
+        let Some((base, tail, long)) = parse_causative_passive_stem(t) else {
+            return false;
+        };
+        wrong_causative_passive_forms(base, tail, long)
+            .iter()
+            .any(|w| w == s)
+    })
+}
+
+fn is_sasete_kudasai_structural_error(s: &str, targets: &[String]) -> bool {
+    if s == "させるください"
+        || s == "させてくださいます"
+        || s.ends_with("せるください")
+        || s.ends_with("させてくださいます")
+        || s.ends_with("しさせてください")
+        || s.contains("ささせて")
+    {
+        return true;
+    }
+    // Host-derived: target 行かせてください → ×行かせるください
+    targets.iter().any(|t| {
+        if let Some(stem) = t.strip_suffix("てください") {
+            let wrong = format!("{stem}るください");
+            s == wrong
+                || s == format!("{stem}しさせてください")
+                || (stem.ends_with('さ') && s == format!("{stem}させてください"))
+        } else if let Some(stem) = t.strip_suffix("てもらえますか") {
+            stem.ends_with('さ') && s == format!("{stem}させてもらえますか")
+        } else {
+            false
+        }
+    })
+}
+
+fn is_e_row(c: char) -> bool {
+    matches!(
+        c,
+        'え' | 'け' | 'げ' | 'せ' | 'ぜ' | 'て' | 'で' | 'ね' | 'へ' | 'べ' | 'ぺ' | 'め' | 'れ'
+    )
+}
+
+fn e_row_to_o(c: char) -> Option<char> {
+    Some(match c {
+        'え' => 'お',
+        'け' => 'こ',
+        'げ' => 'ご',
+        'せ' => 'そ',
+        'ぜ' => 'ぞ',
+        'て' => 'と',
+        'で' => 'ど',
+        'ね' => 'の',
+        'へ' => 'ほ',
+        'べ' => 'ぼ',
+        'ぺ' => 'ぽ',
+        'め' => 'も',
+        'れ' => 'ろ',
+        _ => return None,
+    })
+}
+
+fn e_row_to_i(c: char) -> Option<char> {
+    Some(match c {
+        'え' => 'い',
+        'け' => 'き',
+        'げ' => 'ぎ',
+        'せ' => 'し',
+        'ぜ' => 'じ',
+        'て' => 'ち',
+        'で' => 'ぢ',
+        'ね' => 'に',
+        'へ' => 'ひ',
+        'べ' => 'び',
+        'ぺ' => 'ぴ',
+        'め' => 'み',
+        'れ' => 'り',
+        _ => return None,
+    })
+}
+
+fn e_row_to_u(c: char) -> Option<char> {
+    Some(match c {
+        'え' => 'う',
+        'け' => 'く',
+        'げ' => 'ぐ',
+        'せ' => 'す',
+        'ぜ' => 'ず',
+        'て' => 'つ',
+        'で' => 'づ',
+        'ね' => 'ぬ',
+        'へ' => 'ふ',
+        'べ' => 'ぶ',
+        'ぺ' => 'ぷ',
+        'め' => 'む',
+        'れ' => 'る',
+        _ => return None,
+    })
+}
+
+fn wrong_godan_imperative_forms(target: &str) -> Vec<String> {
+    let Some(e) = last_char(target) else {
+        return Vec::new();
+    };
+    if !is_e_row(e) {
+        return Vec::new();
+    }
+    let x = drop_last_char(target);
+    let mut forms = Vec::new();
+    if let Some(o) = e_row_to_o(e) {
+        // ×止まろ (れ→ろ); ×待とろ (て→と+ろ)
+        push_unique(&mut forms, format!("{x}{o}"));
+        if o != 'ろ' {
+            push_unique(&mut forms, format!("{x}{o}ろ"));
+        }
+    }
+    if let Some(i) = e_row_to_i(e) {
+        push_unique(&mut forms, format!("{x}{i}ろ"));
+    }
+    if let Some(u) = e_row_to_u(e) {
+        push_unique(&mut forms, format!("{x}{u}ろ"));
+        // Potential-shaped: 止まれる
+        push_unique(&mut forms, format!("{x}{e}る"));
+        push_unique(&mut forms, format!("{x}{u}"));
+    }
+    forms
+}
+
+fn wrong_ru_imperative_forms(stem: &str) -> Vec<String> {
+    let mut forms = Vec::new();
+    // ×食べれ / ×食べり / ×食べらろ / ×食べれろ / dictionary 食べる
+    push_unique(&mut forms, format!("{stem}れ"));
+    push_unique(&mut forms, format!("{stem}り"));
+    push_unique(&mut forms, format!("{stem}らろ"));
+    push_unique(&mut forms, format!("{stem}れろ"));
+    push_unique(&mut forms, format!("{stem}る"));
+    forms
+}
+
+fn is_meireikei_structural_error(s: &str, targets: &[String]) -> bool {
+    const ABSOLUTE: &[&str] = &[
+        "食べれ",
+        "たべれ",
+        "たべる",
+        "来ろ",
+        "しれ",
+        "行けな",
+        "いけな",
+        "止まろ",
+        "とまろ",
+        "止まれる",
+        "とまれる",
+        "とまる",
+    ];
+    if ABSOLUTE.contains(&s) {
+        return true;
+    }
+    targets.iter().any(|t| {
+        match t.as_str() {
+            "来い" | "こい" => return s == "来ろ" || s == "こいろ",
+            "しろ" => return s == "しれ",
+            "行くな" | "いくな" => {
+                return s == "行けな"
+                    || s == "いけな"
+                    || s == "行きな"
+                    || s == "いきな"
+                    || s == "行くなら"
+                    || s == "いくなら";
+            }
+            _ => {}
+        }
+        // ru-verb / ichidan imperative …ろ (食べろ / 見ろ / 起きろ)
+        if let Some(stem) = t.strip_suffix('ろ') {
+            if !stem.is_empty() && wrong_ru_imperative_forms(stem).iter().any(|w| w == s) {
+                return true;
+            }
+            return false;
+        }
+        // Godan e-stem imperatives (止まれ / 行け / 待て…)
+        last_char(t).is_some_and(is_e_row) && wrong_godan_imperative_forms(t).iter().any(|w| w == s)
+    })
+}
+
+fn is_nasai_structural_error(s: &str, targets: &[String]) -> bool {
+    if s == "しなさいます"
+        || s == "すなさい"
+        || s.ends_with("るなさい")
+        || s.ends_with("てなさい")
+        || s.ends_with("でなさい")
+        || s.ends_with("すなさい")
+    {
+        return true;
+    }
+    let Some(got) = s.strip_suffix("なさい") else {
+        return false;
+    };
+    if got.is_empty() {
+        return false;
+    }
+
+    // Bare-noun exception against ALL targets first: 勉強なさい / べんきょうなさい
+    // must stay typo even when the card also lists 勉強をしなさい.
+    for t in targets {
+        let Some(correct_stem) = t.strip_suffix("なさい") else {
+            continue;
+        };
+        if !correct_stem.ends_with('し') {
+            continue;
+        }
+        let noun = correct_stem.strip_suffix('し').unwrap_or("");
+        let noun_core = noun.strip_suffix('を').unwrap_or(noun);
+        if !noun_core.is_empty()
+            && (got == noun_core || got == noun || got == format!("{noun_core}を"))
+        {
+            return false;
+        }
+    }
+
+    targets.iter().any(|t| {
+        let Some(correct_stem) = t.strip_suffix("なさい") else {
+            return false;
+        };
+        if got == correct_stem {
+            return false;
+        }
+        // する compounds: only す/さ/せ in place of し (not spelling slips).
+        if correct_stem.ends_with('し') {
+            let noun = correct_stem.strip_suffix('し').unwrap_or("");
+            let noun_core = noun.strip_suffix('を').unwrap_or(noun);
+            for bad in ["す", "さ", "せ"] {
+                if got == format!("{noun_core}{bad}")
+                    || got == format!("{noun}{bad}")
+                    || got == format!("{noun_core}を{bad}")
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        // Right host + ら/り/れ (食べらなさい / 寝りなさい / 答えりなさい).
+        for bad in ["ら", "り", "れ"] {
+            if got == format!("{correct_stem}{bad}") {
+                return true;
+            }
+        }
+        // Godan a-stem on i-stem hosts (書きなさい → ×書かなさい).
+        if let Some(a_stem) = nasai_i_stem_to_a_stem(correct_stem)
+            && got == a_stem
+        {
+            return true;
+        }
+        false
+    })
+}
+
+/// ます-stem ending in i-row kana → a-stem (書き → 書か, 急ぎ → 急が).
+fn nasai_i_stem_to_a_stem(stem: &str) -> Option<String> {
+    let mut chars: Vec<char> = stem.chars().collect();
+    let last = chars.pop()?;
+    let a = match last {
+        'き' => 'か',
+        'ぎ' => 'が',
+        'し' => 'さ',
+        'じ' => 'ざ',
+        'ち' => 'た',
+        'に' => 'な',
+        'ひ' => 'は',
+        'び' => 'ば',
+        'ぴ' => 'ぱ',
+        'み' => 'ま',
+        'り' => 'ら',
+        'い' => 'わ',
+        _ => return None,
+    };
+    chars.push(a);
+    Some(chars.into_iter().collect())
+}
+
+// ---------------------------------------------------------------------------
 // Public hooks called from `src/srs.rs`
 // ---------------------------------------------------------------------------
 
@@ -656,6 +1025,37 @@ pub(super) fn is_unit18_structural_error(
     match grammar_slug {
         "passive" => is_passive_structural_error(s, targets),
         "causative" => is_causative_structural_error(s, targets),
+        "causative-passive" => is_causative_passive_structural_error(s, targets),
+        "sasete-kudasai" => is_sasete_kudasai_structural_error(s, targets),
+        "meireikei" => is_meireikei_structural_error(s, targets),
+        "nasai" => is_nasai_structural_error(s, targets),
+        // Contrast cards: one-kana voice swaps must not fall through to typo forgiveness.
+        "contrast-voice" => {
+            is_passive_structural_error(s, targets)
+                || is_causative_structural_error(s, targets)
+                || is_causative_passive_structural_error(s, targets)
+        }
+        // Potential ら抜き on ichidan targets keeps its register path; Godan passives hard-fail.
+        // 帰られる (Rare) is honorific/passive only — potential 帰れる must be Incorrect.
+        "contrast-rareru" => targets.iter().any(|t| {
+            if matches!(t.as_str(), "帰られる" | "かえられる") {
+                return matches!(
+                    s,
+                    "帰れる"
+                        | "かえれる"
+                        | "帰らせる"
+                        | "かえらせる"
+                        | "帰らされる"
+                        | "かえらされる"
+                        | "帰られれる"
+                        | "かえられれる"
+                );
+            }
+            parse_passive(t).is_some_and(|p| {
+                p.kind == PassiveKind::Godan
+                    && is_passive_structural_error(s, std::slice::from_ref(t))
+            })
+        }),
         _ => false,
     }
 }
@@ -690,6 +1090,10 @@ pub(super) fn try_unit18_near_miss(
             }
             try_register_near_miss(s, targets)
         }
+        "causative-passive" | "sasete-kudasai" | "nasai" | "contrast-rareru" | "contrast-voice" => {
+            try_register_near_miss(s, targets)
+        }
+        "meireikei" => None,
         _ => None,
     }
 }
@@ -720,6 +1124,12 @@ mod tests {
     fn unit18_slug_gate_blocks_other_units() {
         assert!(is_unit18_slug("passive"));
         assert!(is_unit18_slug("causative"));
+        assert!(is_unit18_slug("causative-passive"));
+        assert!(is_unit18_slug("sasete-kudasai"));
+        assert!(is_unit18_slug("meireikei"));
+        assert!(is_unit18_slug("nasai"));
+        assert!(is_unit18_slug("contrast-rareru"));
+        assert!(is_unit18_slug("contrast-voice"));
         assert!(!is_unit18_slug("potential"));
         assert!(!is_unit18_slug("te-form"));
         assert!(!is_unit18_structural_error(
@@ -984,5 +1394,395 @@ mod tests {
             )
             .is_none()
         );
+    }
+
+    #[test]
+    fn unit18_part2_formation_wrongs_are_structural() {
+        let cases: &[(&str, &str, &str)] = &[
+            ("causative-passive", "食べさせられた", "食べさせれる"),
+            ("causative-passive", "話させられた", "話さされる"),
+            ("causative-passive", "書かされた", "書かさせられる"),
+            ("causative-passive", "来させられた", "来させられれる"),
+            ("causative-passive", "させられた", "しさせられる"),
+            ("sasete-kudasai", "行かせてください", "行かせるください"),
+            ("sasete-kudasai", "休ませてください", "させるください"),
+            ("sasete-kudasai", "説明させてください", "させてくださいます"),
+            ("meireikei", "食べろ", "食べれ"),
+            ("meireikei", "来い", "来ろ"),
+            ("meireikei", "しろ", "しれ"),
+            ("meireikei", "行くな", "行けな"),
+            ("nasai", "食べなさい", "食べるなさい"),
+            ("nasai", "食べなさい", "食べてなさい"),
+            ("nasai", "しなさい", "しなさいます"),
+        ];
+        for &(slug, target, wrong) in cases {
+            let targets = vec![n(target)];
+            assert!(
+                is_unit18_structural_error(&n(wrong), &targets, "", slug, "。", ""),
+                "{wrong} vs {target} on {slug}"
+            );
+            assert!(
+                is_unit18_structural_error(&n(&format!("🌸{wrong}")), &targets, "", slug, "。", ""),
+                "emoji {wrong} on {slug}"
+            );
+        }
+    }
+
+    #[test]
+    fn unit18_part2_emoji_exact_and_register_parity() {
+        let targets = vec![n("食べなさい")];
+        assert_eq!(
+            try_unit18_emoji_exact_correct(&n("😀食べなさい"), &targets, "nasai"),
+            Some(n("食べなさい"))
+        );
+        let targets = vec![n("飲まされた")];
+        let (_, cat) = try_unit18_near_miss(
+            &n("飲まされました"),
+            &targets,
+            "",
+            "causative-passive",
+            "。",
+            "",
+        )
+        .expect("register near-miss");
+        assert_eq!(cat, "register");
+    }
+
+    #[test]
+    fn unit18_ardin_review_grading_structural_cases() {
+        // r4916574315 contrast-voice / contrast-rareru voice swaps → Incorrect
+        let cv: &[(&str, &str)] = &[
+            ("書かせる", "書かれる"),
+            ("書かせる", "書かさせる"),
+            ("書かされる", "書かれる"),
+            ("書かされる", "書かさせられる"),
+            ("書かされる", "書かせれる"),
+            ("書かされる", "書かさせる"),
+            ("食べさせられる", "食べさせれる"),
+            ("食べさせる", "食べらせる"),
+            ("食べさせる", "食べせる"),
+            ("呼ばれた", "呼ばされた"),
+            ("呼ばれた", "呼ばられた"),
+        ];
+        for &(target, wrong) in cv {
+            let targets = vec![n(target)];
+            assert!(
+                is_unit18_structural_error(&n(wrong), &targets, "", "contrast-voice", "。", ""),
+                "contrast-voice {wrong} vs {target}"
+            );
+            assert!(
+                is_unit18_structural_error(
+                    &n(&format!("🌸{wrong}")),
+                    &targets,
+                    "",
+                    "contrast-voice",
+                    "。",
+                    ""
+                ),
+                "🌸 contrast-voice {wrong}"
+            );
+            assert!(
+                is_unit18_structural_error(
+                    &n(&format!("😀{wrong}")),
+                    &targets,
+                    "",
+                    "contrast-voice",
+                    "。",
+                    ""
+                ),
+                "😀 contrast-voice {wrong}"
+            );
+        }
+        let targets = vec![n("噛まれた")];
+        for wrong in ["噛まされた", "噛まられた"] {
+            assert!(is_unit18_structural_error(
+                &n(wrong),
+                &targets,
+                "",
+                "contrast-rareru",
+                "。",
+                ""
+            ));
+            assert!(is_unit18_structural_error(
+                &n(&format!("🌸{wrong}")),
+                &targets,
+                "",
+                "contrast-rareru",
+                "。",
+                ""
+            ));
+        }
+
+        // r4916574358 short CP hosts + voice swaps
+        let cp: &[(&str, &str)] = &[
+            ("飲まされた", "飲まさせられた"),
+            ("飲まされた", "飲ませれた"),
+            ("書かされた", "書かせれた"),
+            ("待たされた", "待たさせられた"),
+            ("歌わされた", "歌わさせられた"),
+            ("飲まされた", "飲まれた"),
+            ("飲まされた", "飲ませた"),
+            ("食べさせられた", "食べれた"),
+            ("食べさせられた", "食べせた"),
+        ];
+        for &(target, wrong) in cp {
+            let targets = vec![n(target)];
+            assert!(
+                is_unit18_structural_error(&n(wrong), &targets, "", "causative-passive", "。", ""),
+                "CP {wrong} vs {target}"
+            );
+            assert!(is_unit18_structural_error(
+                &n(&format!("😀{wrong}")),
+                &targets,
+                "",
+                "causative-passive",
+                "。",
+                ""
+            ));
+        }
+
+        // r4916574370 opposite / unconjugated / しさせて
+        let mei: &[(&str, &str)] = &[
+            ("行くな", "行きな"),
+            ("行くな", "いきな"),
+            ("食べろ", "食べる"),
+            ("食べろ", "たべる"),
+            ("止まれ", "止まる"),
+            ("止まれ", "とまる"),
+        ];
+        for &(target, wrong) in mei {
+            let targets = vec![n(target)];
+            assert!(is_unit18_structural_error(
+                &n(wrong),
+                &targets,
+                "",
+                "meireikei",
+                "。",
+                ""
+            ));
+            assert!(is_unit18_structural_error(
+                &n(&format!("🌸{wrong}")),
+                &targets,
+                "",
+                "meireikei",
+                "。",
+                ""
+            ));
+        }
+        let targets = vec![n("説明させてください")];
+        assert!(is_unit18_structural_error(
+            &n("説明しさせてください"),
+            &targets,
+            "",
+            "sasete-kudasai",
+            "。",
+            ""
+        ));
+        assert!(is_unit18_structural_error(
+            &n("🌸説明しさせてください"),
+            &targets,
+            "",
+            "sasete-kudasai",
+            "。",
+            ""
+        ));
+
+        // Teacher re-review: nasai wrong stems
+        let nasai: &[(&str, &str)] = &[
+            ("食べなさい", "食べらなさい"),
+            ("食べなさい", "食べれなさい"),
+            ("食べなさい", "食べりなさい"),
+            ("寝なさい", "寝りなさい"),
+            ("答えなさい", "答えりなさい"),
+            ("勉強しなさい", "勉強すなさい"),
+            ("しなさい", "すなさい"),
+        ];
+        for &(target, wrong) in nasai {
+            let targets = vec![n(target)];
+            assert!(
+                is_unit18_structural_error(&n(wrong), &targets, "", "nasai", "。", ""),
+                "nasai {wrong} vs {target}"
+            );
+            assert!(is_unit18_structural_error(
+                &n(&format!("🌸{wrong}")),
+                &targets,
+                "",
+                "nasai",
+                "。",
+                ""
+            ));
+            assert!(is_unit18_structural_error(
+                &n(&format!("😀{wrong}")),
+                &targets,
+                "",
+                "nasai",
+                "。",
+                ""
+            ));
+        }
+        // Nなさい may stay non-structural (typo path), including multi-target cards
+        let benkyou_targets = [
+            n("勉強しなさい"),
+            n("べんきょうしなさい"),
+            n("勉強をしなさい"),
+            n("べんきょうをしなさい"),
+        ];
+        assert!(!is_unit18_structural_error(
+            &n("勉強なさい"),
+            &benkyou_targets,
+            "",
+            "nasai",
+            "。",
+            ""
+        ));
+        assert!(!is_unit18_structural_error(
+            &n("べんきょうなさい"),
+            &benkyou_targets,
+            "",
+            "nasai",
+            "。",
+            ""
+        ));
+        assert!(!is_unit18_structural_error(
+            &n("掃除なさい"),
+            &[n("掃除しなさい"), n("そうじしなさい")],
+            "",
+            "nasai",
+            "。",
+            ""
+        ));
+        // Spelling slips on the right host stay typo (not structural)
+        assert!(!is_unit18_structural_error(
+            &n("べんきょしなさい"),
+            &benkyou_targets,
+            "",
+            "nasai",
+            "。",
+            ""
+        ));
+        assert!(!is_unit18_structural_error(
+            &n("そじしなさい"),
+            &[n("掃除しなさい"), n("そうじしなさい")],
+            "",
+            "nasai",
+            "。",
+            ""
+        ));
+        assert!(!is_unit18_structural_error(
+            &n("こたええなさい"),
+            &[n("答えなさい"), n("こたえなさい")],
+            "",
+            "nasai",
+            "。",
+            ""
+        ));
+
+        // r4917770757: 帰れる on 帰られる honorific card → Incorrect
+        let kaeru_targets = vec![n("帰られる"), n("かえられる")];
+        for wrong in [
+            "帰れる",
+            "かえれる",
+            "帰らせる",
+            "帰らされる",
+            "帰られれる",
+            "かえられれる",
+        ] {
+            assert!(
+                is_unit18_structural_error(
+                    &n(wrong),
+                    &kaeru_targets,
+                    "",
+                    "contrast-rareru",
+                    "。",
+                    ""
+                ),
+                "contrast-rareru {wrong}"
+            );
+            assert!(is_unit18_structural_error(
+                &n(&format!("🌸{wrong}")),
+                &kaeru_targets,
+                "",
+                "contrast-rareru",
+                "。",
+                ""
+            ));
+            assert!(is_unit18_structural_error(
+                &n(&format!("😀{wrong}")),
+                &kaeru_targets,
+                "",
+                "contrast-rareru",
+                "。",
+                ""
+            ));
+        }
+        // ら抜き on ichidan potential card must NOT become structural via Rare arm
+        assert!(!is_unit18_structural_error(
+            &n("食べれる"),
+            &[n("食べられる")],
+            "",
+            "contrast-rareru",
+            "。",
+            ""
+        ));
+
+        // Teacher re-review: meireikei host-derived wrongs
+        let mei2: &[(&str, &str)] = &[
+            ("止まれ", "止まろ"),
+            ("止まれ", "とまろ"),
+            ("止まれ", "止まれる"),
+            ("食べろ", "食べり"),
+            ("食べろ", "食べらろ"),
+            ("食べろ", "食べれろ"),
+            ("行くな", "行くなら"),
+        ];
+        for &(target, wrong) in mei2 {
+            let targets = vec![n(target)];
+            assert!(
+                is_unit18_structural_error(&n(wrong), &targets, "", "meireikei", "。", ""),
+                "meirei {wrong} vs {target}"
+            );
+            assert!(is_unit18_structural_error(
+                &n(&format!("😀{wrong}")),
+                &targets,
+                "",
+                "meireikei",
+                "。",
+                ""
+            ));
+        }
+
+        // ×食べささせられた / ×開けささせてもらえます
+        assert!(is_unit18_structural_error(
+            &n("食べささせられた"),
+            &[n("食べさせられた")],
+            "",
+            "causative-passive",
+            "。",
+            ""
+        ));
+        assert!(is_unit18_structural_error(
+            &n("🌸食べささせられた"),
+            &[n("食べさせられた")],
+            "",
+            "causative-passive",
+            "。",
+            ""
+        ));
+        assert!(is_unit18_structural_error(
+            &n("開けささせてもらえますか"),
+            &[n("開けさせてもらえますか")],
+            "",
+            "sasete-kudasai",
+            "。",
+            ""
+        ));
+        assert!(is_unit18_structural_error(
+            &n("😀開けささせてもらえますか"),
+            &[n("開けさせてもらえますか")],
+            "",
+            "sasete-kudasai",
+            "。",
+            ""
+        ));
     }
 }

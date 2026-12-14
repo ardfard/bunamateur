@@ -118,6 +118,33 @@
       "ex_a_en": "I made the child take the medicine. (に · has を-object)",
       "ex_b_ruby": "[子供|こども]を[外|そと]で[遊|あそ]ばせた。",
       "ex_b_en": "I let the child play outside. (を · intransitive)"
+    },
+    {
+      "other_slug": "causative-passive",
+      "label": "Causative vs causative-passive",
+      "summary": "させる = make/let someone do. させられる = be made to do (often unwilling).",
+      "ex_a_ruby": "[先生|せんせい]は[学生|がくせい]に[作文|さくぶん]を[書|か]かせた。",
+      "ex_a_en": "The teacher made the students write essays. (causative)",
+      "ex_b_ruby": "[学生|がくせい]は[先生|せんせい]に[作文|さくぶん]を[書|か]かせられた。",
+      "ex_b_en": "The students were made to write essays by the teacher. (causative-passive)"
+    },
+    {
+      "other_slug": "sasete-kudasai",
+      "label": "Causative vs させてください",
+      "summary": "Plain causative states make/let. させてください asks \"please let me …\".",
+      "ex_a_ruby": "[母|はは]は[子供|こども]を[休|やす]ませた。",
+      "ex_a_en": "Mother let the child rest. (causative statement)",
+      "ex_b_ruby": "[少|すこ]し[休|やす]ませてください。",
+      "ex_b_en": "Please let me rest a little. (permission request)"
+    },
+    {
+      "other_slug": "contrast-voice",
+      "label": "Causative in the four-voice set",
+      "summary": "Causative is one corner of active / passive / causative / causative-passive. See the voice contrast lesson for the full table.",
+      "ex_a_ruby": "[母|はは]は[子供|こども]に[野菜|やさい]を[食|た]べさせる。",
+      "ex_a_en": "Mother makes the child eat vegetables. (causative)",
+      "ex_b_ruby": "[子供|こども]は[母|はは]に[野菜|やさい]を[食|た]べさせられる。",
+      "ex_b_en": "The child is made to eat vegetables. (causative-passive)"
     }
   ],
   "examples": [
@@ -241,7 +268,10 @@
       "plain-nonpast",
       "passive"
     ],
-    "next": []
+    "next": [
+      "causative-passive",
+      "sasete-kudasai"
+    ]
   },
   "lesson_version": 1
 }

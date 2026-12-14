@@ -1,0 +1,259 @@
+{
+  "meaning": "causative-passive 〜させられる · be made to do",
+  "gist": "The causative-passive means the subject is **forced** or **made** to do something (unwilling). る-verbs: drop る + させられる ([食|た]べる → [食|た]べさせられる). う-verbs: a-stem + せられる ([書|か]く → [書|か]かせられる) **or** short a-stem + される ([書|か]かされる). **す-verbs use only the long form** ([話|はな]させられる — never ×[話|はな]さされる). する → させられる; [来|く]る → [来|こ]させられる. The agent (who forces) takes **に**.",
+  "formation": {
+    "columns": [
+      "Group",
+      "Rule",
+      "Example"
+    ],
+    "rows": [
+      [
+        "る-verb",
+        "drop る + させられる",
+        "[食|た]べる → [食|た]べさせられる / [見|み]る → [見|み]させられる"
+      ],
+      [
+        "う-verb (long)",
+        "a-stem + せられる",
+        "[書|か]く → [書|か]かせられる / [読|よ]む → [読|よ]ませられる"
+      ],
+      [
+        "う-verb (short)",
+        "a-stem + される",
+        "[書|か]く → [書|か]かされる / [待|ま]つ → [待|ま]たされる"
+      ],
+      [
+        "す-verb (long only)",
+        "a-stem + せられる only",
+        "[話|はな]す → [話|はな]させられる / [出|だ]す → [出|だ]させられる (never ×[話|はな]さされる)"
+      ],
+      [
+        "する / くる",
+        "する → させられる; [来|く]る → [来|こ]させられる",
+        "[掃除|そうじ]させられる / [来|こ]させられる"
+      ]
+    ],
+    "note": "す-verbs ([話|はな]す, [出|だ]す, [渡|わた]す) take **only** the long form 〜させられる. ×[話|はな]さされる and ×[出|だ]さされる are wrong (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]). Other う-verbs allow both [書|か]かせられる and short [書|か]かされる. Do not confuse short causative-passive with plain passive [話|はな]される / [出|だ]される / [渡|わた]された — those are passive, not \"be made to …\"."
+  },
+  "explanation": "Causative-passive stacks **causative** (make someone do) and **passive** (happen to the subject): the subject is made to act, often unwillingly. [先生|せんせい]に[作文|さくぶん]を[書|か]かせられた = \"I was made to write an essay by the teacher.\" The forcer takes **に** (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]).\n\n**Long vs short** (う-verbs): [書|か]かせられる and [書|か]かされる both mean \"be made to write.\" す-verbs are an exception — only [話|はな]させられる is the causative-passive; ×[話|はな]さされる is not used.\n\n**Not the same form**: [任|まか]される, [話|はな]される, [出|だ]される, [渡|わた]された are **passive** (\"be entrusted / be spoken / be put out / was handed\"), not causative-passive. [済|す]まされない is an idiomatic fixed phrase (\"cannot be left as is\"), not a formation drill for this pattern.\n\nWhat it is **not**: plain causative させる (\"make/let\" — subject causes); plain passive られる (\"be done to\"); させてください (\"please let me\" — next lesson).",
+  "senses": [
+    {
+      "label": "Be made to do (unwilling)",
+      "body": "Subject is forced; agent with に. Nuance is often \"had to / was made to.\"",
+      "example_ruby": "[先生|せんせい]に[作文|さくぶん]を[書|か]かせられた。",
+      "example_en": "I was made to write an essay by the teacher."
+    },
+    {
+      "label": "る-verb: させられる",
+      "body": "Drop る and add させられる.",
+      "example_ruby": "[母|はは]に[野菜|やさい]を[食|た]べさせられた。",
+      "example_en": "I was made to eat vegetables by my mother."
+    },
+    {
+      "label": "う-verb long or short",
+      "body": "Long せられる or short される (except す-verbs: long only).",
+      "example_ruby": "[部長|ぶちょう]に[待|ま]たされた。",
+      "example_en": "I was kept waiting by the department manager. (short form)"
+    },
+    {
+      "label": "する / 来る",
+      "body": "する → させられる; [来|く]る → こさせられる.",
+      "example_ruby": "[父|ちち]に[部屋|へや]を[掃除|そうじ]させられた。",
+      "example_en": "I was made to clean the room by my father."
+    }
+  ],
+  "register_context": "Causative-passive is common when complaining or narrating pressure from teachers, bosses, or parents. Polite させられます / させられました fits careful speech; plain させられた fits diary and casual talk. Short forms like [書|か]かされる / [待|ま]たされる are everyday; for す-verbs stay with [話|はな]させられる.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[先生|せんせい]に[話|はな]さされた。",
+      "right_ruby": "[先生|せんせい]に[話|はな]させられた。",
+      "why": "す-verbs take only the long causative-passive: 話させられる. ×話さされる is wrong."
+    },
+    {
+      "wrong_ruby": "[母|はは]に[野菜|やさい]を[食|た]べさせれた。",
+      "right_ruby": "[母|はは]に[野菜|やさい]を[食|た]べさせられた。",
+      "why": "る-verb causative-passive is 食べさせられる. ×食べさせれる drops ら."
+    },
+    {
+      "wrong_ruby": "[作文|さくぶん]を[書|か]かさせられた。",
+      "right_ruby": "[作文|さくぶん]を[書|か]かせられた。",
+      "why": "書く → 書かせられる (or short 書かされる). ×書かさせられる doubles the a-stem."
+    },
+    {
+      "wrong_ruby": "[父|ちち]に[早|はや]く[来|こ]させられれた。",
+      "right_ruby": "[父|ちち]に[早|はや]く[来|こ]させられた。",
+      "why": "来る → 来させられる. ×来させられれる adds an extra れ."
+    },
+    {
+      "wrong_ruby": "[部屋|へや]を[掃除|そうじ]しさせられた。",
+      "right_ruby": "[部屋|へや]を[掃除|そうじ]させられた。",
+      "why": "する → させられる. ×しさせられる doubles し."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "causative",
+      "label": "Causative-passive vs causative",
+      "summary": "させられる = subject is made to do (often unwilling). させる = subject makes/lets someone else do.",
+      "ex_a_ruby": "[先生|せんせい]に[作文|さくぶん]を[書|か]かせられた。",
+      "ex_a_en": "I was made to write an essay. (causative-passive)",
+      "ex_b_ruby": "[先生|せんせい]は[学生|がくせい]に[作文|さくぶん]を[書|か]かせた。",
+      "ex_b_en": "The teacher made the students write essays. (causative)"
+    },
+    {
+      "other_slug": "passive",
+      "label": "Causative-passive vs passive",
+      "summary": "Passive される / られる = something is done to you. Causative-passive = you are made to perform an action. 話される / 出される / 渡された / 任される are passive, not \"be made to speak/put out/hand over/entrust.\"",
+      "ex_a_ruby": "[部長|ぶちょう]に[報告|ほうこく]させられた。",
+      "ex_a_en": "I was made to report by the manager. (causative-passive)",
+      "ex_b_ruby": "[部長|ぶちょう]に[名前|なまえ]を[呼|よ]ばれた。",
+      "ex_b_en": "My name was called by the manager. (passive)"
+    },
+    {
+      "other_slug": null,
+      "label": "Long vs short (う-verbs; す long only)",
+      "summary": "書く → 書かせられる or 書かされる. 話す → only 話させられる (never ×話さされる).",
+      "ex_a_ruby": "[待|ま]たせられた。＝[待|ま]たされた。",
+      "ex_a_en": "I was kept waiting. (long = short for 待つ)",
+      "ex_b_ruby": "[話|はな]させられた。",
+      "ex_b_en": "I was made to speak. (す-verb · long only)"
+    },
+    {
+      "other_slug": "contrast-voice",
+      "label": "Causative-passive in the four-voice set",
+      "summary": "Causative-passive is one corner of active / passive / causative / causative-passive. See the voice contrast lesson for the full table.",
+      "ex_a_ruby": "[子供|こども]は[母|はは]に[野菜|やさい]を[食|た]べさせられる。",
+      "ex_a_en": "The child is made to eat vegetables. (causative-passive)",
+      "ex_b_ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
+      "ex_b_en": "My little brother ate my cake (on me). (passive)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[先生|せんせい]に[作文|さくぶん]を[書|か]かせられた。",
+      "english": "I was made to write an essay by the teacher.",
+      "note": "う-verb · long form"
+    },
+    {
+      "ruby": "[部長|ぶちょう]に[一時間|いちじかん][待|ま]たされた。",
+      "english": "I was kept waiting for an hour by the department manager.",
+      "note": "short form · 待たされる"
+    },
+    {
+      "ruby": "[母|はは]に[野菜|やさい]を[食|た]べさせられた。",
+      "english": "I was made to eat vegetables by my mother.",
+      "note": "る-verb"
+    },
+    {
+      "ruby": "[父|ちち]に[部屋|へや]を[掃除|そうじ]させられた。",
+      "english": "I was made to clean the room by my father.",
+      "note": "する → させられる"
+    },
+    {
+      "ruby": "[会議|かいぎ]で[意見|いけん]を[話|はな]させられた。",
+      "english": "I was made to state my opinion at the meeting.",
+      "note": "す-verb · long only"
+    },
+    {
+      "ruby": "[朝|あさ][早|はや]く[来|こ]させられた。",
+      "english": "I was made to come early in the morning.",
+      "note": "来る → 来させられる"
+    },
+    {
+      "ruby": "[子供|こども]のとき、ピアノを[習|なら]わされた。",
+      "english": "When I was a child, I was made to take piano lessons.",
+      "note": "short · 習わされる"
+    },
+    {
+      "ruby": "[昨日|きのう]、[残業|ざんぎょう]させられました。",
+      "english": "Yesterday I was made to work overtime.",
+      "note": "polite · する → させられる"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "きのうは[遅|おそ]かったですね。",
+      "english": "You were late yesterday, weren't you?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ。[部長|ぶちょう]に[残業|ざんぎょう]させられました。",
+      "english": "Yes. I was made to work overtime by the department manager."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[報告書|ほうこくしょ]も[書|か]かされたんですか。",
+      "english": "Were you made to write a report too?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[三枚|さんまい]も[書|か]かせられました。",
+      "english": "Yes. I was made to write as many as three pages."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[話|はな]す → causative-passive:",
+      "options": [
+        "話さされる",
+        "話させられる",
+        "話される"
+      ],
+      "answer_idx": 1,
+      "why": "す-verbs take only the long form 話させられる. ×話さされる is wrong; 話される is passive."
+    },
+    {
+      "prompt": "[先生|せんせい]に[作文|さくぶん]を（　）。 (I was made to write · past)",
+      "options": [
+        "書かせた",
+        "書かれた",
+        "書かせられた"
+      ],
+      "answer_idx": 2,
+      "why": "Causative-passive past: 書かせられた (or short 書かされた). 書かせた is causative; 書かれた is passive."
+    },
+    {
+      "prompt": "[食|た]べる → causative-passive:",
+      "options": [
+        "食べさせられる",
+        "食べさせれる",
+        "食べられる"
+      ],
+      "answer_idx": 0,
+      "why": "る-verb: 食べさせられる. ×食べさせれる drops ら; 食べられる is potential/passive."
+    },
+    {
+      "prompt": "する → causative-passive:",
+      "options": [
+        "しさせられる",
+        "される",
+        "させられる"
+      ],
+      "answer_idx": 2,
+      "why": "する → させられる. ×しさせられる doubles し; される is passive."
+    },
+    {
+      "prompt": "[来|く]る → causative-passive:",
+      "options": [
+        "来させられる",
+        "来させられれる",
+        "来られる"
+      ],
+      "answer_idx": 0,
+      "why": "来る → 来させられる. ×来させられれる adds an extra れ; 来られる is passive/potential-shaped."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "causative",
+      "passive"
+    ],
+    "next": [
+      "sasete-kudasai",
+      "contrast-voice"
+    ]
+  },
+  "lesson_version": 1
+}

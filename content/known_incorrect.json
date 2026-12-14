@@ -4319,6 +4319,127 @@
           "correct": "そうじさせた"
         }
       ]
+    },
+    {
+      "label": "Unit 18 part 2: causative-passive / sasete-kudasai / meireikei / nasai formation",
+      "pairs": [
+        {
+          "wrong": "話さされる",
+          "correct": "話させられた"
+        },
+        {
+          "wrong": "はなさされる",
+          "correct": "はなさせられた"
+        },
+        {
+          "wrong": "食べさせれる",
+          "correct": "食べさせられた"
+        },
+        {
+          "wrong": "たべさせれる",
+          "correct": "たべさせられた"
+        },
+        {
+          "wrong": "書かさせられる",
+          "correct": "書かされた"
+        },
+        {
+          "wrong": "かかさせられる",
+          "correct": "かかされた"
+        },
+        {
+          "wrong": "書かさせられた",
+          "correct": "書かせられた"
+        },
+        {
+          "wrong": "かかさせられた",
+          "correct": "かかせられた"
+        },
+        {
+          "wrong": "行かせるください",
+          "correct": "行かせてください"
+        },
+        {
+          "wrong": "いかせるください",
+          "correct": "いかせてください"
+        },
+        {
+          "wrong": "休ませるください",
+          "correct": "休ませてください"
+        },
+        {
+          "wrong": "やすませるください",
+          "correct": "やすませてください"
+        },
+        {
+          "wrong": "説明させるください",
+          "correct": "説明させてください"
+        },
+        {
+          "wrong": "せつめいさせるください",
+          "correct": "せつめいさせてください"
+        },
+        {
+          "wrong": "行かせてくださいます",
+          "correct": "行かせてください"
+        },
+        {
+          "wrong": "いかせてくださいます",
+          "correct": "いかせてください"
+        },
+        {
+          "wrong": "しれ",
+          "correct": "しろ"
+        },
+        {
+          "wrong": "来ろ",
+          "correct": "来い"
+        },
+        {
+          "wrong": "食べれ",
+          "correct": "食べろ"
+        },
+        {
+          "wrong": "たべれ",
+          "correct": "たべろ"
+        },
+        {
+          "wrong": "行けな",
+          "correct": "行くな"
+        },
+        {
+          "wrong": "いけな",
+          "correct": "いくな"
+        },
+        {
+          "wrong": "食べるなさい",
+          "correct": "食べなさい"
+        },
+        {
+          "wrong": "たべるなさい",
+          "correct": "たべなさい"
+        },
+        {
+          "wrong": "食べてなさい",
+          "correct": "食べなさい"
+        },
+        {
+          "wrong": "たべてなさい",
+          "correct": "たべなさい"
+        },
+        {
+          "wrong": "しなさいます",
+          "correct": "しなさい"
+        },
+        {
+          "wrong": "勉強するなさい",
+          "correct": "勉強しなさい"
+        },
+        {
+          "wrong": "べんきょうするなさい",
+          "correct": "べんきょうしなさい"
+        }
+      ]
     }
   ]
 }

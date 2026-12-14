@@ -1,0 +1,245 @@
+{
+  "meaning": "〜させてください · please let me do",
+  "gist": "Causative **て-form** + ください asks someone to **let you** do the action: [行|い]かせてください (\"please let me go\"), [休|やす]ませてください (\"please let me rest\"), [説明|せつめい]させてください (\"please let me explain\"). This is **not** [行|い]ってください (\"please go\"). Softer recognition: させてもらえますか / させていただけますか (minimal いただく — full keigo comes later).",
+  "formation": {
+    "columns": [
+      "Group",
+      "Rule",
+      "Example"
+    ],
+    "rows": [
+      [
+        "る-verb",
+        "causative stem + てください",
+        "[食|た]べさせる → [食|た]べさせてください / [考|かんが]えさせる → [考|かんが]えさせてください"
+      ],
+      [
+        "う-verb",
+        "causative stem + てください",
+        "[行|い]かせる → [行|い]かせてください / [休|やす]ませる → [休|やす]ませてください"
+      ],
+      [
+        "する",
+        "させる → させてください",
+        "[説明|せつめい]させてください / [掃除|そうじ]させてください"
+      ],
+      [
+        "Recognition (softer)",
+        "させてもらえますか / させていただけますか",
+        "[休|やす]ませてもらえますか / [説明|せつめい]させていただけますか"
+      ]
+    ],
+    "note": "Build the causative first, then put it in the て-form before ください: [行|い]かせてください, never ×させるください. For this request sense, do not use ×させてくださいます (that shape is not the classroom request pattern). Softer asks させてもらえますか / させていただけますか are recognition only — full [敬語|けいご] comes later (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
+  },
+  "explanation": "**させてください** = \"please **let me** …\" The speaker asks permission to perform the action. English cue: \"please let me go / rest / explain,\" not \"please go / rest / explain.\"\n\nContrast with **てください**: [行|い]ってください asks the listener to go; [行|い]かせてください asks the listener to allow the speaker to go (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]).\n\n**Recognition**: させてもらえますか and させていただけますか are softer requests for permission. Treat いただく here as a minimal recognition form; full keigo ([謙譲語|けんじょうご]) is taught later.\n\nWhat it is **not**: plain causative させる (make/let as a statement); てあげる / てもらう (favor viewpoint — different lesson); なさい / imperative (commands).",
+  "senses": [
+    {
+      "label": "Please let me (basic request)",
+      "body": "Causative て + ください: speaker asks to be allowed to do the action.",
+      "example_ruby": "[早|はや]く[帰|かえ]らせてください。",
+      "example_en": "Please let me go home early."
+    },
+    {
+      "label": "Work / classroom permission",
+      "body": "Common when asking a boss or teacher for leave or a turn to speak.",
+      "example_ruby": "[少|すこ]し[休|やす]ませてください。",
+      "example_en": "Please let me rest a little."
+    },
+    {
+      "label": "する-verbs",
+      "body": "[説明|せつめい]させてください / [掃除|そうじ]させてください.",
+      "example_ruby": "[私|わたし]に[説明|せつめい]させてください。",
+      "example_en": "Please let me explain."
+    },
+    {
+      "label": "Softer recognition",
+      "body": "させてもらえますか / させていただけますか — recognize; full keigo later.",
+      "example_ruby": "[明日|あした][休|やす]ませてもらえますか。",
+      "example_en": "Could I take tomorrow off? (softer permission ask)"
+    }
+  ],
+  "register_context": "させてください is polite enough for workplace and classroom asks. させてもらえますか sounds softer; させていただけますか is more formal — recognize it now; detailed [敬語|けいご] comes later. Do not mix this with rough imperatives or parent/teacher なさい.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[行|い]かせるください。",
+      "right_ruby": "[行|い]かせてください。",
+      "why": "Need the causative て-form before ください: 行かせてください. ×させるください skips て."
+    },
+    {
+      "wrong_ruby": "[開|あ]けささせてもらえますか。",
+      "right_ruby": "[開|あ]けさせてもらえますか。",
+      "why": "開ける → 開けさせてもらえますか. ×開けささせてもらえますか doubles さ."
+    },
+    {
+      "wrong_ruby": "[説明|せつめい]しさせてください。",
+      "right_ruby": "[説明|せつめい]させてください。",
+      "why": "する → させる → させてください. ×しさせてください doubles し."
+    },
+    {
+      "wrong_ruby": "[休|やす]まさせてください。",
+      "right_ruby": "[休|やす]ませてください。",
+      "why": "休む → 休ませてください. ×休まさせてください doubles さ."
+    },
+    {
+      "wrong_ruby": "[説明|せつめい]させるください。",
+      "right_ruby": "[説明|せつめい]させてください。",
+      "why": "Use the causative te-form before ください: 説明させてください. ×説明させるください drops て."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "te-kudasai",
+      "label": "行ってください vs 行かせてください",
+      "summary": "てください = please do (listener). させてください = please let me do (speaker).",
+      "ex_a_ruby": "[駅|えき]まで[行|い]ってください。",
+      "ex_a_en": "Please go to the station. (you go)",
+      "ex_b_ruby": "[駅|えき]まで[行|い]かせてください。",
+      "ex_b_en": "Please let me go to the station. (let me go)"
+    },
+    {
+      "other_slug": "causative",
+      "label": "させてください vs plain causative",
+      "summary": "させてください is a permission request. Plain 休ませる states that someone lets/makes another rest.",
+      "ex_a_ruby": "[少|すこ]し[休|やす]ませてください。",
+      "ex_a_en": "Please let me rest a little. (request)",
+      "ex_b_ruby": "[母|はは]は[子供|こども]を[休|やす]ませた。",
+      "ex_b_en": "Mother let the child rest. (statement)"
+    },
+    {
+      "other_slug": "te-ageru-morau",
+      "label": "させてください vs てもらう",
+      "summary": "てもらう = have someone kindly do X for you. させてください = ask to be allowed to do X yourself.",
+      "ex_a_ruby": "[説明|せつめい]させてください。",
+      "ex_a_en": "Please let me explain.",
+      "ex_b_ruby": "[友|とも]だちに[説明|せつめい]してもらった。",
+      "ex_b_en": "I had a friend explain it for me."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[早|はや]く[帰|かえ]らせてください。",
+      "english": "Please let me go home early.",
+      "note": "う-verb · 帰らせて"
+    },
+    {
+      "ruby": "[少|すこ]し[休|やす]ませてください。",
+      "english": "Please let me rest a little.",
+      "note": "workplace / fatigue"
+    },
+    {
+      "ruby": "[私|わたし]に[説明|せつめい]させてください。",
+      "english": "Please let me explain.",
+      "note": "する → させてください"
+    },
+    {
+      "ruby": "[窓|まど]を[開|あ]けさせてください。",
+      "english": "Please let me open the window.",
+      "note": "る-verb"
+    },
+    {
+      "ruby": "[明日|あした][休|やす]ませてもらえますか。",
+      "english": "Could I take tomorrow off?",
+      "note": "softer recognition"
+    },
+    {
+      "ruby": "[一言|ひとこと][言|い]わせてください。",
+      "english": "Please let me say a word.",
+      "note": "言う → 言わせて"
+    },
+    {
+      "ruby": "[写真|しゃしん]を[撮|と]らせてください。",
+      "english": "Please let me take a photo.",
+      "note": "う-verb"
+    },
+    {
+      "ruby": "[手伝|てつだ]わせてください。",
+      "english": "Please let me help.",
+      "note": "手伝う → 手伝わせて"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "もう[五時|ごじ]ですね。[帰|かえ]りますか。",
+      "english": "It's already five. Are you heading home?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[少|すこ]し[早|はや]く[帰|かえ]らせてください。[子供|こども]の[用事|ようじ]があります。",
+      "english": "Please let me leave a little early. I have something for my child."
+    },
+    {
+      "speaker": "A",
+      "ruby": "わかりました。[報告書|ほうこくしょ]は？",
+      "english": "Understood. What about the report?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[明日|あした]の[朝|あさ]、[私|わたし]に[説明|せつめい]させてください。",
+      "english": "Please let me explain it tomorrow morning."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "Please let me go home early:",
+      "options": [
+        "早く帰ってください",
+        "早く帰らせてください",
+        "早く帰らせるください"
+      ],
+      "answer_idx": 1,
+      "why": "帰らせてください = please let me go home. 帰ってください asks the listener to go home; ×帰らせるください skips て."
+    },
+    {
+      "prompt": "[説明|せつめい]（　）。 (please let me explain)",
+      "options": [
+        "させてください",
+        "しさせてください",
+        "してください"
+      ],
+      "answer_idx": 0,
+      "why": "する → させてください. ×しさせてください doubles し; してください asks the listener to explain."
+    },
+    {
+      "prompt": "[行|い]ってください means:",
+      "options": [
+        "Please let me go",
+        "Please go",
+        "I was made to go"
+      ],
+      "answer_idx": 1,
+      "why": "てください asks the listener to act. \"Please let me go\" is 行かせてください."
+    },
+    {
+      "prompt": "[休|やす]ませてください means:",
+      "options": [
+        "Please rest",
+        "I made someone rest",
+        "Please let me rest"
+      ],
+      "answer_idx": 2,
+      "why": "Causative て + ください = please let me rest. 休んでください = please rest."
+    },
+    {
+      "prompt": "Softer permission ask (recognition):",
+      "options": [
+        "休ませてくださいます",
+        "休むください",
+        "休ませてもらえますか"
+      ],
+      "answer_idx": 2,
+      "why": "させてもらえますか is the softer recognition pattern. ×させてくださいます is not the classroom request; ×休むください is incomplete."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "causative",
+      "te-kudasai",
+      "causative-passive"
+    ],
+    "next": [
+      "nasai"
+    ]
+  },
+  "lesson_version": 1
+}

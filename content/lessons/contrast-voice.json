@@ -1,0 +1,243 @@
+{
+  "meaning": "active vs passive vs causative vs causative-passive",
+  "gist": "Same verb root, four voices — **who does what** changes. [書|か]く = someone writes. [書|か]かれる = someone/something is written (or the subject suffers writing-related action). [書|か]かせる = someone makes/lets another write. [書|か]かせられる / [書|か]かされる = someone is made to write. Match the English cue to the voice.",
+  "formation": {
+    "columns": [
+      "Voice",
+      "Form (書く・かく)",
+      "Who does what"
+    ],
+    "rows": [
+      [
+        "Active",
+        "[書|か]く / [書|か]きます",
+        "Subject writes"
+      ],
+      [
+        "Passive",
+        "[書|か]かれる",
+        "Subject is written on / affected; agent に"
+      ],
+      [
+        "Causative",
+        "[書|か]かせる",
+        "Subject makes/lets someone write; causee に/を"
+      ],
+      [
+        "Causative-passive",
+        "[書|か]かせられる / [書|か]かされる",
+        "Subject is made to write; forcer に"
+      ]
+    ],
+    "note": "Build from the dictionary form, then pick the voice that matches the English who-does-what cue. Short causative-passive [書|か]かされる equals long [書|か]かせられる for many う-verbs; remember す-verbs stay long ([話|はな]させられる) in the causative-passive lesson (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
+  },
+  "explanation": "Unit 18 voices stack on one verb. For [書|か]く: **active** [書|か]く = X writes; **passive** [書|か]かれる = X is written / Y's writing affects X; **causative** [書|か]かせる = X makes/lets Y write; **causative-passive** [書|か]かせられる / [書|か]かされる = X is made to write.\n\nParticles help: passive and causative-passive agents take **に**; causative causees take **に** (with を-object) or often **を** (intransitive) (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]).\n\nChoose the voice from the English cue — do not swap [書|か]かせた (\"made someone write\") with [書|か]かせられた (\"was made to write\").",
+  "senses": [
+    {
+      "label": "Active",
+      "body": "Subject performs the action.",
+      "example_ruby": "[私|わたし]は[手紙|てがみ]を[書|か]く。",
+      "example_en": "I write a letter."
+    },
+    {
+      "label": "Passive",
+      "body": "Subject receives / is affected by the action.",
+      "example_ruby": "[先生|せんせい]に[名前|なまえ]を[書|か]かれた。",
+      "example_en": "The teacher wrote my name (and it affected me) / my name was written by the teacher."
+    },
+    {
+      "label": "Causative",
+      "body": "Subject makes or lets someone else act.",
+      "example_ruby": "[先生|せんせい]は[学生|がくせい]に[作文|さくぶん]を[書|か]かせた。",
+      "example_en": "The teacher made the students write essays."
+    },
+    {
+      "label": "Causative-passive",
+      "body": "Subject is made to act (often unwilling).",
+      "example_ruby": "[学生|がくせい]は[先生|せんせい]に[作文|さくぶん]を[書|か]かせられた。",
+      "example_en": "The students were made to write essays by the teacher."
+    }
+  ],
+  "register_context": "All four voices appear in everyday narration. Polite endings ([書|か]きます / [書|か]かれます / [書|か]かせます / [書|か]かせられます) keep the same who-does-what. Short causative-passive ([書|か]かされる) is common in speech alongside [書|か]かせられる.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[書|か]かさせた。",
+      "right_ruby": "[書|か]かせた。",
+      "why": "Causative of 書く is 書かせた. ×書かさせた doubles さ."
+    },
+    {
+      "wrong_ruby": "[食|た]べさせれた。",
+      "right_ruby": "[食|た]べさせられた。",
+      "why": "Causative-passive needs られ: 食べさせられた. ×食べさせれた drops ら."
+    },
+    {
+      "wrong_ruby": "[来|こ]られれる。",
+      "right_ruby": "[来|こ]られる。",
+      "why": "Passive/honorific 来られる has one れ. ×来られれる doubles れ."
+    },
+    {
+      "wrong_ruby": "[説明|せつめい]しさせてください。",
+      "right_ruby": "[説明|せつめい]させてください。",
+      "why": "する → させる → させてください. ×しさせてください doubles し."
+    },
+    {
+      "wrong_ruby": "[書|か]かさせられる。",
+      "right_ruby": "[書|か]かせられる。 / [書|か]かされる。",
+      "why": "Long causative-passive is 書かせられる (or short 書かされる). ×書かさせられる inserts an extra さ."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "passive",
+      "label": "Active / passive",
+      "summary": "書く = subject writes. 書かれる = subject is affected / something is written.",
+      "ex_a_ruby": "[私|わたし]は[日記|にっき]を[書|か]く。",
+      "ex_a_en": "I write a diary. (active)",
+      "ex_b_ruby": "[先生|せんせい]に[日記|にっき]を[見|み]られた。",
+      "ex_b_en": "The teacher saw my diary (on me). (passive)"
+    },
+    {
+      "other_slug": "causative",
+      "label": "Causative vs causative-passive",
+      "summary": "書かせる = make/let someone write. 書かせられる = be made to write.",
+      "ex_a_ruby": "[先生|せんせい]は[学生|がくせい]に[書|か]かせた。",
+      "ex_a_en": "The teacher made the students write. (causative)",
+      "ex_b_ruby": "[学生|がくせい]は[先生|せんせい]に[書|か]かせられた。",
+      "ex_b_en": "The students were made to write by the teacher. (causative-passive)"
+    },
+    {
+      "other_slug": "causative-passive",
+      "label": "Four-way snapshot (書く)",
+      "summary": "書く / 書かれる / 書かせる / 書かせられる(書かされる) — match who-does-what.",
+      "ex_a_ruby": "[部長|ぶちょう]に[報告書|ほうこくしょ]を[書|か]かされた。",
+      "ex_a_en": "I was made to write a report by the manager. (causative-passive · short)",
+      "ex_b_ruby": "[部長|ぶちょう]は[部下|ぶか]に[報告書|ほうこくしょ]を[書|か]かせた。",
+      "ex_b_en": "The manager made a subordinate write a report. (causative)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[私|わたし]は[手紙|てがみ]を[書|か]く。",
+      "english": "I write a letter.",
+      "note": "active"
+    },
+    {
+      "ruby": "[手紙|てがみ]が[書|か]かれた。",
+      "english": "A letter was written.",
+      "note": "passive"
+    },
+    {
+      "ruby": "[母|はは]は[子供|こども]に[手紙|てがみ]を[書|か]かせた。",
+      "english": "Mother made the child write a letter.",
+      "note": "causative"
+    },
+    {
+      "ruby": "[子供|こども]は[母|はは]に[手紙|てがみ]を[書|か]かせられた。",
+      "english": "The child was made to write a letter by mother.",
+      "note": "causative-passive"
+    },
+    {
+      "ruby": "[部長|ぶちょう]に[待|ま]たされた。",
+      "english": "I was kept waiting by the department manager.",
+      "note": "causative-passive · short"
+    },
+    {
+      "ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
+      "english": "My little brother ate my cake (on me).",
+      "note": "passive · suffering"
+    },
+    {
+      "ruby": "[先生|せんせい]は[学生|がくせい]に[漢字|かんじ]を[書|か]かせます。",
+      "english": "The teacher has the students write kanji.",
+      "note": "causative · polite"
+    },
+    {
+      "ruby": "[昨日|きのう]、[作文|さくぶん]を[書|か]かされました。",
+      "english": "Yesterday I was made to write an essay.",
+      "note": "causative-passive · short · polite"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[昨日|きのう]の[宿題|しゅくだい]、もう[書|か]きましたか。",
+      "english": "Did you already write yesterday's homework?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。でも[先生|せんせい]に[三回|さんかい]も[書|か]かせられました。",
+      "english": "Yes. But I was made to write it three times by the teacher."
+    },
+    {
+      "speaker": "A",
+      "ruby": "え、[先生|せんせい]がそんなに[書|か]かせたんですか。",
+      "english": "Wow — the teacher made you write that much?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ。[名前|なまえ]をまちがえて、[黒板|こくばん]に[書|か]かれました。",
+      "english": "Yes. I got the name wrong, and it was written on the blackboard."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "\"The teacher made the students write.\" →",
+      "options": [
+        "先生は学生に書かせた",
+        "先生は学生に書かせられた",
+        "先生は学生に書かれた"
+      ],
+      "answer_idx": 0,
+      "why": "Make someone write = causative 書かせた."
+    },
+    {
+      "prompt": "\"I was made to write an essay by the teacher.\" →",
+      "options": [
+        "先生に作文を書かせた",
+        "先生に作文を書かれた",
+        "先生に作文を書かせられた"
+      ],
+      "answer_idx": 2,
+      "why": "Be made to write = causative-passive 書かせられた."
+    },
+    {
+      "prompt": "\"My little brother ate my cake (on me).\" →",
+      "options": [
+        "弟にケーキを食べさせた",
+        "弟にケーキを食べられた",
+        "弟にケーキを食べさせられた"
+      ],
+      "answer_idx": 1,
+      "why": "Suffering passive = 食べられた."
+    },
+    {
+      "prompt": "[書|か]く → short causative-passive:",
+      "options": [
+        "書かされる",
+        "書かせる",
+        "書かれる"
+      ],
+      "answer_idx": 0,
+      "why": "Short causative-passive is 書かされる. 書かせる is causative; 書かれる is passive."
+    },
+    {
+      "prompt": "Active \"I write a letter\":",
+      "options": [
+        "手紙を書かせる",
+        "手紙を書く",
+        "手紙を書かれる"
+      ],
+      "answer_idx": 1,
+      "why": "Active is 書く."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "passive",
+      "causative",
+      "causative-passive"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}
