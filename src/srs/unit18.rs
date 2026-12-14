@@ -1525,6 +1525,11 @@ fn host_derived_keigo_wrongs(target: &str) -> Vec<String> {
         push_unique(&mut out, "拝見になります".into());
         push_unique(&mut out, "はいけんになる".into());
         push_unique(&mut out, "はいけんになります".into());
+        // Formation garbles: お見／おみ + する (not a typo of 拝見します)
+        push_unique(&mut out, "お見します".into());
+        push_unique(&mut out, "お見する".into());
+        push_unique(&mut out, "おみします".into());
+        push_unique(&mut out, "おみする".into());
     }
     // Under-prefixed おくりします (honorific お dropped; kana stem looks prefixed).
     if target.contains("お送り") || target.contains("おおくり") {
@@ -2830,6 +2835,10 @@ mod tests {
             ("sonkeigo", "おっしゃいます", "おっしゃられる"),
             ("kenjougo", "拝見します", "拝見になる"),
             ("kenjougo", "拝見します", "ご覧する"),
+            ("kenjougo", "拝見します", "お見します"),
+            ("kenjougo", "拝見します", "お見する"),
+            ("kenjougo", "拝見します", "おみします"),
+            ("kenjougo", "拝見します", "おみする"),
             ("sonkeigo", "お読みになります", "お読みします"),
             // Ardin formation garbles (prefix / stem / bare)
             ("sonkeigo", "お読みになります", "お読むになります"),
@@ -2857,6 +2866,14 @@ mod tests {
             assert!(
                 is_unit18_structural_error(&n(&format!("😀{wrong}")), &targets, "", slug, "。", ""),
                 "😀 {wrong}"
+            );
+        }
+        // お見します on 拝見します: bare + trailing emoji must stay formation Incorrect
+        let haiken = vec![n("拝見します")];
+        for input in ["お見します", "お見します🌸", "お見します😀"] {
+            assert!(
+                is_unit18_structural_error(&n(input), &haiken, "", "kenjougo", "。", ""),
+                "{input} vs 拝見します must be structural Incorrect"
             );
         }
 
