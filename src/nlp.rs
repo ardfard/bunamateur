@@ -9887,7 +9887,8 @@ fn unit17_made_ni_after_is_continuous(after: &str) -> bool {
             return true;
         }
     }
-    // Kana 待つ: require a verb-form boundary so また連絡 / まつり / まちで are not rejected.
+    // Kana 待つ: require a verb-form boundary so また連絡 / まつり / まちで / まちの are not rejected.
+    // Do NOT treat の as a wait boundary (まちの図書館 = "town's library").
     if let Some(rem) = cur.strip_prefix("まち")
         && (rem.starts_with("ます")
             || rem.starts_with("まし")
@@ -9897,7 +9898,7 @@ fn unit17_made_ni_after_is_continuous(after: &str) -> bool {
             || rem.starts_with("つづけ")
             || rem.is_empty()
             || rem.starts_with(|c: char| {
-                is_jp_punctuation(c) || matches!(c, 'か' | 'よ' | 'ね' | 'の' | 'わ' | 'さ')
+                is_jp_punctuation(c) || matches!(c, 'か' | 'よ' | 'ね' | 'わ' | 'さ')
             }))
     {
         return true;
@@ -9916,6 +9917,8 @@ fn unit17_made_ni_after_is_continuous(after: &str) -> bool {
     if let Some(rem) = cur.strip_prefix("また")
         && (rem.starts_with("ない")
             || rem.starts_with("なかっ")
+            || rem.starts_with("なけれ")
+            || rem.starts_with("なく")
             || rem.starts_with("ず")
             || rem.starts_with("せ"))
     {
@@ -9934,12 +9937,18 @@ fn unit17_made_ni_after_is_continuous(after: &str) -> bool {
             return true;
         }
     }
-    for benkyou in ["勉強し", "勉強する", "べんきょうし", "べんきょうする"] {
-        if let Some(rem) = cur.strip_prefix(benkyou)
-            && !["終わ", "終え", "おわ", "おえ", "始め", "はじめ", "てお", "とい"]
-                .iter()
-                .any(|c| rem.starts_with(c))
-        {
+    // Continuous progressive studying still rejects までに; bare 勉強する / してください
+    // can be a deadline ("finish studying by…") and must remain taggable.
+    for benkyou in [
+        "勉強してい",
+        "勉強してます",
+        "勉強し続け",
+        "べんきょうしてい",
+        "べんきょうしてます",
+        "べんきょうしつづけ",
+        "べんきょうし続け",
+    ] {
+        if cur.starts_with(benkyou) {
             return true;
         }
     }
@@ -10517,14 +10526,9 @@ fn unit17_noni_after_is_purpose_or_contrast_prep(
     {
         return true;
     }
-    // Duration / cost phrase before かかる / 必要 / 使う (e.g. `10分かかります`, `十分かかります`)
-    // Also catch purpose predicates that are not clause-initial (タクシーを使いました).
-    // Affirmative 使う only — not potential/negative 使えない, and not concessive なかなか….
+    // Duration / cost phrase before かかる / 必要 (e.g. `10分かかります`, `十分かかります`).
     let first_seg = clause.split(['、', ',']).next().unwrap_or(clause);
-    if ["なかなか"].iter().any(|m| first_seg.contains(m)) {
-        return false;
-    }
-    let purpose_mid = [
+    if [
         "かかり",
         "かかる",
         "かかっ",
@@ -10534,6 +10538,20 @@ fn unit17_noni_after_is_purpose_or_contrast_prep(
         "べんり",
         "役に立",
         "やくにた",
+    ]
+    .iter()
+    .any(|p| first_seg.contains(p))
+    {
+        return true;
+    }
+    // Mid-clause affirmative 使う purpose (タクシーを使いました) ONLY when no comma
+    // follows のに. Concessive のに typically has 、 before the surprising clause
+    // (話せるのに、英語を使います) and must stay tagged as 〈noni〉.
+    let after_trim = trimmed.trim_start_matches(char::is_whitespace);
+    if after_trim.starts_with('、') || after_trim.starts_with(',') {
+        return false;
+    }
+    [
         "使いました",
         "使います",
         "使った",
@@ -10546,29 +10564,25 @@ fn unit17_noni_after_is_purpose_or_contrast_prep(
         "つかって",
     ]
     .iter()
-    .any(|p| first_seg.contains(p));
-    if !purpose_mid {
-        return false;
-    }
-    // Potential / negative 使える・使わない are not purpose "use X to…".
-    ![
-        "使えない",
-        "使えません",
-        "使えなかっ",
-        "使えず",
-        "使わない",
-        "使いません",
-        "使わなかっ",
-        "使わず",
-        "つかえない",
-        "つかえません",
-        "つかえなかっ",
-        "つかわない",
-        "つかいません",
-        "つかわなかっ",
-    ]
-    .iter()
     .any(|p| first_seg.contains(p))
+        && ![
+            "使えない",
+            "使えません",
+            "使えなかっ",
+            "使えず",
+            "使わない",
+            "使いません",
+            "使わなかっ",
+            "使わず",
+            "つかえない",
+            "つかえません",
+            "つかえなかっ",
+            "つかわない",
+            "つかいません",
+            "つかわなかっ",
+        ]
+        .iter()
+        .any(|p| first_seg.contains(p))
 }
 
 fn unit17_noni_after_has_forbidden_mood(after: &str) -> bool {
@@ -26172,12 +26186,17 @@ mod tests {
             "週末までにまちで買い物します。",
             "テストまでに勉強しておきます。",
             "来週までに勉強し終えます。",
+            "テストまでに勉強してください。",
+            "5時までに勉強します。",
+            "明日までにまちの図書館に本を返します。",
             "🌸週末までに今週の復習をしておきましょう。",
             "🌸パーティーが始まるまでに、料理を作っておきましょう。",
             "🌸五時までに、また連絡します。",
+            "🌸テストまでに勉強してください。",
             "😀あしたまでに部屋を片付けます。",
             "😀金曜日までにまつりの準備をします。",
             "😀テストまでに勉強しておきます。",
+            "😀明日までにまちの図書館に本を返します。",
         ] {
             hit("made-ni", text);
             gate_hit("〈made-ni〉", text);
@@ -26192,8 +26211,10 @@ mod tests {
             "5時までにここでずっと待っています。",
             "5時までにいます。",
             "来週までに東京にいます。",
-            "5時までに勉強します。",
-            "毎日七時から九時までに勉強します。",
+            "5時までに勉強している。",
+            "5時までに勉強しています。",
+            "五時までにまたなければなりません。",
+            "五時までにまたなくていいです。",
             "夜十時までに開いています。",
             "駅までに自転車で行きます。",
             "これまでに何度も行ったことがある。",
@@ -26205,8 +26226,10 @@ mod tests {
             "までに。",
             "🌸5時までに待ちます。",
             "🌸始まったまでに。",
+            "🌸五時までにまたなければなりません。",
             "😀これまでに何度も行ったことがある。",
             "😀いままでに何度も行った。",
+            "😀五時までにまたなくていいです。",
         ] {
             miss("made-ni", text);
             gate_miss("〈made-ni〉", text);
@@ -26420,8 +26443,14 @@ mod tests {
             "🌸日曜日なのに、会社で働かなければなりません。",
             "😀忙しいのに、丁寧に説明してくれた。",
             "毎日勉強するのに、なかなか上手に使えない。",
+            "日本語が話せるのに、英語を使います。",
+            "彼は漢字が読めるのに、ひらがなを使います。",
+            "毎日練習するのに、まだ辞書を使っています。",
+            "弟は車を運転するのに、いつも電車を使います。",
             "🌸毎日勉強するのに、なかなか上手に使えない。",
+            "🌸日本語が話せるのに、英語を使います。",
             "😀毎日勉強するのに、なかなか上手に使えない。",
+            "😀弟は車を運転するのに、いつも電車を使います。",
         ] {
             hit("noni", text);
             gate_hit("〈noni〉", text);

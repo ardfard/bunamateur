@@ -157,6 +157,56 @@ pub(super) fn try_unit17_emoji_exact_correct(
     targets.iter().find(|t| t.as_str() == stripped).cloned()
 }
 
+/// `normalize_jp` folds kanji 方 → ほう, so mixed-script answers like 書きかた never
+/// equal target 書き方 (→書きほう). On `kata` cards only, treat a trailing ほう/かた
+/// as the same reading before Correct comparison. Stem must still match (wrong verbs fail).
+fn fold_kata_hou_kata_suffix(s: &str) -> String {
+    if let Some(stem) = s.strip_suffix("ほう") {
+        format!("{stem}\u{0}kata")
+    } else if let Some(stem) = s.strip_suffix("かた") {
+        format!("{stem}\u{0}kata")
+    } else {
+        s.to_string()
+    }
+}
+
+pub(super) fn try_unit17_kata_hou_kata_correct(
+    norm_in: &str,
+    targets: &[String],
+    grammar_slug: &str,
+) -> Option<String> {
+    if grammar_slug != "kata" {
+        return None;
+    }
+    let s = strip_decorative_prefix(norm_in);
+    if s.is_empty() || strip_kata_suffix(s).is_none() {
+        return None;
+    }
+    let folded_in = fold_kata_hou_kata_suffix(s);
+    targets
+        .iter()
+        .find(|t| fold_kata_hou_kata_suffix(t) == folded_in)
+        .cloned()
+}
+
+/// Casual ことも / こともあります is Correct on dictionary ことがある cards (same tense/register).
+/// た-form hosts stay Incorrect via `is_koto_ga_aru_sometimes_structural_error`.
+pub(super) fn try_unit17_koto_mo_correct(
+    norm_in: &str,
+    targets: &[String],
+    grammar_slug: &str,
+) -> Option<String> {
+    if grammar_slug != "koto-ga-aru-sometimes" {
+        return None;
+    }
+    let s = strip_decorative_prefix(norm_in);
+    let in_f = parse_koto_sometimes_form(s)?;
+    targets.iter().find_map(|t| {
+        let tf = parse_koto_sometimes_form(t)?;
+        if tf == in_f { Some(t.clone()) } else { None }
+    })
+}
+
 // ---------------------------------------------------------------------------
 // 1. 〜ようにする (`you-ni-suru`) parsing & structural checks
 // ---------------------------------------------------------------------------
@@ -1549,19 +1599,19 @@ struct KotoSometimesForm {
 
 fn parse_koto_sometimes_form(s: &str) -> Option<KotoSometimesForm> {
     match s {
-        "ことがある" => Some(KotoSometimesForm {
+        "ことがある" | "こともある" => Some(KotoSometimesForm {
             past: false,
             polite: false,
         }),
-        "ことがあります" => Some(KotoSometimesForm {
+        "ことがあります" | "こともあります" => Some(KotoSometimesForm {
             past: false,
             polite: true,
         }),
-        "ことがあった" => Some(KotoSometimesForm {
+        "ことがあった" | "こともあった" => Some(KotoSometimesForm {
             past: true,
             polite: false,
         }),
-        "ことがありました" => Some(KotoSometimesForm {
+        "ことがありました" | "こともありました" => Some(KotoSometimesForm {
             past: true,
             polite: true,
         }),
@@ -2469,6 +2519,30 @@ mod tests {
                 ),
                 GradeOutcome::Incorrect
             );
+            assert!(matches!(
+                grade_answer(
+                    &format!("{prefix}こともあります"),
+                    "ことがあります",
+                    &["ことがある".into()],
+                    "",
+                    "koto-ga-aru-sometimes",
+                    "。",
+                    "[忙|いそが]しいときは、[昼|ひる]ごはんを[食|た]べない",
+                ),
+                GradeOutcome::Correct { .. }
+            ));
+            assert!(matches!(
+                grade_answer(
+                    &format!("{prefix}の書きかた"),
+                    "の書き方",
+                    &["のかきかた".into()],
+                    "",
+                    "kata",
+                    "を[教|おし]えてください。",
+                    "この[漢字|かんじ]",
+                ),
+                GradeOutcome::Correct { .. }
+            ));
         }
     }
 }

@@ -976,9 +976,9 @@ fn is_dake_card(targets: &[String], hint: &str) -> bool {
 fn is_ichi_x_mo_card(targets: &[String], hint: &str) -> bool {
     // 何回も + affirmative is grammatical — do NOT include it here.
     const MARKERS: &[&str] = &["一回も", "一人も", "一度も"];
-    MARKERS.iter().any(|m| {
-        targets.iter().any(|t| t.contains(m)) || hint.contains(m)
-    })
+    MARKERS
+        .iter()
+        .any(|m| targets.iter().any(|t| t.contains(m)) || hint.contains(m))
 }
 
 fn looks_negative_predicate(s: &str) -> bool {
@@ -1107,8 +1107,7 @@ pub(super) fn is_unit11_limits_structural_error(
     hint: &str,
 ) -> bool {
     // ×をしか / ×をだけ against particle-blank しか / だけ.
-    if matches!(norm_in, "をしか" | "をだけ")
-        && targets.iter().any(|t| t == "しか" || t == "だけ")
+    if matches!(norm_in, "をしか" | "をだけ") && targets.iter().any(|t| t == "しか" || t == "だけ")
     {
         return true;
     }
@@ -1131,9 +1130,9 @@ pub(super) fn is_unit11_limits_structural_error(
 
     // Longer answer strings that only differ by だけ↔しか on a limits card.
     if (is_dake_card(targets, hint) || is_shika_card(targets, hint))
-        && targets.iter().any(|t| {
-            swap_dake_shika(t).is_some_and(|swapped| swapped == norm_in)
-        })
+        && targets
+            .iter()
+            .any(|t| swap_dake_shika(t).is_some_and(|swapped| swapped == norm_in))
     {
         return true;
     }
@@ -1270,7 +1269,15 @@ mod tests {
             &["にかいもみました".into()]
         ));
         // Emoji-prefixed / emoji-hosted strings must not panic mid-codepoint.
-        for junk in ["😀", "😀しか", "しか😀", "😀だけ", "を😀しか", "一回も😀", "いち😀かい"] {
+        for junk in [
+            "😀",
+            "😀しか",
+            "しか😀",
+            "😀だけ",
+            "を😀しか",
+            "一回も😀",
+            "いち😀かい",
+        ] {
             let _ = is_unit11_limits_structural_error(junk, &targets, "nothing but");
             let _ = is_unit11_limits_structural_error(
                 junk,
@@ -1283,14 +1290,8 @@ mod tests {
             let _ = has_embedded_kai_misreading(junk, &["いっかい".into()]);
             let _ = nando_mo_synonym_hint(junk, &["何回も".into()]);
         }
-        assert_eq!(
-            swap_dake_shika("😀水だけ"),
-            Some("😀水しか".to_string())
-        );
-        assert_eq!(
-            swap_dake_shika("😀水しか"),
-            Some("😀水だけ".to_string())
-        );
+        assert_eq!(swap_dake_shika("😀水だけ"), Some("😀水しか".to_string()));
+        assert_eq!(swap_dake_shika("😀水しか"), Some("😀水だけ".to_string()));
     }
 
     #[test]
@@ -1310,17 +1311,17 @@ mod tests {
             ),
             ("一回も見ている", "一回も見ていない", "一回も"),
             ("一回も行きたい", "一回も行きたくない", "一回も"),
-            ("彼しか来るはずだ", "彼しか来るはずがない", "しか / nothing but"),
+            (
+                "彼しか来るはずだ",
+                "彼しか来るはずがない",
+                "しか / nothing but",
+            ),
             (
                 "ひらがなしか読むことができます",
                 "ひらがなしか読むことができません",
                 "しか / nothing but",
             ),
-            (
-                "一回も行ったことがある",
-                "一回も行ったことがない",
-                "一回も",
-            ),
+            ("一回も行ったことがある", "一回も行ったことがない", "一回も"),
             ("水しか飲みます", "水しか飲みません", "しか / nothing but"),
         ] {
             assert!(

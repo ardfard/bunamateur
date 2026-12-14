@@ -156,7 +156,9 @@ fn parse_volitional(s: &str) -> Option<VolitionalForm> {
 
     // Ichidan: stem + よう (食べよう / 起きよう / できよう).
     // Reject godan i-stem + よう (×行きよう): if stem's last kana maps to a godan dict, skip.
-    if let Some(stem) = s.strip_suffix("よう").filter(|st| !st.is_empty() && !st.ends_with('よ'))
+    if let Some(stem) = s
+        .strip_suffix("よう")
+        .filter(|st| !st.is_empty() && !st.ends_with('よ'))
     {
         let dict = format!("{stem}る");
         let looks_like_godan_i_stem = last_char(stem).and_then(i_to_u).is_some_and(|u| {
@@ -225,8 +227,22 @@ fn parse_volitional(s: &str) -> Option<VolitionalForm> {
             .any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c));
         // Explicit kana allowlist for seed alts (いこう / まとう / …).
         const KANA_GODAN_VOL: &[&str] = &[
-            "いこう", "かおう", "のもう", "はなそう", "およごう", "かえろう", "よもう", "きこう",
-            "まとう", "あそぼう", "たとう", "はしろう", "かこう", "うたおう", "あおう", "がんばろう",
+            "いこう",
+            "かおう",
+            "のもう",
+            "はなそう",
+            "およごう",
+            "かえろう",
+            "よもう",
+            "きこう",
+            "まとう",
+            "あそぼう",
+            "たとう",
+            "はしろう",
+            "かこう",
+            "うたおう",
+            "あおう",
+            "がんばろう",
         ];
         if is_godan_verb_dict(&dict) || has_kanji || KANA_GODAN_VOL.contains(&s) {
             return Some(VolitionalForm {
@@ -242,9 +258,7 @@ fn parse_volitional(s: &str) -> Option<VolitionalForm> {
 
 fn is_kuru_volitional_target(target: &str) -> bool {
     let t = strip_question_tail(target);
-    matches!(t, "こよう" | "来よう")
-        || t.ends_with("こよう")
-        || t.ends_with("来よう")
+    matches!(t, "こよう" | "来よう") || t.ends_with("こよう") || t.ends_with("来よう")
 }
 
 /// ×きよう / ×来おう / ×こようう etc. — only when a target is 来る volitional.
@@ -442,7 +456,9 @@ fn volitional_from_mashou(s: &str) -> Option<String> {
 }
 
 fn targets_want_plain_volitional(targets: &[String]) -> bool {
-    targets.iter().any(|t| parse_volitional(strip_question_tail(t)).is_some())
+    targets
+        .iter()
+        .any(|t| parse_volitional(strip_question_tail(t)).is_some())
 }
 
 fn targets_want_mashou(targets: &[String]) -> bool {
@@ -560,14 +576,12 @@ fn same_volitional_verb(a: &VolitionalForm, b: &VolitionalForm) -> bool {
                 || super::normalize_jp(&a.dict) == super::normalize_jp(&b.dict)
         }
         _ => {
-            super::normalize_jp(&a.dict) == super::normalize_jp(&b.dict)
-                || a.stem == b.stem
-                || {
-                    // 行く / いく folded
-                    let na = super::normalize_jp(&a.dict);
-                    let nb = super::normalize_jp(&b.dict);
-                    na == nb
-                }
+            super::normalize_jp(&a.dict) == super::normalize_jp(&b.dict) || a.stem == b.stem || {
+                // 行く / いく folded
+                let na = super::normalize_jp(&a.dict);
+                let nb = super::normalize_jp(&b.dict);
+                na == nb
+            }
         }
     }
 }
@@ -622,10 +636,7 @@ fn is_prediction_to_omou(norm_in: &str) -> bool {
     last_char(host).is_some_and(|c| "うくぐすつぬぶむる".contains(c))
 }
 
-fn try_prediction_near_miss(
-    norm_in: &str,
-    targets: &[String],
-) -> Option<(String, &'static str)> {
+fn try_prediction_near_miss(norm_in: &str, targets: &[String]) -> Option<(String, &'static str)> {
     if !targets.iter().any(|t| is_you_to_omou_target(t)) {
         return None;
     }
@@ -669,7 +680,9 @@ fn omou_aspect_pair(a: &str, b: &str) -> bool {
             | "とおもっています"
             | "と思ってる"
             | "と思ってます" => Some("prog"),
-            "と思った" | "とおもった" | "と思いました" | "とおもいました" => Some("past"),
+            "と思った" | "とおもった" | "と思いました" | "とおもいました" => {
+                Some("past")
+            }
             _ => None,
         }
     };
@@ -681,10 +694,7 @@ fn omou_aspect_pair(a: &str, b: &str) -> bool {
     }
 }
 
-fn try_you_to_omou_aspect(
-    norm_in: &str,
-    targets: &[String],
-) -> Option<(String, &'static str)> {
+fn try_you_to_omou_aspect(norm_in: &str, targets: &[String]) -> Option<(String, &'static str)> {
     if !targets.iter().any(|t| is_you_to_omou_target(t)) {
         return None;
     }
@@ -874,13 +884,7 @@ fn is_missing_te_before_oku(norm_in: &str, targets: &[String]) -> bool {
     if has_toku_doku_contraction(s) {
         return false;
     }
-    for suf in [
-        "おきました",
-        "おきます",
-        "おいた",
-        "おいて",
-        "おく",
-    ] {
+    for suf in ["おきました", "おきます", "おいた", "おいて", "おく"] {
         if let Some(pre) = s.strip_suffix(suf) {
             let last = pre.chars().next_back();
             if matches!(last, Some('て') | Some('で') | Some('と') | Some('ど')) {
@@ -1103,7 +1107,17 @@ fn is_wh_kadouka_error(norm_in: &str, targets: &[String]) -> bool {
         return false;
     }
     let chars: Vec<char> = s.chars().collect();
-    for wh in ["何時", "なんじ", "誰", "だれ", "どこ", "いつ", "何", "なに", "どうして"] {
+    for wh in [
+        "何時",
+        "なんじ",
+        "誰",
+        "だれ",
+        "どこ",
+        "いつ",
+        "何",
+        "なに",
+        "どうして",
+    ] {
         let whc: Vec<char> = wh.chars().collect();
         if chars.len() < whc.len() {
             continue;
@@ -1199,10 +1213,7 @@ fn try_yotei_no_yotei_frame_synonym(
     None
 }
 
-fn try_toku_doku_near_miss(
-    norm_in: &str,
-    targets: &[String],
-) -> Option<(String, &'static str)> {
+fn try_toku_doku_near_miss(norm_in: &str, targets: &[String]) -> Option<(String, &'static str)> {
     if !targets.iter().any(|t| is_te_oku_target(t)) {
         return None;
     }
@@ -1248,13 +1259,13 @@ fn is_i_row_masu_stem_char(c: char) -> bool {
 }
 
 fn is_dict_form_ending_before_masu(c: char) -> bool {
-    matches!(c, 'る' | 'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む')
+    matches!(
+        c,
+        'る' | 'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む'
+    )
 }
 
-fn try_masu_kadouka_register(
-    norm_in: &str,
-    targets: &[String],
-) -> Option<(String, &'static str)> {
+fn try_masu_kadouka_register(norm_in: &str, targets: &[String]) -> Option<(String, &'static str)> {
     if !targets.iter().any(|t| is_kadouka_target(t)) {
         return None;
     }
@@ -1329,11 +1340,17 @@ mod tests {
     #[test]
     fn parse_volitional_common_forms() {
         assert_eq!(parse_volitional("行こう").unwrap().dict, "行く");
-        assert_eq!(parse_volitional("食べよう").unwrap().class, VolClass::Ichidan);
+        assert_eq!(
+            parse_volitional("食べよう").unwrap().class,
+            VolClass::Ichidan
+        );
         assert_eq!(parse_volitional("しよう").unwrap().class, VolClass::Suru);
         assert_eq!(parse_volitional("こよう").unwrap().class, VolClass::Kuru);
         assert_eq!(parse_volitional("来よう").unwrap().class, VolClass::Kuru);
-        assert_eq!(parse_volitional("起きよう").unwrap().class, VolClass::Ichidan);
+        assert_eq!(
+            parse_volitional("起きよう").unwrap().class,
+            VolClass::Ichidan
+        );
         assert_eq!(parse_volitional("買おう").unwrap().class, VolClass::Godan);
         assert_eq!(parse_volitional("待とう").unwrap().dict, "待つ");
         assert!(parse_volitional("ようだ").is_none());
@@ -1478,18 +1495,17 @@ mod tests {
 
         // Other verbs / sentences must not get the prediction hint.
         let tabeyou = vec![super::super::normalize_jp("食べようと思う")];
-        assert!(try_unit13_near_miss(
-            &super::super::normalize_jp("行くと思う"),
-            &tabeyou,
-            ""
-        )
-        .is_none());
-        assert!(try_unit13_near_miss(
-            &super::super::normalize_jp("雨が降ると思います"),
-            &targets,
-            ""
-        )
-        .is_none());
+        assert!(
+            try_unit13_near_miss(&super::super::normalize_jp("行くと思う"), &tabeyou, "").is_none()
+        );
+        assert!(
+            try_unit13_near_miss(
+                &super::super::normalize_jp("雨が降ると思います"),
+                &targets,
+                ""
+            )
+            .is_none()
+        );
     }
 
     #[test]
@@ -1526,8 +1542,7 @@ mod tests {
         // Bare contraction / masu-kadouka with emoji prefix still grade as near-miss.
         let teoku = vec![super::super::normalize_jp("ておきます")];
         assert_eq!(
-            try_unit13_near_miss(&super::super::normalize_jp("😀とく"), &teoku, "")
-                .map(|(_, c)| c),
+            try_unit13_near_miss(&super::super::normalize_jp("😀とく"), &teoku, "").map(|(_, c)| c),
             Some("register")
         );
         let kadouka = vec![super::super::normalize_jp("かどうか")];
@@ -1560,50 +1575,31 @@ mod tests {
             &teoku,
             ""
         ));
-        assert!(try_unit13_near_miss(
-            &super::super::normalize_jp("しおきます"),
-            &teoku,
-            ""
-        )
-        .is_none());
-        let (h, cat) = try_unit13_near_miss(
-            &super::super::normalize_jp("しとく"),
-            &teoku,
-            "",
-        )
-        .expect("toku near-miss");
+        assert!(
+            try_unit13_near_miss(&super::super::normalize_jp("しおきます"), &teoku, "").is_none()
+        );
+        let (h, cat) = try_unit13_near_miss(&super::super::normalize_jp("しとく"), &teoku, "")
+            .expect("toku near-miss");
         assert_eq!(cat, "register");
         assert!(h.contains("とく") || h.contains("colloquial") || h.contains("ておく"));
 
         // Real card shape: jp_before holds the stem; learner types only the ending.
         for bare in ["とく", "ときます"] {
-            let (h, cat) = try_unit13_near_miss(
-                &super::super::normalize_jp(bare),
-                &teoku,
-                "",
-            )
-            .unwrap_or_else(|| panic!("bare {bare} near-miss"));
+            let (h, cat) = try_unit13_near_miss(&super::super::normalize_jp(bare), &teoku, "")
+                .unwrap_or_else(|| panic!("bare {bare} near-miss"));
             assert_eq!(cat, "register", "{bare}");
             assert!(h.contains("とく") || h.contains("colloquial") || h.contains("ておく"));
         }
         let teoku_past = vec![super::super::normalize_jp("ておいた")];
-        let (h, cat) = try_unit13_near_miss(
-            &super::super::normalize_jp("といた"),
-            &teoku_past,
-            "",
-        )
-        .expect("bare といた on past te-oku");
+        let (h, cat) = try_unit13_near_miss(&super::super::normalize_jp("といた"), &teoku_past, "")
+            .expect("bare といた on past te-oku");
         assert_eq!(cat, "register");
         assert!(h.contains("とく") || h.contains("colloquial") || h.contains("ておく"));
 
         // Whole-word ichidan contractions (stem + とく).
         for whole in ["調べとく", "食べとく", "開けとく"] {
-            let (h, cat) = try_unit13_near_miss(
-                &super::super::normalize_jp(whole),
-                &teoku,
-                "",
-            )
-            .unwrap_or_else(|| panic!("{whole} near-miss"));
+            let (h, cat) = try_unit13_near_miss(&super::super::normalize_jp(whole), &teoku, "")
+                .unwrap_or_else(|| panic!("{whole} near-miss"));
             assert_eq!(cat, "register", "{whole}");
             assert!(h.contains("とく") || h.contains("colloquial") || h.contains("ておく"));
         }
@@ -1655,12 +1651,10 @@ mod tests {
             &naru,
             ""
         ));
-        assert!(try_unit13_near_miss(
-            &super::super::normalize_jp("ことになりました"),
-            &suru,
-            ""
-        )
-        .is_none());
+        assert!(
+            try_unit13_near_miss(&super::super::normalize_jp("ことになりました"), &suru, "")
+                .is_none()
+        );
     }
 
     #[test]
@@ -1677,12 +1671,8 @@ mod tests {
             &wh_ka,
             ""
         ));
-        let (h, cat) = try_unit13_near_miss(
-            &super::super::normalize_jp("か"),
-            &kadouka,
-            "",
-        )
-        .expect("bare ka");
+        let (h, cat) =
+            try_unit13_near_miss(&super::super::normalize_jp("か"), &kadouka, "").expect("bare ka");
         assert_eq!(cat, "synonym");
         assert!(h.contains("かどうか") || h.contains("か"));
         let (h2, cat2) = try_unit13_near_miss(
@@ -1696,21 +1686,14 @@ mod tests {
 
         // Malformed dict-form + ます must not get the polite-clause register hint.
         assert!(
-            try_unit13_near_miss(
-                &super::super::normalize_jp("るますかどうか"),
-                &kadouka,
-                ""
-            )
-            .is_none(),
+            try_unit13_near_miss(&super::super::normalize_jp("るますかどうか"), &kadouka, "")
+                .is_none(),
             "るますかどうか must not be AlmostRight"
         );
         // Exact polite marker alone is still a register near-miss.
-        let (h3, cat3) = try_unit13_near_miss(
-            &super::super::normalize_jp("ますかどうか"),
-            &kadouka,
-            "",
-        )
-        .expect("exact ますかどうか");
+        let (h3, cat3) =
+            try_unit13_near_miss(&super::super::normalize_jp("ますかどうか"), &kadouka, "")
+                .expect("exact ますかどうか");
         assert_eq!(cat3, "register");
         assert!(h3.contains("plain") || h3.contains("ます"));
     }

@@ -213,7 +213,8 @@ fn is_ageru_form(s: &str) -> bool {
 /// くれる / てくれる conjugations only — never くれぐれも, never 暮れる / くださる.
 fn is_kureru_form(s: &str) -> bool {
     let core = strip_favor_te_prefix(s);
-    if core.starts_with("くれぐれ") || core.starts_with("くださ") || core.starts_with("下さ") {
+    if core.starts_with("くれぐれ") || core.starts_with("くださ") || core.starts_with("下さ")
+    {
         return false;
     }
     if let Some(rest) = core.strip_prefix("くれ") {
@@ -318,10 +319,9 @@ fn parse_honorific(s: &str) -> Option<HonorificForm> {
 /// Map くださる / いただく conjugations onto their くれる / もらう counterparts
 /// so tense / polarity / register can be judged the same way as a plain answer.
 fn honorific_to_plain_counterpart(s: &str) -> Option<String> {
-    let te_prefix = ["て", "で"].into_iter().find(|p| {
-        s.strip_prefix(p)
-            .is_some_and(is_giving_stem_start)
-    });
+    let te_prefix = ["て", "で"]
+        .into_iter()
+        .find(|p| s.strip_prefix(p).is_some_and(is_giving_stem_start));
     let core = match te_prefix {
         Some(p) => s.strip_prefix(p).unwrap(),
         None => s,
@@ -643,9 +643,7 @@ pub(super) fn unit12_direction_hint_raw(
             Some("私は…に/から → もらう; くれる needs the giver as subject")
         }
         // くれる card + いただく (receive-direction honorific)
-        (GivingFamily::Kureru, GivingFamily::Morau) => {
-            Some("toward me or my side: くれる")
-        }
+        (GivingFamily::Kureru, GivingFamily::Morau) => Some("toward me or my side: くれる"),
         // あげる card + いただく
         (GivingFamily::Ageru, GivingFamily::Morau) => {
             Some("I give outward: あげる; くれる is never used for the speaker giving")
@@ -660,10 +658,7 @@ pub(super) fn unit12_direction_hint_raw(
 
 fn target_has_tehoshii(targets: &[String]) -> bool {
     targets.iter().any(|t| {
-        t.contains("てほし")
-            || t.contains("でほし")
-            || t.contains("て欲し")
-            || t.contains("で欲し")
+        t.contains("てほし") || t.contains("でほし") || t.contains("て欲し") || t.contains("で欲し")
     })
 }
 
@@ -740,7 +735,9 @@ fn tehoshii_card_is_non_person(hint: &str, targets: &[String]) -> bool {
     if h.contains("rain") || h.contains("want it to happen") || hint.contains("雨") {
         return true;
     }
-    targets.iter().any(|t| t.starts_with('で') && t.contains("ほし"))
+    targets
+        .iter()
+        .any(|t| t.starts_with('で') && t.contains("ほし"))
 }
 
 /// Strip て/で + ほしい family from a target → host before the wish chunk.
@@ -900,8 +897,8 @@ fn target_is_any_request(targets: &[String], raw_primary: &str) -> bool {
     }
     targets.iter().any(|t| {
         let core = strip_request_te_prefix(t);
-        let has_ka = core.contains("ませんか")
-            || (core.contains("ますか") && !core.contains("ませんか"));
+        let has_ka =
+            core.contains("ませんか") || (core.contains("ますか") && !core.contains("ませんか"));
         has_ka
             && (core.contains("くれ")
                 || core.contains("呉れ")
@@ -914,12 +911,9 @@ fn target_is_any_request(targets: &[String], raw_primary: &str) -> bool {
     })
 }
 
-fn is_missing_potential_request(
-    norm_in: &str,
-    targets: &[String],
-    raw_primary: &str,
-) -> bool {
-    let missing_itadake = (norm_in.contains("いただきませんか") || norm_in.contains("頂きませんか"))
+fn is_missing_potential_request(norm_in: &str, targets: &[String], raw_primary: &str) -> bool {
+    let missing_itadake = (norm_in.contains("いただきませんか")
+        || norm_in.contains("頂きませんか"))
         && !norm_in.contains("いただけませんか")
         && !norm_in.contains("頂けませんか");
     let missing_morae = (norm_in.contains("もらいませんか") || norm_in.contains("貰いませんか"))
@@ -967,7 +961,9 @@ fn is_ikatta_for_yokatta(norm_in: &str, targets: &[String]) -> bool {
             }
             if let Some(prefix) = norm_in.strip_suffix(bad) {
                 let fixed = match bad {
-                    "いいかったです" | "いかったです" => format!("{prefix}よかったです"),
+                    "いいかったです" | "いかったです" => {
+                        format!("{prefix}よかったです")
+                    }
                     _ => format!("{prefix}よかった"),
                 };
                 if targets.iter().any(|t| t == &fixed || t.ends_with(&fixed)) {
@@ -1037,7 +1033,9 @@ fn unit12_part2_structural_hint(
         return Some("use the can-form: いただけませんか / もらえませんか");
     }
     if is_ageru_request_error(norm_in, targets, raw_primary) {
-        return Some("てあげませんか offers a favor to someone else; requests use くれる / もらう / いただく");
+        return Some(
+            "てあげませんか offers a favor to someone else; requests use くれる / もらう / いただく",
+        );
     }
     if is_statement_masu_on_request(norm_in, targets, raw_primary) {
         return Some("this card wants a request question, not a statement");
@@ -1097,28 +1095,27 @@ fn classify_request_rung(s: &str) -> Option<RequestRung> {
         return Some(RequestRung::Everyday);
     }
     // Casual もらえる？ / もらえない？ (after normalize strips ？).
-    if matches!(
-        core,
-        "もらえる" | "もらえない" | "貰える" | "貰えない"
-    ) || ((core.ends_with("もらえる")
-        || core.ends_with("もらえない")
-        || core.ends_with("貰える")
-        || core.ends_with("貰えない"))
-        && !core.contains("ます")
-        && !core.contains("ません"))
+    if matches!(core, "もらえる" | "もらえない" | "貰える" | "貰えない")
+        || ((core.ends_with("もらえる")
+            || core.ends_with("もらえない")
+            || core.ends_with("貰える")
+            || core.ends_with("貰えない"))
+            && !core.contains("ます")
+            && !core.contains("ません"))
     {
         return Some(RequestRung::Casual);
     }
     // Casual after normalize_jp strips ？
-    if matches!(
-        core,
-        "くれる" | "くれない" | "呉れる" | "呉れない"
-    ) && !core.contains("ます")
+    if matches!(core, "くれる" | "くれない" | "呉れる" | "呉れない")
+        && !core.contains("ます")
         && !core.contains("ません")
     {
         return Some(RequestRung::Casual);
     }
-    if (core.ends_with("くれる") || core.ends_with("くれない") || core.ends_with("呉れる") || core.ends_with("呉れない"))
+    if (core.ends_with("くれる")
+        || core.ends_with("くれない")
+        || core.ends_with("呉れる")
+        || core.ends_with("呉れない"))
         && !core.contains("ます")
         && !core.contains("ません")
         && !core.contains("もら")
@@ -1170,12 +1167,13 @@ fn is_statement_masu_on_request(norm_in: &str, targets: &[String], raw_primary: 
 
 fn is_moraeru_casual_ask(s: &str) -> bool {
     let core = strip_request_te_prefix(s);
-    matches!(
-        core,
-        "もらえる" | "もらえない" | "貰える" | "貰えない"
-    ) || ((core.ends_with("もらえる") || core.ends_with("もらえない") || core.ends_with("貰える") || core.ends_with("貰えない"))
-        && !core.contains("ます")
-        && !core.contains("ません"))
+    matches!(core, "もらえる" | "もらえない" | "貰える" | "貰えない")
+        || ((core.ends_with("もらえる")
+            || core.ends_with("もらえない")
+            || core.ends_with("貰える")
+            || core.ends_with("貰えない"))
+            && !core.contains("ます")
+            && !core.contains("ません"))
 }
 
 fn try_wrong_request_rung(
@@ -1251,10 +1249,7 @@ fn try_naide_yokatta_near_miss(
     if !(norm_in.contains("ないでよかった") || norm_in.contains("ないで良かった")) {
         return None;
     }
-    Some((
-        "standard: なくてよかった".to_string(),
-        "synonym",
-    ))
+    Some(("standard: なくてよかった".to_string(), "synonym"))
 }
 
 fn try_temoratte_arigatou_near_miss(
@@ -1282,7 +1277,6 @@ fn try_temoratte_arigatou_near_miss(
     }
     None
 }
-
 
 /// Verb host before a Unit 12 part-2 chunk (てほしい / てもらいたい / request ladder).
 fn strip_part2_chunk_host(s: &str) -> Option<&str> {
@@ -1527,7 +1521,10 @@ fn try_temoraitai_near_miss(
     let in_polite = norm_in.ends_with("です");
     let target_polite = targets.iter().any(|t| t.ends_with("です"));
     let target_plain = targets.iter().any(|t| {
-        (t.contains("てほし") || t.contains("でほし") || t.contains("て欲し") || t.contains("で欲し"))
+        (t.contains("てほし")
+            || t.contains("でほし")
+            || t.contains("て欲し")
+            || t.contains("で欲し"))
             && !t.ends_with("です")
     });
     if in_polite && target_plain && !target_polite {
@@ -1559,7 +1556,9 @@ fn try_naide_hoshii_vs_tehoshikunai(
     norm_in: &str,
     targets: &[String],
 ) -> Option<(String, &'static str)> {
-    let wants_naide = targets.iter().any(|t| t.contains("ないでほし") || t.contains("ないで欲し"));
+    let wants_naide = targets
+        .iter()
+        .any(|t| t.contains("ないでほし") || t.contains("ないで欲し"));
     if !wants_naide {
         return None;
     }
@@ -1716,7 +1715,10 @@ fn is_unit12_verb_blank_te_error(norm_in: &str, targets: &[String]) -> bool {
             }
             // Masu-stem vs onbin te-stem: 撮り vs 撮っ.
             if let (Some(li), Some(lt)) = (host_i.chars().last(), host_t.chars().last()) {
-                let masu = matches!(li, 'り' | 'ち' | 'き' | 'ぎ' | 'び' | 'み' | 'に' | 'い' | 'し');
+                let masu = matches!(
+                    li,
+                    'り' | 'ち' | 'き' | 'ぎ' | 'び' | 'み' | 'に' | 'い' | 'し'
+                );
                 let onbin = matches!(lt, 'っ' | 'い' | 'ん');
                 if masu && onbin {
                     let pi: String = host_i.chars().take(host_i.chars().count() - 1).collect();
@@ -1831,8 +1833,7 @@ pub(super) fn try_unit12_near_miss_raw(
         };
         return Some((msg.to_string(), "register"));
     }
-    if let Some(user_was_polite) =
-        super::try_pair_transform(&plain, targets, super::REGISTER_PAIRS)
+    if let Some(user_was_polite) = super::try_pair_transform(&plain, targets, super::REGISTER_PAIRS)
     {
         let msg = if user_was_polite {
             "Almost! Right grammar, wrong register — try the casual / plain form."
@@ -1841,9 +1842,7 @@ pub(super) fn try_unit12_near_miss_raw(
         };
         return Some((msg.to_string(), "register"));
     }
-    if let Some(user_was_present) =
-        super::try_pair_transform(&plain, targets, super::TENSE_PAIRS)
-    {
+    if let Some(user_was_present) = super::try_pair_transform(&plain, targets, super::TENSE_PAIRS) {
         let msg = if user_was_present {
             "Almost! Check the tense — this sentence needs the past form."
         } else {
@@ -1958,12 +1957,7 @@ mod tests {
     fn round3_missing_potential_on_casual() {
         for input in ["てもらいませんか", "ていただきませんか"] {
             assert_eq!(
-                unit12_direction_hint_raw(
-                    input,
-                    &["てくれる".into()],
-                    "(casual)",
-                    "てくれる？",
-                ),
+                unit12_direction_hint_raw(input, &["てくれる".into()], "(casual)", "てくれる？",),
                 Some("use the can-form: いただけませんか / もらえませんか"),
                 "{input}"
             );
@@ -2056,7 +2050,12 @@ mod tests {
         )
         .expect("too polite rung");
         assert_eq!(cat, "synonym");
-        assert!(h.contains("rung") || h.contains("listener") || h.contains("polite") || h.contains("more polite"));
+        assert!(
+            h.contains("rung")
+                || h.contains("listener")
+                || h.contains("polite")
+                || h.contains("more polite")
+        );
         let (h, cat) = try_unit12_near_miss(
             "ないでよかった",
             &["なくてよかった".into()],
@@ -2242,14 +2241,12 @@ mod tests {
                 .expect("over-polite near-miss");
         assert_eq!(cat, "synonym");
         assert!(hint.contains("more polite"));
-        let (_, cat) =
-            try_unit12_near_miss("くださった", &["くれました".into()], "(gave to me)")
-                .expect("register near-miss");
+        let (_, cat) = try_unit12_near_miss("くださった", &["くれました".into()], "(gave to me)")
+            .expect("register near-miss");
         assert_eq!(cat, "register");
         // Tense / polarity mismatches — not over-polite Correct.
-        let (_, cat) =
-            try_unit12_near_miss("てくださいました", &["てくれませんでした".into()], "")
-                .expect("polarity");
+        let (_, cat) = try_unit12_near_miss("てくださいました", &["てくれませんでした".into()], "")
+            .expect("polarity");
         assert_eq!(cat, "polarity");
         let (_, cat) =
             try_unit12_near_miss("てくださいます", &["てくれました".into()], "").expect("tense");
@@ -2328,5 +2325,4 @@ mod tests {
             "(want someone to)"
         ));
     }
-
 }

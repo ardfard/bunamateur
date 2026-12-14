@@ -175,8 +175,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "じゃあ、そのあと[五時|ごじ]まで[待|ま]っていますね。その[間|あいだ]に[旅行|りょこう]の[申|もう]し[込|こ]みも[明日|あした]までにしましょう。",
-      "english": "Then I'll wait until five after that. And let's also submit the trip application by tomorrow."
+      "ruby": "じゃあ、[五時|ごじ]までここで[待|ま]っていますね。その[間|あいだ]に[旅行|りょこう]の[申|もう]し[込|こ]みも[明日|あした]までにしましょう。",
+      "english": "Then I'll wait here until five. And in the meantime, let's also submit the trip application by tomorrow."
     }
   ],
   "checks": [
