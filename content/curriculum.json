@@ -2350,10 +2350,10 @@
             "masu-form",
             "passive"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 159
         },
         {
@@ -2363,10 +2363,10 @@
           "prerequisites": [
             "sonkeigo"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 160
         },
         {
@@ -3262,7 +3262,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 185,
+    "seed_slug_count": 187,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3330,6 +3330,7 @@
       "kata",
       "kawari-ni",
       "kedo-ga",
+      "kenjougo",
       "kono-sono-ano",
       "kore-sore-are",
       "koto-ga-aru-sometimes",
@@ -3387,6 +3388,7 @@
       "sei-de",
       "shi-listing",
       "shika-negative",
+      "sonkeigo",
       "soshite-sorekara",
       "sou-appearance",
       "sou-da-hearsay",

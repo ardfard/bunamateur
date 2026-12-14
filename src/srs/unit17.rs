@@ -867,9 +867,10 @@ fn is_purpose_structural_error(
         {
             return true;
         }
-        if !host.ends_with('の')
-            && !ends_with_u_row(host)
-            && !(host.ends_with('た') || host.ends_with('だ'))
+        if !(host.ends_with('の')
+            || ends_with_u_row(host)
+            || host.ends_with('た')
+            || host.ends_with('だ'))
         {
             return true;
         }
@@ -914,9 +915,9 @@ fn is_purpose_structural_error(
         {
             return true;
         }
-        if !ends_with_u_row(host)
-            && !host.ends_with("ない")
-            && !(host.ends_with("ます") && after_is_sentence_end(raw_after))
+        if !(ends_with_u_row(host)
+            || host.ends_with("ない")
+            || (host.ends_with("ます") && after_is_sentence_end(raw_after)))
         {
             return true;
         }

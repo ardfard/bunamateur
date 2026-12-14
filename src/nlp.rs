@@ -862,6 +862,14 @@ pub fn match_pattern_against_analysis(
         return match_nasai(tokens, plain_text);
     }
 
+    // Unit 18 part 3: honorific / humble (after part-2 command gates, before part-1 voice).
+    if SONKEIGO_PATTERNS.contains(&cleaned) {
+        return match_sonkeigo(tokens, plain_text);
+    }
+    if KENJOUGO_PATTERNS.contains(&cleaned) {
+        return match_kenjougo(tokens, plain_text);
+    }
+
     // Unit 18 part 1: host-anchored passive / causative (before potential so gate keys win).
     if PASSIVE_PATTERNS.contains(&cleaned) {
         return match_passive(tokens, plain_text);
@@ -2682,6 +2690,12 @@ const MEIREIKEI_PATTERNS: &[&str] = &["〈meireikei〉"];
 
 /// Seed `match_patterns` for Unit 18 part 2 〜なさい.
 const NASAI_PATTERNS: &[&str] = &["〈nasai〉"];
+
+/// Seed `match_patterns` for Unit 18 part 3 尊敬語.
+const SONKEIGO_PATTERNS: &[&str] = &["〈sonkeigo〉"];
+
+/// Seed `match_patterns` for Unit 18 part 3 謙譲語.
+const KENJOUGO_PATTERNS: &[&str] = &["〈kenjougo〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -13363,6 +13377,1181 @@ fn match_nasai(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         if after_ok {
             return Some("〈nasai〉".into());
         }
+    }
+    None
+}
+
+// ---------------------------------------------------------------------------
+// Unit 18 part 3: 尊敬語 / 謙譲語 readers
+//
+// Decisions encoded here (also in unit18.rs / lessons):
+// - いただきます tags 〈kenjougo〉 (humble いただく, including meal greeting).
+// - お願いする / お願いします tags 〈kenjougo〉 (お〜する).
+// - お世話になる does NOT tag 〈sonkeigo〉 via お〜になる (fixed phrase; 世話 ≠ verb stem).
+// - まいった / 参った do NOT tag 〈kenjougo〉 via 参る ("I give up").
+// - 申し込む / 申し訳 / 申し訳ありません do NOT tag via 申す.
+// - ご飯 / ご主人 / ご家族 alone do NOT tag 〈sonkeigo〉.
+// - Kana もうす forms only after と; kana まいる needs particle/start boundary;
+//   kana おる/おります only after verb て/で or に/は.
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum KeigoRightEdge {
+    /// ます-family: punctuation / particles / ませ continuation.
+    Strict,
+    /// て / た / dictionary / ない / たら: any continuation (noun-modifying, て＋ください/いる).
+    Open,
+}
+
+/// Right-edge ok for keigo surfaces: end / punct / quote / 、/と/って / particles / ねよ / ませ.
+fn keigo_after_ok(after: &str) -> bool {
+    after.is_empty()
+        || after.starts_with('。')
+        || after.starts_with('！')
+        || after.starts_with('!')
+        || after.starts_with('？')
+        || after.starts_with('?')
+        || after.starts_with('」')
+        || after.starts_with('』')
+        || after.starts_with('、')
+        || after.starts_with('と')
+        || after.starts_with("って")
+        || after.starts_with('ね')
+        || after.starts_with('よ')
+        || after.starts_with('か')
+        || after.starts_with('が')
+        || after.starts_with('を')
+        || after.starts_with('に')
+        || after.starts_with('は')
+        || after.starts_with('も')
+        || after.starts_with('で')
+        || after.starts_with('の')
+        || after.starts_with('へ')
+        || after.starts_with("から")
+        || after.starts_with("まで")
+        || after.starts_with("ませ")
+}
+
+fn keigo_form_at_edge(plain_text: &str, at: usize, form: &str, edge: KeigoRightEdge) -> bool {
+    if !plain_text[at..].starts_with(form) {
+        return false;
+    }
+    let after_start = plain_text[at..]
+        .char_indices()
+        .nth(form.chars().count())
+        .map(|(i, _)| at + i)
+        .unwrap_or(plain_text.len());
+    match edge {
+        KeigoRightEdge::Open => true,
+        KeigoRightEdge::Strict => keigo_after_ok(&plain_text[after_start..]),
+    }
+}
+
+/// Closed native verb stems for お+stem+になる / お+stem+ください / お+stem+する.
+/// Also used as a fast path; open masu-stem matching covers stems not listed here.
+const O_VERB_STEMS: &[&str] = &[
+    "読み",
+    "よみ",
+    "待ち",
+    "まち",
+    "帰り",
+    "かえり",
+    "書き",
+    "かき",
+    "使い",
+    "つかい",
+    "聞き",
+    "きき",
+    "呼び",
+    "よび",
+    "持ち",
+    "もち",
+    "送り",
+    "おくり",
+    "話し",
+    "はなし",
+    "歩き",
+    "あるき",
+    "買い",
+    "かい",
+    "売り",
+    "うり",
+    "作り",
+    "つくり",
+    "座り",
+    "すわり",
+    "立ち",
+    "たち",
+    "走り",
+    "はしり",
+    "泳ぎ",
+    "およぎ",
+    "遊び",
+    "あそび",
+    "休み",
+    "やすみ",
+    "入り",
+    "はいり",
+    "出し",
+    "だし",
+    "始め",
+    "はじめ",
+    "教え",
+    "おしえ",
+    "考え",
+    "かんがえ",
+    "調べ",
+    "しらべ",
+    "開け",
+    "あけ",
+    "閉じ",
+    "とじ",
+    "忘れ",
+    "わすれ",
+    "覚え",
+    "おぼえ",
+    "借り",
+    "かり",
+    "貸し",
+    "かし",
+    "願い",
+    "ねがい",
+    "選び",
+    "えらび",
+    "探し",
+    "さがし",
+    "直し",
+    "なおし",
+    "渡し",
+    "わたし",
+    "届け",
+    "とどけ",
+    "答え",
+    "こたえ",
+    "決め",
+    "きめ",
+    // Everyday stems (Ardin / teacher)
+    "飲み",
+    "のみ",
+    "乗り",
+    "のり",
+    "降り",
+    "おり",
+    "取り",
+    "とり",
+    "急ぎ",
+    "いそぎ",
+    "召し上がり",
+    "めしあがり",
+    "会い",
+    "あい",
+    "手伝い",
+    "てつだい",
+    "見せ",
+    "みせ",
+    "知らせ",
+    "しらせ",
+    "伝え",
+    "つたえ",
+    "越し",
+    "こし",
+    "いで",
+    "見え",
+    "みえ",
+    "電話",
+    "でんわ",
+];
+
+/// Nouns rejected as お〜になる / お〜する hosts (fixed phrases / non-verb stems).
+const O_NARU_REJECT_STEMS: &[&str] = &[
+    "金",
+    "かね",
+    "湯",
+    "ゆ",
+    "世話",
+    "せわ",
+    "昼",
+    "ひる",
+    "なか",
+    "腹",
+    "はら",
+    "菓子",
+    "かし",
+    "茶",
+    "ちゃ",
+    "礼",
+    "れい",
+    // Everyday お＋noun (Ardin 4919486739) — not verb ます-stems
+    "しゃれ",
+    "しゃべり",
+    "金持ち",
+    "かねもち",
+    "年寄り",
+    "としより",
+    "祭り",
+    "まつり",
+    "かわり",
+    "代わり",
+    "すし",
+    "寿司",
+    "鮨",
+    // Keep 通り/とおり out — お通りください is real keigo (Ardin 4919839037).
+    "におい",
+    "匂い",
+    "友だち",
+    "ともだち",
+    "昼休み",
+    "ひるやすみ",
+    "喋り",
+];
+
+/// Sino-Japanese verbal nouns for ご+N+になる / ご+N+ください / ご+N+する.
+const GO_SINO_NOUNS: &[&str] = &[
+    "利用",
+    "りよう",
+    "説明",
+    "せつめい",
+    "確認",
+    "かくにん",
+    "案内",
+    "あんない",
+    "連絡",
+    "れんらく",
+    "相談",
+    "そうだん",
+    "報告",
+    "ほうこく",
+    "来店",
+    "らいてん",
+    "来社",
+    "らいしゃ",
+    "入場",
+    "にゅうじょう",
+    "記入",
+    "きにゅう",
+    "提出",
+    "ていしゅつ",
+    "準備",
+    "じゅんび",
+    "協力",
+    "きょうりょく",
+    "検討",
+    "けんとう",
+    "参加",
+    "さんか",
+    "出席",
+    "しゅっせき",
+    "注意",
+    "ちゅうい",
+    "紹介",
+    "しょうかい",
+    "用意",
+    "ようい",
+    "遠慮",
+    "えんりょ",
+    "予約",
+    "よやく",
+    "乗車",
+    "じょうしゃ",
+    "質問",
+    "しつもん",
+];
+
+/// Honorific special-verb family: generate conjugations from stems.
+struct KeigoVerbFamily {
+    /// ます-stem (いらっしゃい / 召し上がり / なさい / ください).
+    masu_stem: &'static str,
+    /// Dictionary form when it should match with an open right edge.
+    dict: Option<&'static str>,
+    /// て-form.
+    te: Option<&'static str>,
+    /// た-form.
+    ta: Option<&'static str>,
+    /// 未然形 stem for ない / なかった (いらっしゃら).
+    a_stem: Option<&'static str>,
+    /// Extra fixed surfaces (longest-relevant phrases).
+    extras: &'static [&'static str],
+}
+
+fn push_masu_family(out: &mut Vec<(String, KeigoRightEdge)>, stem: &str) {
+    for end in [
+        "ませんでした",
+        "ません",
+        "ました",
+        "ましょう",
+        "ます",
+        "ませ",
+    ] {
+        out.push((format!("{stem}{end}"), KeigoRightEdge::Strict));
+    }
+}
+
+fn generate_keigo_family(fam: &KeigoVerbFamily) -> Vec<(String, KeigoRightEdge)> {
+    let mut out = Vec::new();
+    push_masu_family(&mut out, fam.masu_stem);
+    if let Some(te) = fam.te {
+        out.push((te.to_string(), KeigoRightEdge::Open));
+    }
+    if let Some(ta) = fam.ta {
+        out.push((ta.to_string(), KeigoRightEdge::Open));
+        out.push((format!("{ta}ら"), KeigoRightEdge::Open));
+    }
+    if let Some(dict) = fam.dict {
+        out.push((dict.to_string(), KeigoRightEdge::Open));
+    }
+    if let Some(a) = fam.a_stem {
+        out.push((format!("{a}ない"), KeigoRightEdge::Open));
+        out.push((format!("{a}なかった"), KeigoRightEdge::Open));
+    }
+    for extra in fam.extras {
+        // Extras that look like te/ta/dict/nai get open edges; masu-family stay strict.
+        let edge = if extra.ends_with("ませんでした")
+            || extra.ends_with("ません")
+            || extra.ends_with("ました")
+            || extra.ends_with("ましょう")
+            || extra.ends_with("ます")
+            || extra.ends_with("ませ")
+            || extra.ends_with("です")
+            || extra.ends_with('だ')
+        {
+            KeigoRightEdge::Strict
+        } else if extra.ends_with('て')
+            || extra.ends_with('で')
+            || extra.ends_with('た')
+            || extra.ends_with('だ')
+            || extra.ends_with("ない")
+            || extra.ends_with("なかった")
+            || extra.ends_with("たら")
+            || extra.ends_with("たい")
+            || extra.ends_with('る')
+            || extra.ends_with('う')
+            || extra.ends_with('く')
+            || extra.ends_with('ぐ')
+            || extra.ends_with('す')
+            || extra.ends_with('つ')
+            || extra.ends_with('ぬ')
+            || extra.ends_with('ぶ')
+            || extra.ends_with('む')
+        {
+            KeigoRightEdge::Open
+        } else {
+            KeigoRightEdge::Strict
+        };
+        out.push(((*extra).to_string(), edge));
+    }
+    out.sort_by_key(|a| std::cmp::Reverse(a.0.chars().count()));
+    out.dedup_by(|a, b| a.0 == b.0);
+    out
+}
+
+fn sonkeigo_special_forms() -> &'static [(String, KeigoRightEdge)] {
+    static FORMS: OnceLock<Vec<(String, KeigoRightEdge)>> = OnceLock::new();
+    FORMS.get_or_init(|| {
+        let families = [
+            KeigoVerbFamily {
+                masu_stem: "いらっしゃい",
+                dict: Some("いらっしゃる"),
+                te: Some("いらっしゃって"),
+                ta: Some("いらっしゃった"),
+                a_stem: Some("いらっしゃら"),
+                extras: &[],
+            },
+            KeigoVerbFamily {
+                masu_stem: "おっしゃい",
+                dict: Some("おっしゃる"),
+                te: Some("おっしゃって"),
+                ta: Some("おっしゃった"),
+                a_stem: Some("おっしゃら"),
+                extras: &[],
+            },
+            KeigoVerbFamily {
+                masu_stem: "召し上がり",
+                dict: Some("召し上がる"),
+                te: Some("召し上がって"),
+                ta: Some("召し上がった"),
+                a_stem: Some("召し上がら"),
+                extras: &[
+                    "お召し上がりになりました",
+                    "お召し上がりになります",
+                    "お召し上がりになる",
+                    "お召し上がりください",
+                ],
+            },
+            KeigoVerbFamily {
+                masu_stem: "めしあがり",
+                dict: Some("めしあがる"),
+                te: Some("めしあがって"),
+                ta: Some("めしあがった"),
+                a_stem: Some("めしあがら"),
+                extras: &[
+                    "おめしあがりになりました",
+                    "おめしあがりになります",
+                    "おめしあがりになる",
+                    "おめしあがりください",
+                ],
+            },
+            KeigoVerbFamily {
+                masu_stem: "なさい",
+                dict: Some("なさる"),
+                te: Some("なさって"),
+                ta: Some("なさった"),
+                a_stem: Some("なさら"),
+                extras: &[],
+            },
+            KeigoVerbFamily {
+                masu_stem: "ください",
+                dict: Some("くださる"),
+                te: Some("くださって"),
+                ta: Some("くださった"),
+                a_stem: Some("くださら"),
+                extras: &[],
+            },
+        ];
+        let mut out = Vec::new();
+        for fam in &families {
+            out.extend(generate_keigo_family(fam));
+        }
+        // ご覧になる / ごらんになる via family so ません / って / った hit (Ardin 4919486761).
+        out.extend(generate_keigo_family(&KeigoVerbFamily {
+            masu_stem: "ご覧になり",
+            dict: Some("ご覧になる"),
+            te: Some("ご覧になって"),
+            ta: Some("ご覧になった"),
+            a_stem: Some("ご覧になら"),
+            extras: &["ご覧くださいませ", "ご覧ください"],
+        }));
+        out.extend(generate_keigo_family(&KeigoVerbFamily {
+            masu_stem: "ごらんになり",
+            dict: Some("ごらんになる"),
+            te: Some("ごらんになって"),
+            ta: Some("ごらんになった"),
+            a_stem: Some("ごらんになら"),
+            extras: &["ごらんくださいませ", "ごらんください"],
+        }));
+        // ご存じ / お休み fixed phrases (ご存じない is honorific, not humble 存じ)
+        for (form, edge) in [
+            ("ご存じありません", KeigoRightEdge::Strict),
+            ("ご存じない", KeigoRightEdge::Open),
+            ("ご存じでしょうか", KeigoRightEdge::Strict),
+            ("ご存じですか", KeigoRightEdge::Strict),
+            ("ご存じです", KeigoRightEdge::Strict),
+            ("ご存じだ", KeigoRightEdge::Strict),
+            ("ご存じ", KeigoRightEdge::Strict),
+            ("ご存知ありません", KeigoRightEdge::Strict),
+            ("ご存知ない", KeigoRightEdge::Open),
+            ("ご存知でしょうか", KeigoRightEdge::Strict),
+            ("ご存知ですか", KeigoRightEdge::Strict),
+            ("ご存知です", KeigoRightEdge::Strict),
+            ("ご存知だ", KeigoRightEdge::Strict),
+            ("ご存知", KeigoRightEdge::Strict),
+            ("お休みになりました", KeigoRightEdge::Strict),
+            ("お休みになります", KeigoRightEdge::Strict),
+            ("お休みになる", KeigoRightEdge::Open),
+            ("おやすみになりました", KeigoRightEdge::Strict),
+            ("おやすみになります", KeigoRightEdge::Strict),
+            ("おやすみになる", KeigoRightEdge::Open),
+        ] {
+            out.push((form.to_string(), edge));
+        }
+        out.sort_by_key(|a| std::cmp::Reverse(a.0.chars().count()));
+        out.dedup_by(|a, b| a.0 == b.0);
+        out
+    })
+}
+
+fn kenjougo_special_forms() -> &'static [(String, KeigoRightEdge)] {
+    static FORMS: OnceLock<Vec<(String, KeigoRightEdge)>> = OnceLock::new();
+    FORMS.get_or_init(|| {
+        let families = [
+            KeigoVerbFamily {
+                masu_stem: "参り",
+                dict: Some("参る"),
+                te: Some("参って"),
+                ta: Some("参った"),
+                a_stem: Some("参ら"),
+                extras: &[],
+            },
+            KeigoVerbFamily {
+                masu_stem: "まいり",
+                dict: Some("まいる"),
+                te: Some("まいって"),
+                ta: Some("まいった"),
+                a_stem: Some("まいら"),
+                extras: &[],
+            },
+            KeigoVerbFamily {
+                masu_stem: "申し上げ",
+                dict: Some("申し上げる"),
+                te: Some("申し上げて"),
+                ta: Some("申し上げた"),
+                a_stem: Some("申し上げ"),
+                extras: &[],
+            },
+            KeigoVerbFamily {
+                masu_stem: "もうしあげ",
+                dict: Some("もうしあげる"),
+                te: Some("もうしあげて"),
+                ta: Some("もうしあげた"),
+                a_stem: Some("もうしあげ"),
+                extras: &[],
+            },
+            KeigoVerbFamily {
+                masu_stem: "申し",
+                dict: Some("申す"),
+                te: Some("申して"),
+                ta: Some("申した"),
+                a_stem: Some("申さ"),
+                extras: &["申しております", "申しておる"],
+            },
+            // Kana もうし… kept for もうしあげ (above) and 〜ともうします / もうしております.
+            KeigoVerbFamily {
+                masu_stem: "もうし",
+                dict: Some("もうす"),
+                te: Some("もうして"),
+                ta: Some("もうした"),
+                a_stem: Some("もうさ"),
+                extras: &["もうしております", "もうしておる"],
+            },
+            KeigoVerbFamily {
+                masu_stem: "いただき",
+                dict: Some("いただく"),
+                te: Some("いただいて"),
+                ta: Some("いただいた"),
+                a_stem: Some("いただか"),
+                // 連用中止 いただき、
+                extras: &["いただき"],
+            },
+            KeigoVerbFamily {
+                masu_stem: "頂き",
+                dict: Some("頂く"),
+                te: Some("頂いて"),
+                ta: Some("頂いた"),
+                a_stem: Some("頂か"),
+                extras: &["頂き"],
+            },
+            KeigoVerbFamily {
+                masu_stem: "拝見し",
+                dict: Some("拝見する"),
+                te: Some("拝見して"),
+                ta: Some("拝見した"),
+                a_stem: None,
+                extras: &[],
+            },
+            KeigoVerbFamily {
+                masu_stem: "はいけんし",
+                dict: Some("はいけんする"),
+                te: Some("はいけんして"),
+                ta: Some("はいけんした"),
+                a_stem: None,
+                extras: &[],
+            },
+            KeigoVerbFamily {
+                masu_stem: "いたし",
+                dict: Some("いたす"),
+                te: Some("いたして"),
+                ta: Some("いたした"),
+                a_stem: Some("いたさ"),
+                extras: &[],
+            },
+            // Kanji 致す (お願い致します)
+            KeigoVerbFamily {
+                masu_stem: "致し",
+                dict: Some("致す"),
+                te: Some("致して"),
+                ta: Some("致した"),
+                a_stem: Some("致さ"),
+                extras: &[],
+            },
+            KeigoVerbFamily {
+                masu_stem: "伺い",
+                dict: Some("伺う"),
+                te: Some("伺って"),
+                ta: Some("伺った"),
+                a_stem: Some("伺わ"),
+                extras: &[],
+            },
+            KeigoVerbFamily {
+                masu_stem: "うかがい",
+                dict: Some("うかがう"),
+                te: Some("うかがって"),
+                ta: Some("うかがった"),
+                a_stem: Some("うかがわ"),
+                extras: &[],
+            },
+            KeigoVerbFamily {
+                masu_stem: "存じ",
+                dict: Some("存じる"),
+                te: Some("存じて"),
+                ta: Some("存じた"),
+                a_stem: Some("存じ"),
+                extras: &["存じております", "存じています", "存じます"],
+            },
+            KeigoVerbFamily {
+                masu_stem: "存じ上げ",
+                dict: Some("存じ上げる"),
+                te: Some("存じ上げて"),
+                ta: Some("存じ上げた"),
+                a_stem: Some("存じ上げ"),
+                extras: &[],
+            },
+            KeigoVerbFamily {
+                masu_stem: "ぞんじ",
+                dict: Some("ぞんじる"),
+                te: Some("ぞんじて"),
+                ta: Some("ぞんじた"),
+                a_stem: Some("ぞんじ"),
+                extras: &["ぞんじております", "ぞんじます"],
+            },
+            KeigoVerbFamily {
+                masu_stem: "差し上げ",
+                dict: Some("差し上げる"),
+                te: Some("差し上げて"),
+                ta: Some("差し上げた"),
+                a_stem: Some("差し上げ"),
+                extras: &[],
+            },
+            KeigoVerbFamily {
+                masu_stem: "さしあげ",
+                dict: Some("さしあげる"),
+                te: Some("さしあげて"),
+                ta: Some("さしあげた"),
+                a_stem: Some("さしあげ"),
+                extras: &[],
+            },
+        ];
+        let mut out = Vec::new();
+        for fam in &families {
+            out.extend(generate_keigo_family(fam));
+        }
+        // おる / おります / おりません with left-boundary checks in matcher.
+        out.extend(generate_keigo_family(&KeigoVerbFamily {
+            masu_stem: "おり",
+            dict: Some("おる"),
+            te: Some("おって"),
+            ta: Some("おった"),
+            a_stem: Some("おら"),
+            extras: &[],
+        }));
+        // お目にかかる via family so ません / って / った hit (Ardin 4919486761).
+        out.extend(generate_keigo_family(&KeigoVerbFamily {
+            masu_stem: "お目にかかり",
+            dict: Some("お目にかかる"),
+            te: Some("お目にかかって"),
+            ta: Some("お目にかかった"),
+            a_stem: Some("お目にかから"),
+            extras: &["お目にかかれて", "お目にかかりたい"],
+        }));
+        for (form, edge) in [
+            ("ております", KeigoRightEdge::Strict),
+            ("ておる", KeigoRightEdge::Open),
+        ] {
+            out.push((form.to_string(), edge));
+        }
+        out.sort_by_key(|a| std::cmp::Reverse(a.0.chars().count()));
+        out.dedup_by(|a, b| a.0 == b.0);
+        out
+    })
+}
+
+fn sonkeigo_o_naru_reject(before_o: &str, stem: &str) -> bool {
+    if O_NARU_REJECT_STEMS.contains(&stem) {
+        return true;
+    }
+    // おなかになる / お腹になる
+    if stem == "なか" || stem == "腹" || stem == "はら" {
+        return before_o.ends_with('お') || before_o.is_empty();
+    }
+    false
+}
+
+fn looks_like_masu_stem_token(stem: &str) -> bool {
+    let n = stem.chars().count();
+    // One-kana "stems" (り / い) false-hit inside とおり / におい (Ardin 4919486739).
+    // Allow only 話 as a single-character stem (お話します / お話になる).
+    if stem.is_empty() || n > 8 || (n == 1 && stem != "話") {
+        return false;
+    }
+    if O_NARU_REJECT_STEMS.contains(&stem) {
+        return false;
+    }
+    // Reject stems that are only the honorific prefixes themselves.
+    if matches!(stem, "お" | "ご") {
+        return false;
+    }
+    // Open-stem scan must not eat particles / clause material
+    // (お大事にして…, おみやげを買ったりします…).
+    if stem.contains("から")
+        || stem.contains("まで")
+        || stem.contains("たり")
+        || stem.chars().any(|c| {
+            matches!(
+                c,
+                'を' | 'が'
+                    | 'に'
+                    | 'へ'
+                    | 'で'
+                    | 'と'
+                    | 'は'
+                    | 'も'
+                    | 'の'
+                    | 'や'
+                    | '、'
+                    | '。'
+                    | '「'
+                    | '』'
+                    | '」'
+                    | '『'
+            )
+        })
+    {
+        return false;
+    }
+    let Some(last) = stem.chars().last() else {
+        return false;
+    };
+    // ます-stem endings only (godan i-row / ichidan e-row / し). Do NOT allow て/で —
+    // that false-tagged ておいてください / お酒を飲まないでください as お〜ください.
+    matches!(
+        last,
+        'い' | 'き'
+            | 'ぎ'
+            | 'し'
+            | 'ち'
+            | 'に'
+            | 'び'
+            | 'み'
+            | 'り'
+            | 'え'
+            | 'け'
+            | 'げ'
+            | 'せ'
+            | 'ぜ'
+            | 'べ'
+            | 'め'
+            | 'れ'
+            | '話' // お電話
+    ) || stem == "いで"
+        || stem == "越し"
+        || stem == "電話"
+        || stem == "でんわ"
+}
+
+const O_GO_NARU_TAILS: &[&str] = &[
+    "になりました",
+    "になりません", // before になります (prefix)
+    "になります",
+    "になって",
+    "になった",
+    "になる",
+    "くださいませ",
+    "ください",
+];
+
+const O_GO_SURU_TAILS: &[&str] = &[
+    "しております",
+    "いたしました",
+    "いたします",
+    "しましょう",
+    "しません", // before します
+    "しました",
+    "します",
+    "して",
+    "した",
+    "する",
+    "いたす",
+    "いただき",
+];
+
+fn o_go_form_edge(tail: &str) -> KeigoRightEdge {
+    if tail.ends_with('て')
+        || tail.ends_with('で')
+        || tail.ends_with('た')
+        || tail == "する"
+        || tail == "いたす"
+        || tail == "になる"
+        || tail == "いただき"
+    {
+        KeigoRightEdge::Open
+    } else {
+        KeigoRightEdge::Strict
+    }
+}
+
+fn match_sonkeigo_o_go_patterns(plain_text: &str) -> bool {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        if rest.starts_with('お') {
+            let after_o = &rest['お'.len_utf8()..];
+            let before_o = &plain_text[..i];
+            // Closed + open stem scan with explicit form+edge check.
+            let mut stems: Vec<&str> = O_VERB_STEMS.to_vec();
+            stems.sort_by_key(|b| std::cmp::Reverse(b.chars().count()));
+            let mut matched = false;
+            for stem in &stems {
+                if !after_o.starts_with(stem) {
+                    continue;
+                }
+                if sonkeigo_o_naru_reject(before_o, stem) {
+                    continue;
+                }
+                let after_stem = &after_o[stem.len()..];
+                for tail in O_GO_NARU_TAILS {
+                    if after_stem.starts_with(tail)
+                        && keigo_form_at_edge(
+                            plain_text,
+                            i,
+                            &format!("お{stem}{tail}"),
+                            o_go_form_edge(tail),
+                        )
+                    {
+                        matched = true;
+                        break;
+                    }
+                }
+                if matched {
+                    break;
+                }
+            }
+            if !matched {
+                for (byte_idx, _) in after_o.char_indices() {
+                    if byte_idx == 0 {
+                        continue;
+                    }
+                    let stem = &after_o[..byte_idx];
+                    if !looks_like_masu_stem_token(stem) || sonkeigo_o_naru_reject(before_o, stem) {
+                        continue;
+                    }
+                    let after_stem = &after_o[byte_idx..];
+                    for tail in O_GO_NARU_TAILS {
+                        if after_stem.starts_with(tail)
+                            && keigo_form_at_edge(
+                                plain_text,
+                                i,
+                                &format!("お{stem}{tail}"),
+                                o_go_form_edge(tail),
+                            )
+                        {
+                            matched = true;
+                            break;
+                        }
+                    }
+                    if matched {
+                        break;
+                    }
+                }
+            }
+            if matched {
+                return true;
+            }
+        }
+        if rest.starts_with('ご') {
+            let after_go = &rest['ご'.len_utf8()..];
+            if after_go.starts_with("飯")
+                || after_go.starts_with("はん")
+                || after_go.starts_with("主人")
+                || after_go.starts_with("しゅじん")
+                || after_go.starts_with("家族")
+                || after_go.starts_with("かぞく")
+            {
+                let skip_bare = !(after_go.starts_with("飯になる")
+                    || after_go.starts_with("はんになる")
+                    || after_go.starts_with("主人になる")
+                    || after_go.starts_with("しゅじんになる")
+                    || after_go.starts_with("家族になる")
+                    || after_go.starts_with("かぞくになる")
+                    || after_go.starts_with("飯ください")
+                    || after_go.starts_with("主人ください")
+                    || after_go.starts_with("家族ください"));
+                if skip_bare {
+                    continue;
+                }
+            }
+            let mut nouns: Vec<&str> = GO_SINO_NOUNS.to_vec();
+            nouns.sort_by_key(|b| std::cmp::Reverse(b.chars().count()));
+            for noun in nouns {
+                if !after_go.starts_with(noun) {
+                    continue;
+                }
+                let after_n = &after_go[noun.len()..];
+                for tail in O_GO_NARU_TAILS {
+                    if after_n.starts_with(tail)
+                        && keigo_form_at_edge(
+                            plain_text,
+                            i,
+                            &format!("ご{noun}{tail}"),
+                            o_go_form_edge(tail),
+                        )
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
+/// 尊敬語 (`〈sonkeigo〉`): special verbs, お/ご〜になる, お/ご〜ください.
+fn match_sonkeigo(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        for (form, edge) in sonkeigo_special_forms() {
+            if !keigo_form_at_edge(plain_text, i, form, *edge) {
+                continue;
+            }
+            // Optional teacher trap: しなさいます is not honorific なさる.
+            if form.starts_with("なさい") && plain_text[..i].ends_with('し') {
+                continue;
+            }
+            return Some("〈sonkeigo〉".into());
+        }
+    }
+    if match_sonkeigo_o_go_patterns(plain_text) {
+        return Some("〈sonkeigo〉".into());
+    }
+    None
+}
+
+fn kenjougo_mousu_blocked(plain_text: &str, at: usize) -> bool {
+    let rest = &plain_text[at..];
+    rest.starts_with("申し込む")
+        || rest.starts_with("申し込み")
+        || rest.starts_with("もうしこむ")
+        || rest.starts_with("もうしこみ")
+        || rest.starts_with("申し訳")
+        || rest.starts_with("もうしわけ")
+        || rest.starts_with("申込")
+}
+
+fn kenjougo_left_particle_ok(before: &str) -> bool {
+    before.is_empty()
+        || before.ends_with('。')
+        || before.ends_with('！')
+        || before.ends_with('？')
+        || before.ends_with('」')
+        || before.ends_with('』')
+        || before.ends_with('、')
+        || before.ends_with('を')
+        || before.ends_with('が')
+        || before.ends_with('に')
+        || before.ends_with('へ')
+        || before.ends_with('と')
+        || before.ends_with('で')
+        || before.ends_with('は')
+        || before.ends_with('も')
+        || before.ends_with('の')
+        || before.ends_with("から")
+        || before.ends_with("まで")
+        || before.ends_with("より")
+}
+
+fn kenjougo_mousu_kana_ok(plain_text: &str, at: usize, form: &str) -> bool {
+    // もうしあげ… always ok.
+    if form.starts_with("もうしあげ") {
+        return true;
+    }
+    // もうし…ております / もうしております extras ok anywhere.
+    if form.starts_with("もうしております") || form.starts_with("もうしておる") {
+        return true;
+    }
+    // Bare kana もうす family only after と (〜ともうします).
+    if form.starts_with("もうし") || form.starts_with("もうす") || form.starts_with("もうさ")
+    {
+        return plain_text[..at].ends_with('と');
+    }
+    true
+}
+
+fn kenjougo_mairu_kana_ok(plain_text: &str, at: usize, form: &str) -> bool {
+    if !(form.starts_with("まい") || form.starts_with("まいる")) {
+        return true;
+    }
+    // Only kana 参る family needs the boundary (kanji 参り… is fine).
+    if form.starts_with("参") {
+        return true;
+    }
+    // うまいって / まいった / まいる need a left boundary; まいります after an
+    // adverb or time word (すぐまいります / これからまいります) must stay tagged
+    // (Ardin 4919023982). Only gate the short dangerous surfaces.
+    if form.starts_with("まいりま") || form.starts_with("まいりまし") {
+        return true;
+    }
+    if matches!(form, "まいって" | "まいった" | "まいる" | "まいっ") || form == "まい"
+    {
+        return kenjougo_left_particle_ok(&plain_text[..at]);
+    }
+    // Other まいり… (まいります already handled): allow without particle edge.
+    if form.starts_with("まいり") {
+        return true;
+    }
+    kenjougo_left_particle_ok(&plain_text[..at])
+}
+
+fn kenjougo_oru_blocked(plain_text: &str, at: usize, form: &str) -> bool {
+    if form.starts_with('折') || form.starts_with('織') {
+        return true;
+    }
+    // Explicit progressive humble forms.
+    if form.starts_with("ており") || form.starts_with("ておる") {
+        return false;
+    }
+    let is_kana_oru = form == "おる"
+        || form.starts_with("おり")
+        || form.starts_with("おら")
+        || form.starts_with("おって")
+        || form.starts_with("おった");
+    if !is_kana_oru {
+        return false;
+    }
+    let before = &plain_text[..at];
+    if before.ends_with('を') || before.ends_with('が') {
+        return true;
+    }
+    // Allow after verb て, verb で-form (んで/いで), に, は, も — not particle で
+    // after a place noun (次の駅でおります) (Ardin 4919023982).
+    if before.ends_with('て')
+        || before.ends_with("んで")
+        || before.ends_with("いで")
+        || before.ends_with('に')
+        || before.ends_with('は')
+        || before.ends_with('も')
+    {
+        return false;
+    }
+    true
+}
+
+fn match_kenjougo_o_go_suru(plain_text: &str) -> bool {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        if rest.starts_with('お') {
+            let after_o = &rest['お'.len_utf8()..];
+            let before_o = &plain_text[..i];
+            let mut stems: Vec<&str> = O_VERB_STEMS.to_vec();
+            stems.sort_by_key(|b| std::cmp::Reverse(b.chars().count()));
+            for stem in &stems {
+                if !after_o.starts_with(stem) {
+                    continue;
+                }
+                if sonkeigo_o_naru_reject(before_o, stem) {
+                    continue;
+                }
+                if matches!(
+                    *stem,
+                    "菓子" | "かし" | "茶" | "ちゃ" | "なか" | "腹" | "はら" | "礼" | "れい"
+                ) {
+                    continue;
+                }
+                let after_stem = &after_o[stem.len()..];
+                for tail in O_GO_SURU_TAILS {
+                    if after_stem.starts_with(tail)
+                        && keigo_form_at_edge(
+                            plain_text,
+                            i,
+                            &format!("お{stem}{tail}"),
+                            o_go_form_edge(tail),
+                        )
+                    {
+                        return true;
+                    }
+                }
+            }
+            for (byte_idx, _) in after_o.char_indices() {
+                if byte_idx == 0 {
+                    continue;
+                }
+                let stem = &after_o[..byte_idx];
+                if !looks_like_masu_stem_token(stem) || sonkeigo_o_naru_reject(before_o, stem) {
+                    continue;
+                }
+                if matches!(
+                    stem,
+                    "菓子" | "かし" | "茶" | "ちゃ" | "なか" | "腹" | "はら" | "礼" | "れい"
+                ) {
+                    continue;
+                }
+                // Lexical お出かけ / お泊まり are not humble お〜する; keep
+                // お出かけになります / お泊まりになります as sonkeigo (Ardin 4919839037).
+                if matches!(stem, "出かけ" | "でかけ" | "泊まり" | "とまり") {
+                    continue;
+                }
+                let after_stem = &after_o[byte_idx..];
+                for tail in O_GO_SURU_TAILS {
+                    if after_stem.starts_with(tail)
+                        && keigo_form_at_edge(
+                            plain_text,
+                            i,
+                            &format!("お{stem}{tail}"),
+                            o_go_form_edge(tail),
+                        )
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        if rest.starts_with('ご') {
+            let after_go = &rest['ご'.len_utf8()..];
+            let mut nouns: Vec<&str> = GO_SINO_NOUNS.to_vec();
+            nouns.sort_by_key(|b| std::cmp::Reverse(b.chars().count()));
+            for noun in nouns {
+                if !after_go.starts_with(noun) {
+                    continue;
+                }
+                let after_n = &after_go[noun.len()..];
+                for tail in O_GO_SURU_TAILS {
+                    if after_n.starts_with(tail)
+                        && keigo_form_at_edge(
+                            plain_text,
+                            i,
+                            &format!("ご{noun}{tail}"),
+                            o_go_form_edge(tail),
+                        )
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
+/// 謙譲語 (`〈kenjougo〉`): special verbs, お/ご〜する・いたす.
+fn match_kenjougo(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        for (form, edge) in kenjougo_special_forms() {
+            if !keigo_form_at_edge(plain_text, i, form, *edge) {
+                continue;
+            }
+            // まいった / 参った ("I give up") — not humble 参る.
+            if form == "まいった" || form == "参った" {
+                continue;
+            }
+            if (form.starts_with("申") || form.starts_with("もうし") || form.starts_with("もうす"))
+                && kenjougo_mousu_blocked(plain_text, i)
+            {
+                continue;
+            }
+            if !kenjougo_mousu_kana_ok(plain_text, i, form) {
+                continue;
+            }
+            if !kenjougo_mairu_kana_ok(plain_text, i, form) {
+                continue;
+            }
+            if kenjougo_oru_blocked(plain_text, i, form) {
+                continue;
+            }
+            // ご存じない is honorific ご存じ, not humble 存じ (Ardin 4919486781).
+            if (form.starts_with("存じ") || form.starts_with("ぞんじ"))
+                && plain_text[..i].ends_with('ご')
+            {
+                continue;
+            }
+            return Some("〈kenjougo〉".into());
+        }
+    }
+    if match_kenjougo_o_go_suru(plain_text) {
+        return Some("〈kenjougo〉".into());
     }
     None
 }
@@ -29962,6 +31151,276 @@ mod tests {
         ] {
             hit("passive", text);
             gate_hit("〈passive〉", text);
+        }
+    }
+
+    #[test]
+    fn unit18_part3_reader_matchers_and_traps() {
+        let wk = WkSubjectLookup::default();
+        // Seed may not yet list sonkeigo/kenjougo in this worktree — hardcode gate keys.
+        let slug_hits = |slug: &str, text: &str| -> Option<String> {
+            let pats: &[&str] = match slug {
+                "sonkeigo" => &["〈sonkeigo〉"],
+                "kenjougo" => &["〈kenjougo〉"],
+                _ => {
+                    return unit11_slug_hits(&wk, slug, text);
+                }
+            };
+            let analysis = analyze_japanese_text(text, &wk);
+            pats.iter()
+                .find_map(|pat| match_pattern_against_analysis(pat, text, &analysis))
+        };
+        let hit = |slug: &str, text: &str| {
+            assert!(
+                slug_hits(slug, text).is_some(),
+                "expected `{slug}` to tag `{text}` (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma, &t.glosses))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let miss = |slug: &str, text: &str| {
+            let got = slug_hits(slug, text);
+            assert!(
+                got.is_none(),
+                "expected `{slug}` NOT to tag `{text}`, matched {got:?}"
+            );
+        };
+        let gate_hit = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                match_pattern_against_analysis(pat, text, &analysis).is_some(),
+                "expected `{pat}` to match `{text}`"
+            );
+        };
+        let gate_miss = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                match_pattern_against_analysis(pat, text, &analysis).is_none(),
+                "expected `{pat}` NOT to match `{text}`"
+            );
+        };
+        // Every Ardin/new example: bare + 🌸 + 😀
+        let variants =
+            |s: &str| -> [String; 3] { [s.to_string(), format!("🌸{s}"), format!("😀{s}")] };
+
+        assert_eq!(SONKEIGO_PATTERNS, &["〈sonkeigo〉"]);
+        assert_eq!(KENJOUGO_PATTERNS, &["〈kenjougo〉"]);
+
+        let son_hits = [
+            "先生はもういらっしゃいます。",
+            "社長がおっしゃいました。",
+            "お客様はケーキを召し上がります。",
+            "ご覧ください。",
+            "ご覧になります。",
+            "少々お待ちください。",
+            "ご利用ください。",
+            "先生は本をお読みになります。",
+            "ご説明になります。",
+            "ご存じですか。",
+            "お休みになります。",
+            "先生がなさいます。",
+            "先生がくださいます。",
+            "「お待ちください」",
+            "お待ちください、と言われた。",
+            "お待ちくださいって言われた。",
+            "いらっしゃいませ。",
+            // Ardin 4918740228 + teacher P1-3
+            "先生はいらっしゃいません。",
+            "何も召し上がりませんでした。",
+            "召し上がってください。",
+            "ご覧になってください。",
+            "おっしゃっていました。",
+            "先生がいらっしゃる時間",
+            "おっしゃること",
+            "召し上がってみてください。",
+            "先生は何とおっしゃっていましたか。",
+            "いらっしゃらない。",
+            "いらっしゃったら、教えてください。",
+            "いらっしゃる方はこちらへ。",
+            "お待ちくださいませ。",
+            "お飲みください。",
+            "お乗りください。",
+            "お降りください。",
+            "お取りください。",
+            "お急ぎください。",
+            "お召し上がりください。",
+            "おいでになります。",
+            "お越しください。",
+            "お見えになる。",
+            "ご注意ください。",
+            "ご遠慮ください。",
+            // Ardin 4919023994 productive negatives
+            "お読みになりません。",
+            "お帰りになりませんか。",
+            // Ardin 4919486761 / 4919486781
+            "この映画をご覧になりませんか。",
+            "先生はテレビをご覧になりません。",
+            "ごらんになりません。",
+            "ご存じないですか。",
+            "ご存じない方もいます。",
+            "ご存じありませんか。",
+            "ご存じでしょうか。",
+            "お着きになりました。",
+            "おかけください。",
+            "お支払いください。",
+            // Ardin 4919839037
+            "どうぞお通りください。",
+            "こちらをお通りください。",
+            "お出かけになります。",
+            "お泊まりになりますか。",
+        ];
+        for text in son_hits {
+            for v in variants(text) {
+                hit("sonkeigo", &v);
+                gate_hit("〈sonkeigo〉", &v);
+            }
+        }
+
+        let son_misses = [
+            "お金になる。",
+            "お湯になる。",
+            "お世話になる。",
+            "お昼になる。",
+            "おなかがすいた。",
+            "ご飯を食べます。",
+            "ご主人はいますか。",
+            "ご家族は元気ですか。",
+            // Teacher P3-8 optional
+            "しなさいます。",
+            // Ardin 4919486739 open-stem false hits (every listed example)
+            "思ったとおりになりました。",
+            "言ったとおりになった。",
+            "お金持ちになる。",
+            "お年寄りになる。",
+            "お祭りになります。",
+            "明日はお祭りになります。",
+            "おすしください。",
+            "おしゃれします。",
+            "おかわりします。",
+            "いいにおいします。",
+            // Ardin 4919839037
+            "お友だちになる。",
+            "お昼休みになりました。",
+        ];
+        for text in son_misses {
+            for v in variants(text) {
+                miss("sonkeigo", &v);
+                gate_miss("〈sonkeigo〉", &v);
+            }
+        }
+
+        let ken_hits = [
+            "明日会社に参ります。",
+            "田中と申します。",
+            "いただきます。",
+            "資料を拝見します。",
+            "荷物をお持ちします。",
+            "駅までご案内します。",
+            "資料をお送りいたします。",
+            "少し伺ってもよろしいですか。",
+            "よろしくお願いいたします。",
+            "お願いします。",
+            "お願いする。",
+            "存じております。",
+            "存じます。",
+            "存じ上げます。",
+            "お目にかかります。",
+            "差し上げます。",
+            "しております。",
+            // Ardin 4918740216 hits
+            "田中ともうします。",
+            "お礼をもうしあげます。",
+            "父がそう申しております。",
+            // Ardin 4918740228
+            "父はおりません。",
+            "何も存じません。",
+            "いただいた本",
+            "よろしくお願い致します。",
+            "お目にかかれて、うれしいです。",
+            "お目にかかりたいです。",
+            // Ardin 4918740240 / teacher
+            "お会いします。",
+            "お手伝いします。",
+            "お見せします。",
+            "お知らせします。",
+            "お伝えします。",
+            "ご紹介します。",
+            "ご用意します。",
+            "ご予約します。",
+            "ご来店いただき、ありがとうございます。",
+            // Ardin 4919023982 restored humble forms
+            "東京に住んでおります。",
+            "本を読んでおります。",
+            "会議は進んでおります。",
+            "弟もおります。",
+            "すぐまいります。",
+            "これからまいります。",
+            "明日まいります。",
+            // Ardin 4919023994 offers / negatives
+            "荷物をお持ちしましょうか。",
+            "お手伝いしましょうか。",
+            "ご案内しましょうか。",
+            "お送りしません。",
+            // Ardin 4919486761
+            "昨日先生にお目にかかった。",
+            "先生にお目にかかって話しました。",
+            "お目にかかりません。",
+        ];
+        for text in ken_hits {
+            for v in variants(text) {
+                hit("kenjougo", &v);
+                gate_hit("〈kenjougo〉", &v);
+            }
+        }
+
+        let ken_misses = [
+            "紙を折る。",
+            "布を織る。",
+            "まいった。",
+            "申し込む。",
+            "申し訳ありません。",
+            "申し訳ない。",
+            "お菓子する。",
+            "お茶する。",
+            "おなかがする。",
+            // Ardin 4918740216 false hits
+            "宿題はもうしました。",
+            "宿題はもうします。",
+            "病気がなおります。",
+            "自転車がなおる。",
+            "この道をとおる。",
+            "花がかおる。",
+            "次の駅でおります。",
+            "うまいって。",
+            "もうしました。今から食べます。",
+            // Ardin 4919486739 open-stem false hits (must miss both tags)
+            "思ったとおりになりました。",
+            "言ったとおりになった。",
+            "お金持ちになる。",
+            "お年寄りになる。",
+            "お祭りになります。",
+            "おすしください。",
+            "おしゃれします。",
+            "友達とおしゃべりしました。",
+            "おかわりします。",
+            "いいにおいします。",
+            // Ardin 4919486781 — honorific, not humble
+            "ご存じないですか。",
+            "ご存じない方もいます。",
+            "ご存じでしょうか。",
+            // Ardin 4919839037 — lexical, not humble お〜する
+            "お出かけします。",
+            "友達の家にお泊まりした。",
+            "お喋りしました。",
+        ];
+        for text in ken_misses {
+            for v in variants(text) {
+                miss("kenjougo", &v);
+                gate_miss("〈kenjougo〉", &v);
+            }
         }
     }
 }

@@ -175,6 +175,24 @@
       "ex_a_en": "Please write your name.",
       "ex_b_ruby": "[名前|なまえ]を[書|か]きなさい。",
       "ex_b_en": "Write your name. (instruction)"
+    },
+    {
+      "other_slug": "sonkeigo",
+      "label": "待ってください vs お待ちください",
+      "summary": "待ってください is everyday polite てください. お待ちください is a formal / shop honorific request.",
+      "ex_a_ruby": "[少|すこ]し[待|ま]ってください。",
+      "ex_a_en": "Please wait a moment. (てください)",
+      "ex_b_ruby": "[少|すこ]しお[待|ま]ちください。",
+      "ex_b_en": "Please wait a moment. (honorific request)"
+    },
+    {
+      "other_slug": "kenjougo",
+      "label": "確認してください vs ご確認ください",
+      "summary": "確認してください is everyday てください. ご確認ください is a formal honorific request (email / notices).",
+      "ex_a_ruby": "[確認|かくにん]してください。",
+      "ex_a_en": "Please confirm. (てください)",
+      "ex_b_ruby": "ご[確認|かくにん]ください。",
+      "ex_b_en": "Please confirm. (formal / email)"
     }
   ],
   "examples": [
@@ -318,7 +336,9 @@
       "te-form"
     ],
     "next": [
-      "te-iru"
+      "te-iru",
+      "sonkeigo",
+      "kenjougo"
     ]
   },
   "lesson_version": 1

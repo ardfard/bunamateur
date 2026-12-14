@@ -120,6 +120,15 @@
       "ex_a_en": "Could you take a photo for me?",
       "ex_b_ruby": "[一緒|いっしょ]に[写真|しゃしん]を[撮|と]りませんか。",
       "ex_b_en": "Would you like to take a photo together?"
+    },
+    {
+      "other_slug": "kenjougo",
+      "label": "ていただけませんか vs いただく",
+      "summary": "ていただけませんか is the soft polite request built on humble いただく. いただく alone is humble もらう (and the meal greeting).",
+      "ex_a_ruby": "[名前|なまえ]を[書|か]いていただけませんか。",
+      "ex_a_en": "Could you write your name for me?",
+      "ex_b_ruby": "[名刺|めいし]を[頂|いただ]きました。",
+      "ex_b_en": "I received a business card. (humble)"
     }
   ],
   "examples": [
@@ -258,7 +267,8 @@
       "te-kureru"
     ],
     "next": [
-      "te-yokatta"
+      "te-yokatta",
+      "kenjougo"
     ]
   },
   "lesson_version": 2

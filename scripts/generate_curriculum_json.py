@@ -185,8 +185,8 @@ UNITS: list[dict] = [
     ["sasete-kudasai", "〜させてください", "Let me do", "causative,te-kudasai", "keep"],
     ["meireikei", "Imperative and 〜な", "Commands, signs, sports", "plain-nonpast", "keep"],
     ["nasai", "〜なさい", "Instructions from parents and teachers", "masu-form", "keep"],
-    ["sonkeigo", "Honorific speech (尊敬語)", "いらっしゃる, お〜になる: raising the other person", "masu-form,passive", "new"],
-    ["kenjougo", "Humble speech (謙譲語)", "参る, お〜する: lowering yourself", "sonkeigo", "new"],
+    ["sonkeigo", "Honorific speech (尊敬語)", "いらっしゃる, お〜になる: raising the other person", "masu-form,passive", "keep"],
+    ["kenjougo", "Humble speech (謙譲語)", "参る, お〜する: lowering yourself", "sonkeigo", "keep"],
   ], "contrasts": ["contrast-rareru: られる as potential, passive or honorific", "contrast-voice: passive vs causative vs causative-passive"], "dojo": "Passive, causative, causative-passive, imperative, keigo verb swaps", "reading": "A shop announcement and a polite business email" },
   { "n": 19, "level": "N3", "title": "Cause, result and attitude", "goal": "Reasons that carry the speaker's attitude.", "points": [
     ["okage-de", "〜おかげで", "Thanks to (good result)", "plain-past", "keep"],
