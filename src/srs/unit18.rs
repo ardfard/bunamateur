@@ -57,16 +57,43 @@ fn is_decorative_prefix(pre: &str) -> bool {
 }
 
 fn strip_decorative_prefix(s: &str) -> &str {
+    strip_decorative_affixes(s)
+}
+
+/// Strip leading and trailing decorative (non-kana/non-CJK) affixes so bare and
+/// emoji-wrapped inputs share the same grading path (Ardin 6340143906).
+fn strip_decorative_affixes(s: &str) -> &str {
+    // Leading
+    let mut start = 0;
+    let mut saw_script = false;
     for (i, c) in s.char_indices() {
         if is_kana_char(c) || is_cjk_char(c) {
             let pre = &s[..i];
-            if pre.is_empty() || is_decorative_prefix(pre) {
-                return &s[i..];
+            if !(pre.is_empty() || is_decorative_prefix(pre)) {
+                return s;
             }
-            return s;
+            start = i;
+            saw_script = true;
+            break;
         }
     }
-    s
+    if !saw_script {
+        return s;
+    }
+    // Trailing: end just after the last kana/CJK char when the suffix is decorative.
+    let mut end = start;
+    for (i, c) in s[start..].char_indices() {
+        let abs = start + i;
+        if is_kana_char(c) || is_cjk_char(c) {
+            end = abs + c.len_utf8();
+        }
+    }
+    let trail = &s[end..];
+    if !(trail.is_empty() || is_decorative_prefix(trail)) {
+        return s;
+    }
+    let out = &s[start..end];
+    if out.is_empty() { s } else { out }
 }
 
 /// Plain `jp_before` / `jp_after` matching `grade_answer`'s normalization (ruby stripped + kana fold).
@@ -1835,7 +1862,7 @@ fn try_keigo_register_near_miss(s: &str, targets: &[String]) -> Option<(String, 
             && matches!(s, "拝見させていただきます" | "はいけんさせていただきます")
         {
             return Some((
-                "Almost! That's an over-polite request form; this card wants the humble verb."
+                "Almost! させていただきます adds extra politeness; this card wants the plain humble form with します or いたします."
                     .into(),
                 "register",
             ));
@@ -1849,7 +1876,20 @@ fn try_keigo_register_near_miss(s: &str, targets: &[String]) -> Option<(String, 
             )
         {
             return Some((
-                "Almost! That's an over-polite request form; this card wants the humble verb."
+                "Almost! させていただきます adds extra politeness; this card wants the plain humble form with します or いたします."
+                    .into(),
+                "register",
+            ));
+        }
+        // お見え/お越しになります = "comes"; card 先生はもう＿＿ needs "is already here".
+        if t.contains("いらっしゃ")
+            && matches!(
+                s,
+                "お見えになります" | "おみえになります" | "お越しになります" | "おこしになります"
+            )
+        {
+            return Some((
+                "Almost! This means 'comes'; the teacher is already here, so use the 〜ています state form."
                     .into(),
                 "register",
             ));
@@ -1927,10 +1967,16 @@ fn keigo_equivalent_correct(s: &str, targets: &[String]) -> Option<String> {
     if accept_orimashita && s == "居りました" {
         return targets.iter().find(|t| t.contains("おりました")).cloned();
     }
+    // いらっしゃいます ("is here") ↔ progressive honorifics of come/appear
+    // (お見えになっています / お越しになっています). Bare 〜になります means
+    // "comes" and is AlmostRight via try_keigo_register_near_miss (Ardin 4920686309).
     if targets.iter().any(|t| t.contains("いらっしゃ"))
         && matches!(
             s,
-            "お見えになります" | "お見えになる" | "お越しになります" | "お越しになる"
+            "お見えになっています"
+                | "おみえになっています"
+                | "お越しになっています"
+                | "おこしになっています"
         )
     {
         return targets.iter().find(|t| t.contains("いらっしゃ")).cloned();
@@ -3528,13 +3574,14 @@ mod tests {
             );
         }
         let irasshai = vec![n("いらっしゃいます"), n("いらっしゃる")];
+        // Progressive "is here" honorifics → Correct (Ardin 4920686309)
         for input in [
-            "お見えになります",
-            "お見えになる",
-            "お越しになります",
-            "お越しになる",
-            "🌸お見えになります",
-            "😀お越しになります",
+            "お見えになっています",
+            "おみえになっています",
+            "お越しになっています",
+            "おこしになっています",
+            "🌸お見えになっています",
+            "😀お越しになっています",
         ] {
             let hit = try_unit18_emoji_exact_correct(&n(input), &irasshai, "sonkeigo")
                 .unwrap_or_else(|| panic!("{input} keigo equivalent"));
@@ -3542,6 +3589,47 @@ mod tests {
                 hit.contains("いらっしゃ"),
                 "{input} matched unexpected {hit}"
             );
+        }
+        // Bare 〜になる must not be Correct (same as main)
+        for input in ["お見えになる", "お越しになる", "🌸お見えになる"] {
+            assert!(
+                try_unit18_emoji_exact_correct(&n(input), &irasshai, "sonkeigo").is_none(),
+                "{input} must not be Correct equivalent"
+            );
+        }
+        // 〜になります = "comes" → AlmostRight (needs 〜ています state)
+        for input in [
+            "お見えになります",
+            "おみえになります",
+            "お越しになります",
+            "おこしになります",
+        ] {
+            for prefix in ["", "🌸", "😀"] {
+                assert!(
+                    try_unit18_emoji_exact_correct(
+                        &n(&format!("{prefix}{input}")),
+                        &irasshai,
+                        "sonkeigo"
+                    )
+                    .is_none(),
+                    "{prefix}{input} must not be Correct"
+                );
+                let (msg, cat) = try_unit18_near_miss(
+                    &n(&format!("{prefix}{input}")),
+                    &irasshai,
+                    "",
+                    "sonkeigo",
+                    "。",
+                    "",
+                )
+                .unwrap_or_else(|| panic!("{prefix}{input} comes→state register"));
+                assert_eq!(cat, "register", "{prefix}{input}");
+                assert!(
+                    msg.starts_with("Almost!")
+                        && (msg.contains("comes") || msg.contains("ています")),
+                    "{prefix}{input}: unexpected msg {msg}"
+                );
+            }
         }
 
         // 13) 来られます AlmostRight register; 来ます still plain keigo register
@@ -3598,7 +3686,9 @@ mod tests {
                 .unwrap_or_else(|| panic!("{prefix}{input} register"));
                 assert_eq!(cat, "register", "{prefix}{input}");
                 assert!(
-                    msg.starts_with("Almost!") && msg.contains("over-polite"),
+                    msg.starts_with("Almost!")
+                        && msg.contains("させていただきます")
+                        && msg.contains("します"),
                     "{prefix}{input}: unexpected msg {msg}"
                 );
             }
@@ -3625,7 +3715,9 @@ mod tests {
                 .unwrap_or_else(|| panic!("{prefix}{input} register"));
                 assert_eq!(cat, "register", "{prefix}{input}");
                 assert!(
-                    msg.starts_with("Almost!") && msg.contains("over-polite"),
+                    msg.starts_with("Almost!")
+                        && msg.contains("させていただきます")
+                        && msg.contains("します"),
                     "{prefix}{input}: unexpected msg {msg}"
                 );
             }
