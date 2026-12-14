@@ -48,7 +48,7 @@
     {
       "label": "する-verbs",
       "body": "[説明|せつめい]させてください / [掃除|そうじ]させてください.",
-      "example_ruby": "[私|わたし]が[説明|せつめい]させてください。",
+      "example_ruby": "[私|わたし]に[説明|せつめい]させてください。",
       "example_en": "Please let me explain."
     },
     {
@@ -81,9 +81,9 @@
       "why": "行ってください = please go (listener acts). 行かせてください = please let me go (speaker acts)."
     },
     {
-      "wrong_ruby": "[私|わたし]を[休|やす]ませてください。",
-      "right_ruby": "[休|やす]ませてください。",
-      "why": "The \"me\" is already the causee of 休ませる; bare 休ませてください is the natural request. Adding 私を is usually unnecessary here."
+      "wrong_ruby": "[説明|せつめい]させるください。",
+      "right_ruby": "[説明|せつめい]させてください。",
+      "why": "Use the causative te-form before ください: 説明させてください. ×説明させるください drops て."
     }
   ],
   "contrasts": [
@@ -127,7 +127,7 @@
       "note": "workplace / fatigue"
     },
     {
-      "ruby": "[私|わたし]が[説明|せつめい]させてください。",
+      "ruby": "[私|わたし]に[説明|せつめい]させてください。",
       "english": "Please let me explain.",
       "note": "する → させてください"
     },
@@ -175,7 +175,7 @@
     },
     {
       "speaker": "B",
-      "ruby": "[明日|あした]の[朝|あさ]、[私|わたし]が[説明|せつめい]させてください。",
+      "ruby": "[明日|あした]の[朝|あさ]、[私|わたし]に[説明|せつめい]させてください。",
       "english": "Please let me explain it tomorrow morning."
     }
   ],

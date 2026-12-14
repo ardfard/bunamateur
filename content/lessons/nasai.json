@@ -201,14 +201,14 @@
       "why": "する → しなさい. ×しなさいます and ×するなさい are wrong."
     },
     {
-      "prompt": "Test-style: [次|つぎ]の[問題|もんだい]に（　）。",
+      "prompt": "Test-style command with なさい: [次|つぎ]の[問題|もんだい]に（　）。",
       "options": [
-        "答えてください",
+        "答えるなさい",
         "答えろ",
         "答えなさい"
       ],
       "answer_idx": 2,
-      "why": "Worksheet/test instructions typically use 答えなさい."
+      "why": "Worksheet/test instructions typically use 答えなさい. ×答えるなさい keeps dictionary る; ×答えろ is the blunt imperative."
     },
     {
       "prompt": "[書|か]く → なさい:",

@@ -16,7 +16,7 @@
       [
         "る-verb",
         "drop る + ろ",
-        "[食|た]べる → [食|た]べろ / [見|み]る → [見|み]ろ / [起|お]きる → [起|お]きろ"
+        "[食|た]べる → [食|た]べろ / [見|み]る → [見|み]ろ / [起|お]きる → [起|お]きろ / くれる → くれ (never ×くれろ)"
       ],
       [
         "する / くる",
@@ -29,7 +29,7 @@
         "[行|い]くな / [触|さわ]るな / [食|た]べるな / するな"
       ]
     ],
-    "note": "る-verb imperative is 〜ろ ([食|た]べろ), never ×[食|た]べれ. [来|く]る is こい, never ×[来|こ]ろ. する is しろ, never ×しれ. Negative is **dictionary + な** ([行|い]くな), not ×[行|い]けな. This lesson does **not** teach casual stem+な ([食|た]べな) — leave that out for now (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
+    "note": "る-verb imperative is 〜ろ ([食|た]べろ), never ×[食|た]べれ. くれる → くれ, never ×くれろ. [来|く]る is こい, never ×[来|こ]ろ. する is しろ, never ×しれ. Negative is **dictionary + な** ([行|い]くな), not ×[行|い]けな. This lesson does **not** teach casual stem+な ([食|た]べな) — leave that out for now (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
   },
   "explanation": "The imperative ([命令形|めいれいけい]) is a blunt command: [止|と]まれ, [頑張|がんば]れ, [見|み]ろ. Positive formation (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]): う-verb → e-row; る-verb → ろ; する → しろ; [来|く]る → こい. Negative: attach な to the dictionary form ([触|さわ]るな = \"don't touch\").\n\n**Register**: rough or male speech, sports cheers, traffic signs, and quoted fiction. It is stronger and less polite than てください or なさい. Learners should **recognize** signs and quotes more often than produce the form toward teachers or strangers.\n\nWhat it is **not**: なさい (parent/teacher command — next lesson); てはいけない (prohibition with いけません); てください (polite request). Casual stem+な ([食|た]べな) is **out of scope** here — do not learn it in this lesson.",
   "senses": [
@@ -41,7 +41,7 @@
     },
     {
       "label": "Positive imperative (る-verb / する / 来る)",
-      "body": "[食|た]べろ / [見|み]ろ; しろ; こい.",
+      "body": "[食|た]べろ / [見|み]ろ; しろ; こい; くれる → くれ (never ×くれろ).",
       "example_ruby": "[頑張|がんば]れ！",
       "example_en": "Hang in there! / Go for it!"
     },
