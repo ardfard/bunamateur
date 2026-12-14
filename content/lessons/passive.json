@@ -1,0 +1,250 @@
+{
+  "meaning": "passive 〜られる · be done / suffer having ~ done",
+  "gist": "The passive marks that the subject receives an action. る-verbs: drop る + られる ([食|た]べる → [食|た]べられる). う-verbs: a-stem + れる ([書|か]く → [書|か]かれる; [言|い]う → [言|い]われる). する → される; [来|く]る → [来|こ]られる. Polite られます, past られた, te られて. The agent takes **に** ([先生|せんせい]に[褒|ほ]められた). The same ending as potential for る-verbs — use the に-agent and English cue \"(was …ed)\" so each card has one answer.",
+  "formation": {
+    "columns": [
+      "Group",
+      "Rule",
+      "Example"
+    ],
+    "rows": [
+      [
+        "る-verb",
+        "drop る + られる",
+        "[食|た]べる → [食|た]べられる / [見|み]る → [見|み]られる / [褒|ほ]める → [褒|ほ]められる"
+      ],
+      [
+        "う-verb",
+        "a-stem + れる",
+        "[書|か]く → [書|か]かれる / [読|よ]む → [読|よ]まれる / [盗|ぬす]む → [盗|ぬす]まれる"
+      ],
+      [
+        "う-verb in う",
+        "う → わ + れる",
+        "[言|い]う → [言|い]われる / [買|か]う → [買|か]われる / [思|おも]う → [思|おも]われる"
+      ],
+      [
+        "する / くる",
+        "する → される; [来|く]る → [来|こ]られる",
+        "[注意|ちゅうい]される / [来|こ]られる"
+      ],
+      [
+        "Conjugation",
+        "passive = new る-verb",
+        "[褒|ほ]められます / [褒|ほ]められた / [褒|ほ]められて"
+      ]
+    ],
+    "note": "う-verbs take the **a-stem** before れる ([書|か]かれる, never ×[書|か]かられる or ×[言|い]あれる). する is される (never ×しられる). [来|く]る is [来|こ]られる (never ×[来|こ]れられる). Do not drop ら on passive cards: [食|た]べれる is a casual **potential**, not the passive (DBJG *A Dictionary of Basic Japanese Grammar*; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
+  },
+  "explanation": "The **direct passive** puts the receiver in subject position: [先生|せんせい]に[褒|ほ]められた (\"I was praised by the teacher\"). The agent is marked with **に**. When someone does something undesirable to what belongs to you, Japanese often uses the **suffering / indirect passive**: [弟|おとうと]にケーキを[食|た]べられた (\"My little brother ate my cake — and it affected me\"). Even intransitive verbs can form a suffering passive: [雨|あめ]に[降|ふ]られた (\"I got caught in the rain\").\n\nFormation (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]): る-verb → られる; う-verb → a-stem + れる (う-row → あ-row, and う → わ); する → される; [来|く]る → [来|こ]られる. The result conjugates like a る-verb: られます / られた / られて.\n\nIn careful writing, creators of works may appear with **によって** ([この本|このほん]は[夏目漱石|なつめそうせき]によって[書|か]かれた). Recognize it; at N4 prefer **に** for people who act on you.\n\nWhat it is **not**: the **potential** (same られる on る-verbs — cards cue \"(was …ed by)\"); honorific られる (Unit 18 later); causative-passive させられる (part 2).",
+  "senses": [
+    {
+      "label": "Direct passive (was …ed by)",
+      "body": "Subject receives the action; agent with に.",
+      "example_ruby": "[先生|せんせい]に[褒|ほ]められました。",
+      "example_en": "I was praised by the teacher."
+    },
+    {
+      "label": "Suffering / indirect passive",
+      "body": "Someone affects you or your things unwantedly; object can stay with を.",
+      "example_ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
+      "example_en": "My little brother ate my cake (on me)."
+    },
+    {
+      "label": "Intransitive suffering passive",
+      "body": "Even rain, dogs, and similar intransitives can \"do something to you.\"",
+      "example_ruby": "[雨|あめ]に[降|ふ]られて、[試合|しあい]が[中止|ちゅうし]になった。",
+      "example_en": "We got rained on, and the match was cancelled."
+    },
+    {
+      "label": "Agent に (and によって recognition)",
+      "body": "People who act on you take に. Written-style によって marks creators — recognition only at N4.",
+      "example_ruby": "[犬|いぬ]に[噛|か]まれた。",
+      "example_en": "I was bitten by a dog."
+    }
+  ],
+  "register_context": "Passive is everyday spoken and written Japanese. Polite られます / られました fits classroom and service talk; plain られる / られた fits diary and casual speech. によって + passive is more written or formal (books, reports). Do not use casual ら[抜|ぬ]き ([食|た]べれる) as the passive target on these cards — that form is a colloquial potential.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[手紙|てがみ]が[書|か]かられた。",
+      "right_ruby": "[手紙|てがみ]が[書|か]かれた。",
+      "why": "う-verb passive is a-stem + れる: 書く → 書かれる. ×書かられる adds an extra ら."
+    },
+    {
+      "wrong_ruby": "[先生|せんせい]に[食|た]べらる。",
+      "right_ruby": "[先生|せんせい]に[食|た]べられる。",
+      "why": "る-verb passive needs られる (食べられる), not ×食べらる."
+    },
+    {
+      "wrong_ruby": "[名前|なまえ]がしられた。",
+      "right_ruby": "[名前|なまえ]がされた。",
+      "why": "する → される. ×しられる is not the passive of する."
+    },
+    {
+      "wrong_ruby": "[明日|あした][来|こ]れられる。",
+      "right_ruby": "[明日|あした][来|こ]られる。",
+      "why": "来る → 来られる (こられる). ×来れられる doubles the ending."
+    },
+    {
+      "wrong_ruby": "[先生|せんせい]が[叱|しか]られた。 (trying to say \"the teacher scolded me\")",
+      "right_ruby": "[先生|せんせい]に[叱|しか]られた。",
+      "why": "If you were scolded, you are the subject and the teacher is the に-agent. ×先生が叱られた means the teacher was the one scolded."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "potential",
+      "label": "Passive vs potential (same られる on る-verbs)",
+      "summary": "食べられる can mean \"can eat\" (potential) or \"be eaten / have ~ eaten\" (passive). Potential cards often use が for the thing you can do; passive cards use a に-agent and cues like \"(was …ed by)\".",
+      "ex_a_ruby": "[刺身|さしみ]が[食|た]べられる。",
+      "ex_a_en": "I can eat sashimi. (potential · ability)",
+      "ex_b_ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
+      "ex_b_en": "My little brother ate my cake (on me). (passive · suffering)"
+    },
+    {
+      "other_slug": "causative",
+      "label": "Passive vs causative",
+      "summary": "Passive られる = something is done to the subject. Causative させる = the subject makes or lets someone do something.",
+      "ex_a_ruby": "[先生|せんせい]に[叱|しか]られた。",
+      "ex_a_en": "I was scolded by the teacher.",
+      "ex_b_ruby": "[母|はは]は[子供|こども]に[野菜|やさい]を[食|た]べさせた。",
+      "ex_b_en": "Mother made the child eat vegetables."
+    },
+    {
+      "other_slug": null,
+      "label": "Agent に vs によって (recognition)",
+      "summary": "に marks the person who acts on you in everyday passive. によって often marks the creator of a work in written Japanese — recognize it; prefer に at N4 for people affecting you.",
+      "ex_a_ruby": "[先生|せんせい]に[褒|ほ]められた。",
+      "ex_a_en": "I was praised by the teacher. (everyday に)",
+      "ex_b_ruby": "この[本|ほん]は[夏目漱石|なつめそうせき]によって[書|か]かれた。",
+      "ex_b_en": "This book was written by Natsume Sōseki. (written-style によって)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[先生|せんせい]に[褒|ほ]められました。",
+      "english": "I was praised by the teacher.",
+      "note": "direct passive · polite past"
+    },
+    {
+      "ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
+      "english": "My little brother ate my cake (on me).",
+      "note": "suffering passive · object with を"
+    },
+    {
+      "ruby": "[雨|あめ]に[降|ふ]られて、[試合|しあい]が[中止|ちゅうし]になった。",
+      "english": "We got rained on, and the match was cancelled.",
+      "note": "intransitive suffering passive"
+    },
+    {
+      "ruby": "[電車|でんしゃ]で[財布|さいふ]を[盗|ぬす]まれた。",
+      "english": "I had my wallet stolen on the train.",
+      "note": "う-verb · 盗む → 盗まれる"
+    },
+    {
+      "ruby": "[犬|いぬ]に[噛|か]まれた。",
+      "english": "I was bitten by a dog.",
+      "note": "う-verb · 噛む → 噛まれる"
+    },
+    {
+      "ruby": "[会議|かいぎ]で[名前|なまえ]を[呼|よ]ばれます。",
+      "english": "Your name will be called at the meeting.",
+      "note": "う-verb · 呼ぶ → 呼ばれる"
+    },
+    {
+      "ruby": "[友|とも]だちに[嘘|うそ]を[言|い]われた。",
+      "english": "I was lied to by a friend.",
+      "note": "言う → 言われる (う → わ)"
+    },
+    {
+      "ruby": "[昨日|きのう]、[部長|ぶちょう]に[注意|ちゅうい]された。",
+      "english": "Yesterday I was cautioned by the section chief.",
+      "note": "する → される"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "どうしたんですか。[元気|げんき]がありませんね。",
+      "english": "What's wrong? You look down."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[昨日|きのう]、[先生|せんせい]に[叱|しか]られました。",
+      "english": "I was scolded by the teacher yesterday."
+    },
+    {
+      "speaker": "A",
+      "ruby": "え、どうしてですか。",
+      "english": "Oh no — why?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[宿題|しゅくだい]を[忘|わす]れて、[名前|なまえ]を[呼|よ]ばれました。",
+      "english": "I forgot my homework, and my name was called."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[先生|せんせい]に（　）。 (I was praised by the teacher · polite past)",
+      "options": [
+        "褒めました",
+        "褒められました",
+        "褒めさせました"
+      ],
+      "answer_idx": 1,
+      "why": "Passive of 褒める is 褒められる → polite past 褒められました. 褒めました is active; 褒めさせました is causative."
+    },
+    {
+      "prompt": "[書|か]く → passive dictionary form:",
+      "options": [
+        "書かられる",
+        "書かれる",
+        "書ける"
+      ],
+      "answer_idx": 1,
+      "why": "う-verb: a-stem + れる → 書かれる. ×書かられる is a formation error; 書ける is potential."
+    },
+    {
+      "prompt": "[言|い]う → passive:",
+      "options": [
+        "言あれる",
+        "言われる",
+        "言える"
+      ],
+      "answer_idx": 1,
+      "why": "う → わ + れる: 言われる. ×言あれる is wrong; 言える is potential."
+    },
+    {
+      "prompt": "[弟|おとうと]にケーキを（　）。 (suffering passive · had my cake eaten)",
+      "options": [
+        "食べさせた",
+        "食べた",
+        "食べられた"
+      ],
+      "answer_idx": 2,
+      "why": "Suffering passive keeps を on the thing affected: 食べられた. 食べさせた is causative; 食べた is active."
+    },
+    {
+      "prompt": "Fix: [食|た]べれる (on a passive card meaning \"was eaten / be eaten\")",
+      "options": [
+        "食べらる",
+        "食べられる",
+        "食べさせる"
+      ],
+      "answer_idx": 1,
+      "why": "食べれる is a casual potential (ら抜き), not the passive. Use 食べられる for passive."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-nonpast",
+      "jidoushi-tadoushi",
+      "potential"
+    ],
+    "next": [
+      "causative"
+    ]
+  },
+  "lesson_version": 1
+}

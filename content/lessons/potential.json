@@ -137,6 +137,15 @@
       "ex_a_en": "I can make sushi. (usual)",
       "ex_b_ruby": "[寿司|すし]を[作|つく]れます。",
       "ex_b_en": "I can make sushi. (also fine)"
+    },
+    {
+      "other_slug": "passive",
+      "label": "Potential vs passive (同じ られる)",
+      "summary": "For る-verbs, られる can be potential (\"can\") or passive (\"be …ed\"). Potential often marks the thing you can do with が; passive uses a に-agent and means something happens to the subject.",
+      "ex_a_ruby": "[刺身|さしみ]が[食|た]べられる。",
+      "ex_a_en": "I can eat sashimi. (potential)",
+      "ex_b_ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
+      "ex_b_en": "My little brother ate my cake (on me). (passive)"
     }
   ],
   "examples": [
@@ -281,7 +290,8 @@
       "plain-nonpast"
     ],
     "next": [
-      "you-ni-naru"
+      "you-ni-naru",
+      "passive"
     ]
   },
   "lesson_version": 2

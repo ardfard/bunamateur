@@ -848,6 +848,14 @@ pub fn match_pattern_against_analysis(
         return match_koto_ga_aru_sometimes(tokens, plain_text);
     }
 
+    // Unit 18 part 1: host-anchored passive / causative (before potential so gate keys win).
+    if PASSIVE_PATTERNS.contains(&cleaned) {
+        return match_passive(tokens, plain_text);
+    }
+    if CAUSATIVE_PATTERNS.contains(&cleaned) {
+        return match_causative(tokens, plain_text);
+    }
+
     // Unit 11 そう: one classifier on the token before そう routes each pattern to its slug —
     // appearance (降りそう / 元気そう) vs hearsay (降るそうです), never standalone そう.
     // Keep SOU_HEARSAY_PATTERNS for backward-compat tests that still pass "そうです" etc.
@@ -2642,6 +2650,12 @@ const NO_YOU_NA_PATTERNS: &[&str] = &["〈no-you-na〉"];
 
 /// Seed `match_patterns` for Unit 17 part 2 〜ことがある (occasional occurrence — dictionary / ない form).
 const KOTO_GA_ARU_SOMETIMES_PATTERNS: &[&str] = &["〈koto-ga-aru-sometimes〉"];
+
+/// Seed `match_patterns` for Unit 18 part 1 passive 〜(ら)れる.
+const PASSIVE_PATTERNS: &[&str] = &["〈passive〉"];
+
+/// Seed `match_patterns` for Unit 18 part 1 causative 〜(さ)せる.
+const CAUSATIVE_PATTERNS: &[&str] = &["〈causative〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -11047,6 +11061,456 @@ fn is_agent_noun(tok: &AnalyzedToken) -> bool {
         }
         _ => false,
     }
+}
+
+/// Lexical ichidan verbs ending in せる that are not productive causatives.
+const LEXICAL_SERU_ICHIDAN: &[&str] = &[
+    "知らせる",
+    "しらせる",
+    "合わせる",
+    "あわせる",
+    "済ませる",
+    "すませる",
+    "任せる",
+    "まかせる",
+    "見せる",
+    "みせる",
+    "着せる",
+    "きせる",
+    "乗せる",
+    "のせる",
+    "混ぜる",
+    "まぜる",
+    "寄せる",
+    "よせる",
+];
+
+fn gloss_is_passive(label: &str) -> bool {
+    label == "passive"
+        || label.starts_with("passive-")
+        || label.starts_with("passive/")
+        || label == "potential/passive"
+        || label.starts_with("potential/passive")
+}
+
+fn gloss_is_unambiguous_passive(label: &str) -> bool {
+    label == "passive" || label.starts_with("passive-")
+}
+
+fn gloss_is_causative(label: &str) -> bool {
+    label == "causative" || label.starts_with("causative-")
+}
+
+fn surface_looks_like_causative_passive(surface: &str) -> bool {
+    // Full causative-passive 〜させられる, or short godan causative-passive (飲まされる).
+    // Plain する→される / suru-noun+される (注意された) must NOT match.
+    if surface.contains("させられ") {
+        return true;
+    }
+    // Short causative-passive: godan a-stem kana + され…
+    for stem in [
+        "まされ",
+        "かされ",
+        "がされ",
+        "ばされ",
+        "わされ",
+        "なされ",
+        "たされ",
+        "らされ",
+    ] {
+        if let Some(idx) = surface.find(stem) {
+            let before = &surface[..idx];
+            if before
+                .chars()
+                .last()
+                .is_some_and(|c| is_kanji(c) || is_kana(c))
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn clause_has_ni_agent(tokens: &[AnalyzedToken], verb_idx: usize) -> bool {
+    let clause_start = tokens[..verb_idx]
+        .iter()
+        .rposition(|t| t.pos == "punctuation")
+        .map_or(0, |p| p + 1);
+    (clause_start + 1..verb_idx).any(|j| {
+        if tokens[j].surface != "に" {
+            return false;
+        }
+        let prev = &tokens[j - 1];
+        // Broader than potential's is_agent_noun: weather/animals count for suffering passive.
+        is_agent_noun(prev)
+            || matches!(
+                prev.surface.as_str(),
+                "雨" | "風"
+                    | "雪"
+                    | "犬"
+                    | "猫"
+                    | "虫"
+                    | "部下"
+                    | "ぶか"
+                    | "部長"
+                    | "ぶちょう"
+                    | "泥棒"
+                    | "どろぼう"
+                    | "誰"
+                    | "だれ"
+            )
+            || matches!(prev.pos.as_str(), "noun" | "pronoun")
+    })
+}
+
+fn clause_has_wo_before(tokens: &[AnalyzedToken], verb_idx: usize) -> bool {
+    let clause_start = tokens[..verb_idx]
+        .iter()
+        .rposition(|t| t.pos == "punctuation")
+        .map_or(0, |p| p + 1);
+    tokens[clause_start..verb_idx]
+        .iter()
+        .any(|t| t.surface == "を")
+}
+
+fn clause_has_ga_objectish(tokens: &[AnalyzedToken], verb_idx: usize) -> bool {
+    let clause_start = tokens[..verb_idx]
+        .iter()
+        .rposition(|t| t.pos == "punctuation")
+        .map_or(0, |p| p + 1);
+    (clause_start + 1..verb_idx).any(|j| {
+        tokens[j].surface == "が"
+            && matches!(tokens[j - 1].pos.as_str(), "noun" | "pronoun")
+            && !is_agent_noun(&tokens[j - 1])
+    })
+}
+
+/// Short causative-passive often tokenizes as stem + a-row kana + される
+/// (飲|ま|される). That is Unit 18 part 2 — not bare passive.
+fn shattered_short_causative_passive(tokens: &[AnalyzedToken], idx: usize) -> bool {
+    let tok = &tokens[idx];
+    let is_sareru = matches!(
+        tok.surface.as_str(),
+        "される" | "された" | "されて" | "されます" | "されました" | "されない"
+    ) || (tok.lemma == "する" && tok.surface.starts_with("され"));
+    if !is_sareru || idx == 0 {
+        return false;
+    }
+    let prev = &tokens[idx - 1];
+    let a_stem = matches!(
+        prev.surface.as_str(),
+        "あ" | "か"
+            | "が"
+            | "さ"
+            | "ざ"
+            | "た"
+            | "だ"
+            | "な"
+            | "は"
+            | "ば"
+            | "ぱ"
+            | "ま"
+            | "や"
+            | "ら"
+            | "わ"
+    );
+    if !a_stem {
+        // Also: single token surfaces like 飲まされる already handled elsewhere.
+        return surface_looks_like_causative_passive(&format!("{}{}", prev.surface, tok.surface));
+    }
+    true
+}
+
+fn is_lexical_seru_lemma(lemma: &str, surface: &str) -> bool {
+    LEXICAL_SERU_ICHIDAN.contains(&lemma)
+        || LEXICAL_SERU_ICHIDAN.contains(&surface)
+        || matches!(
+            lemma,
+            "知らせる"
+                | "合わせる"
+                | "済ませる"
+                | "任せる"
+                | "見せる"
+                | "着せる"
+                | "乗せる"
+                | "混ぜる"
+                | "寄せる"
+        )
+}
+
+/// Host-anchored passive 〜(ら)れる (`〈passive〉`).
+/// Hits direct / suffering passives with verb-host deinflection labels.
+/// Misses: clear potential without に-agent (刺身が食べられる), lexical れる verbs,
+/// causative-passive (食べさせられる / 飲まされる), honorific-only uses left for later units.
+fn match_passive(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    let _ = plain_text;
+    for (idx, tok) in tokens.iter().enumerate() {
+        if tok.pos != "verb" && tok.pos != "auxiliary" {
+            // Some passives surface as verb; shattered forms may be auxiliary — still check gloss.
+        }
+        let Some(label) = tok
+            .glosses
+            .iter()
+            .find_map(|g| g.strip_prefix('(').and_then(|r| r.strip_suffix(')')))
+        else {
+            continue;
+        };
+        if !gloss_is_passive(label) {
+            continue;
+        }
+        if surface_looks_like_causative_passive(&tok.surface)
+            || surface_looks_like_causative_passive(&tok.lemma)
+            || shattered_short_causative_passive(tokens, idx)
+        {
+            continue;
+        }
+        // Lexical れる verbs (晴れる / 忘れる / …): never tag as productive passive.
+        if LEXICAL_RERU_ICHIDAN.contains(&tok.lemma.as_str())
+            || matches!(
+                tok.lemma.as_str(),
+                "晴れる" | "忘れる" | "生まれる" | "疲れる" | "入れる" | "離れる"
+            )
+        {
+            continue;
+        }
+        // 知られる is often lexicalized "be known / famous"; only tag with a に-agent.
+        // Analyzer lemma is 知る + (passive), not lemma 知られる.
+        if (tok.lemma == "知る" || tok.lemma == "知られる" || tok.surface.starts_with("知ら"))
+            && gloss_is_passive(label)
+            && !clause_has_ni_agent(tokens, idx)
+        {
+            continue;
+        }
+        let ambiguous = label.starts_with("potential/passive");
+        if ambiguous {
+            let has_agent = clause_has_ni_agent(tokens, idx);
+            let suffering_wo = clause_has_wo_before(tokens, idx);
+            // Clear potential: Nが + られる and no に-agent (刺身が食べられる).
+            if !has_agent && !suffering_wo && clause_has_ga_objectish(tokens, idx) {
+                continue;
+            }
+            if !has_agent && !suffering_wo {
+                continue;
+            }
+        } else if !gloss_is_unambiguous_passive(label) && !gloss_is_passive(label) {
+            continue;
+        }
+        return Some("〈passive〉".into());
+    }
+    // Surface fallback for common godan passives the analyzer may miss as potential.
+    match_passive_surface_fallback(tokens, plain_text)
+}
+
+fn match_passive_surface_fallback(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    // Host-anchored: require a verb-like span ending in passive endings, with に-agent or を.
+    const TAILS: &[&str] = &[
+        "られました",
+        "られません",
+        "られます",
+        "られた",
+        "られて",
+        "られない",
+        "られる",
+        "れました",
+        "れません",
+        "れます",
+        "れた",
+        "れて",
+        "れない",
+        "れる",
+    ];
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let Some(tail) = TAILS.iter().find(|t| rest.starts_with(**t)) else {
+            continue;
+        };
+        let before = &plain_text[..i];
+        if before.is_empty() {
+            continue;
+        }
+        // Skip lexical look-alikes by checking preceding stem char sequences.
+        let stem_ok = !["晴れ", "忘れ", "生まれ", "疲れ", "入れ", "離れ", "知れ"]
+            .iter()
+            .any(|s| before.ends_with(s));
+        if !stem_ok {
+            continue;
+        }
+        // Causative-passive: …させられ… / short …まされ… (not plain する→され).
+        if before.ends_with("させ")
+            || surface_looks_like_causative_passive(&format!("{before}{tail}"))
+        {
+            continue;
+        }
+        // Find token index near this byte offset for clause checks.
+        let mut pos = 0usize;
+        let mut verb_idx = None;
+        for (ti, tok) in tokens.iter().enumerate() {
+            let start = pos;
+            pos += tok.surface.len();
+            if start <= i && i < pos {
+                verb_idx = Some(ti);
+                break;
+            }
+        }
+        let Some(vidx) = verb_idx else {
+            continue;
+        };
+        let ambiguous_rareru = tail.starts_with("られ");
+        if ambiguous_rareru {
+            if !clause_has_ni_agent(tokens, vidx) && !clause_has_wo_before(tokens, vidx) {
+                continue;
+            }
+            if !clause_has_ni_agent(tokens, vidx)
+                && clause_has_ga_objectish(tokens, vidx)
+                && !clause_has_wo_before(tokens, vidx)
+            {
+                continue;
+            }
+        } else {
+            // Godan-style …れる: still require some passive cue (に / を) to avoid 売れる etc.
+            if !clause_has_ni_agent(tokens, vidx) && !clause_has_wo_before(tokens, vidx) {
+                continue;
+            }
+        }
+        return Some("〈passive〉".into());
+    }
+    None
+}
+
+/// Host-anchored causative 〜(さ)せる (`〈causative〉`).
+/// Misses: lexical せる verbs, させてください (part 2), causative-passive させられる.
+fn match_causative(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    // Reject request form early (part 2).
+    if plain_text.contains("させてください") || plain_text.contains("させて下さい") {
+        return None;
+    }
+    for (idx, tok) in tokens.iter().enumerate() {
+        let Some(label) = tok
+            .glosses
+            .iter()
+            .find_map(|g| g.strip_prefix('(').and_then(|r| r.strip_suffix(')')))
+        else {
+            continue;
+        };
+        if !gloss_is_causative(label) {
+            continue;
+        }
+        if surface_looks_like_causative_passive(&tok.surface)
+            || surface_looks_like_causative_passive(&tok.lemma)
+        {
+            continue;
+        }
+        if is_lexical_seru_lemma(&tok.lemma, &tok.surface) {
+            continue;
+        }
+        // 見せる / 着せる etc. may gloss oddly — surface check.
+        if [
+            "見せ",
+            "着せ",
+            "乗せ",
+            "知らせ",
+            "合わせ",
+            "済ませ",
+            "任せ",
+            "混ぜ",
+            "寄せ",
+        ]
+        .iter()
+        .any(|s| tok.surface.starts_with(s) || tok.lemma.starts_with(s))
+        {
+            continue;
+        }
+        let _ = idx;
+        return Some("〈causative〉".into());
+    }
+    match_causative_surface_fallback(plain_text)
+}
+
+fn match_causative_surface_fallback(plain_text: &str) -> Option<String> {
+    if plain_text.contains("させてください") || plain_text.contains("させて下さい") {
+        return None;
+    }
+    const TAILS: &[&str] = &[
+        "させました",
+        "させません",
+        "させます",
+        "させた",
+        "させて",
+        "させない",
+        "させる",
+        "せました",
+        "せません",
+        "せます",
+        "せた",
+        "せて",
+        "せない",
+        "せる",
+    ];
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let Some(tail) = TAILS.iter().find(|t| rest.starts_with(**t)) else {
+            continue;
+        };
+        let before = &plain_text[..i];
+        if before.is_empty() {
+            continue;
+        }
+        if before.ends_with("させ") && tail.starts_with('れ') {
+            continue; // causative-passive
+        }
+        // Lexical stems
+        if [
+            "知ら", "合わ", "済ま", "任せ", "見せ", "着せ", "乗せ", "混ぜ", "寄せ",
+        ]
+        .iter()
+        .any(|s| before.ends_with(s) || format!("{before}{tail}").starts_with(s))
+        {
+            // 任せ is full stem for 任せる — before may be 任 and tail せる
+            continue;
+        }
+        if plain_text[i..].contains("させられ") {
+            continue;
+        }
+        // Require productive causative cue: ichidan …させ, godan a-stem + せ,
+        // or suru させ. Reject bare lexical …せる when stem is in list.
+        let productive = before.ends_with('さ')
+            || before.ends_with("させ")
+            || [
+                "食べさ",
+                "見さ",
+                "書か",
+                "読ま",
+                "遊ば",
+                "泣か",
+                "言わ",
+                "飲ま",
+                "掃除さ",
+                "報告さ",
+                "来さ",
+                "こさ",
+            ]
+            .iter()
+            .any(|s| before.ends_with(s))
+            || (before.chars().last().is_some_and(|c| {
+                matches!(
+                    c,
+                    'か' | 'が' | 'さ' | 'た' | 'な' | 'ま' | 'ば' | 'わ' | 'ら'
+                )
+            }) && (tail.starts_with('せ') || tail.starts_with("させ")));
+        if !productive {
+            continue;
+        }
+        // 任せる: before 任 + せる — 任 ends with 任 not a-row kana alone in productive list
+        if before.ends_with('任') || before.ends_with("任せ") {
+            continue;
+        }
+        if surface_looks_like_causative_passive(&format!("{before}{tail}")) {
+            continue;
+        }
+        return Some("〈causative〉".into());
+    }
+    None
 }
 
 /// Potential verbs: godan e-row (話せる / 読めない), ichidan / 来る られる, and
@@ -26638,5 +27102,130 @@ mod tests {
             "yasui-nikui",
             "安かったんですが、ちょっと重くてあまり歩きませんでした。",
         );
+    }
+
+    #[test]
+    fn unit18_part1_passive_causative_reader_matchers_and_traps() {
+        let wk = WkSubjectLookup::default();
+        let slug_hits = |slug: &str, text: &str| unit11_slug_hits(&wk, slug, text);
+        let hit = |slug: &str, text: &str| {
+            assert!(
+                slug_hits(slug, text).is_some(),
+                "expected `{slug}` to tag `{text}` (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma, &t.glosses))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let miss = |slug: &str, text: &str| {
+            let got = slug_hits(slug, text);
+            assert!(
+                got.is_none(),
+                "expected `{slug}` NOT to tag `{text}`, matched {got:?} (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma, &t.glosses))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_hit = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                match_pattern_against_analysis(pat, text, &analysis).is_some(),
+                "expected `{pat}` to match `{text}` (tokens: {:?})",
+                analysis
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma, &t.glosses))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_miss = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            let got = match_pattern_against_analysis(pat, text, &analysis);
+            assert!(
+                got.is_none(),
+                "expected `{pat}` NOT to match `{text}`, got {got:?} (tokens: {:?})",
+                analysis
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma, &t.glosses))
+                    .collect::<Vec<_>>()
+            );
+        };
+
+        assert_eq!(PASSIVE_PATTERNS, &["〈passive〉"]);
+        assert_eq!(CAUSATIVE_PATTERNS, &["〈causative〉"]);
+
+        // --- passive hits (bare + 🙂 / 🌸) ---
+        for text in [
+            "先生に褒められました。",
+            "弟にケーキを食べられた。",
+            "雨に降られて、試合が中止になった。",
+            "財布を盗まれた。",
+            "犬に噛まれた。",
+            "名前を呼ばれる。",
+            "🙂先生に叱られた",
+            "🌸先生に褒められました。",
+            "😀弟にケーキを食べられた。",
+        ] {
+            hit("passive", text);
+            gate_hit("〈passive〉", text);
+        }
+
+        // --- passive misses ---
+        // Documented rule: ambiguous られる without に-agent / suffering を is potential, not passive.
+        for text in [
+            "刺身が食べられる。",
+            "晴れる。",
+            "忘れる。",
+            "生まれる。",
+            "疲れる。",
+            "入れる。",
+            "離れる。",
+            "知られる。", // lexicalized without に-agent
+            "飲まされる。",
+            "食べさせられる。",
+            "🌸刺身が食べられる。",
+            "😀食べさせられた。",
+        ] {
+            miss("passive", text);
+            gate_miss("〈passive〉", text);
+        }
+
+        // --- causative hits ---
+        for text in [
+            "子どもに野菜を食べさせた。",
+            "学生に作文を書かせます。",
+            "子どもを公園で遊ばせた。",
+            "妹を泣かせた。",
+            "🙂部下に報告させる",
+            "🌸子どもに野菜を食べさせた。",
+            "😀学生に作文を書かせます。",
+        ] {
+            hit("causative", text);
+            gate_hit("〈causative〉", text);
+        }
+
+        // --- causative misses ---
+        for text in [
+            "知らせる。",
+            "合わせる。",
+            "済ませる。",
+            "任せる。",
+            "見せる。",
+            "着せる。",
+            "乗せる。",
+            "食べさせてください。",
+            "食べさせられた。",
+            "🌸知らせる。",
+            "😀食べさせてください。",
+        ] {
+            miss("causative", text);
+            gate_miss("〈causative〉", text);
+        }
     }
 }

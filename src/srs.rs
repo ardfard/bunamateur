@@ -21,6 +21,8 @@ use unit17::{
     is_unit17_structural_error, try_unit17_emoji_exact_correct, try_unit17_kata_hou_kata_correct,
     try_unit17_koto_mo_correct, try_unit17_near_miss,
 };
+mod unit18;
+use unit18::{is_unit18_structural_error, try_unit18_emoji_exact_correct, try_unit18_near_miss};
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
 pub const MAX_NEAR_MISS_RETRIES: u32 = 2;
@@ -4193,6 +4195,12 @@ pub fn grade_answer(
     if is_unit17_structural_error(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before) {
         return GradeOutcome::Incorrect;
     }
+    if let Some(matched) = try_unit18_emoji_exact_correct(&norm_in, &targets, grammar_slug) {
+        return GradeOutcome::Correct { matched };
+    }
+    if is_unit18_structural_error(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before) {
+        return GradeOutcome::Incorrect;
+    }
 
     // 0a. Unit 11 near-misses (potential ら抜き / ことができる, そう hearsay, てみる kanji, し register).
     // Exact host-checked transforms of a target, so they cannot overlap the structural checks below.
@@ -4238,6 +4246,13 @@ pub fn grade_answer(
     // 0a7. Unit 17 part 1 near-misses (tame-ni / you-ni-purpose / you-ni-suru / contrast-tame-youni).
     if let Some((hint, category)) =
         try_unit17_near_miss(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before)
+    {
+        return GradeOutcome::AlmostRight { hint, category };
+    }
+
+    // 0a8. Unit 18 part 1 near-misses (passive / causative register + short causative).
+    if let Some((hint, category)) =
+        try_unit18_near_miss(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before)
     {
         return GradeOutcome::AlmostRight { hint, category };
     }
@@ -4594,7 +4609,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 978);
+        assert_eq!(known_incorrect_pairs().len(), 1038);
     }
 
     #[test]
@@ -14922,7 +14937,7 @@ mod tests {
         // Every one of the 108 Unit 16 Part 2 known_incorrect pairs must match a seed card
         // and grade hard Incorrect both bare and 🌸-prefixed!
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 978);
+        assert_eq!(pairs.len(), 1038);
         for (wrong, correct) in &pairs[701..809] {
             let (slug, s) = cards
                 .iter()
@@ -15198,7 +15213,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 978);
+        assert_eq!(pairs.len(), 1038);
         for (wrong, correct) in &pairs[809..857] {
             let (slug, s) = cards
                 .iter()
@@ -15590,7 +15605,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 978);
+        assert_eq!(pairs.len(), 1038);
         for (wrong, correct) in &pairs[857..978] {
             let (slug, s) = cards
                 .iter()
@@ -15619,6 +15634,302 @@ mod tests {
                     GradeOutcome::Incorrect,
                     "{slug}/{correct}: {input} must grade Incorrect"
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn unit18_part1_end_to_end_grading() {
+        let all_grammar = crate::seed_data_extra::all_seed_grammar();
+        for slug in ["passive", "causative"] {
+            let g = all_grammar
+                .iter()
+                .find(|g| g.slug == slug)
+                .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                let alts: Vec<String> = s.alt_answers.iter().map(|a| (*a).to_string()).collect();
+                for prefix in ["", "😀", "🌸"] {
+                    let ans_in = format!("{prefix}{}", s.answer);
+                    assert!(
+                        matches!(
+                            grade_answer(
+                                &ans_in,
+                                s.answer,
+                                &alts,
+                                s.hint,
+                                slug,
+                                s.jp_after,
+                                s.jp_before
+                            ),
+                            GradeOutcome::Correct { .. }
+                        ),
+                        "{slug}: {ans_in} should be Correct"
+                    );
+                    for alt in &alts {
+                        let alt_in = format!("{prefix}{alt}");
+                        assert!(
+                            matches!(
+                                grade_answer(
+                                    &alt_in,
+                                    s.answer,
+                                    &alts,
+                                    s.hint,
+                                    slug,
+                                    s.jp_after,
+                                    s.jp_before
+                                ),
+                                GradeOutcome::Correct { .. }
+                            ),
+                            "{slug}: {alt_in} should be Correct"
+                        );
+                    }
+                }
+            }
+        }
+
+        for prefix in ["", "😀", "🌸"] {
+            // Passive formation hard-fails on seed cards
+            for bad in ["食べらた", "たべらた", "食べれた", "たべれた"] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "passive",
+                        "食べられた",
+                        "ケーキ",
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect,
+                    "passive {bad} must be Incorrect"
+                );
+            }
+            for bad in ["褒めらました", "ほめらました"] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "passive",
+                        "褒められました",
+                        "先生",
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            for bad in ["降らられて", "ふらられて"] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "passive",
+                        "降られて",
+                        "雨",
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            for bad in ["盗まらた", "ぬすまらた"] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "passive",
+                        "盗まれた",
+                        "財布",
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            for bad in ["噛まらた", "かまらた"] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "passive",
+                        "噛まれた",
+                        "犬",
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            for bad in ["呼ばらます", "よばらます"] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "passive",
+                        "呼ばれます",
+                        "名前",
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+
+            // Causative formation hard-fails
+            for bad in ["食べらせた", "たべらせた"] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "causative",
+                        "食べさせた",
+                        "野菜",
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            for bad in ["書きさせます", "かきさせます"] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "causative",
+                        "書かせます",
+                        "作文",
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            for bad in ["遊ばさせた", "あそばさせた"] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "causative",
+                        "遊ばせた",
+                        "公園",
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            for bad in ["泣かさせた", "なかさせた"] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "causative",
+                        "泣かせた",
+                        "妹",
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            for bad in ["報告しさせる", "ほうこくしさせる"] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "causative",
+                        "報告させる",
+                        "部下",
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+            for bad in ["掃除しさせた", "そうじしさせた"] {
+                assert_eq!(
+                    grade_seed_card_matching(
+                        "causative",
+                        "掃除させた",
+                        "部屋",
+                        &format!("{prefix}{bad}")
+                    ),
+                    GradeOutcome::Incorrect
+                );
+            }
+
+            // Register near-miss on seed hosts
+            match grade_seed_card_matching(
+                "passive",
+                "褒められました",
+                "先生",
+                &format!("{prefix}褒められた"),
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+                other => panic!("expected AlmostRight[register] for 褒められた, got {other:?}"),
+            }
+            match grade_seed_card_matching(
+                "causative",
+                "食べさせた",
+                "野菜",
+                &format!("{prefix}食べさせました"),
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+                other => panic!("expected AlmostRight[register] for 食べさせました, got {other:?}"),
+            }
+
+            // Short causative → AlmostRight[register], not Incorrect
+            match grade_answer(
+                &format!("{prefix}書かします"),
+                "書かせます",
+                &["かかせます".into()],
+                "(verb in blank) polite · (makes students write essays)",
+                "causative",
+                "。",
+                "[先生|せんせい]は[学生|がくせい]に[作文|さくぶん]を",
+            ) {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(category, "register");
+                    assert!(
+                        hint.contains("short colloquial causative"),
+                        "unexpected hint: {hint}"
+                    );
+                }
+                other => {
+                    panic!("expected AlmostRight[register] for short causative, got {other:?}")
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_unit18_part1_known_incorrect_pairs_hard_fail_on_seed_cards() {
+        let all_grammar = crate::seed_data_extra::all_seed_grammar();
+        let unit18_slugs = ["passive", "causative"];
+        let mut cards = Vec::new();
+        for slug in unit18_slugs {
+            let Some(g) = all_grammar.iter().find(|g| g.slug == slug) else {
+                // Seeds may land in a parallel change; skip rather than hard-fail the suite.
+                return;
+            };
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                cards.push((slug, s));
+            }
+        }
+        let pairs = known_incorrect_pairs();
+        assert_eq!(pairs.len(), 1038);
+        for (wrong, correct) in &pairs[978..1038] {
+            // Prefer a seed card whose answer/alt matches `correct`.
+            // Pedagogical dict-form corrects (書かれる, 食べさせる, …) may not be on seeds —
+            // fall back to a synthetic target so known_incorrect still hard-fails.
+            if let Some((slug, s)) = cards.iter().find(|(_, s)| {
+                normalize_jp(s.answer) == *correct
+                    || s.alt_answers.iter().any(|a| normalize_jp(a) == *correct)
+            }) {
+                let alts: Vec<String> = s.alt_answers.iter().map(|a| (*a).to_string()).collect();
+                for prefix in ["", "😀", "🌸"] {
+                    let input = format!("{prefix}{wrong}");
+                    assert_eq!(
+                        grade_answer(
+                            &input,
+                            s.answer,
+                            &alts,
+                            s.hint,
+                            slug,
+                            s.jp_after,
+                            s.jp_before
+                        ),
+                        GradeOutcome::Incorrect,
+                        "{slug}/{correct}: {input} must grade Incorrect"
+                    );
+                }
+            } else {
+                // Dict-form pedagogical pairs (書かれる, 食べさせる, …) are not on seed
+                // cards. known_incorrect matches on targets only (slug-agnostic).
+                let slug = if correct.contains("させ")
+                    || (correct.ends_with("せる") && !correct.ends_with("れる"))
+                    || correct.ends_with("せた")
+                    || correct.ends_with("せます")
+                {
+                    "causative"
+                } else {
+                    "passive"
+                };
+                for prefix in ["", "😀", "🌸"] {
+                    let input = format!("{prefix}{wrong}");
+                    assert_eq!(
+                        grade_answer(&input, correct, &[], "", slug, "。", ""),
+                        GradeOutcome::Incorrect,
+                        "synthetic {slug}/{correct}: {input} must grade Incorrect"
+                    );
+                }
             }
         }
     }

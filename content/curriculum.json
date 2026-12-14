@@ -2269,10 +2269,10 @@
             "plain-nonpast",
             "jidoushi-tadoushi"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 153
         },
         {
@@ -2282,10 +2282,10 @@
           "prerequisites": [
             "plain-nonpast"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 154
         },
         {
@@ -3262,7 +3262,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 177,
+    "seed_slug_count": 179,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3278,6 +3278,7 @@
       "bakari",
       "beki-da",
       "casual-speech",
+      "causative",
       "contrast-certainty",
       "contrast-conditionals",
       "contrast-evidential",
@@ -3371,6 +3372,7 @@
       "noun-modifier",
       "numbers-counters",
       "okage-de",
+      "passive",
       "plain-nonpast",
       "plain-past",
       "position-nouns",

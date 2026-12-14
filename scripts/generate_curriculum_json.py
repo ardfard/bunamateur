@@ -179,8 +179,8 @@ UNITS: list[dict] = [
     ["koto-ga-aru-sometimes", "〜ことがある (sometimes)", "There are times when", "ta-koto-ga-aru", "keep:N3→N4"],
   ], "contrasts": ["contrast-tame-youni: ために vs ように", "contrast-made-madeni: まで vs までに"], "dojo": "", "reading": "A study-tips column" },
   { "n": 18, "level": "N4", "title": "Voice and politeness", "goal": "Passive, causative and the basics of keigo.", "points": [
-    ["passive", "Passive 〜られる", "Direct passive and the suffering passive", "plain-nonpast,jidoushi-tadoushi", "new"],
-    ["causative", "Causative 〜させる", "Make or let someone do", "plain-nonpast", "new"],
+    ["passive", "Passive 〜られる", "Direct passive and the suffering passive", "plain-nonpast,jidoushi-tadoushi", "keep"],
+    ["causative", "Causative 〜させる", "Make or let someone do", "plain-nonpast", "keep"],
     ["causative-passive", "Causative-passive 〜させられる", "Being made to do", "causative,passive", "new"],
     ["sasete-kudasai", "〜させてください", "Let me do", "causative,te-kudasai", "new"],
     ["meireikei", "Imperative and 〜な", "Commands, signs, sports", "plain-nonpast", "new"],
