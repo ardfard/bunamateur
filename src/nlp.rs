@@ -10017,77 +10017,249 @@ fn unit17_clause_after_last_boundary(before: &str) -> &str {
     &before[cut..]
 }
 
-/// True when the stretch between `から` and `までに` closes its own clause, so the
-/// `から` is not a pure time-span partner of `までに`.
-///
-/// Strip calendar nouns `しあさって` / `あさって` first so their internal `て` is not
-/// treated as a te-form boundary; then look for clause markers `て` / `ので` / `けど` /
-/// `が` / `を`. Verb te-forms like `始めて` still match via `て` after that strip.
-fn unit17_kara_to_madeni_stretch_closes_clause(between: &str) -> bool {
-    let stripped = between.replace("しあさって", "").replace("あさって", "");
-    stripped.contains("ので")
-        || stripped.contains("けど")
-        || stripped.contains('が')
-        || stripped.contains('を')
-        || stripped.contains('て')
+/// Calendar / clock atoms for a pure `から…までに` time span (kanji + kana).
+/// Event nouns (`テスト` / `旅行` / `試験` / …) are intentionally excluded — those
+/// make the stretch a reason/plan clause, not a continuous study window.
+const UNIT17_KARA_MADENI_PURE_TIME_ATOMS: &[&str] = &[
+    // Longer first so greedy strip prefers しあさって over あさって, じゅういちじ over いちじ, …
+    "じゅういちがつ",
+    "じゅうにがつ",
+    "げつようび",
+    "かようび",
+    "すいようび",
+    "もくようび",
+    "きんようび",
+    "どようび",
+    "にちようび",
+    "じゅういちじ",
+    "じゅうにじ",
+    "しあさって",
+    "こんしゅう",
+    "らいしゅう",
+    "せんしゅう",
+    "しゅうまつ",
+    "いちがつ",
+    "にがつ",
+    "さんがつ",
+    "よんがつ",
+    "ごがつ",
+    "ろくがつ",
+    "しちがつ",
+    "はちがつ",
+    "くがつ",
+    "じゅうがつ",
+    "こんげつ",
+    "らいげつ",
+    "せんげつ",
+    "らいねん",
+    "ゆうがた",
+    "あさって",
+    "じゅうじ",
+    "ごぜん",
+    "ことし",
+    "きょう",
+    "あした",
+    "きのう",
+    "こんや",
+    "いちじ",
+    "さんじ",
+    "ろくじ",
+    "しちじ",
+    "ななじ",
+    "はちじ",
+    "ごご",
+    "ごじ",
+    "くじ",
+    "よじ",
+    "にじ",
+    "あす",
+    "けさ",
+    "よる",
+    "あさ",
+    "ひる",
+    "月曜日",
+    "火曜日",
+    "水曜日",
+    "木曜日",
+    "金曜日",
+    "土曜日",
+    "日曜日",
+    "明明後日",
+    "再来週",
+    "今週末",
+    "今月末",
+    "明後日",
+    "週末",
+    "月末",
+    "年末",
+    "年始",
+    "正月",
+    "連休",
+    "今日",
+    "明日",
+    "昨日",
+    "今週",
+    "来週",
+    "先週",
+    "今月",
+    "来月",
+    "先月",
+    "今年",
+    "来年",
+    "去年",
+    "昨年",
+    "午前",
+    "午後",
+    "正午",
+    "深夜",
+    "夕方",
+    "今夜",
+    "今朝",
+    "昨晩",
+    "昨晚",
+    "時半",
+    "曜日",
+    "時間",
+    "春",
+    "夏",
+    "秋",
+    "冬",
+    "朝",
+    "昼",
+    "夜",
+];
+
+fn unit17_is_kara_madeni_time_numeral(c: char) -> bool {
+    is_digit_char(c)
+        || matches!(
+            c,
+            '一' | '二' | '三' | '四' | '五' | '六' | '七' | '八' | '九' | '十' | '何' | '半'
+        )
+}
+
+const UNIT17_KARA_MADENI_NUMERAL_SUFFIXES: &[&str] = &[
+    "がつ", "時半", "時間", "時", "分", "秒", "日", "週", "月", "年", "頃", "ごろ", "じ",
+];
+
+/// Digit / kanji-numeral + short clock/calendar suffix (`時` / `じ` / `がつ` / …).
+fn unit17_strip_leading_numeral_time_suffix(s: &str) -> Option<&str> {
+    let mut chars = s.char_indices();
+    let (_, first) = chars.next()?;
+    if !unit17_is_kara_madeni_time_numeral(first) {
+        return None;
+    }
+    let mut last_num_end = first.len_utf8();
+    for (i, c) in chars {
+        if unit17_is_kara_madeni_time_numeral(c) {
+            last_num_end = i + c.len_utf8();
+            continue;
+        }
+        break;
+    }
+    let after_num = &s[last_num_end..];
+    for &suf in UNIT17_KARA_MADENI_NUMERAL_SUFFIXES {
+        if let Some(rest) = after_num.strip_prefix(suf) {
+            return Some(rest);
+        }
+    }
+    None
+}
+
+fn unit17_strip_leading_pure_time_atom(s: &str) -> Option<&str> {
+    for &atom in UNIT17_KARA_MADENI_PURE_TIME_ATOMS {
+        if let Some(rest) = s.strip_prefix(atom) {
+            return Some(rest);
+        }
+    }
+    unit17_strip_leading_numeral_time_suffix(s)
+}
+
+/// True when `between` (text after `から`, before `までに`) is only calendar/clock
+/// material: day/date/time nouns in kanji or kana, numerals + `時`/`日`/`月`/`週`/
+/// `がつ`/`じ`, and linking `の`. Anything else (verb te/de-forms, `ので` / `けど` /
+/// `し` / `なら` / `のに`, objects with `を`/`が`, nouns like `旅行` / `家で`, …)
+/// means the `から` is not a pure time-span partner — keep the `made-ni` tag.
+fn unit17_kara_to_madeni_stretch_is_pure_time(between: &str) -> bool {
+    let mut rem = between.trim_start_matches(|c: char| c.is_whitespace());
+    if rem.is_empty() {
+        return false;
+    }
+    let mut saw_atom = false;
+    while !rem.is_empty() {
+        if let Some(rest) = rem.strip_prefix('の') {
+            rem = rest;
+            continue;
+        }
+        if let Some(rest) = unit17_strip_leading_pure_time_atom(rem) {
+            saw_atom = true;
+            rem = rest;
+            continue;
+        }
+        return false;
+    }
+    saw_atom
+}
+
+/// True when `text` ends with a calendar/clock host suitable for `〈time〉から…までに`.
+/// Uses the pure-time atom list (not event nouns like `試験` / `テスト` / `旅行`).
+fn unit17_ends_with_kara_madeni_time_host(text: &str) -> bool {
+    if UNIT17_KARA_MADENI_PURE_TIME_ATOMS
+        .iter()
+        .any(|atom| text.ends_with(atom))
+    {
+        return true;
+    }
+    // Also accept seasonal break compounds used as calendar spans.
+    if text.ends_with("夏休み") || text.ends_with("冬休み") || text.ends_with("春休み") {
+        return true;
+    }
+    for &suf in UNIT17_KARA_MADENI_NUMERAL_SUFFIXES {
+        if let Some(head) = text.strip_suffix(suf)
+            && head
+                .chars()
+                .next_back()
+                .is_some_and(unit17_is_kara_madeni_time_numeral)
+        {
+            return true;
+        }
+    }
+    false
 }
 
 /// Continuous study span `〈time〉から…までに` + study verb — not a deadline.
 ///
-/// Algorithm (same-clause + time-suffix):
+/// Algorithm (same-clause + pure time stretch):
 /// 1. Take only the current clause of `before` (after the last `。` `！` `？` `!` `?` `、` `,`).
 /// 2. Find the last `から` in that clause segment.
-/// 3. Require the text immediately before that `から` to end with a
-///    `UNIT17_MADENI_TIME_SUFFIXES` entry (short suffixes need a valid numeral prefix).
-///    Rejects `これから` / `先生から` / `家から` / `試験だから`.
-/// 4. If the stretch between that `から` and `までに` closes its own clause
-///    (`て` / `ので` / `けど` / `が` / `を`, after removing `あさって` / `しあさって`),
-///    do not trap — e.g. `今日から始めて金曜日までに`, `明日からテストなので今日までに`,
-///    `来週から試験だけど週末までに`. Bare calendar `あさって` still traps.
+/// 3. Require the text immediately before that `から` to end with a calendar/clock
+///    host (kanji day/time suffixes, kana `きょう` / `げつようび` / `ごご` / …,
+///    numeral + `時`/`じ`/`がつ`). Rejects `これから` / `先生から` / `家から` /
+///    `試験だから`.
+/// 4. Require the stretch between that `から` and `までに` to be a **pure time
+///    phrase** (only day/date/time nouns + `の`). Anything else — verb te/de-forms
+///    (`始めて` / `よんで` / `見ないで` / `急いで`), `ので` / `けど` / `し` / `なら` /
+///    `のに`, objects with `を`/`が`, nouns like `旅行`, locative `家で` — keeps the
+///    tag. Pure stretches (`九時` / `あさって` / `金曜日` / `ゆうがた` / `きんようび`)
+///    still trap.
 /// 5. Require `after` (leading whitespace / `、` stripped) to **start with**
 ///    `勉強し` / `勉強する` / `べんきょうし` / `べんきょうする` (not mere contains).
 ///    So `今日から金曜日までに勉強の計画を出してください` stays tagged: 勉強の計画
 ///    is a noun object of 出す (one-off deadline), not the continuous-study trap.
 ///
 /// So `七時から九時までに勉強します` / `月曜日から金曜日までに勉強します` /
-/// `今日からあさってまでに勉強します` trap, while the cross-clause / object cases
-/// above stay taggable.
+/// `ごごからゆうがたまでに勉強します` / `きょうからあさってまでに勉強します` trap,
+/// while cross-clause / te-form / reason cases stay taggable.
 fn unit17_made_ni_kara_benkyou_trap(before: &str, after: &str) -> bool {
     let clause = unit17_clause_after_last_boundary(before);
     let Some(kara_rel) = clause.rfind("から") else {
         return false;
     };
     let before_kara = &clause[..kara_rel];
-    // Kanji TIME_SUFFIXES or common kana day/hour hosts (きょう / くじ …) so
-    // きょうからあさってまでに mirrors 今日からあさってまでに.
-    let time_start = unit17_ends_with_madeni_time_suffix(before_kara)
-        || [
-            "きょう",
-            "あした",
-            "あす",
-            "きのう",
-            "あさって",
-            "しあさって",
-            "ごじ",
-            "くじ",
-            "いちじ",
-            "さんじ",
-            "ろくじ",
-            "しちじ",
-            "はちじ",
-            "じゅうじ",
-            "じゅういちじ",
-            "じゅうにじ",
-            "よじ",
-            "にじ",
-        ]
-        .iter()
-        .any(|kw| before_kara.ends_with(kw));
-    if !time_start {
+    if !unit17_ends_with_kara_madeni_time_host(before_kara) {
         return false;
     }
     let between = &clause[kara_rel + "から".len()..];
-    if unit17_kara_to_madeni_stretch_closes_clause(between) {
+    if !unit17_kara_to_madeni_stretch_is_pure_time(between) {
         return false;
     }
     let trimmed = after.trim_start_matches(|c: char| c.is_whitespace() || matches!(c, '、' | ','));
@@ -26320,12 +26492,29 @@ mod tests {
             "試験だから金曜日までに勉強してください。",
             "友達から借りた本をテストまでに勉強しておきます。",
             "家から近いけど五時までに勉強を終わらせます。",
-            // Clause marker between から and までに (ので / けど / て / が / を) — not a time span.
+            // Non-pure stretch between から and までに (reason / te/de / し / なら / のに / …).
             "明日からテストなので今日までに勉強しておきます。",
             "九時から授業があるので八時までに勉強してください。",
             "来週から旅行に行くので週末までに勉強しておきます。",
             "来週から試験だけど週末までに勉強しておきます。",
             "今日から始めて金曜日までに勉強します。",
+            // Voiced / kana / negative te-forms (Ardin 4914985394 + teacher pure-time review).
+            "今日から計画を立てて金曜日までに勉強します。",
+            "今日からがんばって金曜日までに勉強します。",
+            "今日から本をよんで金曜日までに勉強します。",
+            "今日から本を読んで金曜日までに勉強します。",
+            "今日からスマホを見ないで金曜日までに勉強します。",
+            "今日からスマホをみないで金曜日までに勉強します。",
+            "今日から遊んで金曜日までに勉強します。",
+            "今日から飲んで金曜日までに勉強します。",
+            "今日から泳いで金曜日までに勉強します。",
+            "今日から急いで金曜日までに勉強します。",
+            "今日から休みで金曜日までに勉強します。",
+            "今日から忙しいし金曜日までに勉強します。",
+            "今日から旅行へ行くのに金曜日までに勉強します。",
+            "今日から旅行なら金曜日までに勉強します。",
+            // Locative 家で is not a pure time phrase — keep the tag.
+            "今日から家で金曜日までに勉強します。",
             "来週から始めて、テストまでに勉強してください",
             "先生から言われたので、テストまでに勉強しておきます",
             "家から駅まで歩いて、五時までに勉強します",
@@ -26336,8 +26525,18 @@ mod tests {
             "🌸明日からテストなので今日までに勉強しておきます。",
             "🌸来週から試験だけど週末までに勉強しておきます。",
             "🌸今日から始めて金曜日までに勉強します。",
+            "🌸今日から計画を立てて金曜日までに勉強します。",
+            "🌸今日から本をよんで金曜日までに勉強します。",
+            "🌸今日から本を読んで金曜日までに勉強します。",
+            "🌸今日からスマホを見ないで金曜日までに勉強します。",
+            "🌸今日から遊んで金曜日までに勉強します。",
+            "🌸今日から休みで金曜日までに勉強します。",
             "😀九時から授業があるので八時までに勉強してください。",
             "😀来週から旅行に行くので週末までに勉強しておきます。",
+            "😀今日からがんばって金曜日までに勉強します。",
+            "😀今日から急いで金曜日までに勉強します。",
+            "😀今日から飲んで金曜日までに勉強します。",
+            "😀今日から旅行なら金曜日までに勉強します。",
             "🌸来週から始めて、テストまでに勉強してください",
             "明日までにまちの図書館に本を返します。",
             "🌸週末までに今週の復習をしておきましょう。",
@@ -26370,14 +26569,21 @@ mod tests {
             "5時までに勉強し続けます。",
             "5時までにべんきょうしてる。",
             "5時までにべんきょうしてた。",
-            // Time-suffix から…までに + study verb = continuous span (must miss).
+            // Pure time-span から…までに + study verb = continuous span (must miss).
             "毎日七時から九時までに勉強します。",
             "七時から九時までに勉強します。",
             "月曜日から金曜日までに勉強します。",
-            // あさって / しあさって: calendar nouns — internal て is not a clause marker.
+            "来週の月曜日から金曜日までに勉強します。",
+            "さんがつからごがつまでに勉強します。",
+            // あさって / しあさって: calendar nouns (pure time stretch).
             "今日からあさってまでに勉強します。",
             "月曜日からあさってまでに勉強します。",
             "きょうからあさってまでに勉強します。",
+            // Kana calendar/clock spans (teacher review of f15cdfb).
+            "ごごからゆうがたまでに勉強します。",
+            "きょうからゆうがたまでにべんきょうします。",
+            "げつようびからきんようびまでに勉強します。",
+            "らいしゅうのげつようびからきんようびまでに勉強します。",
             "五時までにまたなければなりません。",
             "五時までにまたなくていいです。",
             "夜十時までに開いています。",
@@ -26396,11 +26602,15 @@ mod tests {
             "🌸七時から九時までに勉強します。",
             "🌸月曜日から金曜日までに勉強します。",
             "🌸今日からあさってまでに勉強します。",
+            "🌸ごごからゆうがたまでに勉強します。",
+            "🌸げつようびからきんようびまでに勉強します。",
             "😀これまでに何度も行ったことがある。",
             "😀いままでに何度も行った。",
             "😀五時までにまたなくていいです。",
             "😀七時から九時までに勉強します。",
             "😀月曜日からあさってまでに勉強します。",
+            "😀きょうからゆうがたまでにべんきょうします。",
+            "😀らいしゅうのげつようびからきんようびまでに勉強します。",
             "😀5時までに勉強してる。",
         ] {
             miss("made-ni", text);
