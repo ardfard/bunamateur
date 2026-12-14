@@ -1711,6 +1711,9 @@ fn plain_register_alternates(target: &str) -> Vec<&'static str> {
             "来ました",
             "行きました",
             "いました",
+            // Everyday progressive "is here / has come" (Ardin 4920934134)
+            "来ています",
+            "きています",
         ]);
     }
     if target.contains("おっしゃ") {
@@ -3668,6 +3671,17 @@ mod tests {
                     "{prefix}{input}: unexpected msg {msg}"
                 );
             }
+        }
+        // Ardin 4920934134: everyday progressive "is here" → same keigo register hint
+        for input in ["来ています", "きています", "来ています🌸", "来ています😀"]
+        {
+            let (msg, cat) = try_unit18_near_miss(&n(input), &irasshai, "", "sonkeigo", "。", "")
+                .unwrap_or_else(|| panic!("{input} progressive plain keigo register"));
+            assert_eq!(cat, "register", "{input}");
+            assert!(
+                msg.contains("asks for keigo") && msg.starts_with("Almost!"),
+                "{input}: unexpected msg {msg}"
+            );
         }
 
         // 14) 拝見させていただきます / ご案内させていただきます → AlmostRight register
