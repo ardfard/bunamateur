@@ -66,9 +66,9 @@
       "why": "なさい attaches to the ます-stem: 食べなさい. ×食べるなさい keeps the dictionary る."
     },
     {
-      "wrong_ruby": "[食|た]べてなさい。",
+      "wrong_ruby": "[食|た]べりなさい。",
       "right_ruby": "[食|た]べなさい。",
-      "why": "Command is stem + なさい. ×食べてなさい drops い from progressive ていなさい / is not the basic stem command."
+      "why": "ます-stem is 食べ. ×食べりなさい inserts an extra り."
     },
     {
       "wrong_ruby": "[勉強|べんきょう]しなさいます。",

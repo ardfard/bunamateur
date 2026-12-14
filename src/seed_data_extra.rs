@@ -15821,7 +15821,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_after: "。",
                 answer: "しなさい",
                 alt_answers: &[],
-                hint: "(blank) · stem of する + なさい (Be quiet. / Do it quietly.)",
+                hint: "(blank) · なさい command (Be quiet.)",
                 english: "Be quiet. (Do it quietly.)",
                 nuance_note: "する → しなさい. Never ×しなさいます as the command form.",
             },

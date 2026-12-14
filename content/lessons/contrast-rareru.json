@@ -61,24 +61,24 @@
   "register_context": "Potential and passive are everyday. Honorific られる / される toward teachers and customers is careful speech — recognize [先生|せんせい]が[帰|かえ]られる here; learn the full [尊敬語|そんけいご] system in a later lesson. Casual ら[抜|ぬ]き potentials ([食|た]べれる) are not the focus of this contrast.",
   "mistakes": [
     {
-      "wrong_ruby": "[漢字|かんじ]が[読|よ]まれる。 (trying to say \"can read kanji\")",
-      "right_ruby": "[漢字|かんじ]が[読|よ]める。",
-      "why": "う-verb potential is 読める, not 読まれる. 読まれる is passive (\"be read\")."
+      "wrong_ruby": "[漢字|かんじ]が[読|よ]まれれる。",
+      "right_ruby": "[漢字|かんじ]が[読|よ]まれる。",
+      "why": "Passive/honorific 読まれる has one れ. ×読まれれる doubles れ."
     },
     {
-      "wrong_ruby": "[刺身|さしみ]が[食|た]べれる。",
+      "wrong_ruby": "[刺身|さしみ]が[食|た]べられれる。",
       "right_ruby": "[刺身|さしみ]が[食|た]べられる。",
-      "why": "Standard potential keeps ら: 食べられる. ×食べれる is ら抜き (casual)."
+      "why": "Potential/passive 食べられる has one れ. ×食べられれる doubles れ."
     },
     {
-      "wrong_ruby": "[先生|せんせい]が[帰|かえ]れる。 (forced as honorific)",
+      "wrong_ruby": "[先生|せんせい]が[帰|かえ]られれる。",
       "right_ruby": "[先生|せんせい]が[帰|かえ]られる。",
-      "why": "Honorific recognition uses 帰られる. Potential of 帰る is 帰れる — a different form."
+      "why": "Honorific 帰られる has one れ. ×帰られれる doubles れ."
     },
     {
-      "wrong_ruby": "[漢字|かんじ]が[読|よ]める。＝[漢字|かんじ]が[読|よ]まれる。",
-      "right_ruby": "[漢字|かんじ]が[読|よ]める。 (potential of [読|よ]む)",
-      "why": "う-verb potential is 読める, not 読まれる. 読まれる is passive (\"be read\")."
+      "wrong_ruby": "[難|むずか]しい[漢字|かんじ]が[読|よ]められる。",
+      "right_ruby": "[難|むずか]しい[漢字|かんじ]が[読|よ]める。",
+      "why": "う-verb potential is 読める. ×読められる stacks an extra られる on the potential stem."
     },
     {
       "wrong_ruby": "[先生|せんせい]に[褒|ほ]められれる。",
@@ -90,16 +90,16 @@
     {
       "other_slug": "potential",
       "label": "Potential cues",
-      "summary": "Ability reading: often が on the thing you can do; English \"can …\".",
+      "summary": "Ability reading: often が on the thing you can do; English \"can …\". う-verb potential is 読める (not 読まれる). Standard ichidan keeps ら (食べられる); casual ら抜き 食べれる is a different register, not this drill.",
       "ex_a_ruby": "[刺身|さしみ]が[食|た]べられる。",
       "ex_a_en": "I can eat sashimi. (potential)",
       "ex_b_ruby": "[漢字|かんじ]が[読|よ]める。",
-      "ex_b_en": "I can read the kanji. (う-verb potential 読める)"
+      "ex_b_en": "I can read the kanji. (う-verb potential 読める — not 読まれる)"
     },
     {
       "other_slug": "passive",
       "label": "Passive cues",
-      "summary": "Affected subject + に-agent; English \"was …ed / had … done.\"",
+      "summary": "Affected subject + に-agent; English \"was …ed / had … done.\" 読まれる is passive (\"be read\"), not the potential of 読む.",
       "ex_a_ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
       "ex_a_en": "My little brother ate my cake (on me). (passive)",
       "ex_b_ruby": "[先生|せんせい]に[褒|ほ]められた。",
@@ -108,7 +108,7 @@
     {
       "other_slug": null,
       "label": "Honorific recognition",
-      "summary": "先生が帰られる can be respectful \"the teacher goes home.\" Potential of 帰る is 帰れる — different form. Full 尊敬語 comes later — recognize only.",
+      "summary": "先生が帰られる can be respectful \"the teacher goes home.\" Potential of 帰る is 帰れる — a different form, so do not force 帰れる as the honorific. Full 尊敬語 comes later — recognize only.",
       "ex_a_ruby": "[先生|せんせい]が[帰|かえ]られる。",
       "ex_a_en": "The teacher will go home. (honorific recognition)",
       "ex_b_ruby": "[社長|しゃちょう]が[話|はな]される。",
