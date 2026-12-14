@@ -513,6 +513,12 @@ pub fn match_pattern_against_analysis(
         return match_contracted_te_iru(cleaned, tokens);
     }
 
+    // Unit 19: からこそ must not tag as kara-reason's 〜から tails (だから / ないから / …).
+    // 〈kara-koso〉 owns 〜からこそ; keep kara-reason from stealing the shared から stem.
+    if matches!(cleaned, "だから" | "ないから" | "ますから" | "ですから") {
+        return match_kara_reason_tail_excluding_koso(cleaned, tokens, plain_text);
+    }
+
     // Progressive ている must not fire inside ていただけ… / ていただい…
     if matches!(
         cleaned,
@@ -10295,7 +10301,6 @@ fn match_tame_ni_cause(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Str
 /// - だからこそ at sentence start: TAG 〈kara-koso〉
 /// - どういうわけか / わけもなく: REJECT (all wake-* gates)
 /// - 訳 kanji accepted as alt of わけ for the three wake families
-
 fn unit19_wake_stem_at(rest: &str) -> Option<(&str, usize)> {
     if let Some(after) = rest.strip_prefix("わけ") {
         return Some((after, "わけ".len()));
@@ -10387,12 +10392,7 @@ fn unit19_wake_lexical_trap(plain_text: &str, wake_byte: usize, stem_len: usize)
 
 fn unit19_wake_dewa_nai_tail_len(after: &str) -> Option<usize> {
     // Longest first.
-    const TAILS: &[&str] = &[
-        "ではありません",
-        "ではない",
-        "でもない",
-        "じゃない",
-    ];
+    const TAILS: &[&str] = &["ではありません", "ではない", "でもない", "じゃない"];
     for t in TAILS {
         if after.starts_with(t) {
             return Some(t.len());
@@ -10403,9 +10403,7 @@ fn unit19_wake_dewa_nai_tail_len(after: &str) -> Option<usize> {
 
 fn unit19_wake_casual_nai_boundary(after_nai: &str) -> bool {
     after_nai.is_empty()
-        || after_nai.starts_with(|c: char| {
-            is_jp_punctuation(c) || matches!(c, 'よ' | '！' | '？')
-        })
+        || after_nai.starts_with(|c: char| is_jp_punctuation(c) || matches!(c, 'よ' | '！' | '？'))
         || after_nai.starts_with("だろう")
         || after_nai.starts_with("でしょう")
 }
@@ -10422,10 +10420,10 @@ fn unit19_wake_ga_nai_tail_len(after: &str, before: &str) -> Option<usize> {
     if before.ends_with('を') {
         return None;
     }
-    if let Some(rem) = after.strip_prefix("ない") {
-        if unit19_wake_casual_nai_boundary(rem) {
-            return Some("ない".len());
-        }
+    if let Some(rem) = after.strip_prefix("ない")
+        && unit19_wake_casual_nai_boundary(rem)
+    {
+        return Some("ない".len());
     }
     None
 }
@@ -10448,10 +10446,10 @@ fn unit19_wake_da_tail_len(after: &str) -> Option<usize> {
         return None;
     }
     // Casual わけない belongs to wake-ga-nai, not wake-da.
-    if let Some(rem) = after.strip_prefix("ない") {
-        if unit19_wake_casual_nai_boundary(rem) {
-            return None;
-        }
+    if let Some(rem) = after.strip_prefix("ない")
+        && unit19_wake_casual_nai_boundary(rem)
+    {
+        return None;
     }
 
     if after.starts_with("です") {
@@ -10706,6 +10704,26 @@ fn unit19_kara_koso_shattered_host_ok(before: &str) -> bool {
         return true;
     }
     is_shattered_kana_iadj_before(before) || is_shattered_verb_dict_before(before)
+}
+
+/// kara-reason tails (`だから` / `ないから` / …) excluding Unit 19 `〜からこそ`.
+fn match_kara_reason_tail_excluding_koso(
+    cleaned: &str,
+    _tokens: &[AnalyzedToken],
+    plain_text: &str,
+) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let Some(after) = rest.strip_prefix(cleaned) else {
+            continue;
+        };
+        // だからこそ / ないからこそ belong to 〈kara-koso〉, not kara-reason.
+        if after.starts_with("こそ") {
+            continue;
+        }
+        return Some(cleaned.to_string());
+    }
+    None
 }
 
 /// Host-anchored 〜からこそ (emphatic reason). Tags だからこそ even at sentence start.
@@ -33520,12 +33538,35 @@ mod tests {
             }
         }
 
-        // --- no double-tag across wake families (overlap sentences) ---
+        // --- kara-reason must not steal 〜からこそ ---
         for text in [
-            "上手なわけではない。",
-            "降るわけがない。",
-            "寒いわけだ。",
+            "学生だからこそ、今が大事だ。",
+            "好きだからこそ、厳しい。",
+            "だからこそ、頑張れる。",
+            "少ないからこそ、大切にする。",
         ] {
+            for v in variants(text) {
+                hit("kara-koso", &v);
+                gate_hit("〈kara-koso〉", &v);
+                let analysis = analyze_japanese_text(&v, &wk);
+                if v.contains("だからこそ") {
+                    assert!(
+                        match_pattern_against_analysis("だから", &v, &analysis).is_none(),
+                        "だから tagged だからこそ in {v}"
+                    );
+                }
+                if v.contains("少ないからこそ") {
+                    assert!(
+                        match_pattern_against_analysis("ないから", &v, &analysis).is_none(),
+                        "ないから tagged 少ないからこそ in {v}"
+                    );
+                }
+            }
+        }
+
+        // --- no double-tag across wake families (overlap sentences) ---
+        for text in ["上手なわけではない。", "降るわけがない。", "寒いわけだ。"]
+        {
             for v in variants(text) {
                 let tags = [
                     slug_hits("wake-da", &v).is_some(),
