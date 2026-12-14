@@ -225,6 +225,13 @@ fn wrong_passive_forms(p: &Passive<'_>) -> Vec<String> {
             push_unique(&mut forms, format!("{base}られれ{}", p.tail));
             // れられ (食べれられた)
             push_unique(&mut forms, format!("{base}れられ{}", p.tail));
+            // Voice garble れれ (褒めれれました / 食べれれた) — not a 1-typo
+            push_unique(&mut forms, format!("{base}れれ{}", p.tail));
+            // Missing stem mora before られ: 褒られました (from 褒められ…)
+            let short = drop_last_char(base);
+            if !short.is_empty() && short != base {
+                push_unique(&mut forms, format!("{short}られ{}", p.tail));
+            }
             // Extra ら on られ hosts (godan-る passives look like られ): 降らられて / 降ららる
             push_unique(&mut forms, format!("{base}らられ{}", p.tail));
             push_unique(&mut forms, format!("{base}らら{}", p.tail));
@@ -263,6 +270,8 @@ fn wrong_passive_forms(p: &Passive<'_>) -> Vec<String> {
             let pre = drop_last_char(drop_last_char(p.stem));
             // Extra ら: 書かられる / 降らられて
             push_unique(&mut forms, format!("{pre}{a}られ{}", p.tail));
+            // Inserted ら before a-stem: 噛らまれた
+            push_unique(&mut forms, format!("{pre}ら{a}れ{}", p.tail));
             // Missing れ: 盗まらる / 呼ばらます
             push_unique(&mut forms, format!("{pre}{a}ら{}", p.tail));
             // Short causative-passive shape (a-stem + され): 盗まされた / 噛まされた / 呼ばされます
@@ -374,6 +383,8 @@ fn wrong_causative_forms(p: &Causative<'_>) -> Vec<String> {
             // ×食べらせる (ら + せる on ichidan)
             if !base.is_empty() {
                 push_unique(&mut forms, format!("{base}らせ{}", p.tail));
+                // Voice garble れさせ: 食べれさせた
+                push_unique(&mut forms, format!("{base}れさせ{}", p.tail));
             }
             // ×しさせる / ×掃除しさせる (する → させる, never しさせる)
             push_unique(&mut forms, format!("{base}しさせ{}", p.tail));
@@ -673,6 +684,20 @@ pub(super) fn try_unit18_near_miss(
     }
 }
 
+/// For Unit 18 only: compare typos against the decorative-stripped input so bare and
+/// 🌸/😀 paths agree. Other units keep the global typo path unchanged.
+pub(super) fn unit18_typo_compare_input<'a>(norm_in: &'a str, grammar_slug: &str) -> &'a str {
+    if !is_unit18_slug(grammar_slug) {
+        return norm_in;
+    }
+    let stripped = strip_decorative_prefix(norm_in);
+    if stripped.is_empty() {
+        norm_in
+    } else {
+        stripped
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -752,6 +777,11 @@ mod tests {
             ("降られて", "降りられて"),
             ("褒められました", "褒めされました"),
             ("食べられた", "食べされた"),
+            // Voice garbles that were distance-1 typo bare / Incorrect with emoji
+            ("褒められました", "褒られました"),
+            ("褒められました", "褒めれれました"),
+            ("食べられた", "食べれれた"),
+            ("噛まれた", "噛らまれた"),
         ];
         for &(target, wrong) in cases {
             let targets = vec![n(target)];
@@ -822,6 +852,7 @@ mod tests {
             ("食べさせた", "食べせた"),
             ("掃除させた", "掃除された"),
             ("掃除させた", "掃除しせた"),
+            ("食べさせた", "食べれさせた"),
         ];
         for &(target, wrong) in cases {
             let targets = vec![n(target)];

@@ -22,7 +22,10 @@ use unit17::{
     try_unit17_koto_mo_correct, try_unit17_near_miss,
 };
 mod unit18;
-use unit18::{is_unit18_structural_error, try_unit18_emoji_exact_correct, try_unit18_near_miss};
+use unit18::{
+    is_unit18_structural_error, try_unit18_emoji_exact_correct, try_unit18_near_miss,
+    unit18_typo_compare_input,
+};
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
 pub const MAX_NEAR_MISS_RETRIES: u32 = 2;
@@ -4583,12 +4586,16 @@ pub fn grade_answer(
     // までいます (distance-1 from でいます) is no longer typo-AlmostRight — it is
     // Incorrect via `is_other_curriculum_form` (documented in
     // `te_iru_madeni_curriculum_form_blocks_typo_on_deimasu`).
-    if norm_in.chars().count() >= 3 && !is_other_curriculum_form(&norm_in, &targets) {
+    //
+    // Unit 18: strip 🌸/😀 before the distance check so bare and emoji-prefixed
+    // 1-kana slips (e.g. まいた for ました) agree. Units 11–17 are unchanged.
+    let typo_in = unit18_typo_compare_input(&norm_in, grammar_slug);
+    if typo_in.chars().count() >= 3 && !is_other_curriculum_form(typo_in, &targets) {
         let typo_hit = targets.iter().any(|t| {
             t.chars().count() >= 3
-                && levenshtein_chars(&norm_in, t) == 1
-                && (is_fixed_expression_internal_typo(&norm_in, t)
-                    || !is_restricted_typo(&norm_in, t))
+                && levenshtein_chars(typo_in, t) == 1
+                && (is_fixed_expression_internal_typo(typo_in, t)
+                    || !is_restricted_typo(typo_in, t))
         });
         if typo_hit {
             return GradeOutcome::AlmostRight {
@@ -15701,7 +15708,12 @@ mod tests {
                     "passive {bad} must be Incorrect"
                 );
             }
-            for bad in ["褒めらました", "ほめらました"] {
+            for bad in [
+                "褒めらました",
+                "ほめらました",
+                "褒られました",
+                "褒めれれました",
+            ] {
                 assert_eq!(
                     grade_seed_card_matching(
                         "passive",
@@ -15709,9 +15721,33 @@ mod tests {
                         "先生",
                         &format!("{prefix}{bad}")
                     ),
-                    GradeOutcome::Incorrect
+                    GradeOutcome::Incorrect,
+                    "passive voice-garble {prefix}{bad}"
                 );
             }
+            // Pure kana slip まいた→ました: AlmostRight[typo] bare and with emoji
+            match grade_seed_card_matching(
+                "passive",
+                "褒められました",
+                "先生",
+                &format!("{prefix}褒められまいた"),
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => assert_eq!(
+                    category, "typo",
+                    "褒められまいた must be typo with prefix {prefix:?}"
+                ),
+                other => panic!("expected typo for 褒められまいた ({prefix:?}), got {other:?}"),
+            }
+            assert_eq!(
+                grade_seed_card_matching(
+                    "passive",
+                    "食べられた",
+                    "ケーキ",
+                    &format!("{prefix}食べれれた")
+                ),
+                GradeOutcome::Incorrect,
+                "食べれれた must be Incorrect with prefix {prefix:?}"
+            );
             for bad in ["降らられて", "ふらられて"] {
                 assert_eq!(
                     grade_seed_card_matching(
@@ -15747,6 +15783,7 @@ mod tests {
                 "噛まされた",
                 "かまされた",
                 "噛むれた",
+                "噛らまれた",
             ] {
                 assert_eq!(
                     grade_seed_card_matching(
@@ -15774,7 +15811,7 @@ mod tests {
             }
 
             // Causative formation hard-fails
-            for bad in ["食べらせた", "たべらせた"] {
+            for bad in ["食べらせた", "たべらせた", "食べれさせた"] {
                 assert_eq!(
                     grade_seed_card_matching(
                         "causative",
@@ -15782,7 +15819,8 @@ mod tests {
                         "野菜",
                         &format!("{prefix}{bad}")
                     ),
-                    GradeOutcome::Incorrect
+                    GradeOutcome::Incorrect,
+                    "causative voice-garble {prefix}{bad}"
                 );
             }
             for bad in ["書きさせます", "かきさせます"] {
