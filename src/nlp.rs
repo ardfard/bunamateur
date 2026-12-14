@@ -9960,10 +9960,21 @@ fn unit17_made_ni_after_is_continuous(after: &str) -> bool {
     false
 }
 
-/// `から…までに` + any 勉強/べんきょう after is a continuous study span (not a deadline).
-/// Bare `5時までに勉強します` / `テストまでに勉強してください` stay taggable (no から).
+/// `から…までに` + any 勉強/べんきょう after is a continuous study span (not a deadline)
+/// when that `から` is in the same clause immediately before `までに`.
+/// Only the last `から` in `before` counts; a clause boundary (`、` / `,` / `て` / `ので`)
+/// between it and `までに` means an earlier span (e.g. `来週から始めて、テストまでに勉強…`)
+/// and must stay taggable. Bare `5時までに勉強します` stays taggable (no から).
 fn unit17_made_ni_kara_benkyou_trap(before: &str, after: &str) -> bool {
-    if !before.contains("から") {
+    let Some(kara_pos) = before.rfind("から") else {
+        return false;
+    };
+    let between = &before[kara_pos + "から".len()..];
+    if between.contains('、')
+        || between.contains(',')
+        || between.contains('て')
+        || between.contains("ので")
+    {
         return false;
     }
     let clause = after
@@ -26222,6 +26233,10 @@ mod tests {
             "来週までに勉強し終えます。",
             "テストまでに勉強してください。",
             "5時までに勉強します。",
+            "来週から始めて、テストまでに勉強してください",
+            "先生から言われたので、テストまでに勉強しておきます",
+            "家から駅まで歩いて、五時までに勉強します",
+            "🌸来週から始めて、テストまでに勉強してください",
             "明日までにまちの図書館に本を返します。",
             "🌸週末までに今週の復習をしておきましょう。",
             "🌸パーティーが始まるまでに、料理を作っておきましょう。",
