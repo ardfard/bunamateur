@@ -12643,11 +12643,13 @@ fn is_causative_passive_lexical_a_stem(before: &str) -> bool {
             "脱が",
             "騒が",
             "稼が",
+            "注が",
             "いそが",
             "およが",
             "ぬが",
             "さわが",
             "かせが",
+            "そそが",
         ];
         return !GU_A.iter().any(|s| before.ends_with(s));
     }
@@ -13040,6 +13042,14 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
     {
         return false;
     }
+    // Potential / mid-sentence connective before 、 after が/も subject
+    // (このカードが使え、便利です / 日本語が話せ、…), not an imperative.
+    if matches!(kind, MeireiKind::GodanE)
+        && after.starts_with('、')
+        && (before.ends_with('が') || before.ends_with('も'))
+    {
+        return false;
+    }
 
     let after_ok = after.is_empty()
         || after.starts_with('」')
@@ -13071,6 +13081,10 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
             if before.ends_with('う') || before.ends_with('む') || before.ends_with('は') {
                 return false;
             }
+            // Idiom どちらにしろ / どっちにしろ — not a command.
+            if before.ends_with("どちらに") || before.ends_with("どっちに") {
+                return false;
+            }
             if after.starts_with('と') && !after.starts_with("と言") && !after.starts_with("って")
             {
                 return false;
@@ -13086,6 +13100,10 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
     // Reject 色はしろ / しろとくろ (は/と noun contexts) and むしろ/うしろ.
     if form == "しろ" || form == "せよ" {
         if before.ends_with('う') || before.ends_with('む') || before.ends_with('は') {
+            return false;
+        }
+        // Idiom どちらにしろ / どっちにしろ — not a command.
+        if before.ends_with("どちらに") || before.ends_with("どっちに") {
             return false;
         }
         // しろとくろ / しろとかげ: と + color/noun, not quotative と言…
@@ -13167,16 +13185,29 @@ fn na_prohibition_boundary_ok(plain_text: &str, at: usize, form: &str) -> bool {
         return false;
     }
     // 寒くなって / 暖かくなって: adverbial く + なって (なる), not dict+な.
-    if form == "くな" && after.starts_with("って") {
+    // Keep quotative dict+な: 行くなって言われた.
+    if form == "くな"
+        && after.starts_with("って")
+        && !after.starts_with("って言")
+        && !after.starts_with("って、")
+    {
         return false;
     }
-    // どうなって / そうなって / こうなって; だろうな / でしょうな
+    // どうなって / そうなって / こうなって / もうなって; だろうな / でしょうな;
+    // そうなとき / ようなところ (evidential / similative な, not prohibition).
     if form == "うな" {
         if before.ends_with("だろ") || before.ends_with("でしょ") {
             return false;
         }
+        // そうな / ような + noun (とき / ところ / …)
+        if before.ends_with('そ') || before.ends_with('よ') {
+            return false;
+        }
         if after.starts_with("って")
-            && (before.ends_with('ど') || before.ends_with('そ') || before.ends_with('こ'))
+            && (before.ends_with('ど')
+                || before.ends_with('そ')
+                || before.ends_with('こ')
+                || before.ends_with('も'))
         {
             return false;
         }
@@ -29479,7 +29510,14 @@ mod tests {
             miss("causative-passive", text);
             gate_miss("〈causative-passive〉", text);
         }
-        for text in ["急がされた。", "泳がせられた。", "🌸急がされた。"] {
+        for text in [
+            "急がされた。",
+            "泳がせられた。",
+            "お酒を注がされた。",
+            "酒をそそがされた。",
+            "🌸急がされた。",
+            "😀お酒を注がされた。",
+        ] {
             hit("causative-passive", text);
             gate_hit("〈causative-passive〉", text);
         }
@@ -29595,6 +29633,11 @@ mod tests {
             "勝て！",
             "🌸落ち着け！",
             "😀戻れ！",
+            // r4917529615 / review body: quotative dict+な
+            "行くなって言われた。",
+            "行くなと言われた。",
+            "🌸行くなって言われた。",
+            "😀行くなと言われた。",
         ];
         for text in mei_hits {
             hit("meireikei", text);
@@ -29667,6 +29710,27 @@ mod tests {
             "🌸色はしろ。",
             "😀このコーヒーはこい。",
             "🌸私は思うな。",
+            // r4917529615 そうな / ような / もうなって
+            "雨が降りそうなとき、傘を持っていきます。",
+            "おいしそうなところ。",
+            "どのようなところに住んでいますか。",
+            "このようなとき、どうしますか。",
+            "もうなっています。",
+            "🌸雨が降りそうなとき、傘を持っていきます。",
+            "😀どのようなところに住んでいますか。",
+            "🌸もうなっています。",
+            // r4917529637 potential / connective before 、
+            "このカードが使え、便利です。",
+            "ボタンが取れ、困った。",
+            "日本語が話せ、英語も読めます。",
+            "漢字が読め、書けます。",
+            "🌸このカードが使え、便利です。",
+            "😀日本語が話せ、英語も読めます。",
+            // review body: idiom どちらにしろ
+            "どちらにしろ、行く。",
+            "どっちにしろ、決めた。",
+            "🌸どちらにしろ、行く。",
+            "😀どっちにしろ、決めた。",
         ];
         for text in mei_misses {
             miss("meireikei", text);
