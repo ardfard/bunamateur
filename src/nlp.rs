@@ -9960,49 +9960,12 @@ fn unit17_made_ni_after_is_continuous(after: &str) -> bool {
     false
 }
 
-/// `から…までに` + any 勉強/べんきょう after is a continuous study span (not a deadline)
-/// when that `から` is in the same clause immediately before `までに`.
-/// Only the last `から` in `before` counts; a clause boundary (`、` / `,` / `て` / `ので`)
-/// between it and `までに` means an earlier span (e.g. `来週から始めて、テストまでに勉強…`)
-/// and must stay taggable. Bare `5時までに勉強します` stays taggable (no から).
-fn unit17_made_ni_kara_benkyou_trap(before: &str, after: &str) -> bool {
-    let Some(kara_pos) = before.rfind("から") else {
-        return false;
-    };
-    let between = &before[kara_pos + "から".len()..];
-    if between.contains('、')
-        || between.contains(',')
-        || between.contains('て')
-        || between.contains("ので")
-    {
-        return false;
-    }
-    let clause = after
-        .split(['。', '！', '？', '!', '?'])
-        .next()
-        .unwrap_or(after);
-    clause.contains("勉強") || clause.contains("べんきょう")
-}
-
-fn unit17_made_ni_noun_host_before(
-    tokens: &[AnalyzedToken],
-    before: &str,
-    made_byte: usize,
-) -> bool {
-    let Some(last_ch) = before.chars().next_back() else {
-        return false;
-    };
-    if let Some((tok_idx, _)) = token_index_at_byte(tokens, made_byte - last_ch.len_utf8()) {
-        let prev = &tokens[tok_idx];
-        if matches!(
-            prev.pos.as_str(),
-            "particle" | "punctuation" | "conjunction" | "i-adj" | "na-adj"
-        ) {
-            return false;
-        }
-    }
+/// True when `text` ends with a `UNIT17_MADENI_TIME_SUFFIXES` entry. Short suffixes
+/// (`時` / `分` / `秒` / `日` / `週` / `月` / `年`) also need a digit or kanji-numeral
+/// (etc.) prefix — same rule as the noun-host check for `までに`.
+fn unit17_ends_with_madeni_time_suffix(text: &str) -> bool {
     for &suf in UNIT17_MADENI_TIME_SUFFIXES {
-        if let Some(head) = before.strip_suffix(suf) {
+        if let Some(head) = text.strip_suffix(suf) {
             if matches!(suf, "時" | "分" | "秒" | "日" | "週" | "月" | "年") {
                 let valid_prefix = head.chars().next_back().is_some_and(|c| {
                     is_digit_char(c)
@@ -10039,6 +10002,69 @@ fn unit17_made_ni_noun_host_before(
             }
             return true;
         }
+    }
+    false
+}
+
+/// Text after the last sentence/clause boundary in `before` (current clause only).
+fn unit17_clause_after_last_boundary(before: &str) -> &str {
+    let mut cut = 0;
+    for (i, ch) in before.char_indices() {
+        if matches!(ch, '。' | '！' | '？' | '!' | '?' | '、' | ',') {
+            cut = i + ch.len_utf8();
+        }
+    }
+    &before[cut..]
+}
+
+/// Continuous study span `〈time〉から…までに` + study verb — not a deadline.
+///
+/// Algorithm (same-clause + time-suffix):
+/// 1. Take only the current clause of `before` (after the last `。` `！` `？` `!` `?` `、` `,`).
+/// 2. Find the last `から` in that clause segment.
+/// 3. Require the text immediately before that `から` to end with a
+///    `UNIT17_MADENI_TIME_SUFFIXES` entry (short suffixes need a valid numeral prefix).
+///    Rejects `これから` / `先生から` / `家から` / `試験だから`.
+/// 4. Require `after` (leading whitespace / `、` stripped) to **start with**
+///    `勉強し` / `勉強する` / `べんきょうし` / `べんきょうする` (not mere contains).
+///
+/// So `七時から九時までに勉強します` / `月曜日から金曜日までに勉強します` trap,
+/// while `テストまでに勉強してください`, `これからテストまでに勉強しておきます`,
+/// and `先生から…。金曜日までに勉強しておきます` stay taggable.
+fn unit17_made_ni_kara_benkyou_trap(before: &str, after: &str) -> bool {
+    let clause = unit17_clause_after_last_boundary(before);
+    let Some(kara_pos) = clause.rfind("から") else {
+        return false;
+    };
+    let before_kara = &clause[..kara_pos];
+    if !unit17_ends_with_madeni_time_suffix(before_kara) {
+        return false;
+    }
+    let trimmed = after.trim_start_matches(|c: char| c.is_whitespace() || matches!(c, '、' | ','));
+    ["勉強し", "勉強する", "べんきょうし", "べんきょうする"]
+        .iter()
+        .any(|p| trimmed.starts_with(p))
+}
+
+fn unit17_made_ni_noun_host_before(
+    tokens: &[AnalyzedToken],
+    before: &str,
+    made_byte: usize,
+) -> bool {
+    let Some(last_ch) = before.chars().next_back() else {
+        return false;
+    };
+    if let Some((tok_idx, _)) = token_index_at_byte(tokens, made_byte - last_ch.len_utf8()) {
+        let prev = &tokens[tok_idx];
+        if matches!(
+            prev.pos.as_str(),
+            "particle" | "punctuation" | "conjunction" | "i-adj" | "na-adj"
+        ) {
+            return false;
+        }
+    }
+    if unit17_ends_with_madeni_time_suffix(before) {
+        return true;
     }
     for &kw in UNIT17_MADENI_KANA_WORDS {
         if let Some(head) = before.strip_suffix(kw)
@@ -10584,15 +10610,16 @@ fn unit17_noni_after_is_purpose_or_contrast_prep(
     // Comma-purpose cases are ambiguous (駅まで行くのに、タクシーを使いました。 /
     // 料理するのに、この鍋を使います。) — leave current behavior (comma short-circuits
     // purpose → stays tagged). Without a comma, still keep 〈noni〉 when the verb before
-    // のに is potential / non-volitional, or the main clause has concessive cues まだ /
-    // いつも (日本語が話せるのに英語を使います / 毎日練習するのにまだ辞書を使っています).
+    // のに is potential / non-volitional, or the main clause has concessive cue まだ
+    // (日本語が話せるのに英語を使います / 毎日練習するのにまだ辞書を使っています).
+    // Do not use いつも here — it is equally natural with habitual purpose
+    // (駅まで行くのにいつもタクシーを使います).
     let after_trim = trimmed.trim_start_matches(char::is_whitespace);
     if after_trim.starts_with('、') || after_trim.starts_with(',') {
         return false;
     }
     if is_unit17_potential_or_non_volitional_verb_before(tokens, before, noni_byte)
         || first_seg.contains("まだ")
-        || first_seg.contains("いつも")
     {
         return false;
     }
@@ -26233,9 +26260,18 @@ mod tests {
             "来週までに勉強し終えます。",
             "テストまでに勉強してください。",
             "5時までに勉強します。",
+            // Same-clause time-span trap must NOT fire for non-time から / other-clause から.
+            "明日は試験だから、夜までに勉強を終わらせます。",
+            "寒いから、テストまでに家で勉強してください。",
+            "先生から宿題をもらいました。金曜日までに勉強しておきます。",
+            "これからテストまでに勉強しておきます。",
+            "今日から金曜日までに勉強の計画を出してください。",
             "来週から始めて、テストまでに勉強してください",
             "先生から言われたので、テストまでに勉強しておきます",
             "家から駅まで歩いて、五時までに勉強します",
+            "🌸明日は試験だから、夜までに勉強を終わらせます。",
+            "🌸これからテストまでに勉強しておきます。",
+            "🌸今日から金曜日までに勉強の計画を出してください。",
             "🌸来週から始めて、テストまでに勉強してください",
             "明日までにまちの図書館に本を返します。",
             "🌸週末までに今週の復習をしておきましょう。",
@@ -26268,8 +26304,10 @@ mod tests {
             "5時までに勉強し続けます。",
             "5時までにべんきょうしてる。",
             "5時までにべんきょうしてた。",
+            // Time-suffix から…までに + study verb = continuous span (must miss).
             "毎日七時から九時までに勉強します。",
             "七時から九時までに勉強します。",
+            "月曜日から金曜日までに勉強します。",
             "五時までにまたなければなりません。",
             "五時までにまたなくていいです。",
             "夜十時までに開いています。",
@@ -26285,6 +26323,8 @@ mod tests {
             "🌸始まったまでに。",
             "🌸五時までにまたなければなりません。",
             "🌸毎日七時から九時までに勉強します。",
+            "🌸七時から九時までに勉強します。",
+            "🌸月曜日から金曜日までに勉強します。",
             "😀これまでに何度も行ったことがある。",
             "😀いままでに何度も行った。",
             "😀五時までにまたなくていいです。",
@@ -26507,7 +26547,7 @@ mod tests {
             "彼は漢字が読めるのに、ひらがなを使います。",
             "毎日練習するのに、まだ辞書を使っています。",
             "弟は車を運転するのに、いつも電車を使います。",
-            // Without-comma concessives: potential before のに, or まだ/いつも in main clause.
+            // Without-comma concessives: potential before のに, or まだ in main clause.
             "日本語が話せるのに英語を使います。",
             "毎日練習するのにまだ辞書を使っています。",
             "🌸毎日勉強するのに、なかなか上手に使えない。",
@@ -26530,6 +26570,10 @@ mod tests {
             "駅まで行くのにタクシーを使いました。",
             "駅へ行くのにタクシーを使いました。",
             "日本語を勉強するのによく辞書を使います。",
+            // Habitual purpose with いつも (no comma) must miss — not concessive.
+            "駅まで行くのにいつもタクシーを使います。",
+            "料理するのにいつもこの鍋を使います。",
+            "会社へ行くのにいつも電車を使います。",
             "高いのに、買ってください。",
             "雨が降っているのに、行きましょう。",
             "遅いのに食べよう。",

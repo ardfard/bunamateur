@@ -4200,7 +4200,7 @@ pub fn grade_answer(
         return GradeOutcome::Correct { matched };
     }
     // koto-ga-aru-sometimes: こともある(ます)/あった(ました) is Correct (が/も; "also times when"),
-    // not AlmostRight[synonym]. Vた+ことがある stays Incorrect below.
+    // never AlmostRight[synonym]. Vた+ことがある stays Incorrect below.
     if let Some(matched) = try_unit17_koto_mo_correct(&norm_in, &targets, grammar_slug) {
         return GradeOutcome::Correct { matched };
     }

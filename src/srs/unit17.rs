@@ -234,7 +234,7 @@ pub(super) fn try_unit17_kata_hou_kata_correct(
 
 /// ことも / こともあります / こともあった / こともありました is Correct on dictionary
 /// ことがある cards (same tense/register). も adds "there are also times when", which
-/// fits this pattern — Correct, not AlmostRight[synonym].
+/// fits this pattern — always Correct, never AlmostRight[synonym].
 /// た-form hosts stay Incorrect via `is_koto_ga_aru_sometimes_structural_error`.
 pub(super) fn try_unit17_koto_mo_correct(
     norm_in: &str,
@@ -2584,7 +2584,7 @@ mod tests {
                 ),
                 GradeOutcome::Incorrect
             );
-            // ことも / もあります is Correct (も = "also times when"; not AlmostRight[synonym]).
+            // こともある / こともあります is Correct (も = "also times when"; never AlmostRight[synonym]).
             assert!(matches!(
                 grade_answer(
                     &format!("{prefix}こともあります"),
