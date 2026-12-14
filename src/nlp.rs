@@ -13017,6 +13017,88 @@ fn find_substring(plain_text: &str, form: &str) -> Option<usize> {
         .map(|(i, _)| i)
 }
 
+/// Concessive pair `〜にしろ〜にしろ` with no sentence break between the two.
+/// Keeps single commands like `部屋をきれいにしろ！` / `静かにしろ。`.
+fn is_concessive_ni_shiro_pair(before: &str) -> bool {
+    let Some(idx) = before.rfind("にしろ") else {
+        return false;
+    };
+    let between = &before[idx + "にしろ".len()..];
+    !between.chars().any(|c| {
+        matches!(
+            c,
+            '。' | '！' | '!' | '？' | '?' | '、' | '」' | '』' | '\n'
+        )
+    })
+}
+
+/// i-adjective adverbial く-form before な (遅く/寒く/…), not verb dictionary く (動く/書く).
+fn is_i_adjective_ku_host(before: &str) -> bool {
+    const ADJ_STEMS: &[&str] = &[
+        "遅",
+        "寒",
+        "悪",
+        "暑",
+        "早",
+        "強",
+        "若",
+        "熱",
+        "痛",
+        "近",
+        "遠",
+        "長",
+        "短",
+        "高",
+        "安",
+        "低",
+        "多",
+        "少",
+        "古",
+        "太",
+        "細",
+        "広",
+        "狭",
+        "浅",
+        "深",
+        "軽",
+        "重",
+        "暗",
+        "明",
+        "赤",
+        "青",
+        "白",
+        "黒",
+        "丸",
+        "涼し",
+        "楽し",
+        "忙し",
+        "嬉し",
+        "悲し",
+        "正し",
+        "美し",
+        "優し",
+        "厳し",
+        "難し",
+        "懐かし",
+        "怪し",
+        "恐ろし",
+        "新し",
+        "面白",
+        "暖か",
+        "温か",
+        "よろし",
+        "おかし",
+        "たのし",
+        "うつくし",
+        "すご",
+        "凄",
+        "ひど",
+        "よ",
+    ];
+    // `before` is the text before form `くな` (so stem of 寒く / 忙しく / …).
+    ADJ_STEMS.iter().any(|stem| before.ends_with(stem))
+}
+
 fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKind) -> bool {
     let form_chars = form.chars().count();
     let before = &plain_text[..at];
@@ -13089,6 +13171,10 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
             {
                 return false;
             }
+            // Concessive 〜にしろ〜にしろ (男にしろ女にしろ); keep きれいにしろ / 静かにしろ.
+            if is_concessive_ni_shiro_pair(before) {
+                return false;
+            }
             // Reject bare しろとくろ (no kana/kanji before); keep 勉強しろと…
             if after.starts_with('と')
                 && !after.starts_with("と言")
@@ -13119,6 +13205,10 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
             || before.ends_with("いずれに")
             || before.ends_with("何に")
         {
+            return false;
+        }
+        // Concessive 〜にしろ〜にしろ (男にしろ女にしろ); keep きれいにしろ / 静かにしろ.
+        if form == "しろ" && is_concessive_ni_shiro_pair(before) {
             return false;
         }
         // Reject bare しろとくろ (no kana/kanji before); keep 勉強しろと先生に…
@@ -13205,17 +13295,11 @@ fn na_prohibition_boundary_ok(plain_text: &str, at: usize, form: &str) -> bool {
     {
         return false;
     }
-    // 寒くなって / 暖かくなって: adverbial く + なって (なる), not dict+な.
-    // Keep quotative dict+な: 行くなって言われた / 泣くなって言った
-    // (narrow 言* conjugations — not って言葉 / って、).
-    if form == "くな" && after.starts_with("って") {
-        let quotative = after.starts_with("って言わ")
-            || after.starts_with("って言っ")
-            || after.starts_with("って言い")
-            || after.starts_with("って言う");
-        if !quotative {
-            return false;
-        }
+    // Adjective く-form + な(って): 遅くなって言った / 寒くなって、…
+    // Verb dictionary く + な stays: 行くなって言われた / 泣くなって言った /
+    // 動くなって、警察が言った.
+    if form == "くな" && is_i_adjective_ku_host(before) {
+        return false;
     }
     // どうなって / そうなって / こうなって / もうなって; だろうな / でしょうな;
     // そうなとき / ようなところ (evidential / similative な, not prohibition).
@@ -29657,6 +29741,12 @@ mod tests {
             "勝て！",
             "🌸落ち着け！",
             "😀戻れ！",
+            "🌸勝て！",
+            // Follow-up: keep adverbial にしろ commands
+            "部屋をきれいにしろ！",
+            "静かにしろ。",
+            "🌸部屋をきれいにしろ！",
+            "😀静かにしろ。",
             // r4917770715 quotative dict+な (verb host only)
             "行くなって言われた。",
             "行くなと言われた。",
@@ -29664,6 +29754,10 @@ mod tests {
             "泣くなって言った。",
             "🌸行くなって言われた。",
             "😀食べるなと言った。",
+            // Follow-up: verb dict く + な before 、 (not adjective くなって)
+            "動くなって、警察が言った。",
+            "🌸動くなって、警察が言った。",
+            "😀動くなって、警察が言った。",
             // r4917770732 quoted しろと… / しろって
             "勉強しろと先生に言われた。",
             "勉強しろと母に怒られた。",
@@ -29770,6 +29864,11 @@ mod tests {
             "何にしろ、決めた。",
             "🌸どちらにしろ、行く。",
             "😀どっちにしろ、決めた。",
+            // Follow-up: concessive 〜にしろ〜にしろ (not imperative)
+            "男にしろ女にしろ、同じだ。",
+            "田中にしろ鈴木にしろ、来ない。",
+            "🌸男にしろ女にしろ、同じだ。",
+            "😀田中にしろ鈴木にしろ、来ない。",
             // r4917770715 寒くなって / になって (not verb dict+な)
             "寒くなって、風邪をひいた。",
             "足が痛くなって、病院に行きました。",
@@ -29780,6 +29879,12 @@ mod tests {
             "きれいになって、嬉しい。",
             "🌸寒くなって、風邪をひいた。",
             "😀きれいになって、嬉しい。",
+            // Follow-up: adjective く + なって (+言う) must not tag
+            "遅くなって言った。",
+            "寒くなって言った。",
+            "悪くなって言われた。",
+            "🌸遅くなって言った。",
+            "😀寒くなって言った。",
             // potential before 、 after に
             "試合に勝て、嬉しかった。",
             "🌸試合に勝て、嬉しかった。",

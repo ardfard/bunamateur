@@ -682,7 +682,10 @@ fn wrong_causative_passive_forms(base: &str, tail: &str, long: bool) -> Vec<Stri
     } else {
         // `base` already ends in a-row (飲ま / 書か): taught ×飲まさせられた, ×書かせれた, …
         // ×書かさせる (causative shape without passive) on short CP cards.
+        // ×書かさされた / ×書かかされた (garbled short CP).
         push_unique(&mut forms, format!("{base}させられ{tail}"));
+        push_unique(&mut forms, format!("{base}さされ{tail}"));
+        push_unique(&mut forms, format!("{base}かされ{tail}"));
         push_unique(&mut forms, format!("{base}させ{tail}"));
         push_unique(&mut forms, format!("{base}せれ{tail}"));
         push_unique(&mut forms, format!("{base}れ{tail}"));
@@ -738,10 +741,99 @@ fn is_sasete_kudasai_structural_error(s: &str, targets: &[String]) -> bool {
                 || (stem.ends_with('さ') && s == format!("{stem}させてください"))
         } else if let Some(stem) = t.strip_suffix("てもらえますか") {
             stem.ends_with('さ') && s == format!("{stem}させてもらえますか")
+        } else if let Some(stem) = t.strip_suffix("てもらえます") {
+            stem.ends_with('さ') && s == format!("{stem}させてもらえます")
         } else {
             false
         }
     })
+}
+
+/// Short colloquial causative te + ください on sasete-kudasai cards
+/// (行かしてください / 説明さしてください) → AlmostRight[`register`].
+fn try_sasete_short_causative_near_miss(
+    s: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    let user_te = s.strip_suffix("ください")?;
+    for t in targets {
+        let Some(target_te) = t.strip_suffix("ください") else {
+            continue;
+        };
+        let Some(p) = parse_causative(target_te) else {
+            continue;
+        };
+        let Some((_short, standard)) = short_causative_match(user_te, &p) else {
+            continue;
+        };
+        let msg = format!(
+            "{s} uses the short colloquial causative; this card wants the standard form {standard}ください."
+        );
+        return Some((msg, "register"));
+    }
+    None
+}
+
+/// Softer recognition variant させていただけます(か) on させてもらえます cards.
+fn try_sasete_itadakemasu_near_miss(s: &str, targets: &[String]) -> Option<(String, &'static str)> {
+    for t in targets {
+        for (tgt_suf, user_alts) in [
+            (
+                "もらえますか",
+                ["いただけますか", "いただけます"] as [&str; 2],
+            ),
+            (
+                "もらえます",
+                ["いただけます", "いただけますか"] as [&str; 2],
+            ),
+        ] {
+            let Some(stem) = t.strip_suffix(tgt_suf) else {
+                continue;
+            };
+            if !stem.ends_with("させて") {
+                continue;
+            }
+            for alt in user_alts {
+                if s == format!("{stem}{alt}") {
+                    let msg = if s.contains("いただけ") {
+                        "Almost! させていただけます is a polite variant; this card cues させてもらえます."
+                    } else {
+                        "Almost! Right request pattern, different polite helper verb."
+                    };
+                    return Some((msg.into(), "register"));
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Written-style imperative よ-form (せよ / 食べよ) ↔ taught ろ/しろ form.
+fn try_meireikei_yo_register_near_miss(
+    s: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    for t in targets {
+        if matches!(t.as_str(), "しろ" | "せよ") && matches!(s, "しろ" | "せよ") && s != t {
+            let msg = format!("Almost! {s} is the written-style imperative; this card wants {t}.");
+            return Some((msg, "register"));
+        }
+        if let Some(stem) = t.strip_suffix('ろ')
+            && !stem.is_empty()
+            && s == format!("{stem}よ")
+        {
+            let msg = format!("Almost! {s} is the written-style imperative; this card wants {t}.");
+            return Some((msg, "register"));
+        }
+        if let Some(stem) = t.strip_suffix('よ')
+            && !stem.is_empty()
+            && s == format!("{stem}ろ")
+        {
+            let msg = format!("Almost! {s} is the spoken imperative; this card wants {t}.");
+            return Some((msg, "register"));
+        }
+    }
+    None
 }
 
 fn is_e_row(c: char) -> bool {
@@ -934,9 +1026,17 @@ fn is_nasai_structural_error(s: &str, targets: &[String]) -> bool {
             return false;
         }
         // する compounds: only す/さ/せ in place of し (not spelling slips).
+        // ×しりなさい (extra り after し) is a hard formation error.
         if correct_stem.ends_with('し') {
             let noun = correct_stem.strip_suffix('し').unwrap_or("");
             let noun_core = noun.strip_suffix('を').unwrap_or(noun);
+            if got == format!("{correct_stem}り")
+                || got == format!("{noun_core}しり")
+                || got == format!("{noun}しり")
+                || got == format!("{noun_core}をしり")
+            {
+                return true;
+            }
             for bad in ["す", "さ", "せ"] {
                 if got == format!("{noun_core}{bad}")
                     || got == format!("{noun}{bad}")
@@ -1037,12 +1137,16 @@ pub(super) fn is_unit18_structural_error(
         }
         // Potential ら抜き on ichidan targets keeps its register path; Godan passives hard-fail.
         // 帰られる (Rare) is honorific/passive only — potential 帰れる must be Incorrect.
+        // Missing-れ garbles (食べらる / 帰らる) are hard Incorrect without opening full Rare
+        // (which would also hard-fail ら抜き 食べれる).
         "contrast-rareru" => targets.iter().any(|t| {
             if matches!(t.as_str(), "帰られる" | "かえられる") {
                 return matches!(
                     s,
                     "帰れる"
                         | "かえれる"
+                        | "帰らる"
+                        | "かえらる"
                         | "帰らせる"
                         | "かえらせる"
                         | "帰らされる"
@@ -1051,10 +1155,17 @@ pub(super) fn is_unit18_structural_error(
                         | "かえられれる"
                 );
             }
-            parse_passive(t).is_some_and(|p| {
-                p.kind == PassiveKind::Godan
-                    && is_passive_structural_error(s, std::slice::from_ref(t))
-            })
+            if let Some(p) = parse_passive(t) {
+                if p.kind == PassiveKind::Godan {
+                    return is_passive_structural_error(s, std::slice::from_ref(t));
+                }
+                if p.kind == PassiveKind::Rare {
+                    let base = p.stem.strip_suffix("られ").unwrap_or(p.stem);
+                    // ×食べらる / ×褒めらる (missing れ) — not ら抜き 食べれる
+                    return s == format!("{base}ら{}", p.tail);
+                }
+            }
+            false
         }),
         _ => false,
     }
@@ -1090,10 +1201,19 @@ pub(super) fn try_unit18_near_miss(
             }
             try_register_near_miss(s, targets)
         }
-        "causative-passive" | "sasete-kudasai" | "nasai" | "contrast-rareru" | "contrast-voice" => {
+        "sasete-kudasai" => {
+            if let Some(hit) = try_sasete_short_causative_near_miss(s, targets) {
+                return Some(hit);
+            }
+            if let Some(hit) = try_sasete_itadakemasu_near_miss(s, targets) {
+                return Some(hit);
+            }
             try_register_near_miss(s, targets)
         }
-        "meireikei" => None,
+        "causative-passive" | "nasai" | "contrast-rareru" | "contrast-voice" => {
+            try_register_near_miss(s, targets)
+        }
+        "meireikei" => try_meireikei_yo_register_near_miss(s, targets),
         _ => None,
     }
 }
@@ -1784,5 +1904,168 @@ mod tests {
             "。",
             ""
         ));
+    }
+
+    #[test]
+    fn unit18_part2_followup_p3_grading_nits() {
+        // 1) CP garbles → hard Incorrect
+        let cp: &[(&str, &str)] = &[
+            ("書かされた", "書かさされた"),
+            ("書かされた", "書かかされた"),
+            ("かかされた", "かかさされた"),
+            ("かかされた", "かかかされた"),
+        ];
+        for &(target, wrong) in cp {
+            let targets = vec![n(target)];
+            for prefix in ["", "🌸", "😀"] {
+                assert!(
+                    is_unit18_structural_error(
+                        &n(&format!("{prefix}{wrong}")),
+                        &targets,
+                        "",
+                        "causative-passive",
+                        "。",
+                        ""
+                    ),
+                    "CP {prefix}{wrong} vs {target}"
+                );
+            }
+        }
+
+        // 2) contrast-rareru missing-れ garbles
+        let rareru: &[(&str, &str)] = &[
+            ("食べられる", "食べらる"),
+            ("たべられる", "たべらる"),
+            ("帰られる", "帰らる"),
+            ("かえられる", "かえらる"),
+        ];
+        for &(target, wrong) in rareru {
+            let targets = vec![n(target)];
+            for prefix in ["", "🌸", "😀"] {
+                assert!(
+                    is_unit18_structural_error(
+                        &n(&format!("{prefix}{wrong}")),
+                        &targets,
+                        "",
+                        "contrast-rareru",
+                        "。",
+                        ""
+                    ),
+                    "rareru {prefix}{wrong} vs {target}"
+                );
+            }
+        }
+        // ら抜き on ichidan potential card still not structural
+        assert!(!is_unit18_structural_error(
+            &n("食べれる"),
+            &[n("食べられる")],
+            "",
+            "contrast-rareru",
+            "。",
+            ""
+        ));
+
+        // 3) ×しりなさい hard Incorrect; kana slip inside なさい stays typo
+        for prefix in ["", "🌸", "😀"] {
+            assert!(is_unit18_structural_error(
+                &n(&format!("{prefix}しりなさい")),
+                &[n("しなさい")],
+                "",
+                "nasai",
+                "。",
+                ""
+            ));
+            assert!(!is_unit18_structural_error(
+                &n(&format!("{prefix}しなさあい")),
+                &[n("しなさい")],
+                "",
+                "nasai",
+                "。",
+                ""
+            ));
+        }
+
+        // 4) sasete short causative + いただけます → AlmostRight[register]
+        let short_cases: &[(&str, &str)] = &[
+            ("行かせてください", "行かしてください"),
+            ("いかせてください", "いかしてください"),
+            ("説明させてください", "説明さしてください"),
+            ("せつめいさせてください", "せつめいさしてください"),
+        ];
+        for &(target, short) in short_cases {
+            let targets = vec![n(target)];
+            for prefix in ["", "🌸", "😀"] {
+                assert!(
+                    !is_unit18_structural_error(
+                        &n(&format!("{prefix}{short}")),
+                        &targets,
+                        "",
+                        "sasete-kudasai",
+                        "。",
+                        ""
+                    ),
+                    "{prefix}{short} must not be structural"
+                );
+                let (_, cat) = try_unit18_near_miss(
+                    &n(&format!("{prefix}{short}")),
+                    &targets,
+                    "",
+                    "sasete-kudasai",
+                    "。",
+                    "",
+                )
+                .unwrap_or_else(|| panic!("register near-miss for {prefix}{short}"));
+                assert_eq!(cat, "register", "{prefix}{short}");
+            }
+        }
+        let itadaku_targets = vec![n("開けさせてもらえます"), n("あけさせてもらえます")];
+        for input in [
+            "開けさせていただけます",
+            "開けさせていただけますか",
+            "あけさせていただけます",
+        ] {
+            for prefix in ["", "🌸", "😀"] {
+                let (_, cat) = try_unit18_near_miss(
+                    &n(&format!("{prefix}{input}")),
+                    &itadaku_targets,
+                    "",
+                    "sasete-kudasai",
+                    "か。",
+                    "",
+                )
+                .unwrap_or_else(|| panic!("いただける near-miss for {prefix}{input}"));
+                assert_eq!(cat, "register", "{prefix}{input}");
+            }
+        }
+
+        // 5) written よ-form: せよ / 食べよ → AlmostRight[register]
+        let yo_cases: &[(&str, &str)] =
+            &[("しろ", "せよ"), ("食べろ", "食べよ"), ("たべろ", "たべよ")];
+        for &(target, yo) in yo_cases {
+            let targets = vec![n(target)];
+            for prefix in ["", "🌸", "😀"] {
+                assert!(
+                    !is_unit18_structural_error(
+                        &n(&format!("{prefix}{yo}")),
+                        &targets,
+                        "",
+                        "meireikei",
+                        "。",
+                        ""
+                    ),
+                    "{prefix}{yo} must not be structural"
+                );
+                let (_, cat) = try_unit18_near_miss(
+                    &n(&format!("{prefix}{yo}")),
+                    &targets,
+                    "",
+                    "meireikei",
+                    "。",
+                    "",
+                )
+                .unwrap_or_else(|| panic!("yo-form register for {prefix}{yo}"));
+                assert_eq!(cat, "register", "{prefix}{yo}");
+            }
+        }
     }
 }
