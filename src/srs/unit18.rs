@@ -638,19 +638,20 @@ fn try_short_causative_near_miss(s: &str, targets: &[String]) -> Option<(String,
 
 fn parse_causative_passive_stem(target: &str) -> Option<(&str, &'static str, bool)> {
     let (stem, tail) = split_voice_tail(target)?;
+    // Long ru/する: …させられ… (食べさせられ / 話させられ)
     if let Some(head) = stem.strip_suffix("させられ") {
-        return Some((head, tail, true)); // long
+        return Some((head, tail, true));
     }
-    if let Some(head) = stem.strip_suffix("られ") {
-        // Long form sometimes written without splitting; treat させられ above first.
-        if head.ends_with("させ") {
-            let base = head.strip_suffix("させ").unwrap_or(head);
-            return Some((base, tail, true));
+    // Long godan: a-stem + せられ… (書かせられ / 飲ませられ) — base includes a-row.
+    if let Some(head) = stem.strip_suffix("せられ") {
+        if head.chars().next_back().is_some_and(is_a_row) {
+            return Some((head, tail, true));
         }
     }
+    // Short godan: a-stem + され… (書かされ / 飲まされ)
     if stem.ends_with("され") {
         let head = stem.strip_suffix("され").unwrap_or(stem);
-        return Some((head, tail, false)); // short
+        return Some((head, tail, false));
     }
     None
 }
@@ -658,16 +659,28 @@ fn parse_causative_passive_stem(target: &str) -> Option<(&str, &'static str, boo
 fn wrong_causative_passive_forms(base: &str, tail: &str, long: bool) -> Vec<String> {
     let mut forms = Vec::new();
     if long {
-        // ×食べさせれる (ら抜き-shaped), ×しさせられる, ×来させられれる, ×書かさせられる
-        push_unique(&mut forms, format!("{base}させれ{tail}"));
-        push_unique(&mut forms, format!("{base}しさせられ{tail}"));
-        push_unique(&mut forms, format!("{base}させられれ{tail}"));
-        push_unique(&mut forms, format!("{base}かさせられ{tail}"));
-        push_unique(&mut forms, format!("{base}さされ{tail}")); // ×話さされる style on long hosts
+        // Distinguish ru/する long (base=食べ) from godan long (base=書か, ends in a-row).
+        if base.chars().next_back().is_some_and(is_a_row) {
+            // Godan long 書かせられ…: ×書かさせられる, ×書かせれる, voice swaps
+            push_unique(&mut forms, format!("{base}させられ{tail}"));
+            push_unique(&mut forms, format!("{base}せれ{tail}"));
+            push_unique(&mut forms, format!("{base}れ{tail}"));
+            push_unique(&mut forms, format!("{base}せ{tail}"));
+        } else {
+            // ×食べさせれる, ×しさせられる, ×来させられれる, ×話さされる
+            push_unique(&mut forms, format!("{base}させれ{tail}"));
+            push_unique(&mut forms, format!("{base}しさせられ{tail}"));
+            push_unique(&mut forms, format!("{base}させられれ{tail}"));
+            push_unique(&mut forms, format!("{base}さされ{tail}"));
+            push_unique(&mut forms, format!("{base}られ{tail}"));
+            push_unique(&mut forms, format!("{base}させ{tail}"));
+        }
     } else {
-        // Short host: still reject doubled / ら抜き-ish garbling
-        push_unique(&mut forms, format!("{base}させれ{tail}"));
-        push_unique(&mut forms, format!("{base}かさせられ{tail}"));
+        // `base` already ends in a-row (飲ま / 書か): taught ×飲まさせられた, ×書かせれた, …
+        push_unique(&mut forms, format!("{base}させられ{tail}"));
+        push_unique(&mut forms, format!("{base}せれ{tail}"));
+        push_unique(&mut forms, format!("{base}れ{tail}"));
+        push_unique(&mut forms, format!("{base}せ{tail}"));
     }
     // Common absolute wrongs regardless of host parsing
     push_unique(&mut forms, format!("しさせられ{tail}"));
@@ -700,38 +713,12 @@ fn is_causative_passive_structural_error(s: &str, targets: &[String]) -> bool {
     })
 }
 
-fn try_causative_passive_voice_near_miss(
-    s: &str,
-    targets: &[String],
-) -> Option<(String, &'static str)> {
-    // Grammatical but wrong voice (plain passive / causative) → precise hint, not ✗.
-    for t in targets {
-        let Some((base, tail, _long)) = parse_causative_passive_stem(t) else {
-            continue;
-        };
-        let passiveish = format!("{base}れ{tail}");
-        let causativeish = format!("{base}せ{tail}");
-        if s == passiveish {
-            return Some((
-                format!("{s} is passive-shaped; this blank wants causative-passive."),
-                "form",
-            ));
-        }
-        if s == causativeish {
-            return Some((
-                format!("{s} is causative-shaped; this blank wants causative-passive."),
-                "form",
-            ));
-        }
-    }
-    None
-}
-
 fn is_sasete_kudasai_structural_error(s: &str, targets: &[String]) -> bool {
     if s == "させるください"
         || s == "させてくださいます"
         || s.ends_with("せるください")
         || s.ends_with("させてくださいます")
+        || s.ends_with("しさせてください")
     {
         return true;
     }
@@ -739,7 +726,7 @@ fn is_sasete_kudasai_structural_error(s: &str, targets: &[String]) -> bool {
     targets.iter().any(|t| {
         if let Some(stem) = t.strip_suffix("てください") {
             let wrong = format!("{stem}るください");
-            s == wrong
+            s == wrong || s == format!("{stem}しさせてください")
         } else {
             false
         }
@@ -752,10 +739,15 @@ fn is_meireikei_structural_error(s: &str, targets: &[String]) -> bool {
         return true;
     }
     targets.iter().any(|t| match t.as_str() {
-        "食べろ" | "たべろ" => s == "食べれ" || s == "たべれ",
+        "食べろ" | "たべろ" => {
+            s == "食べれ" || s == "たべれ" || s == "食べる" || s == "たべる"
+        }
         "来い" | "こい" => s == "来ろ" || s == "こいろ",
         "しろ" => s == "しれ",
-        "行くな" | "いくな" => s == "行けな" || s == "いけな",
+        "行くな" | "いくな" => {
+            s == "行けな" || s == "いけな" || s == "行きな" || s == "いきな"
+        }
+        "止まれ" | "とまれ" => s == "止まる" || s == "とまる",
         _ => false,
     })
 }
@@ -820,6 +812,18 @@ pub(super) fn is_unit18_structural_error(
         "sasete-kudasai" => is_sasete_kudasai_structural_error(s, targets),
         "meireikei" => is_meireikei_structural_error(s, targets),
         "nasai" => is_nasai_structural_error(s, targets),
+        // Contrast cards: one-kana voice swaps must not fall through to typo forgiveness.
+        "contrast-voice" => {
+            is_passive_structural_error(s, targets)
+                || is_causative_structural_error(s, targets)
+                || is_causative_passive_structural_error(s, targets)
+        }
+        // Potential ら抜き on ichidan targets keeps its register path; Godan passives hard-fail.
+        "contrast-rareru" => targets.iter().any(|t| {
+            parse_passive(t).is_some_and(|p| {
+                p.kind == PassiveKind::Godan && is_passive_structural_error(s, std::slice::from_ref(t))
+            })
+        }),
         _ => false,
     }
 }
@@ -854,13 +858,7 @@ pub(super) fn try_unit18_near_miss(
             }
             try_register_near_miss(s, targets)
         }
-        "causative-passive" => {
-            if let Some(hit) = try_causative_passive_voice_near_miss(s, targets) {
-                return Some(hit);
-            }
-            try_register_near_miss(s, targets)
-        }
-        "sasete-kudasai" | "nasai" | "contrast-rareru" | "contrast-voice" => {
+        "causative-passive" | "sasete-kudasai" | "nasai" | "contrast-rareru" | "contrast-voice" => {
             try_register_near_miss(s, targets)
         }
         "meireikei" => None,
