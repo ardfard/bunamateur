@@ -124,6 +124,9 @@ fn host_looks_like_verb(host: &str) -> bool {
     !host.is_empty()
         && (ends_with_u_row(host)
             || host.ends_with('た')
+            || host.ends_with("んだ")
+            || host.ends_with("いだ")
+            || host.ends_with('だ')
             || host.ends_with("ない")
             || host.ends_with("なかった")
             || host.ends_with("ている")
@@ -510,17 +513,20 @@ fn is_cause_structural_error(
         return true;
     }
 
-    // Sentence-final おかげです / せいです / ためです mid-clause when target is connective で/に
-    if targets
-        .iter()
-        .any(|t| matches!(t.as_str(), "おかげで" | "せいで" | "ために"))
-        && matches!(
-            s,
-            "おかげです" | "おかげだ" | "せいです" | "せいだ" | "ためです" | "ためだ"
-        )
-        && !after_is_sentence_end(raw_after)
-    {
-        return true;
+    // Sentence-final …です/だ mid-clause when the target is the same family's connective form.
+    // Cross-family ためです on a せいで card is register near-miss, not this structural path.
+    let mid_clause_final = [
+        ("おかげで", &["おかげです", "おかげだ"][..]),
+        ("せいで", &["せいです", "せいだ"][..]),
+        ("ために", &["ためです", "ためだ"][..]),
+    ];
+    for (connective, finals) in mid_clause_final {
+        if targets.iter().any(|t| t == connective)
+            && finals.contains(&s)
+            && !after_is_sentence_end(raw_after)
+        {
+            return true;
+        }
     }
 
     for t in targets {
@@ -529,6 +535,10 @@ fn is_cause_structural_error(
         }
     }
     false
+}
+
+fn bare_tame_blank(s: &str) -> bool {
+    matches!(s, "ために" | "ため" | "ためだ" | "ためです" | "為に" | "為")
 }
 
 fn formal_cause_on_gratitude_card(
@@ -546,11 +556,8 @@ fn formal_cause_on_gratitude_card(
     if !wants_okage {
         return false;
     }
-    let is_tame = matches!(s, "ために" | "ため" | "ためだ" | "ためです")
-        || s.ends_with("ために")
-        || s.ends_with("ためだ")
-        || s.ends_with("ためです");
-    if !is_tame {
+    // Exact blanks only — ×飲んだのために must not become register AlmostRight.
+    if !bare_tame_blank(s) {
         return false;
     }
     // Contrast cards: only treat as register when the card cues gratitude / thanks.
@@ -561,6 +568,26 @@ fn formal_cause_on_gratitude_card(
             || h.contains("おかげ")
             || h.contains("grateful")
             || h.contains("good result");
+    }
+    true
+}
+
+fn formal_cause_on_blame_card(s: &str, targets: &[String], grammar_slug: &str, hint: &str) -> bool {
+    if grammar_slug != "sei-de" && grammar_slug != "contrast-okage-sei" {
+        return false;
+    }
+    let wants_sei = targets
+        .iter()
+        .any(|t| cause_family(t) == Some(CauseFamily::Sei));
+    if !wants_sei || !bare_tame_blank(s) {
+        return false;
+    }
+    if grammar_slug == "contrast-okage-sei" {
+        let h = hint.to_lowercase();
+        return h.contains("blame")
+            || h.contains("せい")
+            || h.contains("bad result")
+            || h.contains("because of");
     }
     true
 }
@@ -660,6 +687,14 @@ pub(super) fn try_unit19_near_miss(
     if formal_cause_on_gratitude_card(s, targets, grammar_slug, hint) {
         return Some((
             "Almost! ために can mark formal cause, but this card wants grateful おかげで (thanks to)."
+                .into(),
+            "register",
+        ));
+    }
+    // ために on blame sei-de → AlmostRight[register]
+    if formal_cause_on_blame_card(s, targets, grammar_slug, hint) {
+        return Some((
+            "Almost! ために states the cause neutrally — this card wants blaming せいで (because of)."
                 .into(),
             "register",
         ));
@@ -786,6 +821,85 @@ mod tests {
                 GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
                 other => panic!("expected AlmostRight[register] for {input}, got {other:?}"),
             }
+        }
+    }
+
+    #[test]
+    fn unit19_tame_ni_on_sei_is_register_near_miss() {
+        for form in ["ために", "ため", "ためです", "ためだ"] {
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}{form}");
+                match grade_answer(
+                    &input,
+                    "せいで",
+                    &[],
+                    "because of (blame)",
+                    "sei-de",
+                    "、遅れました。",
+                    "[雨|あめ]の",
+                ) {
+                    GradeOutcome::AlmostRight { category, hint } => {
+                        assert_eq!(category, "register");
+                        assert!(
+                            hint.contains("blaming せいで"),
+                            "hint should mention blaming せいで: {hint}"
+                        );
+                    }
+                    other => panic!("expected AlmostRight[register] for {input}, got {other:?}"),
+                }
+            }
+        }
+        // Host+の / な / だ attachments stay Incorrect.
+        for input in ["のために", "なために", "だために"] {
+            assert_eq!(
+                grade_answer(
+                    input,
+                    "せいで",
+                    &[],
+                    "because of (blame)",
+                    "sei-de",
+                    "、遅れました。",
+                    "[雨|あめ]の"
+                ),
+                GradeOutcome::Incorrect,
+                "{input} must stay Incorrect"
+            );
+        }
+    }
+
+    #[test]
+    fn unit19_malformed_tame_attachments_are_incorrect_not_register() {
+        // Ardin Low: ×のために / ×なために / ×だために must not get register AlmostRight.
+        for input in ["のために", "なために", "だために"] {
+            for prefix in ["", "😀", "🌸"] {
+                let full = format!("{prefix}{input}");
+                assert_eq!(
+                    grade_answer(
+                        &full,
+                        "おかげで",
+                        &[],
+                        "thanks to (grateful)",
+                        "okage-de",
+                        "、熱が下がりました。",
+                        "[薬|くすり]を[飲|の]んだ"
+                    ),
+                    GradeOutcome::Incorrect,
+                    "{full} after verb host must be Incorrect"
+                );
+            }
+        }
+        // Bare ために remains AlmostRight[register] on gratitude cards.
+        match grade_answer(
+            "ために",
+            "おかげで",
+            &[],
+            "thanks to (grateful)",
+            "okage-de",
+            "、熱が下がりました。",
+            "[薬|くすり]を[飲|の]んだ",
+        ) {
+            GradeOutcome::AlmostRight { category, .. } => assert_eq!(category, "register"),
+            other => panic!("expected AlmostRight[register], got {other:?}"),
         }
     }
 
