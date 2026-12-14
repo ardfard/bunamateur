@@ -12934,6 +12934,12 @@ fn match_meireikei(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<String
         "持て",
         "話せ",
         "作れ",
+        "落ち着け",
+        "おちつけ",
+        "戻れ",
+        "もどれ",
+        "勝て",
+        "かて",
     ];
     for imp in GODAN_E {
         if let Some(at) = find_substring(plain_text, imp)
@@ -13061,7 +13067,15 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
             return false;
         }
         if form == "しろ" {
-            return !before.ends_with('う') && !before.ends_with('む');
+            // むしろ / うしろ / 色はしろ / しろとくろ
+            if before.ends_with('う') || before.ends_with('む') || before.ends_with('は') {
+                return false;
+            }
+            if after.starts_with('と') && !after.starts_with("と言") && !after.starts_with("って")
+            {
+                return false;
+            }
+            return true;
         }
         if form == "いろ" {
             return before.ends_with('て') || before.ends_with('で') || before.ends_with('に');
@@ -13069,23 +13083,26 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
         return true;
     }
     // しろ after noun (勉強しろ) / adverb (早くしろ): allow kanji or i-row before し.
+    // Reject 色はしろ / しろとくろ (は/と noun contexts) and むしろ/うしろ.
     if form == "しろ" || form == "せよ" {
-        if before.ends_with('う') || before.ends_with('む') {
+        if before.ends_with('う') || before.ends_with('む') || before.ends_with('は') {
+            return false;
+        }
+        // しろとくろ / しろとかげ: と + color/noun, not quotative と言…
+        if after.starts_with('と') && !after.starts_with("と言") && !after.starts_with("って")
+        {
             return false;
         }
         return at == 0
             || before.chars().next_back().is_some_and(|c| {
                 is_kanji(c)
                     || is_i_row_kana(c)
-                    || matches!(
-                        c,
-                        'を' | 'に' | 'が' | 'は' | 'と' | 'で' | 'も' | '「' | '『'
-                    )
+                    || matches!(c, 'を' | 'に' | 'が' | 'で' | 'も' | '「' | '『')
                     || (!is_kana(c) && !is_kanji(c))
             });
     }
-    // て/で + くれ (待ってくれ / やめてくれ); て + こい (出てこい)
-    if form == "くれ" || form == "こい" || form == "来い" {
+    // て/で + くれ (待ってくれ / やめてくれ)
+    if form == "くれ" {
         return at == 0
             || before.ends_with('て')
             || before.ends_with('で')
@@ -13095,6 +13112,20 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
                         c,
                         'を' | 'に' | 'が' | 'は' | 'と' | 'で' | 'も' | '「' | '『'
                     )
+                    || (!is_kana(c) && !is_kanji(c))
+            });
+    }
+    // て + こい (出てこい); reject コーヒーはこい (adjective 濃い)
+    if form == "こい" || form == "来い" {
+        if before.ends_with('は') || before.ends_with('が') {
+            return false;
+        }
+        return at == 0
+            || before.ends_with('て')
+            || before.ends_with('で')
+            || before.chars().next_back().is_some_and(|c| {
+                is_kanji(c)
+                    || matches!(c, 'を' | 'に' | 'と' | 'で' | 'も' | '「' | '『')
                     || (!is_kana(c) && !is_kanji(c))
             });
     }
@@ -13149,6 +13180,21 @@ fn na_prohibition_boundary_ok(plain_text: &str, at: usize, form: &str) -> bool {
         {
             return false;
         }
+        // ありがとうな (musing)
+        if before.ends_with("ありがと") || before.ends_with("りがと") {
+            return false;
+        }
+    }
+    // 私は思うな (musing) — not a sharp prohibition
+    if (form == "むな" || form == "うな")
+        && (before.ends_with("は思")
+            || before.ends_with("はおも")
+            || before.ends_with('思')
+            || before.ends_with("おも"))
+        && !after.starts_with('！')
+        && !after.starts_with('!')
+    {
+        return false;
     }
     let after_ok = after.is_empty()
         || after.starts_with('」')
@@ -29544,6 +29590,11 @@ mod tests {
             "連れてこい！",
             "🌸金を出せ！",
             "😀出てこい！",
+            "落ち着け！",
+            "戻れ！",
+            "勝て！",
+            "🌸落ち着け！",
+            "😀戻れ！",
         ];
         for text in mei_hits {
             hit("meireikei", text);
@@ -29608,6 +29659,14 @@ mod tests {
             "🌸どうなっていますか。",
             "😀いえ、違います。",
             "🌸むしろ、こちらのほうがいいです。",
+            "色はしろ。",
+            "しろとくろ。",
+            "このコーヒーはこい。",
+            "私は思うな。",
+            "ありがとうな。",
+            "🌸色はしろ。",
+            "😀このコーヒーはこい。",
+            "🌸私は思うな。",
         ];
         for text in mei_misses {
             miss("meireikei", text);

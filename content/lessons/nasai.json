@@ -9,14 +9,14 @@
     ],
     "rows": [
       [
-        "る-verb",
-        "ます-stem + なさい",
-        "[食|た]べます → [食|た]べなさい / [見|み]ます → [見|み]なさい"
-      ],
-      [
         "う-verb",
         "ます-stem + なさい",
-        "[書|か]きます → [書|か]きなさい / [早|はや]く[寝|ね]なさい"
+        "[書|か]きます → [書|か]きなさい / [急|いそ]ぎます → [急|いそ]ぎなさい"
+      ],
+      [
+        "る-verb",
+        "ます-stem + なさい",
+        "[食|た]べます → [食|た]べなさい / [早|はや]く[寝|ね]なさい"
       ],
       [
         "する / くる",
@@ -29,7 +29,7 @@
         "[次|つぎ]の[問題|もんだい]に[答|こた]えなさい / [漢字|かんじ]を[書|か]きなさい"
       ]
     ],
-    "note": "Attach なさい to the **ます-stem**, not the dictionary form: [食|た]べなさい, never ×[食|た]べるなさい. Do not use ×[食|た]べてなさい as a command (て + なさい is not this pattern). ×しなさいます is wrong for the command. This is **not** てください (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
+    "note": "Attach なさい to the **ます-stem**, not the dictionary form: [食|た]べなさい, never ×[食|た]べるなさい. Do not use ×[食|た]べてなさい (て + なさい). Progressive [食|た]べていなさい (\"keep eating\") is different (て + なさい is not this pattern). ×しなさいます is wrong for the command. This is **not** てください (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
   },
   "explanation": "**なさい** commands from a higher-status caregiver or teacher to a child or student: [静|しず]かにしなさい, [歯|は]を[磨|みが]きなさい. Formation: ます-stem + なさい (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]).\n\n**School tests and worksheets** often end instructions with なさい: [次|つぎ]の[問題|もんだい]に[答|こた]えなさい (\"Answer the following questions\"). Recognize this written style.\n\n**Register vs other commands**: rougher than てください; softer / different social slot than the plain imperative ろ / e-stem. Learners should not use なさい toward teachers, bosses, or strangers — that direction is wrong.\n\nWhat it is **not**: てください (polite request); ないでください (please don't); rough [食|た]べろ / [行|い]け.",
   "senses": [
@@ -68,7 +68,7 @@
     {
       "wrong_ruby": "[食|た]べてなさい。",
       "right_ruby": "[食|た]べなさい。",
-      "why": "As a command, use stem + なさい. ×食べてなさい (て + なさい) is not this pattern."
+      "why": "Command is stem + なさい. ×食べてなさい drops い from progressive ていなさい / is not the basic stem command."
     },
     {
       "wrong_ruby": "[勉強|べんきょう]しなさいます。",
@@ -76,9 +76,9 @@
       "why": "The command form is しなさい. ×しなさいます wrongly adds polite ます."
     },
     {
-      "wrong_ruby": "[先生|せんせい]、もう[一度|いちど][言|い]いなさい。",
-      "right_ruby": "[先生|せんせい]、もう[一度|いちど][言|い]ってください。",
-      "why": "なさい is downward (parent/teacher → child). Toward a teacher, use てください."
+      "wrong_ruby": "[食|た]べらなさい。",
+      "right_ruby": "[食|た]べなさい。",
+      "why": "Use the ます-stem 食べ + なさい. ×食べらなさい inserts an extra ら."
     },
     {
       "wrong_ruby": "[書|か]かなさい。",
@@ -234,7 +234,8 @@
   "related": {
     "prerequisites": [
       "masu-form",
-      "meireikei"
+      "meireikei",
+      "sasete-kudasai"
     ],
     "next": []
   },

@@ -61,29 +61,29 @@
   "register_context": "All four voices appear in everyday narration. Polite endings ([書|か]きます / [書|か]かれます / [書|か]かせます / [書|か]かせられます) keep the same who-does-what. Short causative-passive ([書|か]かされる) is common in speech alongside [書|か]かせられる.",
   "mistakes": [
     {
-      "wrong_ruby": "[先生|せんせい]に[作文|さくぶん]を[書|か]かせた。 (trying to say \"I was made to write\")",
-      "right_ruby": "[先生|せんせい]に[作文|さくぶん]を[書|か]かせられた。",
-      "why": "書かせた is causative (someone made another write). \"I was made to write\" needs causative-passive 書かせられた."
+      "wrong_ruby": "[書|か]かさせた。",
+      "right_ruby": "[書|か]かせた。",
+      "why": "Causative of 書く is 書かせた. ×書かさせた doubles さ."
     },
     {
-      "wrong_ruby": "[学生|がくせい]に[作文|さくぶん]を[書|か]かれた。 (trying to say \"made students write\")",
-      "right_ruby": "[学生|がくせい]に[作文|さくぶん]を[書|か]かせた。",
-      "why": "書かれた is passive. Making someone write is causative 書かせた."
+      "wrong_ruby": "[食|た]べさせれた。",
+      "right_ruby": "[食|た]べさせられた。",
+      "why": "Causative-passive needs られ: 食べさせられた. ×食べさせれた drops ら."
     },
     {
-      "wrong_ruby": "[私|わたし]は[手紙|てがみ]を[書|か]かせる。 (plain \"I write a letter\")",
-      "right_ruby": "[私|わたし]は[手紙|てがみ]を[書|か]く。",
-      "why": "Active \"I write\" is 書く. 書かせる means make/let someone write."
+      "wrong_ruby": "[来|こ]られれる。",
+      "right_ruby": "[来|こ]られる。",
+      "why": "Passive/honorific 来られる has one れ. ×来られれる doubles れ."
     },
     {
-      "wrong_ruby": "[弟|おとうと]にケーキを[食|た]べさせた。 (suffering \"ate my cake on me\")",
-      "right_ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
-      "why": "Suffering passive is 食べられた. 食べさせた means made someone eat."
+      "wrong_ruby": "[説明|せつめい]しさせてください。",
+      "right_ruby": "[説明|せつめい]させてください。",
+      "why": "する → させる → させてください. ×しさせてください doubles し."
     },
     {
-      "wrong_ruby": "[母|はは]に[野菜|やさい]を[食|た]べられた。 (\"mother made me eat vegetables\")",
-      "right_ruby": "[母|はは]に[野菜|やさい]を[食|た]べさせられた。",
-      "why": "\"Was made to eat\" is causative-passive. 食べられた is passive (had vegetables eaten)."
+      "wrong_ruby": "[書|か]かさせられる。",
+      "right_ruby": "[書|か]かせられる。 / [書|か]かされる。",
+      "why": "Long causative-passive is 書かせられる (or short 書かされる). ×書かさせられる inserts an extra さ."
     }
   ],
   "contrasts": [
