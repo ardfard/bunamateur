@@ -1877,7 +1877,17 @@ fn try_keigo_register_near_miss(
 
     // Light honorific られる / over-polite させていただきます on keigo cards.
     for t in targets {
-        if t.contains("いらっしゃ") && matches!(s, "来られます" | "こられます") {
+        if t.contains("いらっしゃ")
+            && matches!(
+                s,
+                "来られます"
+                    | "こられます"
+                    | "来られています"
+                    | "こられています"
+                    | "来られてます"
+                    | "こられてます"
+            )
+        {
             return Some((
                 "Almost! Polite, but this card wants a full honorific verb.".into(),
                 "register",
@@ -1906,20 +1916,30 @@ fn try_keigo_register_near_miss(
                 "register",
             ));
         }
-        // お見え/お越し/おいでになります = "comes"; card 先生はもう＿＿ needs "is already here".
+        // お見え/お越しになります = "comes"; card 先生はもう＿＿ needs "is already here".
         if t.contains("いらっしゃ")
             && matches!(
                 s,
-                "お見えになります"
-                    | "おみえになります"
-                    | "お越しになります"
-                    | "おこしになります"
-                    | "おいでになります"
+                "お見えになります" | "おみえになります" | "お越しになります" | "おこしになります"
             )
         {
             return Some((
                 "Almost! This means 'comes'; the teacher is already here, so use the 〜ています state form."
                     .into(),
+                "register",
+            ));
+        }
+        // おいでになる is honorific of 来る/行く/いる — not "comes" only; still cue the card answer.
+        if t.contains("いらっしゃ") && matches!(s, "おいでになります") {
+            let wanted = targets
+                .iter()
+                .find(|x| x.contains("いらっしゃ"))
+                .map(String::as_str)
+                .unwrap_or("いらっしゃいます");
+            return Some((
+                format!(
+                    "Almost! おいでになります is the honorific of 来る/行く/いる; this card wants {wanted}."
+                ),
                 "register",
             ));
         }
@@ -3673,13 +3693,12 @@ mod tests {
                 "{input} must not be Correct equivalent"
             );
         }
-        // 〜になります = "comes" → AlmostRight (needs 〜ています state)
+        // お見え/お越しになります = "comes" → AlmostRight (needs 〜ています state)
         for input in [
             "お見えになります",
             "おみえになります",
             "お越しになります",
             "おこしになります",
-            "おいでになります",
         ] {
             for prefix in ["", "🌸", "😀"] {
                 assert!(
@@ -3708,10 +3727,34 @@ mod tests {
                 );
             }
         }
+        // Review 4922013766: おいでになる is honorific of 来る/行く/いる (not "comes" only)
+        for prefix in ["", "🌸", "😀"] {
+            let input = format!("{prefix}おいでになります");
+            assert!(
+                try_unit18_emoji_exact_correct(&n(&input), &irasshai, "sonkeigo").is_none(),
+                "{input} must not be Correct"
+            );
+            let (msg, cat) = try_unit18_near_miss(&n(&input), &irasshai, "", "sonkeigo", "。", "")
+                .unwrap_or_else(|| panic!("{input} oide register"));
+            assert_eq!(cat, "register", "{input}");
+            assert!(
+                msg.starts_with("Almost!")
+                    && msg.contains("おいでになります is the honorific of 来る/行く/いる")
+                    && msg.contains("いらっしゃいます"),
+                "{input}: unexpected msg {msg}"
+            );
+        }
 
-        // 13) 来られます AlmostRight register; 来ます still plain keigo register
+        // 13) 来られます / 来られています AlmostRight register; 来ます still plain keigo
         let sonkeigo_plain = keigo_plain_register_msg("sonkeigo");
-        for input in ["来られます", "こられます"] {
+        for input in [
+            "来られます",
+            "こられます",
+            "来られています",
+            "こられています",
+            "来られてます",
+            "こられてます",
+        ] {
             for prefix in ["", "🌸", "😀"] {
                 let (msg, cat) = try_unit18_near_miss(
                     &n(&format!("{prefix}{input}")),
@@ -3727,6 +3770,26 @@ mod tests {
                     msg.contains("full honorific"),
                     "{prefix}{input}: unexpected msg {msg}"
                 );
+            }
+        }
+        // Teacher P3: いらっしゃってます = い-drop of accepted いらっしゃっています
+        for input in [
+            "いらっしゃっています",
+            "いらっしゃってます",
+            "🌸いらっしゃってます",
+            "😀いらっしゃってます",
+        ] {
+            match super::super::grade_answer(
+                input,
+                "いらっしゃいます",
+                &["いらっしゃっています".into(), "いらっしゃってます".into()],
+                "",
+                "sonkeigo",
+                "。",
+                "先生はもう",
+            ) {
+                super::super::GradeOutcome::Correct { .. } => {}
+                other => panic!("{input} should be Correct, got {other:?}"),
             }
         }
         for input in ["来ます", "きます", "来ました", "きました"] {
