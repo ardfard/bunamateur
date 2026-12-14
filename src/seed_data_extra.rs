@@ -16074,10 +16074,10 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[先生|せんせい]が[研究|けんきゅう]を",
                 jp_after: "。",
                 answer: "なさいます",
-                alt_answers: &[],
+                alt_answers: &["なさっています"],
                 hint: "(blank) · the teacher (honorific) does / conducts · なさる",
                 english: "The teacher (honorific) does research.",
-                nuance_note: "なさる is the honorific of する. ます form: なさいます (never ×なさります).",
+                nuance_note: "なさる is the honorific of する. ます form: なさいます (never ×なさります). Progressive なさっています is also accepted.",
             },
             SeedSentence {
                 jp_before: "[先生|せんせい]が[辞書|じしょ]を",
@@ -16114,7 +16114,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 alt_answers: &["まいります"],
                 hint: "(blank) · I (humble) go to my office · 参る (not 伺う)",
                 english: "I (humble) will go to the office tomorrow.",
-                nuance_note: "参る is the humble of 行く / 来る when you move toward the other person's sphere. 伺う is a different humble verb (ask/visit someone).",
+                nuance_note: "参る is the humble of 行く / 来る; it is polite toward the listener, whatever the destination. 伺う is for visiting or asking the person you respect.",
             },
             SeedSentence {
                 jp_before: "[田中|たなか]と",
