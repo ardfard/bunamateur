@@ -643,10 +643,10 @@ fn parse_causative_passive_stem(target: &str) -> Option<(&str, &'static str, boo
         return Some((head, tail, true));
     }
     // Long godan: a-stem + せられ… (書かせられ / 飲ませられ) — base includes a-row.
-    if let Some(head) = stem.strip_suffix("せられ") {
-        if head.chars().next_back().is_some_and(is_a_row) {
-            return Some((head, tail, true));
-        }
+    if let Some(head) = stem.strip_suffix("せられ")
+        && head.chars().next_back().is_some_and(is_a_row)
+    {
+        return Some((head, tail, true));
     }
     // Short godan: a-stem + され… (書かされ / 飲まされ)
     if stem.ends_with("され") {
@@ -667,13 +667,16 @@ fn wrong_causative_passive_forms(base: &str, tail: &str, long: bool) -> Vec<Stri
             push_unique(&mut forms, format!("{base}れ{tail}"));
             push_unique(&mut forms, format!("{base}せ{tail}"));
         } else {
-            // ×食べさせれる, ×しさせられる, ×来させられれる, ×話さされる
+            // ×食べさせれる, ×しさせられる, ×来させられれる, ×話さされる,
+            // truncated ×食べれた / ×食べせた (not real passive/causative shapes)
             push_unique(&mut forms, format!("{base}させれ{tail}"));
             push_unique(&mut forms, format!("{base}しさせられ{tail}"));
             push_unique(&mut forms, format!("{base}させられれ{tail}"));
             push_unique(&mut forms, format!("{base}さされ{tail}"));
             push_unique(&mut forms, format!("{base}られ{tail}"));
             push_unique(&mut forms, format!("{base}させ{tail}"));
+            push_unique(&mut forms, format!("{base}れ{tail}"));
+            push_unique(&mut forms, format!("{base}せ{tail}"));
         }
     } else {
         // `base` already ends in a-row (飲ま / 書か): taught ×飲まさせられた, ×書かせれた, …
@@ -821,7 +824,8 @@ pub(super) fn is_unit18_structural_error(
         // Potential ら抜き on ichidan targets keeps its register path; Godan passives hard-fail.
         "contrast-rareru" => targets.iter().any(|t| {
             parse_passive(t).is_some_and(|p| {
-                p.kind == PassiveKind::Godan && is_passive_structural_error(s, std::slice::from_ref(t))
+                p.kind == PassiveKind::Godan
+                    && is_passive_structural_error(s, std::slice::from_ref(t))
             })
         }),
         _ => false,
@@ -1214,5 +1218,144 @@ mod tests {
         )
         .expect("register near-miss");
         assert_eq!(cat, "register");
+    }
+
+    #[test]
+    fn unit18_ardin_review_grading_structural_cases() {
+        // r4916574315 contrast-voice / contrast-rareru voice swaps → Incorrect
+        let cv: &[(&str, &str)] = &[
+            ("書かせる", "書かれる"),
+            ("書かせる", "書かさせる"),
+            ("書かされる", "書かれる"),
+            ("書かされる", "書かさせられる"),
+            ("書かされる", "書かせれる"),
+            ("食べさせられる", "食べさせれる"),
+            ("食べさせる", "食べらせる"),
+            ("食べさせる", "食べせる"),
+            ("呼ばれた", "呼ばされた"),
+            ("呼ばれた", "呼ばられた"),
+        ];
+        for &(target, wrong) in cv {
+            let targets = vec![n(target)];
+            assert!(
+                is_unit18_structural_error(&n(wrong), &targets, "", "contrast-voice", "。", ""),
+                "contrast-voice {wrong} vs {target}"
+            );
+            assert!(
+                is_unit18_structural_error(
+                    &n(&format!("🌸{wrong}")),
+                    &targets,
+                    "",
+                    "contrast-voice",
+                    "。",
+                    ""
+                ),
+                "🌸 contrast-voice {wrong}"
+            );
+            assert!(
+                is_unit18_structural_error(
+                    &n(&format!("😀{wrong}")),
+                    &targets,
+                    "",
+                    "contrast-voice",
+                    "。",
+                    ""
+                ),
+                "😀 contrast-voice {wrong}"
+            );
+        }
+        let targets = vec![n("噛まれた")];
+        for wrong in ["噛まされた", "噛まられた"] {
+            assert!(is_unit18_structural_error(
+                &n(wrong),
+                &targets,
+                "",
+                "contrast-rareru",
+                "。",
+                ""
+            ));
+            assert!(is_unit18_structural_error(
+                &n(&format!("🌸{wrong}")),
+                &targets,
+                "",
+                "contrast-rareru",
+                "。",
+                ""
+            ));
+        }
+
+        // r4916574358 short CP hosts + voice swaps
+        let cp: &[(&str, &str)] = &[
+            ("飲まされた", "飲まさせられた"),
+            ("飲まされた", "飲ませれた"),
+            ("書かされた", "書かせれた"),
+            ("待たされた", "待たさせられた"),
+            ("歌わされた", "歌わさせられた"),
+            ("飲まされた", "飲まれた"),
+            ("飲まされた", "飲ませた"),
+            ("食べさせられた", "食べれた"),
+            ("食べさせられた", "食べせた"),
+        ];
+        for &(target, wrong) in cp {
+            let targets = vec![n(target)];
+            assert!(
+                is_unit18_structural_error(&n(wrong), &targets, "", "causative-passive", "。", ""),
+                "CP {wrong} vs {target}"
+            );
+            assert!(is_unit18_structural_error(
+                &n(&format!("😀{wrong}")),
+                &targets,
+                "",
+                "causative-passive",
+                "。",
+                ""
+            ));
+        }
+
+        // r4916574370 opposite / unconjugated / しさせて
+        let mei: &[(&str, &str)] = &[
+            ("行くな", "行きな"),
+            ("行くな", "いきな"),
+            ("食べろ", "食べる"),
+            ("食べろ", "たべる"),
+            ("止まれ", "止まる"),
+            ("止まれ", "とまる"),
+        ];
+        for &(target, wrong) in mei {
+            let targets = vec![n(target)];
+            assert!(is_unit18_structural_error(
+                &n(wrong),
+                &targets,
+                "",
+                "meireikei",
+                "。",
+                ""
+            ));
+            assert!(is_unit18_structural_error(
+                &n(&format!("🌸{wrong}")),
+                &targets,
+                "",
+                "meireikei",
+                "。",
+                ""
+            ));
+        }
+        let targets = vec![n("説明させてください")];
+        assert!(is_unit18_structural_error(
+            &n("説明しさせてください"),
+            &targets,
+            "",
+            "sasete-kudasai",
+            "。",
+            ""
+        ));
+        assert!(is_unit18_structural_error(
+            &n("🌸説明しさせてください"),
+            &targets,
+            "",
+            "sasete-kudasai",
+            "。",
+            ""
+        ));
     }
 }

@@ -15798,10 +15798,14 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[毎日|まいにち]",
                 jp_after: "。",
                 answer: "勉強しなさい",
-                alt_answers: &["べんきょうしなさい"],
+                alt_answers: &[
+                    "べんきょうしなさい",
+                    "勉強をしなさい",
+                    "べんきょうをしなさい",
+                ],
                 hint: "(blank) · する verb + なさい (Study every day.)",
                 english: "Study every day.",
-                nuance_note: "勉強する → 勉強しなさい (stem of する is し).",
+                nuance_note: "勉強する → 勉強しなさい (stem of する is し). 勉強をしなさい is also fine.",
             },
             SeedSentence {
                 jp_before: "[次|つぎ]の[問題|もんだい]に",
