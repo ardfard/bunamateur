@@ -13900,6 +13900,7 @@ fn sonkeigo_o_naru_reject(before_o: &str, stem: &str) -> bool {
 
 const O_GO_NARU_TAILS: &[&str] = &[
     "になりました",
+    "になりません",
     "になります",
     "になる",
     "になって",
@@ -13913,6 +13914,8 @@ const O_GO_SURU_TAILS: &[&str] = &[
     "いたします",
     "致しました",
     "致します",
+    "しましょう",
+    "しません",
     "しました",
     "します",
     "して",
@@ -14045,9 +14048,14 @@ fn kenjougo_mairu_kana_left_ok(before: &str) -> bool {
         || before.ends_with('、')
 }
 
-/// Kana おり／おる: only after て (ております…), or particles に／は — not bare でおります.
+/// Kana おり／おる: after て／んで／いで (ております…), or particles に／は／も — not bare でおります.
 fn kenjougo_oru_kana_left_ok(before: &str) -> bool {
-    before.ends_with('て') || before.ends_with('に') || before.ends_with('は')
+    before.ends_with("んで")
+        || before.ends_with("いで")
+        || before.ends_with('て')
+        || before.ends_with('に')
+        || before.ends_with('は')
+        || before.ends_with('も')
 }
 
 fn kenjougo_kana_verb_allowed(plain_text: &str, at: usize, verb: &KeigoSpecialVerb) -> bool {
@@ -14069,6 +14077,10 @@ fn kenjougo_kana_verb_allowed(plain_text: &str, at: usize, verb: &KeigoSpecialVe
         || stem.starts_with("まいっ")
         || verb.te.starts_with("まいっ")
     {
+        // Polite まいります… is unambiguous (unlike うまいって / まいった); allow freely.
+        if plain_text[at..].starts_with("まいりま") {
+            return true;
+        }
         // Skip "I give up" まいった below; left-boundary still required for other forms.
         return kenjougo_mairu_kana_left_ok(before);
     }
@@ -30808,6 +30820,11 @@ mod tests {
             "😀おいでになります。",
             "🌸お越しください。",
             "😀ご注意ください。",
+            // Productive-pattern offers / negatives
+            "お読みになりません。",
+            "お帰りになりませんか。",
+            "🌸お読みになりません。",
+            "😀お帰りになりませんか。",
         ];
         for text in son_hits {
             hit("sonkeigo", text);
@@ -30881,6 +30898,24 @@ mod tests {
             "🌸お会いします。",
             "😀しております。",
             "🌸はおります。",
+            // Productive offers / negatives + left-boundary relaxations
+            "荷物をお持ちしましょうか。",
+            "お手伝いしましょうか。",
+            "ご案内しましょうか。",
+            "お送りしません。",
+            "東京に住んでおります。",
+            "本を読んでおります。",
+            "会議は進んでおります。",
+            "弟もおります。",
+            "すぐまいります。",
+            "これからまいります。",
+            "明日まいります。",
+            "🌸荷物をお持ちしましょうか。",
+            "😀ご案内しましょうか。",
+            "🌸東京に住んでおります。",
+            "😀弟もおります。",
+            "🌸すぐまいります。",
+            "😀これからまいります。",
         ];
         for text in ken_hits {
             hit("kenjougo", text);

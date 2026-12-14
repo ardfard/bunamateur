@@ -1226,71 +1226,114 @@ fn host_derived_keigo_wrongs(target: &str) -> Vec<String> {
     out
 }
 
-/// Wrong お/ご＋X＋になります／します／いたします frames (prefix or non-ます stem).
-/// Scoped so お食べになります (register near-miss for 召し上がる) is not caught here.
-fn is_ogo_frame_formation_error(s: &str, targets: &[String]) -> bool {
+fn o_naru_stems(targets: &[String]) -> Vec<String> {
+    let mut stems = Vec::new();
     for t in targets {
         if t.contains("召し上が") || t.contains("めしあが") {
             continue;
         }
-        // Target: お読みになります
         if let Some(stem) = t
             .strip_prefix('お')
             .and_then(|r| r.strip_suffix("になります"))
         {
-            if s == format!("ご{stem}になります")
-                || s == format!("ご{stem}になる")
-                || s == format!("{stem}になります")
-                || s == format!("{stem}になる")
-            {
-                return true;
-            }
-            // Non-ます stem inside the same frame
-            if let Some(inner) = s
-                .strip_prefix('お')
-                .and_then(|r| r.strip_suffix("になります"))
-                && inner != stem
-            {
-                return true;
-            }
-            if let Some(inner) = s.strip_prefix('お').and_then(|r| r.strip_suffix("になる"))
-                && inner != stem
-            {
-                return true;
-            }
+            push_unique(&mut stems, stem.to_string());
         }
-        // Target: お送りします / お送りいたします
+    }
+    stems
+}
+
+fn o_suru_stems(targets: &[String]) -> Vec<String> {
+    let mut stems = Vec::new();
+    for t in targets {
+        if t.contains("召し上が") || t.contains("めしあが") {
+            continue;
+        }
         if let Some(stem) = t
             .strip_prefix('お')
             .and_then(|r| r.strip_suffix("いたします"))
             .or_else(|| t.strip_prefix('お').and_then(|r| r.strip_suffix("します")))
         {
-            if s == format!("ご{stem}します")
-                || s == format!("ご{stem}する")
-                || s == format!("ご{stem}いたします")
-            {
-                return true;
-            }
-            if let Some(inner) = s.strip_prefix('お').and_then(|r| {
-                r.strip_suffix("いたします")
-                    .or_else(|| r.strip_suffix("します"))
-                    .or_else(|| r.strip_suffix("する"))
-            }) && inner != stem
-            {
-                return true;
-            }
+            push_unique(&mut stems, stem.to_string());
         }
-        // Target: ご案内します / ご案内いたします
+    }
+    stems
+}
+
+fn go_suru_nouns(targets: &[String]) -> Vec<String> {
+    let mut nouns = Vec::new();
+    for t in targets {
         if let Some(noun) = t
             .strip_prefix('ご')
             .and_then(|r| r.strip_suffix("いたします"))
             .or_else(|| t.strip_prefix('ご').and_then(|r| r.strip_suffix("します")))
-            && (s == format!("お{noun}します")
-                || s == format!("お{noun}する")
-                || s == format!("お{noun}いたします"))
+        {
+            push_unique(&mut nouns, noun.to_string());
+        }
+    }
+    nouns
+}
+
+/// Wrong お/ご＋X＋になります／します／いたします frames (prefix or non-ます stem).
+/// Scoped so お食べになります (register near-miss for 召し上がる) is not caught here.
+/// Dictionary-form keigo (お読みになる / お送りする) must NOT hard-fail when it matches
+/// any target's stem — including when a kana alt stem differs (読み vs よみ).
+fn is_ogo_frame_formation_error(s: &str, targets: &[String]) -> bool {
+    let naru_stems = o_naru_stems(targets);
+    let suru_stems = o_suru_stems(targets);
+    let go_nouns = go_suru_nouns(targets);
+
+    // Missing お/ご: 読みになります / 送りします / 送りいたします
+    for stem in &naru_stems {
+        if s == format!("{stem}になります") || s == format!("{stem}になる") {
+            return true;
+        }
+        if s == format!("ご{stem}になります") || s == format!("ご{stem}になる") {
+            return true;
+        }
+    }
+    for stem in &suru_stems {
+        if s == format!("{stem}します")
+            || s == format!("{stem}する")
+            || s == format!("{stem}いたします")
+            || s == format!("{stem}致します")
         {
             return true;
         }
+        if s == format!("ご{stem}します")
+            || s == format!("ご{stem}する")
+            || s == format!("ご{stem}いたします")
+        {
+            return true;
+        }
+    }
+    for noun in &go_nouns {
+        if s == format!("お{noun}します")
+            || s == format!("お{noun}する")
+            || s == format!("お{noun}いたします")
+        {
+            return true;
+        }
+    }
+
+    // Non-ます stem inside お〜になる / お〜する — only if inner matches NONE of the targets
+    if let Some(inner) = s
+        .strip_prefix('お')
+        .and_then(|r| r.strip_suffix("になります"))
+        .or_else(|| s.strip_prefix('お').and_then(|r| r.strip_suffix("になる")))
+        && !naru_stems.is_empty()
+        && !naru_stems.iter().any(|stem| stem == inner)
+    {
+        return true;
+    }
+    if let Some(inner) = s.strip_prefix('お').and_then(|r| {
+        r.strip_suffix("いたします")
+            .or_else(|| r.strip_suffix("致します"))
+            .or_else(|| r.strip_suffix("します"))
+            .or_else(|| r.strip_suffix("する"))
+    }) && !suru_stems.is_empty()
+        && !suru_stems.iter().any(|stem| stem == inner)
+    {
+        return true;
     }
     false
 }
@@ -1324,6 +1367,17 @@ fn is_kenjougo_structural_error(s: &str, targets: &[String], jp_before: &str) ->
     }
     if SONKEIGO_ABSOLUTE_WRONG.contains(&s) {
         // Shared malformed keigo forms
+        return true;
+    }
+    // 参ります card: 言います is not a typo of うかがいます — wrong special verb.
+    if targets
+        .iter()
+        .any(|t| t.contains("参り") || t.contains("まいり") || t.contains("参る"))
+        && matches!(
+            s,
+            "言います" | "いいます" | "言う" | "いう" | "言いました" | "いいました"
+        )
+    {
         return true;
     }
     if targets
@@ -1518,6 +1572,44 @@ fn try_keigo_register_near_miss(s: &str, targets: &[String]) -> Option<(String, 
         if plain_register_alternates(t).iter().any(|p| p == s) {
             // Plain / everyday polite where keigo is cued — never "try the casual form".
             return Some(keigo_register_msg());
+        }
+    }
+
+    // Same お/ご frame, dictionary vs polite (お読みになる ↔ お読みになります)
+    for t in targets {
+        if let Some(stem) = t
+            .strip_prefix('お')
+            .and_then(|r| r.strip_suffix("になります"))
+            && (s == format!("お{stem}になる") || s == format!("お{stem}になります"))
+            && s != t.as_str()
+        {
+            return Some(register_msg(s.ends_with("ます")));
+        }
+        if let Some(stem) = t.strip_prefix('お').and_then(|r| {
+            r.strip_suffix("いたします")
+                .or_else(|| r.strip_suffix("致します"))
+                .or_else(|| r.strip_suffix("します"))
+        }) && (s == format!("お{stem}する")
+            || s == format!("お{stem}します")
+            || s == format!("お{stem}いたします"))
+            && s != t.as_str()
+        {
+            return Some(register_msg(
+                s.ends_with("ます") || s.ends_with("いたします"),
+            ));
+        }
+        if let Some(noun) = t.strip_prefix('ご').and_then(|r| {
+            r.strip_suffix("いたします")
+                .or_else(|| r.strip_suffix("致します"))
+                .or_else(|| r.strip_suffix("します"))
+        }) && (s == format!("ご{noun}する")
+            || s == format!("ご{noun}します")
+            || s == format!("ご{noun}いたします"))
+            && s != t.as_str()
+        {
+            return Some(register_msg(
+                s.ends_with("ます") || s.ends_with("いたします"),
+            ));
         }
     }
 
@@ -2502,32 +2594,85 @@ mod tests {
             "お送るします",
             "ご送りします",
             "お案内します",
+            "送りします",
+            "送りいたします",
         ] {
             let slug = if wrong.contains("案内") || wrong.contains("送") {
                 "kenjougo"
             } else {
                 "sonkeigo"
             };
-            let target = if wrong.contains("案内") {
-                "ご案内します"
+            let targets = if wrong.contains("案内") {
+                vec![n("ご案内します")]
             } else if wrong.contains("送") {
-                "お送りいたします"
+                vec![n("お送りいたします"), n("おおくりします")]
             } else {
-                "お読みになります"
+                vec![n("お読みになります"), n("およみになります")]
             };
             assert!(
-                is_unit18_structural_error(&n(wrong), &[n(target)], "", slug, "。", ""),
+                is_unit18_structural_error(&n(wrong), &targets, "", slug, "。", ""),
                 "{wrong} must be structural Incorrect"
             );
             assert!(is_unit18_structural_error(
                 &n(&format!("🌸{wrong}")),
-                &[n(target)],
+                &targets,
                 "",
                 slug,
                 "。",
                 ""
             ));
         }
+
+        // Dictionary-form keigo must stay register AlmostRight (not Incorrect) even with kana alts
+        let (msg, cat) = try_unit18_near_miss(
+            &n("お読みになる"),
+            &[n("お読みになります"), n("およみになります")],
+            "",
+            "sonkeigo",
+            "。",
+            "",
+        )
+        .expect("お読みになる should be register, not Incorrect");
+        assert_eq!(cat, "register");
+        assert!(
+            !is_unit18_structural_error(
+                &n("お読みになる"),
+                &[n("お読みになります"), n("およみになります")],
+                "",
+                "sonkeigo",
+                "。",
+                ""
+            ),
+            "お読みになる must not hard-fail"
+        );
+        let _ = msg;
+        assert!(!is_unit18_structural_error(
+            &n("お送りする"),
+            &[n("お送りいたします"), n("おおくりします")],
+            "",
+            "kenjougo",
+            "。",
+            ""
+        ));
+        let (_, cat) = try_unit18_near_miss(
+            &n("お送りする"),
+            &[n("お送りいたします"), n("おおくりします")],
+            "",
+            "kenjougo",
+            "。",
+            "",
+        )
+        .expect("お送りする should be register, not Incorrect");
+        assert_eq!(cat, "register");
+        // 言います on 参ります is Incorrect (not typo of うかがいます)
+        assert!(is_unit18_structural_error(
+            &n("言います"),
+            &[n("参ります"), n("うかがいます")],
+            "",
+            "kenjougo",
+            "。",
+            ""
+        ));
 
         // お食べになる → AlmostRight preferring 召し上がる
         let (msg, cat) = try_unit18_near_miss(
