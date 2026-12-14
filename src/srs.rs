@@ -16079,12 +16079,7 @@ mod tests {
     #[test]
     fn test_unit18_part2_known_incorrect_pairs_hard_fail_on_seed_cards() {
         let all_grammar = crate::seed_data_extra::all_seed_grammar();
-        let unit18_slugs = [
-            "causative-passive",
-            "sasete-kudasai",
-            "meireikei",
-            "nasai",
-        ];
+        let unit18_slugs = ["causative-passive", "sasete-kudasai", "meireikei", "nasai"];
         let mut cards = Vec::new();
         for slug in unit18_slugs {
             let Some(g) = all_grammar.iter().find(|g| g.slug == slug) else {

@@ -12654,7 +12654,8 @@ fn match_causative_passive(tokens: &[AnalyzedToken], plain_text: &str) -> Option
             || shattered_short_causative_passive_at(tokens, i)
         {
             // Ordinary する passive (報告された) without a-row short CP host: skip.
-            if before.ends_with('さ') && !before.ends_with("かさ") && !before.ends_with("がさ") {
+            if before.ends_with('さ') && !before.ends_with("かさ") && !before.ends_with("がさ")
+            {
                 // 報告さ + れた is suru passive, not short causative-passive.
                 if !surface_looks_like_causative_passive(&full, lemma) {
                     continue;
@@ -12727,7 +12728,15 @@ fn match_sasete_kudasai(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<S
         }
         // Lexical せる te (見せて / 着せて) is not causative-let-me.
         if [
-            "見せ", "着せ", "乗せ", "知らせ", "合わせ", "済ませ", "任せ", "混ぜ", "寄せ",
+            "見せ",
+            "着せ",
+            "乗せ",
+            "知らせ",
+            "合わせ",
+            "済ませ",
+            "任せ",
+            "混ぜ",
+            "寄せ",
         ]
         .iter()
         .any(|s| before.ends_with(s))
@@ -12746,16 +12755,49 @@ fn match_sasete_kudasai(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<S
 fn match_meireikei(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     // Affirmative imperatives: exact closed list (kanji + kana).
     const IMPERATIVES: &[&str] = &[
-        "行け", "いけ", "書け", "かけ", "待て", "まて", "読め", "よめ", "飲め", "のめ", "聞け",
-        "きけ", "走れ", "はしれ", "笑え", "わらえ", "歌え", "うたえ", "立て", "たて", "座れ",
-        "すわれ",         "止まれ", "とまれ", "頑張れ", "がんばれ", "食べろ", "たべろ", "見ろ", "みろ",
-        "起きろ", "おきろ", "しろ", "せよ", "来い", "こい", "やれ",
+        "行け",
+        "いけ",
+        "書け",
+        "かけ",
+        "待て",
+        "まて",
+        "読め",
+        "よめ",
+        "飲め",
+        "のめ",
+        "聞け",
+        "きけ",
+        "走れ",
+        "はしれ",
+        "笑え",
+        "わらえ",
+        "歌え",
+        "うたえ",
+        "立て",
+        "たて",
+        "座れ",
+        "すわれ",
+        "止まれ",
+        "とまれ",
+        "頑張れ",
+        "がんばれ",
+        "食べろ",
+        "たべろ",
+        "見ろ",
+        "みろ",
+        "起きろ",
+        "おきろ",
+        "しろ",
+        "せよ",
+        "来い",
+        "こい",
+        "やれ",
     ];
     for imp in IMPERATIVES {
-        if let Some(at) = find_meireikei_form(plain_text, imp) {
-            if meireikei_boundary_ok(plain_text, at, imp.chars().count()) {
-                return Some("〈meireikei〉".into());
-            }
+        if let Some(at) = find_meireikei_form(plain_text, imp)
+            && meireikei_boundary_ok(plain_text, at, imp.chars().count())
+        {
+            return Some("〈meireikei〉".into());
         }
     }
     // Dictionary form + な prohibition (行くな / 触るな / 食べるな).
@@ -12787,10 +12829,10 @@ fn match_meireikei(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<String
         "はしるな",
     ];
     for form in DICT_PROHIBITIONS {
-        if let Some(at) = find_meireikei_form(plain_text, form) {
-            if na_prohibition_boundary_ok(plain_text, at, form.chars().count()) {
-                return Some("〈meireikei〉".into());
-            }
+        if let Some(at) = find_meireikei_form(plain_text, form)
+            && na_prohibition_boundary_ok(plain_text, at, form.chars().count())
+        {
+            return Some("〈meireikei〉".into());
         }
     }
     None
@@ -12860,16 +12902,12 @@ fn na_prohibition_boundary_ok(plain_text: &str, at: usize, form_chars: usize) ->
     let after = &plain_text[after_start..];
     // Reject なら / なく / ないで / なさい / なあ continuations after a false な split —
     // our forms already include な, so check the next chars aren't extending into those.
-    if after.starts_with('ら')
+    !(after.starts_with('ら')
         || after.starts_with('く')
         || after.starts_with("いで")
         || after.starts_with("さい")
         || after.starts_with('あ')
-        || after.starts_with('ぁ')
-    {
-        return false;
-    }
-    true
+        || after.starts_with('ぁ'))
 }
 
 /// Stem + なさい (`〈nasai〉`).

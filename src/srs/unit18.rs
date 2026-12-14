@@ -687,7 +687,7 @@ fn is_causative_passive_structural_error(s: &str, targets: &[String]) -> bool {
         "こさせられれる",
         "しさせられる",
     ];
-    if ABSOLUTE.iter().any(|w| s == *w) {
+    if ABSOLUTE.contains(&s) {
         return true;
     }
     targets.iter().any(|t| {
@@ -748,7 +748,7 @@ fn is_sasete_kudasai_structural_error(s: &str, targets: &[String]) -> bool {
 
 fn is_meireikei_structural_error(s: &str, targets: &[String]) -> bool {
     const ABSOLUTE: &[&str] = &["食べれ", "たべれ", "来ろ", "しれ", "行けな", "いけな"];
-    if ABSOLUTE.iter().any(|w| s == *w) {
+    if ABSOLUTE.contains(&s) {
         return true;
     }
     targets.iter().any(|t| match t.as_str() {
@@ -770,9 +770,7 @@ fn is_nasai_structural_error(s: &str, targets: &[String]) -> bool {
     }
     targets.iter().any(|t| {
         if let Some(stem) = t.strip_suffix("なさい") {
-            s == format!("{stem}るなさい")
-                || s == format!("{stem}てなさい")
-                || s == "しなさいます"
+            s == format!("{stem}るなさい") || s == format!("{stem}てなさい") || s == "しなさいます"
         } else {
             false
         }
@@ -1194,14 +1192,7 @@ mod tests {
                 "{wrong} vs {target} on {slug}"
             );
             assert!(
-                is_unit18_structural_error(
-                    &n(&format!("🌸{wrong}")),
-                    &targets,
-                    "",
-                    slug,
-                    "。",
-                    ""
-                ),
+                is_unit18_structural_error(&n(&format!("🌸{wrong}")), &targets, "", slug, "。", ""),
                 "emoji {wrong} on {slug}"
             );
         }
