@@ -1719,7 +1719,9 @@ fn plain_register_alternates(target: &str) -> Vec<&'static str> {
     if target.contains("なさ") {
         out.extend_from_slice(&["します", "する", "しました"]);
     }
-    if target.contains("くださ") {
+    // Only くださる / くださいました cards — not ご覧ください / お待ちください
+    // (Ardin 4919839048: くれました ≠ keigo register near-miss for requests).
+    if target.starts_with("くださ") {
         out.extend_from_slice(&["くれます", "くれる", "くれました"]);
     }
     if target.contains("参り") || target.contains("まいり") || target.contains("参る") {
@@ -2839,6 +2841,41 @@ mod tests {
             "。",
             "わたしが"
         ));
+
+        // くれました is not a keigo register near-miss on 〜ください request cards
+        // (Ardin 4919839048); it stays on the くださいました card only.
+        assert!(
+            try_unit18_near_miss(
+                &n("くれました"),
+                &[n("ご覧ください")],
+                "",
+                "sonkeigo",
+                "。",
+                ""
+            )
+            .is_none()
+        );
+        assert!(
+            try_unit18_near_miss(
+                &n("くれました"),
+                &[n("お待ちください")],
+                "",
+                "sonkeigo",
+                "。",
+                ""
+            )
+            .is_none()
+        );
+        let (_, cat) = try_unit18_near_miss(
+            &n("くれました"),
+            &[n("くださいました")],
+            "",
+            "sonkeigo",
+            "。",
+            "",
+        )
+        .expect("くれました vs くださいました stays register");
+        assert_eq!(cat, "register");
 
         // Register AlmostRight: plain where keigo cued — assert keigo-specific message
         let register_cases: &[(&str, &str, &str)] = &[

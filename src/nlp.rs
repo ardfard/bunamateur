@@ -13595,10 +13595,14 @@ const O_NARU_REJECT_STEMS: &[&str] = &[
     "すし",
     "寿司",
     "鮨",
-    "とおり",
-    "通り",
+    // Keep 通り/とおり out — お通りください is real keigo (Ardin 4919839037).
     "におい",
     "匂い",
+    "友だち",
+    "ともだち",
+    "昼休み",
+    "ひるやすみ",
+    "喋り",
 ];
 
 /// Sino-Japanese verbal nouns for ご+N+になる / ご+N+ください / ご+N+する.
@@ -14463,6 +14467,11 @@ fn match_kenjougo_o_go_suru(plain_text: &str) -> bool {
                     stem,
                     "菓子" | "かし" | "茶" | "ちゃ" | "なか" | "腹" | "はら" | "礼" | "れい"
                 ) {
+                    continue;
+                }
+                // Lexical お出かけ / お泊まり are not humble お〜する; keep
+                // お出かけになります / お泊まりになります as sonkeigo (Ardin 4919839037).
+                if matches!(stem, "出かけ" | "でかけ" | "泊まり" | "とまり") {
                     continue;
                 }
                 let after_stem = &after_o[byte_idx..];
@@ -31257,6 +31266,11 @@ mod tests {
             "お着きになりました。",
             "おかけください。",
             "お支払いください。",
+            // Ardin 4919839037
+            "どうぞお通りください。",
+            "こちらをお通りください。",
+            "お出かけになります。",
+            "お泊まりになりますか。",
         ];
         for text in son_hits {
             for v in variants(text) {
@@ -31287,6 +31301,9 @@ mod tests {
             "おしゃれします。",
             "おかわりします。",
             "いいにおいします。",
+            // Ardin 4919839037
+            "お友だちになる。",
+            "お昼休みになりました。",
         ];
         for text in son_misses {
             for v in variants(text) {
@@ -31394,6 +31411,10 @@ mod tests {
             "ご存じないですか。",
             "ご存じない方もいます。",
             "ご存じでしょうか。",
+            // Ardin 4919839037 — lexical, not humble お〜する
+            "お出かけします。",
+            "友達の家にお泊まりした。",
+            "お喋りしました。",
         ];
         for text in ken_misses {
             for v in variants(text) {
