@@ -1099,15 +1099,19 @@ fn is_nasai_structural_error(s: &str, targets: &[String]) -> bool {
         if correct_stem.ends_with('し') {
             let noun = correct_stem.strip_suffix('し').unwrap_or("");
             let noun_core = noun.strip_suffix('を').unwrap_or(noun);
-            // ×しり / ×しら (extra mora after し) and ×そ (wrong し→そ).
+            // ×しり / ×しら (extra mora after し), ×しそ (そ after し), and ×そ (wrong し→そ).
             if got == format!("{correct_stem}り")
                 || got == format!("{correct_stem}ら")
+                || got == format!("{correct_stem}そ")
                 || got == format!("{noun_core}しり")
                 || got == format!("{noun_core}しら")
+                || got == format!("{noun_core}しそ")
                 || got == format!("{noun}しり")
                 || got == format!("{noun}しら")
+                || got == format!("{noun}しそ")
                 || got == format!("{noun_core}をしり")
                 || got == format!("{noun_core}をしら")
+                || got == format!("{noun_core}をしそ")
             {
                 return true;
             }
@@ -1714,11 +1718,14 @@ fn plain_register_alternates(target: &str) -> Vec<&'static str> {
             "いきます",
             "います",
             "来ました",
+            "きました",
             "行きました",
             "いました",
             // Everyday progressive "is here / has come" (Ardin 4920934134)
             "来ています",
             "きています",
+            "来てます",
+            "きてます",
         ]);
     }
     if target.contains("おっしゃ") {
@@ -1837,9 +1844,18 @@ fn plain_register_alternates(target: &str) -> Vec<&'static str> {
 }
 
 /// Hint when the learner used everyday plain/polite instead of keigo.
-const KEIGO_PLAIN_REGISTER_MSG: &str = "Almost! Right meaning, but this card asks for keigo.";
+fn keigo_plain_register_msg(grammar_slug: &str) -> &'static str {
+    match grammar_slug {
+        "kenjougo" => "Almost! Right meaning, but this card asks for keigo (humble).",
+        _ => "Almost! Right meaning, but this card asks for keigo (honorific).",
+    }
+}
 
-fn try_keigo_register_near_miss(s: &str, targets: &[String]) -> Option<(String, &'static str)> {
+fn try_keigo_register_near_miss(
+    s: &str,
+    targets: &[String],
+    grammar_slug: &str,
+) -> Option<(String, &'static str)> {
     // お食べになる when target is 召し上がる → AlmostRight preferring 召し上がる
     let meshiagaru_target = targets
         .iter()
@@ -1853,7 +1869,8 @@ fn try_keigo_register_near_miss(s: &str, targets: &[String]) -> Option<(String, 
             || s == "おたべになる")
     {
         return Some((
-            "Almost! お食べになる is understood, but 召し上がる is more natural here.".into(),
+            "Almost! Understandable, but this card wants the special honorific verb for 'eat'."
+                .into(),
             "register",
         ));
     }
@@ -1889,11 +1906,15 @@ fn try_keigo_register_near_miss(s: &str, targets: &[String]) -> Option<(String, 
                 "register",
             ));
         }
-        // お見え/お越しになります = "comes"; card 先生はもう＿＿ needs "is already here".
+        // お見え/お越し/おいでになります = "comes"; card 先生はもう＿＿ needs "is already here".
         if t.contains("いらっしゃ")
             && matches!(
                 s,
-                "お見えになります" | "おみえになります" | "お越しになります" | "おこしになります"
+                "お見えになります"
+                    | "おみえになります"
+                    | "お越しになります"
+                    | "おこしになります"
+                    | "おいでになります"
             )
         {
             return Some((
@@ -1908,7 +1929,7 @@ fn try_keigo_register_near_miss(s: &str, targets: &[String]) -> Option<(String, 
         if plain_register_alternates(t).contains(&s) {
             // Everyday meaning on a keigo card — do NOT use register_msg (that nudges
             // polite→casual). Keep register_msg for same-stem polite↔plain below.
-            return Some((KEIGO_PLAIN_REGISTER_MSG.into(), "register"));
+            return Some((keigo_plain_register_msg(grammar_slug).into(), "register"));
         }
     }
 
@@ -1976,8 +1997,9 @@ fn keigo_equivalent_correct(s: &str, targets: &[String]) -> Option<String> {
         return targets.iter().find(|t| t.contains("おりました")).cloned();
     }
     // いらっしゃいます ("is here") ↔ progressive honorifics of come/appear
-    // (お見えになっています / お越しになっています). Bare 〜になります means
-    // "comes" and is AlmostRight via try_keigo_register_near_miss (Ardin 4920686309).
+    // (お見えになっています / お越しになっています / おいでになっています). Bare
+    // 〜になります means "comes" and is AlmostRight via try_keigo_register_near_miss
+    // (Ardin 4920686309).
     if targets.iter().any(|t| t.contains("いらっしゃ"))
         && matches!(
             s,
@@ -1985,6 +2007,7 @@ fn keigo_equivalent_correct(s: &str, targets: &[String]) -> Option<String> {
                 | "おみえになっています"
                 | "お越しになっています"
                 | "おこしになっています"
+                | "おいでになっています"
         )
     {
         return targets.iter().find(|t| t.contains("いらっしゃ")).cloned();
@@ -2120,7 +2143,7 @@ pub(super) fn try_unit18_near_miss(
             }
             try_register_near_miss(s, targets)
         }
-        "sonkeigo" | "kenjougo" => try_keigo_register_near_miss(s, targets),
+        "sonkeigo" | "kenjougo" => try_keigo_register_near_miss(s, targets, grammar_slug),
         "causative-passive" | "nasai" | "contrast-rareru" | "contrast-voice" => {
             try_register_near_miss(s, targets)
         }
@@ -3019,23 +3042,21 @@ mod tests {
             ("kenjougo", "ご案内します", "案内します"),
         ];
         for &(slug, target, plain) in register_cases {
+            let expected = keigo_plain_register_msg(slug);
             let (msg, cat) = try_unit18_near_miss(&n(plain), &[n(target)], "", slug, "。", "")
                 .unwrap_or_else(|| panic!("register near-miss {plain} vs {target}"));
             assert_eq!(cat, "register", "{plain}");
-            assert!(
-                msg.contains("asks for keigo") && msg.starts_with("Almost!"),
-                "{plain}: unexpected msg {msg}"
-            );
+            assert_eq!(msg, expected, "{plain}");
             let (msg_e, cat_e) =
                 try_unit18_near_miss(&n(&format!("🌸{plain}")), &[n(target)], "", slug, "。", "")
                     .unwrap_or_else(|| panic!("🌸 register {plain}"));
             assert_eq!(cat_e, "register");
-            assert!(msg_e.contains("asks for keigo") && msg_e.starts_with("Almost!"));
+            assert_eq!(msg_e, expected, "🌸{plain}");
             let (msg_g, cat_g) =
                 try_unit18_near_miss(&n(&format!("😀{plain}")), &[n(target)], "", slug, "。", "")
                     .unwrap_or_else(|| panic!("😀 register {plain}"));
             assert_eq!(cat_g, "register");
-            assert!(msg_g.contains("asks for keigo") && msg_g.starts_with("Almost!"));
+            assert_eq!(msg_g, expected, "😀{plain}");
         }
 
         // Same-stem polite↔plain still uses register_msg (not the keigo plain hint)
@@ -3076,7 +3097,9 @@ mod tests {
             "same-stem should use register_msg, got {msg}"
         );
 
-        // お食べになる → AlmostRight preferring 召し上がる
+        // お食べになる → AlmostRight preferring special honorific verb for eat
+        let meshiagaru_msg =
+            "Almost! Understandable, but this card wants the special honorific verb for 'eat'.";
         let (msg, cat) = try_unit18_near_miss(
             &n("お食べになります"),
             &[n("召し上がります")],
@@ -3087,7 +3110,7 @@ mod tests {
         )
         .expect("お食べになる near-miss");
         assert_eq!(cat, "register");
-        assert!(msg.contains("召し上がる"), "{msg}");
+        assert_eq!(msg, meshiagaru_msg);
         let (msg, cat) = try_unit18_near_miss(
             &n("😀おたべになります"),
             &[n("めしあがります")],
@@ -3098,7 +3121,7 @@ mod tests {
         )
         .expect("おたべになる near-miss");
         assert_eq!(cat, "register");
-        assert!(msg.contains("召し上がる"), "{msg}");
+        assert_eq!(msg, meshiagaru_msg);
 
         // お召し上がりになる exact Correct via emoji path when in targets
         let targets = vec![
@@ -3458,9 +3481,9 @@ mod tests {
             }
         }
 
-        // 9) review 4918699554: しらなさい / そなさい → Incorrect; typos stay non-structural
+        // 9) review 4918699554: しらなさい / そなさい / しそなさい → Incorrect; typos stay non-structural
         let shinasai = vec![n("しなさい")];
-        for input in ["しらなさい", "そなさい"] {
+        for input in ["しらなさい", "そなさい", "しそなさい"] {
             for prefix in ["", "🌸", "😀"] {
                 assert!(
                     is_unit18_structural_error(
@@ -3494,18 +3517,43 @@ mod tests {
         for input in [
             "勉強しらなさい",
             "勉強そなさい",
+            "勉強しそなさい",
             "べんきょうしらなさい",
             "べんきょうそなさい",
+            "べんきょうしそなさい",
             "勉強をしらなさい",
             "勉強をそなさい",
+            "勉強をしそなさい",
             "べんきょうをしらなさい",
             "べんきょうをそなさい",
+            "べんきょうをしそなさい",
         ] {
             for prefix in ["", "🌸", "😀"] {
                 assert!(
                     is_unit18_structural_error(
                         &n(&format!("{prefix}{input}")),
                         &benkyou,
+                        "",
+                        "nasai",
+                        "。",
+                        ""
+                    ),
+                    "{prefix}{input} must be structural Incorrect"
+                );
+            }
+        }
+        let souji = vec![n("掃除しなさい"), n("そうじしなさい")];
+        for input in [
+            "掃除しそなさい",
+            "そうじしそなさい",
+            "掃除をしそなさい",
+            "そうじをしそなさい",
+        ] {
+            for prefix in ["", "🌸", "😀"] {
+                assert!(
+                    is_unit18_structural_error(
+                        &n(&format!("{prefix}{input}")),
+                        &souji,
                         "",
                         "nasai",
                         "。",
@@ -3600,8 +3648,11 @@ mod tests {
             "おみえになっています",
             "お越しになっています",
             "おこしになっています",
+            "おいでになっています",
             "🌸お見えになっています",
             "😀お越しになっています",
+            "🌸おいでになっています",
+            "😀おいでになっています",
         ] {
             let hit = try_unit18_emoji_exact_correct(&n(input), &irasshai, "sonkeigo")
                 .unwrap_or_else(|| panic!("{input} keigo equivalent"));
@@ -3611,7 +3662,12 @@ mod tests {
             );
         }
         // Bare 〜になる must not be Correct (same as main)
-        for input in ["お見えになる", "お越しになる", "🌸お見えになる"] {
+        for input in [
+            "お見えになる",
+            "お越しになる",
+            "おいでになる",
+            "🌸お見えになる",
+        ] {
             assert!(
                 try_unit18_emoji_exact_correct(&n(input), &irasshai, "sonkeigo").is_none(),
                 "{input} must not be Correct equivalent"
@@ -3623,6 +3679,7 @@ mod tests {
             "おみえになります",
             "お越しになります",
             "おこしになります",
+            "おいでになります",
         ] {
             for prefix in ["", "🌸", "😀"] {
                 assert!(
@@ -3653,6 +3710,7 @@ mod tests {
         }
 
         // 13) 来られます AlmostRight register; 来ます still plain keigo register
+        let sonkeigo_plain = keigo_plain_register_msg("sonkeigo");
         for input in ["来られます", "こられます"] {
             for prefix in ["", "🌸", "😀"] {
                 let (msg, cat) = try_unit18_near_miss(
@@ -3671,7 +3729,7 @@ mod tests {
                 );
             }
         }
-        for input in ["来ます", "きます"] {
+        for input in ["来ます", "きます", "来ました", "きました"] {
             for prefix in ["", "🌸", "😀"] {
                 let (msg, cat) = try_unit18_near_miss(
                     &n(&format!("{prefix}{input}")),
@@ -3683,22 +3741,22 @@ mod tests {
                 )
                 .unwrap_or_else(|| panic!("{prefix}{input} plain keigo register"));
                 assert_eq!(cat, "register", "{prefix}{input}");
-                assert!(
-                    msg.contains("asks for keigo") && msg.starts_with("Almost!"),
-                    "{prefix}{input}: unexpected msg {msg}"
-                );
+                assert_eq!(msg, sonkeigo_plain, "{prefix}{input}");
             }
         }
         // Ardin 4920934134: everyday progressive "is here" → same keigo register hint
-        for input in ["来ています", "きています", "来ています🌸", "来ています😀"]
-        {
+        for input in [
+            "来ています",
+            "きています",
+            "来てます",
+            "きてます",
+            "🌸来ています",
+            "😀きてます",
+        ] {
             let (msg, cat) = try_unit18_near_miss(&n(input), &irasshai, "", "sonkeigo", "。", "")
                 .unwrap_or_else(|| panic!("{input} progressive plain keigo register"));
             assert_eq!(cat, "register", "{input}");
-            assert!(
-                msg.contains("asks for keigo") && msg.starts_with("Almost!"),
-                "{input}: unexpected msg {msg}"
-            );
+            assert_eq!(msg, sonkeigo_plain, "{input}");
         }
 
         // 14) 拝見させていただきます / ご案内させていただきます → AlmostRight register
