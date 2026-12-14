@@ -1,6 +1,6 @@
 {
   "meaning": "〜わけだ · so that means…; no wonder… (logical conclusion)",
-  "gist": "Plain verb / い-adj + わけだ, N + の / である + わけだ, or な-adj + な / である + わけだ draws a **logical conclusion** from what was just said — \"so that means…\" or \"no wonder…\": [毎日|まいにち][練習|れんしゅう]しているから、[上手|じょうず]なわけだ / どうりで[寒|さむ]いわけだ。[窓|まど]が[開|あ]いている. Also わけです / わけか / というわけだ.",
+  "gist": "Plain verb / い-adj + わけだ, N + の / な / である / という + わけだ, or な-adj + な / である + わけだ draws a **logical conclusion** from what was just said — \"so that means…\" or \"no wonder…\": [毎日|まいにち][練習|れんしゅう]しているから、[上手|じょうず]なわけだ / どうりで[寒|さむ]いわけだ。[窓|まど]が[開|あ]いている. Also わけです / わけか / というわけだ.",
   "formation": {
     "columns": [
       "Host",
@@ -29,9 +29,9 @@
       ],
       [
         "Noun",
-        "N + の / である + わけだ",
-        "[学生|がくせい]のわけだ / [学生|がくせい]であるわけだ",
-        "Keep の or である (never ×[学生|がくせい]わけだ)"
+        "N + の / な / である / という + わけだ",
+        "[学生|がくせい]のわけだ / [明日|あした]から[夏休|なつやす]みというわけだ",
+        "Keep の / な / である / という (never ×[学生|がくせい]わけだ)"
       ],
       [
         "Variants",
@@ -40,9 +40,9 @@
         "わけです is polite; というわけだ sums up the conclusion"
       ]
     ],
-    "note": "Attach わけだ to a plain verb or い-adjective ([練習|れんしゅう]している, [寒|さむ]い), to N + の / である ([学生|がくせい]の / [学生|がくせい]である), or to な-adj + な / である ([静|しず]かな / [静|しず]かである). Never drop the linker after a noun or な-adjective (×[学生|がくせい]わけだ, ×[静|しず]かわけだ), and never use ×だわけだ after a な-adjective (×[静|しず]かだわけだ). Written [訳|わけ]だ is the same pattern."
+    "note": "Attach わけだ to a plain verb or い-adjective ([練習|れんしゅう]している, [寒|さむ]い), to N + の / な / である / という ([学生|がくせい]の / [学生|がくせい]な / [学生|がくせい]である / [夏休|なつやす]みという), or to な-adj + な / である ([静|しず]かな / [静|しず]かである). Never drop the linker after a noun or な-adjective (×[学生|がくせい]わけだ, ×[静|しず]かわけだ), and never use ×だわけだ after a な-adjective (×[静|しず]かだわけだ). Written [訳|わけ]だ is the same pattern."
   },
-  "explanation": "**〜わけだ** marks a **conclusion** the speaker draws from evidence — \"so that means…\" / \"no wonder…\". After hearing a reason, the result feels explained: [毎日|まいにち][練習|れんしゅう]しているから、[上手|じょうず]なわけだ. With どうりで it often means \"no wonder\": どうりで[寒|さむ]いわけだ。[窓|まど]が[開|あ]いている.\n\nFormation matches other dependent nouns. **Verbs and い-adjectives** attach in the plain form: [疲|つか]れているわけだ, [高|たか]いわけだ. **Nouns** take **の** or **である**: [休日|きゅうじつ]のわけだ. **な-adjectives** take **な** or **である**: [便利|べんり]なわけだ. Polite speech uses **わけです**; **というわけだ** wraps up an explanation.\n\nKeep strength clear. Soft partial denial is **わけではない** (\"it doesn't necessarily mean…\"). Strong emotional denial is **わけがない** (\"there's no way…\"). Logical expectation of a state of affairs is **はずだ**, which expects from facts or schedules rather than concluding \"so that's why.\"",
+  "explanation": "**〜わけだ** marks a **conclusion** the speaker draws from evidence — \"so that means…\" / \"no wonder…\". After hearing a reason, the result feels explained: [毎日|まいにち][練習|れんしゅう]しているから、[上手|じょうず]なわけだ. With どうりで it often means \"no wonder\": どうりで[寒|さむ]いわけだ。[窓|まど]が[開|あ]いている.\n\nFormation matches other dependent nouns. **Verbs and い-adjectives** attach in the plain form: [疲|つか]れているわけだ, [高|たか]いわけだ. **Nouns** take **の** / **な** / **である** / **という**: [休日|きゅうじつ]のわけだ, [明日|あした]から[夏休|なつやす]みというわけだ. **な-adjectives** take **な** or **である**: [便利|べんり]なわけだ. Polite speech uses **わけです**; **というわけだ** wraps up an explanation.\n\nKeep strength clear. Soft partial denial is **わけではない** (\"it doesn't necessarily mean…\"). Strong emotional denial is **わけがない** (\"there's no way…\"). Logical expectation of a state of affairs is **はずだ**, which expects from facts or schedules rather than concluding \"so that's why.\"",
   "senses": [
     {
       "label": "Logical conclusion (\"so that means…\")",
@@ -58,15 +58,15 @@
     },
     {
       "label": "Noun / な-adjective hosts",
-      "body": "Nouns take の or である; な-adjectives take な or である.",
-      "example_ruby": "[今日|きょう]は[祝日|しゅくじつ]のわけだ。[店|みせ]が[閉|し]まっている。",
-      "example_en": "So today is a holiday — that explains why the shops are closed."
+      "body": "Nouns take の / な / である / という; な-adjectives take な or である. わけだ concludes the noticed fact, not the guessed cause.",
+      "example_ruby": "どうりで[店|みせ]が[閉|し]まっているわけだ。[今日|きょう]は[祝日|しゅくじつ]だ。",
+      "example_en": "No wonder the shops are closed. Today is a holiday."
     },
     {
       "label": "わけです / というわけだ",
       "body": "わけです is the polite close; というわけだ sums up \"that's the situation / that's why.\"",
-      "example_ruby": "そういうわけで、[今日|きょう]の[会議|かいぎ]は[中止|ちゅうし]です。",
-      "example_en": "That's why today's meeting is canceled."
+      "example_ruby": "[電車|でんしゃ]が[止|と]まって、[会議|かいぎ]に[遅|おく]れたというわけです。",
+      "example_en": "The train stopped, so that's why I was late for the meeting."
     }
   ],
   "register_context": "わけだ / わけです is everyday spoken Japanese when you connect a reason to a conclusion. どうりで…わけだ is common in casual discovery moments. というわけだ wraps up an explanation in conversation or light writing. Prefer わけではない for soft partial negation, and わけがない for strong \"there's no way.\" Written [訳|わけ]だ is the same pattern.",
@@ -74,7 +74,7 @@
     {
       "wrong_ruby": "[彼|かれ]は[学生|がくせい]わけだ。",
       "right_ruby": "[彼|かれ]は[学生|がくせい]のわけだ。",
-      "why": "Nouns need の (or である) before わけだ: 学生のわけだ. ×学生わけだ is missing the linker."
+      "why": "Nouns need の / な / である / という before わけだ: 学生のわけだ. ×学生わけだ is missing the linker."
     },
     {
       "wrong_ruby": "[部屋|へや]は[静|しず]かわけだ。",
@@ -113,8 +113,8 @@
       "summary": "わけだ concludes that something follows. わけがない strongly denies any possibility (\"there's no way\").",
       "ex_a_ruby": "[窓|まど]が[開|あ]いているから、[寒|さむ]いわけだ。",
       "ex_a_en": "The window is open, so no wonder it's cold. (conclusion)",
-      "ex_b_ruby": "[夏|なつ]なのに[雪|ゆき]が[降|ふ]るわけがない。",
-      "ex_b_en": "There's no way it would snow even though it's summer. (strong denial)"
+      "ex_b_ruby": "[夏|なつ]に[雪|ゆき]が[降|ふ]るわけがない。",
+      "ex_b_en": "There's no way it would snow in summer. (strong denial)"
     },
     {
       "other_slug": null,
@@ -147,9 +147,9 @@
       "note": "どうりで · い-adj"
     },
     {
-      "ruby": "[今日|きょう]は[祝日|しゅくじつ]のわけだ。[銀行|ぎんこう]が[閉|し]まっている。",
-      "english": "So today is a holiday — that's why the bank is closed.",
-      "note": "noun + の"
+      "ruby": "どうりで[銀行|ぎんこう]が[閉|し]まっているわけだ。[今日|きょう]は[祝日|しゅくじつ]だ。",
+      "english": "No wonder the bank is closed. Today is a holiday.",
+      "note": "どうりで · noticed fact + cause"
     },
     {
       "ruby": "[彼|かれ]はもう[帰|かえ]ったわけですね。かばんがありません。",
@@ -157,14 +157,14 @@
       "note": "polite わけです · past verb"
     },
     {
-      "ruby": "[雨|あめ]が[降|ふ]っているわけか。[傘|かさ]を[持|も]っている[人|ひと]が[多|おお]い。",
-      "english": "So it's raining, huh? A lot of people are carrying umbrellas.",
+      "ruby": "どうりで[傘|かさ]を[持|も]っている[人|ひと]が[多|おお]いわけか。[雨|あめ]が[降|ふ]っている。",
+      "english": "No wonder a lot of people are carrying umbrellas. It's raining.",
       "note": "わけか · discovery"
     },
     {
       "ruby": "そういうわけで、[明日|あした]の[予定|よてい]を[変|か]えます。",
       "english": "That's why I'm changing tomorrow's plans.",
-      "note": "というわけで · wrap-up"
+      "note": "そういうわけで · connector"
     },
     {
       "ruby": "[駅|えき]が[近|ちか]いわけで、[通|かよ]いやすいです。",
@@ -172,9 +172,9 @@
       "note": "い-adj · connective わけで"
     },
     {
-      "ruby": "[元気|げんき]であるわけだ。[毎日|まいにち][運動|うんどう]しているから。",
-      "english": "No wonder you're energetic — you exercise every day.",
-      "note": "な-adj + である"
+      "ruby": "[明日|あした]から[夏休|なつやす]みというわけだ。",
+      "english": "So that means summer vacation starts tomorrow.",
+      "note": "noun + という"
     }
   ],
   "dialogue": [
@@ -208,7 +208,7 @@
         "だわけだ"
       ],
       "answer_idx": 1,
-      "why": "Nouns need の (or である) before わけだ: 学生のわけだ. ×学生わけだ and ×学生だわけだ are wrong here."
+      "why": "Nouns need の / な / である / という before わけだ: 学生のわけだ. ×学生わけだ and ×学生だわけだ are wrong here."
     },
     {
       "prompt": "どうりで[寒|さむ]い（　）。[窓|まど]が[開|あ]いている。 (no wonder · conclusion)",

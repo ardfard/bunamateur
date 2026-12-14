@@ -1,6 +1,6 @@
 {
   "meaning": "〜わけではない · it doesn't (necessarily) mean…; not that… (soft partial negation)",
-  "gist": "Plain verb / い-adj + わけではない, N + の / である + わけではない, or な-adj + な / である + わけではない softly denies a **full or extreme reading**: [嫌|きら]いなわけではない / [全部|ぜんぶ][分|わ]かったわけではない. Often pairs with **[必|かなら]ずしも / みんな / [別|べつ]に**. Casual **わけじゃない** is the same pattern.",
+  "gist": "Plain verb / い-adj + わけではない, N + の / な / である / という + わけではない, or な-adj + な / である + わけではない softly denies a **full or extreme reading**: [嫌|きら]いなわけではない / [全部|ぜんぶ][分|わ]かったわけではない. Often pairs with **[必|かなら]ずしも / みんな / [別|べつ]に**. Casual **わけじゃない** is the same pattern.",
   "formation": {
     "columns": [
       "Host",
@@ -29,9 +29,9 @@
       ],
       [
         "Noun",
-        "N + の / である + わけではない",
-        "[専門家|せんもんか]のわけではない",
-        "Keep の or である (never ×[専門家|せんもんか]わけではない)"
+        "N + の / な / である / という + わけではない",
+        "[高|たか]いからといって、いいというわけではない",
+        "Keep の / な / である / という (never ×[専門家|せんもんか]わけではない or ×だわけではない)"
       ],
       [
         "With hedges",
@@ -40,9 +40,9 @@
         "These words make the \"not entirely / not all\" reading clear"
       ]
     ],
-    "note": "Formation matches わけだ: plain verb / い-adj, Nの・である, な-adjな・である. Never ×[学生|がくせい]わけではない or ×[静|しず]かわけではない. Polite わけではありません and casual わけじゃない are the same soft negation. Do not confuse with strong わけがない (\"there's no way\")."
+    "note": "Formation matches わけだ: plain verb / い-adj, Nの・な・である・という, な-adjな・である. Never ×[学生|がくせい]わけではない or ×[静|しず]かわけではない. Polite わけではありません and casual わけじゃない are the same soft negation. Do not confuse with strong わけがない (\"there's no way\")."
   },
-  "explanation": "**〜わけではない** is **soft, partial negation**: \"it doesn't (necessarily) mean…\" / \"it's not that…\". The speaker rejects an extreme or total reading without denying everything: [嫌|きら]いなわけではないが、あまり[好|す]きじゃない, [全部|ぜんぶ][覚|おぼ]えたわけではない, [別|べつ]に[怒|おこ]っているわけじゃない.\n\nIt often appears with **[必|かなら]ずしも** (\"not necessarily\"), **みんな / [全部|ぜんぶ]** (\"not everyone / not all\"), and **[別|べつ]に** (\"it's not that I'm particularly…\"). Formation is the same as わけだ: [行|い]きたくないわけではない, [高|たか]いわけではない, [便利|べんり]なわけではない, [専門家|せんもんか]のわけではない. Casual speech prefers **わけじゃない**; polite speech uses **わけではありません**.\n\nDo not swap this for **わけがない**, which is a strong emotional \"there's no way.\" Affirming a conclusion is **わけだ**. Soft \"not that…\" leaves room; strong denial closes the door.",
+  "explanation": "**〜わけではない** is **soft, partial negation**: \"it doesn't (necessarily) mean…\" / \"it's not that…\". The speaker rejects an extreme or total reading without denying everything: [嫌|きら]いなわけではないが、あまり[好|す]きじゃない, [全部|ぜんぶ][覚|おぼ]えたわけではない, [別|べつ]に[怒|おこ]っているわけじゃない.\n\nIt often appears with **[必|かなら]ずしも** (\"not necessarily\"), **みんな / [全部|ぜんぶ]** (\"not everyone / not all\"), and **[別|べつ]に** (\"it's not that I'm particularly…\"). Formation is the same as わけだ: [行|い]きたくないわけではない, [高|たか]いわけではない, [便利|べんり]なわけではない, [専門家|せんもんか]のわけではない / [専門家|せんもんか]なわけではない. Nouns may also use **という** ([高|たか]いからといって、いいというわけではない). Casual speech prefers **わけじゃない**; polite speech uses **わけではありません**.\n\nDo not swap this for **わけがない**, which is a strong emotional \"there's no way.\" Affirming a conclusion is **わけだ**. Soft \"not that…\" leaves room; strong denial closes the door.",
   "senses": [
     {
       "label": "Soft partial negation (\"not that… / not necessarily…\")",
@@ -58,7 +58,7 @@
     },
     {
       "label": "Noun / な-adjective hosts",
-      "body": "Nouns take の or である; な-adjectives take な or である — same linkers as わけだ.",
+      "body": "Nouns take の / な / である / という; な-adjectives take な or である — same linkers as わけだ.",
       "example_ruby": "[私|わたし]は[専門家|せんもんか]のわけではありません。",
       "example_en": "It's not that I'm an expert."
     },
@@ -74,7 +74,7 @@
     {
       "wrong_ruby": "[彼|かれ]は[学生|がくせい]わけではない。",
       "right_ruby": "[彼|かれ]は[学生|がくせい]のわけではない。",
-      "why": "Nouns need の (or である) before わけではない: 学生のわけではない. ×学生わけではない is missing the linker."
+      "why": "Nouns need の / な / である / という before わけではない: 学生のわけではない. ×学生わけではない is missing the linker."
     },
     {
       "wrong_ruby": "[部屋|へや]は[静|しず]かわけではない。",
@@ -121,7 +121,7 @@
       "label": "わけではない with 必ずしも / みんな / 別に",
       "summary": "These hedges lock in the partial reading: not always, not everyone, not particularly — not a total rejection.",
       "ex_a_ruby": "[必|かなら]ずしも[全員|ぜんいん]が[賛成|さんせい]したわけではない。",
-      "ex_a_en": "It isn't that everyone necessarily agreed.",
+      "ex_a_en": "Not everyone necessarily agreed.",
       "ex_b_ruby": "[別|べつ]に[怒|おこ]っているわけじゃない。",
       "ex_b_en": "It's not that I'm particularly angry."
     }
@@ -139,7 +139,7 @@
     },
     {
       "ruby": "[全部|ぜんぶ][分|わ]かったわけではありません。",
-      "english": "It isn't that I understood all of it.",
+      "english": "I didn't understand all of it.",
       "note": "polite · 全部"
     },
     {
@@ -159,7 +159,7 @@
     },
     {
       "ruby": "みんなが[知|し]っているわけじゃない。",
-      "english": "It isn't that everyone knows.",
+      "english": "Not everyone knows.",
       "note": "みんな · casual"
     },
     {
@@ -181,8 +181,8 @@
     },
     {
       "speaker": "A",
-      "ruby": "ああ、そういうことですか。じゃあ、[短|みじか]く[寄|よ]るだけでもいいですよ。",
-      "english": "Ah, I see. Then just dropping by briefly is fine."
+      "ruby": "ああ、そういうことですか。じゃあ、ちょっと[寄|よ]るだけでもいいですよ。",
+      "english": "Ah, I see. Then just dropping by a bit is fine."
     },
     {
       "speaker": "B",
@@ -216,10 +216,10 @@
       "options": [
         "わけではない",
         "のわけではない",
-        "なわけではない"
+        "だわけではない"
       ],
       "answer_idx": 1,
-      "why": "Nouns need の before わけではない: 専門家のわけではない."
+      "why": "Nouns need a linker (の / な / である / という) before わけではない; ×だわけではない and bare ×専門家わけではない are wrong."
     },
     {
       "prompt": "[別|べつ]に[怒|おこ]っている（　）よ。 (it's not that I'm angry · casual)",
