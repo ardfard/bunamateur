@@ -818,8 +818,10 @@ fn try_meireikei_yo_register_near_miss(
             let msg = format!("Almost! {s} is the written-style imperative; this card wants {t}.");
             return Some((msg, "register"));
         }
+        // しろ → せよ (handled above); do not invent ×しよ from stem し + よ.
         if let Some(stem) = t.strip_suffix('ろ')
             && !stem.is_empty()
+            && stem != "し"
             && s == format!("{stem}よ")
         {
             let msg = format!("Almost! {s} is the written-style imperative; this card wants {t}.");
@@ -1026,15 +1028,21 @@ fn is_nasai_structural_error(s: &str, targets: &[String]) -> bool {
             return false;
         }
         // する compounds: only す/さ/せ in place of し (not spelling slips).
-        // ×しりなさい (extra り after し) is a hard formation error.
+        // ×しりなさい / ×しらなさい / ×そなさい are hard formation errors.
         if correct_stem.ends_with('し') {
             let noun = correct_stem.strip_suffix('し').unwrap_or("");
             let noun_core = noun.strip_suffix('を').unwrap_or(noun);
-            if got == format!("{correct_stem}り")
-                || got == format!("{noun_core}しり")
-                || got == format!("{noun}しり")
-                || got == format!("{noun_core}をしり")
-            {
+            for bad in ["しり", "しら", "そ"] {
+                if got == format!("{noun_core}{bad}")
+                    || got == format!("{noun}{bad}")
+                    || got == format!("{noun_core}を{bad}")
+                    || (noun_core.is_empty() && got == bad)
+                {
+                    return true;
+                }
+            }
+            // Also ×しり when correct_stem is bare し (got == しり already covered).
+            if got == format!("{correct_stem}り") || got == format!("{correct_stem}ら") {
                 return true;
             }
             for bad in ["す", "さ", "せ"] {
@@ -1965,16 +1973,48 @@ mod tests {
             ""
         ));
 
-        // 3) ×しりなさい hard Incorrect; kana slip inside なさい stays typo
+        // 3) ×しり/しら/そなさい hard Incorrect; kana slip inside なさい stays typo
+        let nasai_wrongs: &[(&str, &[&str])] = &[
+            ("しなさい", &["しりなさい", "しらなさい", "そなさい"]),
+            (
+                "勉強しなさい",
+                &[
+                    "勉強しりなさい",
+                    "勉強しらなさい",
+                    "勉強そなさい",
+                    "べんきょうしらなさい",
+                    "べんきょうそなさい",
+                ],
+            ),
+        ];
+        for &(target, wrongs) in nasai_wrongs {
+            let targets = if target == "勉強しなさい" {
+                vec![
+                    n("勉強しなさい"),
+                    n("べんきょうしなさい"),
+                    n("勉強をしなさい"),
+                    n("べんきょうをしなさい"),
+                ]
+            } else {
+                vec![n(target)]
+            };
+            for wrong in wrongs {
+                for prefix in ["", "🌸", "😀"] {
+                    assert!(
+                        is_unit18_structural_error(
+                            &n(&format!("{prefix}{wrong}")),
+                            &targets,
+                            "",
+                            "nasai",
+                            "。",
+                            ""
+                        ),
+                        "nasai {prefix}{wrong} vs {target}"
+                    );
+                }
+            }
+        }
         for prefix in ["", "🌸", "😀"] {
-            assert!(is_unit18_structural_error(
-                &n(&format!("{prefix}しりなさい")),
-                &[n("しなさい")],
-                "",
-                "nasai",
-                "。",
-                ""
-            ));
             assert!(!is_unit18_structural_error(
                 &n(&format!("{prefix}しなさあい")),
                 &[n("しなさい")],
@@ -2038,7 +2078,7 @@ mod tests {
             }
         }
 
-        // 5) written よ-form: せよ / 食べよ → AlmostRight[register]
+        // 5) written よ-form: せよ / 食べよ → AlmostRight[register]; ×しよ is not
         let yo_cases: &[(&str, &str)] =
             &[("しろ", "せよ"), ("食べろ", "食べよ"), ("たべろ", "たべよ")];
         for &(target, yo) in yo_cases {
@@ -2066,6 +2106,20 @@ mod tests {
                 .unwrap_or_else(|| panic!("yo-form register for {prefix}{yo}"));
                 assert_eq!(cat, "register", "{prefix}{yo}");
             }
+        }
+        for prefix in ["", "🌸", "😀"] {
+            assert!(
+                try_unit18_near_miss(
+                    &n(&format!("{prefix}しよ")),
+                    &[n("しろ")],
+                    "",
+                    "meireikei",
+                    "。",
+                    ""
+                )
+                .is_none(),
+                "{prefix}しよ must not be written-style register"
+            );
         }
     }
 }

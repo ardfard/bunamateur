@@ -13032,73 +13032,6 @@ fn is_concessive_ni_shiro_pair(before: &str) -> bool {
     })
 }
 
-/// i-adjective adverbial く-form before な (遅く/寒く/…), not verb dictionary く (動く/書く).
-fn is_i_adjective_ku_host(before: &str) -> bool {
-    const ADJ_STEMS: &[&str] = &[
-        "遅",
-        "寒",
-        "悪",
-        "暑",
-        "早",
-        "強",
-        "若",
-        "熱",
-        "痛",
-        "近",
-        "遠",
-        "長",
-        "短",
-        "高",
-        "安",
-        "低",
-        "多",
-        "少",
-        "古",
-        "太",
-        "細",
-        "広",
-        "狭",
-        "浅",
-        "深",
-        "軽",
-        "重",
-        "暗",
-        "明",
-        "赤",
-        "青",
-        "白",
-        "黒",
-        "丸",
-        "涼し",
-        "楽し",
-        "忙し",
-        "嬉し",
-        "悲し",
-        "正し",
-        "美し",
-        "優し",
-        "厳し",
-        "難し",
-        "懐かし",
-        "怪し",
-        "恐ろし",
-        "新し",
-        "面白",
-        "暖か",
-        "温か",
-        "よろし",
-        "おかし",
-        "たのし",
-        "うつくし",
-        "すご",
-        "凄",
-        "ひど",
-        "よ",
-    ];
-    // `before` is the text before form `くな` (so stem of 寒く / 忙しく / …).
-    ADJ_STEMS.iter().any(|stem| before.ends_with(stem))
-}
-
 fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKind) -> bool {
     let form_chars = form.chars().count();
     let before = &plain_text[..at];
@@ -13295,11 +13228,20 @@ fn na_prohibition_boundary_ok(plain_text: &str, at: usize, form: &str) -> bool {
     {
         return false;
     }
-    // Adjective く-form + な(って): 遅くなって言った / 寒くなって、…
-    // Verb dictionary く + な stays: 行くなって言われた / 泣くなって言った /
-    // 動くなって、警察が言った.
-    if form == "くな" && is_i_adjective_ku_host(before) {
-        return false;
+    // Default: reject くなって (寒くなって / 大きくなって / おそくなって…).
+    // Only verb dictionary く hosts may keep な: quotative って言* (行くなって言われた)
+    // or 、 after an allowlisted host (動くなって、警察が言った).
+    // Adj く + って言* (遅くなって言った) must not tag.
+    if form == "くな" && after.starts_with("って") {
+        let quoted = ["って言わ", "って言っ", "って言い", "って言う"]
+            .iter()
+            .any(|q| after.starts_with(q));
+        let verb_host = ["動", "行", "泣", "聞", "書", "歩", "働", "置"]
+            .iter()
+            .any(|v| before.ends_with(v));
+        if !(verb_host && (quoted || after.starts_with("って、"))) {
+            return false;
+        }
     }
     // どうなって / そうなって / こうなって / もうなって; だろうな / でしょうな;
     // そうなとき / ようなところ (evidential / similative な, not prohibition).
@@ -29885,6 +29827,19 @@ mod tests {
             "悪くなって言われた。",
             "🌸遅くなって言った。",
             "😀寒くなって言った。",
+            // r4918699520: broad くなって (not verb allowlist)
+            "大きくなって、医者になりたい。",
+            "大きくなってきた。",
+            "早く大きくなってね。",
+            "食べたくなって、買った。",
+            "眠くなって、寝た。",
+            "祖父が亡くなって、一年です。",
+            "おそくなってすみません。",
+            "さむくなって、かぜをひいた。",
+            "最近、だんだんさむくなってきました。",
+            "🌸大きくなって、医者になりたい。",
+            "😀おそくなってすみません。",
+            "🌸さむくなって、かぜをひいた。",
             // potential before 、 after に
             "試合に勝て、嬉しかった。",
             "🌸試合に勝て、嬉しかった。",
