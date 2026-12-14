@@ -10116,7 +10116,6 @@ const UNIT17_KARA_MADENI_PURE_TIME_ATOMS: &[&str] = &[
     "今夜",
     "今朝",
     "昨晩",
-    "昨晚",
     "時半",
     "曜日",
     "時間",
@@ -10176,9 +10175,10 @@ fn unit17_strip_leading_pure_time_atom(s: &str) -> Option<&str> {
 
 /// True when `between` (text after `から`, before `までに`) is only calendar/clock
 /// material: day/date/time nouns in kanji or kana, numerals + `時`/`日`/`月`/`週`/
-/// `がつ`/`じ`, and linking `の`. Anything else (verb te/de-forms, `ので` / `けど` /
-/// `し` / `なら` / `のに`, objects with `を`/`が`, nouns like `旅行` / `家で`, …)
-/// means the `から` is not a pure time-span partner — keep the `made-ni` tag.
+/// `がつ`/`じ`, linking `の`, and approximate `ごろ`/`頃` after a time atom
+/// (`九時ごろ`). Anything else (verb te/de-forms, `ので` / `けど` / `し` / `なら` /
+/// `のに`, objects with `を`/`が`, nouns like `旅行` / `家で`, …) means the `から`
+/// is not a pure time-span partner — keep the `made-ni` tag.
 fn unit17_kara_to_madeni_stretch_is_pure_time(between: &str) -> bool {
     let mut rem = between.trim_start_matches(|c: char| c.is_whitespace());
     if rem.is_empty() {
@@ -10187,6 +10187,15 @@ fn unit17_kara_to_madeni_stretch_is_pure_time(between: &str) -> bool {
     let mut saw_atom = false;
     while !rem.is_empty() {
         if let Some(rest) = rem.strip_prefix('の') {
+            rem = rest;
+            continue;
+        }
+        // Softeners after a clock/calendar atom (九時ごろ / 九時頃) — same role as `の`.
+        if let Some(rest) = rem.strip_prefix("ごろ") {
+            rem = rest;
+            continue;
+        }
+        if let Some(rest) = rem.strip_prefix('頃') {
             rem = rest;
             continue;
         }
@@ -10202,7 +10211,12 @@ fn unit17_kara_to_madeni_stretch_is_pure_time(between: &str) -> bool {
 
 /// True when `text` ends with a calendar/clock host suitable for `〈time〉から…までに`.
 /// Uses the pure-time atom list (not event nouns like `試験` / `テスト` / `旅行`).
+/// One trailing `ごろ` / `頃` is stripped first so `七時ごろから` matches like `七時から`.
 fn unit17_ends_with_kara_madeni_time_host(text: &str) -> bool {
+    let text = text
+        .strip_suffix("ごろ")
+        .or_else(|| text.strip_suffix('頃'))
+        .unwrap_or(text);
     if UNIT17_KARA_MADENI_PURE_TIME_ATOMS
         .iter()
         .any(|atom| text.ends_with(atom))
@@ -26580,6 +26594,9 @@ mod tests {
             // Pure time-span から…までに + study verb = continuous span (must miss).
             "毎日七時から九時までに勉強します。",
             "七時から九時までに勉強します。",
+            // ごろ / 頃 softener after clock times (Ardin 4915233078).
+            "七時から九時ごろまでに勉強します。",
+            "七時ごろから九時ごろまでに勉強します。",
             "月曜日から金曜日までに勉強します。",
             "来週の月曜日から金曜日までに勉強します。",
             "さんがつからごがつまでに勉強します。",
@@ -26608,6 +26625,8 @@ mod tests {
             "🌸五時までにまたなければなりません。",
             "🌸毎日七時から九時までに勉強します。",
             "🌸七時から九時までに勉強します。",
+            "🌸七時から九時ごろまでに勉強します。",
+            "🌸七時ごろから九時ごろまでに勉強します。",
             "🌸月曜日から金曜日までに勉強します。",
             "🌸今日からあさってまでに勉強します。",
             "🌸ごごからゆうがたまでに勉強します。",
@@ -26616,6 +26635,8 @@ mod tests {
             "😀いままでに何度も行った。",
             "😀五時までにまたなくていいです。",
             "😀七時から九時までに勉強します。",
+            "😀七時から九時ごろまでに勉強します。",
+            "😀七時ごろから九時ごろまでに勉強します。",
             "😀月曜日からあさってまでに勉強します。",
             "😀きょうからゆうがたまでにべんきょうします。",
             "😀らいしゅうのげつようびからきんようびまでに勉強します。",
