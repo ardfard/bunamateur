@@ -9560,6 +9560,26 @@ const UNIT19_EVENT_CAUSE_NOUNS: &[&str] = &[
     "あめ",
     "雪",
     "ゆき",
+    // Common formal-cause nouns (Ardin R1): keep purpose from stealing these.
+    "強風",
+    "きょうふう",
+    "停電",
+    "ていでん",
+    "不足",
+    "ふそく",
+    "ぶそく",
+    "不良",
+    "ふりょう",
+    "悪天候",
+    "あくてんこう",
+    "寝坊",
+    "ねぼう",
+    "濃霧",
+    "のうむ",
+    "津波",
+    "つなみ",
+    "噴火",
+    "ふんか",
 ];
 
 fn unit19_is_event_cause_noun_stem(stem: &str) -> bool {
@@ -9655,7 +9675,14 @@ fn unit19_okage_tail_len(after: &str) -> Option<usize> {
         }
     }
     if let Some(rem) = after.strip_prefix('だ') {
-        if rem.starts_with('ん') || rem.starts_with("った") || rem.starts_with("ろう") {
+        // Accept だった / だろう (past / conjecture); still reject だん…
+        if rem.starts_with("った") {
+            return Some("だった".len());
+        }
+        if rem.starts_with("ろう") {
+            return Some("だろう".len());
+        }
+        if rem.starts_with('ん') {
             return None;
         }
         if rem.is_empty()
@@ -9699,7 +9726,13 @@ fn unit19_sei_tail_len(after: &str) -> Option<usize> {
         }
     }
     if let Some(rem) = after.strip_prefix('だ') {
-        if rem.starts_with('ん') || rem.starts_with("った") || rem.starts_with("ろう") {
+        if rem.starts_with("った") {
+            return Some("だった".len());
+        }
+        if rem.starts_with("ろう") {
+            return Some("だろう".len());
+        }
+        if rem.starts_with('ん') {
             return None;
         }
         if rem.is_empty()
@@ -9718,8 +9751,19 @@ fn unit19_sei_tail_len(after: &str) -> Option<usize> {
         }
     }
     if let Some(rem) = after.strip_prefix('か') {
-        // せいか (suspected cause). Reject せいから / せいかも when から/も attach tightly? せいか、 is OK.
-        if rem.starts_with('ら') || rem.starts_with('も') || rem.starts_with('つ') {
+        // Accept せいかもしれない (suspected cause + かもしれない).
+        if rem.starts_with("もしれ") {
+            return Some('か'.len_utf8());
+        }
+        // Reject kana look-alikes: せいかく / せいかい / せいかん / … / せいかが / せいかを.
+        // Also reject せいから (not せいか、).
+        if rem.starts_with(|c: char| {
+            matches!(c, 'く' | 'い' | 'ん' | 'つ' | 'ち' | 'が' | 'を' | 'ら')
+        }) {
+            return None;
+        }
+        // Bare せいかも (without しれ) is not the uncertain-cause pattern.
+        if rem.starts_with('も') {
             return None;
         }
         if rem.is_empty()
@@ -9744,12 +9788,16 @@ fn unit19_okage_sei_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at_byte:
     if before.is_empty() || !before.chars().any(|c| is_kanji(c) || is_kana(c)) {
         return false;
     }
+    // Copula だ rejects (×元気だおかげで), but verb past 〜んだ/〜いだ and だった are hosts.
+    let da_is_ok_past = before.ends_with("だった")
+        || (before.ends_with('だ')
+            && is_unit16_verb_past_before(tokens, plain_text, at_byte, false));
     let polite_or_copula = before.ends_with("ます")
         || before.ends_with("ません")
         || before.ends_with("ました")
         || before.ends_with("ませんでした")
         || before.ends_with("です")
-        || before.ends_with('だ');
+        || (before.ends_with('だ') && !da_is_ok_past);
     let bare_te_de = (before.ends_with('て') || before.ends_with('で'))
         && !before.ends_with("ている")
         && !before.ends_with("でいる")
@@ -9757,6 +9805,9 @@ fn unit19_okage_sei_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at_byte:
         && !before.ends_with("でいない");
     if polite_or_copula || bare_te_de {
         return false;
+    }
+    if before.ends_with("だった") {
+        return true;
     }
 
     if let Some((tok_idx, _)) = token_index_at_byte(tokens, at_byte) {
@@ -9816,6 +9867,16 @@ fn unit19_sei_lookalike_before(before: &str) -> bool {
     }
     // Host particle/predicate endings are fine.
     if before.ends_with('の') || before.ends_with('な') {
+        return false;
+    }
+    // Verb past (飲んだ/急いだ) and だった must not fall through to the final reject.
+    if before.ends_with("だった")
+        || before.ends_with("んだ")
+        || before.ends_with("いだ")
+        || before.ends_with("った")
+        || before.ends_with("いた")
+        || before.ends_with('た')
+    {
         return false;
     }
     if hazu_shattered_host_ok(before) {
@@ -10022,12 +10083,70 @@ fn unit19_tame_trap_at(plain_text: &str, tame_byte: usize) -> bool {
     false
 }
 
+/// State / existence ない that can mark formal cause (お金がないために).
+/// Volitional verb + ないために (失敗しないために) is purpose — leave it untagged here.
+fn unit19_cause_state_nai_before(before: &str) -> bool {
+    before.ends_with("がない")
+        || before.ends_with("はない")
+        || before.ends_with("もない")
+        || before.ends_with("足りない")
+        || before.ends_with("たりない")
+        || before.ends_with("できない")
+        || before.ends_with("出来ない")
+}
+
+/// Cause-only tail check. Keeps `unit17_tame_tail_ok` unchanged for purpose.
+/// Extra acceptances vs purpose: notice-style `ため` + kanji, and `ためだそう`.
+fn unit19_tame_cause_tail_ok(rest: &str) -> bool {
+    if unit17_tame_tail_ok(rest) {
+        return true;
+    }
+    // ためだそうです / ためだろう / ためだった — hearsay / conjecture / past copula.
+    if let Some(after) = rest.strip_prefix("ためだそう") {
+        return after.is_empty()
+            || after.starts_with('で')
+            || after.starts_with('だ')
+            || after.starts_with(|c: char| {
+                is_jp_punctuation(c) || matches!(c, 'よ' | 'ね' | 'な' | 'と' | 'が')
+            })
+            || after.starts_with("って");
+    }
+    if let Some(after) = rest
+        .strip_prefix("ためだろう")
+        .or_else(|| rest.strip_prefix("ためだった"))
+    {
+        return after.is_empty()
+            || after.starts_with(|c: char| {
+                is_jp_punctuation(c)
+                    || matches!(c, 'よ' | 'ね' | 'な' | 'わ' | 'さ' | 'か' | 'と' | 'が')
+            })
+            || after.starts_with("から")
+            || after.starts_with("けど")
+            || after.starts_with("って");
+    }
+    // Notice style: 台風のため休校。 / 故障のため運休。 (ため + kanji, not ために/ための/ためだ…)
+    if let Some(after) = rest.strip_prefix("ため") {
+        if after.starts_with('に')
+            || after.starts_with('の')
+            || after.starts_with('だ')
+            || after.starts_with('で')
+            || after.starts_with("し")
+            || after.starts_with("ら")
+            || after.starts_with("っ")
+        {
+            return false;
+        }
+        return after.chars().next().is_some_and(is_kanji);
+    }
+    false
+}
+
 /// Host-anchored cause 〜ため(に): past verb / event-cause Nの / adjective + ため(に).
 /// Leaves dictionary-verb purpose and beneficiary Nの to `〈tame-ni〉`. Never double-tags.
 fn match_tame_ni_cause(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
-        if !rest.starts_with("ため") || !unit17_tame_tail_ok(rest) {
+        if !rest.starts_with("ため") || !unit19_tame_cause_tail_ok(rest) {
             continue;
         }
         if unit19_tame_trap_at(plain_text, i) {
@@ -10038,6 +10157,11 @@ fn match_tame_ni_cause(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Str
             continue;
         }
         let before = &plain_text[..i];
+        // ていた / でいた / だった hosts (is_unit16_verb_past deliberately skips these).
+        if before.ends_with("ていた") || before.ends_with("でいた") || before.ends_with("だった")
+        {
+            return Some("〈tame-ni-cause〉".into());
+        }
         // Negative past verb cause: 行けなかったため (is_unit16_verb_past rejects なかった).
         if before.ends_with("なかった")
             && !before.ends_with("ではなかった")
@@ -10057,7 +10181,14 @@ fn match_tame_ni_cause(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Str
         {
             return Some("〈tame-ni-cause〉".into());
         }
-        // Adjective cause: 忙しいため / 不便なために
+        // State ない cause only (お金がないために); skip purpose 失敗しないために.
+        if unit19_cause_state_nai_before(before) {
+            return Some("〈tame-ni-cause〉".into());
+        }
+        // Adjective cause: 忙しいため / 不便なために (not verb+ない).
+        if before.ends_with("ない") && !unit19_cause_state_nai_before(before) {
+            continue;
+        }
         if unit19_adj_host_before(tokens, plain_text, i) {
             return Some("〈tame-ni-cause〉".into());
         }
@@ -32257,11 +32388,148 @@ mod tests {
             "働くために頑張る。",
             "ために。",
             "「ため」という言葉。",
+            // Purpose verb+ないために must NOT tag as cause
+            "失敗しないために、準備する。",
+            "負けないために、毎日練習する。",
+            "後悔しないために、頑張ります。",
+            "風邪をひかないために、手を洗う。",
         ];
         for text in cause_misses {
             for v in variants(text) {
                 miss("tame-ni-cause", &v);
                 gate_miss("〈tame-ni-cause〉", &v);
+            }
+        }
+
+        // Ardin High: んだ / いだ past verb hosts for おかげで / せいで
+        let nda_ida_okage = [
+            "薬を飲んだおかげで、よくなりました。",
+            "本をたくさん読んだおかげで、語彙が増えた。",
+            "プールで泳いだおかげで、体が軽くなった。",
+            "昨日ゆっくり休んだおかげで、元気が出た。",
+            "急いだおかげで、間に合った。",
+            "静かだったおかげで、よく眠れた。",
+        ];
+        for text in nda_ida_okage {
+            for v in variants(text) {
+                hit("okage-de", &v);
+                gate_hit("〈okage-de〉", &v);
+            }
+        }
+        let nda_ida_sei = [
+            "お酒を飲んだせいで、頭が痛い。",
+            "雨の中で遊んだせいで、風邪をひいた。",
+            "病気だったせいで、行けなかった。",
+        ];
+        for text in nda_ida_sei {
+            for v in variants(text) {
+                hit("sei-de", &v);
+                gate_hit("〈sei-de〉", &v);
+            }
+        }
+        // Copula だ still rejected
+        for text in ["元気だおかげで助かった。", "病気だせいで休んだ。"] {
+            for v in variants(text) {
+                miss("okage-de", &v);
+                miss("sei-de", &v);
+            }
+        }
+
+        // Ardin Low: おかげだった / せいだった / おかげだろう
+        for text in [
+            "君のおかげだった。",
+            "これも先生のおかげだろう。",
+            "彼のせいだった。",
+        ] {
+            for v in variants(text) {
+                if text.contains("せい") {
+                    hit("sei-de", &v);
+                } else {
+                    hit("okage-de", &v);
+                }
+            }
+        }
+
+        // Ardin Medium: ていた / だった cause hosts + expanded nouns
+        let more_cause = [
+            "道路が混んでいたために、会議に遅れてしまった。",
+            "雪が降っていたため、電車が遅れた。",
+            "病気だったために、行けなかった。",
+            "休みだったため、人が多かった。",
+            "強風のために、試合は延期された。",
+            "停電のため、授業は中止です。",
+            "体調不良のため、欠席します。",
+            "悪天候のため、欠航となりました。",
+            "人手不足のため、閉店します。",
+            "寝坊のために遅刻した。",
+            "お金がないために、買えなかった。",
+            "予算が足りないため、中止になった。",
+        ];
+        for text in more_cause {
+            for v in variants(text) {
+                hit("tame-ni-cause", &v);
+                miss("tame-ni", &v);
+            }
+        }
+
+        // Every tame-ni-cause seed sentence must tag its own gate
+        for g in crate::seed_data_extra::all_seed_grammar() {
+            if g.slug != "tame-ni-cause" {
+                continue;
+            }
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                let text = format!(
+                    "{}{}{}",
+                    strip_ruby_text(s.jp_before),
+                    s.answer,
+                    strip_ruby_text(s.jp_after)
+                );
+                for v in variants(&text) {
+                    hit("tame-ni-cause", &v);
+                    miss("tame-ni", &v);
+                }
+            }
+        }
+
+        // Notice-style ため + kanji (cause-only tail; purpose unit17_tame_tail_ok unchanged)
+        let notice_hits = [
+            "台風のため休校。",
+            "大雪のため休校です。",
+            "故障のため運休。",
+            "体調不良のため欠席します。",
+            "駅のアナウンスでは、事故のためだそうです。",
+            "駅のアナウンスによると、事故のためだそうです。",
+        ];
+        for text in notice_hits {
+            for v in variants(text) {
+                hit("tame-ni-cause", &v);
+                miss("tame-ni", &v);
+            }
+        }
+
+        // せいか look-alikes must miss; uncertain-cause hits must tag
+        let seika_misses = [
+            "あなたのせいかくはいい。",
+            "テストのせいかいはどれ？",
+            "わたしのせいかくはあかるい。",
+            "けんきゅうのせいかがでた。",
+        ];
+        for text in seika_misses {
+            for v in variants(text) {
+                miss("sei-de", &v);
+                gate_miss("〈sei-de〉", &v);
+            }
+        }
+        let seika_hits = [
+            "年のせいか、最近疲れやすい。",
+            "年のせいかな。",
+            "気のせいかもしれない。",
+            "寝不足のせいか、今日は眠いです。",
+        ];
+        for text in seika_hits {
+            for v in variants(text) {
+                hit("sei-de", &v);
+                gate_hit("〈sei-de〉", &v);
             }
         }
     }
