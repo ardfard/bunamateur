@@ -12108,6 +12108,32 @@ fn recipient_transfer_stem_before(before: &str) -> bool {
         .any(|s| before.ends_with(s) || before.ends_with(&format!("{s}ら")))
 }
 
+/// Compound かける stems where に marks an agent (spoken to / chased), not a recipient.
+/// Optional trailing ら covers split `ら`+`れます` surfaces.
+fn compound_kakeru_agent_passive_stem(before: &str) -> bool {
+    const STEMS: &[&str] = &[
+        "話しかけ",
+        "話し掛け",
+        "はなしかけ",
+        "はなし掛け",
+        "追いかけ",
+        "追い掛け",
+        "おいかけ",
+        "おい掛け",
+        "呼びかけ",
+        "呼び掛け",
+        "よびかけ",
+        "よび掛け",
+        "声をかけ",
+        "声を掛け",
+        "こえをかけ",
+        "こえを掛け",
+    ];
+    STEMS
+        .iter()
+        .any(|s| before.ends_with(s) || before.ends_with(&format!("{s}ら")))
+}
+
 /// Recipient に on transfer verbs with negative/non-past → potential, not passive.
 /// (を is common but not required: 母に何もあげられなかった.)
 fn recipient_ni_blocks_passive_agent(
@@ -12116,6 +12142,10 @@ fn recipient_ni_blocks_passive_agent(
     surface_or_tail: &str,
     before: Option<&str>,
 ) -> bool {
+    // 話しかけ/追いかけ/呼びかけ/声をかけ: the に-marked person is the agent.
+    if before.is_some_and(compound_kakeru_agent_passive_stem) {
+        return false;
+    }
     let lemma = tokens.get(verb_idx).map(|t| t.lemma.as_str()).unwrap_or("");
     let verb_ok =
         is_recipient_transfer_verb(lemma) || before.is_some_and(recipient_transfer_stem_before);
@@ -28876,6 +28906,21 @@ mod tests {
             "女の子に声をかけられた。",
             "先生に教えられた。",
             "🌸女の子に声をかけられた。",
+            // Compound かける agent passives (non-past / neg): not recipient+potential
+            "知らない人に話しかけられます。",
+            "よく外国人に話しかけられる。",
+            "知らない人に話しかけられなかった。",
+            "犬に追いかけられる夢を見た。",
+            "警察に追いかけられる。",
+            "よく知らない人に声をかけられます。",
+            "女の子に声をかけられなかった。",
+            "🌸知らない人に話しかけられます。",
+            "😀よく外国人に話しかけられる。",
+            "🌸知らない人に話しかけられなかった。",
+            "😀犬に追いかけられる夢を見た。",
+            "🌸警察に追いかけられる。",
+            "😀よく知らない人に声をかけられます。",
+            "🌸女の子に声をかけられなかった。",
             // Inanimate-subject ichidan
             "この寺は千年前に建てられた。",
             "このビルは去年建てられた。",
@@ -28988,6 +29033,7 @@ mod tests {
             "妻に電話をかけられますか。",
             "学生に日本語を教えられるようになりたい。",
             "🌸友だちに電話をかけられなかった。",
+            "😀妻に電話をかけられますか。",
             "😀友だちに本当のことを伝えられない。",
             "🌸子供に漢字を教えられますか。",
             // Inanimate potentials stay untagged
