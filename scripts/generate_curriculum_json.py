@@ -191,7 +191,7 @@ UNITS: list[dict] = [
   { "n": 19, "level": "N3", "title": "Cause, result and attitude", "goal": "Reasons that carry the speaker's attitude.", "points": [
     ["okage-de", "〜おかげで", "Thanks to (good result)", "plain-past", "keep"],
     ["sei-de", "〜せいで", "Because of (blame)", "plain-past", "keep"],
-    ["tame-ni-cause", "〜ために (because of)", "Formal cause; a separate sense from purpose", "tame-ni,plain-past", "new"],
+    ["tame-ni-cause", "〜ために (because of)", "Formal cause; a separate sense from purpose", "tame-ni,plain-past", "keep"],
     ["wake-da", "〜わけだ", "That's why; so it follows", "n-desu", "new"],
     ["wake-dewa-nai", "〜わけではない", "It doesn't mean that", "wake-da", "keep"],
     ["wake-ga-nai", "〜わけがない", "There's no way that", "wake-da", "new"],
@@ -274,6 +274,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-made-madeni": "keep",
     "contrast-rareru": "keep",
     "contrast-voice": "keep",
+    "contrast-okage-sei": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

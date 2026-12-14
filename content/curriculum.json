@@ -2445,10 +2445,10 @@
             "tame-ni",
             "plain-past"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 165
         },
         {
@@ -2512,10 +2512,10 @@
             "sei-de",
             "tame-ni-cause"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 170
         }
       ]
@@ -3262,7 +3262,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 187,
+    "seed_slug_count": 189,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3292,6 +3292,7 @@
       "contrast-mae-ato-tekara",
       "contrast-ni-de",
       "contrast-ni-he",
+      "contrast-okage-sei",
       "contrast-permission-obligation",
       "contrast-rareru",
       "contrast-shika-dake",
@@ -3398,6 +3399,7 @@
       "ta-koto-ga-aru",
       "tai",
       "tame-ni",
+      "tame-ni-cause",
       "tara-conditional",
       "tara-dou",
       "tari-tari",

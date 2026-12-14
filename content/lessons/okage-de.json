@@ -1,0 +1,274 @@
+{
+  "meaning": "〜おかげで · thanks to; owing to (good result + gratitude)",
+  "gist": "Plain verb / い-adj + おかげで, N + の + おかげで, or な-adj + な + おかげで credits a **good result** to a cause and marks the speaker's **gratitude**: [先生|せんせい]のおかげで[合格|ごうかく]できました / [薬|くすり]を[飲|の]んだおかげで、よくなった. Sentence-final おかげだ / おかげです puts the credit at the end. Past verbs are especially common before おかげで.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Noun",
+        "N + の + おかげで",
+        "[先生|せんせい]のおかげで[合格|ごうかく]できました",
+        "Always keep の (never ×[先生|せんせい]おかげで)"
+      ],
+      [
+        "Verb (plain)",
+        "V[普通形|ふつうけい] + おかげで",
+        "[薬|くすり]を[飲|の]んだおかげで、よくなった",
+        "Past is especially common; no の after the verb"
+      ],
+      [
+        "い-adjective",
+        "い-adj + おかげで",
+        "[駅|えき]が[近|ちか]いおかげで、[便利|べんり]です",
+        "Attach directly; never add の"
+      ],
+      [
+        "な-adjective",
+        "な-adj + な + おかげで",
+        "[静|しず]かなおかげで、よく[眠|ねむ]れます",
+        "Use な, never ×だおかげで or ×なのおかげで"
+      ],
+      [
+        "Sentence-final",
+        "…おかげだ / おかげです",
+        "[合格|ごうかく]できたのは[先生|せんせい]のおかげです",
+        "Credits the cause at the end of the sentence"
+      ]
+    ],
+    "note": "Attach おかげで to a plain verb or い-adjective ([練習|れんしゅう]した, [近|ちか]い), to N + の ([先生|せんせい]の), or to な-adj + な ([静|しず]かな). Never drop の after a noun (×[先生|せんせい]おかげで), never insert の after a verb (×[練習|れんしゅう]したのおかげで), and never use ×だおかげで or ×なのおかげで after a な-adjective. Written お[陰|かげ]で is the same pattern. Speakers sometimes use ironic おかげで with a bad result for sarcasm — treat that as a special tone note, not the basic meaning taught here."
+  },
+  "explanation": "**〜おかげで** means \"thanks to…\" and links a **desirable result** to its cause while showing **gratitude**. The result clause is something good that happened because of the first clause: [先生|せんせい]のおかげで[試験|しけん]に[合格|ごうかく]できました, [毎日|まいにち][練習|れんしゅう]したおかげで[上手|じょうず]になりました, [薬|くすり]を[飲|の]んだおかげで、よくなりました.\n\nFormation follows the same dependent-noun pattern as せい and ため. **Nouns** need **の**: [友達|ともだち]のおかげで. **Verbs and い-adjectives** attach in the plain form with no の: [早|はや]く[起|お]きたおかげで, [駅|えき]が[近|ちか]いおかげで. **な-adjectives** take **な**: [元気|げんき]なおかげで. At the end of a sentence, use **おかげだ / おかげです**: [元気|げんき]になったのは[薬|くすり]のおかげです.\n\nKeep polarity clear. For a **bad result with blame**, use **〜せいで** instead ([雨|あめ]のせいで[試合|しあい]が[中止|ちゅうし]になった). For a **neutral formal cause**, Unit 19's **〜ために** (cause sense) fits announcements and writing ([事故|じこ]のために[電車|でんしゃ]が[遅|おく]れています). An ironic sarcastic おかげで with a bad result exists in real speech, but this lesson's checks and mistakes stay with the grateful positive reading.",
+  "senses": [
+    {
+      "label": "Noun + の + おかげで (thanks to someone/something)",
+      "body": "Credits a person or thing for a good outcome; の is required.",
+      "example_ruby": "[先生|せんせい]のおかげで、[試験|しけん]に[合格|ごうかく]できました。",
+      "example_en": "Thanks to my teacher, I was able to pass the exam."
+    },
+    {
+      "label": "Verb + おかげで (thanks to doing / having done)",
+      "body": "Plain verb (often past) attaches directly; past is especially common.",
+      "example_ruby": "[薬|くすり]を[飲|の]んだおかげで、よくなりました。",
+      "example_en": "Thanks to taking the medicine, I got better."
+    },
+    {
+      "label": "Adjective + おかげで",
+      "body": "い-adjectives attach directly; な-adjectives take な.",
+      "example_ruby": "[静|しず]かなおかげで、よく[勉強|べんきょう]できます。",
+      "example_en": "Thanks to it being quiet, I can study well."
+    },
+    {
+      "label": "Sentence-final おかげだ / おかげです",
+      "body": "Puts the grateful credit at the end of the sentence.",
+      "example_ruby": "[合格|ごうかく]できたのは、みんなのおかげです。",
+      "example_en": "Being able to pass is thanks to everyone."
+    }
+  ],
+  "register_context": "〜おかげで is everyday spoken Japanese for grateful credit after a good result. It fits friendly conversation, thank-you messages, and reflections on what helped you succeed. In writing you may also see お[陰|かげ]で. Prefer せいで when blaming a bad result, and formal cause ために for neutral notices. Do not treat sarcastic おかげで with a bad result as the basic pattern for quizzes.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[先生|せんせい]おかげで、[合格|ごうかく]できました。",
+      "right_ruby": "[先生|せんせい]のおかげで、[合格|ごうかく]できました。",
+      "why": "Nouns always need の before おかげで: 先生のおかげで. ×先生おかげで is missing の."
+    },
+    {
+      "wrong_ruby": "[静|しず]かおかげで、よく[眠|ねむ]れます。",
+      "right_ruby": "[静|しず]かなおかげで、よく[眠|ねむ]れます。",
+      "why": "な-adjectives take な before おかげで: 静かなおかげで. ×静かおかげで is missing な."
+    },
+    {
+      "wrong_ruby": "[便利|べんり]なのおかげで、[早|はや]く[着|つ]けます。",
+      "right_ruby": "[便利|べんり]なおかげで、[早|はや]く[着|つ]けます。",
+      "why": "な-adjectives use な + おかげで, not ×なのおかげで. Say 便利なおかげで."
+    },
+    {
+      "wrong_ruby": "[元気|げんき]だおかげで、[毎日|まいにち][楽|たの]しく[過|す]ごしています。",
+      "right_ruby": "[元気|げんき]なおかげで、[毎日|まいにち][楽|たの]しく[過|す]ごしています。",
+      "why": "Before おかげで, な-adjectives take な, never だ. Use 元気なおかげで."
+    },
+    {
+      "wrong_ruby": "[毎日|まいにち][練習|れんしゅう]したのおかげで、[上手|じょうず]になりました。",
+      "right_ruby": "[毎日|まいにち][練習|れんしゅう]したおかげで、[上手|じょうず]になりました。",
+      "why": "Verbs attach directly to おかげで. Do not insert の after a verb (×練習したのおかげで)."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "sei-de",
+      "label": "おかげで vs せいで",
+      "summary": "おかげで credits a good result with gratitude. せいで blames a bad result.",
+      "ex_a_ruby": "[先生|せんせい]のおかげで[合格|ごうかく]できました。",
+      "ex_a_en": "Thanks to my teacher, I was able to pass. (grateful · good result)",
+      "ex_b_ruby": "[雨|あめ]のせいで[試合|しあい]が[中止|ちゅうし]になった。",
+      "ex_b_en": "Because of the rain, the match was canceled. (blame · bad result)"
+    },
+    {
+      "other_slug": "tame-ni-cause",
+      "label": "おかげで vs ために (formal cause)",
+      "summary": "おかげで carries gratitude for a good outcome. Cause ために states a neutral formal cause, often in notices and writing.",
+      "ex_a_ruby": "[薬|くすり]のおかげで、よくなりました。",
+      "ex_a_en": "Thanks to the medicine, I got better. (gratitude)",
+      "ex_b_ruby": "[大雪|おおゆき]のために、[休校|きゅうこう]になった。",
+      "ex_b_en": "Due to heavy snow, school was closed. (formal / neutral cause)"
+    },
+    {
+      "other_slug": "contrast-okage-sei",
+      "label": "Full comparison: おかげで / せいで / ために",
+      "summary": "Side-by-side choice by result polarity and speaker attitude: gratitude, blame, or neutral formal cause.",
+      "ex_a_ruby": "[早|はや]く[出|で]かけたおかげで、[間|ま]に[合|あ]いました。",
+      "ex_a_en": "Thanks to leaving early, I made it in time.",
+      "ex_b_ruby": "[事故|じこ]のために、[電車|でんしゃ]が[遅|おく]れています。",
+      "ex_b_en": "Due to an accident, the train is delayed."
+    },
+    {
+      "other_slug": null,
+      "label": "おかげで vs から (reason)",
+      "summary": "から gives a neutral reason and can lead into requests or suggestions. おかげで marks grateful credit for a good result and does not end in a request or command.",
+      "ex_a_ruby": "[先生|せんせい]のおかげで、[合格|ごうかく]できました。",
+      "ex_a_en": "Thanks to my teacher, I was able to pass. (grateful credit)",
+      "ex_b_ruby": "[時間|じかん]がありませんから、タクシーで[行|い]きましょう。",
+      "ex_b_en": "We don't have time, so let's go by taxi. (reason + suggestion)"
+    },
+    {
+      "other_slug": null,
+      "label": "おかげで vs ので (soft reason)",
+      "summary": "ので softly explains a reason and often pairs with polite requests. おかげで highlights gratitude for a good outcome.",
+      "ex_a_ruby": "[友達|ともだち]が[手伝|てつだ]ってくれたおかげで、[早|はや]く[終|お]わりました。",
+      "ex_a_en": "Thanks to my friend helping me, I finished early.",
+      "ex_b_ruby": "[頭|あたま]が[痛|いた]いので、[早|はや]く[帰|かえ]ってもいいですか。",
+      "ex_b_en": "I have a headache, so may I go home early? (soft reason + request)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[先生|せんせい]のおかげで、[試験|しけん]に[合格|ごうかく]できました。",
+      "english": "Thanks to my teacher, I was able to pass the exam.",
+      "note": "noun + の · gratitude"
+    },
+    {
+      "ruby": "[薬|くすり]を[飲|の]んだおかげで、よくなりました。",
+      "english": "Thanks to taking the medicine, I got better.",
+      "note": "past verb"
+    },
+    {
+      "ruby": "[毎日|まいにち][練習|れんしゅう]したおかげで、[日本語|にほんご]が[上手|じょうず]になりました。",
+      "english": "Thanks to practicing every day, my Japanese improved.",
+      "note": "past verb · skill result"
+    },
+    {
+      "ruby": "[早|はや]く[出発|しゅっぱつ]したおかげで、[電車|でんしゃ]に[間|ま]に[合|あ]いました。",
+      "english": "Thanks to leaving early, I caught the train in time.",
+      "note": "past verb · good timing"
+    },
+    {
+      "ruby": "[駅|えき]が[近|ちか]いおかげで、[通|かよ]いやすいです。",
+      "english": "Thanks to the station being nearby, it's easy to commute.",
+      "note": "い-adjective"
+    },
+    {
+      "ruby": "[静|しず]かなおかげで、よく[集中|しゅうちゅう]できます。",
+      "english": "Thanks to it being quiet, I can concentrate well.",
+      "note": "な-adjective + な"
+    },
+    {
+      "ruby": "[元気|げんき]になったのは[薬|くすり]のおかげです。",
+      "english": "Getting well is thanks to the medicine.",
+      "note": "sentence-final おかげです"
+    },
+    {
+      "ruby": "みんなのおかげで、このプロジェクトが[成功|せいこう]しました。",
+      "english": "Thanks to everyone, this project succeeded.",
+      "note": "noun + の · group credit"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[試験|しけん]の[結果|けっか]、どうでしたか。",
+      "english": "How were your exam results?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[合格|ごうかく]できました。[先生|せんせい]のおかげです。",
+      "english": "I passed. It's thanks to my teacher."
+    },
+    {
+      "speaker": "A",
+      "ruby": "よかったですね。[毎日|まいにち][練習|れんしゅう]したおかげで、[会話|かいわ]も[自然|しぜん]になりましたね。",
+      "english": "That's great. Thanks to practicing every day, your conversation has become natural too."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ。[友達|ともだち]が[一緒|いっしょ]に[勉強|べんきょう]してくれたおかげで、[最後|さいご]まで[頑張|がんば]れました。",
+      "english": "Yes. Thanks to my friend studying with me, I was able to keep going until the end."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[先生|せんせい]（　）、[試験|しけん]に[合格|ごうかく]できました。 (thanks to · grateful)",
+      "options": [
+        "おかげで",
+        "のおかげで",
+        "せいで"
+      ],
+      "answer_idx": 1,
+      "why": "Nouns need の before おかげで: 先生のおかげで. ×先生おかげで is missing の, and せいで is for blame."
+    },
+    {
+      "prompt": "[薬|くすり]を[飲|の]んだ（　）、よくなりました。 (thanks to taking medicine · grateful)",
+      "options": [
+        "おかげで",
+        "のせいで",
+        "のおかげで"
+      ],
+      "answer_idx": 0,
+      "why": "Plain verbs attach directly to おかげで. Do not add の after a verb, and せいで does not fit a good result."
+    },
+    {
+      "prompt": "[静|しず]か（　）、よく[眠|ねむ]れます。 (thanks to it being quiet · grateful)",
+      "options": [
+        "だおかげで",
+        "のおかげで",
+        "なおかげで"
+      ],
+      "answer_idx": 2,
+      "why": "な-adjectives take な + おかげで: 静かなおかげで. Never use ×だおかげで or noun-style の here."
+    },
+    {
+      "prompt": "[合格|ごうかく]できたのは、みんなの（　）。 (it's thanks to everyone · grateful)",
+      "options": [
+        "せいです",
+        "おかげです",
+        "ためです"
+      ],
+      "answer_idx": 1,
+      "why": "Sentence-final grateful credit uses おかげです. せいです would blame, and bare ためです does not mark gratitude."
+    },
+    {
+      "prompt": "[早|はや]く[出|で]かけた（　）、[会議|かいぎ]に[間|ま]に[合|あ]いました。 (thanks to leaving early · grateful)",
+      "options": [
+        "おかげで",
+        "せいで",
+        "ために"
+      ],
+      "answer_idx": 0,
+      "why": "A good result with gratitude takes おかげで. せいで is for blame, and ために would sound like a flat formal cause rather than thanks."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-past"
+    ],
+    "next": [
+      "sei-de",
+      "tame-ni-cause",
+      "contrast-okage-sei"
+    ]
+  },
+  "lesson_version": 1
+}
