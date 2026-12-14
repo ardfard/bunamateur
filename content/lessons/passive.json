@@ -136,6 +136,15 @@
       "ex_a_en": "My little brother ate my cake (on me). (passive)",
       "ex_b_ruby": "[刺身|さしみ]が[食|た]べられる。",
       "ex_b_en": "I can eat sashimi. (potential)"
+    },
+    {
+      "other_slug": "contrast-voice",
+      "label": "Passive in the four-voice set",
+      "summary": "Passive is one corner of active / passive / causative / causative-passive. See the voice contrast lesson for the full table.",
+      "ex_a_ruby": "[先生|せんせい]に[褒|ほ]められた。",
+      "ex_a_en": "I was praised by the teacher. (passive)",
+      "ex_b_ruby": "[母|はは]は[子供|こども]に[野菜|やさい]を[食|た]べさせる。",
+      "ex_b_en": "Mother makes the child eat vegetables. (causative)"
     }
   ],
   "examples": [

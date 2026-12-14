@@ -2296,10 +2296,10 @@
             "causative",
             "passive"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 155
         },
         {
@@ -2310,10 +2310,10 @@
             "causative",
             "te-kudasai"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 156
         },
         {
@@ -2323,10 +2323,10 @@
           "prerequisites": [
             "plain-nonpast"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 157
         },
         {
@@ -2336,10 +2336,10 @@
           "prerequisites": [
             "masu-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 158
         },
         {
@@ -2378,10 +2378,10 @@
             "passive",
             "sonkeigo"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 161
         },
         {
@@ -2393,10 +2393,10 @@
             "causative",
             "causative-passive"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N4",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 162
         }
       ]
@@ -3262,7 +3262,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 179,
+    "seed_slug_count": 185,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3279,6 +3279,7 @@
       "beki-da",
       "casual-speech",
       "causative",
+      "causative-passive",
       "contrast-certainty",
       "contrast-conditionals",
       "contrast-evidential",
@@ -3292,10 +3293,12 @@
       "contrast-ni-de",
       "contrast-ni-he",
       "contrast-permission-obligation",
+      "contrast-rareru",
       "contrast-shika-dake",
       "contrast-tame-youni",
       "contrast-te-iru-te-aru",
       "contrast-to-ya",
+      "contrast-voice",
       "contrast-wa-ga-1",
       "contrast-wa-ga-2",
       "dake",
@@ -3339,6 +3342,7 @@
       "mama",
       "masenka-mashou",
       "masu-form",
+      "meireikei",
       "mitai",
       "mo-also",
       "mou-mada",
@@ -3352,6 +3356,7 @@
       "nanika-nanimo",
       "nara-conditional",
       "naru",
+      "nasai",
       "ni-chigainai",
       "ni-destination",
       "ni-iku",
@@ -3378,6 +3383,7 @@
       "position-nouns",
       "potential",
       "rashii",
+      "sasete-kudasai",
       "sei-de",
       "shi-listing",
       "shika-negative",

@@ -29,9 +29,9 @@
         "[休|やす]ませてもらえますか / [説明|せつめい]させていただけますか"
       ]
     ],
-    "note": "Build the causative first, then put it in the て-form before ください: [行|い]かせてください, never ×させるください. For this request sense, do not use ×させてくださいます (that shape is not the classroom request pattern). Softer asks させてもらえますか / させていただけますか are recognition only — full 敬語 comes later (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
+    "note": "Build the causative first, then put it in the て-form before ください: [行|い]かせてください, never ×させるください. For this request sense, do not use ×させてくださいます (that shape is not the classroom request pattern). Softer asks させてもらえますか / させていただけますか are recognition only — full [敬語|けいご] comes later (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
   },
-  "explanation": "**させてください** = \"please **let me** …\" The speaker asks permission to perform the action. English cue: \"please let me go / rest / explain,\" not \"please go / rest / explain.\"\n\nContrast with **てください**: [行|い]ってください asks the listener to go; [行|い]かせてください asks the listener to allow the speaker to go (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]).\n\n**Recognition**: させてもらえますか and させていただけますか are softer requests for permission. Treat いただく here as a minimal recognition form; full keigo (謙譲語) is taught later.\n\nWhat it is **not**: plain causative させる (make/let as a statement); てあげる / てもらう (favor viewpoint — different lesson); なさい / imperative (commands).",
+  "explanation": "**させてください** = \"please **let me** …\" The speaker asks permission to perform the action. English cue: \"please let me go / rest / explain,\" not \"please go / rest / explain.\"\n\nContrast with **てください**: [行|い]ってください asks the listener to go; [行|い]かせてください asks the listener to allow the speaker to go (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]).\n\n**Recognition**: させてもらえますか and させていただけますか are softer requests for permission. Treat いただく here as a minimal recognition form; full keigo ([謙譲語|けんじょうご]) is taught later.\n\nWhat it is **not**: plain causative させる (make/let as a statement); てあげる / てもらう (favor viewpoint — different lesson); なさい / imperative (commands).",
   "senses": [
     {
       "label": "Please let me (basic request)",
@@ -47,7 +47,7 @@
     },
     {
       "label": "する-verbs",
-      "body": "説明させてください / 掃除させてください.",
+      "body": "[説明|せつめい]させてください / [掃除|そうじ]させてください.",
       "example_ruby": "[私|わたし]が[説明|せつめい]させてください。",
       "example_en": "Please let me explain."
     },
@@ -58,7 +58,7 @@
       "example_en": "Could I take tomorrow off? (softer permission ask)"
     }
   ],
-  "register_context": "させてください is polite enough for workplace and classroom asks. させてもらえますか sounds softer; させていただけますか is more formal — recognize it now; detailed 敬語 comes later. Do not mix this with rough imperatives or parent/teacher なさい.",
+  "register_context": "させてください is polite enough for workplace and classroom asks. させてもらえますか sounds softer; させていただけますか is more formal — recognize it now; detailed [敬語|けいご] comes later. Do not mix this with rough imperatives or parent/teacher なさい.",
   "mistakes": [
     {
       "wrong_ruby": "[行|い]かせるください。",

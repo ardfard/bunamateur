@@ -181,10 +181,10 @@ UNITS: list[dict] = [
   { "n": 18, "level": "N4", "title": "Voice and politeness", "goal": "Passive, causative and the basics of keigo.", "points": [
     ["passive", "Passive 〜られる", "Direct passive and the suffering passive", "plain-nonpast,jidoushi-tadoushi", "keep"],
     ["causative", "Causative 〜させる", "Make or let someone do", "plain-nonpast", "keep"],
-    ["causative-passive", "Causative-passive 〜させられる", "Being made to do", "causative,passive", "new"],
-    ["sasete-kudasai", "〜させてください", "Let me do", "causative,te-kudasai", "new"],
-    ["meireikei", "Imperative and 〜な", "Commands, signs, sports", "plain-nonpast", "new"],
-    ["nasai", "〜なさい", "Instructions from parents and teachers", "masu-form", "new"],
+    ["causative-passive", "Causative-passive 〜させられる", "Being made to do", "causative,passive", "keep"],
+    ["sasete-kudasai", "〜させてください", "Let me do", "causative,te-kudasai", "keep"],
+    ["meireikei", "Imperative and 〜な", "Commands, signs, sports", "plain-nonpast", "keep"],
+    ["nasai", "〜なさい", "Instructions from parents and teachers", "masu-form", "keep"],
     ["sonkeigo", "Honorific speech (尊敬語)", "いらっしゃる, お〜になる: raising the other person", "masu-form,passive", "new"],
     ["kenjougo", "Humble speech (謙譲語)", "参る, お〜する: lowering yourself", "sonkeigo", "new"],
   ], "contrasts": ["contrast-rareru: られる as potential, passive or honorific", "contrast-voice: passive vs causative vs causative-passive"], "dojo": "Passive, causative, causative-passive, imperative, keigo verb swaps", "reading": "A shop announcement and a polite business email" },
@@ -272,6 +272,8 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-just-did": "keep",
     "contrast-tame-youni": "keep",
     "contrast-made-madeni": "keep",
+    "contrast-rareru": "keep",
+    "contrast-voice": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

@@ -1,4 +1,5 @@
-//! Unit 18 grading (Part 1): passive `〜(ら)れる` and causative `〜(さ)せる`.
+//! Unit 18 grading (Parts 1–2): passive / causative / causative-passive /
+//! させてください / imperative / なさい / voice contrasts.
 //!
 //! Strictly gated on `is_unit18_slug(grammar_slug)` so Units 1–17 stay untouched.
 //! All string surgery uses `strip_prefix` / `strip_suffix` / `char_indices` / `chars`
@@ -10,9 +11,23 @@
 //! when the host-checked target is the standard `書かせる` / `食べさせる`-type form.
 //! Formation errors (`×書かられる`, `×食べらる`, `×書きさせる`, `×しさせる`, ら抜き
 //! `食べれる` on passive cards, …) remain hard Incorrect.
+//!
+//! # Part 2 notes
+//! Causative-passive cards list short and long forms as answer/alt where both exist;
+//! す-verbs / する / ru-verbs accept only the long form. Casual stem+な (食べな) is
+//! not taught and is not graded as なさい.
 
-/// Unit 18 Part 1 grammar slugs.
-const UNIT18_SLUGS: &[&str] = &["passive", "causative"];
+/// Unit 18 Parts 1–2 grammar slugs.
+const UNIT18_SLUGS: &[&str] = &[
+    "passive",
+    "causative",
+    "causative-passive",
+    "sasete-kudasai",
+    "meireikei",
+    "nasai",
+    "contrast-rareru",
+    "contrast-voice",
+];
 
 fn is_unit18_slug(slug: &str) -> bool {
     UNIT18_SLUGS.contains(&slug)
@@ -618,6 +633,153 @@ fn try_short_causative_near_miss(s: &str, targets: &[String]) -> Option<(String,
 }
 
 // ---------------------------------------------------------------------------
+// Causative-passive / させてください / meireikei / nasai
+// ---------------------------------------------------------------------------
+
+fn parse_causative_passive_stem(target: &str) -> Option<(&str, &'static str, bool)> {
+    let (stem, tail) = split_voice_tail(target)?;
+    if let Some(head) = stem.strip_suffix("させられ") {
+        return Some((head, tail, true)); // long
+    }
+    if let Some(head) = stem.strip_suffix("られ") {
+        // Long form sometimes written without splitting; treat させられ above first.
+        if head.ends_with("させ") {
+            let base = head.strip_suffix("させ").unwrap_or(head);
+            return Some((base, tail, true));
+        }
+    }
+    if stem.ends_with("され") {
+        let head = stem.strip_suffix("され").unwrap_or(stem);
+        return Some((head, tail, false)); // short
+    }
+    None
+}
+
+fn wrong_causative_passive_forms(base: &str, tail: &str, long: bool) -> Vec<String> {
+    let mut forms = Vec::new();
+    if long {
+        // ×食べさせれる (ら抜き-shaped), ×しさせられる, ×来させられれる, ×書かさせられる
+        push_unique(&mut forms, format!("{base}させれ{tail}"));
+        push_unique(&mut forms, format!("{base}しさせられ{tail}"));
+        push_unique(&mut forms, format!("{base}させられれ{tail}"));
+        push_unique(&mut forms, format!("{base}かさせられ{tail}"));
+        push_unique(&mut forms, format!("{base}さされ{tail}")); // ×話さされる style on long hosts
+    } else {
+        // Short host: still reject doubled / ら抜き-ish garbling
+        push_unique(&mut forms, format!("{base}させれ{tail}"));
+        push_unique(&mut forms, format!("{base}かさせられ{tail}"));
+    }
+    // Common absolute wrongs regardless of host parsing
+    push_unique(&mut forms, format!("しさせられ{tail}"));
+    forms
+}
+
+fn is_causative_passive_structural_error(s: &str, targets: &[String]) -> bool {
+    // Absolute formation errors called out in the lesson.
+    const ABSOLUTE: &[&str] = &[
+        "話さされる",
+        "はなさされる",
+        "食べさせれる",
+        "たべさせれる",
+        "書かさせられる",
+        "かかさせられる",
+        "来させられれる",
+        "こさせられれる",
+        "しさせられる",
+    ];
+    if ABSOLUTE.iter().any(|w| s == *w) {
+        return true;
+    }
+    targets.iter().any(|t| {
+        let Some((base, tail, long)) = parse_causative_passive_stem(t) else {
+            return false;
+        };
+        wrong_causative_passive_forms(base, tail, long)
+            .iter()
+            .any(|w| w == s)
+    })
+}
+
+fn try_causative_passive_voice_near_miss(
+    s: &str,
+    targets: &[String],
+) -> Option<(String, &'static str)> {
+    // Grammatical but wrong voice (plain passive / causative) → precise hint, not ✗.
+    for t in targets {
+        let Some((base, tail, _long)) = parse_causative_passive_stem(t) else {
+            continue;
+        };
+        let passiveish = format!("{base}れ{tail}");
+        let causativeish = format!("{base}せ{tail}");
+        if s == passiveish {
+            return Some((
+                format!("{s} is passive-shaped; this blank wants causative-passive."),
+                "form",
+            ));
+        }
+        if s == causativeish {
+            return Some((
+                format!("{s} is causative-shaped; this blank wants causative-passive."),
+                "form",
+            ));
+        }
+    }
+    None
+}
+
+fn is_sasete_kudasai_structural_error(s: &str, targets: &[String]) -> bool {
+    if s == "させるください"
+        || s == "させてくださいます"
+        || s.ends_with("せるください")
+        || s.ends_with("させてくださいます")
+    {
+        return true;
+    }
+    // Host-derived: target 行かせてください → ×行かせるください
+    targets.iter().any(|t| {
+        if let Some(stem) = t.strip_suffix("てください") {
+            let wrong = format!("{stem}るください");
+            s == wrong
+        } else {
+            false
+        }
+    })
+}
+
+fn is_meireikei_structural_error(s: &str, targets: &[String]) -> bool {
+    const ABSOLUTE: &[&str] = &["食べれ", "たべれ", "来ろ", "しれ", "行けな", "いけな"];
+    if ABSOLUTE.iter().any(|w| s == *w) {
+        return true;
+    }
+    targets.iter().any(|t| match t.as_str() {
+        "食べろ" | "たべろ" => s == "食べれ" || s == "たべれ",
+        "来い" | "こい" => s == "来ろ" || s == "こいろ",
+        "しろ" => s == "しれ",
+        "行くな" | "いくな" => s == "行けな" || s == "いけな",
+        _ => false,
+    })
+}
+
+fn is_nasai_structural_error(s: &str, targets: &[String]) -> bool {
+    if s == "しなさいます"
+        || s.ends_with("るなさい")
+        || s.ends_with("てなさい")
+        || s.ends_with("でなさい")
+    {
+        return true;
+    }
+    targets.iter().any(|t| {
+        if let Some(stem) = t.strip_suffix("なさい") {
+            s == format!("{stem}るなさい")
+                || s == format!("{stem}てなさい")
+                || s == "しなさいます"
+        } else {
+            false
+        }
+    })
+}
+
+// ---------------------------------------------------------------------------
 // Public hooks called from `src/srs.rs`
 // ---------------------------------------------------------------------------
 
@@ -656,6 +818,10 @@ pub(super) fn is_unit18_structural_error(
     match grammar_slug {
         "passive" => is_passive_structural_error(s, targets),
         "causative" => is_causative_structural_error(s, targets),
+        "causative-passive" => is_causative_passive_structural_error(s, targets),
+        "sasete-kudasai" => is_sasete_kudasai_structural_error(s, targets),
+        "meireikei" => is_meireikei_structural_error(s, targets),
+        "nasai" => is_nasai_structural_error(s, targets),
         _ => false,
     }
 }
@@ -690,6 +856,16 @@ pub(super) fn try_unit18_near_miss(
             }
             try_register_near_miss(s, targets)
         }
+        "causative-passive" => {
+            if let Some(hit) = try_causative_passive_voice_near_miss(s, targets) {
+                return Some(hit);
+            }
+            try_register_near_miss(s, targets)
+        }
+        "sasete-kudasai" | "nasai" | "contrast-rareru" | "contrast-voice" => {
+            try_register_near_miss(s, targets)
+        }
+        "meireikei" => None,
         _ => None,
     }
 }
@@ -720,6 +896,12 @@ mod tests {
     fn unit18_slug_gate_blocks_other_units() {
         assert!(is_unit18_slug("passive"));
         assert!(is_unit18_slug("causative"));
+        assert!(is_unit18_slug("causative-passive"));
+        assert!(is_unit18_slug("sasete-kudasai"));
+        assert!(is_unit18_slug("meireikei"));
+        assert!(is_unit18_slug("nasai"));
+        assert!(is_unit18_slug("contrast-rareru"));
+        assert!(is_unit18_slug("contrast-voice"));
         assert!(!is_unit18_slug("potential"));
         assert!(!is_unit18_slug("te-form"));
         assert!(!is_unit18_structural_error(
@@ -984,5 +1166,64 @@ mod tests {
             )
             .is_none()
         );
+    }
+
+    #[test]
+    fn unit18_part2_formation_wrongs_are_structural() {
+        let cases: &[(&str, &str, &str)] = &[
+            ("causative-passive", "食べさせられた", "食べさせれる"),
+            ("causative-passive", "話させられた", "話さされる"),
+            ("causative-passive", "書かされた", "書かさせられる"),
+            ("causative-passive", "来させられた", "来させられれる"),
+            ("causative-passive", "させられた", "しさせられる"),
+            ("sasete-kudasai", "行かせてください", "行かせるください"),
+            ("sasete-kudasai", "休ませてください", "させるください"),
+            ("sasete-kudasai", "説明させてください", "させてくださいます"),
+            ("meireikei", "食べろ", "食べれ"),
+            ("meireikei", "来い", "来ろ"),
+            ("meireikei", "しろ", "しれ"),
+            ("meireikei", "行くな", "行けな"),
+            ("nasai", "食べなさい", "食べるなさい"),
+            ("nasai", "食べなさい", "食べてなさい"),
+            ("nasai", "しなさい", "しなさいます"),
+        ];
+        for &(slug, target, wrong) in cases {
+            let targets = vec![n(target)];
+            assert!(
+                is_unit18_structural_error(&n(wrong), &targets, "", slug, "。", ""),
+                "{wrong} vs {target} on {slug}"
+            );
+            assert!(
+                is_unit18_structural_error(
+                    &n(&format!("🌸{wrong}")),
+                    &targets,
+                    "",
+                    slug,
+                    "。",
+                    ""
+                ),
+                "emoji {wrong} on {slug}"
+            );
+        }
+    }
+
+    #[test]
+    fn unit18_part2_emoji_exact_and_register_parity() {
+        let targets = vec![n("食べなさい")];
+        assert_eq!(
+            try_unit18_emoji_exact_correct(&n("😀食べなさい"), &targets, "nasai"),
+            Some(n("食べなさい"))
+        );
+        let targets = vec![n("飲まされた")];
+        let (_, cat) = try_unit18_near_miss(
+            &n("飲まされました"),
+            &targets,
+            "",
+            "causative-passive",
+            "。",
+            "",
+        )
+        .expect("register near-miss");
+        assert_eq!(cat, "register");
     }
 }

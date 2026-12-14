@@ -157,6 +157,24 @@
       "ex_a_en": "Please go to the station.",
       "ex_b_ruby": "[駅|えき]まで[行|い]かせてください。",
       "ex_b_en": "Please let me go to the station."
+    },
+    {
+      "other_slug": "meireikei",
+      "label": "てください vs imperative",
+      "summary": "てください is a polite request. The plain imperative (行け / 食べろ) is rough, for signs, sports, or quoted speech.",
+      "ex_a_ruby": "[窓|まど]を[開|あ]けてください。",
+      "ex_a_en": "Please open the window.",
+      "ex_b_ruby": "「[止|と]まれ！」",
+      "ex_b_en": "\"Stop!\" (sign / shout)"
+    },
+    {
+      "other_slug": "nasai",
+      "label": "てください vs なさい",
+      "summary": "てください asks politely. なさい is a firm instruction (parent / teacher / test directions).",
+      "ex_a_ruby": "[名前|なまえ]を[書|か]いてください。",
+      "ex_a_en": "Please write your name.",
+      "ex_b_ruby": "[名前|なまえ]を[書|か]きなさい。",
+      "ex_b_en": "Write your name. (instruction)"
     }
   ],
   "examples": [

@@ -58,7 +58,7 @@
     },
     {
       "label": "する / 来る",
-      "body": "する → させられる; 来る → こさせられる.",
+      "body": "する → させられる; [来|く]る → こさせられる.",
       "example_ruby": "[父|ちち]に[部屋|へや]を[掃除|そうじ]させられた。",
       "example_en": "I was made to clean the room by my father."
     }
@@ -118,6 +118,15 @@
       "ex_a_en": "I was kept waiting. (long = short for 待つ)",
       "ex_b_ruby": "[話|はな]させられた。",
       "ex_b_en": "I was made to speak. (す-verb · long only)"
+    },
+    {
+      "other_slug": "contrast-voice",
+      "label": "Causative-passive in the four-voice set",
+      "summary": "Causative-passive is one corner of active / passive / causative / causative-passive. See the voice contrast lesson for the full table.",
+      "ex_a_ruby": "[子供|こども]は[母|はは]に[野菜|やさい]を[食|た]べさせられる。",
+      "ex_a_en": "The child is made to eat vegetables. (causative-passive)",
+      "ex_b_ruby": "[弟|おとうと]にケーキを[食|た]べられた。",
+      "ex_b_en": "My little brother ate my cake (on me). (passive)"
     }
   ],
   "examples": [

@@ -848,6 +848,20 @@ pub fn match_pattern_against_analysis(
         return match_koto_ga_aru_sometimes(tokens, plain_text);
     }
 
+    // Unit 18 part 2: causative-passive / させてください before part 1 voice gates.
+    if CAUSATIVE_PASSIVE_PATTERNS.contains(&cleaned) {
+        return match_causative_passive(tokens, plain_text);
+    }
+    if SASETE_KUDASAI_PATTERNS.contains(&cleaned) {
+        return match_sasete_kudasai(tokens, plain_text);
+    }
+    if MEIREIKEI_PATTERNS.contains(&cleaned) {
+        return match_meireikei(tokens, plain_text);
+    }
+    if NASAI_PATTERNS.contains(&cleaned) {
+        return match_nasai(tokens, plain_text);
+    }
+
     // Unit 18 part 1: host-anchored passive / causative (before potential so gate keys win).
     if PASSIVE_PATTERNS.contains(&cleaned) {
         return match_passive(tokens, plain_text);
@@ -2656,6 +2670,18 @@ const PASSIVE_PATTERNS: &[&str] = &["〈passive〉"];
 
 /// Seed `match_patterns` for Unit 18 part 1 causative 〜(さ)せる.
 const CAUSATIVE_PATTERNS: &[&str] = &["〈causative〉"];
+
+/// Seed `match_patterns` for Unit 18 part 2 causative-passive 〜させられる / short 〜される.
+const CAUSATIVE_PASSIVE_PATTERNS: &[&str] = &["〈causative-passive〉"];
+
+/// Seed `match_patterns` for Unit 18 part 2 〜させてください.
+const SASETE_KUDASAI_PATTERNS: &[&str] = &["〈sasete-kudasai〉"];
+
+/// Seed `match_patterns` for Unit 18 part 2 imperative / 〜な prohibition.
+const MEIREIKEI_PATTERNS: &[&str] = &["〈meireikei〉"];
+
+/// Seed `match_patterns` for Unit 18 part 2 〜なさい.
+const NASAI_PATTERNS: &[&str] = &["〈nasai〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -12539,6 +12565,365 @@ fn match_causative_surface_fallback(tokens: &[AnalyzedToken], plain_text: &str) 
             continue;
         }
         return Some("〈causative〉".into());
+    }
+    None
+}
+
+/// Idiomatic / lexical surfaces that look like short causative-passive but are not.
+/// Documented misses: 任される (任す passive), 済まされない (idiom), 話される/出される/渡された
+/// (す-verb passives — also handled via lemma/host lists in `surface_looks_like_causative_passive`).
+fn causative_passive_lexical_miss(surface: &str) -> bool {
+    surface.contains("済まされ")
+        || surface.contains("すまされ")
+        || surface.contains("任され")
+        || surface.contains("まかされ")
+        || surface.contains("話され")
+        || surface.contains("はなされ")
+        || surface.contains("出され")
+        || surface.contains("だされ")
+        || surface.contains("渡され")
+        || surface.contains("わたされ")
+}
+
+/// Host-anchored causative-passive (`〈causative-passive〉`).
+fn match_causative_passive(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    // Whole-sentence lexical misses (idiom / す-verb passive) before any hit.
+    if causative_passive_lexical_miss(plain_text) {
+        return None;
+    }
+    // Longest first: させられ (ru / する) before せられ (godan long) before short され.
+    const TAILS: &[&str] = &[
+        "させられませんでした",
+        "させられなかった",
+        "させられなくて",
+        "させられました",
+        "させられません",
+        "させられます",
+        "させられた",
+        "させられて",
+        "させられない",
+        "させられる",
+        "せられませんでした",
+        "せられなかった",
+        "せられなくて",
+        "せられました",
+        "せられません",
+        "せられます",
+        "せられた",
+        "せられて",
+        "せられない",
+        "せられる",
+        "されませんでした",
+        "されなかった",
+        "されなくて",
+        "されました",
+        "されません",
+        "されます",
+        "された",
+        "されて",
+        "されない",
+        "される",
+    ];
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let Some(tail) = TAILS.iter().find(|t| rest.starts_with(**t)) else {
+            continue;
+        };
+        let before = &plain_text[..i];
+        if before.is_empty() {
+            continue;
+        }
+        let full = format!("{before}{tail}");
+        if causative_passive_lexical_miss(&full) {
+            continue;
+        }
+        let lemma = token_index_at_byte(tokens, i).map(|(ti, _)| tokens[ti].lemma.as_str());
+        // Long ru/する: …させられ…
+        if tail.starts_with("させられ") {
+            return Some("〈causative-passive〉".into());
+        }
+        // Long godan: a-stem + せられ… (書かせられた / 飲ませられた).
+        if tail.starts_with("せられ") {
+            if before.chars().next_back().is_some_and(is_a_row_kana) {
+                return Some("〈causative-passive〉".into());
+            }
+            continue;
+        }
+        // Short form a-stem + され… (reuse part 1 heuristic; exclude bare する passive).
+        if surface_looks_like_causative_passive(&full, lemma)
+            || shattered_short_causative_passive_at(tokens, i)
+        {
+            // Ordinary する passive (報告された) without a-row short CP host: skip.
+            if before.ends_with('さ') && !before.ends_with("かさ") && !before.ends_with("がさ") {
+                // 報告さ + れた is suru passive, not short causative-passive.
+                if !surface_looks_like_causative_passive(&full, lemma) {
+                    continue;
+                }
+            }
+            return Some("〈causative-passive〉".into());
+        }
+    }
+    // Token gloss path: causative + passive stacked labels, if any.
+    for (idx, tok) in tokens.iter().enumerate() {
+        if causative_passive_lexical_miss(&tok.surface) {
+            continue;
+        }
+        if surface_looks_like_causative_passive(&tok.surface, Some(tok.lemma.as_str()))
+            || shattered_short_causative_passive(tokens, idx)
+        {
+            return Some("〈causative-passive〉".into());
+        }
+        if tok.surface.contains("させられ") {
+            return Some("〈causative-passive〉".into());
+        }
+    }
+    None
+}
+
+fn shattered_short_causative_passive_at(tokens: &[AnalyzedToken], byte_i: usize) -> bool {
+    token_index_at_byte(tokens, byte_i)
+        .is_some_and(|(ti, _)| shattered_short_causative_passive(tokens, ti))
+}
+
+/// Causative te + ください / もらえ / いただ (`〈sasete-kudasai〉`).
+fn match_sasete_kudasai(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    const TE_TAILS: &[&str] = &["させて", "せて"];
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let Some(te) = TE_TAILS.iter().find(|t| rest.starts_with(**t)) else {
+            continue;
+        };
+        let before = &plain_text[..i];
+        if before.is_empty() {
+            continue;
+        }
+        // Productive causative te host (食べさ / 行か / 休ま / 説明さ / …).
+        let productive = before.ends_with('さ')
+            || [
+                "食べさ",
+                "見さ",
+                "書か",
+                "読ま",
+                "遊ば",
+                "泣か",
+                "言わ",
+                "飲ま",
+                "休ま",
+                "行か",
+                "撮ら",
+                "歌わ",
+                "開けさ",
+                "開け",
+                "説明さ",
+                "掃除さ",
+                "来さ",
+                "こさ",
+            ]
+            .iter()
+            .any(|s| before.ends_with(s))
+            || before.chars().next_back().is_some_and(is_a_row_kana);
+        if !productive {
+            continue;
+        }
+        // Lexical せる te (見せて / 着せて) is not causative-let-me.
+        if [
+            "見せ", "着せ", "乗せ", "知らせ", "合わせ", "済ませ", "任せ", "混ぜ", "寄せ",
+        ]
+        .iter()
+        .any(|s| before.ends_with(s))
+        {
+            continue;
+        }
+        if causative_te_followed_by_request_aux(plain_text, i, te.len()) {
+            return Some("〈sasete-kudasai〉".into());
+        }
+    }
+    None
+}
+
+/// Closed-list imperative / dict+な prohibition (`〈meireikei〉`).
+/// Casual stem+な (食べな ≈ なさい short) is intentionally NOT matched.
+fn match_meireikei(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    // Affirmative imperatives: exact closed list (kanji + kana).
+    const IMPERATIVES: &[&str] = &[
+        "行け", "いけ", "書け", "かけ", "待て", "まて", "読め", "よめ", "飲め", "のめ", "聞け",
+        "きけ", "走れ", "はしれ", "笑え", "わらえ", "歌え", "うたえ", "立て", "たて", "座れ",
+        "すわれ",         "止まれ", "とまれ", "頑張れ", "がんばれ", "食べろ", "たべろ", "見ろ", "みろ",
+        "起きろ", "おきろ", "しろ", "せよ", "来い", "こい", "やれ",
+    ];
+    for imp in IMPERATIVES {
+        if let Some(at) = find_meireikei_form(plain_text, imp) {
+            if meireikei_boundary_ok(plain_text, at, imp.chars().count()) {
+                return Some("〈meireikei〉".into());
+            }
+        }
+    }
+    // Dictionary form + な prohibition (行くな / 触るな / 食べるな).
+    const DICT_PROHIBITIONS: &[&str] = &[
+        "行くな",
+        "いくな",
+        "触るな",
+        "さわるな",
+        "食べるな",
+        "たべるな",
+        "見るな",
+        "みるな",
+        "来るな",
+        "くるな",
+        "するな",
+        "負けるな",
+        "まけるな",
+        "諦めるな",
+        "あきらめるな",
+        "泣くな",
+        "なくな",
+        "開けるな",
+        "あけるな",
+        "書くな",
+        "かくな",
+        "飲むな",
+        "のむな",
+        "走るな",
+        "はしるな",
+    ];
+    for form in DICT_PROHIBITIONS {
+        if let Some(at) = find_meireikei_form(plain_text, form) {
+            if na_prohibition_boundary_ok(plain_text, at, form.chars().count()) {
+                return Some("〈meireikei〉".into());
+            }
+        }
+    }
+    None
+}
+
+fn find_meireikei_form(plain_text: &str, form: &str) -> Option<usize> {
+    plain_text
+        .char_indices()
+        .find(|&(i, _)| plain_text[i..].starts_with(form))
+        .map(|(i, _)| i)
+}
+
+fn meireikei_boundary_ok(plain_text: &str, at: usize, form_chars: usize) -> bool {
+    let before = &plain_text[..at];
+    let form_head = plain_text[at..].chars().next();
+    let after_start = plain_text[at..]
+        .char_indices()
+        .nth(form_chars)
+        .map(|(i, _)| at + i)
+        .unwrap_or(plain_text.len());
+    let after = &plain_text[after_start..];
+    let after_ok = after.is_empty()
+        || after.starts_with('」')
+        || after.starts_with('』')
+        || after.starts_with('！')
+        || after.starts_with('!')
+        || after.starts_with('。')
+        || after.starts_with('、')
+        || after.starts_with('よ')
+        || after.starts_with('と')
+        || after.starts_with("って");
+    if !after_ok {
+        return false;
+    }
+    // Kanji-headed forms (行け / 来い / 止まれ) may follow adverbs (早く来い).
+    if form_head.is_some_and(is_kanji) {
+        return true;
+    }
+    // Kana-only forms need a left boundary so それ/これ/晴れ never match via a tail.
+    at == 0
+        || before.ends_with('「')
+        || before.ends_with('『')
+        || before.ends_with('。')
+        || before.ends_with('、')
+        || before.ends_with('！')
+        || before.ends_with('!')
+        || before.ends_with('？')
+        || before.ends_with('?')
+        || before.ends_with(' ')
+        || before.ends_with('\u{3000}')
+        || before.ends_with("って")
+        || before.chars().next_back().is_some_and(|c| {
+            (!is_kana(c) && !is_kanji(c))
+                || matches!(c, 'と' | 'は' | 'が' | 'を' | 'に' | 'で' | 'も')
+        })
+}
+
+fn na_prohibition_boundary_ok(plain_text: &str, at: usize, form_chars: usize) -> bool {
+    if !meireikei_boundary_ok(plain_text, at, form_chars) {
+        return false;
+    }
+    let after_start = plain_text[at..]
+        .char_indices()
+        .nth(form_chars)
+        .map(|(i, _)| at + i)
+        .unwrap_or(plain_text.len());
+    let after = &plain_text[after_start..];
+    // Reject なら / なく / ないで / なさい / なあ continuations after a false な split —
+    // our forms already include な, so check the next chars aren't extending into those.
+    if after.starts_with('ら')
+        || after.starts_with('く')
+        || after.starts_with("いで")
+        || after.starts_with("さい")
+        || after.starts_with('あ')
+        || after.starts_with('ぁ')
+    {
+        return false;
+    }
+    true
+}
+
+/// Stem + なさい (`〈nasai〉`).
+fn match_nasai(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    const FORMS: &[&str] = &[
+        "食べなさい",
+        "たべなさい",
+        "寝なさい",
+        "ねなさい",
+        "勉強しなさい",
+        "べんきょうしなさい",
+        "答えなさい",
+        "こたえなさい",
+        "しなさい",
+        "掃除しなさい",
+        "そうじしなさい",
+        "行きなさい",
+        "いきなさい",
+        "来なさい",
+        "きなさい",
+        "読みなさい",
+        "よみなさい",
+        "書きなさい",
+        "かきなさい",
+        "聞きなさい",
+        "ききなさい",
+        "待ちなさい",
+        "まちなさい",
+        "座りなさい",
+        "すわりなさい",
+        "立ちなさい",
+        "たちなさい",
+        "やめなさい",
+        "見てなさい", // trap shape — handled as miss below if we list it? exclude
+    ];
+    for form in FORMS {
+        if *form == "見てなさい" {
+            continue;
+        }
+        if let Some(at) = find_meireikei_form(plain_text, form) {
+            // Reject しなさいます / dictionary+なさい (食べるなさい) via form list.
+            let after_start = plain_text[at..]
+                .char_indices()
+                .nth(form.chars().count())
+                .map(|(i, _)| at + i)
+                .unwrap_or(plain_text.len());
+            let after = &plain_text[after_start..];
+            if after.starts_with("ます") || after.starts_with("ました") {
+                continue;
+            }
+            if meireikei_boundary_ok(plain_text, at, form.chars().count()) {
+                return Some("〈nasai〉".into());
+            }
+        }
     }
     None
 }
@@ -28607,6 +28992,193 @@ mod tests {
         ] {
             hit("causative", text);
             gate_hit("〈causative〉", text);
+        }
+    }
+
+    #[test]
+    fn unit18_part2_reader_matchers_and_traps() {
+        let wk = WkSubjectLookup::default();
+        let slug_hits = |slug: &str, text: &str| unit11_slug_hits(&wk, slug, text);
+        let hit = |slug: &str, text: &str| {
+            assert!(
+                slug_hits(slug, text).is_some(),
+                "expected `{slug}` to tag `{text}` (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma, &t.glosses))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let miss = |slug: &str, text: &str| {
+            let got = slug_hits(slug, text);
+            assert!(
+                got.is_none(),
+                "expected `{slug}` NOT to tag `{text}`, matched {got:?}"
+            );
+        };
+        let gate_hit = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                match_pattern_against_analysis(pat, text, &analysis).is_some(),
+                "expected `{pat}` to match `{text}`"
+            );
+        };
+        let gate_miss = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                match_pattern_against_analysis(pat, text, &analysis).is_none(),
+                "expected `{pat}` NOT to match `{text}`"
+            );
+        };
+
+        assert_eq!(CAUSATIVE_PASSIVE_PATTERNS, &["〈causative-passive〉"]);
+        assert_eq!(SASETE_KUDASAI_PATTERNS, &["〈sasete-kudasai〉"]);
+        assert_eq!(MEIREIKEI_PATTERNS, &["〈meireikei〉"]);
+        assert_eq!(NASAI_PATTERNS, &["〈nasai〉"]);
+
+        let cp_hits = [
+            "飲まされた。",
+            "待たされた。",
+            "食べさせられた。",
+            "書かされる。",
+            "🙂部長に歌わされた",
+            "母に野菜を食べさせられた。",
+            "🌸飲まされた。",
+            "😀待たされた。",
+            "🌸食べさせられた。",
+            "書かせられた。",
+            "話させられた。",
+        ];
+        for text in cp_hits {
+            hit("causative-passive", text);
+            gate_hit("〈causative-passive〉", text);
+            miss("passive", text);
+            miss("causative", text);
+        }
+
+        let cp_misses = [
+            "任される。",
+            "話される。",
+            "出される。",
+            "渡された。",
+            "済まされない。",
+            "励まされた。",
+            "だまされた。",
+            "褒められた。",
+            "食べさせた。",
+            "される。",
+            "🌸任される。",
+            "😀話される。",
+            "🌸渡された。",
+            "🌸済まされない。",
+        ];
+        for text in cp_misses {
+            miss("causative-passive", text);
+            gate_miss("〈causative-passive〉", text);
+        }
+
+        let sk_hits = [
+            "行かせてください。",
+            "少し休ませてください。",
+            "説明させてください。",
+            "私に歌わせてください。",
+            "撮らせてもらえますか。",
+            "説明させていただけますか。",
+            "🌸行かせてください。",
+            "😀少し休ませてください。",
+        ];
+        for text in sk_hits {
+            hit("sasete-kudasai", text);
+            gate_hit("〈sasete-kudasai〉", text);
+            miss("causative", text);
+        }
+
+        let sk_misses = [
+            "行ってください。",
+            "食べさせて。",
+            "休ませます。",
+            "窓を開けてください。",
+            "🌸行ってください。",
+            "😀食べさせて。",
+        ];
+        for text in sk_misses {
+            miss("sasete-kudasai", text);
+            gate_miss("〈sasete-kudasai〉", text);
+        }
+
+        let mei_hits = [
+            "行け！",
+            "書け。",
+            "待て。",
+            "食べろ。",
+            "見ろ。",
+            "しろ。",
+            "こい。",
+            "来い。",
+            "「止まれ」",
+            "頑張れ！",
+            "行くな。",
+            "触るな。",
+            "食べるな。",
+            "🌸行け！",
+            "😀「止まれ」",
+            "🌸食べるな。",
+        ];
+        for text in mei_hits {
+            hit("meireikei", text);
+            gate_hit("〈meireikei〉", text);
+        }
+
+        let mei_misses = [
+            "晴れ。",
+            "それ。",
+            "これ。",
+            "食べれ。",
+            "来ろ。",
+            "しれ。",
+            "行けな。",
+            "静かな部屋。",
+            "行くなら。",
+            "行かなく。",
+            "行かないで。",
+            "行きなさい。",
+            "食べるなあ。",
+            "食べな。",
+            "🌸晴れ。",
+            "😀それ。",
+            "🌸食べな。",
+        ];
+        for text in mei_misses {
+            miss("meireikei", text);
+            gate_miss("〈meireikei〉", text);
+        }
+
+        let nasai_hits = [
+            "食べなさい。",
+            "早く寝なさい。",
+            "勉強しなさい。",
+            "答えなさい。",
+            "🌸食べなさい。",
+            "😀勉強しなさい。",
+        ];
+        for text in nasai_hits {
+            hit("nasai", text);
+            gate_hit("〈nasai〉", text);
+        }
+
+        let nasai_misses = [
+            "食べるなさい。",
+            "食べてなさい。",
+            "しなさいます。",
+            "ください。",
+            "食べな。",
+            "🌸食べるなさい。",
+            "😀しなさいます。",
+        ];
+        for text in nasai_misses {
+            miss("nasai", text);
+            gate_miss("〈nasai〉", text);
         }
     }
 }

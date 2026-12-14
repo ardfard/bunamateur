@@ -136,6 +136,15 @@
       "ex_a_en": "Mother let the child rest. (causative statement)",
       "ex_b_ruby": "[少|すこ]し[休|やす]ませてください。",
       "ex_b_en": "Please let me rest a little. (permission request)"
+    },
+    {
+      "other_slug": "contrast-voice",
+      "label": "Causative in the four-voice set",
+      "summary": "Causative is one corner of active / passive / causative / causative-passive. See the voice contrast lesson for the full table.",
+      "ex_a_ruby": "[母|はは]は[子供|こども]に[野菜|やさい]を[食|た]べさせる。",
+      "ex_a_en": "Mother makes the child eat vegetables. (causative)",
+      "ex_b_ruby": "[子供|こども]は[母|はは]に[野菜|やさい]を[食|た]べさせられる。",
+      "ex_b_en": "The child is made to eat vegetables. (causative-passive)"
     }
   ],
   "examples": [

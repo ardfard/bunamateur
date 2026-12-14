@@ -31,7 +31,7 @@
     ],
     "note": "Attach なさい to the **ます-stem**, not the dictionary form: [食|た]べなさい, never ×[食|た]べるなさい. Do not use ×[食|た]べてなさい as a command (て + なさい is not this pattern). ×しなさいます is wrong for the command. This is **not** てください (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
   },
-  "explanation": "**なさい** commands from a higher-status caregiver or teacher to a child or student: [静|しず]かにしなさい, [歯|は]を[磨|みが]きなさい. Formation: ます-stem + なさい (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]).\n\n**School tests and worksheets** often end instructions with なさい: [次|つぎ]の[問題|もんだい]に[答|こた]えなさい (\"Answer the following questions\"). Recognize this written style.\n\n**Register vs other commands**: rougher than てください; softer / different social slot than the plain imperative ろ / e-stem. Learners should not use なさい toward teachers, bosses, or strangers — that direction is wrong.\n\nWhat it is **not**: てください (polite request); ないでください (please don't); rough 食べろ / 行け.",
+  "explanation": "**なさい** commands from a higher-status caregiver or teacher to a child or student: [静|しず]かにしなさい, [歯|は]を[磨|みが]きなさい. Formation: ます-stem + なさい (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]).\n\n**School tests and worksheets** often end instructions with なさい: [次|つぎ]の[問題|もんだい]に[答|こた]えなさい (\"Answer the following questions\"). Recognize this written style.\n\n**Register vs other commands**: rougher than てください; softer / different social slot than the plain imperative ろ / e-stem. Learners should not use なさい toward teachers, bosses, or strangers — that direction is wrong.\n\nWhat it is **not**: てください (polite request); ないでください (please don't); rough [食|た]べろ / [行|い]け.",
   "senses": [
     {
       "label": "Parent to child",
@@ -53,12 +53,12 @@
     },
     {
       "label": "する / 来る",
-      "body": "しなさい; 来なさい (きなさい).",
+      "body": "しなさい; [来|き]なさい (きなさい).",
       "example_ruby": "[宿題|しゅくだい]をしなさい。",
       "example_en": "Do your homework."
     }
   ],
-  "register_context": "なさい is for parents, teachers, and test paper instructions. It is firm but not as rough as 食べろ. Do not use it upward (to teachers or bosses). Prefer てください for polite requests to equals or superiors.",
+  "register_context": "なさい is for parents, teachers, and test paper instructions. It is firm but not as rough as [食|た]べろ. Do not use it upward (to teachers or bosses). Prefer てください for polite requests to equals or superiors.",
   "mistakes": [
     {
       "wrong_ruby": "[食|た]べるなさい。",
