@@ -15723,7 +15723,13 @@ mod tests {
                     GradeOutcome::Incorrect
                 );
             }
-            for bad in ["盗まらた", "ぬすまらた"] {
+            for bad in [
+                "盗まらた",
+                "ぬすまらた",
+                "盗まされた",
+                "ぬすまされた",
+                "盗むれた",
+            ] {
                 assert_eq!(
                     grade_seed_card_matching(
                         "passive",
@@ -15731,10 +15737,17 @@ mod tests {
                         "財布",
                         &format!("{prefix}{bad}")
                     ),
-                    GradeOutcome::Incorrect
+                    GradeOutcome::Incorrect,
+                    "passive godan wrong {bad}"
                 );
             }
-            for bad in ["噛まらた", "かまらた"] {
+            for bad in [
+                "噛まらた",
+                "かまらた",
+                "噛まされた",
+                "かまされた",
+                "噛むれた",
+            ] {
                 assert_eq!(
                     grade_seed_card_matching(
                         "passive",
@@ -15742,10 +15755,12 @@ mod tests {
                         "犬",
                         &format!("{prefix}{bad}")
                     ),
-                    GradeOutcome::Incorrect
+                    GradeOutcome::Incorrect,
+                    "passive godan wrong {bad}"
                 );
             }
-            for bad in ["呼ばらます", "よばらます"] {
+            for bad in ["呼ばらます", "よばらます", "呼ばされます", "よばされます"]
+            {
                 assert_eq!(
                     grade_seed_card_matching(
                         "passive",
@@ -15753,7 +15768,8 @@ mod tests {
                         "名前",
                         &format!("{prefix}{bad}")
                     ),
-                    GradeOutcome::Incorrect
+                    GradeOutcome::Incorrect,
+                    "passive godan wrong {bad}"
                 );
             }
 
@@ -15808,6 +15824,10 @@ mod tests {
                 "報告される",
                 "ほうこくされる",
                 "報告せる",
+                "報告させれる",
+                "ほうこくさせれる",
+                "報告すさせる",
+                "報告しせる",
             ] {
                 assert_eq!(
                     grade_seed_card_matching(
@@ -15820,7 +15840,8 @@ mod tests {
                     "causative voice/stem confusion {bad}"
                 );
             }
-            for bad in ["掃除しさせた", "そうじしさせた", "掃除された"] {
+            for bad in ["掃除しさせた", "そうじしさせた", "掃除された", "掃除しせた"]
+            {
                 assert_eq!(
                     grade_seed_card_matching(
                         "causative",
@@ -15831,13 +15852,13 @@ mod tests {
                     GradeOutcome::Incorrect
                 );
             }
-            for bad in ["食べせた", "降りられて", "褒めされました"] {
-                let (slug, answer, needle) = if bad == "食べせた" {
-                    ("causative", "食べさせた", "野菜")
-                } else if bad == "降りられて" {
-                    ("passive", "降られて", "雨")
-                } else {
-                    ("passive", "褒められました", "先生")
+            for bad in ["食べせた", "食べれられた", "降りられて", "褒めされました"]
+            {
+                let (slug, answer, needle) = match bad {
+                    "食べせた" => ("causative", "食べさせた", "野菜"),
+                    "食べれられた" => ("passive", "食べられた", "ケーキ"),
+                    "降りられて" => ("passive", "降られて", "雨"),
+                    _ => ("passive", "褒められました", "先生"),
                 };
                 assert_eq!(
                     grade_seed_card_matching(slug, answer, needle, &format!("{prefix}{bad}")),

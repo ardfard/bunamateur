@@ -223,6 +223,8 @@ fn wrong_passive_forms(p: &Passive<'_>) -> Vec<String> {
             push_unique(&mut forms, format!("{base}れ{}", p.tail));
             // Extra れ doubling
             push_unique(&mut forms, format!("{base}られれ{}", p.tail));
+            // れられ (食べれられた)
+            push_unique(&mut forms, format!("{base}れられ{}", p.tail));
             // Extra ら on られ hosts (godan-る passives look like られ): 降らられて / 降ららる
             push_unique(&mut forms, format!("{base}らられ{}", p.tail));
             push_unique(&mut forms, format!("{base}らら{}", p.tail));
@@ -263,6 +265,12 @@ fn wrong_passive_forms(p: &Passive<'_>) -> Vec<String> {
             push_unique(&mut forms, format!("{pre}{a}られ{}", p.tail));
             // Missing れ: 盗まらる / 呼ばらます
             push_unique(&mut forms, format!("{pre}{a}ら{}", p.tail));
+            // Short causative-passive shape (a-stem + され): 盗まされた / 噛まされた / 呼ばされます
+            push_unique(&mut forms, format!("{pre}{a}され{}", p.tail));
+            // Dictionary u-row + れ + same tense tail: 盗むれた / 噛むれた
+            if let Some(u) = a_row_to_u(a) {
+                push_unique(&mut forms, format!("{pre}{u}れ{}", p.tail));
+            }
             // Wrong a-row for う-verbs (わ → あ): 言あれる
             if a == 'わ' {
                 push_unique(&mut forms, format!("{pre}あれ{}", p.tail));
@@ -369,9 +377,15 @@ fn wrong_causative_forms(p: &Causative<'_>) -> Vec<String> {
             }
             // ×しさせる / ×掃除しさせる (する → させる, never しさせる)
             push_unique(&mut forms, format!("{base}しさせ{}", p.tail));
+            // ×しせる / ×掃除しせた (し + truncated せ)
+            push_unique(&mut forms, format!("{base}しせ{}", p.tail));
             // Extra さ doubling on suru-noun style is covered by しさせ above;
             // also ×させさせる-like noise:
             push_unique(&mut forms, format!("{base}ささせ{}", p.tail));
+            // Stem + れ (potential-shaped on causative): 報告させれる
+            push_unique(&mut forms, format!("{}れ{}", p.stem, p.tail));
+            // ×すさせる (dictionary す stuck before させ): 報告すさせる
+            push_unique(&mut forms, format!("{base}すさせ{}", p.tail));
             // Voice confusion / truncated stems: 報告される, 食べせた, 報告せる
             push_unique(&mut forms, format!("{base}され{}", p.tail));
             push_unique(&mut forms, format!("{base}せ{}", p.tail));
@@ -417,6 +431,25 @@ fn a_row_to_i(c: char) -> Option<char> {
         'ぱ' => 'ぴ',
         'ま' => 'み',
         'ら' => 'り',
+        _ => return None,
+    })
+}
+
+fn a_row_to_u(c: char) -> Option<char> {
+    Some(match c {
+        'わ' | 'あ' => 'う',
+        'か' => 'く',
+        'が' => 'ぐ',
+        'さ' => 'す',
+        'ざ' => 'ず',
+        'た' => 'つ',
+        'だ' => 'づ',
+        'な' => 'ぬ',
+        'は' => 'ふ',
+        'ば' => 'ぶ',
+        'ぱ' => 'ぷ',
+        'ま' => 'む',
+        'ら' => 'る',
         _ => return None,
     })
 }
@@ -703,9 +736,18 @@ mod tests {
             ("こられる", "これられる"),
             ("言われる", "言あれる"),
             ("食べられた", "食べらた"),
+            ("食べられた", "食べれられた"),
             ("褒められました", "褒めらました"),
             ("盗まれた", "盗まらた"),
+            ("盗まれた", "盗まされた"),
+            ("盗まれた", "盗むれた"),
+            ("ぬすまれた", "ぬすまされた"),
+            ("噛まれた", "噛まされた"),
+            ("かまれた", "かまされた"),
+            ("噛まれた", "噛むれた"),
             ("呼ばれます", "呼ばらます"),
+            ("呼ばれます", "呼ばされます"),
+            ("よばれます", "よばされます"),
             ("降られて", "降らられて"),
             ("降られて", "降りられて"),
             ("褒められました", "褒めされました"),
@@ -772,9 +814,14 @@ mod tests {
             ("報告させる", "報告しさせる"),
             ("報告させる", "報告される"),
             ("報告させる", "報告せる"),
+            ("報告させる", "報告させれる"),
+            ("報告させる", "報告すさせる"),
+            ("報告させる", "報告しせる"),
             ("ほうこくさせる", "ほうこくされる"),
+            ("ほうこくさせる", "ほうこくさせれる"),
             ("食べさせた", "食べせた"),
             ("掃除させた", "掃除された"),
+            ("掃除させた", "掃除しせた"),
         ];
         for &(target, wrong) in cases {
             let targets = vec![n(target)];

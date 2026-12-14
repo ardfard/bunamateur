@@ -15441,10 +15441,10 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[電車|でんしゃ]で[財布|さいふ]を",
                 jp_after: "。",
                 answer: "盗まれた",
-                alt_answers: &["ぬすまれた", "取られた", "とられた"],
+                alt_answers: &["ぬすまれた", "取られた", "とられた", "盗られた"],
                 hint: "(verb in blank) past · 盗む · (had my wallet stolen)",
                 english: "I had my wallet stolen on the train.",
-                nuance_note: "盗む is godan: a-stem 盗ま + れる → 盗まれる; past 盗まれた (had ~ stolen). 取られた is also accepted.",
+                nuance_note: "盗む is godan: a-stem 盗ま + れる → 盗まれる; past 盗まれた (had ~ stolen). 取られた / 盗られた are also accepted.",
             },
             SeedSentence {
                 jp_before: "[犬|いぬ]に",
