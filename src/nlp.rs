@@ -13031,6 +13031,21 @@ fn find_substring(plain_text: &str, form: &str) -> Option<usize> {
         .map(|(i, _)| i)
 }
 
+/// Concessive pair `〜にしろ〜にしろ` with no sentence break between the two.
+/// Keeps single commands like `部屋をきれいにしろ！` / `静かにしろ。`.
+fn is_concessive_ni_shiro_pair(before: &str) -> bool {
+    let Some(idx) = before.rfind("にしろ") else {
+        return false;
+    };
+    let between = &before[idx + "にしろ".len()..];
+    !between.chars().any(|c| {
+        matches!(
+            c,
+            '。' | '！' | '!' | '？' | '?' | '、' | '」' | '』' | '\n'
+        )
+    })
+}
+
 fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKind) -> bool {
     let form_chars = form.chars().count();
     let before = &plain_text[..at];
@@ -13103,6 +13118,10 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
             {
                 return false;
             }
+            // Concessive 〜にしろ〜にしろ (男にしろ女にしろ); keep きれいにしろ / 静かにしろ.
+            if is_concessive_ni_shiro_pair(before) {
+                return false;
+            }
             // Reject bare しろとくろ (no kana/kanji before); keep 勉強しろと…
             if after.starts_with('と')
                 && !after.starts_with("と言")
@@ -13133,6 +13152,10 @@ fn meireikei_boundary_ok(plain_text: &str, at: usize, form: &str, kind: MeireiKi
             || before.ends_with("いずれに")
             || before.ends_with("何に")
         {
+            return false;
+        }
+        // Concessive 〜にしろ〜にしろ (男にしろ女にしろ); keep きれいにしろ / 静かにしろ.
+        if form == "しろ" && is_concessive_ni_shiro_pair(before) {
             return false;
         }
         // Reject bare しろとくろ (no kana/kanji before); keep 勉強しろと先生に…
@@ -13219,15 +13242,22 @@ fn na_prohibition_boundary_ok(plain_text: &str, at: usize, form: &str) -> bool {
     {
         return false;
     }
-    // 寒くなって / 暖かくなって: adverbial く + なって (なる), not dict+な.
-    // Keep quotative dict+な: 行くなって言われた / 泣くなって言った
-    // (narrow 言* conjugations — not って言葉 / って、).
+    // Reject every くなって by default (review 4918699520 / 4919011873).
+    // Re-allow only allowlisted kanji く-verb hosts before 言-quotative or って、.
+    // Adj く + って言* (遅くなって言った) must not tag.
     if form == "くな" && after.starts_with("って") {
-        let quotative = after.starts_with("って言わ")
-            || after.starts_with("って言っ")
-            || after.starts_with("って言い")
-            || after.starts_with("って言う");
-        if !quotative {
+        let quoted = ["って言わ", "って言っ", "って言い", "って言う"]
+            .iter()
+            .any(|q| after.starts_with(q));
+        // Kanji く-verb hosts only (review 4919011873; not kana — い ends adj stems).
+        // 開 covers ひらく/あく.
+        let verb_host = [
+            "動", "行", "泣", "聞", "書", "歩", "働", "置", "近づ", "開", "引", "弾", "吹", "履",
+            "描", "抜", "驚",
+        ]
+        .iter()
+        .any(|v| before.ends_with(v));
+        if !(verb_host && (quoted || after.starts_with("って、"))) {
             return false;
         }
     }
@@ -30772,6 +30802,12 @@ mod tests {
             "勝て！",
             "🌸落ち着け！",
             "😀戻れ！",
+            "🌸勝て！",
+            // Follow-up: keep adverbial にしろ commands
+            "部屋をきれいにしろ！",
+            "静かにしろ。",
+            "🌸部屋をきれいにしろ！",
+            "😀静かにしろ。",
             // r4917770715 quotative dict+な (verb host only)
             "行くなって言われた。",
             "行くなと言われた。",
@@ -30779,6 +30815,42 @@ mod tests {
             "泣くなって言った。",
             "🌸行くなって言われた。",
             "😀食べるなと言った。",
+            // Follow-up: verb dict く + な before 、 (not adjective くなって)
+            "動くなって、警察が言った。",
+            "🌸動くなって、警察が言った。",
+            "😀動くなって、警察が言った。",
+            // review 4918699520: full emoji parity on quotative verb hits
+            "😀行くなって言われた。",
+            "🌸泣くなって言った。",
+            "😀泣くなって言った。",
+            // review 4919011873: more く-verb quotative hits (kanji hosts)
+            "近づくなって言われた。",
+            "開くなって言われた。",
+            "弾くなって言われた。",
+            "引くなって言う。",
+            "履くなって言う。",
+            "吹くなって言う。",
+            "描くなって言う。",
+            "抜くなって言う。",
+            "驚くなって言った。",
+            "🌸近づくなって言われた。",
+            "😀開くなって言われた。",
+            "🌸弾くなって言われた。",
+            "😀引くなって言う。",
+            "🌸履くなって言う。",
+            "😀吹くなって言う。",
+            "🌸描くなって言う。",
+            "😀抜くなって言う。",
+            "🌸驚くなって言った。",
+            "😀近づくなって言われた。",
+            "🌸開くなって言われた。",
+            "😀弾くなって言われた。",
+            "🌸引くなって言う。",
+            "😀履くなって言う。",
+            "🌸吹くなって言う。",
+            "😀描くなって言う。",
+            "🌸抜くなって言う。",
+            "😀驚くなって言った。",
             // r4917770732 quoted しろと… / しろって
             "勉強しろと先生に言われた。",
             "勉強しろと母に怒られた。",
@@ -30885,6 +30957,11 @@ mod tests {
             "何にしろ、決めた。",
             "🌸どちらにしろ、行く。",
             "😀どっちにしろ、決めた。",
+            // Follow-up: concessive 〜にしろ〜にしろ (not imperative)
+            "男にしろ女にしろ、同じだ。",
+            "田中にしろ鈴木にしろ、来ない。",
+            "🌸男にしろ女にしろ、同じだ。",
+            "😀田中にしろ鈴木にしろ、来ない。",
             // r4917770715 寒くなって / になって (not verb dict+な)
             "寒くなって、風邪をひいた。",
             "足が痛くなって、病院に行きました。",
@@ -30895,6 +30972,40 @@ mod tests {
             "きれいになって、嬉しい。",
             "🌸寒くなって、風邪をひいた。",
             "😀きれいになって、嬉しい。",
+            // Follow-up / review 4918699520: adjective くなって must not tag
+            "遅くなって言った。",
+            "🌸遅くなって言った。",
+            "😀遅くなって言った。",
+            "寒くなって言った。",
+            "悪くなって言われた。",
+            "😀寒くなって言った。",
+            "大きくなって、医者になりたい。",
+            "🌸大きくなって、医者になりたい。",
+            "😀大きくなって、医者になりたい。",
+            "大きくなってきた。",
+            "🌸大きくなってきた。",
+            "😀大きくなってきた。",
+            "早く大きくなってね。",
+            "🌸早く大きくなってね。",
+            "😀早く大きくなってね。",
+            "食べたくなって、買った。",
+            "🌸食べたくなって、買った。",
+            "😀食べたくなって、買った。",
+            "眠くなって、寝た。",
+            "🌸眠くなって、寝た。",
+            "😀眠くなって、寝た。",
+            "祖父が亡くなって、一年です。",
+            "🌸祖父が亡くなって、一年です。",
+            "😀祖父が亡くなって、一年です。",
+            "おそくなってすみません。",
+            "🌸おそくなってすみません。",
+            "😀おそくなってすみません。",
+            "さむくなって、かぜをひいた。",
+            "🌸さむくなって、かぜをひいた。",
+            "😀さむくなって、かぜをひいた。",
+            "最近、だんだんさむくなってきました。",
+            "🌸最近、だんだんさむくなってきました。",
+            "😀最近、だんだんさむくなってきました。",
             // potential before 、 after に
             "試合に勝て、嬉しかった。",
             "🌸試合に勝て、嬉しかった。",
