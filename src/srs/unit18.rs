@@ -1,5 +1,5 @@
-//! Unit 18 grading (Parts 1–2): passive / causative / causative-passive /
-//! させてください / imperative / なさい / voice contrasts.
+//! Unit 18 grading (Parts 1–3): passive / causative / causative-passive /
+//! させてください / imperative / なさい / voice contrasts / 尊敬語 / 謙譲語.
 //!
 //! Strictly gated on `is_unit18_slug(grammar_slug)` so Units 1–17 stay untouched.
 //! All string surgery uses `strip_prefix` / `strip_suffix` / `char_indices` / `chars`
@@ -16,8 +16,17 @@
 //! Causative-passive cards list short and long forms as answer/alt where both exist;
 //! す-verbs / する / ru-verbs accept only the long form. Casual stem+な (食べな) is
 //! not taught and is not graded as なさい.
+//!
+//! # Part 3 keigo decisions
+//! - `お食べになる` → AlmostRight[`register`] preferring 召し上がる (not Incorrect).
+//! - `お召し上がりになる` → Correct when listed as alt_answer (accepted 二重敬語).
+//! - `おっしゃられる` → Incorrect (二重敬語; prefer おっしゃる).
+//! - Plain/polite non-keigo where keigo is cued → AlmostRight[`register`].
+//! - Direction errors (humble with superior subject / honorific with 私が) → Incorrect.
+//! - NLP: いただきます tags kenjougo; お願いする tags; お世話になる does not tag
+//!   お〜になる; まいった / 申し訳 do not tag via 参る / 申す.
 
-/// Unit 18 Parts 1–2 grammar slugs.
+/// Unit 18 Parts 1–3 grammar slugs.
 const UNIT18_SLUGS: &[&str] = &[
     "passive",
     "causative",
@@ -27,6 +36,8 @@ const UNIT18_SLUGS: &[&str] = &[
     "nasai",
     "contrast-rareru",
     "contrast-voice",
+    "sonkeigo",
+    "kenjougo",
 ];
 
 fn is_unit18_slug(slug: &str) -> bool {
@@ -987,6 +998,366 @@ fn nasai_i_stem_to_a_stem(stem: &str) -> Option<String> {
 }
 
 // ---------------------------------------------------------------------------
+// Part 3: sonkeigo / kenjougo
+// ---------------------------------------------------------------------------
+
+fn jp_before_has_superior_subject(before: &str) -> bool {
+    before.contains("先生が")
+        || before.contains("せんせいが")
+        || before.contains("社長が")
+        || before.contains("しゃちょうが")
+        || before.contains("お客様が")
+        || before.contains("おきゃくさまが")
+        || before.contains("お客さんが")
+        || before.contains("おきゃくさんが")
+        || before.contains("先生は")
+        || before.contains("せんせいは")
+        || before.contains("社長は")
+        || before.contains("しゃちょうは")
+        || before.contains("お客様は")
+        || before.contains("おきゃくさまは")
+}
+
+fn jp_before_has_watashi_subject(before: &str) -> bool {
+    before.contains("私が")
+        || before.contains("わたしが")
+        || before.contains("私は")
+        || before.contains("わたしは")
+        || before.contains("僕が")
+        || before.contains("ぼくが")
+        || before.contains("俺が")
+        || before.contains("おれが")
+}
+
+fn looks_like_humble_fill(s: &str) -> bool {
+    s.contains("参り")
+        || s.contains("まいり")
+        || s.contains("参る")
+        || s.contains("まいる")
+        || s.contains("お待ちし")
+        || s.contains("おまちし")
+        || s.contains("拝見")
+        || s.contains("はいけん")
+        || s.contains("申し")
+        || s.contains("もうし")
+        || s.contains("お送りし")
+        || s.contains("おおくりし")
+        || s.contains("お持ちし")
+        || s.contains("おもちし")
+        || s.contains("ご案内し")
+        || s.contains("ごあんないし")
+        || s.contains("いたします")
+        || s.contains("いたす")
+}
+
+fn looks_like_honorific_fill(s: &str) -> bool {
+    s.contains("いらっしゃ")
+        || s.contains("おっしゃ")
+        || s.contains("召し上が")
+        || s.contains("めしあが")
+        || s.contains("ご覧")
+        || s.contains("ごらん")
+        || s.contains("なさいます")
+        || s.contains("なさる")
+        || s.contains("くださいます")
+        || s.contains("くださる")
+        || s.contains("お読みに")
+        || s.contains("およみに")
+        || s.contains("お待ちに")
+        || s.contains("おまちに")
+        || s.contains("お帰りに")
+        || s.contains("おかえりに")
+        || s.contains("になります")
+        || s.contains("になる")
+}
+
+const SONKEIGO_ABSOLUTE_WRONG: &[&str] = &[
+    "いらっしゃります",
+    "おっしゃります",
+    "なさります",
+    "くださります",
+    "お見になる",
+    "お見になります",
+    "お見になりました",
+    "おみになる",
+    "おみになります",
+    "ご覧する",
+    "ご覧します",
+    "ごらんする",
+    "ごらんします",
+    "拝見になる",
+    "拝見になります",
+    "はいけんになる",
+    "はいけんになります",
+    "お来になる",
+    "お来になります",
+    "おきになる",
+    "おきになります",
+    "お行きになる",
+    "お行きになります",
+    "おいきになる",
+    "おいきになります",
+    "おっしゃられる",
+    "おっしゃられます",
+    "おっしゃられました",
+];
+
+const KENJOUGO_ABSOLUTE_WRONG: &[&str] = &[
+    "拝見になる",
+    "拝見になります",
+    "はいけんになる",
+    "はいけんになります",
+    "ご覧する",
+    "ご覧します",
+    "ごらんする",
+    "ごらんします",
+    "いらっしゃります",
+    "おっしゃります",
+];
+
+fn host_derived_keigo_wrongs(target: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    if target.contains("いらっしゃ") {
+        push_unique(&mut out, "いらっしゃります".into());
+        push_unique(&mut out, "お来になる".into());
+        push_unique(&mut out, "お来になります".into());
+        push_unique(&mut out, "お行きになる".into());
+        push_unique(&mut out, "お行きになります".into());
+        push_unique(&mut out, "おきになる".into());
+        push_unique(&mut out, "おいきになる".into());
+    }
+    if target.contains("おっしゃ") {
+        push_unique(&mut out, "おっしゃります".into());
+        push_unique(&mut out, "おっしゃられる".into());
+        push_unique(&mut out, "おっしゃられます".into());
+        push_unique(&mut out, "おっしゃられました".into());
+    }
+    if target.contains("なさ") {
+        push_unique(&mut out, "なさります".into());
+    }
+    if target.contains("くださ") {
+        push_unique(&mut out, "くださります".into());
+    }
+    if target.contains("ご覧") || target.contains("ごらん") {
+        push_unique(&mut out, "ご覧する".into());
+        push_unique(&mut out, "ご覧します".into());
+        push_unique(&mut out, "ごらんする".into());
+        push_unique(&mut out, "ごらんします".into());
+        push_unique(&mut out, "お見になる".into());
+        push_unique(&mut out, "お見になります".into());
+        push_unique(&mut out, "おみになる".into());
+        push_unique(&mut out, "おみになります".into());
+    }
+    if target.contains("拝見") || target.contains("はいけん") {
+        push_unique(&mut out, "拝見になる".into());
+        push_unique(&mut out, "拝見になります".into());
+        push_unique(&mut out, "はいけんになる".into());
+        push_unique(&mut out, "はいけんになります".into());
+    }
+    // お〜になります ↔ お〜します swaps on matching stems
+    if let Some(stem) = target
+        .strip_prefix('お')
+        .and_then(|r| r.strip_suffix("になります"))
+    {
+        push_unique(&mut out, format!("お{stem}します"));
+        push_unique(&mut out, format!("お{stem}する"));
+    }
+    if let Some(stem) = target
+        .strip_prefix('お')
+        .and_then(|r| r.strip_suffix("します"))
+    {
+        push_unique(&mut out, format!("お{stem}になります"));
+        push_unique(&mut out, format!("お{stem}になる"));
+    }
+    if let Some(noun) = target
+        .strip_prefix('ご')
+        .and_then(|r| r.strip_suffix("になります"))
+    {
+        push_unique(&mut out, format!("ご{noun}します"));
+        push_unique(&mut out, format!("ご{noun}する"));
+    }
+    if let Some(noun) = target
+        .strip_prefix('ご')
+        .and_then(|r| r.strip_suffix("します"))
+    {
+        push_unique(&mut out, format!("ご{noun}になります"));
+        push_unique(&mut out, format!("ご{noun}になる"));
+    }
+    out
+}
+
+fn is_sonkeigo_structural_error(s: &str, targets: &[String], jp_before: &str) -> bool {
+    if SONKEIGO_ABSOLUTE_WRONG.contains(&s) {
+        return true;
+    }
+    if targets
+        .iter()
+        .any(|t| host_derived_keigo_wrongs(t).iter().any(|w| w == s))
+    {
+        return true;
+    }
+    // Direction: honorific on 私が…
+    let before = plain_jp_context(jp_before);
+    if jp_before_has_watashi_subject(&before) && looks_like_honorific_fill(s) {
+        return true;
+    }
+    // Direction: humble fill when superior is subject (wrong direction on sonkeigo card)
+    if jp_before_has_superior_subject(&before) && looks_like_humble_fill(s) {
+        return true;
+    }
+    false
+}
+
+fn is_kenjougo_structural_error(s: &str, targets: &[String], jp_before: &str) -> bool {
+    if KENJOUGO_ABSOLUTE_WRONG.contains(&s) {
+        return true;
+    }
+    if SONKEIGO_ABSOLUTE_WRONG.contains(&s) {
+        // Shared malformed keigo forms
+        return true;
+    }
+    if targets
+        .iter()
+        .any(|t| host_derived_keigo_wrongs(t).iter().any(|w| w == s))
+    {
+        return true;
+    }
+    let before = plain_jp_context(jp_before);
+    // Direction: humble verb with superior subject
+    if jp_before_has_superior_subject(&before) && looks_like_humble_fill(s) {
+        return true;
+    }
+    // Direction: honorific on 私が
+    if jp_before_has_watashi_subject(&before) && looks_like_honorific_fill(s) {
+        return true;
+    }
+    false
+}
+
+/// Plain everyday forms that are register near-misses for keigo targets.
+fn plain_register_alternates(target: &str) -> Vec<&'static str> {
+    let mut out = Vec::new();
+    if target.contains("いらっしゃ") {
+        out.extend_from_slice(&[
+            "来ます",
+            "きます",
+            "行きます",
+            "いきます",
+            "います",
+            "来ました",
+            "行きました",
+            "いました",
+        ]);
+    }
+    if target.contains("おっしゃ") {
+        out.extend_from_slice(&[
+            "言います",
+            "いいます",
+            "言いました",
+            "いいました",
+            "言う",
+            "いう",
+        ]);
+    }
+    if target.contains("召し上が") || target.contains("めしあが") {
+        out.extend_from_slice(&[
+            "食べます",
+            "たべます",
+            "食べました",
+            "たべました",
+            "飲みます",
+            "のみます",
+            "食べる",
+            "たべる",
+        ]);
+    }
+    if target.contains("ご覧") || target.contains("ごらん") {
+        out.extend_from_slice(&[
+            "見てください",
+            "みてください",
+            "見ます",
+            "みます",
+            "見る",
+            "みる",
+        ]);
+    }
+    if target.contains("なさ") {
+        out.extend_from_slice(&["します", "する", "しました"]);
+    }
+    if target.contains("くださ") {
+        out.extend_from_slice(&["くれます", "くれる", "くれました"]);
+    }
+    if target.contains("参り") || target.contains("まいり") || target.contains("参る") {
+        out.extend_from_slice(&[
+            "行きます",
+            "いきます",
+            "来ます",
+            "きます",
+            "行く",
+            "いく",
+            "来る",
+            "くる",
+        ]);
+    }
+    if target.contains("申し") || target.contains("もうし") {
+        out.extend_from_slice(&["言います", "いいます", "言う", "いう"]);
+    }
+    if target.contains("拝見") || target.contains("はいけん") {
+        out.extend_from_slice(&["見ます", "みます", "見る", "みる"]);
+    }
+    if target.contains("伺") || target.contains("うかが") {
+        out.extend_from_slice(&[
+            "聞きます",
+            "ききます",
+            "行きます",
+            "いきます",
+            "聞く",
+            "きく",
+        ]);
+    }
+    // お待ちください → 待ってください
+    if target.contains("お待ちください") || target.contains("おまちください") {
+        out.extend_from_slice(&["待ってください", "まってください"]);
+    }
+    out
+}
+
+fn try_keigo_register_near_miss(s: &str, targets: &[String]) -> Option<(String, &'static str)> {
+    // お食べになる when target is 召し上がる → AlmostRight preferring 召し上がる
+    let meshiagaru_target = targets
+        .iter()
+        .any(|t| t.contains("召し上が") || t.contains("めしあが"));
+    if meshiagaru_target
+        && (s.contains("お食べに")
+            || s.contains("おたべに")
+            || s == "お食べになります"
+            || s == "おたべになります"
+            || s == "お食べになる"
+            || s == "おたべになる")
+    {
+        return Some((
+            "Almost! お食べになる is understood, but 召し上がる is more natural here.".into(),
+            "register",
+        ));
+    }
+
+    for t in targets {
+        if plain_register_alternates(t).contains(&s) {
+            let polite_user = s.ends_with("ます")
+                || s.ends_with("ました")
+                || s.ends_with("です")
+                || s.ends_with("ください");
+            // User used plain/everyday where keigo is wanted — treat as "was polite everyday"
+            // so the hint nudges toward the keigo (polite) form on the card.
+            return Some(register_msg(polite_user));
+        }
+    }
+
+    // Same keigo stem, polite ↔ plain register (いらっしゃる ↔ いらっしゃいます)
+    try_register_near_miss(s, targets)
+}
+
+// ---------------------------------------------------------------------------
 // Public hooks called from `src/srs.rs`
 // ---------------------------------------------------------------------------
 
@@ -1013,7 +1384,7 @@ pub(super) fn is_unit18_structural_error(
     _hint: &str,
     grammar_slug: &str,
     _jp_after: &str,
-    _jp_before: &str,
+    jp_before: &str,
 ) -> bool {
     if !is_unit18_slug(grammar_slug) {
         return false;
@@ -1029,6 +1400,8 @@ pub(super) fn is_unit18_structural_error(
         "sasete-kudasai" => is_sasete_kudasai_structural_error(s, targets),
         "meireikei" => is_meireikei_structural_error(s, targets),
         "nasai" => is_nasai_structural_error(s, targets),
+        "sonkeigo" => is_sonkeigo_structural_error(s, targets, jp_before),
+        "kenjougo" => is_kenjougo_structural_error(s, targets, jp_before),
         // Contrast cards: one-kana voice swaps must not fall through to typo forgiveness.
         "contrast-voice" => {
             is_passive_structural_error(s, targets)
@@ -1093,6 +1466,7 @@ pub(super) fn try_unit18_near_miss(
         "causative-passive" | "sasete-kudasai" | "nasai" | "contrast-rareru" | "contrast-voice" => {
             try_register_near_miss(s, targets)
         }
+        "sonkeigo" | "kenjougo" => try_keigo_register_near_miss(s, targets),
         "meireikei" => None,
         _ => None,
     }
@@ -1130,6 +1504,8 @@ mod tests {
         assert!(is_unit18_slug("nasai"));
         assert!(is_unit18_slug("contrast-rareru"));
         assert!(is_unit18_slug("contrast-voice"));
+        assert!(is_unit18_slug("sonkeigo"));
+        assert!(is_unit18_slug("kenjougo"));
         assert!(!is_unit18_slug("potential"));
         assert!(!is_unit18_slug("te-form"));
         assert!(!is_unit18_structural_error(
@@ -1781,6 +2157,164 @@ mod tests {
             &[n("開けさせてもらえますか")],
             "",
             "sasete-kudasai",
+            "。",
+            ""
+        ));
+    }
+
+    #[test]
+    fn unit18_part3_keigo_formation_direction_register() {
+        // Formation Incorrect — bare + emoji parity
+        let formation: &[(&str, &str, &str)] = &[
+            ("sonkeigo", "いらっしゃいます", "いらっしゃります"),
+            ("sonkeigo", "おっしゃいます", "おっしゃります"),
+            ("sonkeigo", "なさいます", "なさります"),
+            ("sonkeigo", "くださいます", "くださります"),
+            ("sonkeigo", "ご覧ください", "お見になる"),
+            ("sonkeigo", "ご覧ください", "ご覧する"),
+            ("sonkeigo", "いらっしゃいます", "お来になる"),
+            ("sonkeigo", "いらっしゃいます", "お行きになる"),
+            ("sonkeigo", "おっしゃいます", "おっしゃられる"),
+            ("kenjougo", "拝見します", "拝見になる"),
+            ("kenjougo", "拝見します", "ご覧する"),
+            ("sonkeigo", "お読みになります", "お読みします"),
+        ];
+        for &(slug, target, wrong) in formation {
+            let targets = vec![n(target)];
+            assert!(
+                is_unit18_structural_error(&n(wrong), &targets, "", slug, "。", ""),
+                "{wrong} vs {target} on {slug}"
+            );
+            assert!(
+                is_unit18_structural_error(&n(&format!("🌸{wrong}")), &targets, "", slug, "。", ""),
+                "🌸 {wrong}"
+            );
+            assert!(
+                is_unit18_structural_error(&n(&format!("😀{wrong}")), &targets, "", slug, "。", ""),
+                "😀 {wrong}"
+            );
+        }
+
+        // Direction Incorrect: superior + humble / 私が + honorific
+        assert!(is_unit18_structural_error(
+            &n("参ります"),
+            &[n("いらっしゃいます")],
+            "",
+            "sonkeigo",
+            "。",
+            "先生が"
+        ));
+        assert!(is_unit18_structural_error(
+            &n("🌸参ります"),
+            &[n("いらっしゃいます")],
+            "",
+            "sonkeigo",
+            "。",
+            "社長が"
+        ));
+        assert!(is_unit18_structural_error(
+            &n("お待ちします"),
+            &[n("お待ちになります")],
+            "",
+            "kenjougo",
+            "。",
+            "お客様が"
+        ));
+        assert!(is_unit18_structural_error(
+            &n("拝見します"),
+            &[n("ご覧ください")],
+            "",
+            "kenjougo",
+            "。",
+            "お客様が"
+        ));
+        assert!(is_unit18_structural_error(
+            &n("いらっしゃいます"),
+            &[n("参ります")],
+            "",
+            "kenjougo",
+            "。",
+            "私が"
+        ));
+        assert!(is_unit18_structural_error(
+            &n("😀いらっしゃいます"),
+            &[n("参ります")],
+            "",
+            "sonkeigo",
+            "。",
+            "わたしが"
+        ));
+
+        // Register AlmostRight: plain where keigo cued
+        let (_, cat) = try_unit18_near_miss(
+            &n("来ます"),
+            &[n("いらっしゃいます")],
+            "",
+            "sonkeigo",
+            "。",
+            "先生はもう",
+        )
+        .expect("register near-miss 来ます");
+        assert_eq!(cat, "register");
+        let (_, cat) = try_unit18_near_miss(
+            &n("言います"),
+            &[n("おっしゃいます")],
+            "",
+            "sonkeigo",
+            "。",
+            "",
+        )
+        .expect("register near-miss 言います");
+        assert_eq!(cat, "register");
+        let (_, cat) =
+            try_unit18_near_miss(&n("🌸行きます"), &[n("参ります")], "", "kenjougo", "。", "")
+                .expect("register near-miss 行きます");
+        assert_eq!(cat, "register");
+
+        // お食べになる → AlmostRight preferring 召し上がる
+        let (msg, cat) = try_unit18_near_miss(
+            &n("お食べになります"),
+            &[n("召し上がります")],
+            "",
+            "sonkeigo",
+            "。",
+            "",
+        )
+        .expect("お食べになる near-miss");
+        assert_eq!(cat, "register");
+        assert!(msg.contains("召し上がる"), "{msg}");
+        let (msg, cat) = try_unit18_near_miss(
+            &n("😀おたべになります"),
+            &[n("めしあがります")],
+            "",
+            "sonkeigo",
+            "。",
+            "",
+        )
+        .expect("おたべになる near-miss");
+        assert_eq!(cat, "register");
+        assert!(msg.contains("召し上がる"), "{msg}");
+
+        // お召し上がりになる exact Correct via emoji path when in targets
+        let targets = vec![
+            n("召し上がります"),
+            n("お召し上がりになります"),
+            n("おめしあがりになります"),
+        ];
+        assert_eq!(
+            try_unit18_emoji_exact_correct(&n("😀お召し上がりになります"), &targets, "sonkeigo"),
+            Some(n("お召し上がりになります"))
+        );
+        assert_eq!(
+            try_unit18_emoji_exact_correct(&n("🌸おめしあがりになります"), &targets, "sonkeigo"),
+            Some(n("おめしあがりになります"))
+        );
+        // Not structural
+        assert!(!is_unit18_structural_error(
+            &n("お召し上がりになります"),
+            &targets,
+            "",
+            "sonkeigo",
             "。",
             ""
         ));

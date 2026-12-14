@@ -1088,6 +1088,20 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         content_ruby: "テストに[合格|ごうかく]するために、[毎日|まいにち][計画|けいかく]を[立|た]てて[勉強|べんきょう]しましょう。[大切|たいせつ]なことは、[自分|じぶん]の[勉強|べんきょう]の[仕方|しかた]や[漢字|かんじ]の[覚|おぼ]え[方|かた]を[見|み]つけることです。[日本|にほん]のニュースは[漢字|かんじ]が[多|おお]くて[読|よ]みにくいかもしれませんが、やさしい[本|ほん]から[始|はじ]めると[読|よ]みやすいですよ。ときどき[忙|いそが]しくて[夜|よる]まで[仕事|しごと]が[終|お]わらないこともありますが、[寝|ね]る[前|まえ]に[五分|ごふん]だけでも[単語|たんご]を[見|み]るようにしています。[忘|わす]れないように、[友達|ともだち]との[会話|かいわ]のような[自然|しぜん]な[表現|ひょうげん]をノートに[書|か]いて、[子|こ]どものように[声|こえ]に[出|だ]して[練習|れんしゅう]してみてください。たくさん[勉強|べんきょう]したのに、すぐ[忘|わす]れてしまったら[悲|かな]しいですよね。そうならないように、[週末|しゅうまつ]までに[今週|こんしゅう]の[復習|ふくしゅう]をしておきましょう。",
         english: "In order to pass the test, let's make a plan and study every day. What is important is finding your own way of studying and way of memorizing kanji. Japanese news has many kanji and may be hard to read, but if you start from easy books, they are easy to read. Sometimes I get busy and work doesn't finish until night, too, but I make an effort to look at vocabulary for even just five minutes before going to bed. So that you don't forget, try writing natural expressions—like those in a conversation with a friend—in a notebook and practicing them out loud like a child. Even though you studied a lot, it would be sad if you ended up forgetting right away, wouldn't it? So that doesn't happen, let's get this week's review done by the weekend.",
     },
+    SeedPassage {
+        title: "店内放送 (Shop announcement)",
+        jlpt_level: "N4",
+        topic: "Shopping & Politeness",
+        content_ruby: "いらっしゃいませ。[本日|ほんじつ]はご[来店|らいてん]いただき、ありがとうございます。[少々|しょうしょう]お[待|ま]ちください。レジは[二番|にばん]でございます。こちらのクーポンをご[利用|りよう]ください。ご[質問|しつもん]がございましたら、スタッフまでお[声|こえ]をかけてください。",
+        english: "Welcome. Thank you for visiting our store today (ご来店 = coming to the shop). Please wait a moment. Register number two is this way. Please use this coupon. If you have any questions, please speak to a staff member.",
+    },
+    SeedPassage {
+        title: "ビジネスメール (A polite business email)",
+        jlpt_level: "N4",
+        topic: "Work & Email",
+        content_ruby: "いつもお[世話|せわ]になっております。[山田|やまだ][商事|しょうじ]の[佐藤|さとう]と[申|もう]します。[先日|せんじつ]お[話|はな]した[資料|しりょう]をお[送|おく]りいたします。ご[確認|かくにん]ください。[来週|らいしゅう]の[会議|かいぎ]の[時間|じかん]も、のちほどお[知|し]らせします。よろしくお[願|ねが]いいたします。",
+        english: "Thank you for your continued support. I am Sato from Yamada Trading (商事 = trading company). I am sending the documents we talked about the other day. Please confirm them. I will also let you know the time of next week's meeting later. Thank you in advance.",
+    },
 ];
 
 pub static SEED_CONJUGATIONS: &[SeedConjugation] = &[

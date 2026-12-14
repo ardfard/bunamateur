@@ -2085,13 +2085,14 @@ fn is_tokoro_da_structural_error(
         }
         // Reject Verb-ますstem + ところ (e.g. 食べところ / 書きところ / 終わりところ),
         // keeping V-ている / V-てる / V-た / V-dict valid.
-        if !host.ends_with("ている")
-            && !host.ends_with("でいる")
-            && host
+        if !(host.ends_with("ている")
+            || host.ends_with("でいる")
+            || !host
                 .chars()
                 .next_back()
                 .is_some_and(is_i_or_e_row_masu_stem_char)
-            && !(host == "い" || host.ends_with("いい"))
+            || host == "い"
+            || host.ends_with("いい"))
         {
             return true;
         }

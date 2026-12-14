@@ -1,6 +1,6 @@
 {
   "meaning": "〜られる · potential vs passive vs honorific (by context)",
-  "gist": "The same **られる** shape can be **potential** (\"can …\"), **passive** (\"be …ed / have … done\"), or **honorific** (respectful recognition). Context decides: [刺身|さしみ]**が**[食|た]べられる → potential; [弟|おとうと]**に**ケーキを[食|た]べられた → passive; [先生|せんせい]が[帰|かえ]られる → honorific recognition only. Full [尊敬語|そんけいご] comes next — no other keigo in this lesson.",
+  "gist": "The same **られる** shape can be **potential** (\"can …\"), **passive** (\"be …ed / have … done\"), or **honorific** (respectful recognition). Context decides: [刺身|さしみ]**が**[食|た]べられる → potential; [弟|おとうと]**に**ケーキを[食|た]べられた → passive; [先生|せんせい]が[帰|かえ]られる → honorific recognition only. Full [尊敬語|そんけいご] (special verbs / お〜になる) is in the sonkeigo lesson — here only sort the three られる readings.",
   "formation": {
     "columns": [
       "Reading",
@@ -29,9 +29,9 @@
         "が + ability → potential; に + affected subject → passive; exalted subject → honorific"
       ]
     ],
-    "note": "Each sentence has **one** best reading from the cue. Do not force all three meanings onto every られる. Full [尊敬語|そんけいご] (honorific system) comes later — here only recognize that [先生|せんせい]が[帰|かえ]られる can be respectful \"the teacher goes home\"; potential of 帰る is 帰れる (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
+    "note": "Each sentence has **one** best reading from the cue. Do not force all three meanings onto every られる. Full [尊敬語|そんけいご] (special verbs / お〜になる) is covered in sonkeigo — here only recognize that [先生|せんせい]が[帰|かえ]られる can be respectful \"the teacher goes home\"; potential of 帰る is 帰れる (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
   },
-  "explanation": "る-verbs share **られる** for potential and passive; some honorific uses also look like られる / される. Sort by **cue** (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]):\n\n1. **Potential**: ability — [刺身|さしみ]が[食|た]べられる (\"I can eat sashimi\"). Often が marks what you can do; no に-agent of suffering.\n2. **Passive**: subject is affected — [弟|おとうと]にケーキを[食|た]べられた (\"My brother ate my cake on me\"). Look for に-agent and \"was …ed / had … done.\"\n3. **Honorific (recognition only)**: [先生|せんせい]が[帰|かえ]られる can mean the teacher goes home (respectful); potential of 帰る is 帰れる. Do not treat this as potential or passive without a matching English cue.\n\n**One-line keigo note**: full [尊敬語|そんけいご] comes next — this lesson does not teach other keigo.\n\nWhat it is **not**: causative-passive させられる (\"be made to\"); a free choice of any reading when the cue is clear.",
+  "explanation": "る-verbs share **られる** for potential and passive; some honorific uses also look like られる / される. Sort by **cue** (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]):\n\n1. **Potential**: ability — [刺身|さしみ]が[食|た]べられる (\"I can eat sashimi\"). Often が marks what you can do; no に-agent of suffering.\n2. **Passive**: subject is affected — [弟|おとうと]にケーキを[食|た]べられた (\"My brother ate my cake on me\"). Look for に-agent and \"was …ed / had … done.\"\n3. **Honorific (recognition only)**: [先生|せんせい]が[帰|かえ]られる can mean the teacher goes home (respectful); potential of 帰る is 帰れる. Do not treat this as potential or passive without a matching English cue.\n\n**One-line keigo note**: light honorific られる is recognition here; full [尊敬語|そんけいご] (special verbs / お〜になる) is in sonkeigo.\n\nWhat it is **not**: causative-passive させられる (\"be made to\"); a free choice of any reading when the cue is clear.",
   "senses": [
     {
       "label": "Potential reading",
@@ -47,7 +47,7 @@
     },
     {
       "label": "Honorific recognition",
-      "body": "Respected subject; recognize only — full [尊敬語|そんけいご] later.",
+      "body": "Respected subject; recognize only — fuller [尊敬語|そんけいご] in sonkeigo.",
       "example_ruby": "[先生|せんせい]が[帰|かえ]られる。",
       "example_en": "The teacher will go home. (honorific recognition)"
     },
@@ -58,7 +58,7 @@
       "example_en": "I was praised by the teacher. (passive · に-agent)"
     }
   ],
-  "register_context": "Potential and passive are everyday. Honorific られる / される toward teachers and customers is careful speech — recognize [先生|せんせい]が[帰|かえ]られる here; learn the full [尊敬語|そんけいご] system in a later lesson. Casual ら[抜|ぬ]き potentials ([食|た]べれる) are not the focus of this contrast.",
+  "register_context": "Potential and passive are everyday. Honorific られる / される toward teachers and customers is careful speech — recognize [先生|せんせい]が[帰|かえ]られる here; special verbs and お〜になる are in the sonkeigo lesson. Casual ら[抜|ぬ]き potentials ([食|た]べれる) are not the focus of this contrast.",
   "mistakes": [
     {
       "wrong_ruby": "[漢字|かんじ]が[読|よ]まれれる。",
@@ -106,9 +106,9 @@
       "ex_b_en": "I was praised by the teacher. (passive)"
     },
     {
-      "other_slug": null,
-      "label": "Honorific recognition",
-      "summary": "先生が帰られる can be respectful \"the teacher goes home.\" Potential of 帰る is 帰れる — a different form, so do not force 帰れる as the honorific. Full 尊敬語 comes later — recognize only.",
+      "other_slug": "sonkeigo",
+      "label": "Honorific recognition vs full 尊敬語",
+      "summary": "先生が帰られる can be respectful \"the teacher goes home.\" Potential of 帰る is 帰れる — a different form. Full 尊敬語 (いらっしゃる / お帰りになる) is in sonkeigo; here recognize the light られる reading only.",
       "ex_a_ruby": "[先生|せんせい]が[帰|かえ]られる。",
       "ex_a_en": "The teacher will go home. (honorific recognition)",
       "ex_b_ruby": "[社長|しゃちょう]が[話|はな]される。",
@@ -234,7 +234,8 @@
   "related": {
     "prerequisites": [
       "potential",
-      "passive"
+      "passive",
+      "sonkeigo"
     ],
     "next": []
   },

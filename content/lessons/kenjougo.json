@@ -1,0 +1,271 @@
+{
+  "meaning": "謙譲語 · humble speech (lower yourself)",
+  "gist": "**[謙譲語|けんじょうご]** lowers **your** action toward the other person. Special verbs: [参|まい]る ([行|い]く/[来|く]る), [申|もう]す/[申|もう]し[上|あ]げる ([言|い]う), [頂|いただ]く (もらう/[食|た]べる), [拝|はい][見|けん]する ([見|み]る), [致|いた]す (する), [伺|うかが]う ([聞|き]く/[訪|おとず]れる), おる (いる), [存|ぞん]じる ([知|し]る), お[目|め]にかかる ([会|あ]う), [差|さ]し[上|あ]げる (あげる). Productive patterns: お+stem+する/いたす and ご+noun+する — only when the action affects or benefits the other person.",
+  "formation": {
+    "columns": [
+      "Pattern",
+      "Rule",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Special verbs",
+        "replace everyday verb (speaker)",
+        "[行|い]く/[来|く]る → [参|まい]る / [言|い]う → [申|もう]す / [見|み]る → [拝|はい][見|けん]する"
+      ],
+      [
+        "お+stem+する / いたす",
+        "action for / toward the other",
+        "お[待|ま]ちします / お[送|おく]りいたします / お[願|ねが]いします"
+      ],
+      [
+        "ご+noun+する",
+        "Sino-Japanese · for the other",
+        "ご[案内|あんない]します / ご[連絡|れんらく]します / ご[説明|せつめい]します"
+      ],
+      [
+        "いただく / いたします",
+        "humble receive / do",
+        "[頂|いただ]きます / お[送|おく]りいたします"
+      ],
+      [
+        "Self-introduction",
+        "〜と申します",
+        "[田中|たなか]と[申|もう]します"
+      ]
+    ],
+    "note": "Humble forms describe **your** (or your in-group's) action toward a higher person — never the other person's action: ×[先生|せんせい]が[参|まい]ります, ×[私|わたし]がいらっしゃいます, ×[社長|しゃちょう]がお[待|ま]ちします. Use お〜する only when the action benefits or involves the other; reading alone for yourself is not お[読|よ]みします. (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん])."
+  },
+  "explanation": "**[謙譲語|けんじょうご]** lowers **your** action in relation to the listener or a respected third person (DBJG; [日本語|にほんご][文型|ぶんけい][辞典|じてん]).\n\n1. **Special verbs**: [参|まい]る, [申|もう]す / [申|もう]し[上|あ]げる, [頂|いただ]く, [拝|はい][見|けん]する, [致|いた]す, [伺|うかが]う, おる, [存|ぞん]じる / [存|ぞん]じております, お[目|め]にかかる, [差|さ]し[上|あ]げる.\n2. **お+stem+する / いたす**: お[待|ま]ちします, お[送|おく]りいたします — the stem action must affect or benefit the other person.\n3. **ご+noun+する**: ご[案内|あんない]します, ご[連絡|れんらく]します.\n4. **Email / shop register**: 〜と[申|もう]します; お[送|おく]りいたします; よろしくお[願|ねが]いいたします.\n\n**Direction**: [尊敬語|そんけいご] raises **their** action; [謙譲語|けんじょうご] lowers **yours**. Mixing them is a direction error.\n\nWhat it is **not**: using humble verbs for the teacher's actions; てください as a full substitute for business humble closings; stacking the wrong direction (×[お客様|おきゃくさま]が[拝|はい][見|けん]してください).",
+  "senses": [
+    {
+      "label": "Special verbs (speaker)",
+      "body": "Replace your everyday verb when speaking carefully upward.",
+      "example_ruby": "[明日|あした][伺|うかが]います。",
+      "example_en": "I will visit / ask tomorrow. (humble)"
+    },
+    {
+      "label": "お+stem+する / いたす",
+      "body": "Humble productive pattern when the action is for the other.",
+      "example_ruby": "[荷物|にもつ]をお[持|も]ちします。",
+      "example_en": "I will carry your luggage."
+    },
+    {
+      "label": "ご+noun+する",
+      "body": "Humble with Sino-Japanese nouns toward the other.",
+      "example_ruby": "[駅|えき]までご[案内|あんない]します。",
+      "example_en": "I will show you to the station."
+    },
+    {
+      "label": "Self-introduction 申します",
+      "body": "〜と申します lowers how you name yourself.",
+      "example_ruby": "[山田|やまだ]と[申|もう]します。",
+      "example_en": "My name is Yamada. (humble)"
+    },
+    {
+      "label": "いただく / いたします",
+      "body": "いただく is humble もらう (also meal greeting); いたす is humble する.",
+      "example_ruby": "[資料|しりょう]をお[送|おく]りいたします。",
+      "example_en": "I will send the materials. (humble)"
+    },
+    {
+      "label": "Only other-benefiting お〜する",
+      "body": "Do not use お読みします for reading only for yourself.",
+      "example_ruby": "お[届|とど]けします。",
+      "example_en": "I will deliver it (to you)."
+    }
+  ],
+  "register_context": "Business email and shop/service speech: いつもお[世|せ][話|わ]になっております, 〜と[申|もう]します, お[送|おく]りいたします, よろしくお[願|ねが]いいたします. Front-desk and email writers lower their own actions toward customers. Do not put humble verbs on the customer's or teacher's actions — that is the wrong direction.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[先生|せんせい]が[参|まい]ります。",
+      "right_ruby": "[先生|せんせい]がいらっしゃいます。",
+      "why": "参る is humble (speaker). For the teacher's coming/going, use honorific いらっしゃる."
+    },
+    {
+      "wrong_ruby": "[私|わたし]がいらっしゃいます。",
+      "right_ruby": "[私|わたし]が[参|まい]ります。",
+      "why": "いらっしゃる raises the other person. For your own going/coming, use humble 参る (or plain 行きます)."
+    },
+    {
+      "wrong_ruby": "[社長|しゃちょう]がお[待|ま]ちします。",
+      "right_ruby": "[社長|しゃちょう]がお[待|ま]ちになります。",
+      "why": "お待ちします is humble (I wait). For the president waiting, use honorific お待ちになる."
+    },
+    {
+      "wrong_ruby": "[お客様|おきゃくさま]が[拝|はい][見|けん]してください。",
+      "right_ruby": "ご[覧|らん]ください。",
+      "why": "拝見する is humble \"I look.\" Asking a customer to look uses honorific ご覧ください."
+    },
+    {
+      "wrong_ruby": "[一人|ひとり]でお[読|よ]みします。",
+      "right_ruby": "[一人|ひとり]で[読|よ]みます。",
+      "why": "お読みします is for reading that serves the other (e.g. reading aloud for them). Solo reading for yourself is plain 読みます."
+    },
+    {
+      "wrong_ruby": "[書類|しょるい]をご[覧|らん]します。",
+      "right_ruby": "[書類|しょるい]を[拝|はい][見|けん]します。",
+      "why": "ご覧 is honorific (their looking). For \"I look (humbly),\" use 拝見する."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "sonkeigo",
+      "label": "謙譲語 vs 尊敬語",
+      "summary": "謙譲語 lowers your action. 尊敬語 raises their action. Same event, opposite height.",
+      "ex_a_ruby": "[私|わたし]が[参|まい]ります。",
+      "ex_a_en": "I will go / come. (humble)",
+      "ex_b_ruby": "[先生|せんせい]がいらっしゃいます。",
+      "ex_b_en": "The teacher will go / come. (honorific)"
+    },
+    {
+      "other_slug": "te-kudasai",
+      "label": "ご確認ください vs 確認してください",
+      "summary": "ご確認ください is a formal honorific request to the other. 確認してください is everyday てください.",
+      "ex_a_ruby": "ご[確認|かくにん]ください。",
+      "ex_a_en": "Please confirm. (formal / email)",
+      "ex_b_ruby": "[確認|かくにん]してください。",
+      "ex_b_en": "Please confirm. (てください)"
+    },
+    {
+      "other_slug": "itadakemasenka",
+      "label": "いただく vs ていただけませんか",
+      "summary": "いただく is humble もらう (and meal greeting). ていただけませんか is the soft polite request chunk built on that humble verb.",
+      "ex_a_ruby": "[名刺|めいし]を[頂|いただ]きました。",
+      "ex_a_en": "I received a business card. (humble)",
+      "ex_b_ruby": "[名前|なまえ]を[書|か]いて[頂|いただ]けませんか。",
+      "ex_b_en": "Could you write your name for me?"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[田中|たなか]と[申|もう]します。",
+      "english": "My name is Tanaka.",
+      "note": "申す · self-introduction"
+    },
+    {
+      "ruby": "[明日|あした][会社|かいしゃ]に[参|まい]ります。",
+      "english": "I will go to the office tomorrow.",
+      "note": "参る · 行く"
+    },
+    {
+      "ruby": "[資料|しりょう]を[拝|はい][見|けん]します。",
+      "english": "I will look over the materials. (humble)",
+      "note": "拝見する · 見る"
+    },
+    {
+      "ruby": "[荷物|にもつ]をお[持|も]ちします。",
+      "english": "I will carry your bags.",
+      "note": "お〜する · for the other"
+    },
+    {
+      "ruby": "[駅|えき]までご[案内|あんない]します。",
+      "english": "I will guide you to the station.",
+      "note": "ご〜する"
+    },
+    {
+      "ruby": "[資料|しりょう]をお[送|おく]りいたします。",
+      "english": "I will send the materials.",
+      "note": "お〜いたす · email"
+    },
+    {
+      "ruby": "[少|すこ]し[伺|うかが]ってもよろしいですか。",
+      "english": "May I ask a quick question?",
+      "note": "伺う · 聞く"
+    },
+    {
+      "ruby": "よろしくお[願|ねが]いいたします。",
+      "english": "Thank you in advance. / Best regards.",
+      "note": "お願いする · humble closing"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "社員",
+      "ruby": "お[世|せ][話|わ]になっております。[佐藤|さとう]と[申|もう]します。",
+      "english": "Thank you for your continued support. My name is Sato."
+    },
+    {
+      "speaker": "客",
+      "ruby": "[佐藤|さとう]さん、[見積|みつも]もりを[見|み]たいのですが。",
+      "english": "Sato-san, I'd like to see the estimate."
+    },
+    {
+      "speaker": "社員",
+      "ruby": "かしこまりました。[今|いま]お[持|も]ちします。[少|すこ]しお[待|ま]ちください。",
+      "english": "Certainly. I'll bring it now. Please wait a moment."
+    },
+    {
+      "speaker": "客",
+      "ruby": "ありがとうございます。",
+      "english": "Thank you."
+    },
+    {
+      "speaker": "社員",
+      "ruby": "[後|あと]でメールでもお[送|おく]りいたします。",
+      "english": "I will also send it by email afterward."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "Self-introduction (humble): [山田|やまだ]と（　）。",
+      "options": [
+        "おっしゃいます",
+        "言います",
+        "申します"
+      ],
+      "answer_idx": 2,
+      "why": "申します lowers how you give your name. おっしゃいます is honorific (their saying)."
+    },
+    {
+      "prompt": "[私|わたし]が[明日|あした][伺|うかが]います。 [伺|うかが]う here means the speaker will:",
+      "options": [
+        "ask the other to visit",
+        "visit / ask (humbly)",
+        "make the teacher come"
+      ],
+      "answer_idx": 1,
+      "why": "伺う is humble 聞く / 訪れる for the speaker's action."
+    },
+    {
+      "prompt": "お[送|おく]りいたします means:",
+      "options": [
+        "Please send it (to me)",
+        "The customer will send it",
+        "I will send it (humble)"
+      ],
+      "answer_idx": 2,
+      "why": "お送りいたします lowers the speaker's sending toward the other."
+    },
+    {
+      "prompt": "[先生|せんせい]が[明日|あした]（　）。 (teacher will come — honorific, not humble)",
+      "options": [
+        "参ります",
+        "いらっしゃいます",
+        "お越しします"
+      ],
+      "answer_idx": 1,
+      "why": "Teacher's coming uses honorific いらっしゃいます. ×参ります is humble (wrong direction)."
+    },
+    {
+      "prompt": "Email closing — I will send the file:",
+      "options": [
+        "ファイルをお送りいたします",
+        "ファイルがいらっしゃいます",
+        "ファイルを召し上がります"
+      ],
+      "answer_idx": 0,
+      "why": "お送りいたします is the humble \"I will send\" pattern for email."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "sonkeigo",
+      "te-kudasai",
+      "itadakemasenka",
+      "ageru-kureru-morau"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}
