@@ -685,17 +685,21 @@ pub(super) fn try_unit19_near_miss(
 
     // ために on gratitude okage-de → AlmostRight[register]
     if formal_cause_on_gratitude_card(s, targets, grammar_slug, hint) {
+        let wanted = targets.first().map(String::as_str).unwrap_or("おかげで");
         return Some((
-            "Almost! ために can mark formal cause, but this card wants grateful おかげで (thanks to)."
-                .into(),
+            format!(
+                "Almost! ために can mark formal cause, but this card wants grateful {wanted} (thanks to)."
+            ),
             "register",
         ));
     }
     // ために on blame sei-de → AlmostRight[register]
     if formal_cause_on_blame_card(s, targets, grammar_slug, hint) {
+        let wanted = targets.first().map(String::as_str).unwrap_or("せいで");
         return Some((
-            "Almost! ために states the cause neutrally — this card wants blaming せいで (because of)."
-                .into(),
+            format!(
+                "Almost! ために states the cause neutrally — this card wants blaming {wanted} (because of)."
+            ),
             "register",
         ));
     }
@@ -848,6 +852,61 @@ mod tests {
                     other => panic!("expected AlmostRight[register] for {input}, got {other:?}"),
                 }
             }
+        }
+        // Hint must name the card's own answer (せい / せいです), not hardcoded せいで.
+        match grade_answer(
+            "ため",
+            "せい",
+            &[],
+            "uncertain cause",
+            "sei-de",
+            "か、最近疲れやすい。",
+            "[運動不足|うんどうぶそく]の",
+        ) {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "register");
+                assert!(
+                    hint.contains("blaming せい") && !hint.contains("blaming せいで"),
+                    "hint must name せい: {hint}"
+                );
+            }
+            other => panic!("expected AlmostRight[register] for せい card, got {other:?}"),
+        }
+        match grade_answer(
+            "ためです",
+            "せいです",
+            &[],
+            "sentence-final blame",
+            "sei-de",
+            "。",
+            "電車が遅れた",
+        ) {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "register");
+                assert!(
+                    hint.contains("blaming せいです"),
+                    "hint must name せいです: {hint}"
+                );
+            }
+            other => panic!("expected AlmostRight[register] for せいです card, got {other:?}"),
+        }
+        match grade_answer(
+            "ために",
+            "おかげです",
+            &[],
+            "thanks to (grateful) • end of sentence · polite",
+            "okage-de",
+            "。",
+            "[薬|くすり]の",
+        ) {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "register");
+                assert!(
+                    hint.contains("grateful おかげです"),
+                    "hint must name おかげです: {hint}"
+                );
+            }
+            other => panic!("expected AlmostRight[register] for おかげです card, got {other:?}"),
         }
         // Host+の / な / だ attachments stay Incorrect.
         for input in ["のために", "なために", "だために"] {
