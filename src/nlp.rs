@@ -10017,6 +10017,36 @@ fn unit17_clause_after_last_boundary(before: &str) -> &str {
     &before[cut..]
 }
 
+/// True when a **verb te-form** token (gloss `(te-form)`, pos verb) sits in
+/// `plain_text[start_byte..end_byte)`. Nouns like `あさって` / shattered kana
+/// are not verb te-forms, so they do not count as clause boundaries.
+fn unit17_has_verb_te_form_between(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    start_byte: usize,
+    end_byte: usize,
+) -> bool {
+    if start_byte >= end_byte || end_byte > plain_text.len() {
+        return false;
+    }
+    let mut offset = 0usize;
+    for tok in tokens {
+        let tok_end = offset + tok.surface.len();
+        if tok_end <= start_byte {
+            offset = tok_end;
+            continue;
+        }
+        if offset >= end_byte {
+            break;
+        }
+        if tok.pos == "verb" && tok.glosses.iter().any(|g| g == "(te-form)") {
+            return true;
+        }
+        offset = tok_end;
+    }
+    false
+}
+
 /// Continuous study span `〈time〉から…までに` + study verb — not a deadline.
 ///
 /// Algorithm (same-clause + time-suffix):
@@ -10025,19 +10055,37 @@ fn unit17_clause_after_last_boundary(before: &str) -> &str {
 /// 3. Require the text immediately before that `から` to end with a
 ///    `UNIT17_MADENI_TIME_SUFFIXES` entry (short suffixes need a valid numeral prefix).
 ///    Rejects `これから` / `先生から` / `家から` / `試験だから`.
-/// 4. Require `after` (leading whitespace / `、` stripped) to **start with**
+/// 4. If a **verb te-form** token lies between that `から` and `までに`
+///    (`始めて`, …), the から belongs to that verb — not a time span with までに
+///    (`今日から始めて金曜日までに勉強します` stays tagged). Character `て` alone
+///    is not a boundary (`あさって` must still trap).
+/// 5. Require `after` (leading whitespace / `、` stripped) to **start with**
 ///    `勉強し` / `勉強する` / `べんきょうし` / `べんきょうする` (not mere contains).
+///    So `今日から金曜日までに勉強の計画を出してください` stays tagged: 勉強の計画
+///    is a noun object of 出す (one-off deadline), not the continuous-study trap.
 ///
-/// So `七時から九時までに勉強します` / `月曜日から金曜日までに勉強します` trap,
-/// while `テストまでに勉強してください`, `これからテストまでに勉強しておきます`,
-/// and `先生から…。金曜日までに勉強しておきます` stay taggable.
-fn unit17_made_ni_kara_benkyou_trap(before: &str, after: &str) -> bool {
+/// So `七時から九時までに勉強します` / `月曜日から金曜日までに勉強します` /
+/// `今日からあさってまでに勉強します` trap, while the cross-clause / object cases
+/// above stay taggable.
+fn unit17_made_ni_kara_benkyou_trap(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    made_byte: usize,
+    before: &str,
+    after: &str,
+) -> bool {
     let clause = unit17_clause_after_last_boundary(before);
-    let Some(kara_pos) = clause.rfind("から") else {
+    let Some(kara_rel) = clause.rfind("から") else {
         return false;
     };
-    let before_kara = &clause[..kara_pos];
+    let before_kara = &clause[..kara_rel];
     if !unit17_ends_with_madeni_time_suffix(before_kara) {
+        return false;
+    }
+    // Absolute byte of the span after から up to までに.
+    let clause_start = before.len() - clause.len();
+    let after_kara = clause_start + kara_rel + "から".len();
+    if unit17_has_verb_te_form_between(tokens, plain_text, after_kara, made_byte) {
         return false;
     }
     let trimmed = after.trim_start_matches(|c: char| c.is_whitespace() || matches!(c, '、' | ','));
@@ -10103,7 +10151,7 @@ fn match_made_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         if unit17_made_ni_after_is_continuous(after) {
             continue;
         }
-        if unit17_made_ni_kara_benkyou_trap(before, after) {
+        if unit17_made_ni_kara_benkyou_trap(tokens, plain_text, i, before, after) {
             continue;
         }
         if unit17_made_ni_noun_host_before(tokens, before, i)
@@ -26260,18 +26308,26 @@ mod tests {
             "来週までに勉強し終えます。",
             "テストまでに勉強してください。",
             "5時までに勉強します。",
-            // Same-clause time-span trap must NOT fire for non-time から / other-clause から.
+            // Cross-clause / non-span から — must stay tagged (Ardin 4914392546 / 6332524590).
             "明日は試験だから、夜までに勉強を終わらせます。",
             "寒いから、テストまでに家で勉強してください。",
             "先生から宿題をもらいました。金曜日までに勉強しておきます。",
             "これからテストまでに勉強しておきます。",
+            // 勉強の計画を出す: 勉強 is a noun object of 出す (one-off deadline), not continuous study.
             "今日から金曜日までに勉強の計画を出してください。",
+            "試験だから金曜日までに勉強してください。",
+            "友達から借りた本をテストまでに勉強しておきます。",
+            "家から近いけど五時までに勉強を終わらせます。",
+            // Verb te-form after から closes that clause (始めて ≠ あさって).
+            "今日から始めて金曜日までに勉強します。",
             "来週から始めて、テストまでに勉強してください",
             "先生から言われたので、テストまでに勉強しておきます",
             "家から駅まで歩いて、五時までに勉強します",
             "🌸明日は試験だから、夜までに勉強を終わらせます。",
             "🌸これからテストまでに勉強しておきます。",
             "🌸今日から金曜日までに勉強の計画を出してください。",
+            "🌸先生から宿題をもらいました。金曜日までに勉強しておきます。",
+            "🌸今日から始めて金曜日までに勉強します。",
             "🌸来週から始めて、テストまでに勉強してください",
             "明日までにまちの図書館に本を返します。",
             "🌸週末までに今週の復習をしておきましょう。",
@@ -26308,6 +26364,9 @@ mod tests {
             "毎日七時から九時までに勉強します。",
             "七時から九時までに勉強します。",
             "月曜日から金曜日までに勉強します。",
+            // あさって is a time noun (not verb te-form) — same-clause time span still traps.
+            "今日からあさってまでに勉強します。",
+            "月曜日からあさってまでに勉強します。",
             "五時までにまたなければなりません。",
             "五時までにまたなくていいです。",
             "夜十時までに開いています。",
@@ -26325,10 +26384,12 @@ mod tests {
             "🌸毎日七時から九時までに勉強します。",
             "🌸七時から九時までに勉強します。",
             "🌸月曜日から金曜日までに勉強します。",
+            "🌸今日からあさってまでに勉強します。",
             "😀これまでに何度も行ったことがある。",
             "😀いままでに何度も行った。",
             "😀五時までにまたなくていいです。",
             "😀七時から九時までに勉強します。",
+            "😀月曜日からあさってまでに勉強します。",
             "😀5時までに勉強してる。",
         ] {
             miss("made-ni", text);
