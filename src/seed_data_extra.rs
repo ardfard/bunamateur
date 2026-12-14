@@ -15728,7 +15728,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 alt_answers: &[],
                 hint: "(blank) · imperative of する (Do your homework!)",
                 english: "\"Do your homework!\"",
-                nuance_note: "する → しろ. Written-style せよ is AlmostRight (register), same rule as 食べよ on 食べろ.",
+                nuance_note: "する → しろ. せよ is the written-style imperative of する (signs, exam instructions, orders); in speech the rough command is しろ.",
             },
             SeedSentence {
                 jp_before: "「[早|はや]く",

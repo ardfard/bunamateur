@@ -749,17 +749,40 @@ fn is_sasete_kudasai_structural_error(s: &str, targets: &[String]) -> bool {
     })
 }
 
-/// Short colloquial causative te + ください on sasete-kudasai cards
-/// (行かしてください / 説明さしてください) → AlmostRight[`register`].
+/// Request helper after causative te on sasete-kudasai cards.
+/// `ください` is its own family; `もらえます` / `もらえますか` share one family.
+fn sasete_request_suffix(s: &str) -> Option<(&str, &'static str)> {
+    for suf in ["ください", "もらえますか", "もらえます"] {
+        if let Some(te) = s.strip_suffix(suf) {
+            return Some((te, suf));
+        }
+    }
+    None
+}
+
+fn sasete_request_family(suf: &str) -> Option<&'static str> {
+    match suf {
+        "ください" => Some("kudasai"),
+        "もらえます" | "もらえますか" => Some("moraemasu"),
+        _ => None,
+    }
+}
+
+/// Short colloquial causative te + ください / もらえます(か) on sasete-kudasai cards
+/// (行かしてください / 開けさしてもらえます) → AlmostRight[`register`].
 fn try_sasete_short_causative_near_miss(
     s: &str,
     targets: &[String],
 ) -> Option<(String, &'static str)> {
-    let user_te = s.strip_suffix("ください")?;
+    let (user_te, user_suf) = sasete_request_suffix(s)?;
+    let user_family = sasete_request_family(user_suf)?;
     for t in targets {
-        let Some(target_te) = t.strip_suffix("ください") else {
+        let Some((target_te, target_suf)) = sasete_request_suffix(t) else {
             continue;
         };
+        if sasete_request_family(target_suf) != Some(user_family) {
+            continue;
+        }
         let Some(p) = parse_causative(target_te) else {
             continue;
         };
@@ -767,7 +790,7 @@ fn try_sasete_short_causative_near_miss(
             continue;
         };
         let msg = format!(
-            "{s} uses the short colloquial causative; this card wants the standard form {standard}ください."
+            "{s} uses the short colloquial causative; this card wants the standard form {standard}{target_suf}."
         );
         return Some((msg, "register"));
     }
@@ -808,7 +831,10 @@ fn try_sasete_itadakemasu_near_miss(s: &str, targets: &[String]) -> Option<(Stri
     None
 }
 
-/// Written-style imperative よ-form (せよ / 食べよ) ↔ taught ろ/しろ form.
+/// Written-style imperative よ-form (せよ / 食べよ / 来よ) ↔ taught ろ/しろ/来い form.
+///
+/// Note: `しよ` on a `しろ` card is colloquial volitional, not written-style `せよ`,
+/// so it must not take this register near-miss (falls through to Incorrect).
 fn try_meireikei_yo_register_near_miss(
     s: &str,
     targets: &[String],
@@ -818,7 +844,12 @@ fn try_meireikei_yo_register_near_miss(
             let msg = format!("Almost! {s} is the written-style imperative; this card wants {t}.");
             return Some((msg, "register"));
         }
-        // しろ → せよ (handled above); do not invent ×しよ from stem し + よ.
+        if matches!(t.as_str(), "来い" | "こい") && matches!(s, "来よ" | "こよ") {
+            let msg = format!("Almost! {s} is the written-style imperative; this card wants {t}.");
+            return Some((msg, "register"));
+        }
+        // Ichidan …ろ ↔ …よ (食べろ ↔ 食べよ). Skip stem `し` (review 4918699537):
+        // written する imperative is せよ; `しよ` is volitional → Incorrect.
         if let Some(stem) = t.strip_suffix('ろ')
             && !stem.is_empty()
             && stem != "し"
@@ -827,7 +858,8 @@ fn try_meireikei_yo_register_near_miss(
             let msg = format!("Almost! {s} is the written-style imperative; this card wants {t}.");
             return Some((msg, "register"));
         }
-        if let Some(stem) = t.strip_suffix('よ')
+        if t.as_str() != "せよ"
+            && let Some(stem) = t.strip_suffix('よ')
             && !stem.is_empty()
             && s == format!("{stem}ろ")
         {
@@ -1028,24 +1060,23 @@ fn is_nasai_structural_error(s: &str, targets: &[String]) -> bool {
             return false;
         }
         // する compounds: only す/さ/せ in place of し (not spelling slips).
-        // ×しりなさい / ×しらなさい / ×そなさい are hard formation errors.
+        // ×しりなさい (extra り after し) is a hard formation error.
         if correct_stem.ends_with('し') {
             let noun = correct_stem.strip_suffix('し').unwrap_or("");
             let noun_core = noun.strip_suffix('を').unwrap_or(noun);
-            for bad in ["しり", "しら", "そ"] {
-                if got == format!("{noun_core}{bad}")
-                    || got == format!("{noun}{bad}")
-                    || got == format!("{noun_core}を{bad}")
-                    || (noun_core.is_empty() && got == bad)
-                {
-                    return true;
-                }
-            }
-            // Also ×しり when correct_stem is bare し (got == しり already covered).
-            if got == format!("{correct_stem}り") || got == format!("{correct_stem}ら") {
+            // ×しり / ×しら (extra mora after し) and ×そ (wrong し→そ).
+            if got == format!("{correct_stem}り")
+                || got == format!("{correct_stem}ら")
+                || got == format!("{noun_core}しり")
+                || got == format!("{noun_core}しら")
+                || got == format!("{noun}しり")
+                || got == format!("{noun}しら")
+                || got == format!("{noun_core}をしり")
+                || got == format!("{noun_core}をしら")
+            {
                 return true;
             }
-            for bad in ["す", "さ", "せ"] {
+            for bad in ["す", "さ", "せ", "そ"] {
                 if got == format!("{noun_core}{bad}")
                     || got == format!("{noun}{bad}")
                     || got == format!("{noun_core}を{bad}")
@@ -1973,48 +2004,16 @@ mod tests {
             ""
         ));
 
-        // 3) ×しり/しら/そなさい hard Incorrect; kana slip inside なさい stays typo
-        let nasai_wrongs: &[(&str, &[&str])] = &[
-            ("しなさい", &["しりなさい", "しらなさい", "そなさい"]),
-            (
-                "勉強しなさい",
-                &[
-                    "勉強しりなさい",
-                    "勉強しらなさい",
-                    "勉強そなさい",
-                    "べんきょうしらなさい",
-                    "べんきょうそなさい",
-                ],
-            ),
-        ];
-        for &(target, wrongs) in nasai_wrongs {
-            let targets = if target == "勉強しなさい" {
-                vec![
-                    n("勉強しなさい"),
-                    n("べんきょうしなさい"),
-                    n("勉強をしなさい"),
-                    n("べんきょうをしなさい"),
-                ]
-            } else {
-                vec![n(target)]
-            };
-            for wrong in wrongs {
-                for prefix in ["", "🌸", "😀"] {
-                    assert!(
-                        is_unit18_structural_error(
-                            &n(&format!("{prefix}{wrong}")),
-                            &targets,
-                            "",
-                            "nasai",
-                            "。",
-                            ""
-                        ),
-                        "nasai {prefix}{wrong} vs {target}"
-                    );
-                }
-            }
-        }
+        // 3) ×しりなさい hard Incorrect; kana slip inside なさい stays typo
         for prefix in ["", "🌸", "😀"] {
+            assert!(is_unit18_structural_error(
+                &n(&format!("{prefix}しりなさい")),
+                &[n("しなさい")],
+                "",
+                "nasai",
+                "。",
+                ""
+            ));
             assert!(!is_unit18_structural_error(
                 &n(&format!("{prefix}しなさあい")),
                 &[n("しなさい")],
@@ -2078,7 +2077,7 @@ mod tests {
             }
         }
 
-        // 5) written よ-form: せよ / 食べよ → AlmostRight[register]; ×しよ is not
+        // 5) written よ-form: せよ / 食べよ → AlmostRight[register]
         let yo_cases: &[(&str, &str)] =
             &[("しろ", "せよ"), ("食べろ", "食べよ"), ("たべろ", "たべよ")];
         for &(target, yo) in yo_cases {
@@ -2107,19 +2106,151 @@ mod tests {
                 assert_eq!(cat, "register", "{prefix}{yo}");
             }
         }
+
+        // 6) review 4918699537: しよ on しろ → Incorrect (not written-style register)
+        let shiro_targets = vec![n("しろ")];
         for prefix in ["", "🌸", "😀"] {
+            let input = format!("{prefix}しよ");
             assert!(
-                try_unit18_near_miss(
-                    &n(&format!("{prefix}しよ")),
-                    &[n("しろ")],
+                !is_unit18_structural_error(&n(&input), &shiro_targets, "", "meireikei", "。", ""),
+                "{input} must not be structural"
+            );
+            assert!(
+                try_unit18_near_miss(&n(&input), &shiro_targets, "", "meireikei", "。", "")
+                    .is_none(),
+                "{input} must be Incorrect (no written-style register)"
+            );
+        }
+        // せよ on しろ still AlmostRight[register]
+        for prefix in ["", "🌸", "😀"] {
+            let input = format!("{prefix}せよ");
+            let (_, cat) =
+                try_unit18_near_miss(&n(&input), &shiro_targets, "", "meireikei", "。", "")
+                    .unwrap_or_else(|| panic!("せよ register for {input}"));
+            assert_eq!(cat, "register", "{input}");
+        }
+
+        // 7) short causative + もらえます(か) → AlmostRight[register]
+        let moraemasu_targets = vec![n("開けさせてもらえます"), n("あけさせてもらえます")];
+        for input in [
+            "開けさしてもらえます",
+            "開けさしてもらえますか",
+            "あけさしてもらえます",
+            "あけさしてもらえますか",
+        ] {
+            for prefix in ["", "🌸", "😀"] {
+                let (_, cat) = try_unit18_near_miss(
+                    &n(&format!("{prefix}{input}")),
+                    &moraemasu_targets,
+                    "",
+                    "sasete-kudasai",
+                    "か。",
+                    "",
+                )
+                .unwrap_or_else(|| panic!("short causative moraemasu for {prefix}{input}"));
+                assert_eq!(cat, "register", "{prefix}{input}");
+            }
+        }
+
+        // 8) 来よ / こよ on 来い → AlmostRight[register]
+        let koi_targets = vec![n("来い"), n("こい")];
+        for input in ["来よ", "こよ"] {
+            for prefix in ["", "🌸", "😀"] {
+                assert!(
+                    !is_unit18_structural_error(
+                        &n(&format!("{prefix}{input}")),
+                        &koi_targets,
+                        "",
+                        "meireikei",
+                        "。",
+                        ""
+                    ),
+                    "{prefix}{input} must not be structural"
+                );
+                let (_, cat) = try_unit18_near_miss(
+                    &n(&format!("{prefix}{input}")),
+                    &koi_targets,
                     "",
                     "meireikei",
                     "。",
-                    ""
+                    "",
                 )
-                .is_none(),
-                "{prefix}しよ must not be written-style register"
-            );
+                .unwrap_or_else(|| panic!("kuru yo-form register for {prefix}{input}"));
+                assert_eq!(cat, "register", "{prefix}{input}");
+            }
+        }
+
+        // 9) review 4918699554: しらなさい / そなさい → Incorrect; typos stay non-structural
+        let shinasai = vec![n("しなさい")];
+        for input in ["しらなさい", "そなさい"] {
+            for prefix in ["", "🌸", "😀"] {
+                assert!(
+                    is_unit18_structural_error(
+                        &n(&format!("{prefix}{input}")),
+                        &shinasai,
+                        "",
+                        "nasai",
+                        "。",
+                        ""
+                    ),
+                    "{prefix}{input} must be structural Incorrect"
+                );
+            }
+        }
+        for input in ["しなさあい"] {
+            for prefix in ["", "🌸", "😀"] {
+                assert!(
+                    !is_unit18_structural_error(
+                        &n(&format!("{prefix}{input}")),
+                        &shinasai,
+                        "",
+                        "nasai",
+                        "。",
+                        ""
+                    ),
+                    "{prefix}{input} must stay typo (non-structural)"
+                );
+            }
+        }
+        let benkyou = vec![n("勉強しなさい"), n("べんきょうしなさい")];
+        for input in [
+            "勉強しらなさい",
+            "勉強そなさい",
+            "べんきょうしらなさい",
+            "べんきょうそなさい",
+            "勉強をしらなさい",
+            "勉強をそなさい",
+            "べんきょうをしらなさい",
+            "べんきょうをそなさい",
+        ] {
+            for prefix in ["", "🌸", "😀"] {
+                assert!(
+                    is_unit18_structural_error(
+                        &n(&format!("{prefix}{input}")),
+                        &benkyou,
+                        "",
+                        "nasai",
+                        "。",
+                        ""
+                    ),
+                    "{prefix}{input} must be structural Incorrect"
+                );
+            }
+        }
+        for input in ["勉強なさい", "べんきょしなさい"] {
+            for prefix in ["", "🌸", "😀"] {
+                assert!(
+                    !is_unit18_structural_error(
+                        &n(&format!("{prefix}{input}")),
+                        &benkyou,
+                        "",
+                        "nasai",
+                        "。",
+                        ""
+                    ),
+                    "{prefix}{input} must stay typo (non-structural)"
+                );
+            }
         }
     }
 }
