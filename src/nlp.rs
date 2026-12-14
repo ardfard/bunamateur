@@ -9762,8 +9762,13 @@ fn unit19_sei_tail_len(after: &str) -> Option<usize> {
         }) {
             return None;
         }
-        // Bare せいかも (without しれ) is not the uncertain-cause pattern.
-        if rem.starts_with('も') {
+        // Everyday short せいかも / せいかもね / せいかもよ (≠ せいかもでた = 成果も).
+        if let Some(after_mo) = rem.strip_prefix('も') {
+            if after_mo.is_empty()
+                || after_mo.starts_with(|c: char| is_jp_punctuation(c) || matches!(c, 'ね' | 'よ'))
+            {
+                return Some('か'.len_utf8());
+            }
             return None;
         }
         if rem.is_empty()
@@ -10060,7 +10065,7 @@ fn unit19_adj_host_before(tokens: &[AnalyzedToken], plain_text: &str, at_byte: u
 
 fn unit19_tame_trap_at(plain_text: &str, tame_byte: usize) -> bool {
     let rest = &plain_text[tame_byte..];
-    // ためし / ためらう / ためる / ためいき / ため息 — not grammar ため.
+    // Lexical compounds / verbs — not grammar ため(に).
     if rest.starts_with("ためし")
         || rest.starts_with("ためらい")
         || rest.starts_with("ためらう")
@@ -10069,6 +10074,11 @@ fn unit19_tame_trap_at(plain_text: &str, tame_byte: usize) -> bool {
         || rest.starts_with("ためっ")
         || rest.starts_with("ためいき")
         || rest.starts_with("ため息")
+        || rest.starts_with("ため池")
+        || rest.starts_with("溜め池")
+        || rest.starts_with("ためになる")
+        || rest.starts_with("ためになり")
+        || rest.starts_with("ためになった")
     {
         return true;
     }
@@ -10083,16 +10093,65 @@ fn unit19_tame_trap_at(plain_text: &str, tame_byte: usize) -> bool {
     false
 }
 
-/// State / existence ない that can mark formal cause (お金がないために).
-/// Volitional verb + ないために (失敗しないために) is purpose — leave it untagged here.
+/// True when a suffix of `before` is a lexical i-adjective ending in ない
+/// (少ない, 危ない, つまらない, だらしない, …), including common kana readings.
+fn unit19_cause_nai_iadj_suffix(before: &str) -> bool {
+    if !before.ends_with("ない") {
+        return false;
+    }
+    // Explicit kana readings that may not share the kanji surface in the lexicon.
+    if before.ends_with("すくない")
+        || before.ends_with("あぶない")
+        || before.ends_with("つまらない")
+        || before.ends_with("だらしない")
+    {
+        return true;
+    }
+    let chars: Vec<char> = before.chars().collect();
+    // Try short trailing windows (adj stems are short); avoid scanning the whole clause.
+    let max = chars.len().min(8);
+    for len in 3..=max {
+        let cand: String = chars[chars.len() - len..].iter().collect();
+        if cand.ends_with("ない") && is_i_adjective_dict_form(&cand) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Cause hosts ending in ない: state/existence, lexical ない-adjectives, くない,
+/// じゃない, and Vていない(かった). Volitional verb + ないために stays purpose.
 fn unit19_cause_state_nai_before(before: &str) -> bool {
-    before.ends_with("がない")
+    if before.ends_with("がない")
         || before.ends_with("はない")
         || before.ends_with("もない")
+        || before.ends_with("がいない")
+        || before.ends_with("はいない")
+        || before.ends_with("もいない")
         || before.ends_with("足りない")
         || before.ends_with("たりない")
         || before.ends_with("できない")
         || before.ends_with("出来ない")
+    {
+        return true;
+    }
+    // Progressive / resultative negative (and past)
+    if before.ends_with("ていない")
+        || before.ends_with("でいない")
+        || before.ends_with("ていなかった")
+        || before.ends_with("でいなかった")
+    {
+        return true;
+    }
+    // い-adj negative conjugation (安くない / 安くなかった)
+    if before.ends_with("くない")
+        || before.ends_with("くなかった")
+        || before.ends_with("じゃない")
+        || before.ends_with("じゃなかった")
+    {
+        return true;
+    }
+    unit19_cause_nai_iadj_suffix(before)
 }
 
 /// Cause-only tail check. Keeps `unit17_tame_tail_ok` unchanged for purpose.
@@ -32393,6 +32452,17 @@ mod tests {
             "負けないために、毎日練習する。",
             "後悔しないために、頑張ります。",
             "風邪をひかないために、手を洗う。",
+            "忘れないために、メモを取る。",
+            "太らないために、運動する。",
+            "遅くならないために、急ぐ。",
+            "風邪を引かないために、手を洗う。",
+            // Lexical compounds — not cause ため
+            "大きなため池がある。",
+            "古いため池で釣りをした。",
+            "小さなため池に落ちた。",
+            "溜め池の水がきれいだ。",
+            "この本はためになる。",
+            "勉強はためになるよ。",
         ];
         for text in cause_misses {
             for v in variants(text) {
@@ -32464,6 +32534,16 @@ mod tests {
             "寝坊のために遅刻した。",
             "お金がないために、買えなかった。",
             "予算が足りないため、中止になった。",
+            // Ardin Medium: ない-adj / ていない / いない cause hosts
+            "人が少ないため、バスは来ません。",
+            "ここは危ないために、立ち入り禁止です。",
+            "安くないため、買わない。",
+            "つまらないため、見なかった。",
+            "だらしないため、怒られた。",
+            "準備ができていないため、始められない。",
+            "荷物が届いていないため、確認できない。",
+            "準備ができていなかったため、始められなかった。",
+            "子供がいないため、静かだ。",
         ];
         for text in more_cause {
             for v in variants(text) {
@@ -32513,6 +32593,7 @@ mod tests {
             "テストのせいかいはどれ？",
             "わたしのせいかくはあかるい。",
             "けんきゅうのせいかがでた。",
+            "けんきゅうのせいかもでた。",
         ];
         for text in seika_misses {
             for v in variants(text) {
@@ -32525,6 +32606,9 @@ mod tests {
             "年のせいかな。",
             "気のせいかもしれない。",
             "寝不足のせいか、今日は眠いです。",
+            "私のせいかも。",
+            "私のせいかもね。",
+            "私のせいかもよ。",
         ];
         for text in seika_hits {
             for v in variants(text) {
