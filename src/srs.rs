@@ -735,15 +735,17 @@ const CONFUSABLE_GRAMMAR: &[(&str, &str, &str)] = &[
     ),
     // Note: bare 前に↔あとで dropped (P2-14) — formation is covered by KNOWN_INCORRECT
     // and stem-aware てから↔たあとで AlmostRight; wrong linker on a cloze is hard Incorrect.
+    // わけではない ↔ わけにはいかない: on wake-dewa-nai, Unit 19 structural Incorrect
+    // intercepts before this synonym path. Notes must not quote either surface form.
     (
         "わけではない",
         "わけにはいかない",
-        "Close わけ family: 'it's not that...' vs 'cannot afford to...'.",
+        "Close わけ family: soft 'it's not that…' vs socially/morally 'cannot afford to…'.",
     ),
     (
         "わけではありません",
         "わけにはいきません",
-        "Close わけ family: 'it's not that...' vs 'cannot afford to...'.",
+        "Close わけ family: soft 'it's not that…' vs socially/morally 'cannot afford to…'.",
     ),
     (
         "ばかり",

@@ -15,8 +15,10 @@
 //!   hard Incorrect — not generic edit distance.
 //! - Part 2: wake-family meaning swaps (わけではない ↔ わけがない, wrong wake on
 //!   wake-da) are hard **Incorrect** (same bool path as cause polarity).
-//! - はずがない on wake-ga-nai is **AlmostRight** (names わけがない) — not typo.
-//! - Bare から / ので on kara-koso is **AlmostRight** (emphatic reason hint).
+//! - はずがない on wake-ga-nai is **AlmostRight** (names the card's own wake target).
+//! - Plain から / ので / だから / なので on kara-koso is **AlmostRight** only when
+//!   the form is grammatical with the card host; otherwise hard Incorrect.
+//! - わけにはいかない on wake-dewa-nai is hard **Incorrect** (not confusable synonym).
 //! - いいわけ / 申し訳 are lexicalized different words → hard Incorrect.
 //! - からこそ + request/advice in `jp_after` is **not** a structural error.
 
@@ -707,7 +709,15 @@ fn wake_family(s: &str) -> Option<WakeFamily> {
             return Some(WakeFamily::DewaNai);
         }
     }
-    const GA_NAI: &[&str] = &["わけがありません", "わけがない", "わけないです", "わけない"];
+    const GA_NAI: &[&str] = &[
+        "わけがありません",
+        "わけはありません",
+        "わけがないです",
+        "わけがない",
+        "わけはない",
+        "わけないです",
+        "わけない",
+    ];
     for suf in GA_NAI {
         if s == *suf || s.ends_with(suf) {
             // わけない is wake-ga-nai casual; do not steal わけではない tails (already matched).
@@ -736,7 +746,10 @@ fn strip_wake_suffix(s: &str) -> Option<(&str, &str, WakeFamily)> {
         ("わけじゃない", WakeFamily::DewaNai),
         ("わけでもない", WakeFamily::DewaNai),
         ("わけがありません", WakeFamily::GaNai),
+        ("わけはありません", WakeFamily::GaNai),
+        ("わけがないです", WakeFamily::GaNai),
         ("わけがない", WakeFamily::GaNai),
+        ("わけはない", WakeFamily::GaNai),
         ("わけないです", WakeFamily::GaNai),
         ("わけない", WakeFamily::GaNai),
         ("というわけです", WakeFamily::Da),
@@ -909,8 +922,30 @@ fn wrong_wake_forms_for_target(target: &str, before: &str) -> Vec<String> {
     forms
 }
 
+fn is_wake_niwa_ikanai_form(s: &str) -> bool {
+    matches!(
+        s,
+        "わけにはいかない"
+            | "わけにはいきません"
+            | "訳にはいかない"
+            | "訳にはいきません"
+            | "わけにもいかない"
+            | "わけにもいきません"
+    ) || s.ends_with("わけにはいかない")
+        || s.ends_with("わけにはいきません")
+        || s.ends_with("訳にはいかない")
+        || s.ends_with("訳にはいきません")
+}
+
 /// Wake-family meaning polarity / wrong-card swaps → hard Incorrect (like okage↔sei).
 fn is_wake_meaning_swap(s: &str, targets: &[String], grammar_slug: &str) -> bool {
+    // Unit 23 わけにはいかない on wake-dewa-nai must be hard Incorrect (not confusable AlmostRight).
+    if grammar_slug == "wake-dewa-nai"
+        && is_wake_niwa_ikanai_form(s)
+        && target_wake_family(targets) == Some(WakeFamily::DewaNai)
+    {
+        return true;
+    }
     let Some(uf) = wake_family(s) else {
         return false;
     };
@@ -992,23 +1027,75 @@ fn try_wake_ga_nai_hazu_near_miss(
     if !is_hazu_ga_nai_form(s) {
         return None;
     }
-    let wants_wake = targets
-        .iter()
-        .any(|t| wake_family(t) == Some(WakeFamily::GaNai));
-    if !wants_wake {
-        return None;
-    }
+    let wanted = targets.iter().find_map(|t| {
+        wake_family(t).filter(|f| *f == WakeFamily::GaNai)?;
+        Some(t.as_str())
+    })?;
     Some((
-        "Almost! はずがない marks logical impossibility — this card wants stronger emotional わけがない (there's no way)."
-            .into(),
+        format!(
+            "Almost! はずがない marks logical impossibility — this card wants stronger emotional {wanted} (there's no way)."
+        ),
         "synonym",
     ))
+}
+
+/// Copula だ (N/な-adj + だ), excluding verb pasts like 読んだ / 泳いだ.
+fn host_ends_with_copula_da(host: &str) -> bool {
+    host.ends_with('だ') && !host.ends_with("んだ") && !host.ends_with("いだ")
+}
+
+fn host_looks_like_i_adj(host: &str) -> bool {
+    !host.is_empty() && host.ends_with('い') && !host_ends_with_copula_da(host)
+}
+
+fn host_looks_like_verb_or_iadj_for_reason(host: &str) -> bool {
+    if host.is_empty() || host_ends_with_copula_da(host) {
+        return false;
+    }
+    // Reuse verb heuristic but exclude bare copula だ (handled above).
+    host_looks_like_verb(host) || host_looks_like_i_adj(host)
+}
+
+/// Plain-reason form is grammatical with this card's host (teacher P1).
+fn plain_reason_clause_well_formed(before: &str, s: &str) -> bool {
+    match s {
+        // Verb / い-adj + から/ので; N/な-adj + だ + から only.
+        "から" => {
+            if before.is_empty() {
+                false
+            } else if host_ends_with_copula_da(before) {
+                true
+            } else {
+                host_looks_like_verb_or_iadj_for_reason(before)
+            }
+        }
+        "ので" => {
+            !before.is_empty()
+                && !host_ends_with_copula_da(before)
+                && host_looks_like_verb_or_iadj_for_reason(before)
+        }
+        // Sentence-initial, or bare noun / な-adj stem (no だ yet).
+        "だから" | "なので" => {
+            if before.is_empty() {
+                true
+            } else if host_ends_with_copula_da(before)
+                || host_looks_like_verb_or_iadj_for_reason(before)
+            {
+                false
+            } else {
+                // Noun / な-adj stem before the blank.
+                !before.is_empty()
+            }
+        }
+        _ => false,
+    }
 }
 
 fn try_kara_koso_reason_near_miss(
     s: &str,
     targets: &[String],
     grammar_slug: &str,
+    before: &str,
 ) -> Option<(String, &'static str)> {
     if grammar_slug != "kara-koso" {
         return None;
@@ -1016,12 +1103,21 @@ fn try_kara_koso_reason_near_miss(
     if !is_plain_reason_near_miss_on_kara_koso(s) {
         return None;
     }
-    if !targets.iter().any(|t| is_kara_koso_form(t)) {
+    let wanted = targets.iter().find(|t| is_kara_koso_form(t))?;
+    // Sentence-initial だからこそ cards may show an antecedent in jp_before for the
+    // prompt; reason well-formedness still uses the empty-host (sentence-initial) rule.
+    let host = if targets.iter().any(|t| t == "だからこそ") {
+        ""
+    } else {
+        before
+    };
+    if !plain_reason_clause_well_formed(host, s) {
         return None;
     }
     Some((
-        "Almost! Right reason, but this card wants the emphatic 'precisely because' (からこそ)."
-            .into(),
+        format!(
+            "Almost! Right reason, but this card wants the emphatic 'precisely because' ({wanted})."
+        ),
         "synonym",
     ))
 }
@@ -1034,7 +1130,7 @@ fn try_wake_register_near_miss(
     if has_doubled_desu_or_after_conflict(s, after) {
         return None;
     }
-    // わけだ ↔ わけです; わけがない ↔ わけがありません; わけではない ↔ わけではありません
+    // Exact blanks only — ×簡単だわけがない / ×のわけではない must not become register.
     let pairs = [
         ("わけだ", "わけです"),
         ("わけがない", "わけがありません"),
@@ -1044,12 +1140,21 @@ fn try_wake_register_near_miss(
     for &(plain, polite) in &pairs {
         let target_plain = targets.iter().any(|t| t == plain || t.ends_with(plain));
         let target_polite = targets.iter().any(|t| t == polite || t.ends_with(polite));
-        if target_polite && (s == plain || s.ends_with(plain)) && after_is_sentence_end(after) {
+        if target_polite && s == plain && after_is_sentence_end(after) {
             return Some(register_msg(false));
         }
-        if target_plain && (s == polite || s.ends_with(polite)) && after_is_sentence_end(after) {
+        if target_plain && s == polite && after_is_sentence_end(after) {
             return Some(register_msg(true));
         }
+    }
+    // わけがないです on a plain わけがない card → register (polite です).
+    if s == "わけがないです"
+        && after_is_sentence_end(after)
+        && targets
+            .iter()
+            .any(|t| t == "わけがない" || t.ends_with("わけがない"))
+    {
+        return Some(register_msg(true));
     }
     // Casual drop が: わけない on a わけがない card → register (when not already an alt).
     let (in_host, in_tail, in_fam) = strip_wake_suffix(s)?;
@@ -1141,7 +1246,7 @@ pub(super) fn try_unit19_near_miss(
     hint: &str,
     grammar_slug: &str,
     jp_after: &str,
-    _jp_before: &str,
+    jp_before: &str,
 ) -> Option<(String, &'static str)> {
     if !is_unit19_slug(grammar_slug) {
         return None;
@@ -1151,6 +1256,7 @@ pub(super) fn try_unit19_near_miss(
         return None;
     }
     let after = plain_jp_context(jp_after);
+    let before = plain_jp_context(jp_before);
     if has_doubled_desu_or_after_conflict(s, &after) {
         return None;
     }
@@ -1184,7 +1290,7 @@ pub(super) fn try_unit19_near_miss(
     if let Some(hit) = try_wake_ga_nai_hazu_near_miss(s, targets, grammar_slug) {
         return Some(hit);
     }
-    if let Some(hit) = try_kara_koso_reason_near_miss(s, targets, grammar_slug) {
+    if let Some(hit) = try_kara_koso_reason_near_miss(s, targets, grammar_slug, &before) {
         return Some(hit);
     }
     if is_part2_slug(grammar_slug)
@@ -1829,6 +1935,310 @@ mod tests {
                     "{input} on wake-da must be Incorrect"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn unit19_part2_host_stuffed_wake_is_incorrect_not_register() {
+        // Comment 4922048372: ×簡単だわけがない / ×のわけではない must not get
+        // register AlmostRight via ends_with(plain) — structural Incorrect.
+        for prefix in ["", "😀", "🌸"] {
+            let kantan = format!("{prefix}簡単だわけがない");
+            assert_eq!(
+                grade_answer(
+                    &kantan,
+                    "わけがない",
+                    &["わけない".into(), "わけがありません".into()],
+                    "there's no way…",
+                    "wake-ga-nai",
+                    "。",
+                    "このテストが[簡単|かんたん]な"
+                ),
+                GradeOutcome::Incorrect,
+                "{kantan} must be Incorrect, not register"
+            );
+            let no_wake = format!("{prefix}のわけではない");
+            assert_eq!(
+                grade_answer(
+                    &no_wake,
+                    "わけではない",
+                    &["わけじゃない".into(), "わけではありません".into()],
+                    "it's not that…",
+                    "wake-dewa-nai",
+                    "。",
+                    "[甘|あま]いものが[嫌|きら]いな"
+                ),
+                GradeOutcome::Incorrect,
+                "{no_wake} must be Incorrect, not register"
+            );
+        }
+    }
+
+    #[test]
+    fn unit19_part2_dakara_koso_hint_names_card_target() {
+        // Comment 4922048378: hint names だからこそ on that card; だから is AlmostRight.
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}だから");
+            match grade_answer(
+                &input,
+                "だからこそ",
+                &[],
+                "precisely because… • sentence-initial だからこそ",
+                "kara-koso",
+                "、今の自分がいる。",
+                "",
+            ) {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(category, "synonym", "{input}");
+                    assert!(
+                        hint.contains("だからこそ"),
+                        "hint must name card target だからこそ: {hint}"
+                    );
+                    assert!(
+                        !hint.contains("(からこそ)"),
+                        "hint must not hardcode bare からこそ: {hint}"
+                    );
+                }
+                other => panic!("expected AlmostRight for {input}, got {other:?}"),
+            }
+        }
+        // からこそ is Correct when it is the card target (target/hint agree).
+        assert!(matches!(
+            grade_answer(
+                "からこそ",
+                "からこそ",
+                &[],
+                "precisely because…",
+                "kara-koso",
+                "、次はもっと頑張れる。",
+                "失敗した"
+            ),
+            GradeOutcome::Correct { .. }
+        ));
+    }
+
+    #[test]
+    fn unit19_part2_kara_koso_host_gated_reason_near_miss() {
+        // Teacher P1: AlmostRight only when plain-reason is grammatical with the host.
+        let cases_incorrect: &[(&str, &str, &str)] = &[
+            ("だから", "[家族|かぞく]だ", "、正直に話したい。"), // ×家族だだから
+            ("ので", "[家族|かぞく]だ", "、正直に話したい。"),   // ×家族だので
+            ("なので", "[家族|かぞく]だ", "、正直に話したい。"), // ×家族だなので
+            ("だから", "[若|わか]い", "、挑戦してください。"),   // ×若いだから
+            ("なので", "[若|わか]い", "、挑戦してください。"),   // ×若いなので
+            ("だから", "失敗した", "、次は頑張れる。"),          // ×失敗しただから
+            ("なので", "失敗した", "、次は頑張れる。"),          // ×失敗したなので
+            ("から", "", "、今の自分がいる。"),                  // bare から on だからこそ
+            ("ので", "", "、今の自分がいる。"),                  // bare ので on だからこそ
+        ];
+        for &(form, before, after) in cases_incorrect {
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}{form}");
+                let target = if before.is_empty() {
+                    "だからこそ"
+                } else {
+                    "からこそ"
+                };
+                assert_eq!(
+                    grade_answer(
+                        &input,
+                        target,
+                        &[],
+                        "precisely because…",
+                        "kara-koso",
+                        after,
+                        before
+                    ),
+                    GradeOutcome::Incorrect,
+                    "{input} after `{before}` must be Incorrect"
+                );
+            }
+        }
+        // Grammatical near-misses stay AlmostRight and name the card target.
+        let cases_almost: &[(&str, &str, &str, &str)] = &[
+            ("から", "失敗した", "、次は頑張れる。", "からこそ"),
+            ("ので", "失敗した", "、次は頑張れる。", "からこそ"),
+            ("から", "[若|わか]い", "、挑戦してください。", "からこそ"),
+            ("ので", "[若|わか]い", "、挑戦してください。", "からこそ"),
+            ("から", "[家族|かぞく]だ", "、正直に話したい。", "からこそ"),
+            ("だから", "", "、今の自分がいる。", "だからこそ"),
+            ("なので", "", "、今の自分がいる。", "だからこそ"),
+            // Antecedent in jp_before still uses sentence-initial rules for だからこそ.
+            (
+                "だから",
+                "[色々|いろいろ][失敗|しっぱい]もしてきた。",
+                "、今の自分がいる。",
+                "だからこそ",
+            ),
+            (
+                "なので",
+                "[色々|いろいろ][失敗|しっぱい]もしてきた。",
+                "、今の自分がいる。",
+                "だからこそ",
+            ),
+        ];
+        for &(form, before, after, target) in cases_almost {
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}{form}");
+                match grade_answer(
+                    &input,
+                    target,
+                    &[],
+                    "precisely because…",
+                    "kara-koso",
+                    after,
+                    before,
+                ) {
+                    GradeOutcome::AlmostRight { category, hint } => {
+                        assert_eq!(category, "synonym", "{input}");
+                        assert!(hint.contains(target), "hint must name {target}: {hint}");
+                    }
+                    other => {
+                        panic!("expected AlmostRight for {input} after `{before}`, got {other:?}")
+                    }
+                }
+            }
+        }
+        // Bare から/ので stay Incorrect on だからこそ even with an antecedent prompt.
+        for form in ["から", "ので"] {
+            assert_eq!(
+                grade_answer(
+                    form,
+                    "だからこそ",
+                    &[],
+                    "precisely because…",
+                    "kara-koso",
+                    "、今の自分がいる。",
+                    "[色々|いろいろ][失敗|しっぱい]もしてきた。"
+                ),
+                GradeOutcome::Incorrect,
+                "{form} on だからこそ with antecedent must be Incorrect"
+            );
+        }
+    }
+
+    #[test]
+    fn unit19_part2_wake_niwa_ikanai_on_dewa_is_incorrect() {
+        for form in ["わけにはいかない", "わけにはいきません"] {
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}{form}");
+                assert_eq!(
+                    grade_answer(
+                        &input,
+                        "わけではない",
+                        &["わけじゃない".into(), "わけではありません".into()],
+                        "it's not that…",
+                        "wake-dewa-nai",
+                        "。",
+                        "甘いものが嫌いな"
+                    ),
+                    GradeOutcome::Incorrect,
+                    "{input} on wake-dewa-nai must be Incorrect, not confusable AlmostRight"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn unit19_part2_hazu_hint_names_card_target() {
+        match grade_answer(
+            "はずがない",
+            "わけがありません",
+            &["わけがない".into()],
+            "there's no way… • polite",
+            "wake-ga-nai",
+            "。",
+            "今から間に合う",
+        ) {
+            GradeOutcome::AlmostRight { hint, .. } => {
+                assert!(
+                    hint.contains("わけがありません"),
+                    "hint must name card target わけがありません: {hint}"
+                );
+            }
+            other => panic!("expected AlmostRight, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn unit19_part2_wake_wa_nai_correct_on_ga_nai() {
+        let alts = [
+            "わけない".to_string(),
+            "わけがありません".to_string(),
+            "わけはない".to_string(),
+            "わけはありません".to_string(),
+        ];
+        for form in ["わけはない", "わけはありません"] {
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}{form}");
+                assert!(
+                    matches!(
+                        grade_answer(
+                            &input,
+                            "わけがない",
+                            &alts,
+                            "there's no way…",
+                            "wake-ga-nai",
+                            "。",
+                            "一日で合格できる"
+                        ),
+                        GradeOutcome::Correct { .. }
+                    ),
+                    "{input} should be Correct via wake-ga-nai alts"
+                );
+            }
+        }
+        assert_eq!(wake_family("わけはない"), Some(WakeFamily::GaNai));
+        assert_eq!(wake_family("わけはありません"), Some(WakeFamily::GaNai));
+    }
+
+    #[test]
+    fn unit19_part2_wake_ga_nai_desu_is_register() {
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}わけがないです");
+            match grade_answer(
+                &input,
+                "わけがない",
+                &["わけない".into(), "わけがありません".into()],
+                "there's no way…",
+                "wake-ga-nai",
+                "。",
+                "一日で合格できる",
+            ) {
+                GradeOutcome::AlmostRight { category, .. } => {
+                    assert_eq!(category, "register", "{input}");
+                }
+                other => panic!("expected AlmostRight[register] for {input}, got {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn unit19_part2_douride_hazu_and_wake_ka_correct() {
+        let alts = [
+            "わけです".to_string(),
+            "訳だ".to_string(),
+            "訳です".to_string(),
+            "はずだ".to_string(),
+            "はずです".to_string(),
+            "わけか".to_string(),
+        ];
+        for form in ["はずだ", "はずです", "わけか"] {
+            assert!(
+                matches!(
+                    grade_answer(
+                        form,
+                        "わけだ",
+                        &alts,
+                        "no wonder / so that's why",
+                        "wake-da",
+                        "。窓が開いている。",
+                        "[道理|どうり]で[寒|さむ]い"
+                    ),
+                    GradeOutcome::Correct { .. }
+                ),
+                "{form} should be Correct on どうりで card"
+            );
         }
     }
 }

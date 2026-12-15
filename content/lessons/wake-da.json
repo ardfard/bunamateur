@@ -167,9 +167,9 @@
       "note": "そういうわけで · connector"
     },
     {
-      "ruby": "[駅|えき]が[近|ちか]いわけで、[通|かよ]いやすいです。",
-      "english": "The station being nearby means it's easy to commute — that follows.",
-      "note": "い-adj · connective わけで"
+      "ruby": "[駅|えき]から[歩|ある]いて[五分|ごふん]だから、[通|かよ]いやすいというわけです。",
+      "english": "It's a five-minute walk from the station, so that means it's easy to commute.",
+      "note": "というわけです · conclusion from a concrete reason"
     },
     {
       "ruby": "[明日|あした]から[夏休|なつやす]みというわけだ。",
@@ -201,7 +201,7 @@
   ],
   "checks": [
     {
-      "prompt": "[彼|かれ]は[学生|がくせい]（　）。[制服|せいふく]を[着|き]ているから。 (so that means · noun)",
+      "prompt": "[制服|せいふく]を[着|き]ているから、[彼|かれ]は[学生|がくせい]（　）。 (so that means · noun)",
       "options": [
         "わけだ",
         "のわけだ",

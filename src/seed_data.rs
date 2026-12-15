@@ -682,7 +682,7 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
         meaning: "It does not mean that / Not necessarily",
         jlpt_level: "N3",
         study_path: "Tobira",
-        structure: "Verb / い-Adj [Plain] + わけではない  |  Noun + の・である / な-Adj + な・である + わけではない",
+        structure: "Verb / い-Adj [Plain] + わけではない  |  Noun + の・な・である・という / な-Adj + な・である + わけではない",
         nuance: "Soft/partial negation — 'it's not that…' / 'it doesn't (necessarily) mean…'. Often pairs with 全部 / みんな / 必ずしも / 別に.",
         caution: "Often pairs with 別に or 必ずしも. Note: 決して pairs with plain negation (決して〜ない), not typically with わけではない. Casual わけじゃない is fine.",
         confusable_with: "〜わけがない (strong 'there's no way') vs 〜わけではない (soft 'it's not that / not necessarily').",
@@ -1107,8 +1107,8 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         title: "失敗から学ぶこと (A short opinion column)",
         jlpt_level: "N3",
         topic: "Opinion & Advice",
-        content_ruby: "[私|わたし]は[去年|きょねん]、[勉強|べんきょう][不足|ぶそく]のせいで[大切|たいせつ]な[試験|しけん]に[落|お]ちてしまいました。でも、[先生|せんせい]のおかげで、もう[一度|いちど][挑戦|ちょうせん]することができました。[仕事|しごと]が[忙|いそが]しかったために、[平日|へいじつ]はあまり[勉強|べんきょう]できませんでしたが、[週末|しゅうまつ]だけは[必|かなら]ず[復習|ふくしゅう]しました。[毎日|まいにち][練習|れんしゅう]しているから[上手|じょうず]になるわけだ、と[友達|ともだち]は[言|い]います。でも、[全部|ぜんぶ]わかるわけではないし、[簡単|かんたん]に[合格|ごうかく]できるわけがないと[思|おも]っています。[失敗|しっぱい]したからこそ、[自分|じぶん]の[弱|よわ]いところがよくわかります。だからこそ、[次|つぎ]はもっと[丁寧|ていねい]に[準備|じゅんび]したいのです。",
-        english: "Last year, because of insufficient studying (勉強不足 = lack of study), I failed an important exam. Still, thanks to my teacher, I was able to try again. Because work was busy, I couldn't study much on weekdays, but I always reviewed on weekends. My friends say that because I practice every day, of course I'll get better (〜わけだ = so that means / no wonder). But it's not that I understand everything, and I think there's no way I can pass easily. Precisely because I failed, I understand my weak points clearly. Precisely because of that, I want to prepare more carefully next time.",
+        content_ruby: "[私|わたし]は[去年|きょねん]、[勉強|べんきょう][不足|ぶそく]のせいで[大切|たいせつ]な[試験|しけん]に[落|お]ちてしまいました。でも、[先生|せんせい]のおかげで、もう[一度|いちど][挑戦|ちょうせん]することができました。[仕事|しごと]が[忙|いそが]しかったために、[平日|へいじつ]はあまり[勉強|べんきょう]できませんでしたが、[週末|しゅうまつ]だけは[必|かなら]ず[復習|ふくしゅう]しました。「[週末|しゅうまつ]も[休|やす]まず[復習|ふくしゅう]しているんだから、[上手|じょうず]になったわけだ」と[友達|ともだち]は[言|い]います。でも、[全部|ぜんぶ]わかるわけではないし、[簡単|かんたん]に[合格|ごうかく]できるわけがないと[思|おも]っています。[失敗|しっぱい]したからこそ、[自分|じぶん]の[弱|よわ]いところがよくわかります。だからこそ、[次|つぎ]はもっと[丁寧|ていねい]に[準備|じゅんび]したいのです。",
+        english: "Last year, because of insufficient studying (勉強不足 = lack of study), I failed an important exam. Still, thanks to my teacher, I was able to try again. Because work was busy, I couldn't study much on weekdays, but I always reviewed on weekends. My friends say, \"You've been reviewing without rest even on weekends, so of course you've gotten better\" (〜わけだ = so that means / no wonder). But it's not that I understand everything, and I think there's no way I can pass easily. Precisely because I failed, I understand my weak points clearly. Precisely because of that, I want to prepare more carefully next time.",
     },
 ];
 

@@ -10317,9 +10317,16 @@ fn unit19_wake_lexical_trap(plain_text: &str, wake_byte: usize, stem_len: usize)
     let after = &plain_text[wake_byte + stem_len..];
     let stem = &plain_text[wake_byte..wake_byte + stem_len];
 
-    // 言い訳 / いいわけ / 申し訳 / もうしわけ / 内訳 / 翻訳 / 通訳
-    if before.ends_with("いい")
-        || before.ends_with('言')
+    // 言い訳 / bare いいわけ… ; allow clause-linker + いいわけ (ば/て/で/も/と/が/に/、)
+    if before.ends_with("いい") {
+        let head = before.strip_suffix("いい").unwrap_or("");
+        if !head.ends_with(['ば', 'て', 'で', 'も', 'と', 'が', 'に', '、']) {
+            return true;
+        }
+    }
+
+    // 言訳 / 申し訳 / もうしわけ / 内訳 / 翻訳 / 通訳
+    if before.ends_with('言')
         || before.ends_with("もうし")
         || before.ends_with("申し")
         || before.ends_with('内')
@@ -10330,12 +10337,19 @@ fn unit19_wake_lexical_trap(plain_text: &str, wake_byte: usize, stem_len: usize)
         return true;
     }
 
-    // 訳す / 訳し… (translation verb); bare mid-compound 訳 contexts
+    // Translation 訳: 英訳/和訳/対訳/直訳/重訳, Nの訳, 訳を…, 訳す/訳し…
     if stem == "訳"
-        && after
-            .chars()
-            .next()
-            .is_some_and(|c| matches!(c, 'す' | 'し' | 'さ' | 'せ' | 'そ'))
+        && (before.ends_with('英')
+            || before.ends_with('和')
+            || before.ends_with('対')
+            || before.ends_with('直')
+            || before.ends_with('重')
+            || before.ends_with('の')
+            || after.starts_with('を')
+            || after
+                .chars()
+                .next()
+                .is_some_and(|c| matches!(c, 'す' | 'し' | 'さ' | 'せ' | 'そ')))
     {
         return true;
     }
@@ -10392,7 +10406,18 @@ fn unit19_wake_lexical_trap(plain_text: &str, wake_byte: usize, stem_len: usize)
 
 fn unit19_wake_dewa_nai_tail_len(after: &str) -> Option<usize> {
     // Longest first.
-    const TAILS: &[&str] = &["ではありません", "ではない", "でもない", "じゃない"];
+    const TAILS: &[&str] = &[
+        "じゃありません",
+        "ではありません",
+        "ではなかった",
+        "じゃなかった",
+        "でもなかった",
+        "ではない",
+        "でもない",
+        "じゃない",
+        "ではなく",
+        "じゃなく",
+    ];
     for t in TAILS {
         if after.starts_with(t) {
             return Some(t.len());
@@ -10406,16 +10431,38 @@ fn unit19_wake_casual_nai_boundary(after_nai: &str) -> bool {
         || after_nai.starts_with(|c: char| is_jp_punctuation(c) || matches!(c, 'よ' | '！' | '？'))
         || after_nai.starts_with("だろう")
         || after_nai.starts_with("でしょう")
+        || after_nai.starts_with("です")
+        || after_nai.starts_with("と思")
+        || after_nai.starts_with("じゃ")
+        || after_nai.starts_with("だろ")
+        || after_nai.starts_with("んだ")
+        || after_nai.starts_with("って")
+        || after_nai.starts_with("し、")
+        || after_nai.starts_with("から")
+        || after_nai.starts_with('か')
 }
 
 fn unit19_wake_ga_nai_tail_len(after: &str, before: &str) -> Option<usize> {
+    // Longest first among が/は + ない family.
     if after.starts_with("がありません") {
         return Some("がありません".len());
+    }
+    if after.starts_with("はありません") {
+        return Some("はありません".len());
+    }
+    if after.starts_with("がなかった") {
+        return Some("がなかった".len());
+    }
+    if after.starts_with("はなかった") {
+        return Some("はなかった".len());
     }
     if after.starts_with("がない") {
         return Some("がない".len());
     }
-    // Casual drop-が: わけない / 訳ない — only sentence-final or before 、/よ/だろう/でしょう.
+    if after.starts_with("はない") {
+        return Some("はない".len());
+    }
+    // Casual drop-が: わけない / 訳ない — sentence-final or allowed boundary.
     // NOT after を (ケーキをわけない) — handled in lexical trap, but guard here too.
     if before.ends_with('を') {
         return None;
@@ -10433,8 +10480,37 @@ fn unit19_wake_da_tail_len(after: &str) -> Option<usize> {
     if unit19_wake_dewa_nai_tail_len(after).is_some() {
         return None;
     }
+    // わけなんです / わけなんだ — check before other wake-da / ga-nai rejects.
+    if after.starts_with("なんです") {
+        return Some("なんです".len());
+    }
+    if let Some(rem) = after.strip_prefix("なんだ") {
+        if rem.is_empty()
+            || rem.starts_with(|c: char| {
+                is_jp_punctuation(c)
+                    || matches!(
+                        c,
+                        'よ' | 'ね' | 'な' | 'わ' | 'さ' | 'ぞ' | 'ぜ' | 'と' | 'が'
+                    )
+            })
+            || rem.starts_with("から")
+            || rem.starts_with("けど")
+            || rem.starts_with("って")
+            || rem
+                .chars()
+                .next()
+                .is_some_and(|c| is_kanji(c) || is_kana(c))
+        {
+            return Some("なんだ".len());
+        }
+        return None;
+    }
     if after.starts_with("がありません")
+        || after.starts_with("はありません")
+        || after.starts_with("がなかった")
+        || after.starts_with("はなかった")
         || after.starts_with("がない")
+        || after.starts_with("はない")
         || after.starts_with("にはいか")
         || after.starts_with("にもいか")
         || after.starts_with("にはいけ")
@@ -10533,6 +10609,17 @@ fn unit19_wake_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at_byte: usiz
         || before.ends_with("そういう")
         || before.ends_with("こういう")
         || before.ends_with("ああいう")
+    {
+        return true;
+    }
+    // N/pronoun/suffix + な + わけ (専門家なわけではない); hazu only allows na-adj + な.
+    if let Some((tok_idx, _)) = token_index_at_byte(tokens, at_byte)
+        && tok_idx >= 2
+        && tokens[tok_idx - 1].surface == "な"
+        && matches!(
+            tokens[tok_idx - 2].pos.as_str(),
+            "noun" | "pronoun" | "suffix"
+        )
     {
         return true;
     }
@@ -10659,7 +10746,14 @@ fn unit19_kara_koso_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at_byte:
         if prev.pos == "auxiliary" {
             return matches!(
                 prev.surface.as_str(),
-                "ない" | "なかった" | "たい" | "たかった" | "たくない" | "たくなかった" | "らしい"
+                "ない"
+                    | "なかった"
+                    | "だった"
+                    | "たい"
+                    | "たかった"
+                    | "たくない"
+                    | "たくなかった"
+                    | "らしい"
             );
         }
         if prev.pos == "other" {
@@ -33304,10 +33398,16 @@ mod tests {
             "そういうわけだ。",
             "そういうわけです。",
             "上手な訳だ。",
-            "祝日の訳です。",
             "寒い訳か。",
             "近い訳で助かった。",
+            "そういう訳だ。",
             "というわけだ。",
+            // N+な host; わけなんです / わけなんだ; clause-linker + いいわけ
+            "学生なわけだ。",
+            "寒いわけなんです。",
+            "寒いわけなんだ。",
+            "寒いわけなんだよ。",
+            "それでいいわけだ。",
         ];
         for text in wake_da_hits {
             for v in variants(text) {
@@ -33331,6 +33431,16 @@ mod tests {
             "簡単な訳じゃない。",
             "特別な訳ではありません。",
             "暇な訳でもない。",
+            // past / polite / て-form tails; N+な; clause-linker + いいわけ
+            "忙しいわけじゃありません。",
+            "忙しいわけではなかった。",
+            "忙しいわけじゃなかった。",
+            "忙しいわけでもなかった。",
+            "忙しいわけではなく、暇だ。",
+            "忙しいわけじゃなく、暇だ。",
+            "専門家なわけではない。",
+            "高いからといって、いいわけではない。",
+            "安ければいいわけではない。",
         ];
         for text in wake_dewa_hits {
             for v in variants(text) {
@@ -33356,6 +33466,23 @@ mod tests {
             "知る訳ない。",
             "来るわけないでしょう。",
             "分かるわけない、",
+            // が/は past & は variants; expanded casual boundaries; N+な; いい host
+            "来るわけがなかった。",
+            "来るわけはない。",
+            "来るわけはありません。",
+            "来るわけはなかった。",
+            "来るわけないです。",
+            "来るわけないと思う。",
+            "来るわけないじゃん。",
+            "来るわけないだろ。",
+            "来るわけないんだ。",
+            "来るわけないって。",
+            "来るわけないし、行かない。",
+            "来るわけないから。",
+            "来るわけないか。",
+            "本当なわけがない。",
+            "変なわけがない。",
+            "頭がいいわけがない。",
         ];
         for text in wake_ga_hits {
             for v in variants(text) {
@@ -33384,6 +33511,7 @@ mod tests {
             "若いからこそ、",
             "若いからこそと言われた。",
             "若いからこそって言った。",
+            "学生だったからこそ、今が大事だ。",
         ];
         for text in kara_hits {
             for v in variants(text) {
@@ -33392,13 +33520,16 @@ mod tests {
             }
         }
 
-        // --- reject: 言い訳 / いいわけ / 申し訳 / もうしわけ / 内訳 ---
+        // --- reject: 言い訳 / bare いいわけ / 申し訳 / もうしわけ / 内訳 ---
         let iiwake = [
             "それは言い訳だ。",
             "いいわけをしないで。",
             "申し訳ない。",
             "もうしわけありません。",
             "給料の内訳を見た。",
+            "それはいいわけだ。",
+            "いいわけをするな。",
+            "言い訳ではない。",
         ];
         for text in iiwake {
             for v in variants(text) {
@@ -33418,6 +33549,14 @@ mod tests {
             "翻訳してください。",
             "通訳が必要だ。",
             "この訳は難しい。",
+            "英訳を読む。",
+            "和訳が難しい。",
+            "対訳を使う。",
+            "直訳しないで。",
+            "重訳になった。",
+            "英語の訳だ。",
+            "私の訳です。",
+            "訳を確認する。",
         ];
         for text in yakusu {
             for v in variants(text) {
