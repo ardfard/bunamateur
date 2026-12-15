@@ -2458,10 +2458,10 @@
           "prerequisites": [
             "n-desu"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 166
         },
         {
@@ -2484,10 +2484,10 @@
           "prerequisites": [
             "wake-da"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 168
         },
         {
@@ -2497,10 +2497,10 @@
           "prerequisites": [
             "kara-reason"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 169
         },
         {
@@ -3262,7 +3262,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 189,
+    "seed_slug_count": 192,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3326,6 +3326,7 @@
       "kadouka",
       "kai-mo",
       "kamo-shirenai",
+      "kara-koso",
       "kara-made",
       "kara-reason",
       "kata",
@@ -3435,7 +3436,9 @@
       "uchi-ni",
       "volitional",
       "wa-topic",
+      "wake-da",
       "wake-dewa-nai",
+      "wake-ga-nai",
       "wake-niwa-ikanai",
       "wo-kudasai",
       "wo-object",

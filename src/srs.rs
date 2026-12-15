@@ -736,15 +736,17 @@ const CONFUSABLE_GRAMMAR: &[(&str, &str, &str)] = &[
     ),
     // Note: bare 前に↔あとで dropped (P2-14) — formation is covered by KNOWN_INCORRECT
     // and stem-aware てから↔たあとで AlmostRight; wrong linker on a cloze is hard Incorrect.
+    // わけではない ↔ わけにはいかない: on wake-dewa-nai, Unit 19 structural Incorrect
+    // intercepts before this synonym path. Notes must not quote either surface form.
     (
         "わけではない",
         "わけにはいかない",
-        "Close わけ family: 'it's not that...' vs 'cannot afford to...'.",
+        "Close わけ family: soft 'it's not that…' vs socially/morally 'cannot afford to…'.",
     ),
     (
         "わけではありません",
         "わけにはいきません",
-        "Close わけ family: 'it's not that...' vs 'cannot afford to...'.",
+        "Close わけ family: soft 'it's not that…' vs socially/morally 'cannot afford to…'.",
     ),
     (
         "ばかり",
@@ -4660,7 +4662,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 1076);
+        assert_eq!(known_incorrect_pairs().len(), 1114);
     }
 
     #[test]
@@ -14996,7 +14998,7 @@ mod tests {
         // Every one of the 108 Unit 16 Part 2 known_incorrect pairs must match a seed card
         // and grade hard Incorrect both bare and 🌸-prefixed!
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1076);
+        assert_eq!(pairs.len(), 1114);
         for (wrong, correct) in &pairs[701..809] {
             let (slug, s) = cards
                 .iter()
@@ -15272,7 +15274,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1076);
+        assert_eq!(pairs.len(), 1114);
         for (wrong, correct) in &pairs[809..857] {
             let (slug, s) = cards
                 .iter()
@@ -15705,7 +15707,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1076);
+        assert_eq!(pairs.len(), 1114);
         for (wrong, correct) in &pairs[857..978] {
             let (slug, s) = cards
                 .iter()
@@ -16057,7 +16059,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1076);
+        assert_eq!(pairs.len(), 1114);
         // Part 1 block remains pairs[978..1004]; part 2 is [1004..1033]; part 3 is [1033..1059];
         // N5 伺い traps appended at [1059..1063] (Ardin 6340143906).
         // Unit 19 part 1 is [1063..1076].
@@ -16124,7 +16126,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1076);
+        assert_eq!(pairs.len(), 1114);
         for (wrong, correct) in &pairs[1004..1033] {
             if let Some((slug, s)) = cards.iter().find(|(_, s)| {
                 normalize_jp(s.answer) == *correct
@@ -16174,7 +16176,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1076);
+        assert_eq!(pairs.len(), 1114);
         for (wrong, correct) in &pairs[1033..1059] {
             if let Some((slug, s)) = cards.iter().find(|(_, s)| {
                 normalize_jp(s.answer) == *correct

@@ -192,10 +192,10 @@ UNITS: list[dict] = [
     ["okage-de", "〜おかげで", "Thanks to (good result)", "plain-past", "keep"],
     ["sei-de", "〜せいで", "Because of (blame)", "plain-past", "keep"],
     ["tame-ni-cause", "〜ために (because of)", "Formal cause; a separate sense from purpose", "tame-ni,plain-past", "keep"],
-    ["wake-da", "〜わけだ", "That's why; so it follows", "n-desu", "new"],
+    ["wake-da", "〜わけだ", "That's why; so it follows", "n-desu", "keep"],
     ["wake-dewa-nai", "〜わけではない", "It doesn't mean that", "wake-da", "keep"],
-    ["wake-ga-nai", "〜わけがない", "There's no way that", "wake-da", "new"],
-    ["kara-koso", "〜からこそ", "Precisely because", "kara-reason", "new"],
+    ["wake-ga-nai", "〜わけがない", "There's no way that", "wake-da", "keep"],
+    ["kara-koso", "〜からこそ", "Precisely because", "kara-reason", "keep"],
   ], "contrasts": ["contrast-okage-sei: おかげで vs せいで vs ために"], "dojo": "", "reading": "A short opinion column" },
   { "n": 20, "level": "N3", "title": "Talking about a topic", "goal": "Relation phrases for news, essays and work talk.", "points": [
     ["ni-tsuite", "〜について", "About", "no-noun-link", "keep"],
