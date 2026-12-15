@@ -199,7 +199,7 @@ UNITS: list[dict] = [
   ], "contrasts": ["contrast-okage-sei: おかげで vs せいで vs ために"], "dojo": "", "reading": "A short opinion column" },
   { "n": 20, "level": "N3", "title": "Talking about a topic", "goal": "Relation phrases for news, essays and work talk.", "points": [
     ["ni-tsuite", "〜について", "About", "no-noun-link", "keep"],
-    ["ni-kanshite", "〜に関して", "Concerning (more formal)", "ni-tsuite", "new"],
+    ["ni-kanshite", "〜に関して", "Concerning (more formal)", "ni-tsuite", "keep"],
     ["ni-taishite", "〜に対して", "Toward, against, in contrast to", "ni-tsuite", "keep"],
     ["ni-totte", "〜にとって", "For, from the standpoint of", "ni-tsuite", "keep"],
     ["to-shite", "〜として", "As (in the role of)", "desu-da", "new"],
@@ -275,6 +275,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-rareru": "keep",
     "contrast-voice": "keep",
     "contrast-okage-sei": "keep",
+    "contrast-topic-phrases": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.
@@ -301,7 +302,7 @@ CONTRAST_MEMBERS: dict[str, list[str]] = {
     "contrast-rareru": ["potential", "passive", "sonkeigo"],
     "contrast-voice": ["passive", "causative", "causative-passive"],
     "contrast-okage-sei": ["okage-de", "sei-de", "tame-ni-cause"],
-    "contrast-topic-phrases": ["ni-tsuite", "ni-taishite", "ni-totte"],
+    "contrast-topic-phrases": ["ni-tsuite", "ni-kanshite", "ni-taishite", "ni-totte"],
     "contrast-change": ["ni-tsurete", "ippou-da", "you-ni-naru"],
     "contrast-concession": ["noni", "kuse-ni", "nagara-mo", "ni-shite-wa"],
     "contrast-should": ["beki-da", "hou-ga-ii", "koto-da"],

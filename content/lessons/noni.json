@@ -122,6 +122,15 @@
       "ex_a_en": "Even though he promised, he didn't come.",
       "ex_b_ruby": "[鍵|かぎ]はテーブルの[上|うえ]に[置|お]いたはずなのに、ない。",
       "ex_b_en": "I'm sure I put the key on the table, yet it's gone."
+    },
+    {
+      "other_slug": "ni-taishite",
+      "label": "のに vs のに対して",
+      "summary": "Concessive のに means \"even though\" with surprise or frustration. のに対して pairs two sides as \"whereas / in contrast.\"",
+      "ex_a_ruby": "[静|しず]かなのに、よく[眠|ねむ]れない。",
+      "ex_a_en": "Even though it's quiet, I can't sleep well. (のに · unexpected result)",
+      "ex_b_ruby": "[兄|あに]は[静|しず]かなのに[対|たい]して、[弟|おとうと]はにぎやかだ。",
+      "ex_b_en": "My older brother is quiet, whereas my younger brother is lively. (のに対して · contrast)"
     }
   ],
   "examples": [

@@ -1,0 +1,266 @@
+{
+  "meaning": "〜にとって · for; from the standpoint of (evaluation from X's point of view)",
+  "gist": "**N + にとって** marks the **person / group / thing from whose standpoint** an evaluation holds ([日本語|にほんご][文型|ぶんけい][辞典|じてん] にとって; DBJG; Tobira L4 / Quartet I): [私|わたし]にとって、[家族|かぞく]が[一番|いちばん][大切|たいせつ]です. Typical predicates: [大切|たいせつ]だ, [難|むずか]しい, ありがたい, [問題|もんだい]だ, いい[経験|けいけん]だ. Noun-modifying: **にとっての + N**. ×にとって[人|ひと] is ungrammatical. **にとっては** / **にとっても** are fine. It does **not** take action / stance patterns like [反対|はんたい]する — ×[私|わたし]にとって[反対|はんたい]です is a mix-up with に[対|たい]して.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Person / group",
+        "N + にとって",
+        "[私|わたし]にとって、[家族|かぞく]が[一番|いちばん][大切|たいせつ]です",
+        "Standpoint + evaluation (大切だ / 難しい / ありがたい…)"
+      ],
+      [
+        "Noun-modifying",
+        "N + にとっての + N",
+        "[彼|かれ]にとっての[一番|いちばん]の[目標|もくひょう]",
+        "Need の before the following noun (never ×にとって人)"
+      ],
+      [
+        "Focus / additive",
+        "N + にとっては / にとっても",
+        "[学生|がくせい]にとっては[便利|べんり]なアプリです",
+        "にとっては focuses; にとっても = \"for … too\""
+      ],
+      [
+        "Not for stance verbs",
+        "use に[対|たい]して instead",
+        "その[意見|いけん]に[対|たい]して[反対|はんたい]です",
+        "×私にとって反対です → meaning mix-up, not formation"
+      ]
+    ],
+    "note": "にとって attaches to a noun naming the standpoint holder, then an **evaluative** predicate follows ([大切|たいせつ]だ, [難|むずか]しい, [必要|ひつよう]だ, いい[経験|けいけん]だ). Before another noun, use **にとっての**. Never drop の (×にとって[人|ひと]). Do not pair にとって with stance / action patterns such as [反対|はんたい]だ / [怒|おこ]る — those take に[対|たい]して."
+  },
+  "explanation": "**〜にとって** means \"for / from the standpoint of\" and frames an **evaluation** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] にとって; DBJG; Tobira L4): [私|わたし]にとって、[家族|かぞく]が[一番|いちばん][大切|たいせつ]です, [外国人|がいこくじん]にとって、[漢字|かんじ]を[覚|おぼ]えるのは[簡単|かんたん]ではない, あの[留学|りゅうがく]は[彼女|かのじょ]にとってすばらしい[経験|けいけん]だった.\n\nFormation is simple: **noun (person / group / organization) + にとって**, then a value judgment. **にとっての + N** modifies a following noun ([彼|かれ]にとっての[目標|もくひょう]). ×にとって[人|ひと] is missing の. **にとっては** focuses the standpoint; **にとっても** means \"for … as well.\"\n\nThe hard boundary is the **predicate type**. にとって wants evaluations ([大切|たいせつ]だ, [難|むずか]しい, ありがたい, [問題|もんだい]だ). It does **not** take action or stance patterns such as [反対|はんたい]する / [反対|はんたい]だ, [怒|おこ]る, [思|おも]う aimed at a target — those belong to **に[対|たい]して**. ×[私|わたし]にとって[反対|はんたい]です is a contrast mix-up, not a broken formation like missing の. Likewise ×[彼|かれ]に[対|たい]して[大切|たいせつ]だ confuses target with standpoint.",
+  "senses": [
+    {
+      "label": "For me / from my standpoint + evaluation",
+      "body": "The noun is whose point of view the judgment holds.",
+      "example_ruby": "[私|わたし]にとって、[家族|かぞく]が[一番|いちばん][大切|たいせつ]です。",
+      "example_en": "For me, family is the most important."
+    },
+    {
+      "label": "Difficulty / convenience from a group's view",
+      "body": "Common with 難しい, 簡単ではない, 便利だ after the standpoint noun.",
+      "example_ruby": "[外国人|がいこくじん]にとって、[漢字|かんじ]を[覚|おぼ]えるのは[簡単|かんたん]ではない。",
+      "example_en": "For foreigners, memorizing kanji is not easy."
+    },
+    {
+      "label": "にとっての + N",
+      "body": "Modifies a following noun; ×にとって人 is ungrammatical.",
+      "example_ruby": "[彼|かれ]にとっての[一番|いちばん]の[目標|もくひょう]はN1[合格|ごうかく]だ。",
+      "example_en": "The number-one goal for him is passing N1."
+    },
+    {
+      "label": "にとっては / にとっても",
+      "body": "Focus or additive versions of the same standpoint pattern.",
+      "example_ruby": "[子供|こども]にとっては、この[映画|えいが]は[少|すこ]し[怖|こわ]いかもしれない。",
+      "example_en": "For children, this movie might be a little scary."
+    }
+  ],
+  "register_context": "にとって is natural in both conversation and writing whenever you state how something looks from someone's position. It often appears in reflections, reviews, and explanations of value or difficulty. Keep the following predicate evaluative; move stance language to に[対|たい]して.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[彼|かれ]にとって[目標|もくひょう]はN1[合格|ごうかく]だ。",
+      "right_ruby": "[彼|かれ]にとっての[目標|もくひょう]はN1[合格|ごうかく]だ。",
+      "why": "Before a following noun, use にとっての: 彼にとっての目標. ×にとって目標 is missing の."
+    },
+    {
+      "wrong_ruby": "[私|わたし]にとって人は[一番|いちばん][大切|たいせつ]です。",
+      "right_ruby": "[私|わたし]にとっての[人|ひと]は[一番|いちばん][大切|たいせつ]です。",
+      "why": "Noun-modifying needs の: にとっての人. ×にとって人 is ungrammatical. (Often more natural: 私にとって、家族が一番大切です.)"
+    },
+    {
+      "wrong_ruby": "[彼|かれ]をにとって、[家族|かぞく]が[大切|たいせつ]だ。",
+      "right_ruby": "[彼|かれ]にとって、[家族|かぞく]が[大切|たいせつ]だ。",
+      "why": "Do not insert を before にとって. The standpoint noun connects directly."
+    },
+    {
+      "wrong_ruby": "[私|わたし]ににとって、[時間|じかん]が[大切|たいせつ]です。",
+      "right_ruby": "[私|わたし]にとって、[時間|じかん]が[大切|たいせつ]です。",
+      "why": "The form is にとって — do not stack an extra に."
+    },
+    {
+      "wrong_ruby": "[子供|こども]にとってて、この[映画|えいが]は[怖|こわ]い。",
+      "right_ruby": "[子供|こども]にとって、この[映画|えいが]は[怖|こわ]い。",
+      "why": "Use にとって, not ×にとってて."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "ni-taishite",
+      "label": "にとって vs に対して",
+      "summary": "にとって = standpoint of evaluation. に対して = target of attitude/response (or contrast). Mix-ups: ×彼に対して大切だ / ×私にとって反対です.",
+      "ex_a_ruby": "[私|わたし]にとって、[家族|かぞく]が[大切|たいせつ]です。",
+      "ex_a_en": "For me, family is important. (standpoint + evaluation)",
+      "ex_b_ruby": "[彼|かれ]に[対|たい]して[怒|おこ]った / その[意見|いけん]に[対|たい]して[反対|はんたい]です。",
+      "ex_b_en": "I got angry at him / I oppose that opinion. (target of attitude)"
+    },
+    {
+      "other_slug": "contrast-topic-phrases",
+      "label": "Full comparison: について / に対して / にとって",
+      "summary": "について talks about someone; に対して aims feeling at them; にとって evaluates from their standpoint.",
+      "ex_a_ruby": "[彼|かれ]にとって[大切|たいせつ]な[人|ひと]です。",
+      "ex_a_en": "He is an important person for him / from his standpoint.",
+      "ex_b_ruby": "[彼|かれ]について[話|はな]す / [彼|かれ]に[対|たい]して[怒|おこ]る。",
+      "ex_b_en": "Talk about him / get angry at him."
+    },
+    {
+      "other_slug": null,
+      "label": "Mix-up: ×彼に対して大切だ",
+      "summary": "大切だ is an evaluation from a standpoint → にとって. に対して would mark him as the target of an attitude, not the viewpoint holder.",
+      "ex_a_ruby": "[彼|かれ]にとって[大切|たいせつ]だ。",
+      "ex_a_en": "It is important for him.",
+      "ex_b_ruby": "[彼|かれ]に[対|たい]して[親切|しんせつ]だ。",
+      "ex_b_en": "Be kind toward him. (attitude aimed at him)"
+    },
+    {
+      "other_slug": null,
+      "label": "Mix-up: ×私にとって反対です",
+      "summary": "反対だ / 反対する is a stance toward a target → に対して. にとって wants 大切だ / 難しい / ありがたい-type evaluations.",
+      "ex_a_ruby": "その[計画|けいかく]に[対|たい]して[反対|はんたい]です。",
+      "ex_a_en": "I am against that plan.",
+      "ex_b_ruby": "[私|わたし]にとって、その[計画|けいかく]は[問題|もんだい]だ。",
+      "ex_b_en": "For me, that plan is a problem. (evaluation)"
+    },
+    {
+      "other_slug": null,
+      "label": "にとって vs について",
+      "summary": "にとって = from X's point of view. について = about X as a topic of talk or research.",
+      "ex_a_ruby": "[子供|こども]にとって[難|むずか]しい[問題|もんだい]です。",
+      "ex_a_en": "It is a difficult problem for children.",
+      "ex_b_ruby": "[子供|こども]について[本|ほん]を[書|か]いた。",
+      "ex_b_en": "I wrote a book about children."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[私|わたし]にとって、[家族|かぞく]が[一番|いちばん][大切|たいせつ]です。",
+      "english": "For me, family is the most important.",
+      "note": "standpoint + 大切だ"
+    },
+    {
+      "ruby": "[外国人|がいこくじん]にとって、[漢字|かんじ]を[覚|おぼ]えるのは[簡単|かんたん]ではない。",
+      "english": "For foreigners, memorizing kanji is not easy.",
+      "note": "difficulty evaluation"
+    },
+    {
+      "ruby": "あの[留学|りゅうがく]は[彼女|かのじょ]にとってすばらしい[経験|けいけん]だった。",
+      "english": "That study abroad was a wonderful experience for her.",
+      "note": "いい経験だ pattern"
+    },
+    {
+      "ruby": "これは[学生|がくせい]にとってとても[便利|べんり]なアプリです。",
+      "english": "This is a very convenient app for students.",
+      "note": "便利だ"
+    },
+    {
+      "ruby": "[彼|かれ]にとっての[一番|いちばん]の[目標|もくひょう]はN1[合格|ごうかく]だ。",
+      "english": "The number-one goal for him is passing N1.",
+      "note": "にとっての + N"
+    },
+    {
+      "ruby": "[子供|こども]にとって、この[映画|えいが]は[少|すこ]し[怖|こわ]いかもしれない。",
+      "english": "For children, this movie might be a little scary.",
+      "note": "にとっては sense without は"
+    },
+    {
+      "ruby": "[私|わたし]にとっては、[時間|じかん]のほうがお[金|かね]より[大切|たいせつ]です。",
+      "english": "For me, time is more important than money.",
+      "note": "にとっては · focus"
+    },
+    {
+      "ruby": "[初心者|しょしんしゃ]にとっても、この[説明|せつめい]はわかりやすいです。",
+      "english": "Even for beginners, this explanation is easy to understand.",
+      "note": "にとっても · 初心者 = beginner (gloss)"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[日本|にほん]での[生活|せいかつ]、どうですか。",
+      "english": "How is life in Japan for you?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[私|わたし]にとって、とてもいい[経験|けいけん]です。でも[漢字|かんじ]はまだ[難|むずか]しいです。",
+      "english": "For me, it's a really good experience. But kanji is still hard."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[外国人|がいこくじん]にとっては、[特|とく]に[読|よ]むのがたいへんかもしれませんね。",
+      "english": "For foreigners, reading in particular might be tough."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ。でも、このクラスは[私|わたし]にとっても[大切|たいせつ]な[場所|ばしょ]です。",
+      "english": "Yeah. But this class is an important place for me too."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[私|わたし]（　）、[家族|かぞく]が[一番|いちばん][大切|たいせつ]です。 (for / from X's point of view)",
+      "options": [
+        "に対して",
+        "にとって",
+        "について"
+      ],
+      "answer_idx": 1,
+      "why": "An evaluation from a standpoint takes にとって. に対して marks a target, and について marks a topic."
+    },
+    {
+      "prompt": "[彼|かれ]（　）[一番|いちばん]の[目標|もくひょう]はN1[合格|ごうかく]だ。 (the #1 goal for him)",
+      "options": [
+        "にとって",
+        "に対する",
+        "にとっての"
+      ],
+      "answer_idx": 2,
+      "why": "Before a noun, use にとっての. Bare にとって cannot modify 目標."
+    },
+    {
+      "prompt": "その[意見|いけん]（　）[反対|はんたい]です。 (toward / against · stance)",
+      "options": [
+        "に対して",
+        "にとって",
+        "について"
+      ],
+      "answer_idx": 0,
+      "why": "反対です is a stance toward a target → に対して, not にとって."
+    },
+    {
+      "prompt": "[外国人|がいこくじん]（　）、[漢字|かんじ]は[簡単|かんたん]ではない。 (for / from X's point of view)",
+      "options": [
+        "について",
+        "にとって",
+        "に対して"
+      ],
+      "answer_idx": 1,
+      "why": "Difficulty from a group's standpoint uses にとって."
+    },
+    {
+      "prompt": "[子供|こども]（　）、この[映画|えいが]は[怖|こわ]いかもしれない。 (for children · focus)",
+      "options": [
+        "に対しては",
+        "については",
+        "にとっては"
+      ],
+      "answer_idx": 2,
+      "why": "Focusing the standpoint of an evaluation uses にとっては."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ni-tsuite"
+    ],
+    "next": [
+      "contrast-topic-phrases"
+    ]
+  },
+  "lesson_version": 1
+}
