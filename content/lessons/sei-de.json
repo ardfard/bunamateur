@@ -24,13 +24,13 @@
       [
         "い-adjective",
         "い-adj + せいで",
-        "[寒|さむ]いせいで、[風邪|かぜ]をひきました",
+        "[寒|さむ]かったせいで、[風邪|かぜ]をひきました",
         "Attach directly; never add の"
       ],
       [
         "な-adjective",
         "な-adj + な + せいで",
-        "[不便|ふべん]なせいで、[時間|じかん]がかかります",
+        "[駅|えき]が[遠|とお]くて[不便|ふべん]なせいで、[時間|じかん]がかかります",
         "Use な, never ×だせいで or ×なのせいで"
       ],
       [
@@ -42,7 +42,7 @@
     ],
     "note": "Attach せいで to a plain verb or い-adjective ([遅|おく]れた, [寒|さむ]い), to N + の ([雨|あめ]の), or to な-adj + な ([不便|ふべん]な). Never drop の after a noun (×[雨|あめ]せいで), never insert の after a verb (×[行|い]くのせいで), and never use ×だせいで after a な-adjective. Sentence-final せいだ / せいです states \"it's X's fault.\" せいか softens to a guessed cause and can appear even when the result is not clearly bad."
   },
-  "explanation": "**〜せいで** means \"because of…\" with **blame**: the speaker presents the result as **undesirable** and pins it on the cause. Classic pairs are [雨|あめ]のせいで[試合|しあい]が[中止|ちゅうし]になった, [寝不足|ねぶそく]のせいで[頭|あたま]が[痛|いた]い, and スマホを[見|み]すぎたせいで[目|め]が[疲|つか]れた.\n\nFormation matches おかげで and cause ために. **Nouns** need **の**: [事故|じこ]のせいで. **Verbs and い-adjectives** attach in the plain form with no の: [寝坊|ねぼう]したせいで, [寒|さむ]いせいで. **な-adjectives** take **な**: [不便|ふべん]なせいで. At sentence end, **せいだ / せいです** assigns blame: [遅刻|ちこく]したのは[電車|でんしゃ]が[遅|おく]れたせいです. **〜せいか** means \"maybe because…\" and marks an uncertain cause.\n\nDo not use せいで for a happy outcome you are thanking — that is **おかげで**. For a **neutral formal notice** (weather, accidents, service updates), prefer cause **ために**: [大雪|おおゆき]のため、[休校|きゅうこう]になった. Choosing the wrong polarity (おかげで vs せいで) changes the attitude; compare them in the contrast lesson.",
+  "explanation": "**〜せいで** means \"because of…\" with **blame**: the speaker presents the result as **undesirable** and pins it on the cause. Classic pairs are [雨|あめ]のせいで[試合|しあい]が[中止|ちゅうし]になった, [寝不足|ねぶそく]のせいで[頭|あたま]が[痛|いた]い, and スマホを[見|み]すぎたせいで[目|め]が[疲|つか]れた.\n\nFormation matches おかげで and cause ために. **Nouns** need **の**: [事故|じこ]のせいで. **Verbs and い-adjectives** attach in the plain form with no の: [寝坊|ねぼう]したせいで, [寒|さむ]かったせいで. **な-adjectives** take **な**: [駅|えき]が[遠|とお]くて[不便|ふべん]なせいで. At sentence end, **せいだ / せいです** assigns blame: [遅刻|ちこく]したのは[電車|でんしゃ]が[遅|おく]れたせいです. **〜せいか** means \"maybe because…\" and marks an uncertain cause.\n\nDo not use せいで for a happy outcome you are thanking — that is **おかげで**. For a **neutral formal notice** (weather, accidents, service updates), prefer cause **ために** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ため②; DBJG ために(2)): [大雪|おおゆき]のため、[休校|きゅうこう]になった. Choosing the wrong polarity (おかげで vs せいで) changes the attitude; compare them in the contrast lesson.",
   "senses": [
     {
       "label": "Noun + の + せいで (blame on a thing/event)",
@@ -59,8 +59,8 @@
     {
       "label": "Adjective + せいで",
       "body": "い-adjectives attach directly; な-adjectives take な.",
-      "example_ruby": "[不便|ふべん]なせいで、[毎日|まいにち][時間|じかん]がかかります。",
-      "example_en": "Because it's inconvenient, it takes time every day."
+      "example_ruby": "[駅|えき]が[遠|とお]くて[不便|ふべん]なせいで、[毎日|まいにち][時間|じかん]がかかります。",
+      "example_en": "Because the station is far and inconvenient, it takes time every day."
     },
     {
       "label": "せいだ / せいです and せいか",
@@ -82,8 +82,8 @@
       "why": "Verbs attach directly to せいで with no の. ×行くのせいで wrongly inserts の after a verb."
     },
     {
-      "wrong_ruby": "[不便|ふべん]だせいで、[時間|じかん]がかかります。",
-      "right_ruby": "[不便|ふべん]なせいで、[時間|じかん]がかかります。",
+      "wrong_ruby": "[駅|えき]が[遠|とお]くて[不便|ふべん]だせいで、[時間|じかん]がかかります。",
+      "right_ruby": "[駅|えき]が[遠|とお]くて[不便|ふべん]なせいで、[時間|じかん]がかかります。",
       "why": "な-adjectives take な before せいで, never だ. Use 不便なせいで."
     },
     {
@@ -92,9 +92,9 @@
       "why": "Use な + せいで, not ×なのせいで. Say 静かなせいで."
     },
     {
-      "wrong_ruby": "[寒|さむ]いのせいで、[風邪|かぜ]をひきました。",
-      "right_ruby": "[寒|さむ]いせいで、[風邪|かぜ]をひきました。",
-      "why": "い-adjectives attach directly: 寒いせいで. Do not insert の."
+      "wrong_ruby": "[寒|さむ]かったのせいで、[風邪|かぜ]をひきました。",
+      "right_ruby": "[寒|さむ]かったせいで、[風邪|かぜ]をひきました。",
+      "why": "い-adjectives attach directly: 寒かったせいで. Do not insert の."
     }
   ],
   "contrasts": [
@@ -166,13 +166,13 @@
       "note": "past verb · regret"
     },
     {
-      "ruby": "[寒|さむ]いせいで、[風邪|かぜ]をひいてしまいました。",
+      "ruby": "[寒|さむ]かったせいで、[風邪|かぜ]をひいてしまいました。",
       "english": "Because it was cold, I ended up catching a cold.",
-      "note": "い-adjective"
+      "note": "い-adjective past"
     },
     {
-      "ruby": "[不便|ふべん]なせいで、[毎日|まいにち][通学|つうがく]に[時間|じかん]がかかります。",
-      "english": "Because it's inconvenient, commuting takes time every day.",
+      "ruby": "[駅|えき]が[遠|とお]くて[不便|ふべん]なせいで、[毎日|まいにち][通学|つうがく]に[時間|じかん]がかかります。",
+      "english": "Because the station is far and inconvenient, commuting takes time every day.",
       "note": "な-adjective + な"
     },
     {
@@ -217,25 +217,25 @@
     {
       "prompt": "[雨|あめ]（　）、[試合|しあい]が[中止|ちゅうし]になりました。 (because of · blame)",
       "options": [
-        "せいで",
         "のせいで",
+        "せいで",
         "のおかげで"
       ],
-      "answer_idx": 1,
+      "answer_idx": 0,
       "why": "Nouns need の before せいで: 雨のせいで. ×雨せいで is missing の, and おかげで does not fit a canceled match."
     },
     {
       "prompt": "よく[寝|ね]られなかった（　）、[頭|あたま]が[痛|いた]いです。 (because of · blame)",
       "options": [
-        "せいで",
         "のせいで",
-        "おかげで"
+        "おかげで",
+        "せいで"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "Plain verbs attach directly to せいで. Do not insert の, and おかげで does not fit a headache."
     },
     {
-      "prompt": "[不便|ふべん]（　）、[通学|つうがく]に[時間|じかん]がかかります。 (because of · blame)",
+      "prompt": "[駅|えき]が[遠|とお]くて[不便|ふべん]（　）、[通学|つうがく]に[時間|じかん]がかかります。 (because of · blame)",
       "options": [
         "だせいで",
         "なせいで",
@@ -247,11 +247,11 @@
     {
       "prompt": "[遅刻|ちこく]したのは、[電車|でんしゃ]が[遅|おく]れた（　）。 (it's because of · blame)",
       "options": [
-        "おかげです",
         "せいです",
+        "おかげです",
         "ためです"
       ],
-      "answer_idx": 1,
+      "answer_idx": 0,
       "why": "Sentence-final blame uses せいです. おかげです would thank, and bare ためです does not mark blame."
     },
     {

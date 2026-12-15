@@ -530,6 +530,14 @@ fn is_cause_structural_error(
     if is_known_cause_formation_wrong(s) {
         return true;
     }
+    // たまに is a different real word ("occasionally"), not a misspelling of ため(に).
+    if matches!(s, "たまに" | "偶に")
+        && targets
+            .iter()
+            .any(|t| t.contains("ため") || t.contains("為"))
+    {
+        return true;
+    }
 
     // Doubled の: jp_before ends with の and blank starts with の〜
     if before.ends_with('の')
@@ -1630,6 +1638,56 @@ mod tests {
             ),
             GradeOutcome::Correct { .. }
         ));
+        // お蔭で folds like お陰で
+        for input in ["お蔭で", "🌸お蔭で", "😀お蔭で"] {
+            assert!(
+                matches!(
+                    grade_answer(
+                        input,
+                        "おかげで",
+                        &["お陰で".into(), "お蔭で".into()],
+                        "thanks to (grateful)",
+                        "okage-de",
+                        "、合格できました。",
+                        "[先生|せんせい]の"
+                    ),
+                    GradeOutcome::Correct { .. }
+                ),
+                "{input}"
+            );
+        }
+    }
+
+    #[test]
+    fn unit19_tamani_hard_incorrect_on_cause_tame_cards() {
+        for input in ["たまに", "🌸たまに", "😀たまに"] {
+            assert!(
+                is_unit19_structural_error(
+                    &n(input),
+                    &[n("ために"), n("ため")],
+                    "",
+                    "tame-ni-cause",
+                    "、休校になった。",
+                    "[大雪|おおゆき]の"
+                ),
+                "{input}"
+            );
+            assert!(
+                matches!(
+                    grade_answer(
+                        input,
+                        "ために",
+                        &["ため".into()],
+                        "due to (formal notice)",
+                        "tame-ni-cause",
+                        "、休校になった。",
+                        "[大雪|おおゆき]の"
+                    ),
+                    GradeOutcome::Incorrect
+                ),
+                "{input}"
+            );
+        }
     }
 
     #[test]
