@@ -1,6 +1,6 @@
 {
   "meaning": "〜ために · due to; because of (neutral formal cause)",
-  "gist": "Past verb / state + ために, or N + の + ために, states a **neutral formal cause**: [事故|じこ]のために[電車|でんしゃ]が[遅|おく]れています / [大雪|おおゆき]のため、[休校|きゅうこう]になった (日本語文型辞典 ため②; DBJG ために(2)). This is a separate Unit 19 sense from purpose ために (Unit 17). Purpose pairs with dictionary-form goals and a deliberate action; cause often pairs with past events, weather, or accidents. Cause ために cannot be followed by a request, command, invitation, or 〜ましょう, though formal notices may announce a decision: [台風|たいふう]のため、[本日|ほんじつ]は[休業|きゅうぎょう]いたします。",
+  "gist": "Past verb / state + ために, or N + の + ために, states a **neutral formal cause**: [事故|じこ]のために[電車|でんしゃ]が[遅|おく]れています / [大雪|おおゆき]のため、[休校|きゅうこう]になった ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ため②; DBJG ために(2)). This is a separate Unit 19 sense from purpose ために (Unit 17). Purpose pairs with dictionary-form goals and a deliberate action; cause often pairs with past events, weather, or accidents. Cause ために cannot be followed by a request, command, invitation, or 〜ましょう, though formal notices may announce a decision: [台風|たいふう]のため、[本日|ほんじつ]は[休業|きゅうぎょう]いたします。",
   "formation": {
     "columns": [
       "Host",
@@ -18,7 +18,7 @@
       [
         "Verb (cause)",
         "V[普通形|ふつうけい] (often past) + ために",
-        "[雪|ゆき]が[降|ふ]ったために、[道路|どうろ]が[込|こ]んでいる",
+        "[雪|ゆき]が[降|ふ]ったために、[道路|どうろ]が[混|こ]んでいる",
         "Past / completed events are typical for cause"
       ],
       [
@@ -30,7 +30,7 @@
       [
         "な-adjective",
         "な-adj + な + ために",
-        "[不便|ふべん]なために、[時間|じかん]がかかります",
+        "[駅|えき]が[遠|とお]くて[不便|ふべん]なために、[時間|じかん]がかかります",
         "Use な, never ×だために"
       ],
       [
@@ -42,7 +42,7 @@
     ],
     "note": "Cause ために shares the same connectors as おかげで / せいで: Nの, plain verb / い-adj, な-adj + な. In announcements, に is often dropped ([大雪|おおゆき]のため、…). Never drop の after a noun (×[事故|じこ]ために), and never insert の after a verb (×[降|ふ]ったのために). Written [為|ため]に is the same pattern. If the first clause is a controllable dictionary-form action and the second is what someone does on purpose, you are in purpose ために (Unit 17), not this lesson."
   },
-  "explanation": "**Cause 〜ために** means \"due to / because of\" in a **neutral, often formal** way (日本語文型辞典 ため②; DBJG ために(2)). It is common in announcements, news, and writing: [事故|じこ]のために[電車|でんしゃ]が[遅|おく]れています, [大雪|おおゆき]のため、[休校|きゅうこう]になった, [台風|たいふう]のために[飛行機|ひこうき]が[止|と]まりました.\n\nDistinguish this carefully from **purpose 〜ために** (Unit 17). Purpose uses a **dictionary-form verb** (or Nの for a beneficiary) and a deliberate action: [日本|にほん]へ[行|い]くために[勉強|べんきょう]する, [健康|けんこう]のために[走|はし]る. Cause leans on **past events, weather, accidents, and states**: [雪|ゆき]が[降|ふ]ったために[遅|おく]れた. Noun + の + ため can be ambiguous in isolation ([先生|せんせい]のため could be \"for the teacher\" or \"because of the teacher\"), so use the surrounding result to decide.\n\nCompared with **おかげで** and **せいで**, cause ために carries **no gratitude or blame**. Use おかげで when thanking for a good result, せいで when blaming a bad result, and ために when stating the cause flatly — especially in formal notices. Cause ために cannot be followed by a request, command, invitation, or 〜ましょう; an announced decision in a notice is still natural: [台風|たいふう]のため、[本日|ほんじつ]は[休業|きゅうぎょう]いたします。",
+  "explanation": "**Cause 〜ために** means \"due to / because of\" in a **neutral, often formal** way ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ため②; DBJG ために(2)). It is common in announcements, news, and writing: [事故|じこ]のために[電車|でんしゃ]が[遅|おく]れています, [大雪|おおゆき]のため、[休校|きゅうこう]になった, [台風|たいふう]のために[飛行機|ひこうき]が[止|と]まりました.\n\nDistinguish this carefully from **purpose 〜ために** (Unit 17). Purpose uses a **dictionary-form verb** (or Nの for a beneficiary) and a deliberate action: [日本|にほん]へ[行|い]くために[勉強|べんきょう]する, [健康|けんこう]のために[走|はし]る. Cause leans on **past events, weather, accidents, and states**: [雪|ゆき]が[降|ふ]ったために[遅|おく]れた. Noun + の + ため can be ambiguous in isolation ([先生|せんせい]のため could be \"for the teacher\" or \"because of the teacher\"), so use the surrounding result to decide.\n\nCompared with **おかげで** and **せいで**, cause ために carries **no gratitude or blame**. Use おかげで when thanking for a good result, せいで when blaming a bad result, and ために when stating the cause flatly — especially in formal notices. Cause ために cannot be followed by a request, command, invitation, or 〜ましょう; an announced decision in a notice is still natural: [台風|たいふう]のため、[本日|ほんじつ]は[休業|きゅうぎょう]いたします。",
   "senses": [
     {
       "label": "Noun + の + ために / ため (formal cause)",
@@ -77,13 +77,13 @@
       "why": "Nouns always need の before ために: 事故のために. ×事故ために is missing の."
     },
     {
-      "wrong_ruby": "[雪|ゆき]が[降|ふ]ったのために、[道路|どうろ]が[込|こ]んでいます。",
-      "right_ruby": "[雪|ゆき]が[降|ふ]ったために、[道路|どうろ]が[込|こ]んでいます。",
+      "wrong_ruby": "[雪|ゆき]が[降|ふ]ったのために、[道路|どうろ]が[混|こ]んでいます。",
+      "right_ruby": "[雪|ゆき]が[降|ふ]ったために、[道路|どうろ]が[混|こ]んでいます。",
       "why": "Verbs attach directly to ために. Do not insert の after a verb (×降ったのために)."
     },
     {
-      "wrong_ruby": "[不便|ふべん]だために、[時間|じかん]がかかります。",
-      "right_ruby": "[不便|ふべん]なために、[時間|じかん]がかかります。",
+      "wrong_ruby": "[駅|えき]が[遠|とお]くて[不便|ふべん]だために、[時間|じかん]がかかります。",
+      "right_ruby": "[駅|えき]が[遠|とお]くて[不便|ふべん]なために、[時間|じかん]がかかります。",
       "why": "な-adjectives take な before ために, never だ. Use 不便なために."
     },
     {
@@ -129,7 +129,7 @@
       "other_slug": "contrast-okage-sei",
       "label": "Full comparison: おかげで / せいで / ために",
       "summary": "Choose by attitude: gratitude, blame, or neutral formal cause.",
-      "ex_a_ruby": "[事故|じこ]のために、[道路|どうろ]が[込|こ]んでいます。",
+      "ex_a_ruby": "[事故|じこ]のために、[道路|どうろ]が[混|こ]んでいます。",
       "ex_a_en": "Due to an accident, the roads are congested.",
       "ex_b_ruby": "[早|はや]く[出|で]たおかげで、[間|ま]に[合|あ]いました。",
       "ex_b_en": "Thanks to leaving early, I made it in time."
@@ -176,9 +176,9 @@
       "note": "noun + の · public notice"
     },
     {
-      "ruby": "[日本|にほん]へ[行|い]くために、お[金|かね]を[貯|た]めています。",
-      "english": "I am saving money in order to go to Japan.",
-      "note": "purpose reminder · Unit 17"
+      "ruby": "[駅|えき]が[遠|とお]くて[不便|ふべん]なために、[毎朝|まいあさ][時間|じかん]がかかります。",
+      "english": "Because the station is far and inconvenient, it takes time every morning.",
+      "note": "な-adjective + な · cause"
     },
     {
       "ruby": "[病気|びょうき]のため、[今日|きょう]の[会議|かいぎ]は[中止|ちゅうし]です。",
@@ -240,7 +240,7 @@
       "why": "Dictionary-form volitional 行く + deliberate saving is purpose ために, not blame せいで or gratitude おかげで."
     },
     {
-      "prompt": "[雪|ゆき]が[降|ふ]った（　）、[道路|どうろ]が[込|こ]んでいます。 (due to · formal/neutral cause)",
+      "prompt": "[雪|ゆき]が[降|ふ]った（　）、[道路|どうろ]が[混|こ]んでいます。 (due to · formal/neutral cause)",
       "options": [
         "のために",
         "ために",

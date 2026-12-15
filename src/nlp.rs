@@ -1530,6 +1530,8 @@ pub(crate) fn normalize_grammar_form(s: &str) -> String {
         ("にたえない", "に堪えない"),
         ("にたえる", "に堪える"),
         ("お陰で", "おかげで"),
+        ("お蔭で", "おかげで"),
+        ("お蔭様で", "おかげさまで"),
         ("代わりに", "かわりに"),
         ("内に", "うちに"),
         ("方がいいです", "ほうがいい"),
@@ -9580,6 +9582,13 @@ const UNIT19_EVENT_CAUSE_NOUNS: &[&str] = &[
     "つなみ",
     "噴火",
     "ふんか",
+    // Event / state nouns (review leftovers): cause ため, not purpose.
+    "残業",
+    "ざんぎょう",
+    "用事",
+    "ようじ",
+    "満席",
+    "まんせき",
 ];
 
 fn unit19_is_event_cause_noun_stem(stem: &str) -> bool {
@@ -9638,18 +9647,22 @@ fn unit19_is_quoted_mention(plain_text: &str, start_byte: usize, phrase_bytes: u
 }
 
 fn unit19_okage_tail_len(after: &str) -> Option<usize> {
-    // おかげ(で|だ|です|さま?) — おかげさまで is lexicalized gratitude (tagged).
-    if after.starts_with("さまで") {
-        return Some("さまで".len());
+    // おかげ(で|だ|です|さま?/様?) — おかげさまで / おかげ様で are lexicalized gratitude.
+    for sama in ["さまで", "様で"] {
+        if after.starts_with(sama) {
+            return Some(sama.len());
+        }
     }
-    if let Some(rem) = after.strip_prefix("さま")
-        && (rem.is_empty()
-            || rem.starts_with(|c: char| {
-                is_jp_punctuation(c) || matches!(c, 'よ' | 'ね' | 'な' | 'と' | 'っ')
-            })
-            || rem.starts_with("って"))
-    {
-        return Some("さま".len());
+    for sama in ["さま", "様"] {
+        if let Some(rem) = after.strip_prefix(sama)
+            && (rem.is_empty()
+                || rem.starts_with(|c: char| {
+                    is_jp_punctuation(c) || matches!(c, 'よ' | 'ね' | 'な' | 'と' | 'っ')
+                })
+                || rem.starts_with("って"))
+        {
+            return Some(sama.len());
+        }
     }
     if after.starts_with("です") {
         return Some("です".len());
@@ -9762,12 +9775,22 @@ fn unit19_sei_tail_len(after: &str) -> Option<usize> {
         }) {
             return None;
         }
-        // Everyday short せいかも / せいかもね / せいかもよ (≠ せいかもでた = 成果も).
+        // Everyday short せいかも / せいかもね。 / せいかもよ。
+        // Count よ/ね only when text ends or punctuation follows (私のせいかもよ。).
+        // Reject せいかもよかった (成果も + よかった) and せいかもでた.
         if let Some(after_mo) = rem.strip_prefix('も') {
-            if after_mo.is_empty()
-                || after_mo.starts_with(|c: char| is_jp_punctuation(c) || matches!(c, 'ね' | 'よ'))
-            {
+            if after_mo.is_empty() || after_mo.starts_with(|c: char| is_jp_punctuation(c)) {
                 return Some('か'.len_utf8());
+            }
+            for particle in ['よ', 'ね'] {
+                if let Some(rest) = after_mo.strip_prefix(particle)
+                    && (rest.is_empty()
+                        || rest.starts_with(|c: char| is_jp_punctuation(c))
+                        // Quotative 〜よって / 〜ねって still ends the short form.
+                        || rest.starts_with("って"))
+                {
+                    return Some('か'.len_utf8());
+                }
             }
             return None;
         }
@@ -9824,13 +9847,20 @@ fn unit19_okage_sei_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at_byte:
             return false;
         }
         if prev.surface == "の" {
-            if tok_idx >= 2
-                && matches!(
-                    tokens[tok_idx - 2].pos.as_str(),
+            if tok_idx >= 2 {
+                let host = &tokens[tok_idx - 2];
+                // ×練習したのおかげで / ×行くのせいで — no の after verb/adj hosts.
+                // Token POS alone is enough: kana nouns (ぼく/べんきょう/りょこう) stay
+                // noun even when shattered; do not reject by surface ending.
+                if matches!(host.pos.as_str(), "verb" | "i-adj" | "auxiliary") {
+                    return false;
+                }
+                if matches!(
+                    host.pos.as_str(),
                     "noun" | "pronoun" | "number" | "suffix" | "na-adj"
-                )
-            {
-                return true;
+                ) {
+                    return true;
+                }
             }
             return hazu_shattered_host_ok(before);
         }
@@ -9951,9 +9981,10 @@ fn unit19_sei_lookalike_before(before: &str) -> bool {
     true
 }
 
-/// Host-anchored 〜おかげで / おかげだ / おかげです / おかげさま(で).
-/// Decision: lexicalized おかげさまで is tagged (gratitude). Kanji お陰 is accepted.
-/// Rejects metalinguistic 「おかげで」… quotes. Bare greeting without さま is not tagged.
+/// Host-anchored 〜おかげで / おかげだ / おかげです / おかげさま(で) / おかげ様で.
+/// Decision: lexicalized おかげさまで / お陰様で / お蔭様で are tagged (gratitude).
+/// Kanji お陰 / お蔭 are accepted.
+/// Sentence-initial おかげで、 (comma) is tagged. Rejects metalinguistic 「おかげで」… quotes.
 fn match_okage_de(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
@@ -9961,6 +9992,8 @@ fn match_okage_de(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
             ("おかげ".len(), a)
         } else if let Some(a) = rest.strip_prefix("お陰") {
             ("お陰".len(), a)
+        } else if let Some(a) = rest.strip_prefix("お蔭") {
+            ("お蔭".len(), a)
         } else {
             continue;
         };
@@ -9971,8 +10004,25 @@ fn match_okage_de(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
         if unit19_is_quoted_mention(plain_text, i, phrase_bytes) {
             continue;
         }
-        let is_sama = after.starts_with("さま");
-        if is_sama || unit19_okage_sei_host_ok(tokens, plain_text, i) {
+        let is_sama = after.starts_with("さま") || after.starts_with('様');
+        // Optional: sentence-initial おかげで、 (comma-continued clause), not bare おかげで。
+        // Allow decorative 🌸/😀 prefixes before the stem.
+        let before_stem = &plain_text[..i];
+        let sentence_initial = before_stem.is_empty()
+            || before_stem.chars().all(|c| {
+                c.is_whitespace()
+                    || matches!(c, '。' | '！' | '？' | '!' | '?' | '\n')
+                    || (!is_kana(c) && !is_kanji(c) && !is_jp_punctuation(c))
+            })
+            || before_stem
+                .chars()
+                .rev()
+                .find(|c| !c.is_whitespace())
+                .is_none_or(|c| matches!(c, '。' | '！' | '？' | '!' | '?' | '\n'));
+        let after_phrase = &plain_text[i + phrase_bytes..];
+        let initial_okage_de =
+            sentence_initial && after.starts_with('で') && after_phrase.starts_with('、');
+        if is_sama || initial_okage_de || unit19_okage_sei_host_ok(tokens, plain_text, i) {
             return Some("〈okage-de〉".into());
         }
     }
@@ -13737,12 +13787,15 @@ fn match_meireikei(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<String
             return Some("〈meireikei〉".into());
         }
     }
-    // Irregulars
+    // Irregulars — scan every occurrence so a concessive にしろ pair does not
+    // hide a later real command (雨にしろ雪にしろ、静かにしろ。).
     for imp in ["しろ", "せよ", "来い", "こい", "くれ"] {
-        if let Some(at) = find_substring(plain_text, imp)
-            && meireikei_boundary_ok(plain_text, at, imp, MeireiKind::Irregular)
-        {
-            return Some("〈meireikei〉".into());
+        for (at, _) in plain_text.char_indices() {
+            if plain_text[at..].starts_with(imp)
+                && meireikei_boundary_ok(plain_text, at, imp, MeireiKind::Irregular)
+            {
+                return Some("〈meireikei〉".into());
+            }
         }
     }
     // Pattern: (i/e-row kana | 見/寝/出/着) + ろ
@@ -13811,9 +13864,81 @@ fn concessive_pair_between_ok(between: &str) -> bool {
         .any(|c| matches!(c, '。' | '！' | '!' | '？' | '?' | '」' | '』' | '\n'))
 }
 
+/// Host X immediately before に in `Xにしろ` / `Xにせよ` (after prior marker / punctuation).
+fn concessive_host_before_ni(before_ni: &str) -> &str {
+    let mut start = 0;
+    for marker in ["にしろ", "にせよ"] {
+        if let Some(i) = before_ni.rfind(marker) {
+            start = start.max(i + marker.len());
+        }
+    }
+    for (i, c) in before_ni.char_indices() {
+        if matches!(c, '。' | '！' | '!' | '？' | '?' | '」' | '』' | '\n') {
+            start = start.max(i + c.len_utf8());
+        }
+    }
+    before_ni[start..]
+        .trim_start_matches(|c: char| matches!(c, '、' | ',' | ' ' | '\t') || c.is_whitespace())
+}
+
+/// True when host looks like a plain verb / い-adj before にしろ (never a command).
+fn concessive_host_ends_like_verb_or_iadj(host: &str) -> bool {
+    host.chars().next_back().is_some_and(|c| {
+        matches!(
+            c,
+            'る' | 'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'た' | 'だ' | 'い'
+        )
+    })
+}
+
+/// Concessive X must be a bare noun phrase (男 / 雨 / 田中), not an adverbial
+/// predicate host of 〜にする commands (静か / きれい / 窓を静か).
+fn concessive_host_is_bare_np(before_ni: &str) -> bool {
+    let host = concessive_host_before_ni(before_ni);
+    if host.is_empty() {
+        return false;
+    }
+    let host = host.trim_start_matches(['も', 'は', 'と', 'や']);
+    if host.is_empty() {
+        return false;
+    }
+    // Adverbial な-adj stems: match by *ends with* so 「静か / もう静か / 🌸静か work.
+    const ADV_STEMS: &[&str] = &[
+        "静か",
+        "しずか",
+        "きれい",
+        "キレイ",
+        "綺麗",
+        "きれ",
+        "丁寧",
+        "ていねい",
+        "簡単",
+        "かんたん",
+        "複雑",
+        "ふくざつ",
+        "不便",
+        "ふべん",
+        "便利",
+        "べんり",
+        "立派",
+        "りっぱ",
+        "はっきり",
+        "ちゃんと",
+    ];
+    if ADV_STEMS.iter().any(|s| host.ends_with(s)) || is_na_adjective_dict(host) {
+        return false;
+    }
+    // を/が → command only when host is NOT verb/い-adj (買うにしろ stays concessive).
+    if (host.contains('を') || host.contains('が')) && !concessive_host_ends_like_verb_or_iadj(host)
+    {
+        return false;
+    }
+    host.chars().any(|c| is_kanji(c) || is_kana(c))
+}
+
 /// Concessive pair `〜にしろ〜にしろ` / `〜にせよ〜にせよ` (either half).
-/// Optional `、` and light material between markers; keeps real imperatives like
-/// `部屋をきれいにしろ！` / `静かにしろ、と言った` / `早くしろ。`.
+/// Only when each X is a bare noun phrase paired with an adjacent Yにしろ / Yにせよ.
+/// Keeps real imperatives: `静かにしろ。` / `きれいにしろ！` / `窓を静かにしろ、…`.
 fn is_concessive_ni_shiro_or_seyo_pair(plain_text: &str, at: usize, form: &str) -> bool {
     let marker = match form {
         "しろ" => "にしろ",
@@ -13825,17 +13950,31 @@ fn is_concessive_ni_shiro_or_seyo_pair(plain_text: &str, at: usize, form: &str) 
     }
     let marker_at = at - 'に'.len_utf8();
     let before = &plain_text[..marker_at];
+    if !concessive_host_is_bare_np(before) {
+        return false;
+    }
     if let Some(idx) = before.rfind(marker) {
         let between = &before[idx + marker.len()..];
-        if concessive_pair_between_ok(between) {
+        let partner_before_ni = &before[..idx];
+        if concessive_pair_between_ok(between) && concessive_host_is_bare_np(partner_before_ni) {
             return true;
         }
     }
     let after_form = &plain_text[at + form.len()..];
     if let Some(rel) = after_form.find(marker) {
         let between = &after_form[..rel];
+        // Partner marker starts at after_form[rel]; its に is at rel, host is `between`
+        // after stripping a leading 、 (partner host sits between the two markers).
         if concessive_pair_between_ok(between) {
-            return true;
+            // Build a synthetic "before_ni" for the partner: material before partner に
+            // is `between` with optional trailing host only — partner_before_ni for
+            // host extraction is empty-prefix + between without the final host's...
+            // Partner's before_ni relative to full text:
+            let partner_ni_at = at + form.len() + rel;
+            let partner_before = &plain_text[..partner_ni_at];
+            if concessive_host_is_bare_np(partner_before) {
+                return true;
+            }
         }
     }
     false
@@ -14464,6 +14603,10 @@ const GO_SINO_NOUNS: &[&str] = &[
     "しつもん",
     "安心",
     "あんしん",
+    "理解",
+    "りかい",
+    "了承",
+    "りょうしょう",
 ];
 
 /// Honorific special-verb family: generate conjugations from stems.
@@ -14954,6 +15097,8 @@ const O_GO_NARU_TAILS: &[&str] = &[
     "になる",
     "くださいませ",
     "ください",
+    "下さいませ",
+    "下さい",
 ];
 
 const O_GO_SURU_TAILS: &[&str] = &[
@@ -31732,6 +31877,20 @@ mod tests {
             "😀静かにしろ。",
             "🌸静かにしろ、と言った。",
             "😀きれいにしろ！",
+            // PR #43 leftovers: real commands after / beside concessive pairs
+            "雨にしろ雪にしろ、静かにしろ。",
+            "静かにしろ、これをきれいにしろ！",
+            "窓を静かにしろ、部屋もきれいにしろ。",
+            "🌸雨にしろ雪にしろ、静かにしろ。",
+            "😀静かにしろ、これをきれいにしろ！",
+            "🌸窓を静かにしろ、部屋もきれいにしろ。",
+            // Review 4922013753: command pairs after 「 / もう / emoji
+            "「静かにしろ、早くきれいにしろ！」と先生が言った。",
+            "もう静かにしろ、早くきれいにしろ！",
+            "🌸静かにしろ、早くきれいにしろ！",
+            "😀静かにしろ、早くきれいにしろ！",
+            "🌸もう静かにしろ、早くきれいにしろ！",
+            "😀「静かにしろ、早くきれいにしろ！」と先生が言った。",
             // r4917770715 quotative dict+な (verb host only)
             "行くなって言われた。",
             "行くなと言われた。",
@@ -31893,6 +32052,15 @@ mod tests {
             "😀男にせよ女にせよ、同じだ。",
             "🌸男にせよ、女にせよ、同じだ。",
             "😀田中にしろ鈴木にしろ、来ない。",
+            // Review 4922013753: verb/い-adj concessives with を/が must not tag meireikei
+            "車を買うにしろ、借りるにしろ、お金がいる。",
+            "雨が降るにしろ、降らないにしろ、行きます。",
+            "仕事を続けるにせよ、やめるにせよ、決めた。",
+            "🌸車を買うにしろ、借りるにしろ、お金がいる。",
+            "😀雨が降るにしろ、降らないにしろ、行きます。",
+            "🌸仕事を続けるにせよ、やめるにせよ、決めた。",
+            "行くにしろ、行かないにしろ、連絡する。",
+            "🌸行くにしろ、行かないにしろ、連絡する。",
             // r4917770715 寒くなって / になって (not verb dict+な)
             "寒くなって、風邪をひいた。",
             "足が痛くなって、病院に行きました。",
@@ -32133,6 +32301,10 @@ mod tests {
             "ご安心ください。",
             "ご確認ください。",
             "ご連絡ください。",
+            "ご理解ください。",
+            "ご了承ください。",
+            "ご確認下さい。",
+            "お待ち下さい。",
         ];
         for text in son_hits {
             for v in variants(text) {
@@ -32393,7 +32565,13 @@ mod tests {
             "丁寧に教えてくれたおかげで理解できた。",
             "おかげさまで元気です。",
             "おかげさま。",
+            "おかげ様で元気です。",
+            "お陰様で助かりました。",
+            // Review 4922013762: お蔭 / お蔭様 (grading-accepted kanji)
+            "先生のお蔭で合格した。",
+            "お蔭様で元気です。",
             "先生のおかげで、",
+            "おかげで、助かりました。",
             "先生のおかげだと聞いた。",
             "先生のおかげでって言われた。",
             "便利なおかげで助かった。",
@@ -32418,6 +32596,7 @@ mod tests {
             "おかげです。",
             "ますおかげで。",
             "食べておかげで。",
+            "練習したのおかげで、上手になった。",
         ];
         for text in okage_misses {
             for v in variants(text) {
@@ -32510,6 +32689,9 @@ mod tests {
             "故障のために動かない。",
             "遅延のために会議に遅れた。",
             "行けなかったため、残念だった。",
+            "残業のため、今日は早く帰れない。",
+            "用事のために会社を出た。",
+            "満席のため、次の便になりました。",
         ];
         for text in cause_hits {
             for v in variants(text) {
@@ -32703,6 +32885,8 @@ mod tests {
             "わたしのせいかくはあかるい。",
             "けんきゅうのせいかがでた。",
             "けんきゅうのせいかもでた。",
+            "テストのせいかもよかった。",
+            "行くのせいで疲れた。",
         ];
         for text in seika_misses {
             for v in variants(text) {
@@ -32718,12 +32902,38 @@ mod tests {
             "私のせいかも。",
             "私のせいかもね。",
             "私のせいかもよ。",
+            // Teacher P3: quotative って after よ/ね still ends short せいかもよ
+            "彼のせいかもよって言われた。",
+            "私のせいかもねって言った。",
         ];
         for text in seika_hits {
             for v in variants(text) {
                 hit("sei-de", &v);
                 gate_hit("〈sei-de〉", &v);
             }
+        }
+
+        // Review 4922013744: kana nouns before のおかげで / のせいで (no ends_with verb drop)
+        let kana_noun_okage_sei = [
+            "ぼくのせいで、負けた。",
+            "べんきょうのおかげで、ごうかくした。",
+            "りょこうのせいで、つかれた。",
+        ];
+        for text in kana_noun_okage_sei {
+            for v in variants(text) {
+                if text.contains("おかげ") {
+                    hit("okage-de", &v);
+                    gate_hit("〈okage-de〉", &v);
+                } else {
+                    hit("sei-de", &v);
+                    gate_hit("〈sei-de〉", &v);
+                }
+            }
+        }
+        // せいかもよかった false-hit fix still holds (成果も + よかった)
+        for v in variants("テストのせいかもよかった。") {
+            miss("sei-de", &v);
+            gate_miss("〈sei-de〉", &v);
         }
     }
 }
