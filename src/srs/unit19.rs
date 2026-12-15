@@ -1158,7 +1158,12 @@ fn try_wake_register_near_miss(
     // わけがないです: register near-miss keyed off the card's own primary answer.
     // Polite cards (わけがありません) must name that form — not "try the plain form".
     // Plain cards: say it's the polite form of わけがない.
-    if s == "わけがないです" && after_is_sentence_end(after) {
+    // Allow よ after the blank (わけがないですよ is natural; e.g. 嘘をつく＿よ).
+    let desu_ok_after = after_is_sentence_end(after)
+        || after
+            .trim_start_matches(char::is_whitespace)
+            .starts_with('よ');
+    if s == "わけがないです" && desu_ok_after {
         let primary = targets.first().map(String::as_str).unwrap_or("");
         if primary == "わけがありません" || primary.ends_with("わけがありません") {
             return Some((
@@ -2360,6 +2365,35 @@ mod tests {
                 other => panic!(
                     "expected AlmostRight[register] for {input} on polite card, got {other:?}"
                 ),
+            }
+        }
+        // 彼が嘘をつく＿よ: わけがないですよ is natural → same plain-card register hint.
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}わけがないです");
+            match grade_answer(
+                &input,
+                "わけがない",
+                &[
+                    "わけない".into(),
+                    "訳がない".into(),
+                    "訳ない".into(),
+                    "わけがありません".into(),
+                ],
+                "there's no way… • he would lie",
+                "wake-ga-nai",
+                "よ。",
+                "[彼|かれ]が[嘘|うそ]をつく",
+            ) {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(category, "register", "{input}");
+                    assert!(
+                        hint.contains("polite form of わけがない"),
+                        "よ-after plain card must use polite-form hint: {hint}"
+                    );
+                }
+                other => {
+                    panic!("expected AlmostRight[register] for {input} before よ。, got {other:?}")
+                }
             }
         }
     }

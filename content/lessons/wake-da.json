@@ -203,11 +203,11 @@
     {
       "prompt": "[制服|せいふく]を[着|き]ているから、[彼|かれ]は[学生|がくせい]な（　）。 (so that means · noun + な)",
       "options": [
-        "わけだ",
         "のわけだ",
+        "わけだ",
         "だわけだ"
       ],
-      "answer_idx": 0,
+      "answer_idx": 1,
       "why": "With the premise stated (制服を着ているから) and な already attached, the conclusion is わけだ. ×なのわけだ stacks linkers, and ×なだわけだ is wrong."
     },
     {
