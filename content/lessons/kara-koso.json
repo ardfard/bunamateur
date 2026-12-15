@@ -1,0 +1,263 @@
+{
+  "meaning": "〜からこそ · precisely because…; exactly because… (emphatic reason)",
+  "gist": "Plain verb / い-adj + からこそ, N + だ + からこそ, or な-adj + だ + からこそ marks an **emphatic reason** — \"precisely because…\": [失敗|しっぱい]したからこそ、[成長|せいちょう]できた / [若|わか]いからこそ、いろいろ[挑戦|ちょうせん]してください. Sentence-initial **だからこそ** is the same pattern after だ. Like plain から, and unlike おかげで / せいで, it can be followed by a request or advice.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb (plain)",
+        "V[普通形|ふつうけい] + からこそ",
+        "[失敗|しっぱい]したからこそ[学|まな]べた",
+        "Emphatic \"precisely because\"; attach to the plain form"
+      ],
+      [
+        "い-adjective",
+        "い-adj + からこそ",
+        "[若|わか]いからこそ[挑戦|ちょうせん]できる",
+        "Attach directly"
+      ],
+      [
+        "な-adjective",
+        "な-adj + だ + からこそ",
+        "[大切|たいせつ]だからこそ[言|い]います",
+        "Keep だ (never ×[大切|たいせつ]からこそ)"
+      ],
+      [
+        "Noun",
+        "N + だ + からこそ",
+        "[友達|ともだち]だからこそ[正直|しょうじき]に[話|はな]す",
+        "Keep だ (never ×[友達|ともだち]からこそ)"
+      ],
+      [
+        "Sentence-initial",
+        "だからこそ + result / request",
+        "[失敗|しっぱい]もした。だからこそ、[今|いま][頑張|がんば]ろう",
+        "だからこそ after だ is the same emphatic reason"
+      ]
+    ],
+    "note": "Attach からこそ to a plain verb or い-adjective ([失敗|しっぱい]した, [若|わか]い), or to N / な-adj + だ ([友達|ともだち]だ, [大切|たいせつ]だ). Never drop だ after a noun or な-adjective (×[学生|がくせい]からこそ, ×[静|しず]かからこそ). ×のでこそ / ×なのでこそ are not this pattern. A request or advice after からこそ is natural: [若|わか]いからこそ、いろいろ[挑戦|ちょうせん]してください."
+  },
+  "explanation": "**〜からこそ** means **\"precisely because…\"** — the speaker highlights the reason as the exact grounds for the result, advice, or request. Classic lines are [失敗|しっぱい]したからこそ、[成長|せいちょう]できた and [大切|たいせつ]な[人|ひと]だからこそ、[正直|しょうじき]に[言|い]います. **だからこそ** at the start of a sentence continues the same emphatic reason after だ.\n\nFormation differs from わけ-patterns in one key place: **nouns and な-adjectives need だ** before からこそ ([友達|ともだち]だからこそ, [静|しず]かだからこそ), not の or な. Verbs and い-adjectives attach in the plain form.\n\nUnlike grateful おかげで or blaming せいで, **からこそ can lead into requests and advice**: [若|わか]いからこそ、いろいろ[挑戦|ちょうせん]してください. Plain **から** and soft **ので** also give reasons, but without the \"precisely because\" spotlight. Do not invent ×のでこそ.",
+  "senses": [
+    {
+      "label": "Emphatic reason (\"precisely because\")",
+      "body": "Highlights the reason as the exact grounds for the result.",
+      "example_ruby": "[失敗|しっぱい]したからこそ、[次|つぎ]はうまくいった。",
+      "example_en": "Precisely because I failed, things went well the next time."
+    },
+    {
+      "label": "Noun / な-adjective + だ + からこそ",
+      "body": "Nouns and な-adjectives keep だ before からこそ.",
+      "example_ruby": "[友達|ともだち]だからこそ、[正直|しょうじき]に[話|はな]します。",
+      "example_en": "Precisely because we're friends, I'll speak honestly."
+    },
+    {
+      "label": "Can take request / advice",
+      "body": "からこそ may be followed by 〜てください, advice, or a volitional form — this is natural, not a mistake.",
+      "example_ruby": "[若|わか]いからこそ、いろいろ[挑戦|ちょうせん]してください。",
+      "example_en": "Precisely because you're young, please try all sorts of things."
+    },
+    {
+      "label": "だからこそ (sentence-initial)",
+      "body": "Starts from だ + からこそ to push the emphatic reason into the next sentence.",
+      "example_ruby": "[失敗|しっぱい]もした。だからこそ、[今|いま][一生懸命|いっしょうけんめい][勉強|べんきょう]しています。",
+      "example_en": "I've also failed. That's exactly why I'm studying so hard now."
+    }
+  ],
+  "register_context": "からこそ is common in conversation, speeches, and writing when the speaker wants to spotlight a reason. だからこそ often opens a follow-up sentence. Requests and advice after からこそ sound natural. Prefer plain から or soft ので when you do not need the \"precisely because\" emphasis.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[学生|がくせい]からこそ、[今|いま][勉強|べんきょう]したほうがいい。",
+      "right_ruby": "[学生|がくせい]だからこそ、[今|いま][勉強|べんきょう]したほうがいい。",
+      "why": "Nouns need だ before からこそ: 学生だからこそ. ×学生からこそ is missing だ."
+    },
+    {
+      "wrong_ruby": "[静|しず]かからこそ、よく[集中|しゅうちゅう]できる。",
+      "right_ruby": "[静|しず]かだからこそ、よく[集中|しゅうちゅう]できる。",
+      "why": "な-adjectives need だ before からこそ: 静かだからこそ. ×静かからこそ is missing だ."
+    },
+    {
+      "wrong_ruby": "[雨|あめ]が[降|ふ]っているのでこそ、[家|いえ]にいます。",
+      "right_ruby": "[雨|あめ]が[降|ふ]っているからこそ、[家|いえ]にいます。",
+      "why": "Use からこそ for emphatic \"precisely because.\" ×のでこそ is not this pattern."
+    },
+    {
+      "wrong_ruby": "[大切|たいせつ]なのでこそ、[伝|つた]えます。",
+      "right_ruby": "[大切|たいせつ]だからこそ、[伝|つた]えます。",
+      "why": "な-adjectives take だ + からこそ, not ×なのでこそ. Say 大切だからこそ."
+    },
+    {
+      "wrong_ruby": "[失敗|しっぱい]したのからこそ、[成長|せいちょう]できた。",
+      "right_ruby": "[失敗|しっぱい]したからこそ、[成長|せいちょう]できた。",
+      "why": "Verbs attach directly to からこそ. Do not insert の after a verb."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "からこそ vs から (reason)",
+      "summary": "から states a reason. からこそ spotlights that reason as the precise grounds (\"precisely because\"). Both can lead into requests or advice.",
+      "ex_a_ruby": "[若|わか]いからこそ、いろいろ[挑戦|ちょうせん]してください。",
+      "ex_a_en": "Precisely because you're young, please try many things. (emphatic)",
+      "ex_b_ruby": "[時間|じかん]がありませんから、タクシーで[行|い]きましょう。",
+      "ex_b_en": "We don't have time, so let's go by taxi. (plain reason)"
+    },
+    {
+      "other_slug": null,
+      "label": "からこそ vs ので (soft reason)",
+      "summary": "ので softly explains a reason. からこそ emphasizes \"precisely because.\" ×のでこそ is not a substitute for からこそ.",
+      "ex_a_ruby": "[大切|たいせつ]だからこそ、[正直|しょうじき]に[言|い]います。",
+      "ex_a_en": "Precisely because it matters, I'll say it honestly.",
+      "ex_b_ruby": "[頭|あたま]が[痛|いた]いので、[早|はや]く[帰|かえ]ってもいいですか。",
+      "ex_b_en": "I have a headache, so may I go home early? (soft reason)"
+    },
+    {
+      "other_slug": null,
+      "label": "からこそ vs おかげで",
+      "summary": "からこそ emphasizes the reason itself. おかげで credits a good result with gratitude and does not spotlight \"precisely because.\"",
+      "ex_a_ruby": "[失敗|しっぱい]したからこそ、[成長|せいちょう]できた。",
+      "ex_a_en": "Precisely because I failed, I was able to grow.",
+      "ex_b_ruby": "[先生|せんせい]のおかげで、[合格|ごうかく]できました。",
+      "ex_b_en": "Thanks to my teacher, I was able to pass."
+    },
+    {
+      "other_slug": null,
+      "label": "からこそ vs せいで",
+      "summary": "からこそ is emphatic reason (often positive framing). せいで blames a bad result.",
+      "ex_a_ruby": "[厳|きび]しかったからこそ、[実力|じつりょく]が[上|あ]がった。",
+      "ex_a_en": "Precisely because it was strict, my ability improved.",
+      "ex_b_ruby": "[雨|あめ]のせいで、[試合|しあい]が[中止|ちゅうし]になった。",
+      "ex_b_en": "Because of the rain, the match was canceled. (blame)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[失敗|しっぱい]したからこそ、[成長|せいちょう]できました。",
+      "english": "Precisely because I failed, I was able to grow.",
+      "note": "past verb · emphatic reason"
+    },
+    {
+      "ruby": "[若|わか]いからこそ、いろいろ[挑戦|ちょうせん]してください。",
+      "english": "Precisely because you're young, please try all sorts of things.",
+      "note": "い-adj · request after からこそ"
+    },
+    {
+      "ruby": "[友達|ともだち]だからこそ、[正直|しょうじき]に[話|はな]します。",
+      "english": "Precisely because we're friends, I'll speak honestly.",
+      "note": "noun + だ"
+    },
+    {
+      "ruby": "[大切|たいせつ]だからこそ、[今|いま][伝|つた]えたいんです。",
+      "english": "Precisely because it matters, I want to tell you now.",
+      "note": "な-adj + だ"
+    },
+    {
+      "ruby": "[目標|もくひょう]がある。だからこそ、[毎日|まいにち][練習|れんしゅう]を[続|つづ]けています。",
+      "english": "I have a goal. That's exactly why I keep practicing every day.",
+      "note": "sentence-initial だからこそ"
+    },
+    {
+      "ruby": "[忙|いそが]しいからこそ、[時間|じかん]の[使|つか]い[方|かた]を[考|かんが]えます。",
+      "english": "Precisely because I'm busy, I think about how to use my time.",
+      "note": "い-adj"
+    },
+    {
+      "ruby": "[経験|けいけん]が[少|すく]ないからこそ、[質問|しつもん]してください。",
+      "english": "Precisely because you have little experience, please ask questions.",
+      "note": "い-adj · advice / request"
+    },
+    {
+      "ruby": "[学生|がくせい]だからこそ、[今|いま]たくさん[読|よ]んだほうがいい。",
+      "english": "Precisely because you're a student, you should read a lot now.",
+      "note": "noun + だ · advice"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[失敗|しっぱい]して、がっかりしていませんか。",
+      "english": "Aren't you disappointed that you failed?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいえ。[失敗|しっぱい]したからこそ、[何|なに]が[大切|たいせつ]か[分|わ]かりました。",
+      "english": "No. Precisely because I failed, I understood what matters."
+    },
+    {
+      "speaker": "A",
+      "ruby": "その[考|かんが]え[方|かた]、いいですね。",
+      "english": "I like that way of thinking."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[何|なに]が[大切|たいせつ]か[分|わ]かった。だからこそ、[次|つぎ]はもっと[早|はや]く[準備|じゅんび]します。[若|わか]いからこそ、また[挑戦|ちょうせん]します。",
+      "english": "I understood what matters. That's exactly why I'll prepare earlier next time. Precisely because I'm young, I'll try again."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[友達|ともだち]（　）、[正直|しょうじき]に[話|はな]します。 (precisely because · noun)",
+      "options": [
+        "からこそ",
+        "だからこそ",
+        "のからこそ"
+      ],
+      "answer_idx": 1,
+      "why": "Nouns need だ before からこそ: 友達だからこそ. ×友達からこそ is missing だ."
+    },
+    {
+      "prompt": "[若|わか]い（　）、いろいろ[挑戦|ちょうせん]してください。 (precisely because · request OK)",
+      "options": [
+        "のでこそ",
+        "おかげで",
+        "からこそ"
+      ],
+      "answer_idx": 2,
+      "why": "Emphatic reason before a request uses からこそ. ×のでこそ is not this pattern, and おかげで marks grateful credit rather than \"precisely because.\""
+    },
+    {
+      "prompt": "[静|しず]か（　）、よく[集中|しゅうちゅう]できます。 (precisely because · な-adj)",
+      "options": [
+        "だからこそ",
+        "からこそ",
+        "なからこそ"
+      ],
+      "answer_idx": 0,
+      "why": "な-adjectives need だ before からこそ: 静かだからこそ. ×静かからこそ is missing だ."
+    },
+    {
+      "prompt": "[失敗|しっぱい]した（　）、[成長|せいちょう]できました。 (precisely because · verb)",
+      "options": [
+        "のせいで",
+        "からこそ",
+        "のおかげで"
+      ],
+      "answer_idx": 1,
+      "why": "Emphatic \"precisely because\" after a verb is からこそ. せいで blames a bad result, and おかげで marks grateful credit."
+    },
+    {
+      "prompt": "（　）、[今|いま][一生懸命|いっしょうけんめい][準備|じゅんび]しています。 (that's exactly why · sentence start)",
+      "options": [
+        "のでこそ",
+        "おかげで",
+        "だからこそ"
+      ],
+      "answer_idx": 2,
+      "why": "Sentence-initial emphatic reason is だからこそ. ×のでこそ is not this pattern, and おかげで does not mean \"that's exactly why.\""
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "kara-reason"
+    ],
+    "next": [
+      "contrast-okage-sei"
+    ]
+  },
+  "lesson_version": 1
+}

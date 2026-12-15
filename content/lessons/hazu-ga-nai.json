@@ -63,7 +63,7 @@
       "example_en": "Because I practiced every day, there's no way I won't improve."
     }
   ],
-  "register_context": "はずがありません / はずはありません are polite and natural in everyday conversation and careful speech. はずがない / はずはない are plain/casual. In casual chat, speakers sometimes drop particles in emotional reactions, or use a separate related expression, 〜わけがない (\"there's no logical way / makes no sense\"), which you will learn later. Keep polite です/ません consistent when speaking to teachers or coworkers.",
+  "register_context": "はずがありません / はずはありません are polite and natural in everyday conversation and careful speech. はずがない / はずはない are plain/casual. For a more emotional, blunt \"there's no way,\" use 〜わけがない (see that lesson). Keep polite です/ません consistent when speaking to teachers or coworkers.",
   "mistakes": [
     {
       "wrong_ruby": "[彼|かれ]は[学生|がくせい]はずがない。",
@@ -120,13 +120,13 @@
       "ex_b_en": "It wasn't supposed to turn out like this."
     },
     {
-      "other_slug": null,
-      "label": "はずがない vs わけがない (preview)",
-      "summary": "Both mean \"there's no way.\" はずがない denies a reasoned expectation; わけがない (later unit) stresses there is no reason or basis at all.",
+      "other_slug": "wake-ga-nai",
+      "label": "はずがない vs わけがない",
+      "summary": "Both mean \"there's no way.\" はずがない often denies a reasoned expectation; わけがない sounds more emotional and blunt.",
       "ex_a_ruby": "[彼|かれ]が[忘|わす]れるはずがない。",
       "ex_a_en": "There's no way he would forget (given how careful he is).",
       "ex_b_ruby": "そんなことが[本当|ほんとう]のわけがない。",
-      "ex_b_en": "There's no way something like that is true. (preview)"
+      "ex_b_en": "There's no way something like that is true."
     }
   ],
   "examples": [

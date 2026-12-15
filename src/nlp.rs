@@ -513,6 +513,12 @@ pub fn match_pattern_against_analysis(
         return match_contracted_te_iru(cleaned, tokens);
     }
 
+    // Unit 19: からこそ must not tag as kara-reason's 〜から tails (だから / ないから / …).
+    // 〈kara-koso〉 owns 〜からこそ; keep kara-reason from stealing the shared から stem.
+    if matches!(cleaned, "だから" | "ないから" | "ますから" | "ですから") {
+        return match_kara_reason_tail_excluding_koso(cleaned, tokens, plain_text);
+    }
+
     // Progressive ている must not fire inside ていただけ… / ていただい…
     if matches!(
         cleaned,
@@ -839,6 +845,20 @@ pub fn match_pattern_against_analysis(
     }
     if SEI_DE_PATTERNS.contains(&cleaned) {
         return match_sei_de(tokens, plain_text);
+    }
+
+    // Unit 19 part 2: わけ* longest-first, then からこそ (before bare substring fallback).
+    if WAKE_DEWA_NAI_PATTERNS.contains(&cleaned) {
+        return match_wake_dewa_nai(tokens, plain_text);
+    }
+    if WAKE_GA_NAI_PATTERNS.contains(&cleaned) {
+        return match_wake_ga_nai(tokens, plain_text);
+    }
+    if WAKE_DA_PATTERNS.contains(&cleaned) {
+        return match_wake_da(tokens, plain_text);
+    }
+    if KARA_KOSO_PATTERNS.contains(&cleaned) {
+        return match_kara_koso(tokens, plain_text);
     }
 
     // Unit 17 part 2: host-anchored readers.
@@ -2720,6 +2740,18 @@ const SEI_DE_PATTERNS: &[&str] = &["〈sei-de〉"];
 
 /// Seed `match_patterns` for Unit 19 part 1 〜ために cause (formal reason; not purpose).
 const TAME_NI_CAUSE_PATTERNS: &[&str] = &["〈tame-ni-cause〉"];
+
+/// Seed `match_patterns` for Unit 19 part 2 〜わけだ (logical conclusion).
+const WAKE_DA_PATTERNS: &[&str] = &["〈wake-da〉"];
+
+/// Seed `match_patterns` for Unit 19 part 2 〜わけではない (soft/partial negation).
+const WAKE_DEWA_NAI_PATTERNS: &[&str] = &["〈wake-dewa-nai〉"];
+
+/// Seed `match_patterns` for Unit 19 part 2 〜わけがない (strong denial).
+const WAKE_GA_NAI_PATTERNS: &[&str] = &["〈wake-ga-nai〉"];
+
+/// Seed `match_patterns` for Unit 19 part 2 〜からこそ (emphatic reason).
+const KARA_KOSO_PATTERNS: &[&str] = &["〈kara-koso〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -10352,6 +10384,560 @@ fn match_tame_ni_cause(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Str
         }
         if unit19_adj_host_before(tokens, plain_text, i) {
             return Some("〈tame-ni-cause〉".into());
+        }
+    }
+    None
+}
+
+// ---------------------------------------------------------------------------
+// Unit 19 part 2: 〈wake-da〉, 〈wake-dewa-nai〉, 〈wake-ga-nai〉, 〈kara-koso〉
+// ---------------------------------------------------------------------------
+
+/// Longest-match order when scanning わけ/訳 (never double-tag):
+/// 1) skip Unit 23 わけにはいかない / わけにもいかない
+/// 2) わけではない family → 〈wake-dewa-nai〉
+/// 3) わけがない / casual わけない → 〈wake-ga-nai〉
+/// 4) わけだ family → 〈wake-da〉
+///
+/// Decide-and-document:
+/// - だからこそ at sentence start: TAG 〈kara-koso〉
+/// - どういうわけか / わけもなく: REJECT (all wake-* gates)
+/// - 訳 kanji accepted as alt of わけ for the three wake families
+fn unit19_wake_stem_at(rest: &str) -> Option<(&str, usize)> {
+    if let Some(after) = rest.strip_prefix("わけ") {
+        return Some((after, "わけ".len()));
+    }
+    if let Some(after) = rest.strip_prefix('訳') {
+        return Some((after, '訳'.len_utf8()));
+    }
+    None
+}
+
+/// Lexical / Unit-23 traps that must not tag as any wake-* gate.
+fn unit19_wake_lexical_trap(plain_text: &str, wake_byte: usize, stem_len: usize) -> bool {
+    let before = &plain_text[..wake_byte];
+    let after = &plain_text[wake_byte + stem_len..];
+    let stem = &plain_text[wake_byte..wake_byte + stem_len];
+
+    // 言い訳 / bare いいわけ… ; allow clause-linker + いいわけ (ば/て/で/も/と/が/に/、)
+    if before.ends_with("いい") {
+        let head = before.strip_suffix("いい").unwrap_or("");
+        if !head.ends_with(['ば', 'て', 'で', 'も', 'と', 'が', 'に', '、']) {
+            return true;
+        }
+    }
+
+    // 言訳 / 申し訳 / もうしわけ / 内訳 / 翻訳 / 通訳
+    if before.ends_with('言')
+        || before.ends_with("もうし")
+        || before.ends_with("申し")
+        || before.ends_with('内')
+        || before.ends_with('翻')
+        || before.ends_with('通')
+        || before.ends_with('分')
+    {
+        return true;
+    }
+
+    // Translation 訳: 英訳/和訳/対訳/直訳/重訳, Nの訳 (not の+訳がない), 訳を…, 訳す/訳し…
+    if stem == "訳"
+        && (before.ends_with('英')
+            || before.ends_with('和')
+            || before.ends_with('対')
+            || before.ends_with('直')
+            || before.ends_with('重')
+            || (before.ends_with('の') && unit19_wake_ga_nai_tail_len(after, before).is_none())
+            || after.starts_with('を')
+            || after
+                .chars()
+                .next()
+                .is_some_and(|c| matches!(c, 'す' | 'し' | 'さ' | 'せ' | 'そ')))
+    {
+        return true;
+    }
+
+    // 分ける / わける / わけて / わけた (not grammar わけだ/で/か)
+    if after.starts_with('る')
+        || after.starts_with("られ")
+        || after.starts_with("よう")
+        || after.starts_with('て')
+        || after.starts_with('た')
+        || after.starts_with("ます")
+        || after.starts_with("まし")
+        || after.starts_with("ませ")
+    {
+        return true;
+    }
+    // をわけない — object of 分ける, not casual わけない
+    if before.ends_with('を') && after.starts_with("ない") {
+        return true;
+    }
+
+    // わけがわからない / 訳が分からない
+    if after.starts_with("がわから")
+        || after.starts_with("が分から")
+        || after.starts_with("がわかん")
+        || after.starts_with("が分かん")
+    {
+        return true;
+    }
+
+    // わけもなく (lexicalized "for no particular reason")
+    if after.starts_with("もなく") {
+        return true;
+    }
+
+    // どういうわけか (and どういうわけ… lexicalized "somehow")
+    if before.ends_with("どういう") || before.ends_with("どうゆう") {
+        return true;
+    }
+
+    // Unit 23: わけにはいかない / わけにもいかない (never wake-*)
+    if after.starts_with("にはいか")
+        || after.starts_with("にもいか")
+        || after.starts_with("にはいけ")
+        || after.starts_with("にもいけ")
+        || after.starts_with("には行")
+        || after.starts_with("にも行")
+    {
+        return true;
+    }
+
+    false
+}
+
+fn unit19_wake_dewa_nai_tail_len(after: &str) -> Option<usize> {
+    // Longest first.
+    const TAILS: &[&str] = &[
+        "じゃありません",
+        "ではありません",
+        "ではなかった",
+        "じゃなかった",
+        "でもなかった",
+        "ではない",
+        "でもない",
+        "じゃない",
+        "ではなく",
+        "じゃなく",
+    ];
+    for t in TAILS {
+        if after.starts_with(t) {
+            return Some(t.len());
+        }
+    }
+    None
+}
+
+fn unit19_wake_casual_nai_boundary(after_nai: &str) -> bool {
+    after_nai.is_empty()
+        || after_nai.starts_with(|c: char| is_jp_punctuation(c) || matches!(c, 'よ' | '！' | '？'))
+        || after_nai.starts_with("だろう")
+        || after_nai.starts_with("でしょう")
+        || after_nai.starts_with("です")
+        || after_nai.starts_with("と思")
+        || after_nai.starts_with("じゃ")
+        || after_nai.starts_with("だろ")
+        || after_nai.starts_with("んだ")
+        || after_nai.starts_with("って")
+        || after_nai.starts_with("し、")
+        || after_nai.starts_with("から")
+        || after_nai.starts_with('か')
+}
+
+fn unit19_wake_ga_nai_tail_len(after: &str, before: &str) -> Option<usize> {
+    // Longest first among が/は + ない family.
+    if after.starts_with("がありません") {
+        return Some("がありません".len());
+    }
+    if after.starts_with("はありません") {
+        return Some("はありません".len());
+    }
+    if after.starts_with("がなかった") {
+        return Some("がなかった".len());
+    }
+    if after.starts_with("はなかった") {
+        return Some("はなかった".len());
+    }
+    if after.starts_with("がない") {
+        return Some("がない".len());
+    }
+    if after.starts_with("はない") {
+        return Some("はない".len());
+    }
+    // Casual drop-が: わけない / 訳ない — sentence-final or allowed boundary.
+    // NOT after を (ケーキをわけない) — handled in lexical trap, but guard here too.
+    if before.ends_with('を') {
+        return None;
+    }
+    if let Some(rem) = after.strip_prefix("ない")
+        && unit19_wake_casual_nai_boundary(rem)
+    {
+        return Some("ない".len());
+    }
+    None
+}
+
+fn unit19_wake_da_tail_len(after: &str) -> Option<usize> {
+    // Never steal longer wake families or Unit 23.
+    if unit19_wake_dewa_nai_tail_len(after).is_some() {
+        return None;
+    }
+    // わけなんです / わけなんだ — check before other wake-da / ga-nai rejects.
+    if after.starts_with("なんです") {
+        return Some("なんです".len());
+    }
+    if let Some(rem) = after.strip_prefix("なんだ") {
+        if rem.is_empty()
+            || rem.starts_with(|c: char| {
+                is_jp_punctuation(c)
+                    || matches!(
+                        c,
+                        'よ' | 'ね' | 'な' | 'わ' | 'さ' | 'ぞ' | 'ぜ' | 'と' | 'が'
+                    )
+            })
+            || rem.starts_with("から")
+            || rem.starts_with("けど")
+            || rem.starts_with("って")
+            || rem
+                .chars()
+                .next()
+                .is_some_and(|c| is_kanji(c) || is_kana(c))
+        {
+            return Some("なんだ".len());
+        }
+        return None;
+    }
+    if after.starts_with("がありません")
+        || after.starts_with("はありません")
+        || after.starts_with("がなかった")
+        || after.starts_with("はなかった")
+        || after.starts_with("がない")
+        || after.starts_with("はない")
+        || after.starts_with("にはいか")
+        || after.starts_with("にもいか")
+        || after.starts_with("にはいけ")
+        || after.starts_with("にもいけ")
+        || after.starts_with("には行")
+        || after.starts_with("にも行")
+        || after.starts_with("もなく")
+    {
+        return None;
+    }
+    // Casual わけない belongs to wake-ga-nai, not wake-da.
+    if let Some(rem) = after.strip_prefix("ない")
+        && unit19_wake_casual_nai_boundary(rem)
+    {
+        return None;
+    }
+
+    if after.starts_with("です") {
+        return Some("です".len());
+    }
+    if let Some(rem) = after.strip_prefix('だ') {
+        if rem.starts_with('ん') {
+            return None;
+        }
+        if rem.is_empty()
+            || rem.starts_with(|c: char| {
+                is_jp_punctuation(c)
+                    || matches!(
+                        c,
+                        'よ' | 'ね' | 'な' | 'わ' | 'さ' | 'ぞ' | 'ぜ' | 'と' | 'が'
+                    )
+            })
+            || rem.starts_with("から")
+            || rem.starts_with("けど")
+            || rem.starts_with("って")
+            || rem
+                .chars()
+                .next()
+                .is_some_and(|c| is_kanji(c) || is_kana(c))
+        {
+            return Some('だ'.len_utf8());
+        }
+        return None;
+    }
+    if let Some(rem) = after.strip_prefix('か') {
+        // Reject わけから (から) and わけかも glued readings.
+        if rem.starts_with('ら') || rem.starts_with('も') {
+            return None;
+        }
+        if rem.is_empty()
+            || rem.starts_with(|c: char| {
+                is_jp_punctuation(c) || matches!(c, 'よ' | 'ね' | 'な' | 'と')
+            })
+            || rem.starts_with("って")
+            || rem
+                .chars()
+                .next()
+                .is_some_and(|c| is_kanji(c) || is_kana(c))
+        {
+            return Some('か'.len_utf8());
+        }
+        return None;
+    }
+    if let Some(rem) = after.strip_prefix('で') {
+        // ではない / でもない already excluded; です handled above.
+        if rem.starts_with('は') || rem.starts_with('も') {
+            return None;
+        }
+        if rem.is_empty()
+            || rem.starts_with(|c: char| {
+                is_jp_punctuation(c)
+                    || matches!(c, 'よ' | 'ね' | 'な' | 'わ' | 'さ' | 'と' | 'は' | 'も')
+            })
+            || rem.starts_with("って")
+            || rem
+                .chars()
+                .next()
+                .is_some_and(|c| is_kanji(c) || is_kana(c))
+        {
+            return Some('で'.len_utf8());
+        }
+    }
+    None
+}
+
+/// Host before わけ/訳: plain verb/adj, の, な, である, or という (for というわけ).
+fn unit19_wake_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at_byte: usize) -> bool {
+    let before = &plain_text[..at_byte];
+    if before.is_empty() || !before.chars().any(|c| is_kanji(c) || is_kana(c)) {
+        return false;
+    }
+    // である / というわけ / demonstrative＋いうわけ (そういうわけで…); shattered
+    // verb-boundary logic otherwise rejects いう after そう/こう/ああ.
+    if before.ends_with("である")
+        || before.ends_with("という")
+        || before.ends_with("そういう")
+        || before.ends_with("こういう")
+        || before.ends_with("ああいう")
+    {
+        return true;
+    }
+    // N/pronoun/suffix + な + わけ (専門家なわけではない); hazu only allows na-adj + な.
+    if let Some((tok_idx, _)) = token_index_at_byte(tokens, at_byte)
+        && tok_idx >= 2
+        && tokens[tok_idx - 1].surface == "な"
+        && matches!(
+            tokens[tok_idx - 2].pos.as_str(),
+            "noun" | "pronoun" | "suffix"
+        )
+    {
+        return true;
+    }
+    // Mirror hazu: reject polite / copula だ / bare te-form.
+    hazu_host_ok(tokens, plain_text, at_byte)
+}
+
+fn unit19_match_wake_at(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    family: &str,
+) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let Some((after, stem_len)) = unit19_wake_stem_at(rest) else {
+            continue;
+        };
+        if unit19_wake_lexical_trap(plain_text, i, stem_len) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        let (tail_len, gate) = match family {
+            "dewa-nai" => match unit19_wake_dewa_nai_tail_len(after) {
+                Some(n) => (n, "〈wake-dewa-nai〉"),
+                None => continue,
+            },
+            "ga-nai" => match unit19_wake_ga_nai_tail_len(after, before) {
+                Some(n) => (n, "〈wake-ga-nai〉"),
+                None => continue,
+            },
+            "da" => match unit19_wake_da_tail_len(after) {
+                Some(n) => (n, "〈wake-da〉"),
+                None => continue,
+            },
+            _ => continue,
+        };
+        let phrase_bytes = stem_len + tail_len;
+        if unit19_is_quoted_mention(plain_text, i, phrase_bytes)
+            || unit19_is_quoted_mention(plain_text, i, stem_len)
+        {
+            continue;
+        }
+        if unit19_wake_host_ok(tokens, plain_text, i) {
+            return Some(gate.into());
+        }
+    }
+    None
+}
+
+/// Host-anchored 〜わけではない / わけじゃない / わけでもない / わけではありません (+ 訳).
+fn match_wake_dewa_nai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    unit19_match_wake_at(tokens, plain_text, "dewa-nai")
+}
+
+/// Host-anchored 〜わけがない / わけがありません / casual わけない (+ 訳).
+fn match_wake_ga_nai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    unit19_match_wake_at(tokens, plain_text, "ga-nai")
+}
+
+/// Host-anchored 〜わけだ / わけです / わけか / わけで / というわけ(+だ/です) (+ 訳).
+/// Skips わけではない / わけがない / わけない / わけにはいかない (longest-match).
+fn match_wake_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    unit19_match_wake_at(tokens, plain_text, "da")
+}
+
+fn unit19_kara_koso_tail_ok(after: &str) -> bool {
+    after.is_empty()
+        || after.starts_with(|c: char| {
+            is_jp_punctuation(c) || matches!(c, 'と' | 'よ' | 'ね' | 'な' | 'わ' | 'さ')
+        })
+        || after.starts_with("って")
+        || after
+            .chars()
+            .next()
+            .is_some_and(|c| is_kanji(c) || is_kana(c))
+}
+
+/// Host for からこそ: plain verb/i-adj, or だ (N/な-adj + だ).
+/// Decision: sentence-initial だからこそ is tagged.
+fn unit19_kara_koso_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at_byte: usize) -> bool {
+    let before = &plain_text[..at_byte];
+    if before.is_empty() {
+        return false;
+    }
+    // だ (incl. sentence-start だからこそ). Reject ×のでこそ via not matching からこそ.
+    if before.ends_with('だ') {
+        return true;
+    }
+    // Formation does not use の/な alone before からこそ (need だ for N/na-adj).
+    if before.ends_with('の') || before.ends_with('な') {
+        return false;
+    }
+    if before.ends_with("ます")
+        || before.ends_with("ません")
+        || before.ends_with("ました")
+        || before.ends_with("ませんでした")
+        || before.ends_with("です")
+        || ((before.ends_with('て') || before.ends_with('で'))
+            && !before.ends_with("ている")
+            && !before.ends_with("でいる")
+            && !before.ends_with("ていない")
+            && !before.ends_with("でいない"))
+    {
+        return false;
+    }
+
+    if let Some((tok_idx, _)) = token_index_at_byte(tokens, at_byte) {
+        if tok_idx == 0 {
+            return false;
+        }
+        let prev = &tokens[tok_idx - 1];
+        if prev.pos == "punctuation" {
+            return false;
+        }
+        if prev.pos == "verb" {
+            return !prev.surface.ends_with('て')
+                && !prev.surface.ends_with('で')
+                && !prev.surface.ends_with("ます")
+                && !prev.surface.ends_with("ました");
+        }
+        if prev.pos == "i-adj" {
+            return !prev.surface.ends_with("くて");
+        }
+        if prev.pos == "auxiliary" {
+            return matches!(
+                prev.surface.as_str(),
+                "ない"
+                    | "なかった"
+                    | "だった"
+                    | "たい"
+                    | "たかった"
+                    | "たくない"
+                    | "たくなかった"
+                    | "らしい"
+            );
+        }
+        if prev.pos == "other" {
+            return unit19_kara_koso_shattered_host_ok(before);
+        }
+        // Bare noun / na-adj without だ → reject (×学生からこそ / ×静かからこそ).
+        return false;
+    }
+    unit19_kara_koso_shattered_host_ok(before)
+}
+
+fn unit19_kara_koso_shattered_host_ok(before: &str) -> bool {
+    if before.is_empty()
+        || before.ends_with("ます")
+        || before.ends_with("ません")
+        || before.ends_with("ました")
+        || before.ends_with("ませんでした")
+        || before.ends_with('て')
+        || before.ends_with('で')
+        || before.ends_with("です")
+        || before.ends_with('だ')
+        || before.ends_with('の')
+        || before.ends_with('な')
+    {
+        // だ is handled in the caller; shattered path should not see it as "plain".
+        if before.ends_with('だ') {
+            return true;
+        }
+        return false;
+    }
+    let chars: Vec<char> = before.chars().collect();
+    if looks_like_shii_i_adj_host_surface(before) || is_sou_i_adj_full(&chars) {
+        return !before.ends_with("きれい") && !before.ends_with("きらい");
+    }
+    if (before.ends_with("ない")
+        || before.ends_with("かった")
+        || before.ends_with("った")
+        || before.ends_with('た'))
+        && !before.ends_with("あした")
+        && !before.ends_with("あなた")
+    {
+        return true;
+    }
+    is_shattered_kana_iadj_before(before) || is_shattered_verb_dict_before(before)
+}
+
+/// kara-reason tails (`だから` / `ないから` / …) excluding Unit 19 `〜からこそ`.
+fn match_kara_reason_tail_excluding_koso(
+    cleaned: &str,
+    _tokens: &[AnalyzedToken],
+    plain_text: &str,
+) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let Some(after) = rest.strip_prefix(cleaned) else {
+            continue;
+        };
+        // だからこそ / ないからこそ belong to 〈kara-koso〉, not kara-reason.
+        if after.starts_with("こそ") {
+            continue;
+        }
+        return Some(cleaned.to_string());
+    }
+    None
+}
+
+/// Host-anchored 〜からこそ (emphatic reason). Tags だからこそ even at sentence start.
+/// Rejects bare こそ and ×のでこそ (those strings never match `からこそ`).
+fn match_kara_koso(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let Some(after) = plain_text[i..].strip_prefix("からこそ") else {
+            continue;
+        };
+        if !unit19_kara_koso_tail_ok(after) {
+            continue;
+        }
+        let phrase_bytes = "からこそ".len();
+        if unit19_is_quoted_mention(plain_text, i, phrase_bytes) {
+            continue;
+        }
+        if unit19_kara_koso_host_ok(tokens, plain_text, i) {
+            return Some("〈kara-koso〉".into());
         }
     }
     None
@@ -32961,6 +33547,443 @@ mod tests {
         for v in variants("テストのせいかもよかった。") {
             miss("sei-de", &v);
             gate_miss("〈sei-de〉", &v);
+        }
+    }
+
+    #[test]
+    fn unit19_part2_reader_matchers_and_traps() {
+        let wk = WkSubjectLookup::default();
+        let slug_hits = |slug: &str, text: &str| -> Option<String> {
+            let pats: &[&str] = match slug {
+                "wake-da" => &["〈wake-da〉"],
+                "wake-dewa-nai" => &["〈wake-dewa-nai〉"],
+                "wake-ga-nai" => &["〈wake-ga-nai〉"],
+                "kara-koso" => &["〈kara-koso〉"],
+                "okage-de" => &["〈okage-de〉"],
+                "sei-de" => &["〈sei-de〉"],
+                "tame-ni-cause" => &["〈tame-ni-cause〉"],
+                _ => return unit11_slug_hits(&wk, slug, text),
+            };
+            let analysis = analyze_japanese_text(text, &wk);
+            pats.iter()
+                .find_map(|pat| match_pattern_against_analysis(pat, text, &analysis))
+        };
+        let hit = |slug: &str, text: &str| {
+            assert!(
+                slug_hits(slug, text).is_some(),
+                "expected `{slug}` to tag `{text}` (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let miss = |slug: &str, text: &str| {
+            let got = slug_hits(slug, text);
+            assert!(
+                got.is_none(),
+                "expected `{slug}` NOT to tag `{text}`, matched {got:?} (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_hit = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                match_pattern_against_analysis(pat, text, &analysis).is_some(),
+                "expected `{pat}` to match `{text}` (tokens: {:?})",
+                analysis
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_miss = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            let got = match_pattern_against_analysis(pat, text, &analysis);
+            assert!(
+                got.is_none(),
+                "expected `{pat}` NOT to match `{text}`, got {got:?}"
+            );
+        };
+        let variants =
+            |s: &str| -> [String; 3] { [s.to_string(), format!("🌸{s}"), format!("😀{s}")] };
+
+        assert_eq!(WAKE_DA_PATTERNS, &["〈wake-da〉"]);
+        assert_eq!(WAKE_DEWA_NAI_PATTERNS, &["〈wake-dewa-nai〉"]);
+        assert_eq!(WAKE_GA_NAI_PATTERNS, &["〈wake-ga-nai〉"]);
+        assert_eq!(KARA_KOSO_PATTERNS, &["〈kara-koso〉"]);
+
+        // --- wake-da hits ---
+        let wake_da_hits = [
+            "毎日練習しているから、上手なわけだ。",
+            "どうりで寒いわけだ。窓が開いている。",
+            "今日は祝日のわけだ。",
+            "彼はもう帰ったわけですね。",
+            "雨が降っているわけか。",
+            "そういうわけで、明日の予定を変えます。",
+            "駅が近いわけで、通いやすいです。",
+            "元気であるわけだ。",
+            "学生のわけだ。",
+            "学生であるわけだ。",
+            "静かなわけだ。",
+            "そういうわけだ。",
+            "そういうわけです。",
+            "上手な訳だ。",
+            "寒い訳か。",
+            "近い訳で助かった。",
+            "そういう訳だ。",
+            "というわけだ。",
+            // N+な host; わけなんです / わけなんだ; clause-linker + いいわけ
+            "学生なわけだ。",
+            "寒いわけなんです。",
+            "寒いわけなんだ。",
+            "寒いわけなんだよ。",
+            "それでいいわけだ。",
+        ];
+        for text in wake_da_hits {
+            for v in variants(text) {
+                hit("wake-da", &v);
+                gate_hit("〈wake-da〉", &v);
+                miss("wake-dewa-nai", &v);
+                miss("wake-ga-nai", &v);
+                gate_miss("〈wake-dewa-nai〉", &v);
+                gate_miss("〈wake-ga-nai〉", &v);
+            }
+        }
+
+        // --- wake-dewa-nai hits ---
+        let wake_dewa_hits = [
+            "上手なわけではないが、毎日練習しています。",
+            "嫌いなわけではないのに、食べない。",
+            "全部わかるわけじゃない。",
+            "忙しいわけでもない。",
+            "生活が大変なわけではありません。",
+            "便利な訳ではない。",
+            "簡単な訳じゃない。",
+            "特別な訳ではありません。",
+            "暇な訳でもない。",
+            // past / polite / て-form tails; N+な; clause-linker + いいわけ
+            "忙しいわけじゃありません。",
+            "忙しいわけではなかった。",
+            "忙しいわけじゃなかった。",
+            "忙しいわけでもなかった。",
+            "忙しいわけではなく、暇だ。",
+            "忙しいわけじゃなく、暇だ。",
+            "専門家なわけではない。",
+            "高いからといって、いいわけではない。",
+            "安ければいいわけではない。",
+        ];
+        for text in wake_dewa_hits {
+            for v in variants(text) {
+                hit("wake-dewa-nai", &v);
+                gate_hit("〈wake-dewa-nai〉", &v);
+                miss("wake-da", &v);
+                miss("wake-ga-nai", &v);
+                gate_miss("〈wake-da〉", &v);
+                gate_miss("〈wake-ga-nai〉", &v);
+            }
+        }
+
+        // --- wake-ga-nai hits ---
+        let wake_ga_hits = [
+            "夏なのに雪が降るわけがない。",
+            "彼が忘れるわけがない。",
+            "そんなはずがあるわけがありません。",
+            "嘘をつくわけない。",
+            "間に合わないわけないよ。",
+            "勝てるわけないだろう。",
+            "負ける訳がない。",
+            "できる訳がありません。",
+            "知る訳ない。",
+            "来るわけないでしょう。",
+            "分かるわけない、",
+            // が/は past & は variants; expanded casual boundaries; N+な; いい host
+            "来るわけがなかった。",
+            "来るわけはない。",
+            "来るわけはありません。",
+            "来るわけはなかった。",
+            "来るわけないです。",
+            "来るわけないと思う。",
+            "来るわけないじゃん。",
+            "来るわけないだろ。",
+            "来るわけないんだ。",
+            "来るわけないって。",
+            "来るわけないし、行かない。",
+            "来るわけないから。",
+            "来るわけないか。",
+            "本当なわけがない。",
+            "変なわけがない。",
+            "頭がいいわけがない。",
+            // Ardin 4922638937: の+訳 ga-nai/wa-nai/arimasen is wake-ga-nai, not translation trap.
+            "本物の訳がない。",
+            "本物の訳がありません。",
+            "本物の訳ない。",
+            "本物の訳はない。",
+            "本物の訳はありません。",
+        ];
+        for text in wake_ga_hits {
+            for v in variants(text) {
+                hit("wake-ga-nai", &v);
+                gate_hit("〈wake-ga-nai〉", &v);
+                miss("wake-da", &v);
+                miss("wake-dewa-nai", &v);
+                gate_miss("〈wake-da〉", &v);
+                gate_miss("〈wake-dewa-nai〉", &v);
+            }
+        }
+
+        // --- kara-koso hits ---
+        let kara_hits = [
+            "若いからこそ、いろいろ挑戦してください。",
+            "学生だからこそ、今が大事だ。",
+            "静かだからこそ集中できる。",
+            "だからこそ、頑張れる。",
+            "失敗したからこそ、成長できた。",
+            "好きだからこそ、厳しい。",
+            "忙しいからこそ、計画する。",
+            "いるからこそ、安心する。",
+            "見たからこそ、分かった。",
+            "寒いからこそ、温かい飲み物がおいしい。",
+            "大切な人だからこそ、正直に話す。",
+            "若いからこそ、",
+            "若いからこそと言われた。",
+            "若いからこそって言った。",
+            "学生だったからこそ、今が大事だ。",
+        ];
+        for text in kara_hits {
+            for v in variants(text) {
+                hit("kara-koso", &v);
+                gate_hit("〈kara-koso〉", &v);
+            }
+        }
+
+        // --- reject: 言い訳 / bare いいわけ / 申し訳 / もうしわけ / 内訳 ---
+        let iiwake = [
+            "それは言い訳だ。",
+            "いいわけをしないで。",
+            "申し訳ない。",
+            "もうしわけありません。",
+            "給料の内訳を見た。",
+            "それはいいわけだ。",
+            "いいわけをするな。",
+            "言い訳ではない。",
+        ];
+        for text in iiwake {
+            for v in variants(text) {
+                miss("wake-da", &v);
+                miss("wake-dewa-nai", &v);
+                miss("wake-ga-nai", &v);
+                gate_miss("〈wake-da〉", &v);
+                gate_miss("〈wake-dewa-nai〉", &v);
+                gate_miss("〈wake-ga-nai〉", &v);
+            }
+        }
+
+        // --- reject: 訳す / 翻訳 / 通訳 / bare translation 訳 ---
+        let yakusu = [
+            "英語を訳す。",
+            "文章を訳した。",
+            "翻訳してください。",
+            "通訳が必要だ。",
+            "この訳は難しい。",
+            "英訳を読む。",
+            "和訳が難しい。",
+            "対訳を使う。",
+            "直訳しないで。",
+            "重訳になった。",
+            "英語の訳だ。",
+            "私の訳です。",
+            "訳を確認する。",
+        ];
+        for text in yakusu {
+            for v in variants(text) {
+                miss("wake-da", &v);
+                miss("wake-dewa-nai", &v);
+                miss("wake-ga-nai", &v);
+            }
+        }
+
+        // --- reject: 分ける / わける / わけて / わけた / をわけない ---
+        let wakeru = [
+            "ケーキを分ける。",
+            "ケーキをわける。",
+            "仕事をわけて進める。",
+            "カードをわけた。",
+            "ケーキをわけない。",
+        ];
+        for text in wakeru {
+            for v in variants(text) {
+                miss("wake-da", &v);
+                miss("wake-dewa-nai", &v);
+                miss("wake-ga-nai", &v);
+                gate_miss("〈wake-da〉", &v);
+                gate_miss("〈wake-dewa-nai〉", &v);
+                gate_miss("〈wake-ga-nai〉", &v);
+            }
+        }
+
+        // --- reject: わけがわからない ---
+        let wakaranai = [
+            "わけがわからない。",
+            "わけが分からない。",
+            "訳が分からない。",
+        ];
+        for text in wakaranai {
+            for v in variants(text) {
+                miss("wake-da", &v);
+                miss("wake-dewa-nai", &v);
+                miss("wake-ga-nai", &v);
+            }
+        }
+
+        // --- reject: わけもなく / どういうわけか ---
+        let lexical = ["わけもなく怒った。", "どういうわけか雨が止んだ。"];
+        for text in lexical {
+            for v in variants(text) {
+                miss("wake-da", &v);
+                miss("wake-dewa-nai", &v);
+                miss("wake-ga-nai", &v);
+                gate_miss("〈wake-da〉", &v);
+            }
+        }
+
+        // --- reject: quoted 「わけ」/「訳」 ---
+        let quoted = [
+            "「わけ」という言葉を覚えた。",
+            "『わけだ』と書いた。",
+            "「訳」の意味は？",
+            "『わけではない』と書いた。",
+        ];
+        for text in quoted {
+            for v in variants(text) {
+                miss("wake-da", &v);
+                miss("wake-dewa-nai", &v);
+                miss("wake-ga-nai", &v);
+            }
+        }
+
+        // --- reject: わけにはいかない must NOT tag as wake-* ---
+        let niwa = [
+            "遅れるわけにはいかない。",
+            "負けるわけにもいかない。",
+            "休むわけにはいけません。",
+            "行くわけにもいけません。",
+        ];
+        for text in niwa {
+            for v in variants(text) {
+                miss("wake-da", &v);
+                miss("wake-dewa-nai", &v);
+                miss("wake-ga-nai", &v);
+                gate_miss("〈wake-da〉", &v);
+                gate_miss("〈wake-dewa-nai〉", &v);
+                gate_miss("〈wake-ga-nai〉", &v);
+            }
+        }
+
+        // --- reject: host errors for wake-da ---
+        let bad_hosts = [
+            "学生わけだ。",
+            "静かわけだ。",
+            "静かだわけだ。",
+            "ますわけだ。",
+            "食べてわけだ。",
+        ];
+        for text in bad_hosts {
+            for v in variants(text) {
+                miss("wake-da", &v);
+                gate_miss("〈wake-da〉", &v);
+            }
+        }
+
+        // --- kara-koso rejects: bare こそ / ×のでこそ / missing だ ---
+        let kara_misses = [
+            "今年こそ頑張る。",
+            "こちらこそ。",
+            "これこそ大切だ。",
+            "若いのでこそ挑戦する。",
+            "静かなのでこそ集中できる。",
+            "学生からこそ、今が大事だ。",
+            "静かからこそ集中できる。",
+            "からこそ頑張る。",
+            "「からこそ」という言葉。",
+        ];
+        for text in kara_misses {
+            for v in variants(text) {
+                miss("kara-koso", &v);
+                gate_miss("〈kara-koso〉", &v);
+            }
+        }
+
+        // --- kara-reason must not steal 〜からこそ ---
+        for text in [
+            "学生だからこそ、今が大事だ。",
+            "好きだからこそ、厳しい。",
+            "だからこそ、頑張れる。",
+            "少ないからこそ、大切にする。",
+        ] {
+            for v in variants(text) {
+                hit("kara-koso", &v);
+                gate_hit("〈kara-koso〉", &v);
+                let analysis = analyze_japanese_text(&v, &wk);
+                if v.contains("だからこそ") {
+                    assert!(
+                        match_pattern_against_analysis("だから", &v, &analysis).is_none(),
+                        "だから tagged だからこそ in {v}"
+                    );
+                }
+                if v.contains("少ないからこそ") {
+                    assert!(
+                        match_pattern_against_analysis("ないから", &v, &analysis).is_none(),
+                        "ないから tagged 少ないからこそ in {v}"
+                    );
+                }
+            }
+        }
+
+        // --- no double-tag across wake families (overlap sentences) ---
+        for text in ["上手なわけではない。", "降るわけがない。", "寒いわけだ。"]
+        {
+            for v in variants(text) {
+                let tags = [
+                    slug_hits("wake-da", &v).is_some(),
+                    slug_hits("wake-dewa-nai", &v).is_some(),
+                    slug_hits("wake-ga-nai", &v).is_some(),
+                ];
+                assert_eq!(
+                    tags.iter().filter(|x| **x).count(),
+                    1,
+                    "expected exactly one wake-* tag for `{v}`, got da/dewa/ga={tags:?}"
+                );
+            }
+        }
+
+        // Part1 regression: okage/sei/tame still tag; wake must not steal those hosts.
+        for text in [
+            "先生のおかげで合格しました。",
+            "雨のせいで試合が中止になった。",
+            "台風のため、計画を変更した。",
+        ] {
+            for v in variants(text) {
+                if v.contains("おかげ") {
+                    hit("okage-de", &v);
+                }
+                if v.contains("せい") {
+                    hit("sei-de", &v);
+                }
+                if v.contains("ため") {
+                    hit("tame-ni-cause", &v);
+                }
+                miss("wake-da", &v);
+                miss("wake-dewa-nai", &v);
+                miss("wake-ga-nai", &v);
+                miss("kara-koso", &v);
+            }
         }
     }
 }
