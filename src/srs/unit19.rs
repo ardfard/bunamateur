@@ -778,6 +778,7 @@ fn target_wake_family(targets: &[String]) -> Option<WakeFamily> {
 }
 
 fn is_hazu_ga_nai_form(s: &str) -> bool {
+    // Exact blanks only — ×合格できるのはずがない must not become synonym AlmostRight.
     matches!(
         s,
         "はずがない"
@@ -786,11 +787,7 @@ fn is_hazu_ga_nai_form(s: &str) -> bool {
             | "はずないです"
             | "はずはない"
             | "はずはありません"
-    ) || s.ends_with("はずがない")
-        || s.ends_with("はずがありません")
-        || s.ends_with("はずない")
-        || s.ends_with("はずはない")
-        || s.ends_with("はずはありません")
+    )
 }
 
 fn is_kara_koso_form(s: &str) -> bool {
@@ -1155,9 +1152,8 @@ fn try_wake_register_near_miss(
             return Some(register_msg(true));
         }
     }
-    // わけがないです: register near-miss keyed off the card's own primary answer.
-    // Polite cards (わけがありません) must name that form — not "try the plain form".
-    // Plain cards: say it's the polite form of わけがない.
+    // わけがないです on plain cards → register (polite form of わけがない).
+    // Polite cards list わけがないです as a Correct alt — do not AlmostRight there.
     // Allow よ after the blank (わけがないですよ is natural; e.g. 嘘をつく＿よ).
     let desu_ok_after = after_is_sentence_end(after)
         || after
@@ -1165,11 +1161,9 @@ fn try_wake_register_near_miss(
             .starts_with('よ');
     if s == "わけがないです" && desu_ok_after {
         let primary = targets.first().map(String::as_str).unwrap_or("");
+        // Skip when the card itself is already polite わけがありません (alt handles Correct).
         if primary == "わけがありません" || primary.ends_with("わけがありません") {
-            return Some((
-                "Almost! Close — this card wants polite わけがありません.".into(),
-                "register",
-            ));
+            return None;
         }
         if primary == "わけがない"
             || primary.ends_with("わけがない")
@@ -1836,6 +1830,33 @@ mod tests {
     }
 
     #[test]
+    fn unit19_part2_hazu_host_stuff_on_wake_ga_nai_is_incorrect() {
+        // Ardin 4922638950: ends_with must not catch host-stuffed はずがない.
+        for form in [
+            "合格できるのはずがない",
+            "なはずがない",
+            "簡単なのはずがない",
+        ] {
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}{form}");
+                assert_eq!(
+                    grade_answer(
+                        &input,
+                        "わけがない",
+                        &["わけない".into(), "訳がない".into()],
+                        "there's no way…",
+                        "wake-ga-nai",
+                        "。",
+                        "一日で合格できる"
+                    ),
+                    GradeOutcome::Incorrect,
+                    "{input} must be Incorrect (not hazu synonym AlmostRight)"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn unit19_part2_wake_ga_nai_on_dewa_nai_is_incorrect() {
         for form in ["わけがない", "わけない", "訳がない"] {
             for prefix in ["", "😀", "🌸"] {
@@ -2333,39 +2354,32 @@ mod tests {
                 other => panic!("expected AlmostRight[register] for {input}, got {other:?}"),
             }
         }
-        // Polite card (今から間に合う＿): hint must name わけがありません, not "try plain".
+        // Polite card (今から間に合う＿): わけがないです is an accepted polite alt → Correct.
         for prefix in ["", "😀", "🌸"] {
             let input = format!("{prefix}わけがないです");
-            match grade_answer(
-                &input,
-                "わけがありません",
-                &[
-                    "わけがない".into(),
-                    "わけない".into(),
-                    "訳がない".into(),
-                    "訳がありません".into(),
-                    "訳ない".into(),
-                ],
-                "there's no way… • polite · make it in time",
-                "wake-ga-nai",
-                "。",
-                "[今|いま]から[間|ま]に[合|あ]う",
-            ) {
-                GradeOutcome::AlmostRight { category, hint } => {
-                    assert_eq!(category, "register", "{input}");
-                    assert!(
-                        hint.contains("わけがありません"),
-                        "polite-card hint must name わけがありません: {hint}"
-                    );
-                    assert!(
-                        !hint.contains("try the casual / plain form"),
-                        "polite-card hint must not say try plain: {hint}"
-                    );
-                }
-                other => panic!(
-                    "expected AlmostRight[register] for {input} on polite card, got {other:?}"
+            assert!(
+                matches!(
+                    grade_answer(
+                        &input,
+                        "わけがありません",
+                        &[
+                            "わけがない".into(),
+                            "わけない".into(),
+                            "わけがないです".into(),
+                            "訳がない".into(),
+                            "訳がありません".into(),
+                            "訳ない".into(),
+                            "訳がないです".into(),
+                        ],
+                        "there's no way… • polite · make it in time",
+                        "wake-ga-nai",
+                        "。",
+                        "[今|いま]から[間|ま]に[合|あ]う",
+                    ),
+                    GradeOutcome::Correct { .. }
                 ),
-            }
+                "{input} on polite wake-ga-nai must be Correct via alt"
+            );
         }
         // 彼が嘘をつく＿よ: わけがないですよ is natural → same plain-card register hint.
         for prefix in ["", "😀", "🌸"] {
@@ -2394,6 +2408,46 @@ mod tests {
                 other => {
                     panic!("expected AlmostRight[register] for {input} before よ。, got {other:?}")
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn unit19_part2_polite_dewa_alts_are_correct() {
+        // Ardin 4922638961: わけじゃありません / ではないです / じゃないです on polite cards.
+        let alts = [
+            "わけではない".into(),
+            "わけじゃない".into(),
+            "わけじゃありません".into(),
+            "わけではないです".into(),
+            "わけじゃないです".into(),
+            "訳ではない".into(),
+            "訳ではありません".into(),
+            "訳じゃありません".into(),
+        ];
+        for form in [
+            "わけじゃありません",
+            "わけではないです",
+            "わけじゃないです",
+            "訳じゃありません",
+        ] {
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}{form}");
+                assert!(
+                    matches!(
+                        grade_answer(
+                            &input,
+                            "わけではありません",
+                            &alts,
+                            "it's not that… • polite · dislike sweets",
+                            "wake-dewa-nai",
+                            "。",
+                            "[甘|あま]いものが[嫌|きら]いな",
+                        ),
+                        GradeOutcome::Correct { .. }
+                    ),
+                    "{input} on polite wake-dewa-nai must be Correct via alt"
+                );
             }
         }
     }

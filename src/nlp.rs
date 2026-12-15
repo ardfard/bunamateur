@@ -10387,14 +10387,14 @@ fn unit19_wake_lexical_trap(plain_text: &str, wake_byte: usize, stem_len: usize)
         return true;
     }
 
-    // Translation 訳: 英訳/和訳/対訳/直訳/重訳, Nの訳, 訳を…, 訳す/訳し…
+    // Translation 訳: 英訳/和訳/対訳/直訳/重訳, Nの訳 (not の+訳がない), 訳を…, 訳す/訳し…
     if stem == "訳"
         && (before.ends_with('英')
             || before.ends_with('和')
             || before.ends_with('対')
             || before.ends_with('直')
             || before.ends_with('重')
-            || before.ends_with('の')
+            || (before.ends_with('の') && unit19_wake_ga_nai_tail_len(after, before).is_none())
             || after.starts_with('を')
             || after
                 .chars()
@@ -33693,6 +33693,12 @@ mod tests {
             "本当なわけがない。",
             "変なわけがない。",
             "頭がいいわけがない。",
+            // Ardin 4922638937: の+訳 ga-nai/wa-nai/arimasen is wake-ga-nai, not translation trap.
+            "本物の訳がない。",
+            "本物の訳がありません。",
+            "本物の訳ない。",
+            "本物の訳はない。",
+            "本物の訳はありません。",
         ];
         for text in wake_ga_hits {
             for v in variants(text) {
