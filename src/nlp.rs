@@ -9853,10 +9853,10 @@ fn unit19_host_stem_word_start(stem: &str) -> &str {
 }
 
 /// True when `stem` (text immediately before の) is clearly a verb or い-adj form.
-/// Kana nouns that share a verb/い-adj reading (ふく / やつ / あおい) stay hosts when
-/// the lexicon has a noun entry for that exact kana; otherwise reject exact-stem
-/// verb/い-adj / past forms (たべた / さむい / いく). Avoids shattered/utsuru false
-/// friends (やつ↛やる).
+/// Kana nouns that share a verb reading (ふく / やつ / かえる) stay hosts when the
+/// lexicon has a noun entry for that exact kana. Also rejects a dictionary verb
+/// after the last particle (`雨がふるの`). Avoids shattered/utsuru false friends
+/// (やつ↛やる). `あおい` is the い-adj (reject), not the noun 青 (`あお`).
 fn unit19_no_host_is_clear_verb_or_iadj(
     tokens: &[AnalyzedToken],
     plain_text: &str,
@@ -9867,14 +9867,16 @@ fn unit19_no_host_is_clear_verb_or_iadj(
     if stem.is_empty() {
         return false;
     }
-    // Noun reading wins over shared verb/い-adj (ふく / かえる / あおい).
-    if lexicon_has_kind(stem, WordKind::Noun)
-        || lexicon_has_kind(stem, WordKind::SuruNoun)
-        || lexicon_has_kind(stem, WordKind::Pronoun)
-    {
+    let is_nounish = |w: &str| {
+        lexicon_has_kind(w, WordKind::Noun)
+            || lexicon_has_kind(w, WordKind::SuruNoun)
+            || lexicon_has_kind(w, WordKind::Pronoun)
+    };
+    // Noun reading wins over shared verb (ふく / かえる).
+    if is_nounish(stem) {
         return false;
     }
-    // い-adj dictionary (さむい / 寒い) or past 〜かった.
+    // い-adj dictionary (さむい / あおい) or past 〜かった.
     if is_i_adjective_dict_form(stem) {
         return true;
     }
@@ -9883,10 +9885,19 @@ fn unit19_no_host_is_clear_verb_or_iadj(
     {
         return true;
     }
-    // Exact dictionary-form verb only (いく / たべる / 行く) — not shattered/utsuru.
-    if is_godan_verb_dict(stem)
-        || is_ichidan_verb_dict(stem)
-        || matches!(stem, "する" | "くる" | "来る")
+    // Exact dictionary-form verb on the full stem or the word after the last
+    // particle (雨がふる / くるまがはしる) — not shattered/utsuru.
+    let last = stem
+        .rsplit_once(['が', 'を', 'は', 'も', 'に', 'で'])
+        .map(|(_, r)| r)
+        .filter(|r| !r.is_empty())
+        .unwrap_or(stem);
+    let is_exact_verb = |w: &str| {
+        is_godan_verb_dict(w) || is_ichidan_verb_dict(w) || matches!(w, "する" | "くる" | "来る")
+    };
+    if [stem, last]
+        .iter()
+        .any(|w| !is_nounish(w) && is_exact_verb(w))
     {
         return true;
     }
@@ -23293,7 +23304,7 @@ static EMBEDDED_LEXICON: &[LexEntry] = &[
     lex("猿", "さる", WordKind::Noun, Some("N3"), &["monkey"]),
     lex("鶴", "つる", WordKind::Noun, Some("N2"), &["crane"]),
     lex("蛙", "かえる", WordKind::Noun, Some("N3"), &["frog"]),
-    lex("青", "あおい", WordKind::Noun, Some("N5"), &["blue (noun)"]),
+    lex("青", "あお", WordKind::Noun, Some("N5"), &["blue"]),
     lex("靴", "くつ", WordKind::Noun, Some("N5"), &["shoes"]),
     lex("コート", "こーと", WordKind::Noun, Some("N5"), &["coat"]),
     lex("食べ物", "たべもの", WordKind::Noun, Some("N5"), &["food"]),
@@ -33623,7 +33634,14 @@ mod tests {
             // Kana verb / い-adj + の (wrong host) — match kanji ×行くのせいで / ×寒かったのせいで
             "たべたのせいで疲れた。",
             "さむいのせいで行けない。",
+            "あおいのせいで困った。",
             "さむかったのせいで困った。",
+            // Verb after particle + の (雨がふるの)
+            "雨がふるのせいで試合が中止になった。",
+            "あめがふるのせいで困った。",
+            "電車がおくれるのせいで遅刻した。",
+            "くるまがはしるのせいで危ない。",
+            "子どもがなくのせいで眠れない。",
             "いくのせいで疲れた。",
             "おくれたのせいで怒られた。",
         ];
@@ -33665,7 +33683,6 @@ mod tests {
             "つるのせいで困った。",
             "かえるのせいで困った。",
             "ひかるのせいで困った。",
-            "あおいのせいで困った。",
             "ふくのおかげで助かった。",
             "やつのおかげで助かった。",
             "さとうのおかげで助かった。",
@@ -33673,7 +33690,6 @@ mod tests {
             "つるのおかげで助かった。",
             "かえるのおかげで助かった。",
             "ひかるのおかげで助かった。",
-            "あおいのおかげで助かった。",
         ];
         for text in kana_noun_okage_sei {
             for v in variants(text) {
@@ -33690,6 +33706,8 @@ mod tests {
         let kana_verb_iadj_okage_misses = [
             "たべたのおかげで元気になった。",
             "さむいのおかげで早く寝た。",
+            "あおいのおかげで助かった。",
+            "雪がふるのおかげで休校になった。",
             "れんしゅうしたのおかげで受かった。",
             "おくれたのおかげで助かった。",
         ];
