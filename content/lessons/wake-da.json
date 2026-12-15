@@ -201,14 +201,14 @@
   ],
   "checks": [
     {
-      "prompt": "[制服|せいふく]を[着|き]ているから、[彼|かれ]は[学生|がくせい]（　）。 (so that means · noun)",
+      "prompt": "[制服|せいふく]を[着|き]ているから、[彼|かれ]は[学生|がくせい]な（　）。 (so that means · noun + な)",
       "options": [
         "わけだ",
         "のわけだ",
         "だわけだ"
       ],
-      "answer_idx": 1,
-      "why": "Nouns need の / な / である / という before わけだ: 学生のわけだ. ×学生わけだ and ×学生だわけだ are wrong here."
+      "answer_idx": 0,
+      "why": "With the premise stated (制服を着ているから) and な already attached, the conclusion is わけだ. ×なのわけだ stacks linkers, and ×なだわけだ is wrong."
     },
     {
       "prompt": "どうりで[寒|さむ]い（　）。[窓|まど]が[開|あ]いている。 (no wonder · conclusion)",

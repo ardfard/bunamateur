@@ -1155,14 +1155,28 @@ fn try_wake_register_near_miss(
             return Some(register_msg(true));
         }
     }
-    // わけがないです on a plain わけがない card → register (polite です).
-    if s == "わけがないです"
-        && after_is_sentence_end(after)
-        && targets
-            .iter()
-            .any(|t| t == "わけがない" || t.ends_with("わけがない"))
-    {
-        return Some(register_msg(true));
+    // わけがないです: register near-miss keyed off the card's own primary answer.
+    // Polite cards (わけがありません) must name that form — not "try the plain form".
+    // Plain cards: say it's the polite form of わけがない.
+    if s == "わけがないです" && after_is_sentence_end(after) {
+        let primary = targets.first().map(String::as_str).unwrap_or("");
+        if primary == "わけがありません" || primary.ends_with("わけがありません") {
+            return Some((
+                "Almost! Close — this card wants polite わけがありません.".into(),
+                "register",
+            ));
+        }
+        if primary == "わけがない"
+            || primary.ends_with("わけがない")
+            || primary == "わけない"
+            || primary.ends_with("わけない")
+        {
+            return Some((
+                "Almost! わけがないです is the polite form of わけがない — this card wants plain わけがない."
+                    .into(),
+                "register",
+            ));
+        }
     }
     // Casual drop が: わけない on a わけがない card → register (when not already an alt).
     let (in_host, in_tail, in_fam) = strip_wake_suffix(s)?;
@@ -1181,6 +1195,39 @@ fn try_wake_register_near_miss(
         }
     }
     None
+}
+
+/// わけか on sentence-final wake-da blanks → AlmostRight naming the card's own わけだ/わけです.
+/// Stays Correct when listed as an alt (どうりで card).
+fn try_wake_ka_near_miss(
+    s: &str,
+    targets: &[String],
+    grammar_slug: &str,
+    after: &str,
+) -> Option<(String, &'static str)> {
+    if grammar_slug != "wake-da" || s != "わけか" {
+        return None;
+    }
+    if !after_is_sentence_end(after) {
+        return None;
+    }
+    // Prefer the card's primary statement form (わけだ / わけです).
+    let wanted = targets.iter().find_map(|t| {
+        let bare = t.as_str();
+        if bare == "わけです" || bare.ends_with("わけです") {
+            Some("わけです")
+        } else if bare == "わけだ" || bare.ends_with("わけだ") {
+            Some("わけだ")
+        } else {
+            None
+        }
+    })?;
+    Some((
+        format!(
+            "Almost! わけか is a self-directed \"so that's why\"; this card wants the statement {wanted}."
+        ),
+        "synonym",
+    ))
 }
 
 // ---------------------------------------------------------------------------
@@ -1299,6 +1346,9 @@ pub(super) fn try_unit19_near_miss(
         return Some(hit);
     }
     if let Some(hit) = try_kara_koso_reason_near_miss(s, targets, grammar_slug, &before) {
+        return Some(hit);
+    }
+    if let Some(hit) = try_wake_ka_near_miss(s, targets, grammar_slug, &after) {
         return Some(hit);
     }
     if is_part2_slug(grammar_slug)
@@ -2252,6 +2302,7 @@ mod tests {
 
     #[test]
     fn unit19_part2_wake_ga_nai_desu_is_register() {
+        // Plain card: hint says わけがないです is the polite form of わけがない.
         for prefix in ["", "😀", "🌸"] {
             let input = format!("{prefix}わけがないです");
             match grade_answer(
@@ -2263,10 +2314,52 @@ mod tests {
                 "。",
                 "一日で合格できる",
             ) {
-                GradeOutcome::AlmostRight { category, .. } => {
+                GradeOutcome::AlmostRight { category, hint } => {
                     assert_eq!(category, "register", "{input}");
+                    assert!(
+                        hint.contains("polite form of わけがない"),
+                        "plain-card hint must mention polite form of わけがない: {hint}"
+                    );
+                    assert!(
+                        !hint.contains("try the casual / plain form"),
+                        "plain-card hint must not ask for casual form: {hint}"
+                    );
                 }
                 other => panic!("expected AlmostRight[register] for {input}, got {other:?}"),
+            }
+        }
+        // Polite card (今から間に合う＿): hint must name わけがありません, not "try plain".
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}わけがないです");
+            match grade_answer(
+                &input,
+                "わけがありません",
+                &[
+                    "わけがない".into(),
+                    "わけない".into(),
+                    "訳がない".into(),
+                    "訳がありません".into(),
+                    "訳ない".into(),
+                ],
+                "there's no way… • polite · make it in time",
+                "wake-ga-nai",
+                "。",
+                "[今|いま]から[間|ま]に[合|あ]う",
+            ) {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(category, "register", "{input}");
+                    assert!(
+                        hint.contains("わけがありません"),
+                        "polite-card hint must name わけがありません: {hint}"
+                    );
+                    assert!(
+                        !hint.contains("try the casual / plain form"),
+                        "polite-card hint must not say try plain: {hint}"
+                    );
+                }
+                other => panic!(
+                    "expected AlmostRight[register] for {input} on polite card, got {other:?}"
+                ),
             }
         }
     }
@@ -2297,6 +2390,68 @@ mod tests {
                 ),
                 "{form} should be Correct on どうりで card"
             );
+        }
+    }
+
+    #[test]
+    fn unit19_part2_wake_ka_almost_right_on_statement_cards() {
+        // Ardin 4922048387: わけか is Correct only on どうりで; elsewhere AlmostRight
+        // naming the card's own わけだ / わけです.
+        let cases: &[(&str, &[&str], &str, &str)] = &[
+            (
+                "わけだ",
+                &["わけです", "訳だ", "訳です"],
+                "[毎日|まいにち][練習|れんしゅう]しているから、[上手|じょうず]な",
+                "わけだ",
+            ),
+            (
+                "わけです",
+                &["わけだ", "訳です", "訳だ"],
+                "[薬|くすり]を[飲|の]んだから、[熱|ねつ]が[下|さ]がった",
+                "わけです",
+            ),
+            (
+                "わけだ",
+                &["わけです", "訳だ", "訳です"],
+                "[雨|あめ]が[降|ふ]っているから、[試合|しあい]が[中止|ちゅうし]になる",
+                "わけだ",
+            ),
+            (
+                "わけだ",
+                &["わけです", "訳だ", "訳です"],
+                "[父|ちち]の[兄|あに]だから、[私|わたし]のおじという",
+                "わけだ",
+            ),
+        ];
+        for &(primary, alts, before, wanted) in cases {
+            let alt_vec: Vec<String> = alts.iter().map(|a| (*a).to_string()).collect();
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}わけか");
+                match grade_answer(
+                    &input,
+                    primary,
+                    &alt_vec,
+                    "so that's why / no wonder",
+                    "wake-da",
+                    "。",
+                    before,
+                ) {
+                    GradeOutcome::AlmostRight { category, hint } => {
+                        assert_eq!(category, "synonym", "{input} after `{before}`");
+                        assert!(
+                            hint.contains(wanted),
+                            "hint must name card answer {wanted}: {hint}"
+                        );
+                        assert!(
+                            hint.contains("わけか"),
+                            "hint should explain わけか: {hint}"
+                        );
+                    }
+                    other => {
+                        panic!("expected AlmostRight for {input} on `{before}`, got {other:?}")
+                    }
+                }
+            }
         }
     }
 }
