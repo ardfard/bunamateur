@@ -1,7 +1,7 @@
 use crate::seed_data::{SeedGrammar, SeedSentence};
 
 /// Current idempotent curriculum content schema version.
-pub const CONTENT_SCHEMA_VERSION: i32 = 18;
+pub const CONTENT_SCHEMA_VERSION: i32 = 19;
 
 /// Additional cloze sentences (polite/casual, past/present, affirmative/negative) appended
 /// to each base grammar point in `SEED_GRAMMAR` so every grammar point has 6+ cloze sentences.
@@ -6095,7 +6095,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[日本|にほん]の[歴史|れきし]",
                 jp_after: "[調|しら]べています。",
                 answer: "について",
-                alt_answers: &["に就いて", "につき"],
+                alt_answers: &["に就いて"],
                 hint: "about (research) • Japanese history",
                 english: "I am researching about Japanese history.",
                 nuance_note: "Common with 調べる, 話す, 書く, 考える.",
@@ -6140,7 +6140,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[新|あたら]しい[規則|きそく]",
                 jp_after: "、まだよく[知|し]りません。",
                 answer: "について",
-                alt_answers: &["については", "に就いて", "に就いては", "につき"],
+                alt_answers: &["については", "に就いて", "に就いては"],
                 hint: "about (casual talk) • new rules",
                 english: "I don't know much about the new rules yet.",
                 nuance_note: "Pairs naturally with 知らない / 知りません.",
@@ -6177,7 +6177,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[外国人|がいこくじん]",
                 jp_after: "、[漢字|かんじ]を[覚|おぼ]えるのは[簡単|かんたん]ではない。",
                 answer: "にとって",
-                alt_answers: &[],
+                alt_answers: &["にとっては"],
                 hint: "for / from X's point of view • foreigners / kanji",
                 english: "For foreigners, memorizing kanji is not easy.",
                 nuance_note: "Often followed by 簡単ではない / 難しい.",
@@ -6213,7 +6213,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[子供|こども]",
                 jp_after: "、この[映画|えいが]は[少|すこ]し[怖|こわ]いかもしれない。",
                 answer: "にとって",
-                alt_answers: &[],
+                alt_answers: &["にとっては"],
                 hint: "for / from X's point of view • scary for children",
                 english: "For children, this movie might be a little scary.",
                 nuance_note: "Combines cleanly with かもしれない.",

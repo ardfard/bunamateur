@@ -11080,7 +11080,7 @@ fn match_ni_tsuite(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String>
     None
 }
 
-/// Host-anchored 〜に関して / に関する / に関しての / に関しまして.
+/// Host-anchored 〜に関して / に関する / に関しての / に関しまして (kanji + kana).
 fn match_ni_kanshite(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
@@ -11090,6 +11090,12 @@ fn match_ni_kanshite(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Strin
             ("に関して".len(), a)
         } else if let Some(a) = rest.strip_prefix("に関する") {
             ("に関する".len(), a)
+        } else if let Some(a) = rest.strip_prefix("にかんしまして") {
+            ("にかんしまして".len(), a)
+        } else if let Some(a) = rest.strip_prefix("にかんして") {
+            ("にかんして".len(), a)
+        } else if let Some(a) = rest.strip_prefix("にかんする") {
+            ("にかんする".len(), a)
         } else {
             continue;
         };
@@ -34402,6 +34408,8 @@ mod tests {
             "契約に関しての書類です。",
             "本件に関しましてご連絡します。",
             "計画に関して、",
+            "この件にかんして、ご質問はありますか。",
+            "環境にかんする研究です。",
         ];
         for text in kanshite_hits {
             for v in variants(text) {

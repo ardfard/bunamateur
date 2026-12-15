@@ -378,6 +378,16 @@ fn is_formation_structural_error(s: &str, targets: &[String], before: &str, afte
         return true;
     }
 
+    // ×Nのについて / ×Nをに関して / ×だにとって: stray particle before a topic phrase.
+    // These must not fall through to AlmostRight[register] via suffix family match.
+    if !targets.iter().any(|t| t == s)
+        && let Some(rest) = s.strip_prefix(['の', 'を', 'だ'])
+        && rest.starts_with('に')
+        && topic_family(rest).is_some()
+    {
+        return true;
+    }
+
     // Missing の / bare connective when the card drills a noun-modifier form and
     // `jp_after` continues as a noun.
     if after_looks_like_noun_continuation(after) {
@@ -388,6 +398,8 @@ fn is_formation_structural_error(s: &str, targets: &[String], before: &str, afte
         }
         // Also: user wrote bare について/に関して/に対して before a noun when any
         // target is the の/する modifier form of that family.
+        // について and に関して share the "about" slot: bare either family before a
+        // noun-mod target is formation Incorrect (not register AlmostRight).
         if let Some(uf) = topic_family(s) {
             let bare = matches!(
                 s,
@@ -395,6 +407,7 @@ fn is_formation_structural_error(s: &str, targets: &[String], before: &str, afte
                     | "に就いて"
                     | "にかかして"
                     | "に関して"
+                    | "にかんして"
                     | "にたいして"
                     | "に対して"
                     | "にたいし"
@@ -403,10 +416,10 @@ fn is_formation_structural_error(s: &str, targets: &[String], before: &str, afte
             );
             if bare {
                 let needs_mod = targets.iter().any(|t| match uf {
-                    TopicFamily::Tsuite => t == "についての",
-                    TopicFamily::Kanshite => matches!(
+                    TopicFamily::Tsuite | TopicFamily::Kanshite => matches!(
                         t.as_str(),
-                        "にかかする"
+                        "についての"
+                            | "にかかする"
                             | "に関する"
                             | "にかんする"
                             | "にかかしての"
@@ -1122,24 +1135,108 @@ mod tests {
         }
 
         // Hint must show に関しての, not にかかしての.
+        // Use a non-noun-mod after-context so bare について is register, not formation.
         assert_eq!(display_form("にかかしての"), "に関しての");
         let o = grade_answer(
             "について",
-            "に関しての",
+            "に関して",
             &[],
             "regarding (formal notice)",
             "ni-kanshite",
-            "案内です。",
-            "これは新しい規則",
+            "、ご質問はありますか。",
+            "この件",
         );
         match o {
             GradeOutcome::AlmostRight { category, hint } => {
                 assert_eq!(category, "register");
-                assert!(hint.contains("に関しての"), "{hint}");
-                assert!(!hint.contains("にかかしての"), "{hint}");
+                assert!(hint.contains("に関して"), "{hint}");
+                assert!(!hint.contains("にかかして"), "{hint}");
             }
-            other => panic!("expected register naming に関しての, got {other:?}"),
+            other => panic!("expected register naming に関して, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn unit20_rereview_totte_ha_on_kodomo_card_correct() {
+        for prefix in ["", "😀", "🌸"] {
+            let o = grade_answer(
+                &format!("{prefix}にとっては"),
+                "にとって",
+                &["にとっては".into()],
+                "",
+                "ni-totte",
+                "、この映画は少し怖いかもしれない。",
+                "子供",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Correct { .. }),
+                "{prefix}にとっては on 子供 card: {o:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn unit20_rereview_bare_about_before_noun_mod_is_incorrect() {
+        // について on に関する noun-head card → formation Incorrect (not register).
+        let o = grade_answer(
+            "について",
+            "に関する",
+            &["にかんする".into(), "に関しての".into()],
+            "regarding (formal / written) • noun modifier research",
+            "ni-kanshite",
+            "研究です。",
+            "これは環境",
+        );
+        assert!(
+            matches!(o, GradeOutcome::Incorrect),
+            "bare について before noun-mod: {o:?}"
+        );
+
+        // Reverse: に関して on についての card → formation Incorrect.
+        let o = grade_answer(
+            "に関して",
+            "についての",
+            &[],
+            "about • noun modifier についての book",
+            "ni-tsuite",
+            "本を読みました。",
+            "環境問題",
+        );
+        assert!(
+            matches!(o, GradeOutcome::Incorrect),
+            "bare に関して before についての: {o:?}"
+        );
+    }
+
+    #[test]
+    fn unit20_rereview_stray_particle_prefix_is_incorrect() {
+        let o = grade_answer(
+            "のについて",
+            "に関して",
+            &[],
+            "regarding (formal notice)",
+            "ni-kanshite",
+            "、ご質問はありますか。",
+            "この件",
+        );
+        assert!(
+            matches!(o, GradeOutcome::Incorrect),
+            "のについて must not be register: {o:?}"
+        );
+
+        let o = grade_answer(
+            "だに関して",
+            "について",
+            &[],
+            "about (chatting with a friend)",
+            "ni-tsuite",
+            "話した。",
+            "彼",
+        );
+        assert!(
+            matches!(o, GradeOutcome::Incorrect),
+            "だに関して must not be register: {o:?}"
+        );
     }
 
     #[test]
