@@ -1,6 +1,6 @@
 {
   "meaning": "〜にとって · for; from the standpoint of (evaluation from X's point of view)",
-  "gist": "**N + にとって** marks the **person / group / thing from whose standpoint** an evaluation holds ([日本語|にほんご][文型|ぶんけい][辞典|じてん] にとって; DBJG; Tobira L4 / Quartet I): [私|わたし]にとって、[家族|かぞく]が[一番|いちばん][大切|たいせつ]です. Typical predicates: [大切|たいせつ]だ, [難|むずか]しい, ありがたい, [問題|もんだい]だ, いい[経験|けいけん]だ. Noun-modifying: **にとっての + N**. ×にとって[人|ひと] is ungrammatical. **にとっては** / **にとっても** are fine. It does **not** take action / stance patterns like [反対|はんたい]する — ×[私|わたし]にとって[反対|はんたい]です is a mix-up with に[対|たい]して.",
+  "gist": "**N + にとって** marks the **person / group / thing from whose standpoint** an evaluation holds ([日本語|にほんご][文型|ぶんけい][辞典|じてん] にとって; DBJG; Tobira L4 / Quartet I): [私|わたし]にとって、[家族|かぞく]が[一番|いちばん][大切|たいせつ]です. Typical predicates: [大切|たいせつ]だ, [難|むずか]しい, ありがたい, [問題|もんだい]だ, いい[経験|けいけん]だ. Noun-modifying: **にとっての + N**. ×これは[彼|かれ]にとって[目標|もくひょう]です is ungrammatical. **にとっては** / **にとっても** are fine. It does **not** take action / stance patterns like [反対|はんたい]する — ×[私|わたし]にとって[反対|はんたい]です is a mix-up with に[対|たい]して.",
   "formation": {
     "columns": [
       "Host",
@@ -13,13 +13,13 @@
         "Person / group",
         "N + にとって",
         "[私|わたし]にとって、[家族|かぞく]が[一番|いちばん][大切|たいせつ]です",
-        "Standpoint + evaluation (大切だ / 難しい / ありがたい…)"
+        "Standpoint + evaluation ([大切|たいせつ]だ / [難|むずか]しい / ありがたい…)"
       ],
       [
         "Noun-modifying",
         "N + にとっての + N",
         "[彼|かれ]にとっての[一番|いちばん]の[目標|もくひょう]",
-        "Need の before the following noun (never ×にとって人)"
+        "Need の before the following noun (never ×にとって[目標|もくひょう])"
       ],
       [
         "Focus / additive",
@@ -31,12 +31,12 @@
         "Not for stance verbs",
         "use に[対|たい]して instead",
         "その[意見|いけん]に[対|たい]して[反対|はんたい]です",
-        "×私にとって反対です → meaning mix-up, not formation"
+        "×[私|わたし]にとって[反対|はんたい]です → meaning mix-up, not formation"
       ]
     ],
-    "note": "にとって attaches to a noun naming the standpoint holder, then an **evaluative** predicate follows ([大切|たいせつ]だ, [難|むずか]しい, [必要|ひつよう]だ, いい[経験|けいけん]だ). Before another noun, use **にとっての**. Never drop の (×にとって[人|ひと]). Do not pair にとって with stance / action patterns such as [反対|はんたい]だ / [怒|おこ]る — those take に[対|たい]して."
+    "note": "にとって attaches to a noun naming the standpoint holder, then an **evaluative** predicate follows ([大切|たいせつ]だ, [難|むずか]しい, [必要|ひつよう]だ, いい[経験|けいけん]だ). Before another noun, use **にとっての**. Never drop の (×これは[彼|かれ]にとって[目標|もくひょう]です). Do not pair にとって with stance / action patterns such as [反対|はんたい]だ / [怒|おこ]る — those take に[対|たい]して."
   },
-  "explanation": "**〜にとって** means \"for / from the standpoint of\" and frames an **evaluation** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] にとって; DBJG; Tobira L4): [私|わたし]にとって、[家族|かぞく]が[一番|いちばん][大切|たいせつ]です, [外国人|がいこくじん]にとって、[漢字|かんじ]を[覚|おぼ]えるのは[簡単|かんたん]ではない, あの[留学|りゅうがく]は[彼女|かのじょ]にとってすばらしい[経験|けいけん]だった.\n\nFormation is simple: **noun (person / group / organization) + にとって**, then a value judgment. **にとっての + N** modifies a following noun ([彼|かれ]にとっての[目標|もくひょう]). ×にとって[人|ひと] is missing の. **にとっては** focuses the standpoint; **にとっても** means \"for … as well.\"\n\nThe hard boundary is the **predicate type**. にとって wants evaluations ([大切|たいせつ]だ, [難|むずか]しい, ありがたい, [問題|もんだい]だ). It does **not** take action or stance patterns such as [反対|はんたい]する / [反対|はんたい]だ, [怒|おこ]る, [思|おも]う aimed at a target — those belong to **に[対|たい]して**. ×[私|わたし]にとって[反対|はんたい]です is a contrast mix-up, not a broken formation like missing の. Likewise ×[彼|かれ]に[対|たい]して[大切|たいせつ]だ confuses target with standpoint.",
+  "explanation": "**〜にとって** means \"for / from the standpoint of\" and frames an **evaluation** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] にとって; DBJG; Tobira L4): [私|わたし]にとって、[家族|かぞく]が[一番|いちばん][大切|たいせつ]です, [外国人|がいこくじん]にとって、[漢字|かんじ]を[覚|おぼ]えるのは[簡単|かんたん]ではない, あの[留学|りゅうがく]は[彼女|かのじょ]にとってすばらしい[経験|けいけん]だった.\n\nFormation is simple: **noun (person / group / organization) + にとって**, then a value judgment. **にとっての + N** modifies a following noun ([彼|かれ]にとっての[目標|もくひょう]). ×これは[彼|かれ]にとって[目標|もくひょう]です is missing の. With a following clause, にとって + evaluation is fine — the noun-modifier の is what must not be dropped. **にとっては** focuses the standpoint; **にとっても** means \"for … as well.\"\n\nThe hard boundary is the **predicate type**. にとって wants evaluations ([大切|たいせつ]だ, [難|むずか]しい, ありがたい, [問題|もんだい]だ). It does **not** take action or stance patterns such as [反対|はんたい]する / [反対|はんたい]だ, [怒|おこ]る, [思|おも]う aimed at a target — those belong to **に[対|たい]して**. ×[私|わたし]にとって[反対|はんたい]です is a contrast mix-up, not a broken formation like missing の. Likewise ×[彼|かれ]に[対|たい]して[大切|たいせつ]だ confuses target with standpoint.",
   "senses": [
     {
       "label": "For me / from my standpoint + evaluation",
@@ -46,13 +46,13 @@
     },
     {
       "label": "Difficulty / convenience from a group's view",
-      "body": "Common with 難しい, 簡単ではない, 便利だ after the standpoint noun.",
+      "body": "Common with [難|むずか]しい, [簡単|かんたん]ではない, [便利|べんり]だ after the standpoint noun.",
       "example_ruby": "[外国人|がいこくじん]にとって、[漢字|かんじ]を[覚|おぼ]えるのは[簡単|かんたん]ではない。",
       "example_en": "For foreigners, memorizing kanji is not easy."
     },
     {
       "label": "にとっての + N",
-      "body": "Modifies a following noun; ×にとって人 is ungrammatical.",
+      "body": "Modifies a following noun; ×にとって[目標|もくひょう] is ungrammatical.",
       "example_ruby": "[彼|かれ]にとっての[一番|いちばん]の[目標|もくひょう]はN1[合格|ごうかく]だ。",
       "example_en": "The number-one goal for him is passing N1."
     },
@@ -66,14 +66,14 @@
   "register_context": "にとって is natural in both conversation and writing whenever you state how something looks from someone's position. It often appears in reflections, reviews, and explanations of value or difficulty. Keep the following predicate evaluative; move stance language to に[対|たい]して.",
   "mistakes": [
     {
-      "wrong_ruby": "[彼|かれ]にとって[目標|もくひょう]はN1[合格|ごうかく]だ。",
-      "right_ruby": "[彼|かれ]にとっての[目標|もくひょう]はN1[合格|ごうかく]だ。",
+      "wrong_ruby": "これは[彼|かれ]にとって[目標|もくひょう]です。",
+      "right_ruby": "これは[彼|かれ]にとっての[目標|もくひょう]です。",
       "why": "Before a following noun, use にとっての: 彼にとっての目標. ×にとって目標 is missing の."
     },
     {
-      "wrong_ruby": "[私|わたし]にとって人は[一番|いちばん][大切|たいせつ]です。",
-      "right_ruby": "[私|わたし]にとっての[人|ひと]は[一番|いちばん][大切|たいせつ]です。",
-      "why": "Noun-modifying needs の: にとっての人. ×にとって人 is ungrammatical. (Often more natural: 私にとって、家族が一番大切です.)"
+      "wrong_ruby": "これは[私|わたし]にとって[本|ほん]です。",
+      "right_ruby": "これは[私|わたし]にとっての[大切|たいせつ]な[本|ほん]です。",
+      "why": "Noun-modifying needs の: にとっての本. ×にとって本 is ungrammatical."
     },
     {
       "wrong_ruby": "[彼|かれ]をにとって、[家族|かぞく]が[大切|たいせつ]だ。",
@@ -214,14 +214,14 @@
       "why": "An evaluation from a standpoint takes にとって. に対して marks a target, and について marks a topic."
     },
     {
-      "prompt": "[彼|かれ]（　）[一番|いちばん]の[目標|もくひょう]はN1[合格|ごうかく]だ。 (the #1 goal for him)",
+      "prompt": "これは[彼|かれ]（　）[目標|もくひょう]です。 (the goal for him · noun modifier)",
       "options": [
         "にとって",
         "に対する",
         "にとっての"
       ],
       "answer_idx": 2,
-      "why": "Before a noun, use にとっての. Bare にとって cannot modify 目標."
+      "why": "Before a noun head, only にとっての fits. Bare にとって cannot modify 目標, and に対する marks a different \"toward\" relation."
     },
     {
       "prompt": "その[意見|いけん]（　）[反対|はんたい]です。 (toward / against · stance)",

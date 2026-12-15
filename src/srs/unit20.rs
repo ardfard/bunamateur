@@ -72,9 +72,15 @@ fn plain_jp_context(s: &str) -> String {
 fn display_form(norm: &str) -> &str {
     match norm {
         "にかかして" => "に関して",
+        "にかかしての" => "に関しての",
         "にかかしまして" => "に関しまして",
         "にかかする" => "に関する",
         "にかかするの" => "に関するの",
+        "にかんして" => "に関して",
+        "にかんしての" => "に関しての",
+        "にかんしまして" => "に関しまして",
+        "にかんする" => "に関する",
+        "にかんするの" => "に関するの",
         "にたいして" => "に対して",
         "にたいし" => "に対し",
         "にたいする" => "に対する",
@@ -131,10 +137,17 @@ fn topic_family(s: &str) -> Option<TopicFamily> {
     const KANSHITE: &[&str] = &[
         "にかかするの",
         "にかかしまして",
+        "にかかしての",
         "にかかする",
         "にかかして",
+        "にかんするの",
+        "にかんしまして",
+        "にかんしての",
+        "にかんする",
+        "にかんして",
         "に関するの",
         "に関しまして",
+        "に関しての",
         "に関する",
         "に関して",
     ];
@@ -236,6 +249,10 @@ fn is_noun_modifier_target(t: &str) -> bool {
             | "に対しての"
             | "にかかする"
             | "に関する"
+            | "にかんする"
+            | "にかかしての"
+            | "に関しての"
+            | "にかんしての"
     )
 }
 
@@ -243,16 +260,33 @@ fn bare_connective_for_modifier_target(s: &str, target: &str) -> bool {
     match target {
         "についての" => matches!(s, "について" | "に就いて" | "につき"),
         "にとっての" => s == "にとって",
-        "にたいする" | "に対する" | "にたいしての" | "に対しての" => {
-            matches!(
-                s,
-                "にたいして" | "に対して" | "にたいし" | "に対し" | "にたいしての" | "に対しての"
-            ) && s != target
+        "にたいする" | "に対する" => {
+            // に対しての is also Correct as a noun-modifier — not a formation miss.
+            matches!(s, "にたいして" | "に対して" | "にたいし" | "に対し")
         }
-        "にかかする" | "に関する" => {
+        "にたいしての" | "に対しての" => {
+            matches!(s, "にたいして" | "に対して" | "にたいし" | "に対し")
+        }
+        "にかかする" | "に関する" | "にかんする" => {
             matches!(
                 s,
-                "にかかして" | "に関して" | "にかかしまして" | "に関しまして"
+                "にかかして"
+                    | "に関して"
+                    | "にかんして"
+                    | "にかかしまして"
+                    | "に関しまして"
+                    | "にかんしまして"
+            )
+        }
+        "にかかしての" | "に関しての" | "にかんしての" => {
+            matches!(
+                s,
+                "にかかして"
+                    | "に関して"
+                    | "にかんして"
+                    | "にかかしまして"
+                    | "に関しまして"
+                    | "にかんしまして"
             )
         }
         _ => false,
@@ -283,9 +317,10 @@ fn is_polite_tsukimashite(s: &str) -> bool {
 }
 
 fn is_polite_kanshimashite(s: &str) -> bool {
-    matches!(s, "にかかしまして" | "に関しまして")
+    matches!(s, "にかかしまして" | "に関しまして" | "にかんしまして")
         || s.ends_with("にかかしまして")
         || s.ends_with("に関しまして")
+        || s.ends_with("にかんしまして")
 }
 
 fn formal_register_cue(hint: &str) -> bool {
@@ -369,7 +404,15 @@ fn is_formation_structural_error(s: &str, targets: &[String], before: &str, afte
             if bare {
                 let needs_mod = targets.iter().any(|t| match uf {
                     TopicFamily::Tsuite => t == "についての",
-                    TopicFamily::Kanshite => matches!(t.as_str(), "にかかする" | "に関する"),
+                    TopicFamily::Kanshite => matches!(
+                        t.as_str(),
+                        "にかかする"
+                            | "に関する"
+                            | "にかんする"
+                            | "にかかしての"
+                            | "に関しての"
+                            | "にかんしての"
+                    ),
                     TopicFamily::Taishite => {
                         matches!(
                             t.as_str(),
@@ -1006,6 +1049,113 @@ mod tests {
         assert_eq!(
             unit20_grade_input("🌸おかげで".into(), "okage-de"),
             "🌸おかげで"
+        );
+    }
+
+    #[test]
+    fn unit20_review_ha_and_shiteno_alts_correct() {
+        // Teacher review: taught は / しての forms must grade Correct when listed as alts.
+        for prefix in ["", "😀", "🌸"] {
+            let o = grade_answer(
+                &format!("{prefix}については"),
+                "について",
+                &["については".into()],
+                "",
+                "ni-tsuite",
+                "、まだよく知りません。",
+                "新しい規則",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Correct { .. }),
+                "{prefix}については: {o:?}"
+            );
+
+            let o = grade_answer(
+                &format!("{prefix}にとっては"),
+                "にとって",
+                &["にとっては".into()],
+                "",
+                "ni-totte",
+                "、家族が一番大切です。",
+                "私",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Correct { .. }),
+                "{prefix}にとっては: {o:?}"
+            );
+
+            let o = grade_answer(
+                &format!("{prefix}に対しての"),
+                "に対する",
+                &["にたいしての".into()],
+                "",
+                "ni-taishite",
+                "興味がますます深まった。",
+                "日本文化",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Correct { .. }),
+                "{prefix}に対しての: {o:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn unit20_review_kana_kanshite_is_register_and_display_form() {
+        // Typed kana にかんして must be Kanshite family (AlmostRight[register] on について cards).
+        let o = grade_answer(
+            "にかんして",
+            "について",
+            &[],
+            "about (chatting with a friend)",
+            "ni-tsuite",
+            "話した。",
+            "彼",
+        );
+        match o {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "register");
+                assert!(hint.contains("について"), "{hint}");
+                assert!(!hint.contains("にかか"), "{hint}");
+            }
+            other => panic!("expected register for にかんして, got {other:?}"),
+        }
+
+        // Hint must show に関しての, not にかかしての.
+        assert_eq!(display_form("にかかしての"), "に関しての");
+        let o = grade_answer(
+            "について",
+            "に関しての",
+            &[],
+            "regarding (formal notice)",
+            "ni-kanshite",
+            "案内です。",
+            "これは新しい規則",
+        );
+        match o {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "register");
+                assert!(hint.contains("に関しての"), "{hint}");
+                assert!(!hint.contains("にかかしての"), "{hint}");
+            }
+            other => panic!("expected register naming に関しての, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn unit20_review_totte_bare_before_goal_clause_correct_with_alt() {
+        let o = grade_answer(
+            "にとって",
+            "にとっての",
+            &["にとって".into()],
+            "",
+            "ni-totte",
+            "一番の目標はN1合格だ。",
+            "彼",
+        );
+        assert!(
+            matches!(o, GradeOutcome::Correct { .. }),
+            "adverbial にとって before 一番の目標は… must be Correct when alt: {o:?}"
         );
     }
 }

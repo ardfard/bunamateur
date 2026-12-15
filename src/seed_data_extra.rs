@@ -1,7 +1,7 @@
 use crate::seed_data::{SeedGrammar, SeedSentence};
 
 /// Current idempotent curriculum content schema version.
-pub const CONTENT_SCHEMA_VERSION: i32 = 17;
+pub const CONTENT_SCHEMA_VERSION: i32 = 18;
 
 /// Additional cloze sentences (polite/casual, past/present, affirmative/negative) appended
 /// to each base grammar point in `SEED_GRAMMAR` so every grammar point has 6+ cloze sentences.
@@ -6049,7 +6049,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[日本文化|にほんぶんか]",
                 jp_after: "[興味|きょうみ]がますます[深|ふか]まった。",
                 answer: "に対する",
-                alt_answers: &["にたいする"],
+                alt_answers: &["にたいする", "に対しての", "にたいしての"],
                 hint: "toward / at • noun modifier に対する interest",
                 english: "My interest in Japanese culture deepened even more.",
                 nuance_note: "Use に対する when directly modifying a following noun.",
@@ -6095,7 +6095,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[日本|にほん]の[歴史|れきし]",
                 jp_after: "[調|しら]べています。",
                 answer: "について",
-                alt_answers: &["に就いて"],
+                alt_answers: &["に就いて", "につき"],
                 hint: "about (research) • Japanese history",
                 english: "I am researching about Japanese history.",
                 nuance_note: "Common with 調べる, 話す, 書く, 考える.",
@@ -6140,7 +6140,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[新|あたら]しい[規則|きそく]",
                 jp_after: "、まだよく[知|し]りません。",
                 answer: "について",
-                alt_answers: &[],
+                alt_answers: &["については", "に就いて", "に就いては", "につき"],
                 hint: "about (casual talk) • new rules",
                 english: "I don't know much about the new rules yet.",
                 nuance_note: "Pairs naturally with 知らない / 知りません.",
@@ -6168,7 +6168,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[私|わたし]",
                 jp_after: "、[家族|かぞく]が[一番|いちばん][大切|たいせつ]です。",
                 answer: "にとって",
-                alt_answers: &[],
+                alt_answers: &["にとっては"],
                 hint: "for / from X's point of view • family important",
                 english: "For me, family is the most important thing.",
                 nuance_note: "Marks the perspective from which the evaluation holds.",
@@ -6204,7 +6204,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[彼|かれ]",
                 jp_after: "[一番|いちばん]の[目標|もくひょう]はN1[合格|ごうかく]だ。",
                 answer: "にとっての",
-                alt_answers: &[],
+                alt_answers: &["にとって"],
                 hint: "for / from X's point of view • にとっての goal",
                 english: "The number-one goal for him is passing N1.",
                 nuance_note: "Use にとっての when modifying a following noun directly.",
@@ -16694,22 +16694,22 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 nuance_note: "Formal notice / meeting style prefers に関して over everyday について.",
             },
             SeedSentence {
-                jp_before: "[環境|かんきょう]",
-                jp_after: "[研究|けんきゅう]を[発表|はっぴょう]した。",
+                jp_before: "これは[環境|かんきょう]",
+                jp_after: "[研究|けんきゅう]です。",
                 answer: "に関する",
                 alt_answers: &["にかんする", "に関しての", "にかんしての"],
                 hint: "regarding (formal / written) • noun modifier research",
-                english: "I presented research regarding the environment.",
-                nuance_note: "に関する + N and に関しての + N are both fine; ×に関して研究 is missing the linker.",
+                english: "This is research regarding the environment.",
+                nuance_note: "Noun-modifying slot: に関する / に関しての only (bare に関して does not modify 研究).",
             },
             SeedSentence {
-                jp_before: "[新|あたら]しい[規則|きそく]",
-                jp_after: "[案内|あんない]を[送|おく]ります。",
+                jp_before: "これは[新|あたら]しい[規則|きそく]",
+                jp_after: "[案内|あんない]です。",
                 answer: "に関しての",
                 alt_answers: &["にかんしての", "に関する", "にかんする"],
                 hint: "regarding (formal notice) • に関しての guide",
-                english: "We will send a guide regarding the new rules.",
-                nuance_note: "に関しての before a noun is Correct alongside に関する.",
+                english: "This is a guide regarding the new rules.",
+                nuance_note: "Noun-modifying slot: に関しての / に関する only.",
             },
             SeedSentence {
                 jp_before: "[契約|けいやく]の[内容|ないよう]",
@@ -16730,13 +16730,13 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 nuance_note: "Written announcement tone.",
             },
             SeedSentence {
-                jp_before: "[個人情報|こじんじょうほう]の[取|とり][扱|あつか]い",
-                jp_after: "[方針|ほうしん]を[公開|こうかい]しています。",
+                jp_before: "これは[個人情報|こじんじょうほう]の[取|とり][扱|あつか]い",
+                jp_after: "[方針|ほうしん]です。",
                 answer: "に関する",
                 alt_answers: &["にかんする", "に関しての", "にかんしての"],
                 hint: "regarding (formal / written) • privacy policy noun modifier",
-                english: "We publish a policy regarding the handling of personal information.",
-                nuance_note: "Academic / legal writing often uses に関する + N.",
+                english: "This is a policy regarding the handling of personal information.",
+                nuance_note: "Noun-modifying slot: に関する / に関しての only.",
             },
         ],
     },

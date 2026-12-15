@@ -19,19 +19,19 @@
         "Clause contrast",
         "clause + のに[対|たい]して",
         "[兄|あに]は[背|せ]が[高|たか]いのに[対|たい]して、[弟|おとうと]は[低|ひく]い",
-        "い-adj / verb plain + のに対して (never ×高いに対して)"
+        "い-adj / verb plain + のに[対|たい]して (never ×[高|たか]いに[対|たい]して)"
       ],
       [
         "な-adj / noun contrast",
         "な-adj / N + な + のに[対|たい]して",
         "[兄|あに]は[静|しず]かなのに[対|たい]して、[弟|おとうと]はにぎやかだ",
-        "Need な before のに対して"
+        "Need な before のに[対|たい]して"
       ],
       [
         "Noun-modifying",
         "N + に[対|たい]する / に[対|たい]しての + N",
         "[客|きゃく]に[対|たい]する[態度|たいど]",
-        "Both に対する and に対しての work (never ×に対して態度)"
+        "Both に[対|たい]する and に[対|たい]しての work (never ×に[対|たい]して[態度|たいど])"
       ]
     ],
     "note": "Sense 1: noun + に[対|たい]して marks the **target** of an attitude or response. Sense 2: contrast uses **のに[対|たい]して** after a plain clause; な-adjectives and nouns take **な + のに[対|たい]して**. Never attach bare ×[高|たか]いに[対|たい]して. Before a noun, use **に[対|たい]する** or **に[対|たい]しての** (×に[対|たい]して[態度|たいど])."
@@ -46,19 +46,19 @@
     },
     {
       "label": "Response toward a question / opinion",
-      "body": "Common with 答える, 反対, 賛成, 批判 after the target noun.",
+      "body": "Common with こたえる, はんたい, さんせい, ひはん after the target noun.",
       "example_ruby": "[質問|しつもん]に[対|たい]して[丁寧|ていねい]に[答|こた]えた。",
       "example_en": "I answered the question politely."
     },
     {
       "label": "In contrast to (clause + のに対して)",
-      "body": "Contrasts two sides; い-adj / verb need の (×高いに対して).",
+      "body": "Contrasts two sides; い-adj / verb need の (×[高|たか]いに[対|たい]して).",
       "example_ruby": "[兄|あに]は[背|せ]が[高|たか]いのに[対|たい]して、[弟|おとうと]は[低|ひく]い。",
       "example_en": "My older brother is tall, whereas my younger brother is short."
     },
     {
       "label": "Noun-modifying に対する / に対しての",
-      "body": "Both forms modify a following noun; bare ×に対して態度 is ungrammatical.",
+      "body": "Both forms modify a following noun; bare ×に[対|たい]して[態度|たいど] is ungrammatical.",
       "example_ruby": "[客|きゃく]に[対|たい]する[態度|たいど]が[大切|たいせつ]です。",
       "example_en": "One's attitude toward customers is important."
     }
@@ -226,12 +226,12 @@
     {
       "prompt": "[客|きゃく]（　）[態度|たいど]が[大切|たいせつ]です。 (attitude toward…)",
       "options": [
-        "に対して",
+        "について",
         "に対する",
         "にとっての"
       ],
       "answer_idx": 1,
-      "why": "Before 態度, use に対する (or に対しての). Bare に対して態度 is ungrammatical, and にとっての is standpoint."
+      "why": "Before 態度, use に対する (に対しての also works). について marks topic, and にとっての marks standpoint."
     },
     {
       "prompt": "その[意見|いけん]（　）[反対|はんたい]です。 (toward / against an opinion)",

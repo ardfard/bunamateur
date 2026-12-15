@@ -11116,6 +11116,15 @@ fn match_ni_taishite(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Strin
             // に対し / に対し、 — longer に対して already handled above.
             ("に対し".len(), a)
         } else if let Some(a) = rest.strip_prefix("にたいして") {
+            // そんなに + adverb たいして ("not particularly") — not に対して.
+            let before = &plain_text[..i];
+            if before.ends_with("そんな")
+                || before.ends_with("こんな")
+                || before.ends_with("あんな")
+                || before.ends_with("どんな")
+            {
+                continue;
+            }
             ("にたいして".len(), a)
         } else if let Some(a) = rest.strip_prefix("にたいする") {
             ("にたいする".len(), a)
@@ -11132,8 +11141,40 @@ fn match_ni_taishite(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Strin
     None
 }
 
+/// True when にとって is the て-form of 取る / 撮る + auxiliary (not standpoint にとって).
+fn unit20_totte_is_toru_auxiliary(after: &str) -> bool {
+    const AUX: &[&str] = &[
+        "おく",
+        "おき",
+        "おい",
+        "おこ", // ておく
+        "ある",
+        "あり",
+        "あっ", // てある
+        "もらう",
+        "もらっ",
+        "もらい",
+        "もらえ", // てもらう
+        "くれ",
+        "くださ",
+        "あげ", // てくれる / てください / てあげる
+        "いる",
+        "いた",
+        "いま", // ている
+        "みる",
+        "みて",
+        "みた", // てみる
+        "しまう",
+        "しまっ", // てしまう
+        "食べ",
+        "たべ", // とって食べる
+    ];
+    AUX.iter().any(|a| after.starts_with(a))
+}
+
 /// Host-anchored 〜にとって / にとっての / にとっては / にとっても.
-/// Decision: REJECT 手にとって / に取って (physical 手に取る); forms before 、/は/も still tag.
+/// Decision: REJECT 手にとって / に取って (physical 手に取る) and とって+auxiliary
+/// (メモにとっておく, 棚にとってある, …). Forms before 、/は/も still tag.
 fn match_ni_totte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
@@ -11147,6 +11188,10 @@ fn match_ni_totte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
             continue;
         };
         if unit20_topic_quoted(plain_text, i, stem_len, after) {
+            continue;
+        }
+        // にとっておく / にとってある / にとってもらう = 取るて-form + aux, not standpoint.
+        if unit20_totte_is_toru_auxiliary(after) {
             continue;
         }
         let before = &plain_text[..i];
@@ -34446,13 +34491,19 @@ mod tests {
             }
         }
 
-        // --- ni-totte misses: 手にとって / 取って / quoted / bare ---
+        // --- ni-totte misses: 手にとって / 取って+aux / quoted / bare ---
         let totte_misses = [
             "本を手にとって見た。",
             "手にとって確かめた。",
             "手紙を手にとった。",
             "本を手にとる。",
             "書類に取ってサインした。",
+            "メモにとっておく。",
+            "棚にとってある。",
+            "きれいにとってある。",
+            "子どもにとってもらった。",
+            "一つずつ順番にとってください。",
+            "サラダを皿にとって食べた。",
             "「にとって」という言葉。",
             "『にとって』と書いた。",
             "にとって。",
@@ -34463,6 +34514,17 @@ mod tests {
                 miss("ni-totte", &v);
                 gate_miss("〈ni-totte〉", &v);
             }
+        }
+
+        // Standpoint にとっても still tags (も is not もらう).
+        for v in variants("学生にとっても便利だ。") {
+            hit("ni-totte", &v);
+        }
+
+        // そんなに + adverb たいして must not tag ni-taishite.
+        for v in variants("そんなにたいしておいしくない。") {
+            miss("ni-taishite", &v);
+            gate_miss("〈ni-taishite〉", &v);
         }
 
         // --- regression: unit19/17 tags must not break ---

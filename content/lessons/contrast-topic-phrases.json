@@ -17,9 +17,9 @@
       ],
       [
         "Typical follow-up",
-        "話す · 書く · 調べる · 思う",
-        "怒る · 答える · 反対だ · 失礼だ / 〜のに対して",
-        "大切だ · 難しい · ありがたい · 問題だ"
+        "はなす · かく · しらべる · おもう",
+        "おこる · こたえる · はんたいだ · しつれいだ / 〜のに対して",
+        "たいせつだ · むずかしい · ありがたい · もんだいだ"
       ],
       [
         "Register note",
@@ -40,13 +40,13 @@
         "[彼|かれ]にとって[大切|たいせつ]だ"
       ]
     ],
-    "note": "Ask three questions: (1) Am I naming the **topic** I discuss? → について / に[関|かん]して. (2) Am I aiming an **attitude / response** at someone or stating **whereas**? → に[対|たい]して. (3) Am I judging value or difficulty **from someone's standpoint**? → にとって. Formation errors (missing の / な, bare ×について[本|ほん], ×[高|たか]いに[対|たい]して) stay in each lesson's mistakes list; wrong pattern choice is a contrast choice."
+    "note": "Ask three questions: (1) Am I naming the **topic** I discuss? → について / に[関|かん]して. (2) Am I aiming an **attitude / response** at someone or stating **whereas**? → に[対|たい]して. (3) Am I judging value or difficulty **from someone's standpoint**? → にとって. Formation errors (missing の / な / する, bare ×について[本|ほん], ×これは…に[関|かん]して[研究|けんきゅう]です, ×[高|たか]いに[対|たい]して, ×これは…にとって[目標|もくひょう]です) stay in each lesson's mistakes list; wrong pattern choice is a contrast choice."
   },
-  "explanation": "English \"about / for / toward / regarding\" covers four Japanese patterns that learners mix up ([日本語|にほんご][文型|ぶんけい][辞典|じてん]; DBJG / DIJG; Tobira L4 / Quartet I).\n\n**について** and formal **に[関|かん]して** mark **subject matter**: [彼|かれ]について[話|はな]す, この[件|けん]に[関|かん]してご[質問|しつもん]はありますか. **に[対|たい]して** marks a **target** ([彼|かれ]に[対|たい]して[怒|おこ]る, [質問|しつもん]に[対|たい]して[答|こた]える) or **contrast** ([兄|あに]は[高|たか]いのに[対|たい]して、[弟|おとうと]は[低|ひく]い). **にとって** marks the **standpoint** of an evaluation: [彼|かれ]にとって[大切|たいせつ]だ, [私|わたし]にとって[難|むずか]しい.\n\nKeep two traps separate. **Ungrammatical formation** (×について[本|ほん], ×に[関|かん]して[研究|けんきゅう], ×[高|たか]いに[対|たい]して, ×にとって[人|ひと]) belongs in mistakes drills. **Meaning mix-ups** are contrast choices: ×[彼|かれ]に[対|たい]して[大切|たいせつ]だ should be [彼|かれ]にとって[大切|たいせつ]だ; ×[私|わたし]にとって[反対|はんたい]です should be その[意見|いけん]に[対|たい]して[反対|はんたい]です. Also remember について vs に[関|かん]して is mainly **register** (casual vs formal), not a different job.",
+  "explanation": "English \"about / for / toward / regarding\" covers four Japanese patterns that learners mix up ([日本語|にほんご][文型|ぶんけい][辞典|じてん]; DBJG / DIJG; Tobira L4 / Quartet I).\n\n**について** and formal **に[関|かん]して** mark **subject matter**: [彼|かれ]について[話|はな]す, この[件|けん]に[関|かん]してご[質問|しつもん]はありますか. **に[対|たい]して** marks a **target** ([彼|かれ]に[対|たい]して[怒|おこ]る, [質問|しつもん]に[対|たい]して[答|こた]える) or **contrast** ([兄|あに]は[高|たか]いのに[対|たい]して、[弟|おとうと]は[低|ひく]い). **にとって** marks the **standpoint** of an evaluation: [彼|かれ]にとって[大切|たいせつ]だ, [私|わたし]にとって[難|むずか]しい.\n\nKeep two traps separate. **Ungrammatical formation** (×について[本|ほん], ×これは[環境|かんきょう]に[関|かん]して[研究|けんきゅう]です, ×[高|たか]いに[対|たい]して, ×これは[彼|かれ]にとって[目標|もくひょう]です) belongs in mistakes drills — noun heads need の / する / しての. **Meaning mix-ups** are contrast choices: ×[彼|かれ]に[対|たい]して[大切|たいせつ]だ should be [彼|かれ]にとって[大切|たいせつ]だ; ×[私|わたし]にとって[反対|はんたい]です should be その[意見|いけん]に[対|たい]して[反対|はんたい]です. Also remember について vs に[関|かん]して is mainly **register** (casual vs formal), not a different job.",
   "senses": [
     {
       "label": "について / に関して — subject matter",
-      "body": "What you talk, write, research, or ask about; に関して is the formal twin.",
+      "body": "What you talk, write, research, or ask about; に[関|かん]して is the formal twin.",
       "example_ruby": "[日本|にほん]の[文化|ぶんか]について[話|はな]しましょう。",
       "example_en": "Let's talk about Japanese culture."
     },
@@ -58,7 +58,7 @@
     },
     {
       "label": "に対して — in contrast to",
-      "body": "Clause + のに対して pairs two contrasting sides.",
+      "body": "Clause + のに[対|たい]して pairs two contrasting sides.",
       "example_ruby": "[兄|あに]は[背|せ]が[高|たか]いのに[対|たい]して、[弟|おとうと]は[低|ひく]い。",
       "example_en": "My older brother is tall, whereas my younger brother is short."
     },
@@ -77,9 +77,9 @@
       "why": "Noun-modifying について needs の: についての本. ×について本 is ungrammatical."
     },
     {
-      "wrong_ruby": "[環境|かんきょう]に[関|かん]して[研究|けんきゅう]をしている。",
-      "right_ruby": "[環境|かんきょう]に[関|かん]する[研究|けんきゅう]をしている。",
-      "why": "Use に関する研究 or に関しての研究. ×に関して研究 is missing the noun link."
+      "wrong_ruby": "これは[環境|かんきょう]に[関|かん]して[研究|けんきゅう]です。",
+      "right_ruby": "これは[環境|かんきょう]に[関|かん]する[研究|けんきゅう]です。",
+      "why": "Use に関する研究 or に関しての研究. ×に関して研究 is missing the noun-modifying link."
     },
     {
       "wrong_ruby": "[兄|あに]は[高|たか]いに[対|たい]して、[弟|おとうと]は[低|ひく]い。",
@@ -92,8 +92,8 @@
       "why": "Before a noun, use に対する / に対しての. ×に対して態度 is ungrammatical."
     },
     {
-      "wrong_ruby": "[彼|かれ]にとって[目標|もくひょう]はN1[合格|ごうかく]だ。",
-      "right_ruby": "[彼|かれ]にとっての[目標|もくひょう]はN1[合格|ごうかく]だ。",
+      "wrong_ruby": "これは[彼|かれ]にとって[目標|もくひょう]です。",
+      "right_ruby": "これは[彼|かれ]にとっての[目標|もくひょう]です。",
       "why": "Before a following noun, use にとっての. ×にとって目標 is missing の."
     }
   ],
@@ -213,21 +213,21 @@
       "prompt": "[日本|にほん]の[文化|ぶんか]（　）[友達|ともだち]と[話|はな]しましょう。 (about · chatting with a friend)",
       "options": [
         "について",
-        "に関して",
+        "に対して",
         "にとって"
       ],
       "answer_idx": 0,
-      "why": "Casual chatting about a topic uses について. に関して is formal, and にとって is standpoint."
+      "why": "Casual chatting about a topic uses について. に対して marks a target, and にとって marks standpoint."
     },
     {
       "prompt": "この[件|けん]（　）、ご[質問|しつもん]はありますか。 (regarding · formal notice)",
       "options": [
-        "について",
+        "にとって",
         "に関して",
         "に対して"
       ],
       "answer_idx": 1,
-      "why": "Formal notice wording prefers に関して for the topic slot."
+      "why": "Formal notice wording prefers に関して for the topic slot. にとって is standpoint; に対して is target."
     },
     {
       "prompt": "[先生|せんせい]（　）[失礼|しつれい]なことを[言|い]ってはいけない。 (toward / at · a person)",

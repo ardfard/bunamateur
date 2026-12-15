@@ -4812,14 +4812,6 @@
           "correct": "に対する"
         },
         {
-          "wrong": "にとって人",
-          "correct": "にとっての"
-        },
-        {
-          "wrong": "にとっての人",
-          "correct": "にとっての"
-        },
-        {
           "wrong": "につて",
           "correct": "について"
         },
@@ -4858,6 +4850,23 @@
         {
           "wrong": "だにとって",
           "correct": "にとって"
+        },
+        {
+          "wrong": "にとって本",
+          "correct": "にとっての"
+        },
+        {
+          "wrong": "にとって目標",
+          "correct": "にとっての"
+        }
+      ]
+    },
+    {
+      "label": "Unit 20 part 1: につき vs につれて (cross-unit)",
+      "pairs": [
+        {
+          "wrong": "につき",
+          "correct": "につれて"
         }
       ]
     }
