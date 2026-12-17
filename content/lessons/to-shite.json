@@ -93,7 +93,7 @@
   ],
   "contrasts": [
     {
-      "other_slug": "ni-totte",
+      "other_slug": null,
       "label": "として vs にとって",
       "summary": "として = in the role / capacity of. にとって = from X's standpoint before an evaluation.",
       "ex_a_ruby": "[教師|きょうし]として[働|はたら]いている。",
@@ -102,7 +102,7 @@
       "ex_b_en": "For me, family is important. (standpoint + evaluation)"
     },
     {
-      "other_slug": "ni-tsuite",
+      "other_slug": null,
       "label": "として vs について",
       "summary": "として names the capacity you act in. について names the topic you talk or write about.",
       "ex_a_ruby": "[代表|だいひょう]として[話|はな]した。",

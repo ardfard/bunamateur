@@ -93,7 +93,7 @@
   ],
   "contrasts": [
     {
-      "other_slug": "passive",
+      "other_slug": null,
       "label": "によって (creation agent) vs に (everyday passive)",
       "summary": "Creation / discovery passives prefer によって in written style. Everyday personal passives (scold, praise, help) keep に; によって there sounds stiff.",
       "ex_a_ruby": "この[小説|しょうせつ]は[夏目漱石|なつめそうせき]によって[書|か]かれた。",
