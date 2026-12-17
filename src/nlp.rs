@@ -11594,25 +11594,40 @@ fn match_ni_yoru_to(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String
 }
 
 /// Host-anchored 〜に比べて / に比べると / に比べ / と比べて / と比べると /
-/// に比べれば / に比べたら. Reject を比べて main-verb uses (no に/と prefix).
+/// に比べれば / に比べたら (kanji 比べ and kana くらべ). Reject を比べて /
+/// をくらべて main-verb uses (no に/と prefix).
 fn match_ni_kurabete(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
         let (stem_len, after) = if let Some(a) = rest.strip_prefix("に比べると") {
             ("に比べると".len(), a)
+        } else if let Some(a) = rest.strip_prefix("にくらべると") {
+            ("にくらべると".len(), a)
         } else if let Some(a) = rest.strip_prefix("に比べれば") {
             ("に比べれば".len(), a)
+        } else if let Some(a) = rest.strip_prefix("にくらべれば") {
+            ("にくらべれば".len(), a)
         } else if let Some(a) = rest.strip_prefix("に比べたら") {
             ("に比べたら".len(), a)
+        } else if let Some(a) = rest.strip_prefix("にくらべたら") {
+            ("にくらべたら".len(), a)
         } else if let Some(a) = rest.strip_prefix("と比べると") {
             ("と比べると".len(), a)
+        } else if let Some(a) = rest.strip_prefix("とくらべると") {
+            ("とくらべると".len(), a)
         } else if let Some(a) = rest.strip_prefix("に比べて") {
             ("に比べて".len(), a)
+        } else if let Some(a) = rest.strip_prefix("にくらべて") {
+            ("にくらべて".len(), a)
         } else if let Some(a) = rest.strip_prefix("と比べて") {
             ("と比べて".len(), a)
+        } else if let Some(a) = rest.strip_prefix("とくらべて") {
+            ("とくらべて".len(), a)
         } else if let Some(a) = rest.strip_prefix("に比べ") {
             // Longer に比べて / に比べると / … already handled above.
             ("に比べ".len(), a)
+        } else if let Some(a) = rest.strip_prefix("にくらべ") {
+            ("にくらべ".len(), a)
         } else {
             continue;
         };
@@ -35334,6 +35349,11 @@ mod tests {
             "去年に比べたら安い。",
             "値段に比べて、",
             "前と比べて、良くなった。",
+            // Kana くらべ (seed alts / normalize_jp folds).
+            "去年にくらべて、今年の夏はずっと暑いです。",
+            "兄にくらべて、私は背が低い。",
+            "以前にくらべて、日本語が読めるようになりました。",
+            "東京とくらべて、この町は物価が安い。",
         ];
         for text in kurabete_hits {
             for v in variants(text) {
@@ -35347,6 +35367,7 @@ mod tests {
             "二つを比べてください。",
             "写真を比べてみた。",
             "二つの写真を比べてみた。",
+            "二つをくらべてください。",
             "「に比べて」という言葉。",
             "『と比べて』と書いた。",
             "に比べて。",
