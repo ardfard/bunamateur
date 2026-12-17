@@ -429,6 +429,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                     Changeable anytime on your dashboard
                   </span>
                 </div>
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Paths only prioritise extra topics outside the core curriculum units. Core units always follow the curriculum order.
+                </p>
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                   {STUDY_PATHS.map((p) => {
                     const active = studyPath === p.id

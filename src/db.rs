@@ -1468,6 +1468,9 @@ async fn is_wk_sync_active(
     )
 }
 
+/// Unguarded sync status write, for request-path failure handlers that do not own a background
+/// run (e.g. credential save or job spawn failed). Background runs must use
+/// [`mark_wanikani_sync_run_progress`] so a cancelled run cannot overwrite a newer run's row.
 pub async fn mark_wanikani_sync_progress(
     pool: &PgPool,
     user_id: i64,
@@ -1477,7 +1480,52 @@ pub async fn mark_wanikani_sync_progress(
     message: &str,
     error: Option<&str>,
 ) -> Result<()> {
-    sqlx::query(
+    write_wanikani_sync_progress(pool, user_id, None, status, pages, items, message, error)
+        .await
+        .map(|_| ())
+}
+
+/// Generation-guarded sync status write for a background run. The write only lands while
+/// `wk_profile.sync_started_at` still equals `run_started_at`, the stamp this run wrote when it
+/// started (see [`begin_wanikani_sync_run`]). Any newer run (or token replacement) re-stamps the
+/// row, and terminal writes clear it, so a stale run's in-flight write becomes a no-op even if
+/// it races past the in-process generation check. Returns whether the row was updated.
+#[allow(clippy::too_many_arguments)]
+pub async fn mark_wanikani_sync_run_progress(
+    pool: &PgPool,
+    user_id: i64,
+    run_started_at: DateTime<Utc>,
+    status: &str,
+    pages: i32,
+    items: i32,
+    message: &str,
+    error: Option<&str>,
+) -> Result<bool> {
+    write_wanikani_sync_progress(
+        pool,
+        user_id,
+        Some(run_started_at),
+        status,
+        pages,
+        items,
+        message,
+        error,
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn write_wanikani_sync_progress(
+    pool: &PgPool,
+    user_id: i64,
+    run_started_at: Option<DateTime<Utc>>,
+    status: &str,
+    pages: i32,
+    items: i32,
+    message: &str,
+    error: Option<&str>,
+) -> Result<bool> {
+    let res = sqlx::query(
         "UPDATE wk_profile
          SET sync_status = $2,
              sync_progress_pages = $3,
@@ -1488,7 +1536,8 @@ pub async fn mark_wanikani_sync_progress(
                  WHEN $2 = 'running' THEN COALESCE(sync_started_at, NOW())
                  ELSE NULL
              END
-         WHERE user_id = $1 AND api_token IS NOT NULL",
+         WHERE user_id = $1 AND api_token IS NOT NULL
+           AND ($7::timestamptz IS NULL OR sync_started_at = $7)",
     )
     .bind(user_id)
     .bind(status)
@@ -1496,9 +1545,42 @@ pub async fn mark_wanikani_sync_progress(
     .bind(items)
     .bind(message)
     .bind(error)
+    .bind(run_started_at)
     .execute(pool)
     .await?;
-    Ok(())
+    Ok(res.rows_affected() > 0)
+}
+
+/// Stamps the start of a new background sync run (the run's DB generation) and returns the
+/// stamped `sync_started_at`, or `None` when the user has no connected token. The returned value
+/// must be passed to every later write of this run ([`mark_wanikani_sync_run_progress`] and the
+/// final results save) so writes from an older, cancelled run cannot land after this stamp.
+///
+/// `sync_started_at` is a microsecond-precision TIMESTAMPTZ written once per run start by a
+/// sequential statement, so two runs cannot share a stamp in practice; it is the column every
+/// run-invalidating event (new run, token replacement, disconnect, terminal state) already
+/// rewrites, which is why a separate generation column is unnecessary.
+pub async fn begin_wanikani_sync_run(
+    pool: &PgPool,
+    user_id: i64,
+    message: &str,
+) -> Result<Option<DateTime<Utc>>> {
+    let stamp: Option<DateTime<Utc>> = sqlx::query_scalar(
+        "UPDATE wk_profile
+         SET sync_status = 'running',
+             sync_progress_pages = 0,
+             sync_progress_items = 0,
+             sync_message = $2,
+             sync_error = NULL,
+             sync_started_at = NOW()
+         WHERE user_id = $1 AND api_token IS NOT NULL
+         RETURNING sync_started_at",
+    )
+    .bind(user_id)
+    .bind(message)
+    .fetch_optional(pool)
+    .await?;
+    Ok(stamp)
 }
 
 pub async fn list_users_due_for_wk_auto_sync(pool: &PgPool) -> Result<Vec<i64>> {
@@ -1593,25 +1675,25 @@ async fn spawn_wanikani_sync_job_inner(
         return Ok(false);
     }
 
-    // Explicitly stamp sync_started_at = NOW() for this new sync generation.
-    let _ = sqlx::query(
-        "UPDATE wk_profile
-         SET sync_status = 'running',
-             sync_progress_pages = 0,
-             sync_progress_items = 0,
-             sync_message = $2,
-             sync_error = NULL,
-             sync_started_at = NOW()
-         WHERE user_id = $1 AND api_token IS NOT NULL",
-    )
-    .bind(user_id)
-    .bind(if force_full {
+    // Stamp sync_started_at for this new sync generation; every later write of this run is
+    // guarded on this exact stamp so a cancelled run's in-flight writes become no-ops.
+    let start_message = if force_full {
         "Starting full WaniKani sync..."
     } else {
         "Starting incremental WaniKani sync..."
-    })
-    .execute(&state.pool)
-    .await;
+    };
+    let run_started_at = match begin_wanikani_sync_run(&state.pool, user_id, start_message).await {
+        Ok(Some(stamp)) => stamp,
+        Ok(None) => {
+            // Token disconnected since the credential read: nothing to sync.
+            release_slot(&state, user_id, gen_id).await;
+            return Ok(false);
+        }
+        Err(e) => {
+            release_slot(&state, user_id, gen_id).await;
+            return Err(e);
+        }
+    };
 
     tokio::spawn(async move {
         // Releases the in-flight slot even if this task panics, and marks such a run failed, so a
@@ -1621,6 +1703,7 @@ async fn spawn_wanikani_sync_job_inner(
             pool: state.pool.clone(),
             user_id,
             gen_id,
+            run_started_at,
             finished: false,
         };
         let result: Result<()> = async {
@@ -1637,9 +1720,10 @@ async fn spawn_wanikani_sync_job_inner(
                     if !is_wk_sync_active(&prog_state, user_id, gen_id, &prog_cancelled).await {
                         break;
                     }
-                    let _ = mark_wanikani_sync_progress(
+                    let _ = mark_wanikani_sync_run_progress(
                         &prog_state.pool,
                         user_id,
+                        run_started_at,
                         "running",
                         prog.pages_fetched,
                         prog.items_fetched,
@@ -1680,8 +1764,15 @@ async fn spawn_wanikani_sync_job_inner(
 
             let sync_result = sync_outcome?;
 
-            save_wanikani_background_sync(&state, user_id, gen_id, &cancelled, &sync_result)
-                .await?;
+            save_wanikani_background_sync(
+                &state,
+                user_id,
+                gen_id,
+                run_started_at,
+                &cancelled,
+                &sync_result,
+            )
+            .await?;
             Ok(())
         }
         .await;
@@ -1689,9 +1780,10 @@ async fn spawn_wanikani_sync_job_inner(
         if let Err(err) = result {
             if is_wk_sync_active(&state, user_id, gen_id, &cancelled).await {
                 tracing::warn!(user_id, error = %err, "Background WaniKani sync failed");
-                let _ = mark_wanikani_sync_progress(
+                let _ = mark_wanikani_sync_run_progress(
                     &state.pool,
                     user_id,
+                    run_started_at,
                     "failed",
                     0,
                     0,
@@ -1727,6 +1819,8 @@ struct WkSyncSlotGuard {
     pool: PgPool,
     user_id: i64,
     gen_id: u64,
+    /// This run's DB generation stamp; the abort write is guarded on it.
+    run_started_at: DateTime<Utc>,
     finished: bool,
 }
 
@@ -1737,7 +1831,7 @@ impl Drop for WkSyncSlotGuard {
         }
         let inflight = self.inflight.clone();
         let pool = self.pool.clone();
-        let (user_id, gen_id) = (self.user_id, self.gen_id);
+        let (user_id, gen_id, run_started_at) = (self.user_id, self.gen_id, self.run_started_at);
         tokio::spawn(async move {
             let owned = {
                 let mut map = inflight.lock().await;
@@ -1750,9 +1844,10 @@ impl Drop for WkSyncSlotGuard {
             };
             if owned {
                 tracing::error!(user_id, gen_id, "WaniKani background sync task aborted");
-                let _ = mark_wanikani_sync_progress(
+                let _ = mark_wanikani_sync_run_progress(
                     &pool,
                     user_id,
+                    run_started_at,
                     "failed",
                     0,
                     0,
@@ -1882,10 +1977,13 @@ fn wk_sync_summary_message(sync: &WaniKaniSyncResult) -> String {
 
 /// Persists background WaniKani sync results only if the job's generation is still active
 /// and `wk_profile.api_token` is still connected (never resurrects a disconnected or replaced token).
+/// The UPDATE is also guarded on this run's `sync_started_at` stamp, so if a newer run (or a token
+/// replacement) re-stamped the row, the save is a no-op and the transaction is rolled back.
 async fn save_wanikani_background_sync(
     state: &AppState,
     user_id: i64,
     gen_id: u64,
+    run_started_at: DateTime<Utc>,
     cancelled: &AtomicBool,
     sync: &WaniKaniSyncResult,
 ) -> Result<()> {
@@ -1912,7 +2010,7 @@ async fn save_wanikani_background_sync(
              assignments_etag = COALESCE($12, assignments_etag),
              subjects_updated_after = COALESCE($13, subjects_updated_after),
              subjects_etag = COALESCE($14, subjects_etag)
-         WHERE user_id = $1 AND api_token IS NOT NULL",
+         WHERE user_id = $1 AND api_token IS NOT NULL AND sync_started_at = $15",
     )
     .bind(user_id)
     .bind(&sync.username)
@@ -1928,6 +2026,7 @@ async fn save_wanikani_background_sync(
     .bind(sync.assignments_etag.as_deref())
     .bind(sync.subjects_updated_after)
     .bind(sync.subjects_etag.as_deref())
+    .bind(run_started_at)
     .execute(&mut *tx)
     .await?;
 
@@ -2625,6 +2724,34 @@ pub async fn get_user_progress_stages(
     Ok(row)
 }
 
+/// Whether a review submission at `prev_srs` in `mode` must pass the curriculum prerequisite gate.
+/// A lesson/review answer on an unstarted (stage 0) point would start it, regardless of
+/// `is_ghost`; cram never writes SRS state so it is not gated.
+pub fn submit_is_gated(prev_srs: i32, mode: &str) -> bool {
+    prev_srs == 0 && (mode == "lesson" || mode == "review")
+}
+
+/// Read-only prerequisite check mirroring the gate in [`submit_review_transaction`], for paths
+/// that answer before the transaction runs (the near-miss free retry). Returns the missing
+/// prerequisites when the submission would be locked. The transaction still re-checks under a
+/// row lock, so this is advisory ordering, not the enforcement point.
+pub async fn check_submit_gate(
+    pool: &PgPool,
+    user_id: i64,
+    grammar_id: i64,
+    mode: &str,
+    prev_srs: i32,
+) -> Result<Option<Vec<crate::gating::MissingPrereq>>> {
+    if !submit_is_gated(prev_srs, mode) {
+        return Ok(None);
+    }
+    let ctx = load_gating_context(pool, user_id).await?;
+    Ok(match ctx.status_for(grammar_id) {
+        crate::gating::UnlockStatus::Locked { missing } => Some(missing),
+        crate::gating::UnlockStatus::Unlocked => None,
+    })
+}
+
 /// Result of [`submit_review_transaction`].
 pub enum SubmitOutcome {
     /// The grammar point does not exist.
@@ -2689,7 +2816,7 @@ pub async fn submit_review_transaction(
 
     // Gating: a lesson/review answer on an unstarted point would start it (stage 0 -> 1).
     // Ghost submissions are gated too: an unstarted point has no legitimate ghost review.
-    if prev_srs == 0 && (mode == "lesson" || mode == "review") {
+    if submit_is_gated(prev_srs, mode) {
         let ctx = load_gating_context(&mut *tx, user_id).await?;
         if let crate::gating::UnlockStatus::Locked { missing } = ctx.status_for(grammar_id) {
             // Rolling back also discards the placeholder progress row inserted above.
