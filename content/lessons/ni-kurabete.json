@@ -52,15 +52,15 @@
     },
     {
       "label": "と比べて / と比べると",
-      "body": "と[比|くら]べて / と[比|くら]べると are also correct \"compared with\" forms.",
+      "body": "と[比|くら]べて / と[比|くら]べると also mean 'compared with'.",
       "example_ruby": "[前|まえ]と[比|くら]べて[元気|げんき]になった。",
       "example_en": "Compared with before, I became more energetic."
     },
     {
       "label": "Change / degree against a baseline",
       "body": "Common with [上手|じょうず]になった, [高|たか]い, [静|しず]かだ, [多|おお]い after the compared baseline.",
-      "example_ruby": "[予想|よそう]に[比|くら]べて[客|きゃく]が[多|おお]かった。",
-      "example_en": "Compared with expectations, there were many customers."
+      "example_ruby": "[思|おも]ったより[客|きゃく]が[多|おお]かった。",
+      "example_en": "Than I thought, there were many customers."
     }
   ],
   "register_context": "に[比|くら]べて is natural in conversation, class comments, and writing when you name an explicit baseline. より is shorter and very common for simple \"A is … than B.\" Use に[比|くら]べて when you want an explicit \"compared to / compared with\" frame, especially for change relative to a past baseline.",
@@ -104,7 +104,7 @@
     {
       "other_slug": null,
       "label": "に比べて vs と比べて",
-      "summary": "Both are correct \"compared with\" forms. に比べて and と比べて share the same job.",
+      "summary": "Both mean 'compared with'; に比べて and と比べて share the same job.",
       "ex_a_ruby": "[都会|とかい]に[比|くら]べて[田舎|いなか]は[静|しず]かだ。",
       "ex_a_en": "Compared with the city, the countryside is quiet.",
       "ex_b_ruby": "[都会|とかい]と[比|くら]べて[田舎|いなか]は[静|しず]かだ。",
@@ -114,10 +114,10 @@
       "other_slug": null,
       "label": "に比べて vs に比べると",
       "summary": "に比べると adds a conditional feel (\"when compared with\") but means the same as に比べて.",
-      "ex_a_ruby": "[予想|よそう]に[比|くら]べて[簡単|かんたん]だった。",
-      "ex_a_en": "Compared with expectations, it was easy.",
-      "ex_b_ruby": "[予想|よそう]に[比|くら]べると[簡単|かんたん]だった。",
-      "ex_b_en": "When compared with expectations, it was easy."
+      "ex_a_ruby": "[去年|きょねん]に[比|くら]べて[暑|あつ]い。",
+      "ex_a_en": "Compared with last year, it's hot.",
+      "ex_b_ruby": "[去年|きょねん]に[比|くら]べると[暑|あつ]い。",
+      "ex_b_en": "When compared with last year, it's hot. (に比べると)"
     },
     {
       "other_slug": null,
@@ -160,8 +160,8 @@
       "note": "と比べて"
     },
     {
-      "ruby": "[予想|よそう]に[比|くら]べて[客|きゃく]が[多|おお]かった。",
-      "english": "Compared with expectations, there were many customers.",
+      "ruby": "[思|おも]ったより[客|きゃく]が[多|おお]かった。",
+      "english": "Than I thought, there were many customers.",
       "note": "baseline + degree"
     },
     {
@@ -198,8 +198,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "でも、[会話|かいわ]に[比|くら]べると、[漢字|かんじ]はまだ[難|むずか]しいです。",
-      "english": "But compared with conversation, kanji is still difficult."
+      "ruby": "ありがとうございます。でも、[会話|かいわ]に[比|くら]べると、[漢字|かんじ]はまだ[難|むずか]しいです。",
+      "english": "Thank you. But compared with conversation, kanji is still difficult."
     }
   ],
   "checks": [
@@ -244,14 +244,14 @@
       "why": "Compared-with uses と比べて. ×を比べて and ×に比べで are wrong for this adjunct."
     },
     {
-      "prompt": "[予想|よそう]（　）[客|きゃく]が[多|おお]かった。 (compared to expectations)",
+      "prompt": "あの[店|みせ]（　）、こちらが[安|やす]い。 (compared with that shop)",
       "options": [
         "として",
         "によって",
         "に比べて"
       ],
       "answer_idx": 2,
-      "why": "Measuring degree against expectations uses に比べて."
+      "why": "Compared-with uses に比べて. として and によって are different patterns."
     }
   ],
   "related": {

@@ -40,7 +40,7 @@
   "senses": [
     {
       "label": "Passive agent (creation / discovery)",
-      "body": "Marks who wrote, invented, or created something in a passive sentence. Everyday personal passives keep に.",
+      "body": "Creation and discovery passives mark the creator with によって; に isn't used here.",
       "example_ruby": "この[小説|しょうせつ]は[夏目漱石|なつめそうせき]によって[書|か]かれた。",
       "example_en": "This novel was written by Natsume Sōseki."
     },
@@ -63,7 +63,7 @@
       "example_en": "The damage from the earthquake was large."
     }
   ],
-  "register_context": "によって appears in news, reports, and textbooks for all three senses. Creation passives with によって sound written; everyday \"I was scolded\" keeps に. により and による + N lean formal or academic. Choose the sense from context: written-by, varies-by, or by-means-of / due-to.",
+  "register_context": "によって appears in news, reports, and textbooks for all three senses. Creation and discovery passives mark the creator with によって; に isn't used here. Everyday \"I was scolded\" keeps に. により and による + N lean formal or academic. Choose the sense from context: written-by, varies-by, or by-means-of / due-to.",
   "mistakes": [
     {
       "wrong_ruby": "これは[地震|じしん]によって[被害|ひがい]です。",
@@ -95,7 +95,7 @@
     {
       "other_slug": null,
       "label": "によって (creation agent) vs に (everyday passive)",
-      "summary": "Creation / discovery passives prefer によって in written style. Everyday personal passives (scold, praise, help) keep に; によって there sounds stiff.",
+      "summary": "Creation and discovery passives mark the creator with によって; に isn't used here. Everyday personal passives (scold, praise, help) keep に.",
       "ex_a_ruby": "この[小説|しょうせつ]は[夏目漱石|なつめそうせき]によって[書|か]かれた。",
       "ex_a_en": "This novel was written by Natsume Sōseki. (creation agent)",
       "ex_b_ruby": "[先生|せんせい]に[叱|しか]られた。",

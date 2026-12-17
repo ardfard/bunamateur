@@ -76,9 +76,9 @@
       "why": "The form is によると — do not stack an extra に."
     },
     {
-      "wrong_ruby": "[天気|てんき][予報|よほう]によると、[明日|あした]は[雨|あめ]です。",
+      "wrong_ruby": "[天気|てんき][予報|よほう]によると、[明日|あした]は[雨|あめ]そうだ。",
       "right_ruby": "[天気|てんき][予報|よほう]によると、[明日|あした]は[雨|あめ]だそうだ。",
-      "why": "After によると, add a hearsay / reported ending (そうだ / らしい / ということだ). A bare assertion often sounds unfinished."
+      "why": "Hearsay そうだ after a noun needs だ: 雨だそうだ."
     },
     {
       "wrong_ruby": "[友達|ともだち]のによると、その[店|みせ]はおいしいらしい。",
@@ -214,7 +214,7 @@
       "why": "Citing a source for hearsay uses によると. によって is \"depending on / by,\" and として is \"as.\""
     },
     {
-      "prompt": "ニュース（　）、[運賃|うんちん]が[上|あ]がるらしい。 (according to · alternate form · 運賃 = fare)",
+      "prompt": "ニュース（　）、[運賃|うんちん]が[上|あ]がるらしい。 (according to · alternate form · [運賃|うんちん] = fare)",
       "options": [
         "によれば",
         "によって",
