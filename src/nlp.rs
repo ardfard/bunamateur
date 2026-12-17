@@ -11358,21 +11358,30 @@ fn unit20_to_shite_noun_host(tokens: &[AnalyzedToken], plain_text: &str, to_byte
         return false;
     }
     // No token boundary at と: require a kanji-final host (blocks kana onomatopoeia).
-    before
-        .chars()
-        .next_back()
-        .is_some_and(|c| is_kanji(c))
+    before.chars().next_back().is_some_and(is_kanji)
 }
 
 /// Volitional + とする: host before として ends in う / よう (行こうとして, 寝ようとして).
 fn unit20_to_shite_volitional_host(before: &str) -> bool {
     before.ends_with("よう")
         || (before.ends_with('う')
-            && before
-                .chars()
-                .rev()
-                .nth(1)
-                .is_some_and(|c| matches!(c, 'こ' | 'ご' | 'そ' | 'ぞ' | 'と' | 'ど' | 'の' | 'ほ' | 'ぼ' | 'も' | 'ろ' | 'よ' | 'お')))
+            && before.chars().rev().nth(1).is_some_and(|c| {
+                matches!(
+                    c,
+                    'こ' | 'ご'
+                        | 'そ'
+                        | 'ぞ'
+                        | 'と'
+                        | 'ど'
+                        | 'の'
+                        | 'ほ'
+                        | 'ぼ'
+                        | 'も'
+                        | 'ろ'
+                        | 'よ'
+                        | 'お'
+                )
+            }))
 }
 
 /// Onomatopoeia / manner-adverb + として (ほっと/じっと/ちゃんと/ふと/ぱっと/しっかりと…).

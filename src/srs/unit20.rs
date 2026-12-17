@@ -1535,10 +1535,9 @@ mod tests {
                 "夏目漱石",
             );
             assert_eq!(o, GradeOutcome::Incorrect, "{input}: {o:?}");
-            assert_ne!(
-                // Guard: must not soft-grade as typo AlmostRight.
-                matches!(o, GradeOutcome::AlmostRight { category, .. } if category == "typo"),
-                true
+            // Guard: must not soft-grade as typo AlmostRight.
+            assert!(
+                !matches!(o, GradeOutcome::AlmostRight { category, .. } if category == "typo")
             );
         }
 
