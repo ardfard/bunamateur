@@ -365,12 +365,7 @@ fn is_malformed_ni_toshite(s: &str) -> bool {
 fn is_kurabete_formation_error(s: &str) -> bool {
     matches!(
         s,
-        "にくらべで"
-            | "に比べで"
-            | "をくらべて"
-            | "を比べて"
-            | "をくらべると"
-            | "を比べると"
+        "にくらべで" | "に比べで" | "をくらべて" | "を比べて" | "をくらべると" | "を比べると"
     ) || s.ends_with("にくらべで")
         || s.ends_with("に比べで")
         || s.ends_with("をくらべて")
@@ -677,9 +672,7 @@ pub(super) fn try_unit20_near_miss(
     let tf = target_family(targets);
 
     // NEVER AlmostRight for malformed formation.
-    if is_malformed_kansuru_no(&s)
-        || is_malformed_ni_toshite(&s)
-        || is_kurabete_formation_error(&s)
+    if is_malformed_kansuru_no(&s) || is_malformed_ni_toshite(&s) || is_kurabete_formation_error(&s)
     {
         return None;
     }
@@ -1768,10 +1761,7 @@ mod tests {
             unit20_grade_input("😀によると".into(), "ni-yoru-to"),
             "によると"
         );
-        assert_eq!(
-            unit20_grade_input("🌸として".into(), "to-shite"),
-            "として"
-        );
+        assert_eq!(unit20_grade_input("🌸として".into(), "to-shite"), "として");
         assert_eq!(
             unit20_grade_input("😀に比べて".into(), "ni-kurabete"),
             "に比べて"
