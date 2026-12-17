@@ -11045,7 +11045,7 @@ fn match_kara_koso(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String>
 // - REJECT quoted false hits.
 // - TAG kana pronoun hosts (わたしとしては).
 // 〈ni-yotte〉:
-// - REJECT 寄って stop-by: place host (みせ/本屋/屋/スーパー/家/うち/そば/近く/
+// - REJECT 寄って stop-by: place host (みせ/本屋/屋/スーパー/exact 家|うち/そば/近く/
 //   横/右/左/窓/端/コンビニ/店/駅…) + によって when after is motion/aux
 //   (から/きた/くる/来/ください/くれ/みる/見/帰/行っ/行く…) OR when place
 //   host has no varies-by predicate in the same clause.
@@ -11453,8 +11453,8 @@ fn unit20_to_shite_taru_adverb_host(before: &str) -> bool {
     {
         return true;
     }
-    // Lexical list (依然 also caught by 然; 主 is "mainly", not role として).
-    const BAD: &[&str] = &["依然", "主"];
+    // Lexical list (依然 also caught by 然; 主 is "mainly"; 断固 manner adverb).
+    const BAD: &[&str] = &["依然", "主", "断固"];
     BAD.iter().any(|b| before.ends_with(b))
 }
 
@@ -11492,8 +11492,36 @@ fn match_to_shite(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
     None
 }
 
+/// 家 / うち as place only when the host is exactly those nouns (start of text,
+/// or after の / a particle) — never the suffix of 作家 / 建築家 / 画家 / ….
+fn unit20_yotte_ie_place_host(before: &str) -> bool {
+    for host in ["家", "うち"] {
+        if let Some(rest) = before.strip_suffix(host) {
+            // Bare 家 / うち, or only decorative/emoji prefix (🌸家…).
+            if rest.is_empty()
+                || !rest.chars().any(|c| {
+                    is_kanji(c)
+                        || ('\u{3040}'..='\u{30FF}').contains(&c)
+                        || ('\u{FF66}'..='\u{FF9D}').contains(&c)
+                })
+            {
+                return true;
+            }
+            if let Some(c) = rest.chars().next_back()
+                && (c == 'の' || "がをにではともへや".contains(c))
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 /// Place nouns that often host physical 寄る ("stop by") rather than よる.
 fn unit20_yotte_place_host(before: &str) -> bool {
+    if unit20_yotte_ie_place_host(before) {
+        return true;
+    }
     const PLACES: &[&str] = &[
         "コンビニ",
         "スーパー",
@@ -11502,8 +11530,6 @@ fn unit20_yotte_place_host(before: &str) -> bool {
         "店",
         "本屋",
         "駅",
-        "家",
-        "うち",
         "そば",
         "近く",
         "横",
@@ -11567,9 +11593,24 @@ fn unit20_yotte_motion_after(after: &str) -> bool {
     MOTION.iter().any(|m| trimmed.starts_with(m))
 }
 
+/// Passive / discovery passive after によって — never treat as 寄って stop-by.
+/// Matches 〜れた / られた / された / されました; not potential 帰れなく….
+fn unit20_yotte_passive_after(after: &str) -> bool {
+    let trimmed = after.trim_start_matches(|c: char| c == '、' || c == ',' || c.is_whitespace());
+    let head = trimmed
+        .split(|c: char| c == '。' || c == '、' || c == ',' || c.is_whitespace())
+        .next()
+        .unwrap_or(trimmed);
+    head.contains("られた")
+        || head.contains("された")
+        || head.contains("れました")
+        || head.contains("されました")
+        || head.contains("れた")
+}
+
 /// Varies-by predicate in the same clause → keep 〈ni-yotte〉 (P2-10).
 fn unit20_yotte_varies_by_predicate(after: &str) -> bool {
-    const VARY: &[&str] = &["違う", "異なる", "さまざま", "いろいろ"];
+    const VARY: &[&str] = &["違う", "異なる", "変わる", "さまざま", "いろいろ"];
     VARY.iter().any(|v| after.contains(v))
 }
 
@@ -11611,11 +11652,15 @@ fn match_ni_yotte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
             continue;
         }
         let before = &plain_text[..i];
-        // 寄り stop-by / 酒+によって — never when varies-by predicate is present.
-        if stem_len == "によって".len() && !unit20_yotte_varies_by_predicate(after) {
+        // 寄り stop-by / 酒+によって — never when varies-by or passive agent.
+        // Place hosts reject (みせによってパンを買った); motion alone does NOT
+        // (台風によって帰れなくなった). Passives never take the stop-by path.
+        if stem_len == "によって".len()
+            && !unit20_yotte_varies_by_predicate(after)
+            && !unit20_yotte_passive_after(after)
+        {
             let place = unit20_yotte_place_host(before);
-            let motion = unit20_yotte_motion_after(after);
-            if unit20_yotte_sake_host(before) || motion || place {
+            if unit20_yotte_sake_host(before) || place {
                 continue;
             }
         }
@@ -11627,14 +11672,12 @@ fn match_ni_yotte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
 }
 
 /// Place + によると after looks like 寄る (evaluative / empty / motion), not hearsay.
-/// Hearsay like 駅によると事故だ / 駅によると、… still tags.
+/// Hearsay like 駅によると事故だ / 駅によると、遅延… still tags.
 fn unit20_yoru_to_is_yoru_stopby(after: &str) -> bool {
-    let trimmed = after.trim_start_matches(char::is_whitespace);
-    if trimmed.is_empty()
-        || trimmed
-            .chars()
-            .all(|c| is_jp_punctuation(c) || c == '、' || c == ',' || c.is_whitespace())
-    {
+    let trimmed = after.trim_start_matches(|c: char| {
+        c.is_whitespace() || c == '、' || c == ',' || is_jp_punctuation(c)
+    });
+    if trimmed.is_empty() {
         return true;
     }
     if unit20_yotte_motion_after(trimmed) {
@@ -11652,6 +11695,7 @@ fn unit20_yoru_to_is_yoru_stopby(after: &str) -> bool {
         "安い",
         "お得",
         "すぐ",
+        "いつも",
     ];
     EVAL.iter().any(|e| trimmed.starts_with(e))
 }
@@ -11676,10 +11720,13 @@ fn match_ni_yoru_to(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String
         }
         let before = &plain_text[..i];
         // Place + によると (+ empty/eval/motion after) → 寄る, not hearsay.
+        // 帰りに + place + によると is always 寄る (帰りに本屋によると、いつも…).
         // によりますと is hearsay-polite; do not apply 寄る reject there.
         if stem_len == "によると".len()
             && unit20_yotte_place_host(before)
-            && unit20_yoru_to_is_yoru_stopby(after)
+            && (before.contains("帰りに")
+                || before.contains("寄っ")
+                || unit20_yoru_to_is_yoru_stopby(after))
         {
             continue;
         }
@@ -35344,6 +35391,7 @@ mod tests {
             "平然としていた。",
             "呆然として立っていた。",
             "主として日本語を使う。",
+            "断固として反対した。",
             // 落とす
             "落としてしまった。",
             "本を落としてしまった。",
@@ -35371,6 +35419,17 @@ mod tests {
             "国によって、挨拶の仕方が違います。",
             "店によって味が違う。",
             "作者によって書かれた。",
+            // P1-A: 〜家 occupation hosts + passive must still tag (not 家 place)
+            "この小説は有名な作家によって書かれました。",
+            "橋は有名な建築家によって設計されました。",
+            "有名な建築家によって設計されたそうです。",
+            "この絵は有名な画家によって描かれた。",
+            "専門家によって調べられた。",
+            "作曲家によって作られた。",
+            // Motion alone (no place host) is real によって, not 寄って
+            "台風によって帰れなくなった。",
+            "時間によって、行くかどうか決める。",
+            "日によって来たり来なかったりする。",
             // P2-10: varies-by wins over motion/place stop-by heuristics
             "駅によって行き方が違う。",
             "店によって来る客が違う。",
@@ -35458,6 +35517,7 @@ mod tests {
             "店によると近い。",
             // P3: place + empty after (寄る)
             "帰りに本屋によると",
+            "帰りに本屋によると、いつも遅くなる。",
             "「によると」という言葉。",
             "『によれば』と書いた。",
             "によると。",
