@@ -2589,10 +2589,10 @@
           "prerequisites": [
             "desu-da"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 175
         },
         {
@@ -2615,10 +2615,10 @@
           "prerequisites": [
             "sou-da-hearsay"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 177
         },
         {
@@ -3263,7 +3263,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 194,
+    "seed_slug_count": 196,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3374,6 +3374,7 @@
       "ni-totte",
       "ni-tsuite",
       "ni-tsurete",
+      "ni-yoru-to",
       "ni-yotte",
       "no-ga-jouzu",
       "no-noun-link",
@@ -3430,6 +3431,7 @@
       "to-iu-koto-da",
       "to-omou",
       "to-shitara",
+      "to-shite",
       "to-with",
       "toka-toka",
       "toki",

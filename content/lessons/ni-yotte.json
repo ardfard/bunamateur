@@ -1,0 +1,266 @@
+{
+  "meaning": "〜によって · by (passive agent); depending on; by means of / due to",
+  "gist": "**N + によって** has **three main jobs** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] によって; DBJG; Tobira L4–5 / Quartet I): (1) **agent of a creation / discovery passive** — この[小説|しょうせつ]は[夏目漱石|なつめそうせき]によって[書|か]かれた / [電話|でんわ]はベルによって[発明|はつめい]された; (2) **depends on / varies by** — [人|ひと]によって[考|かんが]え[方|かた]が[違|ちが]う, and **によっては** — [場合|ばあい]によっては、[中止|ちゅうし]になる; (3) **means / cause** — インターネットによって、[世界|せかい]が[近|ちか]くなった / [事故|じこ]によって[電車|でんしゃ]が[止|と]まった. Formal twins: **により**, **による + N** ([地震|じしん]による[被害|ひがい]). ×によって[被害|ひがい] before a noun is ungrammatical. Everyday personal passives keep **に** ([先生|せんせい]に[叱|しか]られた); [先生|せんせい]によって[叱|しか]られた is grammatical but stiff — prefer [先生|せんせい]に[叱|しか]られた.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Creator / inventor + passive",
+        "N + によって + passive",
+        "この[小説|しょうせつ]は[夏目漱石|なつめそうせき]によって[書|か]かれた",
+        "Creation / discovery agent (written-style)"
+      ],
+      [
+        "Factor of variation",
+        "N + によって / によっては",
+        "[人|ひと]によって[考|かんが]え[方|かた]が[違|ちが]う",
+        "Depends on N; によっては = depending on the case"
+      ],
+      [
+        "Means / cause",
+        "N + によって",
+        "[事故|じこ]によって[電車|でんしゃ]が[止|と]まった",
+        "By means of / due to N"
+      ],
+      [
+        "Noun-modifying / formal",
+        "N + による + N / により",
+        "[地震|じしん]による[被害|ひがい]",
+        "Before a noun use による (never ×によって[被害|ひがい]); により is formal"
+      ]
+    ],
+    "note": "Pin the sense from context: written-by agent, varies-by, or means/cause. Before a following noun, change to **による**. **によっては** highlights \"in some cases / depending on the situation.\" Everyday \"scolded by the teacher\" stays with **に**, not によって."
+  },
+  "explanation": "**〜によって** covers three related but separate senses ([日本語|にほんご][文型|ぶんけい][辞典|じてん] によって; DBJG; Tobira L4–5 / Quartet I).\n\n**1. Passive agent (creation / discovery).** Works and inventions often take によって: この[小説|しょうせつ]は[夏目漱石|なつめそうせき]によって[書|か]かれた, [電話|でんわ]はベルによって[発明|はつめい]された. Ordinary personal passives prefer **に**: [先生|せんせい]に[叱|しか]られた. [先生|せんせい]によって[叱|しか]られた is grammatical but stiff and unnatural in everyday talk.\n\n**2. Depends on / varies by.** [人|ひと]によって[考|かんが]え[方|かた]が[違|ちが]う, [国|くに]によって[習慣|しゅうかん]が[違|ちが]う. **によっては** picks out particular cases: [場合|ばあい]によっては、[中止|ちゅうし]になる.\n\n**3. Means / cause.** インターネットによって、[世界|せかい]が[近|ちか]くなった; [事故|じこ]によって[電車|でんしゃ]が[止|と]まった. Formal writing also uses **により** and noun-modifying **による + N** ([地震|じしん]による[被害|ひがい]). ×[地震|じしん]によって[被害|ひがい] before a noun head is missing the noun-link change to による.\n\nDo not confuse with **によると** (\"according to a source\").",
+  "senses": [
+    {
+      "label": "Passive agent (creation / discovery)",
+      "body": "Creation and discovery passives mark the creator with によって; に isn't used here.",
+      "example_ruby": "この[小説|しょうせつ]は[夏目漱石|なつめそうせき]によって[書|か]かれた。",
+      "example_en": "This novel was written by Natsume Sōseki."
+    },
+    {
+      "label": "Depends on / varies by (+ によっては)",
+      "body": "Shows that a result or habit changes with the factor named. によっては = depending on the case.",
+      "example_ruby": "[人|ひと]によって[考|かんが]え[方|かた]が[違|ちが]う。",
+      "example_en": "Ways of thinking differ depending on the person."
+    },
+    {
+      "label": "Means / cause",
+      "body": "Marks the means through which something happens, or the cause that brings a result.",
+      "example_ruby": "[事故|じこ]によって[電車|でんしゃ]が[止|と]まった。",
+      "example_en": "The train stopped because of an accident."
+    },
+    {
+      "label": "による + N / により (formal)",
+      "body": "Before a noun, use による. により is a formal twin of によって.",
+      "example_ruby": "[地震|じしん]による[被害|ひがい]が[大|おお]きかった。",
+      "example_en": "The damage from the earthquake was large."
+    }
+  ],
+  "register_context": "によって appears in news, reports, and textbooks for all three senses. Creation and discovery passives mark the creator with によって; に isn't used here. Everyday \"I was scolded\" keeps に. により and による + N lean formal or academic. Choose the sense from context: written-by, varies-by, or by-means-of / due-to.",
+  "mistakes": [
+    {
+      "wrong_ruby": "これは[地震|じしん]によって[被害|ひがい]です。",
+      "right_ruby": "これは[地震|じしん]による[被害|ひがい]です。",
+      "why": "Before a noun head, use による被害. ×によって被害 cannot modify the following noun."
+    },
+    {
+      "wrong_ruby": "[国|くに]をによって[習慣|しゅうかん]が[違|ちが]う。",
+      "right_ruby": "[国|くに]によって[習慣|しゅうかん]が[違|ちが]う。",
+      "why": "Do not insert を before によって. The factor noun connects directly."
+    },
+    {
+      "wrong_ruby": "[人|ひと]にによって[考|かんが]え[方|かた]が[違|ちが]う。",
+      "right_ruby": "[人|ひと]によって[考|かんが]え[方|かた]が[違|ちが]う。",
+      "why": "The form is によって — do not stack an extra に."
+    },
+    {
+      "wrong_ruby": "[人|ひと]によると[考|かんが]え[方|かた]が[違|ちが]う。",
+      "right_ruby": "[人|ひと]によって[考|かんが]え[方|かた]が[違|ちが]う。",
+      "why": "\"Differs depending on the person\" uses によって. によると cites a source (\"according to\")."
+    },
+    {
+      "wrong_ruby": "これは[人|ひと]によって[違|ちが]いです。",
+      "right_ruby": "これは[人|ひと]による[違|ちが]いです。",
+      "why": "Before the noun 違い, use による違い (or rephrase as 人によって違う)."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "によって (creation agent) vs に (everyday passive)",
+      "summary": "Creation and discovery passives mark the creator with によって; に isn't used here. Everyday personal passives (scold, praise, help) keep に.",
+      "ex_a_ruby": "この[小説|しょうせつ]は[夏目漱石|なつめそうせき]によって[書|か]かれた。",
+      "ex_a_en": "This novel was written by Natsume Sōseki. (creation agent)",
+      "ex_b_ruby": "[先生|せんせい]に[叱|しか]られた。",
+      "ex_b_en": "I was scolded by the teacher. (everyday に)"
+    },
+    {
+      "other_slug": "ni-yoru-to",
+      "label": "によって vs によると",
+      "summary": "によって = depending on / by means of / passive agent. によると = according to a source (usually with hearsay).",
+      "ex_a_ruby": "[国|くに]によって[習慣|しゅうかん]が[違|ちが]う。",
+      "ex_a_en": "Customs differ depending on the country.",
+      "ex_b_ruby": "[天気|てんき][予報|よほう]によると、[明日|あした]は[雨|あめ]だそうだ。",
+      "ex_b_en": "According to the weather forecast, it will rain tomorrow."
+    },
+    {
+      "other_slug": null,
+      "label": "によって vs によっては",
+      "summary": "によって states the factor. によっては highlights particular cases (\"depending on the situation / in some cases\").",
+      "ex_a_ruby": "[人|ひと]によって[考|かんが]え[方|かた]が[違|ちが]う。",
+      "ex_a_en": "Ways of thinking differ depending on the person.",
+      "ex_b_ruby": "[場合|ばあい]によっては、[中止|ちゅうし]になる。",
+      "ex_b_en": "Depending on the situation, it may be canceled."
+    },
+    {
+      "other_slug": null,
+      "label": "によって (means/cause) vs で (simple means)",
+      "summary": "Both can mark means. によって often sounds more formal or written for cause/means; で is the everyday instrument particle.",
+      "ex_a_ruby": "インターネットによって[情報|じょうほう]を[集|あつ]めた。",
+      "ex_a_en": "I gathered information by means of the internet.",
+      "ex_b_ruby": "バスで[学校|がっこう]に[行|い]く。",
+      "ex_b_en": "I go to school by bus. (everyday で)"
+    },
+    {
+      "other_slug": null,
+      "label": "による + N vs によって + clause",
+      "summary": "Before a noun head, use による. Before a clause / predicate, によって is fine.",
+      "ex_a_ruby": "[地震|じしん]による[被害|ひがい]",
+      "ex_a_en": "damage due to the earthquake (noun modifier)",
+      "ex_b_ruby": "[地震|じしん]によって[建物|たてもの]が[倒|たお]れた。",
+      "ex_b_en": "Buildings collapsed because of the earthquake."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "この[小説|しょうせつ]は[夏目漱石|なつめそうせき]によって[書|か]かれた。",
+      "english": "This novel was written by Natsume Sōseki.",
+      "note": "passive agent · creation"
+    },
+    {
+      "ruby": "[電話|でんわ]はベルによって[発明|はつめい]された。",
+      "english": "The telephone was invented by Bell.",
+      "note": "passive agent · discovery · ベル = Bell (katakana)"
+    },
+    {
+      "ruby": "[人|ひと]によって[考|かんが]え[方|かた]が[違|ちが]う。",
+      "english": "Ways of thinking differ depending on the person.",
+      "note": "varies by"
+    },
+    {
+      "ruby": "[国|くに]によって[習慣|しゅうかん]が[違|ちが]う。",
+      "english": "Customs differ depending on the country.",
+      "note": "varies by"
+    },
+    {
+      "ruby": "[場合|ばあい]によっては、[中止|ちゅうし]になる。",
+      "english": "Depending on the situation, it may be canceled.",
+      "note": "によっては"
+    },
+    {
+      "ruby": "インターネットによって、[世界|せかい]が[近|ちか]くなった。",
+      "english": "Through the internet, the world became closer.",
+      "note": "means · インターネット = internet (katakana)"
+    },
+    {
+      "ruby": "[事故|じこ]によって[電車|でんしゃ]が[止|と]まった。",
+      "english": "The train stopped because of an accident.",
+      "note": "cause"
+    },
+    {
+      "ruby": "[地震|じしん]による[被害|ひがい]が[大|おお]きかった。",
+      "english": "The damage from the earthquake was large.",
+      "note": "による + N"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "この[建物|たてもの]、だれによって[設計|せっけい]されたんですか。",
+      "english": "Who was this building designed by?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[有名|ゆうめい]な[建築家|けんちくか]によって[設計|せっけい]されたそうです。",
+      "english": "I hear it was designed by a famous architect."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[国|くに]によって[建物|たてもの]の[作|つく]り[方|かた]も[違|ちが]いますね。",
+      "english": "The way buildings are made differs by country too, doesn't it?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ。[日本|にほん]では、[地震|じしん]による[被害|ひがい]を[防|ふせ]ぐために、[特別|とくべつ]な[技術|ぎじゅつ]が[使|つか]われています。",
+      "english": "Yes. In Japan, special techniques are used to prevent damage from earthquakes."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "この[小説|しょうせつ]は[夏目漱石|なつめそうせき]（　）[書|か]かれた。 (written by · agent, passive)",
+      "options": [
+        "によると",
+        "によって",
+        "として"
+      ],
+      "answer_idx": 1,
+      "why": "A creation passive agent takes によって. によると is \"according to,\" and として is \"as / in the role of.\""
+    },
+    {
+      "prompt": "[人|ひと]（　）[考|かんが]え[方|かた]が[違|ちが]う。 (varies by / depending on)",
+      "options": [
+        "によって",
+        "によると",
+        "に比べて"
+      ],
+      "answer_idx": 0,
+      "why": "\"Differs depending on the person\" uses によって. によると cites a source, and に比べて compares."
+    },
+    {
+      "prompt": "[事故|じこ]（　）[電車|でんしゃ]が[止|と]まった。 (due to / by means of · cause)",
+      "options": [
+        "として",
+        "によると",
+        "によって"
+      ],
+      "answer_idx": 2,
+      "why": "A cause that stops the train takes によって (due to)."
+    },
+    {
+      "prompt": "これは[地震|じしん]（　）[被害|ひがい]です。 (damage caused by… · noun modifier)",
+      "options": [
+        "によって",
+        "による",
+        "によると"
+      ],
+      "answer_idx": 1,
+      "why": "Before the noun 被害, use による. Bare によって cannot modify a following noun here, and によると means \"according to.\""
+    },
+    {
+      "prompt": "[場合|ばあい]（　）、[中止|ちゅうし]になる。 (depending on the case)",
+      "options": [
+        "によっては",
+        "によると",
+        "としては"
+      ],
+      "answer_idx": 0,
+      "why": "\"Depending on the situation / in some cases\" uses によっては."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "passive"
+    ],
+    "next": [
+      "ni-yoru-to"
+    ]
+  },
+  "lesson_version": 1
+}

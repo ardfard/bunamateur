@@ -202,9 +202,9 @@ UNITS: list[dict] = [
     ["ni-kanshite", "〜に関して", "Concerning (more formal)", "ni-tsuite", "keep"],
     ["ni-taishite", "〜に対して", "Toward, against, in contrast to", "ni-tsuite", "keep"],
     ["ni-totte", "〜にとって", "For, from the standpoint of", "ni-tsuite", "keep"],
-    ["to-shite", "〜として", "As (in the role of)", "desu-da", "new"],
+    ["to-shite", "〜として", "As (in the role of)", "desu-da", "keep"],
     ["ni-yotte", "〜によって", "Depending on, by, due to (senses taught separately)", "passive", "keep"],
-    ["ni-yoru-to", "〜によると", "According to", "sou-da-hearsay", "new"],
+    ["ni-yoru-to", "〜によると", "According to", "sou-da-hearsay", "keep"],
     ["ni-kurabete", "〜に比べて", "Compared to", "yori-hou-ga", "keep"],
   ], "contrasts": ["contrast-topic-phrases: について vs に対して vs にとって"], "dojo": "", "reading": "A news-style paragraph about a survey" },
   { "n": 21, "level": "N3", "title": "Time, sequence and change", "goal": "Timing and gradual change in narratives.", "points": [
