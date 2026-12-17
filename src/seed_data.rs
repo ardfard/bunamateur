@@ -741,11 +741,13 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
         jlpt_level: "N3",
         study_path: "Tobira",
         structure: "Noun + によって / による / によっては",
-        nuance: "Versatile N3 workhorse meaning: (1) depending on X, (2) created by X (passive), or (3) by means of X.",
-        caution: "When modifying a following noun, change によって to による (人による違い).",
-        confusable_with: "〜によると ('according to' a source) vs 〜によって ('depending on / by means of').",
+        // Three senses taught separately on cards: varies by / agent in passive / by means of · due to.
+        nuance: "Versatile N3 workhorse meaning: (1) depending on X, (2) created by X (passive agent), or (3) by means of / due to X.",
+        caution: "When modifying a following noun, change によって to による (人による違い). Do not confuse with によると (according to a source).",
+        confusable_with: "〜によると ('according to' a source) vs 〜によって ('depending on / by means of / due to').",
         pitch_note: "によっ＼て.",
-        match_patterns: &["によって", "による", "によっては", "により"],
+        // Gated reader key (not bare によって) — see nlp.rs 〈ni-yotte〉.
+        match_patterns: &["〈ni-yotte〉"],
         initial_srs: 0,
         initial_due_offset_hours: None,
         initial_ghost: 0,
@@ -754,9 +756,9 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
             jp_after: "、[挨拶|あいさつ]の[仕方|しかた]が[違|ちが]います。",
             answer: "によって",
             alt_answers: &["により"],
-            hint: "depending on",
+            hint: "varies by",
             english: "Depending on the country, ways of greeting differ.",
-            nuance_note: "Noun + によって + 違う is a classic 'varies depending on' pattern.",
+            nuance_note: "Noun + によって + 違う is a classic 'varies by' pattern.",
         }],
     },
     SeedGrammar {
@@ -1109,6 +1111,13 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         topic: "Opinion & Advice",
         content_ruby: "[私|わたし]は[去年|きょねん]、[勉強|べんきょう][不足|ぶそく]のせいで[大切|たいせつ]な[試験|しけん]に[落|お]ちてしまいました。でも、[先生|せんせい]のおかげで、もう[一度|いちど][挑戦|ちょうせん]することができました。[仕事|しごと]が[忙|いそが]しかったために、[平日|へいじつ]はあまり[勉強|べんきょう]できませんでしたが、[週末|しゅうまつ]だけは[必|かなら]ず[復習|ふくしゅう]しました。「[週末|しゅうまつ]も[休|やす]まず[復習|ふくしゅう]しているんだから、[上手|じょうず]になったわけだ」と[友達|ともだち]は[言|い]います。でも、[全部|ぜんぶ]わかるわけではないし、[簡単|かんたん]に[合格|ごうかく]できるわけがないと[思|おも]っています。[失敗|しっぱい]したからこそ、[自分|じぶん]の[弱|よわ]いところがよくわかります。だからこそ、[次|つぎ]はもっと[丁寧|ていねい]に[準備|じゅんび]したいのです。",
         english: "Last year, because of insufficient studying (勉強不足 = lack of study), I failed an important exam. Still, thanks to my teacher, I was able to try again. Because work was busy, I couldn't study much on weekdays, but I always reviewed on weekends. My friends say, \"You've been reviewing without rest even on weekends, so of course you've gotten better\" (〜わけだ = so that means / no wonder). But it's not that I understand everything, and I think there's no way I can pass easily. Precisely because I failed, I understand my weak points clearly. Precisely because of that, I want to prepare more carefully next time.",
+    },
+    SeedPassage {
+        title: "若者の読書調査 (A survey on young people's reading)",
+        jlpt_level: "N3",
+        topic: "News & Survey",
+        content_ruby: "[最近|さいきん]、[若者|わかもの]の[読書|どくしょ]についての[調査|ちょうさ]が[行|おこな]われました。この[調査|ちょうさ]に[関|かん]して、[専門家|せんもんか]は[次|つぎ]のように[説明|せつめい]しています。[調査|ちょうさ]によると、[毎日|まいにち][本|ほん]を[読|よ]む[人|ひと]は[全体|ぜんたい]の[二十|にじゅう]パーセントで、ときどき[読|よ]む[人|ひと]は[四十五|よんじゅうご]パーセント、まったく[読|よ]まない[人|ひと]は[三十五|さんじゅうご]パーセントです。[十年|じゅうねん][前|まえ]に[比|くら]べて、[毎日|まいにち][読|よ]む[人|ひと]は[十|じゅう]パーセント[減|へ]り、まったく[読|よ]まない[人|ひと]は[十|じゅう]パーセント[増|ふ]えています。[若者|わかもの]にとって[読書|どくしょ]は[大切|たいせつ]ですが、スマホの[影響|えいきょう]によって[読|よ]む[時間|じかん]が[短|みじか]くなったという[意見|いけん]に[対|たい]して、[反対|はんたい]の[声|こえ]もあります。[先生|せんせい]たちは、[学生|がくせい]として[図書館|としょかん]をもっと[利用|りよう]してほしいと[話|はな]しています。",
+        english: "Recently, a survey (調査 = survey / investigation) was conducted about young people's reading. Regarding this survey, specialists explain as follows. According to the survey, people who read books every day are 20% of the total, people who read sometimes are 45%, and people who do not read at all are 35% (20+45+35=100). Compared to ten years ago, people who read every day have decreased by 10 percentage points, and people who do not read at all have increased by 10 percentage points. For young people, reading is important, but there are also opposing voices toward the opinion that reading time has become shorter due to the influence (影響 = influence) of smartphones. Teachers say they want students, as students, to use the library more.",
     },
 ];
 
