@@ -256,11 +256,10 @@
   ],
   "related": {
     "prerequisites": [
-      "sou-da-hearsay"
-    ],
-    "next": [
+      "sou-da-hearsay",
       "rashii"
-    ]
+    ],
+    "next": []
   },
   "lesson_version": 1
 }
