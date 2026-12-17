@@ -28,9 +28,11 @@
 //!
 //! # Part 2 decisions
 //! - **として**: としての / としては are Correct when listed as targets/alts.
-//!   ×Nにとして and ×として+noun (missing の) are hard Incorrect. Typing **としても**
-//!   on a role として card is **AlmostRight[`synonym`]** (as … too / role framing —
-//!   not concessive teaching; never hard Incorrect for that swap).
+//!   ×Nにとして and ×として+noun (missing の) are hard Incorrect. On **としての**
+//!   cards, として / としては / としても are hard Incorrect. **としても** on a role
+//!   として card is **AlmostRight[`synonym`]** (“as (role) → として”); on a
+//!   としては card the hint names としては. Bare として on a としては-only card
+//!   is **AlmostRight[`synonym`]** (not Correct).
 //! - **によって vs によると**: cross-sense mix-ups are hard Incorrect (structural),
 //!   never typo — English cues on cards pin the intended sense. Hints for related
 //!   near-misses name the card's own target form via `display_form` / `wanted_display`.
@@ -51,7 +53,9 @@
 //!   と比べ / に比べれば / に比べたら (and と比べれば / と比べたら via silent rewrite)
 //!   are Correct when listed or rewritten onto an accepted form. より / よりも on
 //!   these cards are **AlmostRight[`synonym`]** (“compared to → に比べて”).
-//!   ×に比べで / ×を比べて are hard Incorrect (formation; known_incorrect + structural).
+//!   ×に比べで / ×を比べて are hard Incorrect. Inputs that start with に比べ /
+//!   と比べ / にくらべ / とくらべ but are not an exact accepted form (に比べた /
+//!   に比べる / …) are hard Incorrect — never typo AlmostRight.
 //! - **によって means/cause cards**: bare で is **AlmostRight[`register`]** with a
 //!   hint naming によって (internet / earthquake means). Not used on varies-by or
 //!   creation agent cards.
@@ -412,6 +416,45 @@ fn is_kurabete_formation_error(s: &str) -> bool {
         || s.ends_with("を比べて")
 }
 
+/// Accepted に比べて-family surface forms (after くらべ→比べ rewrite).
+fn is_kurabete_accepted_form(s: &str) -> bool {
+    matches!(
+        s,
+        "に比べて"
+            | "に比べると"
+            | "に比べ"
+            | "に比べれば"
+            | "に比べたら"
+            | "と比べて"
+            | "と比べると"
+            | "と比べ"
+            | "と比べれば"
+            | "と比べたら"
+            | "にくらべて"
+            | "にくらべると"
+            | "にくらべ"
+            | "にくらべれば"
+            | "にくらべたら"
+            | "とくらべて"
+            | "とくらべると"
+            | "とくらべ"
+            | "とくらべれば"
+            | "とくらべたら"
+    )
+}
+
+/// Conjugation leftovers / non-exact family forms (に比べた / に比べる / …).
+/// These must be hard Incorrect on ni-kurabete cards — never typo AlmostRight.
+fn is_kurabete_family_non_exact(s: &str) -> bool {
+    if is_kurabete_accepted_form(s) {
+        return false;
+    }
+    s.starts_with("に比べ")
+        || s.starts_with("と比べ")
+        || s.starts_with("にくらべ")
+        || s.starts_with("とくらべ")
+}
+
 /// English / surface cues that pin creation/discovery agent passives (によって, not に).
 fn creation_agent_cue(hint: &str) -> bool {
     let h = hint.to_ascii_lowercase();
@@ -600,6 +643,25 @@ fn is_formation_structural_error(s: &str, targets: &[String], before: &str, afte
         return true;
     }
 
+    // に比べた / に比べる / … — family prefix but not an exact alternate → Incorrect.
+    if is_kurabete_family_non_exact(s)
+        && targets
+            .iter()
+            .any(|t| matches!(topic_family(t), Some(TopicFamily::NiKurabete)))
+        && !targets
+            .iter()
+            .any(|t| t.as_str() == s || display_form(t) == s)
+    {
+        return true;
+    }
+
+    // としての cards: として / としては / としても are wrong before a noun head.
+    if targets.iter().any(|t| t.as_str() == "としての")
+        && matches!(s, "として" | "としては" | "としても")
+    {
+        return true;
+    }
+
     // ×Nのについて / ×Nをに関して / ×だにとって: stray particle before a topic phrase.
     // These must not fall through to AlmostRight[register] via suffix family match.
     if !targets.iter().any(|t| t == s)
@@ -781,8 +843,11 @@ pub(super) fn try_unit20_near_miss(
     let wanted = wanted_display(targets);
     let tf = target_family(targets);
 
-    // NEVER AlmostRight for malformed formation.
-    if is_malformed_kansuru_no(&s) || is_malformed_ni_toshite(&s) || is_kurabete_formation_error(&s)
+    // NEVER AlmostRight for malformed formation / kurabete conjugation leftovers.
+    if is_malformed_kansuru_no(&s)
+        || is_malformed_ni_toshite(&s)
+        || is_kurabete_formation_error(&s)
+        || (matches!(tf, Some(TopicFamily::NiKurabete)) && is_kurabete_family_non_exact(&s))
     {
         return None;
     }
@@ -800,9 +865,27 @@ pub(super) fn try_unit20_near_miss(
         return Some((format!("{lead} → によっては"), "synonym"));
     }
 
-    // としても on として card → AlmostRight[synonym] (role “as … too”; not concessive teaching).
+    // としても near-miss (not concessive teaching):
+    // - target としての → Incorrect (handled structurally; never soft-grade)
+    // - target としては → A[synonym] naming としては
+    // - target として → A[synonym] naming として
     if matches!(tf, Some(TopicFamily::ToShite)) && s == "としても" {
+        if targets.iter().any(|t| t.as_str() == "としての") {
+            return None;
+        }
+        if targets.iter().any(|t| t.as_str() == "としては") {
+            return Some((format!("as (category) → {wanted}"), "synonym"));
+        }
         return Some(("as (role) → として".to_string(), "synonym"));
+    }
+
+    // Bare として on a としては-only card (e.g. 日本人___背が高い) → A[synonym].
+    if matches!(tf, Some(TopicFamily::ToShite))
+        && s == "として"
+        && targets.iter().any(|t| t.as_str() == "としては")
+        && !targets.iter().any(|t| t.as_str() == "として")
+    {
+        return Some((format!("for this category → {wanted}"), "synonym"));
     }
 
     // より / よりも on に比べて card → AlmostRight[synonym].
@@ -1851,6 +1934,121 @@ mod tests {
                     assert_ne!(category, "register");
                     assert_ne!(category, "typo");
                     assert!(hint.contains("によっては"), "{hint}");
+                }
+                other => panic!("expected AlmostRight[synonym] for {input}, got {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn unit20_part2_kurabete_conjugation_is_incorrect_not_typo() {
+        // P1-B: conjugation leftovers near に比べたら/れば must not be typo AlmostRight.
+        let alts = [
+            "に比べると".into(),
+            "に比べ".into(),
+            "と比べて".into(),
+            "と比べると".into(),
+            "と比べ".into(),
+            "に比べれば".into(),
+            "に比べたら".into(),
+        ];
+        for typed in [
+            "に比べた",
+            "にくらべた",
+            "に比べる",
+            "と比べる",
+            "に比べれ",
+            "と比べれ",
+            "に比べら",
+            "に比べたり",
+            "に比べてら",
+        ] {
+            for prefix in ["", "🌸", "😀"] {
+                let input = format!("{prefix}{typed}");
+                let o = grade_answer(
+                    &input,
+                    "に比べて",
+                    &alts,
+                    "compared to",
+                    "ni-kurabete",
+                    "暑いです。",
+                    "去年",
+                );
+                assert_eq!(
+                    o,
+                    GradeOutcome::Incorrect,
+                    "{input} must be Incorrect, got {o:?}"
+                );
+                assert!(!matches!(
+                    o,
+                    GradeOutcome::AlmostRight { category, .. } if category == "typo"
+                ));
+            }
+        }
+    }
+
+    #[test]
+    fn unit20_part2_toshite_no_and_ha_near_misses() {
+        // P1-C: on としての cards, としても/として/としては → Incorrect.
+        for typed in ["としても", "として", "としては"] {
+            for prefix in ["", "🌸", "😀"] {
+                let input = format!("{prefix}{typed}");
+                let o = grade_answer(
+                    &input,
+                    "としての",
+                    &[],
+                    "as (role / status) • before a noun",
+                    "to-shite",
+                    "責任です。",
+                    "親",
+                );
+                assert_eq!(
+                    o,
+                    GradeOutcome::Incorrect,
+                    "{input} on としての must be Incorrect, got {o:?}"
+                );
+            }
+        }
+
+        // On としては cards, としても → A[synonym] naming としては.
+        for prefix in ["", "🌸", "😀"] {
+            let input = format!("{prefix}としても");
+            match grade_answer(
+                &input,
+                "としては",
+                &[],
+                "as (category / from that angle) • for a Japanese person",
+                "to-shite",
+                "背が高いです。",
+                "日本人",
+            ) {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(category, "synonym", "{input}");
+                    assert!(hint.contains("としては"), "{hint}");
+                    assert!(
+                        !hint.contains("→ として") || hint.contains("→ としては"),
+                        "{hint}"
+                    );
+                }
+                other => panic!("expected AlmostRight[synonym] for {input}, got {other:?}"),
+            }
+        }
+
+        // P2-1: bare として on としては-only card → A[synonym], not Correct.
+        for prefix in ["", "🌸", "😀"] {
+            let input = format!("{prefix}として");
+            match grade_answer(
+                &input,
+                "としては",
+                &[],
+                "as (category / from that angle) • for a Japanese person",
+                "to-shite",
+                "背が高いです。",
+                "日本人",
+            ) {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(category, "synonym", "{input}");
+                    assert!(hint.contains("としては"), "{hint}");
                 }
                 other => panic!("expected AlmostRight[synonym] for {input}, got {other:?}"),
             }

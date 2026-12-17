@@ -1438,7 +1438,7 @@ pub static EXTRA_SENTENCES_BY_SLUG: &[(&str, &[SeedSentence])] = &[
                 alt_answers: &["により"],
                 hint: "written by (agent, passive)",
                 english: "This novel was written by a famous author.",
-                nuance_note: "Creation/discovery passives prefer によって over everyday に.",
+                nuance_note: "The creator of a work takes によって, not に (作家によって書かれた).",
             },
             // Sense: by means of / due to
             SeedSentence {
@@ -1486,7 +1486,7 @@ pub static EXTRA_SENTENCES_BY_SLUG: &[(&str, &[SeedSentence])] = &[
                 alt_answers: &["により"],
                 hint: "written by (agent, passive)",
                 english: "The bridge was designed by a famous architect.",
-                nuance_note: "Marks the creator/agent in a formal passive.",
+                nuance_note: "The creator of a work takes によって, not に (建築家によって設計された).",
             },
             // Sense: by means of (pinned; was mislabelled varies-by)
             SeedSentence {
@@ -2099,10 +2099,10 @@ pub static EXTRA_SENTENCES_BY_SLUG: &[(&str, &[SeedSentence])] = &[
                 jp_before: "[日本人|にほんじん]",
                 jp_after: "[背|せ]が[高|たか]いです。",
                 answer: "としては",
-                alt_answers: &["として"],
+                alt_answers: &[],
                 hint: "as (category / from that angle) • for a Japanese person",
                 english: "For a Japanese person, he is tall.",
-                nuance_note: "としては frames evaluation from one category/angle (not concessive としても).",
+                nuance_note: "としては frames evaluation from one category/angle (not concessive としても). Bare として does not carry the 'for someone in that category' reading here.",
             },
         ],
     ),
