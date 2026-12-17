@@ -59,8 +59,8 @@
     {
       "label": "Change / degree against a baseline",
       "body": "Common with [上手|じょうず]になった, [高|たか]い, [静|しず]かだ, [多|おお]い after the compared baseline.",
-      "example_ruby": "[思|おも]ったより[客|きゃく]が[多|おお]かった。",
-      "example_en": "Than I thought, there were many customers."
+      "example_ruby": "[去年|きょねん]に[比|くら]べて[客|きゃく]が[多|おお]かった。",
+      "example_en": "Compared with last year, there were more customers."
     }
   ],
   "register_context": "に[比|くら]べて is natural in conversation, class comments, and writing when you name an explicit baseline. より is shorter and very common for simple \"A is … than B.\" Use に[比|くら]べて when you want an explicit \"compared to / compared with\" frame, especially for change relative to a past baseline.",
@@ -160,9 +160,9 @@
       "note": "と比べて"
     },
     {
-      "ruby": "[思|おも]ったより[客|きゃく]が[多|おお]かった。",
-      "english": "Than I thought, there were many customers.",
-      "note": "baseline + degree"
+      "ruby": "[去年|きょねん]に[比|くら]べて[客|きゃく]が[多|おお]かった。",
+      "english": "Compared with last year, there were more customers.",
+      "note": "に比べて · baseline + degree"
     },
     {
       "ruby": "[以前|いぜん]に[比|くら]べ、[生活|せいかつ]が[楽|らく]になった。",

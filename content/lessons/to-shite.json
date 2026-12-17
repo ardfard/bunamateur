@@ -25,7 +25,7 @@
         "Noun-modifying",
         "N + としての + N",
         "[教師|きょうし]としての[責任|せきにん]",
-        "Need の before the following noun (教師としての責任). [教師|きょうし]として[責任|せきにん]を[感|かん]じる is also fine, because there として modifies the verb."
+        "Need の before the following noun ([教師|きょうし]としての[責任|せきにん]). [教師|きょうし]として[責任|せきにん]を[感|かん]じる is also fine, because there として modifies the verb."
       ],
       [
         "Focus / additive",
@@ -34,7 +34,7 @@
         "としては = as for / for that category; としても = as … too (not concessive \"even if\")"
       ]
     ],
-    "note": "Attach として to a **noun** naming a role, status, or capacity. Before another noun, use **としての**. Never stack に (×[留学生|りゅうがくせい]にとして). 教師として責任を感じる is also fine, because there として modifies the verb. This lesson does **not** teach concessive としても (\"even if\"); keep that reading for later."
+    "note": "Attach として to a **noun** naming a role, status, or capacity. Before another noun, use **としての**. Never stack に (×[留学生|りゅうがくせい]にとして). [教師|きょうし]として[責任|せきにん]を[感|かん]じる is also fine, because there として modifies the verb. This lesson does **not** teach concessive としても (\"even if\"); keep that reading for later."
   },
   "explanation": "**〜として** means \"as / in the capacity of\" and frames the **role or status** under which an action or description holds ([日本語|にほんご][文型|ぶんけい][辞典|じてん] として; DBJG として; Tobira L4–5 / Quartet I): [留学生|りゅうがくせい]として[日本|にほん]に[来|き]た, [趣味|しゅみ]として[絵|え]を[描|か]いている, [代表|だいひょう]として[会議|かいぎ]に[出|で]る.\n\nFormation is noun-centered: **noun + として**. When として itself modifies another noun, insert **の**: [教師|きょうし]としての[責任|せきにん]. Before a noun head, ×[教師|きょうし]として[仕事|しごと] is missing の. [教師|きょうし]として[責任|せきにん]を[感|かん]じる is also fine, because there として modifies the verb. ×[留学生|りゅうがくせい]にとして wrongly stacks に. **としては** focuses the role or means \"for someone/something in that category\" ([日本人|にほんじん]としては[背|せ]が[高|たか]い). **としても** here means \"as … too / also in that capacity,\" not concessive \"even if.\"\n\nKeep the job clear. として names **what capacity you act in**, not a topic of talk (**について**), not a standpoint of evaluation (**にとって**), and not \"according to a source\" (**によると**).",
   "senses": [
@@ -52,7 +52,7 @@
     },
     {
       "label": "としての + N",
-      "body": "Modifies a following noun (教師としての責任). [教師|きょうし]として[責任|せきにん]を[感|かん]じる is also fine, because there として modifies the verb.",
+      "body": "Modifies a following noun ([教師|きょうし]としての[責任|せきにん]). [教師|きょうし]として[責任|せきにん]を[感|かん]じる is also fine, because there として modifies the verb.",
       "example_ruby": "[教師|きょうし]としての[責任|せきにん]を[感|かん]じている。",
       "example_en": "I feel my responsibility as a teacher."
     },
