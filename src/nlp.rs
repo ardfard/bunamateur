@@ -877,6 +877,21 @@ pub fn match_pattern_against_analysis(
     if NI_TOTTE_PATTERNS.contains(&cleaned) {
         return match_ni_totte(tokens, plain_text);
     }
+    // Unit 20 part 2: after part 1 (NI_TOTTE), before Unit 17 part 2.
+    // Order: ni-yoru-to before ni-yotte (longer によると before によって),
+    // then to-shite, then ni-kurabete.
+    if NI_YORU_TO_PATTERNS.contains(&cleaned) {
+        return match_ni_yoru_to(tokens, plain_text);
+    }
+    if NI_YOTTE_PATTERNS.contains(&cleaned) {
+        return match_ni_yotte(tokens, plain_text);
+    }
+    if TO_SHITE_PATTERNS.contains(&cleaned) {
+        return match_to_shite(tokens, plain_text);
+    }
+    if NI_KURABETE_PATTERNS.contains(&cleaned) {
+        return match_ni_kurabete(tokens, plain_text);
+    }
 
     // Unit 17 part 2: host-anchored readers.
     if MADE_NI_PATTERNS.contains(&cleaned) {
@@ -2781,6 +2796,18 @@ const NI_TAISHITE_PATTERNS: &[&str] = &["〈ni-taishite〉"];
 
 /// Seed `match_patterns` for Unit 20 part 1 〜にとって (from the standpoint of).
 const NI_TOTTE_PATTERNS: &[&str] = &["〈ni-totte〉"];
+
+/// Seed `match_patterns` for Unit 20 part 2 〜として (as / in the capacity of).
+const TO_SHITE_PATTERNS: &[&str] = &["〈to-shite〉"];
+
+/// Seed `match_patterns` for Unit 20 part 2 〜によって (by / depending on / due to).
+const NI_YOTTE_PATTERNS: &[&str] = &["〈ni-yotte〉"];
+
+/// Seed `match_patterns` for Unit 20 part 2 〜によると (according to).
+const NI_YORU_TO_PATTERNS: &[&str] = &["〈ni-yoru-to〉"];
+
+/// Seed `match_patterns` for Unit 20 part 2 〜に比べて (compared with).
+const NI_KURABETE_PATTERNS: &[&str] = &["〈ni-kurabete〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -10991,8 +11018,9 @@ fn match_kara_koso(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String>
 
 // =============================================================================
 // Unit 20 part 1: 〈ni-tsuite〉, 〈ni-kanshite〉, 〈ni-taishite〉, 〈ni-totte〉
+// Unit 20 part 2: 〈to-shite〉, 〈ni-yotte〉, 〈ni-yoru-to〉, 〈ni-kurabete〉
 //
-// Decisions:
+// Decisions (part 1):
 // - につきまして: TAG (polite について).
 // - に就いて / に付いて / に着いて: REJECT for tagging (grading may accept 就いて
 //   separately; reader stays kana-only について).
@@ -11001,6 +11029,30 @@ fn match_kara_koso(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String>
 // - 手にとって / に取って → do NOT tag (physical 手に取る).
 // - noni: existing unit17_noni_after_is_purpose_or_contrast_prep rejects 対し;
 //   のに対して tags 〈ni-taishite〉 only (never 〈noni〉).
+//
+// Decisions (part 2) — reject rules (every miss class tested bare+🌸+😀):
+// 〈to-shite〉 (most dangerous):
+// - Require noun host (stricter than part-1 host_before; reject verbs).
+// - REJECT Verb+として volitional+とする (行こうとして / 寝ようとして — host
+//   ends in う / よう).
+// - REJECT とする decide/assume (〜とすれば / 〜としたら): those stems are not
+//   として, so they never tag; としても after a noun ("as also") still tags.
+// - REJECT ほっと/じっと/そっと/ぼうっと/ちゃんと/しっかりと/きちんと +して,
+//   ふと/ぱっと+して, and onomatopoeia/adverb ending in と + して.
+// - REJECT 落として / おとして (落とす te-form).
+// - REJECT quoted false hits.
+// 〈ni-yotte〉:
+// - REJECT 寄って stop-by: place host (コンビニ/店/駅/家/学校…) + によって when
+//   after looks like motion (帰/行/来…). Min case: 帰りにコンビニによって帰った.
+// - REJECT 酔って (酒に酔って…): stem is に酔って, not によって — never tags.
+// - TAG による + N (attributive). Skip による+と (belongs to 〈ni-yoru-to〉).
+// 〈ni-yoru-to〉:
+// - REJECT 寄ると when clearly 寄る: place host + によると + non-hearsay after
+//   (e.g. コンビニによると便利). Station-news 駅によると、… still tags.
+// 〈ni-kurabete〉:
+// - REJECT 比べる as main verb with を (二つを比べて) — no に/と prefix.
+// - TAG と比べて / と比べると (correct alternate forms).
+// - Forms before 、/ は / も still tag for all four gates.
 // =============================================================================
 
 /// Noun / nominalizer host immediately before Unit 20 topic に-phrases.
@@ -11276,6 +11328,296 @@ fn match_ni_totte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
         }
         if unit20_topic_host_before(tokens, plain_text, i) {
             return Some("〈ni-totte〉".into());
+        }
+    }
+    None
+}
+
+/// Stricter noun host for 〈to-shite〉: noun / pronoun / number / na-adj / suffix only.
+/// Rejects verbs (volitional 行こう/寝よう), auxiliaries, particles, and bare `other`.
+fn unit20_to_shite_noun_host(tokens: &[AnalyzedToken], plain_text: &str, to_byte: usize) -> bool {
+    let before = &plain_text[..to_byte];
+    if before.is_empty() || !before.chars().any(|c| is_kanji(c) || is_kana(c)) {
+        return false;
+    }
+    if let Some((tok_idx, _)) = token_index_at_byte(tokens, to_byte) {
+        if tok_idx == 0 {
+            return false;
+        }
+        let prev = &tokens[tok_idx - 1];
+        if prev.pos == "punctuation" {
+            return false;
+        }
+        if matches!(
+            prev.pos.as_str(),
+            "noun" | "pronoun" | "number" | "suffix" | "na-adj"
+        ) {
+            return true;
+        }
+        // Reject verb / i-adj / aux / particle / conjunction / adverb / other.
+        return false;
+    }
+    // No token boundary at と: require a kanji-final host (blocks kana onomatopoeia).
+    before
+        .chars()
+        .next_back()
+        .is_some_and(|c| is_kanji(c))
+}
+
+/// Volitional + とする: host before として ends in う / よう (行こうとして, 寝ようとして).
+fn unit20_to_shite_volitional_host(before: &str) -> bool {
+    before.ends_with("よう")
+        || (before.ends_with('う')
+            && before
+                .chars()
+                .rev()
+                .nth(1)
+                .is_some_and(|c| matches!(c, 'こ' | 'ご' | 'そ' | 'ぞ' | 'と' | 'ど' | 'の' | 'ほ' | 'ぼ' | 'も' | 'ろ' | 'よ' | 'お')))
+}
+
+/// Onomatopoeia / manner-adverb + として (ほっと/じっと/ちゃんと/ふと/ぱっと/しっかりと…).
+/// `before` is the text before the と of として (adverb body without its final と).
+fn unit20_to_shite_onomatopoeia_host(before: &str) -> bool {
+    const BAD_SUFFIXES: &[&str] = &[
+        "ほっ",
+        "じっ",
+        "そっ",
+        "ぼうっ",
+        "ちゃん",
+        "きちん",
+        "しっかり",
+        "ぱっ",
+        "ぼんやり",
+        "のんびり",
+    ];
+    if BAD_SUFFIXES.iter().any(|b| before.ends_with(b)) {
+        return true;
+    }
+    // ふとして — adverb body is exactly ふ; do not use ends_with("ふ") (主婦として).
+    if before == "ふ" {
+        return true;
+    }
+    // Other 促音-final adverb bodies (きっと/きっと-like) before として.
+    before.ends_with('っ')
+}
+
+/// 落とす te-form false hit: 落として / おとして.
+fn unit20_to_shite_otosu_host(before: &str) -> bool {
+    before.ends_with('落') || before.ends_with("おと") || before == "お"
+}
+
+/// Host-anchored 〜として / としての / としては / としても.
+/// Require noun host; reject volitional+とする, onomatopoeia+して, 落として, quoted.
+/// とする assumption (とすれば/としたら) never matches the として stem.
+fn match_to_shite(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (stem_len, after) = if let Some(a) = rest.strip_prefix("として") {
+            ("として".len(), a)
+        } else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, stem_len, after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if unit20_to_shite_volitional_host(before)
+            || unit20_to_shite_onomatopoeia_host(before)
+            || unit20_to_shite_otosu_host(before)
+        {
+            continue;
+        }
+        if unit20_to_shite_noun_host(tokens, plain_text, i) {
+            return Some("〈to-shite〉".into());
+        }
+    }
+    None
+}
+
+/// Place nouns that often host physical 寄る ("stop by") rather than よる.
+fn unit20_yotte_place_host(before: &str) -> bool {
+    const PLACES: &[&str] = &[
+        "コンビニ",
+        "スーパー",
+        "デパート",
+        "店",
+        "駅",
+        "家",
+        "うち",
+        "学校",
+        "会社",
+        "病院",
+        "図書館",
+        "公園",
+        "銀行",
+        "郵便局",
+        "ホテル",
+        "カフェ",
+        "レストラン",
+    ];
+    PLACES.iter().any(|p| before.ends_with(p))
+}
+
+/// After によって looks like motion (帰る/行く/来る…) → 寄って stop-by reading.
+fn unit20_yotte_motion_after(after: &str) -> bool {
+    let trimmed = after.trim_start_matches(|c: char| c == '、' || c == ',' || c.is_whitespace());
+    const MOTION: &[&str] = &[
+        "帰り",
+        "帰っ",
+        "帰る",
+        "帰ら",
+        "帰ろ",
+        "帰宅",
+        "行き",
+        "行っ",
+        "行く",
+        "行か",
+        "行こ",
+        "来",
+        "きて",
+        "きた",
+        "くる",
+        "来て",
+        "来た",
+        "来る",
+        "向か",
+        "戻",
+        "立ち寄り",
+        "立ち寄っ",
+    ];
+    MOTION.iter().any(|m| trimmed.starts_with(m))
+}
+
+/// Host-anchored 〜によって / により / による / によっては / によりまして.
+/// Reject place+motion 寄って; skip による+と (〈ni-yoru-to〉). TAG による+N.
+fn match_ni_yotte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (stem_len, after) = if let Some(a) = rest.strip_prefix("によりまして") {
+            ("によりまして".len(), a)
+        } else if let Some(a) = rest.strip_prefix("によっては") {
+            ("によっては".len(), a)
+        } else if let Some(a) = rest.strip_prefix("によって") {
+            ("によって".len(), a)
+        } else if let Some(a) = rest.strip_prefix("による") {
+            // によると belongs to 〈ni-yoru-to〉 (matched first in dispatch, but
+            // also skip here so による alone never steals the longer form).
+            if a.starts_with('と') {
+                continue;
+            }
+            ("による".len(), a)
+        } else if let Some(a) = rest.strip_prefix("により") {
+            // Prefer full によりまして (already handled). Bare により ok.
+            if a.starts_with("まして") {
+                continue;
+            }
+            ("により".len(), a)
+        } else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, stem_len, after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        // 寄り stop-by: 帰りにコンビニによって帰った.
+        if stem_len == "によって".len()
+            && unit20_yotte_place_host(before)
+            && unit20_yotte_motion_after(after)
+        {
+            continue;
+        }
+        if unit20_topic_host_before(tokens, plain_text, i) {
+            return Some("〈ni-yotte〉".into());
+        }
+    }
+    None
+}
+
+/// Place + によると + evaluative after → clearly 寄る ("if you stop by … it's convenient").
+/// Hearsay like 駅によると事故だ / 駅によると、… is not in this list and still tags.
+fn unit20_yoru_to_is_yoru_stopby(after: &str) -> bool {
+    let trimmed = after.trim_start_matches(char::is_whitespace);
+    const EVAL: &[&str] = &[
+        "便利",
+        "近い",
+        "ちかい",
+        "いい",
+        "良い",
+        "よい",
+        "楽",
+        "やすい",
+        "安い",
+        "お得",
+        "すぐ",
+    ];
+    EVAL.iter().any(|e| trimmed.starts_with(e))
+}
+
+/// Host-anchored 〜によると / によれば (according to).
+/// Reject clear 寄ると: place host + によると + evaluative after
+/// (コンビニによると便利).
+fn match_ni_yoru_to(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (stem_len, after) = if let Some(a) = rest.strip_prefix("によると") {
+            ("によると".len(), a)
+        } else if let Some(a) = rest.strip_prefix("によれば") {
+            ("によれば".len(), a)
+        } else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, stem_len, after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        // Place + によると + 便利/近い/… → 寄る conditional, not hearsay.
+        if stem_len == "によると".len()
+            && unit20_yotte_place_host(before)
+            && unit20_yoru_to_is_yoru_stopby(after)
+        {
+            continue;
+        }
+        if unit20_topic_host_before(tokens, plain_text, i) {
+            return Some("〈ni-yoru-to〉".into());
+        }
+    }
+    None
+}
+
+/// Host-anchored 〜に比べて / に比べると / に比べ / と比べて / と比べると /
+/// に比べれば / に比べたら. Reject を比べて main-verb uses (no に/と prefix).
+fn match_ni_kurabete(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (stem_len, after) = if let Some(a) = rest.strip_prefix("に比べると") {
+            ("に比べると".len(), a)
+        } else if let Some(a) = rest.strip_prefix("に比べれば") {
+            ("に比べれば".len(), a)
+        } else if let Some(a) = rest.strip_prefix("に比べたら") {
+            ("に比べたら".len(), a)
+        } else if let Some(a) = rest.strip_prefix("と比べると") {
+            ("と比べると".len(), a)
+        } else if let Some(a) = rest.strip_prefix("に比べて") {
+            ("に比べて".len(), a)
+        } else if let Some(a) = rest.strip_prefix("と比べて") {
+            ("と比べて".len(), a)
+        } else if let Some(a) = rest.strip_prefix("に比べ") {
+            // Longer に比べて / に比べると / … already handled above.
+            ("に比べ".len(), a)
+        } else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, stem_len, after) {
+            continue;
+        }
+        // Main-verb を比べて never has に/と prefix — nothing to reject here beyond
+        // host check. Guard anyway if a weird split left を immediately before.
+        let before = &plain_text[..i];
+        if before.ends_with('を') {
+            continue;
+        }
+        if unit20_topic_host_before(tokens, plain_text, i) {
+            return Some("〈ni-kurabete〉".into());
         }
     }
     None
@@ -34756,6 +35098,294 @@ mod tests {
                 miss("ni-kanshite", &v);
                 miss("ni-taishite", &v);
                 miss("ni-totte", &v);
+            }
+        }
+    }
+
+    #[test]
+    fn unit20_part2_reader_matchers_and_traps() {
+        let wk = WkSubjectLookup::default();
+        let slug_hits = |slug: &str, text: &str| -> Option<String> {
+            let pats: &[&str] = match slug {
+                "to-shite" => &["〈to-shite〉"],
+                "ni-yotte" => &["〈ni-yotte〉"],
+                "ni-yoru-to" => &["〈ni-yoru-to〉"],
+                "ni-kurabete" => &["〈ni-kurabete〉"],
+                "ni-tsuite" => &["〈ni-tsuite〉"],
+                "ni-kanshite" => &["〈ni-kanshite〉"],
+                "ni-taishite" => &["〈ni-taishite〉"],
+                "ni-totte" => &["〈ni-totte〉"],
+                "kara-koso" => &["〈kara-koso〉"],
+                "wake-da" => &["〈wake-da〉"],
+                "tame-ni" => &["〈tame-ni〉"],
+                _ => return unit11_slug_hits(&wk, slug, text),
+            };
+            let analysis = analyze_japanese_text(text, &wk);
+            pats.iter()
+                .find_map(|pat| match_pattern_against_analysis(pat, text, &analysis))
+        };
+        let hit = |slug: &str, text: &str| {
+            assert!(
+                slug_hits(slug, text).is_some(),
+                "expected `{slug}` to tag `{text}` (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let miss = |slug: &str, text: &str| {
+            let got = slug_hits(slug, text);
+            assert!(
+                got.is_none(),
+                "expected `{slug}` NOT to tag `{text}`, matched {got:?} (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_hit = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                match_pattern_against_analysis(pat, text, &analysis).is_some(),
+                "expected `{pat}` to match `{text}` (tokens: {:?})",
+                analysis
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_miss = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            let got = match_pattern_against_analysis(pat, text, &analysis);
+            assert!(
+                got.is_none(),
+                "expected `{pat}` NOT to match `{text}`, got {got:?}"
+            );
+        };
+        let variants =
+            |s: &str| -> [String; 3] { [s.to_string(), format!("🌸{s}"), format!("😀{s}")] };
+
+        assert_eq!(TO_SHITE_PATTERNS, &["〈to-shite〉"]);
+        assert_eq!(NI_YOTTE_PATTERNS, &["〈ni-yotte〉"]);
+        assert_eq!(NI_YORU_TO_PATTERNS, &["〈ni-yoru-to〉"]);
+        assert_eq!(NI_KURABETE_PATTERNS, &["〈ni-kurabete〉"]);
+
+        // --- to-shite hits ---
+        let to_shite_hits = [
+            "先生として働いている。",
+            "医者としての経験が生きた。",
+            "学生としては普通だ。",
+            "親としても心配だ。",
+            "プロとして、努力している。",
+            "私を代表として送った。",
+            "友達としては良い人だ。",
+            "教師としても立派だ。",
+        ];
+        for text in to_shite_hits {
+            for v in variants(text) {
+                hit("to-shite", &v);
+                gate_hit("〈to-shite〉", &v);
+            }
+        }
+
+        // --- to-shite misses: volitional / とする / onomatopoeia / 落とす / quoted / bare ---
+        let to_shite_misses = [
+            // Volitional + とする
+            "行こうとして失敗した。",
+            "寝ようとして目が覚めた。",
+            "考えようとしてやめた。",
+            "食べようとしてやめた。",
+            "書こうとしてペンがない。",
+            // とする decide/assume (とすれば / としたら — not として stem)
+            "雨だとすれば中止だ。",
+            "彼が来るとしたら困る。",
+            "そうとすれば問題ない。",
+            // Onomatopoeia / manner adverb + して
+            "ほっとして安心した。",
+            "じっとしていろ。",
+            "そっとしておいて。",
+            "ぼうっとしていた。",
+            "ちゃんとしてください。",
+            "しっかりとしてください。",
+            "きちんとして話した。",
+            "ふとして思いついた。",
+            "ぱっとして消えた。",
+            // 落とす
+            "落としてしまった。",
+            "本を落としてしまった。",
+            "おとしてしまった。",
+            // Quoted / bare
+            "「として」という言葉を覚えた。",
+            "『として』と書いた。",
+            "として。",
+            "として働いた。",
+        ];
+        for text in to_shite_misses {
+            for v in variants(text) {
+                miss("to-shite", &v);
+                gate_miss("〈to-shite〉", &v);
+            }
+        }
+
+        // --- ni-yotte hits ---
+        let yotte_hits = [
+            "人によって違う。",
+            "本による説明が分かりやすい。",
+            "事故により遅れました。",
+            "場合によっては休みます。",
+            "規則によりまして決まる。",
+            "国によって、挨拶の仕方が違います。",
+            "店によって味が違う。",
+            "作者によって書かれた。",
+        ];
+        for text in yotte_hits {
+            for v in variants(text) {
+                hit("ni-yotte", &v);
+                gate_hit("〈ni-yotte〉", &v);
+                // Must not steal によると
+                miss("ni-yoru-to", &v);
+            }
+        }
+
+        // --- ni-yotte misses: 寄って place+motion / 酔って / quoted / bare ---
+        let yotte_misses = [
+            "帰りにコンビニによって帰った。",
+            "駅によって行った。",
+            "家によって来た。",
+            "学校によって帰る。",
+            "酒に酔って寝た。",
+            "ビールに酔ってしまった。",
+            "「によって」という言葉。",
+            "『によって』と書いた。",
+            "によって。",
+            "によって違う。",
+        ];
+        for text in yotte_misses {
+            for v in variants(text) {
+                miss("ni-yotte", &v);
+                gate_miss("〈ni-yotte〉", &v);
+            }
+        }
+
+        // による+N tags; によると does not tag ni-yotte
+        for v in variants("台風による被害。") {
+            hit("ni-yotte", &v);
+        }
+        for v in variants("ニュースによると雨だ。") {
+            miss("ni-yotte", &v);
+            hit("ni-yoru-to", &v);
+        }
+
+        // --- ni-yoru-to hits ---
+        let yoru_to_hits = [
+            "ニュースによると雨だ。",
+            "天気予報によれば晴れだ。",
+            "彼によると、明日だ。",
+            "専門家によれば正しい。",
+            "駅のアナウンスによると、事故のためだそうです。",
+            "新聞によれば戦争が終わった。",
+        ];
+        for text in yoru_to_hits {
+            for v in variants(text) {
+                hit("ni-yoru-to", &v);
+                gate_hit("〈ni-yoru-to〉", &v);
+                miss("ni-yotte", &v);
+            }
+        }
+
+        // --- ni-yoru-to misses: 寄ると / quoted / bare ---
+        let yoru_to_misses = [
+            "コンビニによると便利。",
+            "店によると近い。",
+            "「によると」という言葉。",
+            "『によれば』と書いた。",
+            "によると。",
+            "によれば正しい。",
+        ];
+        for text in yoru_to_misses {
+            for v in variants(text) {
+                miss("ni-yoru-to", &v);
+                gate_miss("〈ni-yoru-to〉", &v);
+            }
+        }
+
+        // --- ni-kurabete hits ---
+        let kurabete_hits = [
+            "去年に比べて暑い。",
+            "以前に比べると安い。",
+            "去年に比べ、今年は暑い。",
+            "去年と比べて安い。",
+            "以前と比べると高い。",
+            "去年に比べれば安い。",
+            "去年に比べたら安い。",
+            "値段に比べて、",
+            "前と比べて、良くなった。",
+        ];
+        for text in kurabete_hits {
+            for v in variants(text) {
+                hit("ni-kurabete", &v);
+                gate_hit("〈ni-kurabete〉", &v);
+            }
+        }
+
+        // --- ni-kurabete misses: を比べて main verb / quoted / bare ---
+        let kurabete_misses = [
+            "二つを比べてください。",
+            "写真を比べてみた。",
+            "二つの写真を比べてみた。",
+            "「に比べて」という言葉。",
+            "『と比べて』と書いた。",
+            "に比べて。",
+            "と比べて安い。",
+        ];
+        for text in kurabete_misses {
+            for v in variants(text) {
+                miss("ni-kurabete", &v);
+                gate_miss("〈ni-kurabete〉", &v);
+            }
+        }
+
+        // --- regression: part 1 + unit19/17 must not break ---
+        for text in [
+            "日本の歴史について調べています。",
+            "お客様に対して丁寧な言葉を使います。",
+            "私にとって、家族が一番大切です。",
+            "この問題に関して意見を述べた。",
+            "若いからこそ、いろいろ挑戦してください。",
+            "毎日練習しているから、上手なわけだ。",
+            "合格するために毎日勉強する。",
+        ] {
+            for v in variants(text) {
+                if v.contains("について") {
+                    hit("ni-tsuite", &v);
+                }
+                if v.contains("に対して") {
+                    hit("ni-taishite", &v);
+                }
+                if v.contains("にとって") {
+                    hit("ni-totte", &v);
+                }
+                if v.contains("に関して") {
+                    hit("ni-kanshite", &v);
+                }
+                if v.contains("からこそ") {
+                    hit("kara-koso", &v);
+                }
+                if v.contains("わけだ") {
+                    hit("wake-da", &v);
+                }
+                if v.contains("ために") {
+                    hit("tame-ni", &v);
+                }
+                miss("to-shite", &v);
+                miss("ni-yotte", &v);
+                miss("ni-yoru-to", &v);
+                miss("ni-kurabete", &v);
             }
         }
     }
