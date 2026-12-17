@@ -1705,6 +1705,32 @@ mod tests {
                 "{input}"
             );
         }
+        // お蔭様で must fold to おかげさまで — same as kana おかげさまで (Incorrect on
+        // cause blank), not a 1-edit typo of おかげで via leftover 様.
+        for input in [
+            "おかげさまで",
+            "お蔭様で",
+            "お陰様で",
+            "おかげ様で",
+            "🌸お蔭様で",
+            "😀お蔭様で",
+        ] {
+            assert!(
+                matches!(
+                    grade_answer(
+                        input,
+                        "おかげで",
+                        &["お陰で".into(), "お蔭で".into()],
+                        "thanks to (grateful)",
+                        "okage-de",
+                        "、合格できました。",
+                        "[先生|せんせい]の"
+                    ),
+                    GradeOutcome::Incorrect
+                ),
+                "{input} must match おかげさまで (Incorrect), not typo"
+            );
+        }
     }
 
     #[test]
