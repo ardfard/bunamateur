@@ -1,5 +1,5 @@
 //! Unit 20 grading: 〜について / 〜に関して / 〜に対して / 〜にとって /
-//! `contrast-topic-phrases`.
+//! `contrast-topic-phrases` / 〜として / 〜によって / 〜によると / 〜に比べて.
 //!
 //! Strictly gated on `is_unit20_slug(grammar_slug)` so Units 1–19 stay untouched.
 //! All string surgery uses `strip_prefix` / `strip_suffix` / `char_indices` / `chars`
@@ -14,7 +14,7 @@
 //! - **Multibyte-safe indexing**: decorative strip and all comparisons walk
 //!   `char_indices` / `chars` / `strip_prefix` / `ends_with` on `&str` slices — never
 //!   raw byte indexes into multibyte UTF-8.
-//! - **Register vs Incorrect**:
+//! - **Register vs Incorrect** (part 1):
 //!   - について ↔ に関して (and polite につきまして / に関しまして) are
 //!     **AlmostRight[`register`]** near-misses — same “about/concerning” meaning,
 //!     different formality. Never hard Incorrect; never typo.
@@ -22,16 +22,41 @@
 //!     **Incorrect** (structural), intercepting the generic CONFUSABLE synonym path
 //!     and typo forgiveness.
 //! - **Formation** errors (missing の / bare connective before a noun / ×に関するの /
-//!   clause+に対して without の) are host-derived hard Incorrect — not register and
-//!   not typo.
+//!   clause+に対して without の / ×にとして / bare として before noun / ×によって+N
+//!   when target is による / ×に比べで / ×を比べて) are host-derived hard Incorrect —
+//!   not register and not typo.
+//!
+//! # Part 2 decisions
+//! - **として**: としての / としては are Correct when listed as targets/alts.
+//!   ×Nにとして and ×として+noun (missing の) are hard Incorrect. Concessive としても
+//!   is out of scope for this lesson (cards do not drill it).
+//! - **によって vs によると**: cross-sense mix-ups are hard Incorrect (structural),
+//!   never typo — English cues on cards pin the intended sense. Hints for related
+//!   near-misses name the card's own target form via `display_form` / `wanted_display`.
+//! - **Agent に on creation/discovery によって cards**: plain に is
+//!   **AlmostRight[`register`]** with a precise hint that creation/discovery passives
+//!   prefer によって (not everyday personal-passive に). Never typo. Everyday に
+//!   passives stay taught in contrast text only; non-creation によって cards do not
+//!   soft-grade bare に.
+//! - **によると / によれば**: both Correct when listed as alts. によって on these
+//!   cards is hard Incorrect (never typo).
+//! - **に比べて family**: に比べて / に比べると / に比べ / と比べて / と比べると are
+//!   Correct when listed. ×に比べで / ×を比べて are hard Incorrect (formation;
+//!   known_incorrect + structural backup).
+//! - **による + N**: Correct; ×によって before a noun when the card drills による is
+//!   hard Incorrect. により / によっては are Correct when listed as alts.
 
-/// Unit 20 grammar slugs (topic / standpoint / contrast phrases).
+/// Unit 20 grammar slugs (topic / standpoint / contrast / part-2 phrases).
 const UNIT20_SLUGS: &[&str] = &[
     "ni-tsuite",
     "ni-kanshite",
     "ni-taishite",
     "ni-totte",
     "contrast-topic-phrases",
+    "to-shite",
+    "ni-yotte",
+    "ni-yoru-to",
+    "ni-kurabete",
 ];
 
 fn is_unit20_slug(slug: &str) -> bool {
@@ -87,6 +112,13 @@ fn display_form(norm: &str) -> &str {
         "にたいしての" => "に対しての",
         "に就いて" => "について",
         "に就いての" => "についての",
+        "にくらべて" => "に比べて",
+        "にくらべると" => "に比べると",
+        "にくらべ" => "に比べ",
+        "とくらべて" => "と比べて",
+        "とくらべると" => "と比べると",
+        "にくらべで" => "に比べで",
+        "をくらべて" => "を比べて",
         other => other,
     }
 }
@@ -121,6 +153,10 @@ enum TopicFamily {
     Kanshite,
     Taishite,
     Totte,
+    ToShite,
+    NiYotte,
+    NiYoruTo,
+    NiKurabete,
 }
 
 /// Longest-suffix family detect on already-normalized input.
@@ -162,6 +198,23 @@ fn topic_family(s: &str) -> Option<TopicFamily> {
         "に対し",
     ];
     const TOTTE: &[&str] = &["にとっての", "にとって"];
+    // Part 2 — do not treat concessive としても as this lesson's として family.
+    const TOSHITE: &[&str] = &["としての", "としては", "として"];
+    // によると before によって so "によると" is not mis-read as NiYotte via "によって" suffix.
+    const NIYORUTO: &[&str] = &["によると", "によれば"];
+    const NIYOTTE: &[&str] = &["によっては", "によって", "により", "による"];
+    const KURABETE: &[&str] = &[
+        "にくらべると",
+        "にくらべて",
+        "にくらべ",
+        "とくらべると",
+        "とくらべて",
+        "に比べると",
+        "に比べて",
+        "に比べ",
+        "と比べると",
+        "と比べて",
+    ];
 
     let mut best: Option<(usize, TopicFamily)> = None;
     let consider = |forms: &[&str], fam: TopicFamily, best: &mut Option<(usize, TopicFamily)>| {
@@ -177,6 +230,11 @@ fn topic_family(s: &str) -> Option<TopicFamily> {
     consider(KANSHITE, TopicFamily::Kanshite, &mut best);
     consider(TAISHITE, TopicFamily::Taishite, &mut best);
     consider(TOTTE, TopicFamily::Totte, &mut best);
+    consider(TOSHITE, TopicFamily::ToShite, &mut best);
+    // Check によると before によって (same length preference is by char count; によると is longer).
+    consider(NIYORUTO, TopicFamily::NiYoruTo, &mut best);
+    consider(NIYOTTE, TopicFamily::NiYotte, &mut best);
+    consider(KURABETE, TopicFamily::NiKurabete, &mut best);
     best.map(|(_, f)| f)
 }
 
@@ -253,6 +311,8 @@ fn is_noun_modifier_target(t: &str) -> bool {
             | "にかかしての"
             | "に関しての"
             | "にかんしての"
+            | "としての"
+            | "による"
     )
 }
 
@@ -289,8 +349,51 @@ fn bare_connective_for_modifier_target(s: &str, target: &str) -> bool {
                     | "にかんしまして"
             )
         }
+        "としての" => s == "として",
+        // ×によって / ×により before a noun when the card drills による.
+        "による" => matches!(s, "によって" | "により" | "によっては"),
         _ => false,
     }
+}
+
+/// ×Nにとして — extra に before として (formation; never typo).
+fn is_malformed_ni_toshite(s: &str) -> bool {
+    s == "にとして" || s.ends_with("にとして")
+}
+
+/// ×に比べで / ×を比べて (and normalized folds) — wrong particle / main-verb compare.
+fn is_kurabete_formation_error(s: &str) -> bool {
+    matches!(
+        s,
+        "にくらべで"
+            | "に比べで"
+            | "をくらべて"
+            | "を比べて"
+            | "をくらべると"
+            | "を比べると"
+    ) || s.ends_with("にくらべで")
+        || s.ends_with("に比べで")
+        || s.ends_with("をくらべて")
+        || s.ends_with("を比べて")
+}
+
+/// English cues that pin creation/discovery agent passives (prefer によって over に).
+fn creation_agent_cue(hint: &str) -> bool {
+    let h = hint.to_ascii_lowercase();
+    h.contains("written by")
+        || h.contains("created by")
+        || h.contains("discovered by")
+        || h.contains("invented by")
+        || h.contains("composed by")
+        || h.contains("painted by")
+        || h.contains("by (agent")
+        || h.contains("agent, passive")
+        || h.contains("agent passive")
+        || (h.contains("creation") && h.contains("passive"))
+        || (h.contains("discovery") && h.contains("passive"))
+        || hint.contains("書かれた")
+        || hint.contains("作られた")
+        || hint.contains("発見")
 }
 
 fn is_malformed_kansuru_no(s: &str) -> bool {
@@ -378,6 +481,24 @@ fn is_formation_structural_error(s: &str, targets: &[String], before: &str, afte
         return true;
     }
 
+    // ×Nにとして (extra に) — hard Incorrect on として cards.
+    if is_malformed_ni_toshite(s)
+        && targets
+            .iter()
+            .any(|t| matches!(topic_family(t), Some(TopicFamily::ToShite)))
+    {
+        return true;
+    }
+
+    // ×に比べで / ×を比べて on に比べて cards.
+    if is_kurabete_formation_error(s)
+        && targets
+            .iter()
+            .any(|t| matches!(topic_family(t), Some(TopicFamily::NiKurabete)))
+    {
+        return true;
+    }
+
     // ×Nのについて / ×Nをに関して / ×だにとって: stray particle before a topic phrase.
     // These must not fall through to AlmostRight[register] via suffix family match.
     if !targets.iter().any(|t| t == s)
@@ -413,6 +534,9 @@ fn is_formation_structural_error(s: &str, targets: &[String], before: &str, afte
                     | "にたいし"
                     | "に対し"
                     | "にとって"
+                    | "として"
+                    | "によって"
+                    | "により"
             );
             if bare {
                 let needs_mod = targets.iter().any(|t| match uf {
@@ -433,6 +557,9 @@ fn is_formation_structural_error(s: &str, targets: &[String], before: &str, afte
                         )
                     }
                     TopicFamily::Totte => t == "にとっての",
+                    TopicFamily::ToShite => t == "としての",
+                    TopicFamily::NiYotte => t == "による",
+                    TopicFamily::NiYoruTo | TopicFamily::NiKurabete => false,
                 });
                 if needs_mod {
                     return true;
@@ -550,8 +677,22 @@ pub(super) fn try_unit20_near_miss(
     let tf = target_family(targets);
 
     // NEVER AlmostRight for malformed formation.
-    if is_malformed_kansuru_no(&s) {
+    if is_malformed_kansuru_no(&s)
+        || is_malformed_ni_toshite(&s)
+        || is_kurabete_formation_error(&s)
+    {
         return None;
+    }
+
+    // Agent に on creation/discovery によって cards → AlmostRight[register].
+    // Documented decision: creation/discovery passives prefer によって over everyday に.
+    if matches!(tf, Some(TopicFamily::NiYotte)) && s == "に" && creation_agent_cue(hint) {
+        return Some((
+            format!(
+                "Almost! Creation/discovery passives prefer {wanted} (not everyday personal-passive に)."
+            ),
+            "register",
+        ));
     }
 
     // につきまして → について / に関して (polite near-miss register).
@@ -654,6 +795,10 @@ mod tests {
         assert!(is_unit20_slug("ni-taishite"));
         assert!(is_unit20_slug("ni-totte"));
         assert!(is_unit20_slug("contrast-topic-phrases"));
+        assert!(is_unit20_slug("to-shite"));
+        assert!(is_unit20_slug("ni-yotte"));
+        assert!(is_unit20_slug("ni-yoru-to"));
+        assert!(is_unit20_slug("ni-kurabete"));
         assert!(!is_unit20_slug("okage-de"));
         assert!(!is_unit20_slug("passive"));
         assert!(!is_unit20_structural_error(
@@ -1253,6 +1398,402 @@ mod tests {
         assert!(
             matches!(o, GradeOutcome::Correct { .. }),
             "adverbial にとって before 一番の目標は… must be Correct when alt: {o:?}"
+        );
+    }
+
+    // -----------------------------------------------------------------------
+    // Part 2: として / によって / によると / に比べて
+    // -----------------------------------------------------------------------
+
+    #[test]
+    fn unit20_part2_toshite_formation_incorrect_bare_and_emoji() {
+        let targets = vec![n("として")];
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}にとして");
+            assert!(
+                is_unit20_structural_error(
+                    &n(&input),
+                    &targets,
+                    "as a role",
+                    "to-shite",
+                    "働いています。",
+                    "医者"
+                ),
+                "{input} must be formation Incorrect"
+            );
+            assert!(
+                try_unit20_near_miss(
+                    &n(&input),
+                    &targets,
+                    "as a role",
+                    "to-shite",
+                    "働いています。",
+                    "医者"
+                )
+                .is_none(),
+                "{input} must not be AlmostRight"
+            );
+            assert_eq!(
+                grade_answer(
+                    &input,
+                    "として",
+                    &[],
+                    "as a role",
+                    "to-shite",
+                    "働いています。",
+                    "医者"
+                ),
+                GradeOutcome::Incorrect,
+                "{input}"
+            );
+        }
+
+        // Bare として before noun when card drills としての.
+        let mod_targets = vec![n("としての")];
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}として");
+            assert!(
+                is_unit20_structural_error(
+                    &n(&input),
+                    &mod_targets,
+                    "as • noun modifier",
+                    "to-shite",
+                    "役割が大切だ。",
+                    "リーダー"
+                ),
+                "{input} before noun-mod must be formation Incorrect"
+            );
+            assert_eq!(
+                grade_answer(
+                    &input,
+                    "としての",
+                    &[],
+                    "as • noun modifier",
+                    "to-shite",
+                    "役割が大切だ。",
+                    "リーダー"
+                ),
+                GradeOutcome::Incorrect,
+                "{input}"
+            );
+        }
+
+        // としての / としては Correct when listed.
+        assert!(matches!(
+            grade_answer(
+                "としての",
+                "としての",
+                &[],
+                "as • noun modifier",
+                "to-shite",
+                "役割が大切だ。",
+                "リーダー"
+            ),
+            GradeOutcome::Correct { .. }
+        ));
+        assert!(matches!(
+            grade_answer(
+                "🌸としては",
+                "として",
+                &["としては".into()],
+                "as for",
+                "to-shite",
+                "、賛成です。",
+                "私"
+            ),
+            GradeOutcome::Correct { .. }
+        ));
+    }
+
+    #[test]
+    fn unit20_part2_yotte_yoru_to_mixup_incorrect() {
+        // によると on によって card → Incorrect (never typo).
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}によると");
+            assert!(
+                is_unit20_structural_error(
+                    &n(&input),
+                    &[n("によって")],
+                    "written by (agent, passive)",
+                    "ni-yotte",
+                    "書かれた。",
+                    "夏目漱石"
+                ),
+                "{input} on ni-yotte must be Incorrect"
+            );
+            assert!(
+                try_unit20_near_miss(
+                    &n(&input),
+                    &[n("によって")],
+                    "written by (agent, passive)",
+                    "ni-yotte",
+                    "書かれた。",
+                    "夏目漱石"
+                )
+                .is_none()
+            );
+            let o = grade_answer(
+                &input,
+                "によって",
+                &[],
+                "written by (agent, passive)",
+                "ni-yotte",
+                "書かれた。",
+                "夏目漱石",
+            );
+            assert_eq!(o, GradeOutcome::Incorrect, "{input}: {o:?}");
+            assert_ne!(
+                // Guard: must not soft-grade as typo AlmostRight.
+                matches!(o, GradeOutcome::AlmostRight { category, .. } if category == "typo"),
+                true
+            );
+        }
+
+        // によって on によると card → Incorrect naming によると target.
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}によって");
+            assert!(is_unit20_structural_error(
+                &n(&input),
+                &[n("によると")],
+                "according to the news",
+                "ni-yoru-to",
+                "、雨が降るそうです。",
+                "天気予報"
+            ));
+            assert_eq!(
+                grade_answer(
+                    &input,
+                    "によると",
+                    &["によれば".into()],
+                    "according to the news",
+                    "ni-yoru-to",
+                    "、雨が降るそうです。",
+                    "天気予報"
+                ),
+                GradeOutcome::Incorrect
+            );
+        }
+
+        // ×によって before noun when target is による.
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}によって");
+            assert!(
+                is_unit20_structural_error(
+                    &n(&input),
+                    &[n("による")],
+                    "noun modifier • by",
+                    "ni-yotte",
+                    "違いが大きい。",
+                    "人"
+                ),
+                "{input} vs による before noun must be formation Incorrect"
+            );
+            assert_eq!(
+                grade_answer(
+                    &input,
+                    "による",
+                    &[],
+                    "noun modifier • by",
+                    "ni-yotte",
+                    "違いが大きい。",
+                    "人"
+                ),
+                GradeOutcome::Incorrect
+            );
+        }
+    }
+
+    #[test]
+    fn unit20_part2_agent_ni_almost_right_on_creation_yotte() {
+        // Documented: creation/discovery passives prefer によって over everyday に.
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}に");
+            match try_unit20_near_miss(
+                &n(&input),
+                &[n("によって")],
+                "written by (agent, passive)",
+                "ni-yotte",
+                "書かれた。",
+                "夏目漱石",
+            ) {
+                Some((hint, cat)) => {
+                    assert_eq!(cat, "register", "{input}");
+                    assert!(hint.contains("によって"), "hint must name によって: {hint}");
+                    assert!(!hint.to_ascii_lowercase().contains("typo"));
+                }
+                None => panic!("expected AlmostRight[register] for {input}"),
+            }
+            assert!(!is_unit20_structural_error(
+                &n(&input),
+                &[n("によって")],
+                "written by (agent, passive)",
+                "ni-yotte",
+                "書かれた。",
+                "夏目漱石"
+            ));
+            match grade_answer(
+                &input,
+                "によって",
+                &[],
+                "written by (agent, passive)",
+                "ni-yotte",
+                "書かれた。",
+                "夏目漱石",
+            ) {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(category, "register");
+                    assert!(hint.contains("によって"), "{hint}");
+                    assert_ne!(category, "typo");
+                }
+                other => panic!("expected AlmostRight[register] for {input}, got {other:?}"),
+            }
+        }
+
+        // Non-creation によって card (varies by): bare に is not soft-graded.
+        assert!(
+            try_unit20_near_miss(
+                "に",
+                &[n("によって")],
+                "varies by the person",
+                "ni-yotte",
+                "違います。",
+                "人"
+            )
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn unit20_part2_yoru_to_ni_yoreba_correct() {
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}によれば");
+            let o = grade_answer(
+                &input,
+                "によると",
+                &["によれば".into()],
+                "according to the news",
+                "ni-yoru-to",
+                "、雨が降るそうです。",
+                "天気予報",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Correct { .. }),
+                "{input} must be Correct alt: {o:?}"
+            );
+        }
+        assert!(matches!(
+            grade_answer(
+                "🌸によると",
+                "によると",
+                &["によれば".into()],
+                "according to",
+                "ni-yoru-to",
+                "、雪だそうです。",
+                "ニュース"
+            ),
+            GradeOutcome::Correct { .. }
+        ));
+    }
+
+    #[test]
+    fn unit20_part2_kurabete_alts_and_formation() {
+        // と比べて Correct when listed as alt.
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}と比べて");
+            let o = grade_answer(
+                &input,
+                "に比べて",
+                &["にくらべて".into(), "と比べて".into(), "に比べ".into()],
+                "compared to last year",
+                "ni-kurabete",
+                "寒くなった。",
+                "去年",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Correct { .. }),
+                "{input} must be Correct when alt: {o:?}"
+            );
+        }
+
+        // ×に比べで / ×を比べて → hard Incorrect (bare + emoji).
+        for bad in ["に比べで", "を比べて"] {
+            for prefix in ["", "😀", "🌸"] {
+                let input = format!("{prefix}{bad}");
+                assert!(
+                    is_unit20_structural_error(
+                        &n(&input),
+                        &[n("に比べて")],
+                        "compared to",
+                        "ni-kurabete",
+                        "大きい。",
+                        "前"
+                    ),
+                    "{input} must be formation Incorrect"
+                );
+                assert!(
+                    try_unit20_near_miss(
+                        &n(&input),
+                        &[n("に比べて")],
+                        "compared to",
+                        "ni-kurabete",
+                        "大きい。",
+                        "前"
+                    )
+                    .is_none()
+                );
+                assert_eq!(
+                    grade_answer(
+                        &input,
+                        "に比べて",
+                        &["にくらべて".into()],
+                        "compared to",
+                        "ni-kurabete",
+                        "大きい。",
+                        "前"
+                    ),
+                    GradeOutcome::Incorrect,
+                    "{input}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn unit20_part2_emoji_strip_still_works() {
+        assert_eq!(
+            unit20_grade_input("🌸によって".into(), "ni-yotte"),
+            "によって"
+        );
+        assert_eq!(
+            unit20_grade_input("😀によると".into(), "ni-yoru-to"),
+            "によると"
+        );
+        assert_eq!(
+            unit20_grade_input("🌸として".into(), "to-shite"),
+            "として"
+        );
+        assert_eq!(
+            unit20_grade_input("😀に比べて".into(), "ni-kurabete"),
+            "に比べて"
+        );
+        assert_eq!(
+            grade_answer(
+                "🌸によって",
+                "によって",
+                &[],
+                "varies by",
+                "ni-yotte",
+                "違います。",
+                "国"
+            ),
+            GradeOutcome::Correct {
+                matched: "によって".into()
+            }
+        );
+        // Other units still untouched.
+        assert_eq!(
+            unit20_grade_input("🌸によって".into(), "passive"),
+            "🌸によって"
         );
     }
 }
