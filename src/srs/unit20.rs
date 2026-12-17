@@ -1536,9 +1536,7 @@ mod tests {
             );
             assert_eq!(o, GradeOutcome::Incorrect, "{input}: {o:?}");
             // Guard: must not soft-grade as typo AlmostRight.
-            assert!(
-                !matches!(o, GradeOutcome::AlmostRight { category, .. } if category == "typo")
-            );
+            assert!(!matches!(o, GradeOutcome::AlmostRight { category, .. } if category == "typo"));
         }
 
         // によって on によると card → Incorrect naming によると target.
