@@ -861,6 +861,23 @@ pub fn match_pattern_against_analysis(
         return match_kara_koso(tokens, plain_text);
     }
 
+    // Unit 20 part 1: topic / contrast に-phrases (before bare substring fallback).
+    // Order: after 〈kara-koso〉, before Unit 17 part 2 (made-ni / noni / …).
+    // 〈ni-taishite〉 is a separate gate from 〈noni〉; noni already rejects のに対して
+    // via unit17_noni_after_is_purpose_or_contrast_prep, while ni-taishite tags it.
+    if NI_TSUITE_PATTERNS.contains(&cleaned) {
+        return match_ni_tsuite(tokens, plain_text);
+    }
+    if NI_KANSHITE_PATTERNS.contains(&cleaned) {
+        return match_ni_kanshite(tokens, plain_text);
+    }
+    if NI_TAISHITE_PATTERNS.contains(&cleaned) {
+        return match_ni_taishite(tokens, plain_text);
+    }
+    if NI_TOTTE_PATTERNS.contains(&cleaned) {
+        return match_ni_totte(tokens, plain_text);
+    }
+
     // Unit 17 part 2: host-anchored readers.
     if MADE_NI_PATTERNS.contains(&cleaned) {
         return match_made_ni(tokens, plain_text);
@@ -2752,6 +2769,18 @@ const WAKE_GA_NAI_PATTERNS: &[&str] = &["〈wake-ga-nai〉"];
 
 /// Seed `match_patterns` for Unit 19 part 2 〜からこそ (emphatic reason).
 const KARA_KOSO_PATTERNS: &[&str] = &["〈kara-koso〉"];
+
+/// Seed `match_patterns` for Unit 20 part 1 〜について (topic).
+const NI_TSUITE_PATTERNS: &[&str] = &["〈ni-tsuite〉"];
+
+/// Seed `match_patterns` for Unit 20 part 1 〜に関して (formal concerning).
+const NI_KANSHITE_PATTERNS: &[&str] = &["〈ni-kanshite〉"];
+
+/// Seed `match_patterns` for Unit 20 part 1 〜に対して (toward / contrast).
+const NI_TAISHITE_PATTERNS: &[&str] = &["〈ni-taishite〉"];
+
+/// Seed `match_patterns` for Unit 20 part 1 〜にとって (from the standpoint of).
+const NI_TOTTE_PATTERNS: &[&str] = &["〈ni-totte〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -10955,6 +10984,298 @@ fn match_kara_koso(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String>
         }
         if unit19_kara_koso_host_ok(tokens, plain_text, i) {
             return Some("〈kara-koso〉".into());
+        }
+    }
+    None
+}
+
+// =============================================================================
+// Unit 20 part 1: 〈ni-tsuite〉, 〈ni-kanshite〉, 〈ni-taishite〉, 〈ni-totte〉
+//
+// Decisions:
+// - につきまして: TAG (polite について).
+// - に就いて / に付いて / に着いて: REJECT for tagging (grading may accept 就いて
+//   separately; reader stays kana-only について).
+// - Attach-verb: について + いる/いた/います/… or てる-contraction → do NOT tag.
+// - Idiom hosts 席/身/帰途/床 + について → do NOT tag (sit / acquire / depart / bed).
+// - 手にとって / に取って → do NOT tag (physical 手に取る).
+// - noni: existing unit17_noni_after_is_purpose_or_contrast_prep rejects 対し;
+//   のに対して tags 〈ni-taishite〉 only (never 〈noni〉).
+// =============================================================================
+
+/// Noun / nominalizer host immediately before Unit 20 topic に-phrases.
+fn unit20_topic_host_before(tokens: &[AnalyzedToken], plain_text: &str, ni_byte: usize) -> bool {
+    let before = &plain_text[..ni_byte];
+    if before.is_empty() || !before.chars().any(|c| is_kanji(c) || is_kana(c)) {
+        return false;
+    }
+    // Nominalizer の / こと (incl. sense-2 のに対して).
+    if let Some(stem) = before
+        .strip_suffix("こと")
+        .or_else(|| before.strip_suffix('の'))
+    {
+        return stem.chars().any(|c| is_kanji(c) || is_kana(c));
+    }
+    if let Some((tok_idx, _)) = token_index_at_byte(tokens, ni_byte) {
+        if tok_idx == 0 {
+            return false;
+        }
+        let prev = &tokens[tok_idx - 1];
+        if prev.pos == "punctuation" {
+            return false;
+        }
+        if matches!(
+            prev.pos.as_str(),
+            "noun" | "pronoun" | "number" | "suffix" | "na-adj"
+        ) {
+            return true;
+        }
+        if prev.surface == "の" || prev.surface == "こと" {
+            return true;
+        }
+        if prev.pos == "other" {
+            return prev
+                .surface
+                .chars()
+                .next_back()
+                .is_some_and(|c| is_kanji(c) || is_kana(c));
+        }
+        if matches!(
+            prev.pos.as_str(),
+            "verb" | "i-adj" | "auxiliary" | "particle" | "conjunction"
+        ) {
+            return false;
+        }
+    }
+    before
+        .chars()
+        .next_back()
+        .is_some_and(|c| is_kanji(c) || is_kana(c))
+}
+
+fn unit20_topic_quoted(plain_text: &str, start: usize, stem_len: usize, after: &str) -> bool {
+    if unit19_is_quoted_mention(plain_text, start, stem_len) {
+        return true;
+    }
+    for particle in ["の", "は", "も"] {
+        if after.starts_with(particle)
+            && unit19_is_quoted_mention(plain_text, start, stem_len + particle.len())
+        {
+            return true;
+        }
+    }
+    false
+}
+
+/// Progressive / result つく attach after について (ついている / てる / てから …).
+fn unit20_tsuite_is_attach_verb(after: &str) -> bool {
+    // ついてから = after taking up (職についてから); not topic について.
+    if after.starts_with("から") {
+        return true;
+    }
+    const IRU: &[&str] = &[
+        "いませんでした",
+        "いました",
+        "いません",
+        "いない",
+        "います",
+        "いた",
+        "いる",
+        "おります",
+        "おりました",
+        "おる",
+        "ない", // てない contraction of ていない
+    ];
+    if IRU.iter().any(|t| after.starts_with(t)) {
+        return true;
+    }
+    // てる contraction: についてる / についてるよ
+    if let Some(rest) = after.strip_prefix('る') {
+        return rest.is_empty()
+            || rest.starts_with(|c: char| {
+                is_jp_punctuation(c)
+                    || matches!(
+                        c,
+                        'よ' | 'ね' | 'な' | 'の' | 'か' | 'と' | 'ん' | 'わ' | 'ぞ'
+                    )
+            })
+            || rest.starts_with("んだ")
+            || rest.starts_with("って");
+    }
+    false
+}
+
+fn unit20_tsuite_idiom_host(before: &str) -> bool {
+    // Physical / idiomatic つく hosts (席につく, 身につく, 帰途につく, 床につく).
+    const BAD: &[&str] = &["席", "身", "帰途", "床"];
+    BAD.iter().any(|h| before.ends_with(h))
+}
+
+/// Host-anchored 〜について / についての / については / についても / につきまして.
+/// Decision: TAG につきまして. REJECT に就いて / に付いて / に着いて for tagging.
+/// Reject つく attach (ている…) and idiom hosts 席/身/帰途/床. Forms before 、/は/も tag.
+fn match_ni_tsuite(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        // Reject kanji spellings for tagging (grading may accept 就いて separately).
+        if rest.starts_with("に就いて")
+            || rest.starts_with("に付いて")
+            || rest.starts_with("に着いて")
+        {
+            continue;
+        }
+        let (stem_len, after) = if let Some(a) = rest.strip_prefix("につきまして") {
+            ("につきまして".len(), a)
+        } else if let Some(a) = rest.strip_prefix("について") {
+            ("について".len(), a)
+        } else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, stem_len, after) {
+            continue;
+        }
+        // Attach-verb check only for について (not につきまして).
+        if stem_len == "について".len() && unit20_tsuite_is_attach_verb(after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if unit20_tsuite_idiom_host(before) {
+            continue;
+        }
+        if unit20_topic_host_before(tokens, plain_text, i) {
+            return Some("〈ni-tsuite〉".into());
+        }
+    }
+    None
+}
+
+/// Host-anchored 〜に関して / に関する / に関しての / に関しまして (kanji + kana).
+fn match_ni_kanshite(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (stem_len, after) = if let Some(a) = rest.strip_prefix("に関しまして") {
+            ("に関しまして".len(), a)
+        } else if let Some(a) = rest.strip_prefix("に関して") {
+            ("に関して".len(), a)
+        } else if let Some(a) = rest.strip_prefix("に関する") {
+            ("に関する".len(), a)
+        } else if let Some(a) = rest.strip_prefix("にかんしまして") {
+            ("にかんしまして".len(), a)
+        } else if let Some(a) = rest.strip_prefix("にかんして") {
+            ("にかんして".len(), a)
+        } else if let Some(a) = rest.strip_prefix("にかんする") {
+            ("にかんする".len(), a)
+        } else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, stem_len, after) {
+            continue;
+        }
+        if unit20_topic_host_before(tokens, plain_text, i) {
+            return Some("〈ni-kanshite〉".into());
+        }
+    }
+    None
+}
+
+/// Host-anchored 〜に対して / に対する / に対しての / に対し.
+/// Sense 2 のに対して tags the same slug. Rejects 反対/絶対/応対/相対 (no に+対).
+fn match_ni_taishite(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (stem_len, after) = if let Some(a) = rest.strip_prefix("に対して") {
+            ("に対して".len(), a)
+        } else if let Some(a) = rest.strip_prefix("に対する") {
+            ("に対する".len(), a)
+        } else if let Some(a) = rest.strip_prefix("に対し") {
+            // に対し / に対し、 — longer に対して already handled above.
+            ("に対し".len(), a)
+        } else if let Some(a) = rest.strip_prefix("にたいして") {
+            // そんなに + adverb たいして ("not particularly") — not に対して.
+            let before = &plain_text[..i];
+            if before.ends_with("そんな")
+                || before.ends_with("こんな")
+                || before.ends_with("あんな")
+                || before.ends_with("どんな")
+            {
+                continue;
+            }
+            ("にたいして".len(), a)
+        } else if let Some(a) = rest.strip_prefix("にたいする") {
+            ("にたいする".len(), a)
+        } else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, stem_len, after) {
+            continue;
+        }
+        if unit20_topic_host_before(tokens, plain_text, i) {
+            return Some("〈ni-taishite〉".into());
+        }
+    }
+    None
+}
+
+/// True when にとって is the て-form of 取る / 撮る + auxiliary (not standpoint にとって).
+fn unit20_totte_is_toru_auxiliary(after: &str) -> bool {
+    const AUX: &[&str] = &[
+        "おく",
+        "おき",
+        "おい",
+        "おこ", // ておく
+        "ある",
+        "あり",
+        "あっ", // てある
+        "もらう",
+        "もらっ",
+        "もらい",
+        "もらえ", // てもらう
+        "くれ",
+        "くださ",
+        "あげ", // てくれる / てください / てあげる
+        "いる",
+        "いた",
+        "いま", // ている
+        "みる",
+        "みて",
+        "みた", // てみる
+        "しまう",
+        "しまっ", // てしまう
+        "食べ",
+        "たべ", // とって食べる
+    ];
+    AUX.iter().any(|a| after.starts_with(a))
+}
+
+/// Host-anchored 〜にとって / にとっての / にとっては / にとっても.
+/// Decision: REJECT 手にとって / に取って (physical 手に取る) and とって+auxiliary
+/// (メモにとっておく, 棚にとってある, …). Forms before 、/は/も still tag.
+fn match_ni_totte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        // Reject kanji 取る form.
+        if rest.starts_with("に取って") {
+            continue;
+        }
+        let (stem_len, after) = if let Some(a) = rest.strip_prefix("にとって") {
+            ("にとって".len(), a)
+        } else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, stem_len, after) {
+            continue;
+        }
+        // にとっておく / にとってある / にとってもらう = 取るて-form + aux, not standpoint.
+        if unit20_totte_is_toru_auxiliary(after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        // 手にとって / 本を手にとって見る = physical 手に取る.
+        if before.ends_with('手') {
+            continue;
+        }
+        if unit20_topic_host_before(tokens, plain_text, i) {
+            return Some("〈ni-totte〉".into());
         }
     }
     None
@@ -34157,6 +34478,284 @@ mod tests {
                 miss("wake-dewa-nai", &v);
                 miss("wake-ga-nai", &v);
                 miss("kara-koso", &v);
+            }
+        }
+    }
+
+    #[test]
+    fn unit20_part1_reader_matchers_and_traps() {
+        let wk = WkSubjectLookup::default();
+        let slug_hits = |slug: &str, text: &str| -> Option<String> {
+            let pats: &[&str] = match slug {
+                "ni-tsuite" => &["〈ni-tsuite〉"],
+                "ni-kanshite" => &["〈ni-kanshite〉"],
+                "ni-taishite" => &["〈ni-taishite〉"],
+                "ni-totte" => &["〈ni-totte〉"],
+                "noni" => &["〈noni〉"],
+                "kara-koso" => &["〈kara-koso〉"],
+                "tame-ni" => &["〈tame-ni〉"],
+                "wake-da" => &["〈wake-da〉"],
+                _ => return unit11_slug_hits(&wk, slug, text),
+            };
+            let analysis = analyze_japanese_text(text, &wk);
+            pats.iter()
+                .find_map(|pat| match_pattern_against_analysis(pat, text, &analysis))
+        };
+        let hit = |slug: &str, text: &str| {
+            assert!(
+                slug_hits(slug, text).is_some(),
+                "expected `{slug}` to tag `{text}` (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let miss = |slug: &str, text: &str| {
+            let got = slug_hits(slug, text);
+            assert!(
+                got.is_none(),
+                "expected `{slug}` NOT to tag `{text}`, matched {got:?} (tokens: {:?})",
+                analyze_japanese_text(text, &wk)
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_hit = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            assert!(
+                match_pattern_against_analysis(pat, text, &analysis).is_some(),
+                "expected `{pat}` to match `{text}` (tokens: {:?})",
+                analysis
+                    .tokens
+                    .iter()
+                    .map(|t| (&t.surface, &t.pos, &t.lemma))
+                    .collect::<Vec<_>>()
+            );
+        };
+        let gate_miss = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            let got = match_pattern_against_analysis(pat, text, &analysis);
+            assert!(
+                got.is_none(),
+                "expected `{pat}` NOT to match `{text}`, got {got:?}"
+            );
+        };
+        let variants =
+            |s: &str| -> [String; 3] { [s.to_string(), format!("🌸{s}"), format!("😀{s}")] };
+
+        assert_eq!(NI_TSUITE_PATTERNS, &["〈ni-tsuite〉"]);
+        assert_eq!(NI_KANSHITE_PATTERNS, &["〈ni-kanshite〉"]);
+        assert_eq!(NI_TAISHITE_PATTERNS, &["〈ni-taishite〉"]);
+        assert_eq!(NI_TOTTE_PATTERNS, &["〈ni-totte〉"]);
+
+        // --- ni-tsuite hits ---
+        let tsuite_hits = [
+            "日本の歴史について調べています。",
+            "環境問題についての本を読みました。",
+            "この点については賛成です。",
+            "将来の計画についても話しました。",
+            "この件につきまして、詳しく説明します。",
+            "彼の意見について、どう思いますか。",
+            "新しい規則について、まだよく知りません。",
+            "留学することについて相談した。",
+            "日本の文化について、",
+        ];
+        for text in tsuite_hits {
+            for v in variants(text) {
+                hit("ni-tsuite", &v);
+                gate_hit("〈ni-tsuite〉", &v);
+            }
+        }
+
+        // --- ni-tsuite misses: attach-verb / idiom / kanji / quoted / bare ---
+        let tsuite_misses = [
+            "席についている。",
+            "席についてください。",
+            "席について、話を聞いた。",
+            "仕事についてから連絡します。",
+            "身についている技術。",
+            "気がついて驚いた。",
+            "帰途についた。",
+            "床について眠った。",
+            "床についている。",
+            "問題についている答え。",
+            "問題についていた。",
+            "問題についています。",
+            "問題についてる。",
+            "問題についていない。",
+            "歴史に就いて調べた。",
+            "歴史に付いて調べた。",
+            "歴史に着いて調べた。",
+            "「について」という言葉を覚えた。",
+            "『について』と書いた。",
+            "について。",
+            "について調べた。",
+        ];
+        for text in tsuite_misses {
+            for v in variants(text) {
+                miss("ni-tsuite", &v);
+                gate_miss("〈ni-tsuite〉", &v);
+            }
+        }
+
+        // --- ni-kanshite hits ---
+        let kanshite_hits = [
+            "この問題に関して意見を述べた。",
+            "環境に関する本を読んだ。",
+            "契約に関しての書類です。",
+            "本件に関しましてご連絡します。",
+            "計画に関して、",
+            "この件にかんして、ご質問はありますか。",
+            "環境にかんする研究です。",
+        ];
+        for text in kanshite_hits {
+            for v in variants(text) {
+                hit("ni-kanshite", &v);
+                gate_hit("〈ni-kanshite〉", &v);
+            }
+        }
+
+        // --- ni-kanshite misses: quoted / bare / lookalike without に関 ---
+        let kanshite_misses = [
+            "「に関して」という言葉。",
+            "『に関する』と書いた。",
+            "に関して。",
+            "に関する。",
+            "関係して動いた。",
+            "関連して説明した。",
+        ];
+        for text in kanshite_misses {
+            for v in variants(text) {
+                miss("ni-kanshite", &v);
+                gate_miss("〈ni-kanshite〉", &v);
+            }
+        }
+
+        // --- ni-taishite hits (incl. sense-2 のに対して) ---
+        let taishite_hits = [
+            "お客様に対して丁寧な言葉を使います。",
+            "この提案に対して反対の意見が多かった。",
+            "日本文化に対する興味が深まった。",
+            "質問に対して、わかりやすく答えた。",
+            "お客様に対し、丁寧に話す。",
+            "兄は静かなのに対して、弟はとてもにぎやかだ。",
+            "都会は便利なのに対して、田舎は自然が豊かです。",
+            "都会は便利なのに対し、田舎は静かだ。",
+        ];
+        for text in taishite_hits {
+            for v in variants(text) {
+                hit("ni-taishite", &v);
+                gate_hit("〈ni-taishite〉", &v);
+            }
+        }
+
+        // --- ni-taishite misses: 反対/絶対/応対/相対 / quoted / bare ---
+        let taishite_misses = [
+            "反対して抗議した。",
+            "絶対に行かない。",
+            "応対が丁寧だ。",
+            "相対的に高い。",
+            "「に対して」という言葉。",
+            "『に対する』と書いた。",
+            "に対して。",
+            "に対する。",
+        ];
+        for text in taishite_misses {
+            for v in variants(text) {
+                miss("ni-taishite", &v);
+                gate_miss("〈ni-taishite〉", &v);
+            }
+        }
+
+        // --- noni must NOT tag のに対して; ni-taishite must ---
+        for text in [
+            "兄は静かなのに対して、弟はとてもにぎやかだ。",
+            "都会は便利なのに対して、田舎は自然が豊かです。",
+        ] {
+            for v in variants(text) {
+                hit("ni-taishite", &v);
+                miss("noni", &v);
+                gate_miss("〈noni〉", &v);
+            }
+        }
+
+        // --- ni-totte hits ---
+        let totte_hits = [
+            "私にとって、家族が一番大切です。",
+            "外国人にとって、漢字を覚えるのは簡単ではない。",
+            "これは学生にとってとても便利なアプリです。",
+            "彼にとっての一番の目標はN1合格だ。",
+            "子供にとっては難しいかもしれない。",
+            "私にとっても大切な経験だ。",
+            "私にとって、",
+        ];
+        for text in totte_hits {
+            for v in variants(text) {
+                hit("ni-totte", &v);
+                gate_hit("〈ni-totte〉", &v);
+            }
+        }
+
+        // --- ni-totte misses: 手にとって / 取って+aux / quoted / bare ---
+        let totte_misses = [
+            "本を手にとって見た。",
+            "手にとって確かめた。",
+            "手紙を手にとった。",
+            "本を手にとる。",
+            "書類に取ってサインした。",
+            "メモにとっておく。",
+            "棚にとってある。",
+            "きれいにとってある。",
+            "子どもにとってもらった。",
+            "一つずつ順番にとってください。",
+            "サラダを皿にとって食べた。",
+            "「にとって」という言葉。",
+            "『にとって』と書いた。",
+            "にとって。",
+            "にとって大切だ。",
+        ];
+        for text in totte_misses {
+            for v in variants(text) {
+                miss("ni-totte", &v);
+                gate_miss("〈ni-totte〉", &v);
+            }
+        }
+
+        // Standpoint にとっても still tags (も is not もらう).
+        for v in variants("学生にとっても便利だ。") {
+            hit("ni-totte", &v);
+        }
+
+        // そんなに + adverb たいして must not tag ni-taishite.
+        for v in variants("そんなにたいしておいしくない。") {
+            miss("ni-taishite", &v);
+            gate_miss("〈ni-taishite〉", &v);
+        }
+
+        // --- regression: unit19/17 tags must not break ---
+        for text in [
+            "若いからこそ、いろいろ挑戦してください。",
+            "毎日練習しているから、上手なわけだ。",
+            "合格するために毎日勉強する。",
+        ] {
+            for v in variants(text) {
+                if v.contains("からこそ") {
+                    hit("kara-koso", &v);
+                }
+                if v.contains("わけだ") {
+                    hit("wake-da", &v);
+                }
+                if v.contains("ために") {
+                    hit("tame-ni", &v);
+                }
+                miss("ni-tsuite", &v);
+                miss("ni-kanshite", &v);
+                miss("ni-taishite", &v);
+                miss("ni-totte", &v);
             }
         }
     }

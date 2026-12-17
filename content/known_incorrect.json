@@ -4779,6 +4779,96 @@
           "correct": "だからこそ"
         }
       ]
+    },
+    {
+      "label": "Unit 20 part 1: について / に関して / に対して / にとって formation",
+      "pairs": [
+        {
+          "wrong": "について本",
+          "correct": "についての"
+        },
+        {
+          "wrong": "について人",
+          "correct": "についての"
+        },
+        {
+          "wrong": "に関して研究",
+          "correct": "に関する"
+        },
+        {
+          "wrong": "に関するの",
+          "correct": "に関する"
+        },
+        {
+          "wrong": "に関するの研究",
+          "correct": "に関する"
+        },
+        {
+          "wrong": "に対して態度",
+          "correct": "に対する"
+        },
+        {
+          "wrong": "に対するの",
+          "correct": "に対する"
+        },
+        {
+          "wrong": "につて",
+          "correct": "について"
+        },
+        {
+          "wrong": "にたいて",
+          "correct": "に対して"
+        },
+        {
+          "wrong": "についてを",
+          "correct": "について"
+        },
+        {
+          "wrong": "に関してを",
+          "correct": "に関して"
+        },
+        {
+          "wrong": "に対してを",
+          "correct": "に対して"
+        },
+        {
+          "wrong": "にとってを",
+          "correct": "にとって"
+        },
+        {
+          "wrong": "だについて",
+          "correct": "について"
+        },
+        {
+          "wrong": "だに関して",
+          "correct": "に関して"
+        },
+        {
+          "wrong": "だに対して",
+          "correct": "に対して"
+        },
+        {
+          "wrong": "だにとって",
+          "correct": "にとって"
+        },
+        {
+          "wrong": "にとって本",
+          "correct": "にとっての"
+        },
+        {
+          "wrong": "にとって目標",
+          "correct": "にとっての"
+        }
+      ]
+    },
+    {
+      "label": "Unit 20 part 1: につき vs につれて (cross-unit)",
+      "pairs": [
+        {
+          "wrong": "につき",
+          "correct": "につれて"
+        }
+      ]
     }
   ]
 }

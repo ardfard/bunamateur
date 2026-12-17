@@ -1,0 +1,266 @@
+{
+  "meaning": "〜に関して · regarding; concerning; with respect to (formal / written \"about\")",
+  "gist": "**N + に[関|かん]して** means the same \"about / regarding\" as について, but sounds **more formal or written** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] に[関|かん]して; DIJG; Tobira L4): この[件|けん]に[関|かん]して、ご[質問|しつもん]はありますか. Before a noun, both **に[関|かん]する + N** and **に[関|かん]しての + N** work. ×これは[環境|かんきょう]に[関|かん]して[研究|けんきゅう]です and ×に[関|かん]するの[研究|けんきゅう] are ungrammatical. Choose に[関|かん]して for formal notices; keep について for casual talk.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Noun (formal topic)",
+        "N + に[関|かん]して",
+        "この[件|けん]に[関|かん]してご[質問|しつもん]はありますか",
+        "Same meaning as について; more formal / written ([関|かん]する・かんする)"
+      ],
+      [
+        "Noun-modifying (する)",
+        "N + に[関|かん]する + N",
+        "[環境|かんきょう]に[関|かん]する[研究|けんきゅう]",
+        "Common before academic / report nouns"
+      ],
+      [
+        "Noun-modifying (しての)",
+        "N + に[関|かん]しての + N",
+        "この[問題|もんだい]に[関|かん]しての[意見|いけん]",
+        "Also grammatical; keep の after して"
+      ],
+      [
+        "Focus / additive",
+        "N + に[関|かん]しては / に[関|かん]しても",
+        "その[点|てん]に[関|かん]しては[問題|もんだい]ありません",
+        "Parallel to については / についても"
+      ]
+    ],
+    "note": "に[関|かん]して attaches to a noun like について. For a following noun, use **に[関|かん]する + N** or **に[関|かん]しての + N**. Never drop the link before the noun (×これは[環境|かんきょう]に[関|かん]して[研究|けんきゅう]です), and never insert an extra の after する (×に[関|かん]するの[研究|けんきゅう]). Formation notes may write ([関|かん]する・かんする) when headers cannot carry ruby."
+  },
+  "explanation": "**〜に[関|かん]して** is the **formal / written** twin of について ([日本語|にほんご][文型|ぶんけい][辞典|じてん] に[関|かん]して; DIJG; Tobira L4 / Quartet I). Both mark the **subject matter** you discuss, inquire about, or report on: この[件|けん]に[関|かん]して、ご[質問|しつもん]はありますか, [安全|あんぜん]に[関|かん]して[重要|じゅうよう]な[点|てん]を[説明|せつめい]します.\n\nBefore a noun, Japanese allows two patterns: **に[関|かん]する + N** ([環境|かんきょう]に[関|かん]する[研究|けんきゅう]) and **に[関|かん]しての + N** (この[問題|もんだい]に[関|かん]しての[意見|いけん]). ×これは[環境|かんきょう]に[関|かん]して[研究|けんきゅう]です is missing the noun link, and ×に[関|かん]するの[研究|けんきゅう] wrongly inserts の after する. With a following verb phrase, に[関|かん]して + VP is fine — the noun-modifier link is what must not be dropped.\n\nUse **register** to choose. A formal notice, meeting, or paper leans to に[関|かん]して / に[関|かん]する; chatting with a friend keeps について. Do not swap in に[対|たい]して (target / contrast) or にとって (standpoint) when you only mean \"regarding the topic.\"",
+  "senses": [
+    {
+      "label": "Noun + に関して (formal regarding)",
+      "body": "Same \"about\" job as について, with a formal or written tone.",
+      "example_ruby": "この[件|けん]に[関|かん]して、ご[質問|しつもん]はありますか。",
+      "example_en": "Regarding this matter, do you have any questions?"
+    },
+    {
+      "label": "に関する + N",
+      "body": "Modifies a following noun; common in reports and academic phrasing.",
+      "example_ruby": "[環境|かんきょう]に[関|かん]する[研究|けんきゅう]をしています。",
+      "example_en": "I am doing research related to the environment."
+    },
+    {
+      "label": "に関しての + N",
+      "body": "Also modifies a following noun; keep の after して.",
+      "example_ruby": "この[問題|もんだい]に[関|かん]しての[意見|いけん]を[聞|き]かせてください。",
+      "example_en": "Please let me hear your opinion regarding this problem."
+    },
+    {
+      "label": "Register choice vs について",
+      "body": "Formal cue → に[関|かん]して; casual chat → について.",
+      "example_ruby": "[安全|あんぜん]に[関|かん]して、[以下|いか]の[点|てん]を[確認|かくにん]してください。",
+      "example_en": "Regarding safety, please confirm the following points."
+    }
+  ],
+  "register_context": "に[関|かん]して / に[関|かん]する belongs to meetings, notices, reports, and academic writing. In casual conversation, について usually sounds more natural. Hearing ご[質問|しつもん] / [以下|いか] / [件|けん] nearby is a strong formal cue for に[関|かん]して.",
+  "mistakes": [
+    {
+      "wrong_ruby": "これは[環境|かんきょう]に[関|かん]して[研究|けんきゅう]です。",
+      "right_ruby": "これは[環境|かんきょう]に[関|かん]する[研究|けんきゅう]です。",
+      "why": "Before a noun head, use に関する研究 or に関しての研究. ×に関して研究 is missing the noun-modifying link."
+    },
+    {
+      "wrong_ruby": "[環境|かんきょう]に[関|かん]するの[研究|けんきゅう]をしています。",
+      "right_ruby": "[環境|かんきょう]に[関|かん]する[研究|けんきゅう]をしています。",
+      "why": "に関する already modifies the noun directly. Do not insert の (×に関するの研究)."
+    },
+    {
+      "wrong_ruby": "この[件|けん]をに[関|かん]して、ご[質問|しつもん]はありますか。",
+      "right_ruby": "この[件|けん]に[関|かん]して、ご[質問|しつもん]はありますか。",
+      "why": "The noun connects with に関して — do not add を before it."
+    },
+    {
+      "wrong_ruby": "これはこの[問題|もんだい]に[関|かん]して[意見|いけん]です。",
+      "right_ruby": "これはこの[問題|もんだい]に[関|かん]しての[意見|いけん]です。",
+      "why": "When 意見 is the noun head, use に関しての意見 (or に関する意見)."
+    },
+    {
+      "wrong_ruby": "[安全|あんぜん]に[関|かん]してて、[確認|かくにん]してください。",
+      "right_ruby": "[安全|あんぜん]に[関|かん]して、[確認|かくにん]してください。",
+      "why": "The form is に関して, not ×に関してて."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "ni-tsuite",
+      "label": "に関して vs について",
+      "summary": "Same subject-matter meaning. に関して is formal/written; について is everyday conversation.",
+      "ex_a_ruby": "この[件|けん]に[関|かん]して、ご[質問|しつもん]はありますか。",
+      "ex_a_en": "Regarding this matter, do you have any questions? (formal)",
+      "ex_b_ruby": "[日本|にほん]の[文化|ぶんか]について[友達|ともだち]と[話|はな]した。",
+      "ex_b_en": "I talked with a friend about Japanese culture. (casual)"
+    },
+    {
+      "other_slug": "contrast-topic-phrases",
+      "label": "Full comparison: topic phrases side by side",
+      "summary": "に関して / について = subject matter; に対して = target or contrast; にとって = standpoint of evaluation.",
+      "ex_a_ruby": "この[計画|けいかく]に[関|かん]して[説明|せつめい]します。",
+      "ex_a_en": "I will explain regarding this plan. (formal topic)",
+      "ex_b_ruby": "この[計画|けいかく]に[対|たい]して[反対|はんたい]です / [私|わたし]にとって[大切|たいせつ]な[計画|けいかく]です。",
+      "ex_b_en": "I oppose this plan / For me this plan is important."
+    },
+    {
+      "other_slug": null,
+      "label": "に関して vs に対して",
+      "summary": "に関して frames the topic under discussion. に対して aims an attitude or response at a person or thing.",
+      "ex_a_ruby": "[質問|しつもん]に[関|かん]して[資料|しりょう]を[配|くば]りました。",
+      "ex_a_en": "I handed out materials regarding the questions. (topic)",
+      "ex_b_ruby": "[質問|しつもん]に[対|たい]して[丁寧|ていねい]に[答|こた]えた。",
+      "ex_b_en": "I answered the questions politely. (response toward the questions)"
+    },
+    {
+      "other_slug": null,
+      "label": "に関する vs についての",
+      "summary": "Both modify a following noun as \"about X.\" に関する sounds more formal; についての is the everyday noun-modifying form of について.",
+      "ex_a_ruby": "[環境|かんきょう]に[関|かん]する[報告|ほうこく]",
+      "ex_a_en": "a report concerning the environment (formal)",
+      "ex_b_ruby": "[環境|かんきょう]についての[本|ほん]",
+      "ex_b_en": "a book about the environment (everyday)"
+    },
+    {
+      "other_slug": null,
+      "label": "Register cue: formal notice vs chat",
+      "summary": "ご質問 / 件 / 以下 push toward に関して. Friend chat and casual class talk stay with について.",
+      "ex_a_ruby": "[以下|いか]の[点|てん]に[関|かん]してご[確認|かくにん]ください。",
+      "ex_a_en": "Please confirm regarding the following points. (notice tone)",
+      "ex_b_ruby": "[昨日|きのう]のニュースについてちょっと[話|はな]そう。",
+      "ex_b_en": "Let's chat a bit about yesterday's news. (casual)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "この[件|けん]に[関|かん]して、ご[質問|しつもん]はありますか。",
+      "english": "Regarding this matter, do you have any questions?",
+      "note": "formal meeting"
+    },
+    {
+      "ruby": "[環境|かんきょう]に[関|かん]する[研究|けんきゅう]をしています。",
+      "english": "I am doing research related to the environment.",
+      "note": "に関する + N"
+    },
+    {
+      "ruby": "この[問題|もんだい]に[関|かん]しての[意見|いけん]を[聞|き]かせてください。",
+      "english": "Please let me hear your opinion regarding this problem.",
+      "note": "に関しての + N"
+    },
+    {
+      "ruby": "[安全|あんぜん]に[関|かん]して、[重要|じゅうよう]な[点|てん]を[説明|せつめい]します。",
+      "english": "Regarding safety, I will explain the important points.",
+      "note": "formal explanation"
+    },
+    {
+      "ruby": "その[点|てん]に[関|かん]しては[問題|もんだい]ありません。",
+      "english": "Regarding that point, there is no problem.",
+      "note": "に関しては · focus"
+    },
+    {
+      "ruby": "[契約|けいやく]に[関|かん]する[書類|しょるい]を[送|おく]ります。",
+      "english": "I will send the documents concerning the contract.",
+      "note": "business writing"
+    },
+    {
+      "ruby": "[健康|けんこう]に[関|かん]しても、もう[少|すこ]し[注意|ちゅうい]が[必要|ひつよう]です。",
+      "english": "Regarding health as well, a little more care is needed.",
+      "note": "に関しても"
+    },
+    {
+      "ruby": "[今回|こんかい]の[計画|けいかく]に[関|かん]して、[詳細|しょうさい]を[確認|かくにん]してください。",
+      "english": "Regarding this plan, please confirm the details.",
+      "note": "詳細 = details (gloss)"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[今日|きょう]のミーティングでは、[何|なに]に[関|かん]して[話|はな]しますか。",
+      "english": "What will we talk regarding in today's meeting?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[新|あたら]しいプロジェクトに[関|かん]して、[予定|よてい]を[確認|かくにん]します。",
+      "english": "We'll confirm the schedule regarding the new project."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[予算|よさん]に[関|かん]する[資料|しりょう]も[必要|ひつよう]ですね。",
+      "english": "We'll need materials concerning the budget too, right?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。その[点|てん]に[関|かん]しても、あとで[説明|せつめい]します。",
+      "english": "Yes. I'll explain regarding that point later as well."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "この[件|けん]（　）、ご[質問|しつもん]はありますか。 (regarding · formal notice)",
+      "options": [
+        "に関して",
+        "に対して",
+        "にとって"
+      ],
+      "answer_idx": 0,
+      "why": "A formal notice / meeting cue takes に関して for the topic slot. に対して marks a target, and にとって marks standpoint."
+    },
+    {
+      "prompt": "[環境|かんきょう]（　）[研究|けんきゅう]をしています。 (research concerning…)",
+      "options": [
+        "に対して",
+        "に関するの",
+        "に関する"
+      ],
+      "answer_idx": 2,
+      "why": "Before a noun, use に関する研究 (or に関しての研究). ×に関するの研究 inserts an extra の, and に対して marks a different \"toward\" relation."
+    },
+    {
+      "prompt": "[友達|ともだち]と[日本|にほん]の[文化|ぶんか]（　）[話|はな]した。 (about · chatting with a friend)",
+      "options": [
+        "にとって",
+        "について",
+        "に対して"
+      ],
+      "answer_idx": 1,
+      "why": "Casual chatting about a topic takes について. にとって marks standpoint, and に対して marks a target."
+    },
+    {
+      "prompt": "この[問題|もんだい]（　）[意見|いけん]を[聞|き]かせてください。 (opinion regarding…)",
+      "options": [
+        "に関しての",
+        "に対して",
+        "に関するの"
+      ],
+      "answer_idx": 0,
+      "why": "Noun-modifying に関しての意見 works. に対して is a different pattern here, and ×に関するの inserts an extra の."
+    },
+    {
+      "prompt": "[安全|あんぜん]（　）、[以下|いか]の[点|てん]を[確認|かくにん]してください。 (regarding · formal notice)",
+      "options": [
+        "にとって",
+        "に対して",
+        "に関して"
+      ],
+      "answer_idx": 2,
+      "why": "以下 and 確認ください signal a formal notice → に関して. にとって is standpoint; に対して is target."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ni-tsuite"
+    ],
+    "next": [
+      "contrast-topic-phrases"
+    ]
+  },
+  "lesson_version": 1
+}

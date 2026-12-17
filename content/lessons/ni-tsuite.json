@@ -1,0 +1,270 @@
+{
+  "meaning": "〜について · about; concerning; regarding (topic of talk / thought / writing)",
+  "gist": "**N + について** marks the **subject matter** you talk, think, write, research, or ask about — a neutral topic marker ([日本語|にほんご][文型|ぶんけい][辞典|じてん] について; DBJG について; Tobira L4 / Quartet I): [日本|にほん]の[文化|ぶんか]について[話|はな]しましょう / この[問題|もんだい]について、どう[思|おも]いますか. Takes a **noun** (or a clause nominalized with こと / の). Before another noun, use **についての + N** (×について[本|ほん]). **については** / **についても** are fine; learn the form in kana ([就|つ]いて is not taught here).",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Noun (topic)",
+        "N + について",
+        "[日本|にほん]の[文化|ぶんか]について[話|はな]しましょう",
+        "Neutral topic of talk / thought / writing / research"
+      ],
+      [
+        "Clause → noun",
+        "clause + こと / の + について",
+        "[留学|りゅうがく]することについて[相談|そうだん]した",
+        "Nominalize first; について does not attach to a bare verb"
+      ],
+      [
+        "Noun-modifying",
+        "N + についての + N",
+        "[環境|かんきょう][問題|もんだい]についての[本|ほん]",
+        "Need の before the following noun (never ×について[本|ほん])"
+      ],
+      [
+        "Focus / additive",
+        "N + については / についても",
+        "この[点|てん]については[賛成|さんせい]です",
+        "については focuses; についても = \"about … too\""
+      ]
+    ],
+    "note": "Attach について to a noun (or to こと / の after a clause). To modify a following noun, use **についての** ([歴史|れきし]についての[本|ほん]). Never drop の before that noun (×について[本|ほん]). Write **について** in kana in this course; kanji [就|つ]いて is not taught. Pairs with verbs of speaking, thinking, writing, researching, and asking ([話|はな]す, [考|かんが]える, [書|か]く, [調|しら]べる, [聞|き]く)."
+  },
+  "explanation": "**〜について** introduces the **topic** of discussion, thought, writing, or research ([日本語|にほんご][文型|ぶんけい][辞典|じてん] について; DBJG について; Tobira L4): [日本|にほん]の[文化|ぶんか]について[話|はな]しましょう, この[問題|もんだい]について、どう[思|おも]いますか, [将来|しょうらい]の[計画|けいかく]について[家族|かぞく]と[相談|そうだん]した.\n\nFormation is noun-centered. Put a **noun** (or a clause turned into a noun with **こと** / **の**) before について. When について itself modifies another noun, insert **の**: [環境|かんきょう][問題|もんだい]についての[本|ほん]. ×について[本|ほん] is ungrammatical. **については** focuses the topic; **についても** adds \"about that, too.\"\n\nKeep the job of について clear. It names **what you are talking about**, not the target of an attitude (**に[対|たい]して**), not \"for / from X's standpoint\" (**にとって**), and not the more formal written twin (**に[関|かん]して**). Compare those side by side in the contrast lesson. Prefer kana **について** here; do not learn [就|つ]いて as the classroom form.",
+  "senses": [
+    {
+      "label": "Noun + について (talk / think / ask about)",
+      "body": "Marks the subject matter of speaking, thinking, writing, researching, or questioning.",
+      "example_ruby": "[日本|にほん]の[文化|ぶんか]について[話|はな]しましょう。",
+      "example_en": "Let's talk about Japanese culture."
+    },
+    {
+      "label": "Asking for an opinion on a topic",
+      "body": "Common with どう[思|おも]いますか / どう[考|かんが]えますか after the topic noun.",
+      "example_ruby": "この[問題|もんだい]について、どう[思|おも]いますか。",
+      "example_en": "What do you think about this problem?"
+    },
+    {
+      "label": "Noun-modifying についての + N",
+      "body": "Use についての before a following noun; bare ×について[本|ほん] is ungrammatical.",
+      "example_ruby": "[環境|かんきょう][問題|もんだい]についての[本|ほん]を[読|よ]みました。",
+      "example_en": "I read a book about environmental issues."
+    },
+    {
+      "label": "については / についても",
+      "body": "については focuses the topic; についても means \"about … as well.\"",
+      "example_ruby": "この[規則|きそく]については、まだよく[知|し]りません。",
+      "example_en": "As for these rules, I still don't know them well."
+    }
+  ],
+  "register_context": "について is the everyday neutral choice for \"about / concerning\" in conversation, class discussion, and most writing. In formal notices and academic style, [関|かん]して / [関|かん]する often replaces it. Keep について in kana in this unit; [就|つ]いて is a written form you do not need to produce yet.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[日本|にほん]の[歴史|れきし]について[本|ほん]を[読|よ]みました。",
+      "right_ruby": "[日本|にほん]の[歴史|れきし]についての[本|ほん]を[読|よ]みました。",
+      "why": "Before a following noun, use についての: 歴史についての本. ×について本 is missing の."
+    },
+    {
+      "wrong_ruby": "[留学|りゅうがく]するについて[相談|そうだん]した。",
+      "right_ruby": "[留学|りゅうがく]することについて[相談|そうだん]した。",
+      "why": "について attaches to a noun (or こと / の). Nominalize the clause first: 留学することについて."
+    },
+    {
+      "wrong_ruby": "[将来|しょうらい]の[計画|けいかく]をについて[話|はな]した。",
+      "right_ruby": "[将来|しょうらい]の[計画|けいかく]について[話|はな]した。",
+      "why": "Do not insert を before について. The topic noun connects directly: 計画について話した."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]の[意見|いけん]にについて、どう[思|おも]いますか。",
+      "right_ruby": "[彼|かれ]の[意見|いけん]について、どう[思|おも]いますか。",
+      "why": "Use について alone after the noun — do not stack に + について."
+    },
+    {
+      "wrong_ruby": "[新|あたら]しい[規則|きそく]についで、まだよく[知|し]りません。",
+      "right_ruby": "[新|あたら]しい[規則|きそく]について、まだよく[知|し]りません。",
+      "why": "The fixed form is について (ついて), not ×についで."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "ni-kanshite",
+      "label": "について vs に関して",
+      "summary": "Same \"about / regarding\" meaning. について is everyday; に関して / に関する is more formal or written.",
+      "ex_a_ruby": "[日本|にほん]の[文化|ぶんか]について[友達|ともだち]と[話|はな]した。",
+      "ex_a_en": "I talked with a friend about Japanese culture. (casual / everyday)",
+      "ex_b_ruby": "この[件|けん]に[関|かん]して、ご[質問|しつもん]はありますか。",
+      "ex_b_en": "Regarding this matter, do you have any questions? (formal)"
+    },
+    {
+      "other_slug": "contrast-topic-phrases",
+      "label": "Full comparison: について / に関して / に対して / にとって",
+      "summary": "について / に関して = subject matter; に対して = target of attitude or contrast; にとって = standpoint of evaluation.",
+      "ex_a_ruby": "[彼|かれ]について[話|はな]す。",
+      "ex_a_en": "Talk about him. (topic / subject matter)",
+      "ex_b_ruby": "[彼|かれ]に[対|たい]して[怒|おこ]る / [彼|かれ]にとって[大切|たいせつ]だ。",
+      "ex_b_en": "Get angry at him / It is important for him. (target vs standpoint)"
+    },
+    {
+      "other_slug": null,
+      "label": "について vs に対して (topic vs target)",
+      "summary": "について names what you discuss. に対して marks the person or thing an attitude or response is aimed at.",
+      "ex_a_ruby": "[先生|せんせい]について[話|はな]した。",
+      "ex_a_en": "I talked about the teacher. (topic)",
+      "ex_b_ruby": "[先生|せんせい]に[対|たい]して[失礼|しつれい]なことを[言|い]ってはいけない。",
+      "ex_b_en": "You must not say rude things to / toward the teacher. (target of attitude)"
+    },
+    {
+      "other_slug": null,
+      "label": "について vs にとって (topic vs standpoint)",
+      "summary": "について is \"about X as a topic.\" にとって is \"for / from X's point of view\" before an evaluation.",
+      "ex_a_ruby": "[家族|かぞく]について[書|か]きました。",
+      "ex_a_en": "I wrote about my family. (topic)",
+      "ex_b_ruby": "[私|わたし]にとって、[家族|かぞく]が[一番|いちばん][大切|たいせつ]です。",
+      "ex_b_en": "For me, family is the most important. (standpoint + evaluation)"
+    },
+    {
+      "other_slug": null,
+      "label": "について vs は (topic particle)",
+      "summary": "は marks the sentence topic broadly. について specifically frames the subject matter of talk, thought, or research.",
+      "ex_a_ruby": "[日本|にほん]の[歴史|れきし]は[面白|おもしろ]いです。",
+      "ex_a_en": "Japanese history is interesting. (topic は)",
+      "ex_b_ruby": "[日本|にほん]の[歴史|れきし]について[調|しら]べています。",
+      "ex_b_en": "I am researching Japanese history. (subject matter of research)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[日本|にほん]の[文化|ぶんか]について[話|はな]しましょう。",
+      "english": "Let's talk about Japanese culture.",
+      "note": "noun + について · conversation"
+    },
+    {
+      "ruby": "この[問題|もんだい]について、どう[思|おも]いますか。",
+      "english": "What do you think about this problem?",
+      "note": "opinion question"
+    },
+    {
+      "ruby": "[環境|かんきょう][問題|もんだい]についての[本|ほん]を[読|よ]みました。",
+      "english": "I read a book about environmental issues.",
+      "note": "についての + noun"
+    },
+    {
+      "ruby": "[将来|しょうらい]の[計画|けいかく]について[家族|かぞく]と[相談|そうだん]した。",
+      "english": "I consulted with my family about my future plans.",
+      "note": "相談する"
+    },
+    {
+      "ruby": "[彼|かれ]の[意見|いけん]について、もう[一度|いちど][考|かんが]えてみます。",
+      "english": "I will think about his opinion once more.",
+      "note": "考える"
+    },
+    {
+      "ruby": "[新|あたら]しい[規則|きそく]については、まだよく[知|し]りません。",
+      "english": "As for the new rules, I still don't know them well.",
+      "note": "については · focus"
+    },
+    {
+      "ruby": "[留学|りゅうがく]することについて[先生|せんせい]に[聞|き]きました。",
+      "english": "I asked my teacher about studying abroad.",
+      "note": "clause + こと + について"
+    },
+    {
+      "ruby": "この[点|てん]についても[説明|せつめい]してください。",
+      "english": "Please explain this point as well.",
+      "note": "についても"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[来週|らいしゅう]のプレゼン、[何|なに]について[話|はな]しますか。",
+      "english": "What will you talk about for next week's presentation?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[日本|にほん]の[食|しょく][文化|ぶんか]について[話|はな]すつもりです。",
+      "english": "I plan to talk about Japanese food culture."
+    },
+    {
+      "speaker": "A",
+      "ruby": "いいですね。[食|た]べ[物|もの]についての[本|ほん]、[図書館|としょかん]にありましたよ。",
+      "english": "Nice. There was a book about food at the library."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ありがとう。その[本|ほん]についても、あとで[教|おし]えてください。",
+      "english": "Thanks. Please tell me about that book later too."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[日本|にほん]の[文化|ぶんか]（　）[友達|ともだち]と[話|はな]しましょう。 (about · chatting with a friend)",
+      "options": [
+        "に対して",
+        "について",
+        "にとって"
+      ],
+      "answer_idx": 1,
+      "why": "Everyday \"about\" for chatting uses について. に対して aims an attitude at a target, and にとって marks a standpoint before an evaluation."
+    },
+    {
+      "prompt": "[環境|かんきょう][問題|もんだい]（　）[本|ほん]を[読|よ]みました。 (a book about…)",
+      "options": [
+        "についての",
+        "について",
+        "に対する"
+      ],
+      "answer_idx": 0,
+      "why": "Before a following noun, use についての. Bare について cannot modify 本, and に対する marks a different \"toward\" relation."
+    },
+    {
+      "prompt": "この[問題|もんだい]（　）、どう[思|おも]いますか。 (about · asking an opinion)",
+      "options": [
+        "にとって",
+        "に対して",
+        "について"
+      ],
+      "answer_idx": 2,
+      "why": "Asking what someone thinks about a topic takes について."
+    },
+    {
+      "prompt": "[留学|りゅうがく]する（　）について[相談|そうだん]した。 (nominalize the clause)",
+      "options": [
+        "を",
+        "こと",
+        "な"
+      ],
+      "answer_idx": 1,
+      "why": "A verb clause needs こと before について: 留学することについて. ×を and ×な cannot nominalize the clause here."
+    },
+    {
+      "prompt": "[新|あたら]しい[規則|きそく]（　）、まだよく[知|し]りません。 (as for this topic · focus)",
+      "options": [
+        "については",
+        "に対しては",
+        "にとっては"
+      ],
+      "answer_idx": 0,
+      "why": "Focusing a discussion topic uses については. に対しては aims at a target, and にとっては is standpoint focus."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "no-noun-link",
+      "plain-nonpast"
+    ],
+    "next": [
+      "ni-kanshite",
+      "ni-taishite",
+      "ni-totte",
+      "contrast-topic-phrases"
+    ]
+  },
+  "lesson_version": 1
+}

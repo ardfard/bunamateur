@@ -1,0 +1,267 @@
+{
+  "meaning": "〜に対して · toward / against (attitude · response); in contrast to / whereas",
+  "gist": "**N + に[対|たい]して** has two core jobs ([日本語|にほんご][文型|ぶんけい][辞典|じてん] に[対|たい]して; DBJG; Tobira L4 / Quartet I). (1) **Toward / against** a person or thing — the target of an attitude, action, or response: [先生|せんせい]に[対|たい]して[失礼|しつれい]なことを[言|い]ってはいけない / [質問|しつもん]に[対|たい]して[丁寧|ていねい]に[答|こた]えた / その[意見|いけん]に[対|たい]して[反対|はんたい]です. (2) **In contrast to**: [兄|あに]は[背|せ]が[高|たか]いのに[対|たい]して、[弟|おとうと]は[低|ひく]い (clause + の + に[対|たい]して; な-adj / N + な + のに[対|たい]して). Noun-modifying: に[対|たい]する + N and に[対|たい]しての + N. ×[高|たか]いに[対|たい]して and ×に[対|たい]して[態度|たいど] are ungrammatical.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Noun (target)",
+        "N + に[対|たい]して",
+        "[先生|せんせい]に[対|たい]して[失礼|しつれい]なことを[言|い]ってはいけない",
+        "Toward / against a person or thing (attitude / response)"
+      ],
+      [
+        "Clause contrast",
+        "clause + のに[対|たい]して",
+        "[兄|あに]は[背|せ]が[高|たか]いのに[対|たい]して、[弟|おとうと]は[低|ひく]い",
+        "い-adj / verb plain + のに[対|たい]して (never ×[高|たか]いに[対|たい]して)"
+      ],
+      [
+        "な-adj / noun contrast",
+        "な-adj / N + な + のに[対|たい]して",
+        "[兄|あに]は[静|しず]かなのに[対|たい]して、[弟|おとうと]はにぎやかだ",
+        "Need な before のに[対|たい]して"
+      ],
+      [
+        "Noun-modifying",
+        "N + に[対|たい]する / に[対|たい]しての + N",
+        "[客|きゃく]に[対|たい]する[態度|たいど]",
+        "Both に[対|たい]する and に[対|たい]しての work (never ×に[対|たい]して[態度|たいど])"
+      ]
+    ],
+    "note": "Sense 1: noun + に[対|たい]して marks the **target** of an attitude or response. Sense 2: contrast uses **のに[対|たい]して** after a plain clause; な-adjectives and nouns take **な + のに[対|たい]して**. Never attach bare ×[高|たか]いに[対|たい]して. Before a noun, use **に[対|たい]する** or **に[対|たい]しての** (×に[対|たい]して[態度|たいど])."
+  },
+  "explanation": "**〜に[対|たい]して** is not a single English \"about.\" Dictionaries and Tobira L4 treat two senses ([日本語|にほんご][文型|ぶんけい][辞典|じてん] に[対|たい]して; DBJG).\n\n**Sense 1 — toward / against:** the noun is the **target** of an attitude, feeling, or response: [先生|せんせい]に[対|たい]して[失礼|しつれい]なことを[言|い]ってはいけない, [質問|しつもん]に[対|たい]して[丁寧|ていねい]に[答|こた]えた, その[意見|いけん]に[対|たい]して[反対|はんたい]です. Before a noun, use **に[対|たい]する** or **に[対|たい]しての**: [客|きゃく]に[対|たい]する[態度|たいど]. ×に[対|たい]して[態度|たいど] is ungrammatical.\n\n**Sense 2 — in contrast to / whereas:** [兄|あに]は[背|せ]が[高|たか]いのに[対|たい]して、[弟|おとうと]は[低|ひく]い. Formation needs **の**: plain clause + **のに[対|たい]して**; な-adj / noun + **な + のに[対|たい]して**. ×[高|たか]いに[対|たい]して is missing の. This contrast sense sits near concessive **のに**, but のに[対|たい]して is a set contrast pattern pairing two sides, not \"even though.\"\n\nDo not use に[対|たい]して for a neutral discussion topic (について / に[関|かん]して) or for \"for / from X's standpoint\" before an evaluation (にとって).",
+  "senses": [
+    {
+      "label": "Toward / against a person (attitude)",
+      "body": "Marks who an attitude or behavior is aimed at.",
+      "example_ruby": "[先生|せんせい]に[対|たい]して[失礼|しつれい]なことを[言|い]ってはいけない。",
+      "example_en": "You must not say rude things to / toward your teacher."
+    },
+    {
+      "label": "Response toward a question / opinion",
+      "body": "Common with こたえる, はんたい, さんせい, ひはん after the target noun.",
+      "example_ruby": "[質問|しつもん]に[対|たい]して[丁寧|ていねい]に[答|こた]えた。",
+      "example_en": "I answered the question politely."
+    },
+    {
+      "label": "In contrast to (clause + のに対して)",
+      "body": "Contrasts two sides; い-adj / verb need の (×[高|たか]いに[対|たい]して).",
+      "example_ruby": "[兄|あに]は[背|せ]が[高|たか]いのに[対|たい]して、[弟|おとうと]は[低|ひく]い。",
+      "example_en": "My older brother is tall, whereas my younger brother is short."
+    },
+    {
+      "label": "Noun-modifying に対する / に対しての",
+      "body": "Both forms modify a following noun; bare ×に[対|たい]して[態度|たいど] is ungrammatical.",
+      "example_ruby": "[客|きゃく]に[対|たい]する[態度|たいど]が[大切|たいせつ]です。",
+      "example_en": "One's attitude toward customers is important."
+    }
+  ],
+  "register_context": "に[対|たい]して is used in both speech and writing. Sense 1 (toward / against) appears in everyday evaluations of manners and responses; sense 2 (whereas) is common in explanations and essays. に[対|たい]し without て is a slightly more written shortening of the same forms.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[兄|あに]は[背|せ]が[高|たか]いに[対|たい]して、[弟|おとうと]は[低|ひく]い。",
+      "right_ruby": "[兄|あに]は[背|せ]が[高|たか]いのに[対|たい]して、[弟|おとうと]は[低|ひく]い。",
+      "why": "Contrast sense needs のに対して after an い-adjective clause. ×高いに対して is missing の."
+    },
+    {
+      "wrong_ruby": "[客|きゃく]に[対|たい]して[態度|たいど]がよくない。",
+      "right_ruby": "[客|きゃく]に[対|たい]する[態度|たいど]がよくない。",
+      "why": "Before a noun, use に対する態度 or に対しての態度. ×に対して態度 is ungrammatical."
+    },
+    {
+      "wrong_ruby": "[都会|とかい]は[便利|べんり]だのに[対|たい]して、[田舎|いなか]は[自然|しぜん]が[豊|ゆた]かです。",
+      "right_ruby": "[都会|とかい]は[便利|べんり]なのに[対|たい]して、[田舎|いなか]は[自然|しぜん]が[豊|ゆた]かです。",
+      "why": "な-adjectives take な + のに対して, not ×だのに対して."
+    },
+    {
+      "wrong_ruby": "[質問|しつもん]をに[対|たい]して[答|こた]えた。",
+      "right_ruby": "[質問|しつもん]に[対|たい]して[答|こた]えた。",
+      "why": "Connect with に対して directly after the noun — do not insert を."
+    },
+    {
+      "wrong_ruby": "[静|しず]かのに[対|たい]して、[弟|おとうと]はにぎやかだ。",
+      "right_ruby": "[静|しず]かなのに[対|たい]して、[弟|おとうと]はにぎやかだ。",
+      "why": "な-adjectives need な before のに対して: 静かなのに対して."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "ni-totte",
+      "label": "に対して vs にとって",
+      "summary": "に対して marks a target of attitude/response (or contrast). にとって marks the standpoint of an evaluation. ×彼に対して大切だ and ×私にとって反対です are meaning mix-ups.",
+      "ex_a_ruby": "[彼|かれ]に[対|たい]して[怒|おこ]った。",
+      "ex_a_en": "I got angry at him. (target of attitude)",
+      "ex_b_ruby": "[彼|かれ]にとって[家族|かぞく]が[大切|たいせつ]だ。",
+      "ex_b_en": "For him, family is important. (standpoint + evaluation)"
+    },
+    {
+      "other_slug": "contrast-topic-phrases",
+      "label": "Full comparison with について / にとって",
+      "summary": "について = talk about; に対して = aimed at / whereas; にとって = for X's evaluation.",
+      "ex_a_ruby": "[彼|かれ]に[対|たい]して[反対|はんたい]の[意見|いけん]を[言|い]った。",
+      "ex_a_en": "I stated an opposing opinion toward him / against his view.",
+      "ex_b_ruby": "[彼|かれ]について[話|はな]した / [彼|かれ]にとって[難|むずか]しい。",
+      "ex_b_en": "I talked about him / It is difficult for him."
+    },
+    {
+      "other_slug": "noni",
+      "label": "のに対して vs のに",
+      "summary": "のに対して pairs two sides as \"whereas / in contrast.\" Concessive のに means \"even though\" with surprise or frustration — not a balanced contrast frame.",
+      "ex_a_ruby": "[兄|あに]は[静|しず]かなのに[対|たい]して、[弟|おとうと]はにぎやかだ。",
+      "ex_a_en": "My older brother is quiet, whereas my younger brother is lively.",
+      "ex_b_ruby": "[静|しず]かなのに、よく[眠|ねむ]れない。",
+      "ex_b_en": "Even though it's quiet, I can't sleep well. (のに · unexpected result)"
+    },
+    {
+      "other_slug": null,
+      "label": "に対して vs について (target vs topic)",
+      "summary": "に対して aims an attitude or response at someone/something. について names the subject matter you discuss.",
+      "ex_a_ruby": "[先生|せんせい]に[対|たい]して[失礼|しつれい]だ。",
+      "ex_a_en": "That is rude toward the teacher.",
+      "ex_b_ruby": "[先生|せんせい]について[話|はな]している。",
+      "ex_b_en": "We are talking about the teacher."
+    },
+    {
+      "other_slug": null,
+      "label": "Mix-up: ×私にとって反対です",
+      "summary": "反対する / 反対だ aims at a target → に対して. にとって needs an evaluation like 大切だ / 難しい, not a stance verb pattern.",
+      "ex_a_ruby": "その[意見|いけん]に[対|たい]して[反対|はんたい]です。",
+      "ex_a_en": "I am against that opinion. (target of stance)",
+      "ex_b_ruby": "[私|わたし]にとって、その[経験|けいけん]は[大切|たいせつ]です。",
+      "ex_b_en": "For me, that experience is important. (standpoint + evaluation)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[先生|せんせい]に[対|たい]して[失礼|しつれい]なことを[言|い]ってはいけない。",
+      "english": "You must not say rude things toward your teacher.",
+      "note": "toward a person · attitude"
+    },
+    {
+      "ruby": "[質問|しつもん]に[対|たい]して[丁寧|ていねい]に[答|こた]えた。",
+      "english": "I answered the question politely.",
+      "note": "response toward"
+    },
+    {
+      "ruby": "その[意見|いけん]に[対|たい]して[反対|はんたい]です。",
+      "english": "I am against that opinion.",
+      "note": "stance toward an opinion"
+    },
+    {
+      "ruby": "[兄|あに]は[背|せ]が[高|たか]いのに[対|たい]して、[弟|おとうと]は[低|ひく]い。",
+      "english": "My older brother is tall, whereas my younger brother is short.",
+      "note": "in contrast to"
+    },
+    {
+      "ruby": "[客|きゃく]に[対|たい]する[態度|たいど]が[大切|たいせつ]です。",
+      "english": "One's attitude toward customers is important.",
+      "note": "に対する + N"
+    },
+    {
+      "ruby": "[都会|とかい]は[便利|べんり]なのに[対|たい]して、[田舎|いなか]は[自然|しぜん]が[豊|ゆた]かです。",
+      "english": "In contrast to the city being convenient, the countryside is rich in nature.",
+      "note": "な-adj + なのに対して"
+    },
+    {
+      "ruby": "この[提案|ていあん]に[対|たい]して、[反対|はんたい]の[意見|いけん]が[多|おお]かった。",
+      "english": "There were many opposing opinions toward this proposal.",
+      "note": "提案 = proposal (gloss)"
+    },
+    {
+      "ruby": "[日本|にほん][文化|ぶんか]に[対|たい]しての[興味|きょうみ]が[深|ふか]まった。",
+      "english": "My interest toward Japanese culture deepened.",
+      "note": "に対しての + N"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[昨日|きのう]のミーティング、どうでしたか。",
+      "english": "How was yesterday's meeting?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[新|あたら]しい[提案|ていあん]に[対|たい]して、[反対|はんたい]の[意見|いけん]が[多|おお]かったです。",
+      "english": "There were many opposing opinions toward the new proposal."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうですか。[質問|しつもん]に[対|たい]しては、しっかり[答|こた]えられましたか。",
+      "english": "I see. Were you able to answer the questions solidly?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[丁寧|ていねい]に[答|こた]えました。[兄|あに]はすぐ[反対|はんたい]するのに[対|たい]して、[私|わたし]はまず[聞|き]くようにしています。",
+      "english": "Yes, I answered politely. My older brother opposes right away, whereas I try to listen first."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[先生|せんせい]（　）[失礼|しつれい]なことを[言|い]ってはいけない。 (toward / at · a person)",
+      "options": [
+        "について",
+        "にとって",
+        "に対して"
+      ],
+      "answer_idx": 2,
+      "why": "An attitude aimed at a person takes に対して. について is topic, and にとって is standpoint."
+    },
+    {
+      "prompt": "[兄|あに]は[背|せ]が[高|たか]い（　）、[弟|おとうと]は[低|ひく]い。 (in contrast to)",
+      "options": [
+        "のに対して",
+        "に対して",
+        "について"
+      ],
+      "answer_idx": 0,
+      "why": "Clause contrast needs のに対して. ×高いに対して is missing の."
+    },
+    {
+      "prompt": "[客|きゃく]（　）[態度|たいど]が[大切|たいせつ]です。 (attitude toward…)",
+      "options": [
+        "について",
+        "に対する",
+        "にとっての"
+      ],
+      "answer_idx": 1,
+      "why": "Before 態度, use に対する (に対しての also works). について marks topic, and にとっての marks standpoint."
+    },
+    {
+      "prompt": "その[意見|いけん]（　）[反対|はんたい]です。 (toward / against an opinion)",
+      "options": [
+        "にとって",
+        "について",
+        "に対して"
+      ],
+      "answer_idx": 2,
+      "why": "反対だ aims at a target → に対して, not standpoint にとって or topic について."
+    },
+    {
+      "prompt": "[都会|とかい]は[便利|べんり]（　）、[田舎|いなか]は[自然|しぜん]が[豊|ゆた]かです。 (in contrast to)",
+      "options": [
+        "なのに対して",
+        "だのに対して",
+        "のに対して"
+      ],
+      "answer_idx": 0,
+      "why": "な-adjectives take な + のに対して: 便利なのに対して."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ni-tsuite"
+    ],
+    "next": [
+      "ni-totte",
+      "contrast-topic-phrases"
+    ]
+  },
+  "lesson_version": 1
+}

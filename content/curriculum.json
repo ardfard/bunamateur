@@ -2550,10 +2550,10 @@
           "prerequisites": [
             "ni-tsuite"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 172
         },
         {
@@ -2640,13 +2640,14 @@
           "summary": "について is about; に対して is toward or against; にとって is for from a standpoint: 日本の歴史について話します / 質問に対して答えます / 私にとって大切です。",
           "prerequisites": [
             "ni-tsuite",
+            "ni-kanshite",
             "ni-taishite",
             "ni-totte"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 179
         }
       ]
@@ -3262,7 +3263,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 192,
+    "seed_slug_count": 194,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3299,6 +3300,7 @@
       "contrast-tame-youni",
       "contrast-te-iru-te-aru",
       "contrast-to-ya",
+      "contrast-topic-phrases",
       "contrast-voice",
       "contrast-wa-ga-1",
       "contrast-wa-ga-2",
@@ -3363,6 +3365,7 @@
       "ni-chigainai",
       "ni-destination",
       "ni-iku",
+      "ni-kanshite",
       "ni-kurabete",
       "ni-location",
       "ni-recipient",

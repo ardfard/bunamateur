@@ -1,0 +1,1258 @@
+//! Unit 20 grading: 〜について / 〜に関して / 〜に対して / 〜にとって /
+//! `contrast-topic-phrases`.
+//!
+//! Strictly gated on `is_unit20_slug(grammar_slug)` so Units 1–19 stay untouched.
+//! All string surgery uses `strip_prefix` / `strip_suffix` / `char_indices` / `chars`
+//! (never byte indexes into multibyte UTF-8).
+//!
+//! # Design decisions
+//! - **就いて**: silently accepted as a Correct-equivalent of について forms.
+//!   `unit20_grade_input` rewrites `に就いて` / `に就いての` → `について` /
+//!   `についての` after decorative-prefix strip, so bare and emoji-prefixed 就いて
+//!   answers hit the exact Correct path. `try_unit20_emoji_exact_correct` also maps
+//!   remaining 就いて forms onto matching について targets as defense in depth.
+//! - **Multibyte-safe indexing**: decorative strip and all comparisons walk
+//!   `char_indices` / `chars` / `strip_prefix` / `ends_with` on `&str` slices — never
+//!   raw byte indexes into multibyte UTF-8.
+//! - **Register vs Incorrect**:
+//!   - について ↔ に関して (and polite につきまして / に関しまして) are
+//!     **AlmostRight[`register`]** near-misses — same “about/concerning” meaning,
+//!     different formality. Never hard Incorrect; never typo.
+//!   - Cross-meaning mix-ups (について/に関して ↔ に対して ↔ にとって) are hard
+//!     **Incorrect** (structural), intercepting the generic CONFUSABLE synonym path
+//!     and typo forgiveness.
+//! - **Formation** errors (missing の / bare connective before a noun / ×に関するの /
+//!   clause+に対して without の) are host-derived hard Incorrect — not register and
+//!   not typo.
+
+/// Unit 20 grammar slugs (topic / standpoint / contrast phrases).
+const UNIT20_SLUGS: &[&str] = &[
+    "ni-tsuite",
+    "ni-kanshite",
+    "ni-taishite",
+    "ni-totte",
+    "contrast-topic-phrases",
+];
+
+fn is_unit20_slug(slug: &str) -> bool {
+    UNIT20_SLUGS.contains(&slug)
+}
+
+fn is_kana_char(c: char) -> bool {
+    ('\u{3040}'..='\u{309f}').contains(&c) || ('\u{30a0}'..='\u{30ff}').contains(&c)
+}
+
+fn is_cjk_char(c: char) -> bool {
+    ('\u{4e00}'..='\u{9fff}').contains(&c) || ('\u{3400}'..='\u{4dbf}').contains(&c)
+}
+
+fn is_decorative_prefix(pre: &str) -> bool {
+    !pre.chars().any(|c| is_kana_char(c) || is_cjk_char(c))
+}
+
+fn strip_decorative_prefix(s: &str) -> &str {
+    for (i, c) in s.char_indices() {
+        if is_kana_char(c) || is_cjk_char(c) {
+            let pre = &s[..i];
+            if pre.is_empty() || is_decorative_prefix(pre) {
+                return &s[i..];
+            }
+            return s;
+        }
+    }
+    s
+}
+
+/// Plain `jp_before` / `jp_after` matching `grade_answer`'s normalization (ruby stripped + kana fold).
+fn plain_jp_context(s: &str) -> String {
+    super::normalize_jp(&crate::nlp::strip_ruby_text(s))
+}
+
+/// Pedagogical display spelling for hints (kanji forms preferred over `normalize_jp` folds).
+fn display_form(norm: &str) -> &str {
+    match norm {
+        "にかかして" => "に関して",
+        "にかかしての" => "に関しての",
+        "にかかしまして" => "に関しまして",
+        "にかかする" => "に関する",
+        "にかかするの" => "に関するの",
+        "にかんして" => "に関して",
+        "にかんしての" => "に関しての",
+        "にかんしまして" => "に関しまして",
+        "にかんする" => "に関する",
+        "にかんするの" => "に関するの",
+        "にたいして" => "に対して",
+        "にたいし" => "に対し",
+        "にたいする" => "に対する",
+        "にたいしての" => "に対しての",
+        "に就いて" => "について",
+        "に就いての" => "についての",
+        other => other,
+    }
+}
+
+fn wanted_display(targets: &[String]) -> String {
+    targets
+        .first()
+        .map(|t| display_form(t).to_string())
+        .unwrap_or_else(|| "について".to_string())
+}
+
+/// Silent Correct-equivalent: 就いて ↔ ついて (after decorative strip / normalize).
+fn rewrite_tsuide_kanji(s: &str) -> String {
+    if let Some(rest) = s.strip_prefix("に就いての") {
+        return format!("についての{rest}");
+    }
+    if let Some(rest) = s.strip_prefix("に就いて") {
+        return format!("について{rest}");
+    }
+    if let Some(rest) = s.strip_prefix("就いての") {
+        return format!("ついての{rest}");
+    }
+    if let Some(rest) = s.strip_prefix("就いて") {
+        return format!("ついて{rest}");
+    }
+    s.to_string()
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TopicFamily {
+    Tsuite,
+    Kanshite,
+    Taishite,
+    Totte,
+}
+
+/// Longest-suffix family detect on already-normalized input.
+fn topic_family(s: &str) -> Option<TopicFamily> {
+    // Longest / most specific first.
+    const TSUITE: &[&str] = &[
+        "についての",
+        "について",
+        "につきまして",
+        "につき",
+        "に就いての",
+        "に就いて",
+    ];
+    const KANSHITE: &[&str] = &[
+        "にかかするの",
+        "にかかしまして",
+        "にかかしての",
+        "にかかする",
+        "にかかして",
+        "にかんするの",
+        "にかんしまして",
+        "にかんしての",
+        "にかんする",
+        "にかんして",
+        "に関するの",
+        "に関しまして",
+        "に関しての",
+        "に関する",
+        "に関して",
+    ];
+    const TAISHITE: &[&str] = &[
+        "にたいしての",
+        "にたいする",
+        "にたいして",
+        "にたいし",
+        "に対しての",
+        "に対する",
+        "に対して",
+        "に対し",
+    ];
+    const TOTTE: &[&str] = &["にとっての", "にとって"];
+
+    let mut best: Option<(usize, TopicFamily)> = None;
+    let consider = |forms: &[&str], fam: TopicFamily, best: &mut Option<(usize, TopicFamily)>| {
+        for &f in forms {
+            if (s == f || s.ends_with(f))
+                && best.map(|(n, _)| f.chars().count() > n).unwrap_or(true)
+            {
+                *best = Some((f.chars().count(), fam));
+            }
+        }
+    };
+    consider(TSUITE, TopicFamily::Tsuite, &mut best);
+    consider(KANSHITE, TopicFamily::Kanshite, &mut best);
+    consider(TAISHITE, TopicFamily::Taishite, &mut best);
+    consider(TOTTE, TopicFamily::Totte, &mut best);
+    best.map(|(_, f)| f)
+}
+
+fn target_family(targets: &[String]) -> Option<TopicFamily> {
+    for t in targets {
+        if let Some(f) = topic_family(t) {
+            return Some(f);
+        }
+    }
+    None
+}
+
+fn ends_with_u_row(s: &str) -> bool {
+    s.chars().next_back().is_some_and(|c| {
+        matches!(
+            c,
+            'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'る'
+        )
+    })
+}
+
+fn host_looks_like_verb(host: &str) -> bool {
+    !host.is_empty()
+        && (ends_with_u_row(host)
+            || host.ends_with('た')
+            || host.ends_with("んだ")
+            || host.ends_with("いだ")
+            || host.ends_with('だ')
+            || host.ends_with("ない")
+            || host.ends_with("なかった")
+            || host.ends_with("ている")
+            || host.ends_with("ていた")
+            || host.ends_with("できる")
+            || host.ends_with("出来る"))
+}
+
+fn host_looks_like_i_adj(host: &str) -> bool {
+    if host.is_empty() {
+        return false;
+    }
+    // Plain い-adjective (including ない / かった).
+    host.ends_with('い')
+        || host.ends_with("かった")
+        || host.ends_with("くない")
+        || host.ends_with("くなかった")
+}
+
+fn after_looks_like_noun_continuation(after: &str) -> bool {
+    let trimmed = after.trim_start_matches(char::is_whitespace);
+    let Some(c) = trimmed.chars().next() else {
+        return false;
+    };
+    if matches!(
+        c,
+        '。' | '！' | '？' | '!' | '?' | '、' | ',' | '」' | '』' | '）' | ')' | '…' | '，'
+    ) {
+        return false;
+    }
+    is_kana_char(c) || is_cjk_char(c)
+}
+
+fn is_noun_modifier_target(t: &str) -> bool {
+    matches!(
+        t,
+        "についての"
+            | "にとっての"
+            | "にたいする"
+            | "に対する"
+            | "にたいしての"
+            | "に対しての"
+            | "にかかする"
+            | "に関する"
+            | "にかんする"
+            | "にかかしての"
+            | "に関しての"
+            | "にかんしての"
+    )
+}
+
+fn bare_connective_for_modifier_target(s: &str, target: &str) -> bool {
+    match target {
+        "についての" => matches!(s, "について" | "に就いて" | "につき"),
+        "にとっての" => s == "にとって",
+        "にたいする" | "に対する" => {
+            // に対しての is also Correct as a noun-modifier — not a formation miss.
+            matches!(s, "にたいして" | "に対して" | "にたいし" | "に対し")
+        }
+        "にたいしての" | "に対しての" => {
+            matches!(s, "にたいして" | "に対して" | "にたいし" | "に対し")
+        }
+        "にかかする" | "に関する" | "にかんする" => {
+            matches!(
+                s,
+                "にかかして"
+                    | "に関して"
+                    | "にかんして"
+                    | "にかかしまして"
+                    | "に関しまして"
+                    | "にかんしまして"
+            )
+        }
+        "にかかしての" | "に関しての" | "にかんしての" => {
+            matches!(
+                s,
+                "にかかして"
+                    | "に関して"
+                    | "にかんして"
+                    | "にかかしまして"
+                    | "に関しまして"
+                    | "にかんしまして"
+            )
+        }
+        _ => false,
+    }
+}
+
+fn is_malformed_kansuru_no(s: &str) -> bool {
+    s == "にかかするの"
+        || s == "に関するの"
+        || s.ends_with("にかかするの")
+        || s.ends_with("に関するの")
+}
+
+fn is_tsuite_surface(s: &str) -> bool {
+    matches!(topic_family(s), Some(TopicFamily::Tsuite))
+        || matches!(
+            s,
+            "について" | "についての" | "につきまして" | "につき" | "に就いて" | "に就いての"
+        )
+}
+
+fn is_kanshite_surface(s: &str) -> bool {
+    matches!(topic_family(s), Some(TopicFamily::Kanshite))
+}
+
+fn is_polite_tsukimashite(s: &str) -> bool {
+    s == "につきまして" || s.ends_with("につきまして")
+}
+
+fn is_polite_kanshimashite(s: &str) -> bool {
+    matches!(s, "にかかしまして" | "に関しまして" | "にかんしまして")
+        || s.ends_with("にかかしまして")
+        || s.ends_with("に関しまして")
+        || s.ends_with("にかんしまして")
+}
+
+fn formal_register_cue(hint: &str) -> bool {
+    let h = hint.to_ascii_lowercase();
+    h.contains("formal")
+        || h.contains("written")
+        || h.contains("notice")
+        || h.contains("email")
+        || h.contains("client")
+        || h.contains("business")
+        || h.contains("official")
+        || hint.contains("正式")
+        || hint.contains("文書")
+        || hint.contains("通知")
+        || hint.contains("お客様")
+}
+
+fn casual_register_cue(hint: &str) -> bool {
+    let h = hint.to_ascii_lowercase();
+    h.contains("casual")
+        || h.contains("conversation")
+        || h.contains("friend")
+        || h.contains("chatting")
+        || h.contains("chat")
+        || h.contains("spoken")
+        || hint.contains("会話")
+        || hint.contains("友達")
+}
+
+/// Meaning mix-up: hard Incorrect (never typo / never register).
+fn is_meaning_mixup(s: &str, targets: &[String], grammar_slug: &str) -> bool {
+    let Some(tf) = target_family(targets) else {
+        // contrast cards may list mixed targets; fall through per-target below
+        if grammar_slug != "contrast-topic-phrases" {
+            return false;
+        }
+        return false;
+    };
+    let Some(uf) = topic_family(s) else {
+        return false;
+    };
+    match (tf, uf) {
+        // Same family or について ↔ に関して register pair → not a meaning mix-up.
+        (a, b) if a == b => false,
+        (TopicFamily::Tsuite, TopicFamily::Kanshite)
+        | (TopicFamily::Kanshite, TopicFamily::Tsuite) => false,
+        // Everything else across the four families is a meaning error.
+        _ => true,
+    }
+}
+
+fn is_formation_structural_error(s: &str, targets: &[String], before: &str, after: &str) -> bool {
+    // ×に関するの is always malformed.
+    if is_malformed_kansuru_no(s) {
+        return true;
+    }
+
+    // ×Nのについて / ×Nをに関して / ×だにとって: stray particle before a topic phrase.
+    // These must not fall through to AlmostRight[register] via suffix family match.
+    if !targets.iter().any(|t| t == s)
+        && let Some(rest) = s.strip_prefix(['の', 'を', 'だ'])
+        && rest.starts_with('に')
+        && topic_family(rest).is_some()
+    {
+        return true;
+    }
+
+    // Missing の / bare connective when the card drills a noun-modifier form and
+    // `jp_after` continues as a noun.
+    if after_looks_like_noun_continuation(after) {
+        for t in targets {
+            if is_noun_modifier_target(t) && bare_connective_for_modifier_target(s, t) {
+                return true;
+            }
+        }
+        // Also: user wrote bare について/に関して/に対して before a noun when any
+        // target is the の/する modifier form of that family.
+        // について and に関して share the "about" slot: bare either family before a
+        // noun-mod target is formation Incorrect (not register AlmostRight).
+        if let Some(uf) = topic_family(s) {
+            let bare = matches!(
+                s,
+                "について"
+                    | "に就いて"
+                    | "にかかして"
+                    | "に関して"
+                    | "にかんして"
+                    | "にたいして"
+                    | "に対して"
+                    | "にたいし"
+                    | "に対し"
+                    | "にとって"
+            );
+            if bare {
+                let needs_mod = targets.iter().any(|t| match uf {
+                    TopicFamily::Tsuite | TopicFamily::Kanshite => matches!(
+                        t.as_str(),
+                        "についての"
+                            | "にかかする"
+                            | "に関する"
+                            | "にかんする"
+                            | "にかかしての"
+                            | "に関しての"
+                            | "にかんしての"
+                    ),
+                    TopicFamily::Taishite => {
+                        matches!(
+                            t.as_str(),
+                            "にたいする" | "に対する" | "にたいしての" | "に対しての"
+                        )
+                    }
+                    TopicFamily::Totte => t == "にとっての",
+                });
+                if needs_mod {
+                    return true;
+                }
+            }
+        }
+    }
+
+    // Clause + に対して without の for contrast: before ends with い-adj / plain
+    // verb/copula and does not already supply の.
+    if matches!(topic_family(s), Some(TopicFamily::Taishite))
+        && !s.starts_with('の')
+        && !before.ends_with('の')
+        && (host_looks_like_i_adj(before)
+            || host_looks_like_verb(before)
+            || before.ends_with("です")
+            || before.ends_with('だ'))
+        && targets
+            .iter()
+            .any(|t| matches!(topic_family(t), Some(TopicFamily::Taishite)))
+    {
+        // Noun hosts (お客様, 質問, …) are fine with bare に対して — only clause-like
+        // before-forms need の.
+        // Noun-like: ends with CJK/kana but not verb/i-adj/copula — already excluded.
+        return true;
+    }
+
+    false
+}
+
+// ---------------------------------------------------------------------------
+// Public hooks called from `src/srs.rs`
+// ---------------------------------------------------------------------------
+
+/// Emoji / decorative-prefix exact match → Correct (before structural / near-miss paths).
+/// Also maps remaining 就いて forms onto matching について targets.
+pub(super) fn try_unit20_emoji_exact_correct(
+    norm_in: &str,
+    targets: &[String],
+    grammar_slug: &str,
+) -> Option<String> {
+    if !is_unit20_slug(grammar_slug) {
+        return None;
+    }
+    let stripped = strip_decorative_prefix(norm_in);
+    let rewritten = rewrite_tsuide_kanji(stripped);
+
+    // Emoji/decorative prefix exact.
+    if stripped != norm_in && !stripped.is_empty() {
+        if let Some(t) = targets.iter().find(|t| t.as_str() == rewritten.as_str()) {
+            return Some(t.clone());
+        }
+        if let Some(t) = targets.iter().find(|t| t.as_str() == stripped) {
+            return Some(t.clone());
+        }
+    }
+
+    // 就いて → について Correct even without emoji (defense in depth if grade_input
+    // did not rewrite, or if called standalone in tests).
+    if (rewritten != stripped || rewritten != norm_in)
+        && let Some(t) = targets.iter().find(|t| t.as_str() == rewritten.as_str())
+    {
+        return Some(t.clone());
+    }
+    None
+}
+
+/// Unit 20 hard `Incorrect` formation / meaning-mixup errors (before near-miss and confusable).
+pub(super) fn is_unit20_structural_error(
+    norm_in: &str,
+    targets: &[String],
+    _hint: &str,
+    grammar_slug: &str,
+    jp_after: &str,
+    jp_before: &str,
+) -> bool {
+    if !is_unit20_slug(grammar_slug) {
+        return false;
+    }
+    let s0 = strip_decorative_prefix(norm_in);
+    if s0.is_empty() {
+        return false;
+    }
+    let s = rewrite_tsuide_kanji(s0);
+    let before = plain_jp_context(jp_before);
+    let after = plain_jp_context(jp_after);
+
+    if is_formation_structural_error(&s, targets, &before, &after) {
+        return true;
+    }
+    if is_meaning_mixup(&s, targets, grammar_slug) {
+        return true;
+    }
+    false
+}
+
+/// Unit 20 grammatical near-misses (`AlmostRight` with identical bare / emoji parity).
+pub(super) fn try_unit20_near_miss(
+    norm_in: &str,
+    targets: &[String],
+    hint: &str,
+    grammar_slug: &str,
+    _jp_after: &str,
+    _jp_before: &str,
+) -> Option<(String, &'static str)> {
+    if !is_unit20_slug(grammar_slug) {
+        return None;
+    }
+    let s0 = strip_decorative_prefix(norm_in);
+    if s0.is_empty() {
+        return None;
+    }
+    let s = rewrite_tsuide_kanji(s0);
+    let wanted = wanted_display(targets);
+    let tf = target_family(targets);
+
+    // NEVER AlmostRight for malformed formation.
+    if is_malformed_kansuru_no(&s) {
+        return None;
+    }
+
+    // につきまして → について / に関して (polite near-miss register).
+    if is_polite_tsukimashite(&s) {
+        match tf {
+            Some(TopicFamily::Tsuite) | Some(TopicFamily::Kanshite) => {
+                return Some((
+                    format!(
+                        "Almost! Same meaning; this card wants {wanted} (につきまして is extra-polite)."
+                    ),
+                    "register",
+                ));
+            }
+            _ => {}
+        }
+    }
+
+    // に関しまして ↔ に関して register.
+    if is_polite_kanshimashite(&s) {
+        if matches!(tf, Some(TopicFamily::Kanshite))
+            && targets.iter().any(|t| {
+                matches!(
+                    t.as_str(),
+                    "にかかして" | "に関して" | "にかかする" | "に関する"
+                )
+            })
+        {
+            return Some((
+                format!(
+                    "Almost! Right grammar, slightly different register — this card wants {wanted}."
+                ),
+                "register",
+            ));
+        }
+        // に関しまして on a について card → register toward について.
+        if matches!(tf, Some(TopicFamily::Tsuite)) {
+            return Some((
+                format!(
+                    "Same meaning; this conversation wants {wanted} (に関しまして is more formal)."
+                ),
+                "register",
+            ));
+        }
+    }
+
+    // について on に関して card → AlmostRight[register].
+    if matches!(tf, Some(TopicFamily::Kanshite))
+        && is_tsuite_surface(&s)
+        && !is_kanshite_surface(&s)
+    {
+        let msg = if formal_register_cue(hint) {
+            format!("Same meaning; this formal notice wants {wanted}")
+        } else {
+            format!("Same meaning; this card wants more formal {wanted}")
+        };
+        return Some((msg, "register"));
+    }
+
+    // に関して on について card → AlmostRight[register].
+    if matches!(tf, Some(TopicFamily::Tsuite)) && is_kanshite_surface(&s) {
+        let msg = if casual_register_cue(hint) {
+            format!("Same meaning; this casual conversation wants {wanted}")
+        } else {
+            format!("Same meaning; this card wants {wanted}")
+        };
+        return Some((msg, "register"));
+    }
+
+    None
+}
+
+/// For Unit 20 only: strip 🌸/😀 once (and rewrite 就いて) so bare and emoji-prefixed
+/// inputs share every subsequent grading path. Other units unchanged.
+pub(super) fn unit20_grade_input(norm_in: String, grammar_slug: &str) -> String {
+    if !is_unit20_slug(grammar_slug) {
+        return norm_in;
+    }
+    let stripped = strip_decorative_prefix(&norm_in);
+    let base = if stripped.is_empty() || stripped == norm_in.as_str() {
+        norm_in
+    } else {
+        stripped.to_string()
+    };
+    rewrite_tsuide_kanji(&base)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{GradeOutcome, grade_answer};
+    use super::*;
+
+    fn n(s: &str) -> String {
+        super::super::normalize_jp(s)
+    }
+
+    #[test]
+    fn unit20_slug_gate_blocks_other_units() {
+        assert!(is_unit20_slug("ni-tsuite"));
+        assert!(is_unit20_slug("ni-kanshite"));
+        assert!(is_unit20_slug("ni-taishite"));
+        assert!(is_unit20_slug("ni-totte"));
+        assert!(is_unit20_slug("contrast-topic-phrases"));
+        assert!(!is_unit20_slug("okage-de"));
+        assert!(!is_unit20_slug("passive"));
+        assert!(!is_unit20_structural_error(
+            "に対して",
+            &["にとって".into()],
+            "",
+            "okage-de",
+            "。",
+            ""
+        ));
+        assert!(
+            try_unit20_emoji_exact_correct("😀について", &["について".into()], "okage-de")
+                .is_none()
+        );
+        assert!(
+            try_unit20_near_miss("について", &["に関して".into()], "", "okage-de", "。", "")
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn unit20_emoji_exact_correct_parity() {
+        let targets = vec![n("について")];
+        assert_eq!(
+            try_unit20_emoji_exact_correct(&n("😀について"), &targets, "ni-tsuite"),
+            Some(n("について"))
+        );
+        assert_eq!(
+            try_unit20_emoji_exact_correct(&n("🌸について"), &targets, "ni-tsuite"),
+            Some(n("について"))
+        );
+        // Bare exact is handled by grade_answer's target match after grade_input;
+        // emoji helper returns None when there is no decorative prefix to strip
+        // (unless 就いて rewrite applies).
+        assert_eq!(
+            try_unit20_emoji_exact_correct(&n("について"), &targets, "ni-tsuite"),
+            None
+        );
+        // 就いて → について Correct (bare + emoji).
+        assert_eq!(
+            try_unit20_emoji_exact_correct("に就いて", &targets, "ni-tsuite"),
+            Some(n("について"))
+        );
+        assert_eq!(
+            try_unit20_emoji_exact_correct("🌸に就いて", &targets, "ni-tsuite"),
+            Some(n("について"))
+        );
+    }
+
+    #[test]
+    fn unit20_formation_structural_incorrect_bare_and_emoji() {
+        // Bare について when card drills についての before a noun.
+        let targets = vec![n("についての")];
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}について");
+            assert!(
+                is_unit20_structural_error(
+                    &n(&input),
+                    &targets,
+                    "noun modifier",
+                    "ni-tsuite",
+                    "本を読みました。",
+                    "環境問題"
+                ),
+                "{input} before noun must be structural"
+            );
+        }
+        // ×に関するの
+        let kanshite = vec![n("に関して")];
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}に関するの");
+            assert!(
+                is_unit20_structural_error(
+                    &n(&input),
+                    &kanshite,
+                    "",
+                    "ni-kanshite",
+                    "。",
+                    "この件"
+                ),
+                "{input} must be structural"
+            );
+        }
+        // Bare に対して when target is に対する before noun.
+        let taishite = vec![n("に対する")];
+        for prefix in ["", "😀"] {
+            let input = format!("{prefix}に対して");
+            assert!(
+                is_unit20_structural_error(
+                    &n(&input),
+                    &taishite,
+                    "noun modifier",
+                    "ni-taishite",
+                    "興味が深まった。",
+                    "日本文化"
+                ),
+                "{input} vs に対する must be structural"
+            );
+        }
+        // Clause + に対して without の (い-adj / plain host).
+        let contrast = vec![n("に対して")];
+        assert!(is_unit20_structural_error(
+            &n("に対して"),
+            &contrast,
+            "contrast",
+            "ni-taishite",
+            "、弟はにぎやかだ。",
+            "兄は大きい"
+        ));
+        assert!(is_unit20_structural_error(
+            &n("に対して"),
+            &contrast,
+            "contrast",
+            "ni-taishite",
+            "、雨が降った。",
+            "昨日は晴れた"
+        ));
+        // Noun host + に対して is fine (not formation).
+        assert!(!is_unit20_structural_error(
+            &n("に対して"),
+            &contrast,
+            "toward",
+            "ni-taishite",
+            "丁寧な言葉を使います。",
+            "お客様"
+        ));
+        // の already in jp_before (seed contrast pattern) is fine.
+        assert!(!is_unit20_structural_error(
+            &n("に対して"),
+            &contrast,
+            "contrast",
+            "ni-taishite",
+            "、弟はとてもにぎやかだ。",
+            "兄は静かなの"
+        ));
+    }
+
+    #[test]
+    fn unit20_tsuite_kanshite_register_almost_right() {
+        // について on に関して card
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}について");
+            match try_unit20_near_miss(
+                &n(&input),
+                &[n("に関して")],
+                "formal notice • email to client",
+                "ni-kanshite",
+                "ご確認ください。",
+                "本件",
+            ) {
+                Some((hint, cat)) => {
+                    assert_eq!(cat, "register", "{input}");
+                    assert!(hint.contains("に関して"), "hint must name に関して: {hint}");
+                    assert!(!hint.to_ascii_lowercase().contains("typo"));
+                }
+                None => panic!("expected AlmostRight[register] for {input}"),
+            }
+            // Must NOT be structural Incorrect.
+            assert!(!is_unit20_structural_error(
+                &n(&input),
+                &[n("に関して")],
+                "formal notice",
+                "ni-kanshite",
+                "。",
+                "本件"
+            ));
+        }
+        // に関して on について card
+        for prefix in ["", "😀"] {
+            let input = format!("{prefix}に関して");
+            match try_unit20_near_miss(
+                &n(&input),
+                &[n("について")],
+                "casual conversation with a friend · chatting",
+                "ni-tsuite",
+                "話しています。",
+                "映画",
+            ) {
+                Some((hint, cat)) => {
+                    assert_eq!(cat, "register");
+                    assert!(hint.contains("について"), "hint must name について: {hint}");
+                }
+                None => panic!("expected register for {input}"),
+            }
+            assert!(!is_unit20_structural_error(
+                &n(&input),
+                &[n("について")],
+                "casual",
+                "ni-tsuite",
+                "。",
+                "映画"
+            ));
+        }
+        // につきまして polite near-miss
+        match try_unit20_near_miss(
+            &n("につきまして"),
+            &[n("について")],
+            "",
+            "ni-tsuite",
+            "。",
+            "この件",
+        ) {
+            Some((hint, cat)) => {
+                assert_eq!(cat, "register");
+                assert!(hint.contains("について"));
+            }
+            None => panic!("expected register for につきまして"),
+        }
+    }
+
+    #[test]
+    fn unit20_totte_taishite_meaning_mixup_incorrect() {
+        for prefix in ["", "😀", "🌸"] {
+            // に対して on にとって
+            let input = format!("{prefix}に対して");
+            assert!(
+                is_unit20_structural_error(
+                    &n(&input),
+                    &[n("にとって")],
+                    "for me",
+                    "ni-totte",
+                    "大切です。",
+                    "私"
+                ),
+                "{input} on ni-totte must be Incorrect"
+            );
+            // にとって on に対して
+            let input2 = format!("{prefix}にとって");
+            assert!(
+                is_unit20_structural_error(
+                    &n(&input2),
+                    &[n("に対して")],
+                    "toward",
+                    "ni-taishite",
+                    "丁寧に話します。",
+                    "お客様"
+                ),
+                "{input2} on ni-taishite must be Incorrect"
+            );
+            // Near-miss must not soft-grade these.
+            assert!(
+                try_unit20_near_miss(&n(&input), &[n("にとって")], "", "ni-totte", "。", "私")
+                    .is_none()
+            );
+        }
+    }
+
+    #[test]
+    fn unit20_tsuite_on_taishite_or_totte_incorrect() {
+        for prefix in ["", "😀", "🌸"] {
+            let input = format!("{prefix}について");
+            assert!(is_unit20_structural_error(
+                &n(&input),
+                &[n("に対して")],
+                "",
+                "ni-taishite",
+                "答えます。",
+                "質問"
+            ));
+            assert!(is_unit20_structural_error(
+                &n(&input),
+                &[n("にとって")],
+                "",
+                "ni-totte",
+                "大切です。",
+                "私"
+            ));
+            // に関して family likewise
+            let input_k = format!("{prefix}に関して");
+            assert!(is_unit20_structural_error(
+                &n(&input_k),
+                &[n("に対して")],
+                "",
+                "ni-taishite",
+                "。",
+                "質問"
+            ));
+            assert!(is_unit20_structural_error(
+                &n(&input_k),
+                &[n("にとって")],
+                "",
+                "ni-totte",
+                "。",
+                "私"
+            ));
+            // Reverse: に対して / にとって on について
+            assert!(is_unit20_structural_error(
+                &n(&format!("{prefix}に対して")),
+                &[n("について")],
+                "",
+                "ni-tsuite",
+                "調べています。",
+                "歴史"
+            ));
+            assert!(is_unit20_structural_error(
+                &n(&format!("{prefix}にとって")),
+                &[n("について")],
+                "",
+                "ni-tsuite",
+                "調べています。",
+                "歴史"
+            ));
+        }
+    }
+
+    #[test]
+    fn unit20_grade_answer_integration_smoke() {
+        // These require srs.rs wiring (mod + hooks). They document the intended
+        // end-to-end behavior once Unit 20 is composed into grade_answer.
+        for prefix in ["", "😀", "🌸"] {
+            let sei = format!("{prefix}に対して");
+            assert_eq!(
+                grade_answer(
+                    &sei,
+                    "にとって",
+                    &[],
+                    "for me • standpoint",
+                    "ni-totte",
+                    "大切です。",
+                    "私"
+                ),
+                GradeOutcome::Incorrect,
+                "{sei} on ni-totte must be Incorrect"
+            );
+        }
+
+        match grade_answer(
+            "について",
+            "に関して",
+            &[],
+            "formal notice • email to client",
+            "ni-kanshite",
+            "ご確認ください。",
+            "本件",
+        ) {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "register");
+                assert!(hint.contains("に関して"), "hint: {hint}");
+                assert_ne!(category, "typo");
+            }
+            other => panic!("expected AlmostRight[register], got {other:?}"),
+        }
+
+        match grade_answer(
+            "に関して",
+            "について",
+            &[],
+            "casual conversation with a friend",
+            "ni-tsuite",
+            "話しています。",
+            "映画",
+        ) {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "register");
+                assert!(hint.contains("について"), "hint: {hint}");
+            }
+            other => panic!("expected AlmostRight[register], got {other:?}"),
+        }
+
+        // Emoji exact Correct after strip.
+        assert_eq!(
+            grade_answer(
+                "🌸について",
+                "について",
+                &[],
+                "topic",
+                "ni-tsuite",
+                "調べています。",
+                "日本の歴史"
+            ),
+            GradeOutcome::Correct {
+                matched: "について".into()
+            }
+        );
+
+        // Formation: bare について on についての noun-modifier card.
+        assert_eq!(
+            grade_answer(
+                "について",
+                "についての",
+                &[],
+                "noun modifier • a book about",
+                "ni-tsuite",
+                "本を読みました。",
+                "環境問題"
+            ),
+            GradeOutcome::Incorrect
+        );
+    }
+
+    #[test]
+    fn unit20_grade_input_strips_decorative_and_rewrites_tsuide() {
+        assert_eq!(
+            unit20_grade_input("🌸について".into(), "ni-tsuite"),
+            "について"
+        );
+        assert_eq!(
+            unit20_grade_input("😀に就いて".into(), "ni-tsuite"),
+            "について"
+        );
+        assert_eq!(
+            unit20_grade_input("に就いての".into(), "ni-tsuite"),
+            "についての"
+        );
+        // Other units untouched.
+        assert_eq!(
+            unit20_grade_input("🌸おかげで".into(), "okage-de"),
+            "🌸おかげで"
+        );
+    }
+
+    #[test]
+    fn unit20_review_ha_and_shiteno_alts_correct() {
+        // Teacher review: taught は / しての forms must grade Correct when listed as alts.
+        for prefix in ["", "😀", "🌸"] {
+            let o = grade_answer(
+                &format!("{prefix}については"),
+                "について",
+                &["については".into()],
+                "",
+                "ni-tsuite",
+                "、まだよく知りません。",
+                "新しい規則",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Correct { .. }),
+                "{prefix}については: {o:?}"
+            );
+
+            let o = grade_answer(
+                &format!("{prefix}にとっては"),
+                "にとって",
+                &["にとっては".into()],
+                "",
+                "ni-totte",
+                "、家族が一番大切です。",
+                "私",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Correct { .. }),
+                "{prefix}にとっては: {o:?}"
+            );
+
+            let o = grade_answer(
+                &format!("{prefix}に対しての"),
+                "に対する",
+                &["にたいしての".into()],
+                "",
+                "ni-taishite",
+                "興味がますます深まった。",
+                "日本文化",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Correct { .. }),
+                "{prefix}に対しての: {o:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn unit20_review_kana_kanshite_is_register_and_display_form() {
+        // Typed kana にかんして must be Kanshite family (AlmostRight[register] on について cards).
+        let o = grade_answer(
+            "にかんして",
+            "について",
+            &[],
+            "about (chatting with a friend)",
+            "ni-tsuite",
+            "話した。",
+            "彼",
+        );
+        match o {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "register");
+                assert!(hint.contains("について"), "{hint}");
+                assert!(!hint.contains("にかか"), "{hint}");
+            }
+            other => panic!("expected register for にかんして, got {other:?}"),
+        }
+
+        // Hint must show に関しての, not にかかしての.
+        // Use a non-noun-mod after-context so bare について is register, not formation.
+        assert_eq!(display_form("にかかしての"), "に関しての");
+        let o = grade_answer(
+            "について",
+            "に関して",
+            &[],
+            "regarding (formal notice)",
+            "ni-kanshite",
+            "、ご質問はありますか。",
+            "この件",
+        );
+        match o {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "register");
+                assert!(hint.contains("に関して"), "{hint}");
+                assert!(!hint.contains("にかかして"), "{hint}");
+            }
+            other => panic!("expected register naming に関して, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn unit20_rereview_totte_ha_on_kodomo_card_correct() {
+        for prefix in ["", "😀", "🌸"] {
+            let o = grade_answer(
+                &format!("{prefix}にとっては"),
+                "にとって",
+                &["にとっては".into()],
+                "",
+                "ni-totte",
+                "、この映画は少し怖いかもしれない。",
+                "子供",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Correct { .. }),
+                "{prefix}にとっては on 子供 card: {o:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn unit20_rereview_bare_about_before_noun_mod_is_incorrect() {
+        // について on に関する noun-head card → formation Incorrect (not register).
+        let o = grade_answer(
+            "について",
+            "に関する",
+            &["にかんする".into(), "に関しての".into()],
+            "regarding (formal / written) • noun modifier research",
+            "ni-kanshite",
+            "研究です。",
+            "これは環境",
+        );
+        assert!(
+            matches!(o, GradeOutcome::Incorrect),
+            "bare について before noun-mod: {o:?}"
+        );
+
+        // Reverse: に関して on についての card → formation Incorrect.
+        let o = grade_answer(
+            "に関して",
+            "についての",
+            &[],
+            "about • noun modifier についての book",
+            "ni-tsuite",
+            "本を読みました。",
+            "環境問題",
+        );
+        assert!(
+            matches!(o, GradeOutcome::Incorrect),
+            "bare に関して before についての: {o:?}"
+        );
+    }
+
+    #[test]
+    fn unit20_rereview_stray_particle_prefix_is_incorrect() {
+        let o = grade_answer(
+            "のについて",
+            "に関して",
+            &[],
+            "regarding (formal notice)",
+            "ni-kanshite",
+            "、ご質問はありますか。",
+            "この件",
+        );
+        assert!(
+            matches!(o, GradeOutcome::Incorrect),
+            "のについて must not be register: {o:?}"
+        );
+
+        let o = grade_answer(
+            "だに関して",
+            "について",
+            &[],
+            "about (chatting with a friend)",
+            "ni-tsuite",
+            "話した。",
+            "彼",
+        );
+        assert!(
+            matches!(o, GradeOutcome::Incorrect),
+            "だに関して must not be register: {o:?}"
+        );
+    }
+
+    #[test]
+    fn unit20_review_totte_bare_before_goal_clause_correct_with_alt() {
+        let o = grade_answer(
+            "にとって",
+            "にとっての",
+            &["にとって".into()],
+            "",
+            "ni-totte",
+            "一番の目標はN1合格だ。",
+            "彼",
+        );
+        assert!(
+            matches!(o, GradeOutcome::Correct { .. }),
+            "adverbial にとって before 一番の目標は… must be Correct when alt: {o:?}"
+        );
+    }
+}
