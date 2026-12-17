@@ -11039,16 +11039,26 @@ fn match_kara_koso(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String>
 //   として, so they never tag; としても after a noun ("as also") still tags.
 // - REJECT ほっと/じっと/そっと/ぼうっと/ちゃんと/しっかりと/きちんと +して,
 //   ふと/ぱっと+して, and onomatopoeia/adverb ending in と + して.
+// - REJECT 〜然 / 〜々 manner adverbs + して (平然/呆然/依然/堂々) and lexical
+//   主として ("mainly").
 // - REJECT 落として / おとして (落とす te-form).
 // - REJECT quoted false hits.
+// - TAG kana pronoun hosts (わたしとしては).
 // 〈ni-yotte〉:
-// - REJECT 寄って stop-by: place host (コンビニ/店/駅/家/学校…) + によって when
-//   after looks like motion (帰/行/来…). Min case: 帰りにコンビニによって帰った.
+// - REJECT 寄って stop-by: place host (みせ/本屋/屋/スーパー/家/うち/そば/近く/
+//   横/右/左/窓/端/コンビニ/店/駅…) + によって when after is motion/aux
+//   (から/きた/くる/来/ください/くれ/みる/見/帰/行っ/行く…) OR when place
+//   host has no varies-by predicate in the same clause.
+// - NEVER reject (varies-by wins / P2-10) when the clause contains 違う / 異なる /
+//   さまざま / いろいろ — 駅によって行き方が違う / 店によって来る客が違う tag.
+// - REJECT 酒/お酒 + によって without varies-by (= 酔って reading).
 // - REJECT 酔って (酒に酔って…): stem is に酔って, not によって — never tags.
-// - TAG による + N (attributive). Skip による+と (belongs to 〈ni-yoru-to〉).
+// - TAG による + N (attributive). Skip による+と and によります+と
+//   (belong to 〈ni-yoru-to〉).
 // 〈ni-yoru-to〉:
-// - REJECT 寄ると when clearly 寄る: place host + によると + non-hearsay after
-//   (e.g. コンビニによると便利). Station-news 駅によると、… still tags.
+// - TAG によりますと (polite によると).
+// - REJECT 寄ると when clearly 寄る: place host + によると + (evaluative after /
+//   empty-or-punct after / motion-like after). Station-news 駅によると、… still tags.
 // 〈ni-kurabete〉:
 // - REJECT 比べる as main verb with を (二つを比べて) — no に/と prefix.
 // - TAG と比べて / と比べると (correct alternate forms).
@@ -11333,12 +11343,35 @@ fn match_ni_totte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
     None
 }
 
+/// Kana personal pronouns that lindera often splits into scattered kana tokens.
+fn unit20_to_shite_kana_pronoun_host(before: &str) -> bool {
+    const KANA_PRONOUNS: &[&str] = &[
+        "わたし",
+        "あたし",
+        "わたくし",
+        "あなた",
+        "あんた",
+        "かれ",
+        "かのじょ",
+        "ぼく",
+        "おれ",
+        "みんな",
+        "みな",
+    ];
+    KANA_PRONOUNS.iter().any(|p| before.ends_with(p))
+}
+
 /// Stricter noun host for 〈to-shite〉: noun / pronoun / number / na-adj / suffix only.
 /// Rejects verbs (volitional 行こう/寝よう), auxiliaries, particles, and bare `other`.
+/// Kana pronouns (わたしとしては) are accepted by surface even when tokens split.
 fn unit20_to_shite_noun_host(tokens: &[AnalyzedToken], plain_text: &str, to_byte: usize) -> bool {
     let before = &plain_text[..to_byte];
     if before.is_empty() || !before.chars().any(|c| is_kanji(c) || is_kana(c)) {
         return false;
+    }
+    // Surface-first: わたし may tokenize as わ/た/し + と, not as pronoun.
+    if unit20_to_shite_kana_pronoun_host(before) {
+        return true;
     }
     if let Some((tok_idx, _)) = token_index_at_byte(tokens, to_byte) {
         if tok_idx == 0 {
@@ -11410,14 +11443,29 @@ fn unit20_to_shite_onomatopoeia_host(before: &str) -> bool {
     before.ends_with('っ')
 }
 
+/// 〜然 / 〜々 taru-adjective / manner adverb + として, plus lexical 主として.
+/// `before` is the text before the と of として.
+fn unit20_to_shite_taru_adverb_host(before: &str) -> bool {
+    if before
+        .chars()
+        .next_back()
+        .is_some_and(|c| c == '然' || c == '々')
+    {
+        return true;
+    }
+    // Lexical list (依然 also caught by 然; 主 is "mainly", not role として).
+    const BAD: &[&str] = &["依然", "主"];
+    BAD.iter().any(|b| before.ends_with(b))
+}
+
 /// 落とす te-form false hit: 落として / おとして.
 fn unit20_to_shite_otosu_host(before: &str) -> bool {
     before.ends_with('落') || before.ends_with("おと") || before == "お"
 }
 
 /// Host-anchored 〜として / としての / としては / としても.
-/// Require noun host; reject volitional+とする, onomatopoeia+して, 落として, quoted.
-/// とする assumption (とすれば/としたら) never matches the として stem.
+/// Require noun host; reject volitional+とする, onomatopoeia/taru-adverb+して,
+/// 落として, quoted. とする assumption (とすれば/としたら) never matches として.
 fn match_to_shite(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
@@ -11432,6 +11480,7 @@ fn match_to_shite(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
         let before = &plain_text[..i];
         if unit20_to_shite_volitional_host(before)
             || unit20_to_shite_onomatopoeia_host(before)
+            || unit20_to_shite_taru_adverb_host(before)
             || unit20_to_shite_otosu_host(before)
         {
             continue;
@@ -11449,10 +11498,19 @@ fn unit20_yotte_place_host(before: &str) -> bool {
         "コンビニ",
         "スーパー",
         "デパート",
+        "みせ",
         "店",
+        "本屋",
         "駅",
         "家",
         "うち",
+        "そば",
+        "近く",
+        "横",
+        "右",
+        "左",
+        "窓",
+        "端",
         "学校",
         "会社",
         "病院",
@@ -11464,19 +11522,31 @@ fn unit20_yotte_place_host(before: &str) -> bool {
         "カフェ",
         "レストラン",
     ];
-    PLACES.iter().any(|p| before.ends_with(p))
+    if PLACES.iter().any(|p| before.ends_with(p)) {
+        return true;
+    }
+    // Suffix 屋 (本屋/パン屋/…); 部屋 ends with 屋 too — varies-by override still wins.
+    before.ends_with('屋')
 }
 
-/// After によって looks like motion (帰る/行く/来る…) → 寄って stop-by reading.
+/// After によって looks like motion / directional auxiliary → 寄って stop-by.
 fn unit20_yotte_motion_after(after: &str) -> bool {
     let trimmed = after.trim_start_matches(|c: char| c == '、' || c == ',' || c.is_whitespace());
     const MOTION: &[&str] = &[
+        "から",
+        "ください",
+        "くれ",
+        "みる",
+        "見て",
+        "見た",
+        "見",
         "帰り",
         "帰っ",
         "帰る",
         "帰ら",
         "帰ろ",
         "帰宅",
+        "帰",
         "行き",
         "行っ",
         "行く",
@@ -11497,8 +11567,20 @@ fn unit20_yotte_motion_after(after: &str) -> bool {
     MOTION.iter().any(|m| trimmed.starts_with(m))
 }
 
+/// Varies-by predicate in the same clause → keep 〈ni-yotte〉 (P2-10).
+fn unit20_yotte_varies_by_predicate(after: &str) -> bool {
+    const VARY: &[&str] = &["違う", "異なる", "さまざま", "いろいろ"];
+    VARY.iter().any(|v| after.contains(v))
+}
+
+/// 酒/お酒 + によって without varies-by ≈ 酔って reading.
+fn unit20_yotte_sake_host(before: &str) -> bool {
+    before.ends_with("お酒") || before.ends_with('酒')
+}
+
 /// Host-anchored 〜によって / により / による / によっては / によりまして.
-/// Reject place+motion 寄って; skip による+と (〈ni-yoru-to〉). TAG による+N.
+/// Reject 寄って stop-by / 酒+によって; skip による+と and によります+と.
+/// TAG による+N. Varies-by predicate wins over stop-by rejects.
 fn match_ni_yotte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
@@ -11516,8 +11598,9 @@ fn match_ni_yotte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
             }
             ("による".len(), a)
         } else if let Some(a) = rest.strip_prefix("により") {
-            // Prefer full によりまして (already handled). Bare により ok.
-            if a.starts_with("まして") {
+            // Prefer full によりまして (already handled). Skip によりますと
+            // (〈ni-yoru-to〉). Bare により ok.
+            if a.starts_with("まして") || a.starts_with("ますと") {
                 continue;
             }
             ("により".len(), a)
@@ -11528,12 +11611,13 @@ fn match_ni_yotte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
             continue;
         }
         let before = &plain_text[..i];
-        // 寄り stop-by: 帰りにコンビニによって帰った.
-        if stem_len == "によって".len()
-            && unit20_yotte_place_host(before)
-            && unit20_yotte_motion_after(after)
-        {
-            continue;
+        // 寄り stop-by / 酒+によって — never when varies-by predicate is present.
+        if stem_len == "によって".len() && !unit20_yotte_varies_by_predicate(after) {
+            let place = unit20_yotte_place_host(before);
+            let motion = unit20_yotte_motion_after(after);
+            if unit20_yotte_sake_host(before) || motion || place {
+                continue;
+            }
         }
         if unit20_topic_host_before(tokens, plain_text, i) {
             return Some("〈ni-yotte〉".into());
@@ -11542,10 +11626,20 @@ fn match_ni_yotte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
     None
 }
 
-/// Place + によると + evaluative after → clearly 寄る ("if you stop by … it's convenient").
-/// Hearsay like 駅によると事故だ / 駅によると、… is not in this list and still tags.
+/// Place + によると after looks like 寄る (evaluative / empty / motion), not hearsay.
+/// Hearsay like 駅によると事故だ / 駅によると、… still tags.
 fn unit20_yoru_to_is_yoru_stopby(after: &str) -> bool {
     let trimmed = after.trim_start_matches(char::is_whitespace);
+    if trimmed.is_empty()
+        || trimmed
+            .chars()
+            .all(|c| is_jp_punctuation(c) || c == '、' || c == ',' || c.is_whitespace())
+    {
+        return true;
+    }
+    if unit20_yotte_motion_after(trimmed) {
+        return true;
+    }
     const EVAL: &[&str] = &[
         "便利",
         "近い",
@@ -11562,13 +11656,15 @@ fn unit20_yoru_to_is_yoru_stopby(after: &str) -> bool {
     EVAL.iter().any(|e| trimmed.starts_with(e))
 }
 
-/// Host-anchored 〜によると / によれば (according to).
-/// Reject clear 寄ると: place host + によると + evaluative after
-/// (コンビニによると便利).
+/// Host-anchored 〜によると / によれば / によりますと (according to).
+/// Reject clear 寄ると: place host + によると + stop-by after
+/// (コンビニによると便利 / 帰りに本屋によると).
 fn match_ni_yoru_to(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
-        let (stem_len, after) = if let Some(a) = rest.strip_prefix("によると") {
+        let (stem_len, after) = if let Some(a) = rest.strip_prefix("によりますと") {
+            ("によりますと".len(), a)
+        } else if let Some(a) = rest.strip_prefix("によると") {
             ("によると".len(), a)
         } else if let Some(a) = rest.strip_prefix("によれば") {
             ("によれば".len(), a)
@@ -11579,7 +11675,8 @@ fn match_ni_yoru_to(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String
             continue;
         }
         let before = &plain_text[..i];
-        // Place + によると + 便利/近い/… → 寄る conditional, not hearsay.
+        // Place + によると (+ empty/eval/motion after) → 寄る, not hearsay.
+        // によりますと is hearsay-polite; do not apply 寄る reject there.
         if stem_len == "によると".len()
             && unit20_yotte_place_host(before)
             && unit20_yoru_to_is_yoru_stopby(after)
@@ -35209,6 +35306,8 @@ mod tests {
             "私を代表として送った。",
             "友達としては良い人だ。",
             "教師としても立派だ。",
+            // P3: kana pronoun host
+            "わたしとしては良い。",
         ];
         for text in to_shite_hits {
             for v in variants(text) {
@@ -35217,7 +35316,7 @@ mod tests {
             }
         }
 
-        // --- to-shite misses: volitional / とする / onomatopoeia / 落とす / quoted / bare ---
+        // --- to-shite misses: volitional / とする / onomatopoeia / 然々 / 落とす / quoted / bare ---
         let to_shite_misses = [
             // Volitional + とする
             "行こうとして失敗した。",
@@ -35239,6 +35338,12 @@ mod tests {
             "きちんとして話した。",
             "ふとして思いついた。",
             "ぱっとして消えた。",
+            // P1-6: 〜然 / 〜々 / 主として
+            "依然として問題は解決していない。",
+            "堂々として話した。",
+            "平然としていた。",
+            "呆然として立っていた。",
+            "主として日本語を使う。",
             // 落とす
             "落としてしまった。",
             "本を落としてしまった。",
@@ -35266,6 +35371,10 @@ mod tests {
             "国によって、挨拶の仕方が違います。",
             "店によって味が違う。",
             "作者によって書かれた。",
+            // P2-10: varies-by wins over motion/place stop-by heuristics
+            "駅によって行き方が違う。",
+            "店によって来る客が違う。",
+            "人によって考え方が違う。",
         ];
         for text in yotte_hits {
             for v in variants(text) {
@@ -35276,12 +35385,23 @@ mod tests {
             }
         }
 
-        // --- ni-yotte misses: 寄って place+motion / 酔って / quoted / bare ---
+        // --- ni-yotte misses: 寄って place+motion / 酒 / 酔って / quoted / bare ---
         let yotte_misses = [
             "帰りにコンビニによって帰った。",
             "駅によって行った。",
             "家によって来た。",
             "学校によって帰る。",
+            // P1-7: extended place / motion-aux false hits
+            "みせによって、パンを買った。",
+            "帰りに本屋によって帰った。",
+            "スーパーによってから帰る。",
+            "友達の家によってから帰る。",
+            "猫がそばによってきた。",
+            "ちょっと右によってください。",
+            "窓によって外を見た。",
+            // P3: 酒+によって ≈ 酔って
+            "酒によって眠った。",
+            "お酒によって顔が赤い。",
             "酒に酔って寝た。",
             "ビールに酔ってしまった。",
             "「によって」という言葉。",
@@ -35296,7 +35416,7 @@ mod tests {
             }
         }
 
-        // による+N tags; によると does not tag ni-yotte
+        // による+N tags; によると / によりますと do not tag ni-yotte
         for v in variants("台風による被害。") {
             hit("ni-yotte", &v);
         }
@@ -35304,15 +35424,25 @@ mod tests {
             miss("ni-yotte", &v);
             hit("ni-yoru-to", &v);
         }
+        // P1-8: によりますと → 〈ni-yoru-to〉, not 〈ni-yotte〉
+        for v in variants("ニュースによりますと雨です。") {
+            miss("ni-yotte", &v);
+            hit("ni-yoru-to", &v);
+            gate_hit("〈ni-yoru-to〉", &v);
+            gate_miss("〈ni-yotte〉", &v);
+        }
 
         // --- ni-yoru-to hits ---
         let yoru_to_hits = [
             "ニュースによると雨だ。",
+            "ニュースによりますと雨です。",
             "天気予報によれば晴れだ。",
             "彼によると、明日だ。",
             "専門家によれば正しい。",
             "駅のアナウンスによると、事故のためだそうです。",
             "新聞によれば戦争が終わった。",
+            // Station-news still tags (not 寄る)
+            "駅によると、遅延しています。",
         ];
         for text in yoru_to_hits {
             for v in variants(text) {
@@ -35326,6 +35456,8 @@ mod tests {
         let yoru_to_misses = [
             "コンビニによると便利。",
             "店によると近い。",
+            // P3: place + empty after (寄る)
+            "帰りに本屋によると",
             "「によると」という言葉。",
             "『によれば』と書いた。",
             "によると。",
