@@ -1,0 +1,266 @@
+{
+  "meaning": "〜として · as; in the capacity / role of",
+  "gist": "**N + として** marks a **role, status, or capacity** in which someone acts ([日本語|にほんご][文型|ぶんけい][辞典|じてん] として; DBJG として; Tobira L4–5 / Quartet I): [留学生|りゅうがくせい]として[日本|にほん]に[来|き]た / [趣味|しゅみ]として[絵|え]を[描|えが]いている / [代表|だいひょう]として[会議|かいぎ]に[出|で]る. Before another noun, use **としての + N** ([教師|きょうし]としての[責任|せきにん]). ×Nにとして and ×として[仕事|しごと] (missing の) are ungrammatical. **としては** / **としても** work as \"as for / as … too\"; としては can also mean \"for someone in that category\" ([日本人|にほんじん]としては[背|せ]が[高|たか]い).",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Role / status noun",
+        "N + として",
+        "[留学生|りゅうがくせい]として[日本|にほん]に[来|き]た",
+        "In the role / status of N"
+      ],
+      [
+        "Capacity / purpose",
+        "N + として",
+        "[趣味|しゅみ]として[絵|え]を[描|えが]いている",
+        "Doing something as a hobby / job / means"
+      ],
+      [
+        "Noun-modifying",
+        "N + としての + N",
+        "[教師|きょうし]としての[責任|せきにん]",
+        "Need の before the following noun (never ×として[責任|せきにん])"
+      ],
+      [
+        "Focus / additive",
+        "N + としては / としても",
+        "[日本人|にほんじん]としては[背|せ]が[高|たか]い",
+        "としては = as for / for that category; としても = as … too (not concessive \"even if\")"
+      ]
+    ],
+    "note": "Attach として to a **noun** naming a role, status, or capacity. Before another noun, use **としての**. Never drop の (×[教師|きょうし]として[責任|せきにん]), and never stack に (×[留学生|りゅうがくせい]にとして). This lesson does **not** teach concessive としても (\"even if\"); keep that reading for later."
+  },
+  "explanation": "**〜として** means \"as / in the capacity of\" and frames the **role or status** under which an action or description holds ([日本語|にほんご][文型|ぶんけい][辞典|じてん] として; DBJG として; Tobira L4–5 / Quartet I): [留学生|りゅうがくせい]として[日本|にほん]に[来|き]た, [趣味|しゅみ]として[絵|え]を[描|えが]いている, [代表|だいひょう]として[会議|かいぎ]に[出|で]る.\n\nFormation is noun-centered: **noun + として**. When として itself modifies another noun, insert **の**: [教師|きょうし]としての[責任|せきにん]. ×[教師|きょうし]として[責任|せきにん] and ×[教師|きょうし]として[仕事|しごと] (before a noun head) are missing の. ×[留学生|りゅうがくせい]にとして wrongly stacks に. **としては** focuses the role or means \"for someone/something in that category\" ([日本人|にほんじん]としては[背|せ]が[高|たか]い). **としても** here means \"as … too / also in that capacity,\" not concessive \"even if.\"\n\nKeep the job clear. として names **what capacity you act in**, not a topic of talk (**について**), not a standpoint of evaluation (**にとって**), and not \"according to a source\" (**によると**).",
+  "senses": [
+    {
+      "label": "Role / status + として",
+      "body": "Marks the role or status in which someone comes, speaks, or participates.",
+      "example_ruby": "[留学生|りゅうがくせい]として[日本|にほん]に[来|き]た。",
+      "example_en": "I came to Japan as an international student."
+    },
+    {
+      "label": "Capacity / purpose + として",
+      "body": "Frames an activity done as a hobby, job, or other capacity.",
+      "example_ruby": "[趣味|しゅみ]として[絵|え]を[描|えが]いている。",
+      "example_en": "I paint as a hobby."
+    },
+    {
+      "label": "としての + N",
+      "body": "Modifies a following noun; bare ×として[責任|せきにん] is ungrammatical.",
+      "example_ruby": "[教師|きょうし]としての[責任|せきにん]を[感|かん]じている。",
+      "example_en": "I feel my responsibility as a teacher."
+    },
+    {
+      "label": "としては / としても (as for / as … too)",
+      "body": "としては focuses the role or means \"for that category.\" としても adds \"as … too\" — not concessive \"even if.\"",
+      "example_ruby": "[日本人|にほんじん]としては[背|せ]が[高|たか]い。",
+      "example_en": "For a Japanese person, he/she is tall."
+    }
+  ],
+  "register_context": "として is natural in both conversation and writing whenever you state a role, job, or capacity. としては often appears in comparisons within a category. Keep concessive としても (\"even if\") out of this lesson; that reading is taught separately later.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[留学生|りゅうがくせい]にとして[日本|にほん]に[来|き]た。",
+      "right_ruby": "[留学生|りゅうがくせい]として[日本|にほん]に[来|き]た。",
+      "why": "Use として alone after the role noun — do not stack に (×にとして)."
+    },
+    {
+      "wrong_ruby": "[教師|きょうし]として[責任|せきにん]を[感|かん]じている。",
+      "right_ruby": "[教師|きょうし]としての[責任|せきにん]を[感|かん]じている。",
+      "why": "Before a following noun, use としての: 教師としての責任. ×として責任 is missing の."
+    },
+    {
+      "wrong_ruby": "これは[趣味|しゅみ]として[仕事|しごと]です。",
+      "right_ruby": "これは[趣味|しゅみ]としての[仕事|しごと]です。",
+      "why": "Before a noun head, use としての仕事. ×として仕事 is missing の."
+    },
+    {
+      "wrong_ruby": "[代表|だいひょう]をとして[会議|かいぎ]に[出|で]る。",
+      "right_ruby": "[代表|だいひょう]として[会議|かいぎ]に[出|で]る。",
+      "why": "Do not insert を before として. The role noun connects directly."
+    },
+    {
+      "wrong_ruby": "[学生|がくせい]としてて[参加|さんか]します。",
+      "right_ruby": "[学生|がくせい]として[参加|さんか]します。",
+      "why": "The form is として, not ×としてて."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "として vs にとって",
+      "summary": "として = in the role / capacity of. にとって = from X's standpoint before an evaluation.",
+      "ex_a_ruby": "[教師|きょうし]として[働|はたら]いている。",
+      "ex_a_en": "I work as a teacher. (role)",
+      "ex_b_ruby": "[私|わたし]にとって、[家族|かぞく]が[大切|たいせつ]です。",
+      "ex_b_en": "For me, family is important. (standpoint + evaluation)"
+    },
+    {
+      "other_slug": null,
+      "label": "として vs について",
+      "summary": "として names the capacity you act in. について names the topic you talk or write about.",
+      "ex_a_ruby": "[代表|だいひょう]として[話|はな]した。",
+      "ex_a_en": "I spoke as a representative. (role)",
+      "ex_b_ruby": "[日本|にほん]の[文化|ぶんか]について[話|はな]した。",
+      "ex_b_en": "I talked about Japanese culture. (topic)"
+    },
+    {
+      "other_slug": null,
+      "label": "としては (category) vs plain として (role)",
+      "summary": "として states the role of an action. としては can mean \"for someone in that category\" before a judgment.",
+      "ex_a_ruby": "[留学生|りゅうがくせい]として[日本|にほん]に[来|き]た。",
+      "ex_a_en": "I came to Japan as an international student.",
+      "ex_b_ruby": "[日本人|にほんじん]としては[背|せ]が[高|たか]い。",
+      "ex_b_en": "For a Japanese person, he/she is tall."
+    },
+    {
+      "other_slug": null,
+      "label": "としても (as … too) — not concessive \"even if\"",
+      "summary": "In this lesson, としても means \"also in that capacity.\" Concessive としても (\"even if\") is a different pattern and is not taught here.",
+      "ex_a_ruby": "[代表|だいひょう]としても[会議|かいぎ]に[出|で]る。",
+      "ex_a_en": "I will attend the meeting as a representative too.",
+      "ex_b_ruby": "[趣味|しゅみ]として[絵|え]を[描|えが]いている。",
+      "ex_b_en": "I paint as a hobby. (basic として)"
+    },
+    {
+      "other_slug": null,
+      "label": "としての + N vs bare として + VP",
+      "summary": "Before a noun head, use としての. Before a verb phrase, bare として is fine.",
+      "ex_a_ruby": "[教師|きょうし]としての[経験|けいけん]",
+      "ex_a_en": "experience as a teacher (noun modifier)",
+      "ex_b_ruby": "[教師|きょうし]として[働|はたら]く",
+      "ex_b_en": "work as a teacher (verb phrase)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[留学生|りゅうがくせい]として[日本|にほん]に[来|き]た。",
+      "english": "I came to Japan as an international student.",
+      "note": "role / status"
+    },
+    {
+      "ruby": "[趣味|しゅみ]として[絵|え]を[描|えが]いている。",
+      "english": "I paint as a hobby.",
+      "note": "capacity / purpose"
+    },
+    {
+      "ruby": "[代表|だいひょう]として[会議|かいぎ]に[出|で]る。",
+      "english": "I will attend the meeting as a representative.",
+      "note": "role at an event"
+    },
+    {
+      "ruby": "[教師|きょうし]としての[責任|せきにん]を[感|かん]じている。",
+      "english": "I feel my responsibility as a teacher.",
+      "note": "としての + N"
+    },
+    {
+      "ruby": "[日本人|にほんじん]としては[背|せ]が[高|たか]い。",
+      "english": "For a Japanese person, he/she is tall.",
+      "note": "としては · category"
+    },
+    {
+      "ruby": "[学生|がくせい]としても[参加|さんか]できます。",
+      "english": "You can also participate as a student.",
+      "note": "としても · as … too"
+    },
+    {
+      "ruby": "[医者|いしゃ]として[病院|びょういん]で[働|はたら]いています。",
+      "english": "I work at a hospital as a doctor.",
+      "note": "occupation"
+    },
+    {
+      "ruby": "これは[記念|きねん]としての[小|ちい]さなプレゼントです。",
+      "english": "This is a small present as a memento.",
+      "note": "としての + N · プレゼント = present (katakana, no ruby)"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[来月|らいげつ]の[会議|かいぎ]、だれが[出|で]ますか。",
+      "english": "Who will attend next month's meeting?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[私|わたし]がクラスの[代表|だいひょう]として[出|で]ます。",
+      "english": "I'll attend as the class representative."
+    },
+    {
+      "speaker": "A",
+      "ruby": "たいへんですね。[代表|だいひょう]としての[責任|せきにん]も[大|おお]きいでしょう。",
+      "english": "That's a lot. The responsibility as representative must be big too."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ。[学生|がくせい]としてはまだ[慣|な]れていませんが、がんばります。",
+      "english": "Yeah. As a student I'm still not used to it, but I'll do my best."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[留学生|りゅうがくせい]（　）[日本|にほん]に[来|き]た。 (as · in the role of)",
+      "options": [
+        "にとって",
+        "として",
+        "について"
+      ],
+      "answer_idx": 1,
+      "why": "Coming in a role or status takes として. にとって marks a standpoint of evaluation, and について marks a topic."
+    },
+    {
+      "prompt": "[教師|きょうし]（　）[責任|せきにん]を[感|かん]じている。 (responsibility as a teacher · noun modifier)",
+      "options": [
+        "としての",
+        "として",
+        "にとっての"
+      ],
+      "answer_idx": 0,
+      "why": "Before a noun head, use としての. Bare として cannot modify 責任, and にとっての marks standpoint, not role."
+    },
+    {
+      "prompt": "[趣味|しゅみ]（　）[絵|え]を[描|えが]いている。 (as a hobby)",
+      "options": [
+        "について",
+        "にとって",
+        "として"
+      ],
+      "answer_idx": 2,
+      "why": "Doing something in a capacity (hobby / job) uses として."
+    },
+    {
+      "prompt": "[日本人|にほんじん]（　）[背|せ]が[高|たか]い。 (for someone in that category)",
+      "options": [
+        "について",
+        "としては",
+        "にとって"
+      ],
+      "answer_idx": 1,
+      "why": "Judging within a category uses としては. について is topic, and bare にとって wants a fuller evaluation frame."
+    },
+    {
+      "prompt": "[代表|だいひょう]（　）[会議|かいぎ]に[出|で]る。 (as a representative)",
+      "options": [
+        "として",
+        "によって",
+        "によると"
+      ],
+      "answer_idx": 0,
+      "why": "Attending in a role takes として. によって is means / agent / \"depends on,\" and によると is \"according to.\""
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "desu-da"
+    ],
+    "next": [
+      "ni-yotte"
+    ]
+  },
+  "lesson_version": 1
+}
