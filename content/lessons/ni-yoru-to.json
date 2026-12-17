@@ -36,7 +36,7 @@
     ],
     "note": "Put a **source noun** (news, forecast, person, book) before によると / によれば, then report the content with a hearsay ending. A plain assertion after によると often feels unfinished. Keep **によって** for \"depending on / by / due to.\""
   },
-  "explanation": "**〜によると / 〜によれば** cites a **source** for reported information ([日本語|にほんご][文型|ぶんけい][辞典|じてん] によると; DBJG; Tobira L4–5 / Quartet I): [天気|てんき][予報|よほう]によると、[明日|あした]は[雨|あめ]だそうだ; ニュースによれば、[来月|らいげつ]から[運賃|うんちん]が[上|あ]がるらしい; [先生|せんせい]によると、[試験|しけん]は[来週|らいしゅう]だということだ.\n\nFormation: **source noun + によると / によれば**, then the reported content. Both によると and によれば are acceptable. The clause usually closes with **そうだ**, **らしい**, **ということだ**, or **とのことだ**. Ending with a bare fact-like assertion (×[天気|てんき][予報|よほう]によると、[明日|あした]は[雨|あめ]です with no hearsay feel) often sounds incomplete — you are quoting a source, so mark it as reported.\n\nThe hard mix-up is **によって**. [国|くに]によって[習慣|しゅうかん]が[違|ちが]う means \"customs differ depending on the country,\" not \"according to the country.\" On によると cards, によって is the wrong pattern.",
+  "explanation": "**〜によると / 〜によれば** cites a **source** for reported information ([日本語|にほんご][文型|ぶんけい][辞典|じてん] によると; DBJG; Tobira L4–5 / Quartet I): [天気|てんき][予報|よほう]によると、[明日|あした]は[雨|あめ]だそうだ; ニュースによれば、[来月|らいげつ]から[運賃|うんちん]が[上|あ]がるらしい; [先生|せんせい]によると、[試験|しけん]は[来週|らいしゅう]だということだ.\n\nFormation: **source noun + によると / によれば**, then the reported content. Both によると and によれば are acceptable. The clause usually closes with **そうだ**, **らしい**, **ということだ**, or **とのことだ**. Ending with a bare fact-like assertion ([天気|てんき][予報|よほう]によると、[明日|あした]は[雨|あめ]です with no hearsay feel) often sounds unfinished — you are quoting a source, so mark it as reported.\n\nThe hard mix-up is **によって**. [国|くに]によって[習慣|しゅうかん]が[違|ちが]う means \"customs differ depending on the country,\" not \"according to the country.\" Do not use によると when you mean \"depending on / by means of.\"",
   "senses": [
     {
       "label": "によると + hearsay",
@@ -48,7 +48,7 @@
       "label": "によれば (same meaning)",
       "body": "によれば is a full alternate of によると with the same \"according to\" job.",
       "example_ruby": "ニュースによれば、[運賃|うんちん]が[上|あ]がるらしい。",
-      "example_en": "According to the news, fares will go up."
+      "example_en": "According to the news, fares (運賃) will go up."
     },
     {
       "label": "Person / document as source",
@@ -76,9 +76,9 @@
       "why": "The form is によると — do not stack an extra に."
     },
     {
-      "wrong_ruby": "[新聞|しんぶん]によるとて、[事故|じこ]があったそうだ。",
-      "right_ruby": "[新聞|しんぶん]によると、[事故|じこ]があったそうだ。",
-      "why": "Use によると, not ×によるとて."
+      "wrong_ruby": "[天気|てんき][予報|よほう]によると、[明日|あした]は[雨|あめ]です。",
+      "right_ruby": "[天気|てんき][予報|よほう]によると、[明日|あした]は[雨|あめ]だそうだ。",
+      "why": "After によると, add a hearsay / reported ending (そうだ / らしい / ということだ). A bare assertion often sounds unfinished."
     },
     {
       "wrong_ruby": "[友達|ともだち]のによると、その[店|みせ]はおいしいらしい。",
@@ -86,9 +86,9 @@
       "why": "Do not insert の before によると. The source noun connects directly."
     },
     {
-      "wrong_ruby": "[先生|せんせい]によればば、[試験|しけん]は[来週|らいしゅう]だそうだ。",
-      "right_ruby": "[先生|せんせい]によれば、[試験|しけん]は[来週|らいしゅう]だそうだ。",
-      "why": "The form is によれば, not ×によればば."
+      "wrong_ruby": "[天気|てんき][予報|よほう]によって、[明日|あした]は[雨|あめ]だそうだ。",
+      "right_ruby": "[天気|てんき][予報|よほう]によると、[明日|あした]は[雨|あめ]だそうだ。",
+      "why": "Citing a source uses によると, not によって (depends on / by means of)."
     }
   ],
   "contrasts": [
@@ -106,9 +106,9 @@
       "label": "によると + そうだ (hearsay)",
       "summary": "によると cites the source; そうだ marks the content as hearsay. They often travel together.",
       "ex_a_ruby": "ニュースによると、[運賃|うんちん]が[上|あ]がるそうだ。",
-      "ex_a_en": "According to the news, fares will go up (I hear).",
+      "ex_a_en": "According to the news, fares (運賃) will go up (I hear).",
       "ex_b_ruby": "[運賃|うんちん]が[上|あ]がるそうだ。",
-      "ex_b_en": "I hear fares will go up. (hearsay without naming the source)"
+      "ex_b_en": "I hear fares (運賃) will go up. (hearsay without naming the source)"
     },
     {
       "other_slug": null,
@@ -122,11 +122,11 @@
     {
       "other_slug": null,
       "label": "によると vs によれば",
-      "summary": "Both mean \"according to.\" Treat them as full alternates in this lesson.",
+      "summary": "Both mean \"according to.\" によれば is a natural alternate of によると.",
       "ex_a_ruby": "[先生|せんせい]によると、[休講|きゅうこう]だそうだ。",
-      "ex_a_en": "According to the teacher, class is canceled.",
+      "ex_a_en": "According to the teacher, class is canceled (休講).",
       "ex_b_ruby": "[先生|せんせい]によれば、[休講|きゅうこう]だそうだ。",
-      "ex_b_en": "According to the teacher, class is canceled. (によれば)"
+      "ex_b_en": "According to the teacher, class is canceled (休講). (によれば)"
     },
     {
       "other_slug": null,
@@ -146,7 +146,7 @@
     },
     {
       "ruby": "ニュースによれば、[運賃|うんちん]が[上|あ]がるらしい。",
-      "english": "According to the news, fares will go up.",
+      "english": "According to the news, fares (運賃) will go up.",
       "note": "によれば + らしい"
     },
     {
@@ -166,7 +166,7 @@
     },
     {
       "ruby": "[案内|あんない]によると、[会場|かいじょう]は[駅|えき]の[近|ちか]くらしい。",
-      "english": "According to the information, the venue seems to be near the station.",
+      "english": "According to the information, the venue (会場) seems to be near the station.",
       "note": "案内 = information / guide"
     },
     {
@@ -188,7 +188,7 @@
     },
     {
       "speaker": "B",
-      "ruby": "[天気|てんき][予報|よほう]によると、[雨|あめ]だそうだよ。",
+      "ruby": "[天気|てんき][予報|よほう]によると、[雨|あめ]だそうです。",
       "english": "According to the forecast, it's supposed to rain."
     },
     {
@@ -198,8 +198,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "うん。[傘|かさ]を[持|も]って[行|い]ったほうがいいよ。",
-      "english": "Yeah. You'd better take an umbrella."
+      "ruby": "ええ。[傘|かさ]を[持|も]って[行|い]ったほうがいいですよ。",
+      "english": "Yes. You'd better take an umbrella."
     }
   ],
   "checks": [
@@ -214,7 +214,7 @@
       "why": "Citing a source for hearsay uses によると. によって is \"depending on / by,\" and として is \"as.\""
     },
     {
-      "prompt": "ニュース（　）、[運賃|うんちん]が[上|あ]がるらしい。 (according to · alternate form)",
+      "prompt": "ニュース（　）、[運賃|うんちん]が[上|あ]がるらしい。 (according to · alternate form · 運賃 = fare)",
       "options": [
         "によれば",
         "によって",
@@ -237,11 +237,11 @@
       "prompt": "[先生|せんせい]によると、[試験|しけん]は[来週|らいしゅう]だ（　）。 (hearsay / reported ending)",
       "options": [
         "そうだ",
-        "たい",
-        "ながら"
+        "ようだ",
+        "だろう"
       ],
       "answer_idx": 0,
-      "why": "A によると sentence normally closes with hearsay such as そうだ. たい and ながら do not mark reported information here."
+      "why": "A によると sentence normally closes with hearsay such as そうだ. ようだ and だろう do not mark reported information from a named source here."
     },
     {
       "prompt": "[新聞|しんぶん]（　）、[事故|じこ]があったということだ。 (according to the newspaper)",
