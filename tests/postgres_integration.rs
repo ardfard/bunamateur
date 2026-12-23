@@ -2334,6 +2334,127 @@ async fn test_wanikani_stale_run_writes_cannot_overwrite_newer_run() {
     );
 }
 
+/// Reproduces the connect/resync interleaving where a failed start must not clear a newer
+/// replacing run's `sync_started_at` (which would make that run's guarded progress/final save
+/// match 0 rows). Also checks that a failed start with no newer owner still records `'failed'`.
+#[tokio::test]
+async fn test_wanikani_start_failed_cannot_poison_newer_run_stamp() {
+    use bunamateur::db::{
+        begin_wanikani_sync_run, mark_wanikani_sync_run_progress, mark_wanikani_sync_start_failed,
+    };
+
+    let _db_guard = DB_TEST_LOCK.lock().await;
+    let pool = reset_and_connect_test_db().await;
+    run_migrations(&pool).await.unwrap();
+
+    let user_id = insert_plain_user(&pool, "wk_start_fail_guard", true).await;
+    sqlx::query("INSERT INTO wk_profile (user_id, api_token) VALUES ($1, 'enc:v1:test-token')")
+        .bind(user_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    // Run A starts; its pre-begin snapshot would be this stamp (or NULL before A).
+    let run_a = begin_wanikani_sync_run(&pool, user_id, "Run A starting")
+        .await
+        .unwrap()
+        .expect("connected user gets a run stamp");
+    let prior_started_at = Some(run_a);
+
+    // Request B replaces and stamps T_B before A's begin fails.
+    tokio::time::sleep(Duration::from_millis(2)).await;
+    let run_b = begin_wanikani_sync_run(&pool, user_id, "Run B starting")
+        .await
+        .unwrap()
+        .expect("connected user gets a run stamp");
+    assert_ne!(run_a, run_b);
+    let after_b_start = load_wk_sync_row(&pool, user_id).await;
+    assert_eq!(after_b_start.sync_started_at, Some(run_b));
+
+    // A's late start-failure (guarded on the pre-B stamp) must not clear B's ownership.
+    assert!(
+        !mark_wanikani_sync_start_failed(
+            &pool,
+            user_id,
+            prior_started_at,
+            "Failed to start WaniKani sync",
+            Some("Background WaniKani sync could not be started"),
+        )
+        .await
+        .unwrap(),
+        "start-failed with pre-B stamp must be a no-op once B owns the row"
+    );
+    assert_eq!(
+        load_wk_sync_row(&pool, user_id).await,
+        after_b_start,
+        "guarded start-failed write must leave B's row (including sync_started_at) unchanged"
+    );
+
+    // B can still report guarded progress with its stamp intact.
+    assert!(
+        mark_wanikani_sync_run_progress(&pool, user_id, run_b, "running", 3, 30, "B page 3", None)
+            .await
+            .unwrap()
+    );
+    let b_progress = load_wk_sync_row(&pool, user_id).await;
+    assert_eq!(b_progress.sync_message, "B page 3");
+    assert_eq!(b_progress.sync_started_at, Some(run_b));
+
+    // And B's terminal write still lands.
+    assert!(
+        mark_wanikani_sync_run_progress(&pool, user_id, run_b, "completed", 3, 30, "B done", None)
+            .await
+            .unwrap()
+    );
+    let b_done = load_wk_sync_row(&pool, user_id).await;
+    assert_eq!(b_done.sync_status, "completed");
+    assert_eq!(b_done.sync_message, "B done");
+    assert_eq!(b_done.sync_started_at, None);
+
+    // With no newer owner, start-failed against the current (cleared) stamp does record failure.
+    assert!(
+        mark_wanikani_sync_start_failed(
+            &pool,
+            user_id,
+            None,
+            "Failed to start WaniKani sync",
+            Some("Background WaniKani sync could not be started"),
+        )
+        .await
+        .unwrap(),
+        "start-failed with matching NULL stamp must apply when no newer run owns the row"
+    );
+    let failed = load_wk_sync_row(&pool, user_id).await;
+    assert_eq!(failed.sync_status, "failed");
+    assert_eq!(failed.sync_message, "Failed to start WaniKani sync");
+    assert_eq!(
+        failed.sync_error.as_deref(),
+        Some("Background WaniKani sync could not be started")
+    );
+    assert_eq!(failed.sync_started_at, None);
+
+    // Failed start while the row is still `'running'` with a matching stamp must clear it so the
+    // UI does not hang after a spawn error with no replacing owner.
+    let lone = begin_wanikani_sync_run(&pool, user_id, "Lone run starting")
+        .await
+        .unwrap()
+        .expect("connected user gets a run stamp");
+    assert!(
+        mark_wanikani_sync_start_failed(
+            &pool,
+            user_id,
+            Some(lone),
+            "Failed to start WaniKani sync",
+            Some("Background WaniKani sync could not be started"),
+        )
+        .await
+        .unwrap()
+    );
+    let lone_failed = load_wk_sync_row(&pool, user_id).await;
+    assert_eq!(lone_failed.sync_status, "failed");
+    assert_eq!(lone_failed.sync_started_at, None);
+}
+
 /// Concurrent Google callbacks for the same `sub` (e.g. a double-submitted redirect) that race to
 /// link an existing local account must all succeed and resolve to the same single user: the
 /// losers wait on the user row lock, then see the winner's link and refresh it instead of failing

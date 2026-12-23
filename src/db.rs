@@ -1469,8 +1469,9 @@ async fn is_wk_sync_active(
 }
 
 /// Unguarded sync status write, for request-path failure handlers that do not own a background
-/// run (e.g. credential save or job spawn failed). Background runs must use
+/// run (e.g. credential save failed). Background runs must use
 /// [`mark_wanikani_sync_run_progress`] so a cancelled run cannot overwrite a newer run's row.
+/// Spawn-start failures that may race a newer run must use [`mark_wanikani_sync_start_failed`].
 pub async fn mark_wanikani_sync_progress(
     pool: &PgPool,
     user_id: i64,
@@ -1483,6 +1484,49 @@ pub async fn mark_wanikani_sync_progress(
     write_wanikani_sync_progress(pool, user_id, None, status, pages, items, message, error)
         .await
         .map(|_| ())
+}
+
+/// Records `'failed'` for a sync that never obtained its own run stamp, but only while
+/// `sync_started_at` is still `expected_started_at` (the value observed before the failed
+/// start attempt). If a newer run has already stamped the row, this is a no-op so that run
+/// keeps its stamp and can finish saving results.
+pub async fn mark_wanikani_sync_start_failed(
+    pool: &PgPool,
+    user_id: i64,
+    expected_started_at: Option<DateTime<Utc>>,
+    message: &str,
+    error: Option<&str>,
+) -> Result<bool> {
+    let res = sqlx::query(
+        "UPDATE wk_profile
+         SET sync_status = 'failed',
+             sync_progress_pages = 0,
+             sync_progress_items = 0,
+             sync_message = $2,
+             sync_error = $3,
+             sync_started_at = NULL
+         WHERE user_id = $1 AND api_token IS NOT NULL
+           AND sync_started_at IS NOT DISTINCT FROM $4",
+    )
+    .bind(user_id)
+    .bind(message)
+    .bind(error)
+    .bind(expected_started_at)
+    .execute(pool)
+    .await?;
+    Ok(res.rows_affected() > 0)
+}
+
+async fn current_wanikani_sync_started_at(
+    pool: &PgPool,
+    user_id: i64,
+) -> Result<Option<DateTime<Utc>>> {
+    let stamp: Option<Option<DateTime<Utc>>> =
+        sqlx::query_scalar("SELECT sync_started_at FROM wk_profile WHERE user_id = $1")
+            .bind(user_id)
+            .fetch_optional(pool)
+            .await?;
+    Ok(stamp.flatten())
 }
 
 /// Generation-guarded sync status write for a background run. The write only lands while
@@ -1632,7 +1676,10 @@ async fn spawn_wanikani_sync_job_inner(
     force_full: bool,
     replace_existing: bool,
 ) -> Result<bool> {
-    let (gen_id, cancelled) = {
+    // Snapshot `sync_started_at` while holding the in-flight lock after taking the slot. Reading
+    // it only after releasing the lock can observe a newer replacing run's stamp; a later
+    // start-failed write guarded on that value would clear the newer run's ownership.
+    let (gen_id, cancelled, prior_started_at) = {
         let mut inflight = state.wk_sync_inflight.lock().await;
         if replace_existing {
             if let Some((_, prev_cancelled)) = inflight.remove(&user_id) {
@@ -1644,7 +1691,8 @@ async fn spawn_wanikani_sync_job_inner(
         let gen_id = state.wk_sync_gen.fetch_add(1, Ordering::SeqCst) + 1;
         let cancelled = Arc::new(AtomicBool::new(false));
         inflight.insert(user_id, (gen_id, cancelled.clone()));
-        (gen_id, cancelled)
+        let prior_started_at = current_wanikani_sync_started_at(&state.pool, user_id).await;
+        (gen_id, cancelled, prior_started_at)
     };
 
     let release_slot = |state: &AppState, user_id: i64, gen_id: u64| {
@@ -1657,10 +1705,43 @@ async fn spawn_wanikani_sync_job_inner(
         }
     };
 
+    // Record start failure only while this gen still owns the slot, and only while the row's
+    // stamp still matches the pre-start snapshot. A replacing run that already took over must
+    // keep its stamp; if the prior-stamp read failed, skip the mark rather than writing unguarded.
+    let mark_start_failed_if_owner = |state: AppState, user_id: i64, gen_id: u64| {
+        let prior_started_at = prior_started_at;
+        async move {
+            let still_owns = {
+                let mut inflight = state.wk_sync_inflight.lock().await;
+                if matches!(inflight.get(&user_id), Some((active_gen, _)) if *active_gen == gen_id)
+                {
+                    inflight.remove(&user_id);
+                    true
+                } else {
+                    false
+                }
+            };
+            if !still_owns {
+                return;
+            }
+            let Ok(expected_started_at) = prior_started_at else {
+                return;
+            };
+            let _ = mark_wanikani_sync_start_failed(
+                &state.pool,
+                user_id,
+                expected_started_at,
+                "Failed to start WaniKani sync",
+                Some("Background WaniKani sync could not be started"),
+            )
+            .await;
+        }
+    };
+
     let token_opt = match get_wanikani_credentials(&state.pool, &state.cipher, user_id).await {
         Ok(v) => v,
         Err(e) => {
-            release_slot(&state, user_id, gen_id).await;
+            mark_start_failed_if_owner(state.clone(), user_id, gen_id).await;
             return Err(e);
         }
     };
@@ -1690,7 +1771,7 @@ async fn spawn_wanikani_sync_job_inner(
             return Ok(false);
         }
         Err(e) => {
-            release_slot(&state, user_id, gen_id).await;
+            mark_start_failed_if_owner(state.clone(), user_id, gen_id).await;
             return Err(e);
         }
     };

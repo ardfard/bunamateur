@@ -1336,16 +1336,8 @@ async fn connect_wanikani(
     };
 
     if let Err(e) = spawn_wanikani_sync_job_replacing(state.clone(), auth.user_id(), true).await {
-        let _ = mark_wanikani_sync_progress(
-            &state.pool,
-            auth.user_id(),
-            "failed",
-            0,
-            0,
-            "Failed to start WaniKani sync",
-            Some("Background WaniKani sync could not be started"),
-        )
-        .await;
+        // Spawn already records a stamp-guarded start failure when appropriate; do not clear a
+        // newer concurrent run's sync_started_at with an unguarded write here.
         return internal_err("connect_wanikani.spawn_sync", e);
     }
 
@@ -1380,16 +1372,8 @@ async fn resync_wanikani(
     // `spawn_wanikani_sync_job` checks in-memory `wk_sync_inflight`, so if no active worker
     // owns this user (even if a stale DB row says 'running'), it cleanly starts a new sync.
     if let Err(e) = spawn_wanikani_sync_job(state.clone(), auth.user_id(), force_full).await {
-        let _ = mark_wanikani_sync_progress(
-            &state.pool,
-            auth.user_id(),
-            "failed",
-            0,
-            0,
-            "Failed to start WaniKani sync",
-            Some("Background WaniKani sync could not be started"),
-        )
-        .await;
+        // Spawn already records a stamp-guarded start failure when appropriate; do not clear a
+        // newer concurrent run's sync_started_at with an unguarded write here.
         return internal_err("resync_wanikani.spawn_sync", e);
     }
 
