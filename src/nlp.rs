@@ -35919,5 +35919,22 @@ mod tests {
                 }
             }
         }
+        // 5027121438: hosts ending in closing brackets
+        for text in [
+            "「天声人語」によると雨だ。",
+            "留学生（20歳）として来た。",
+            "「先生」として働く。",
+            "『ノルウェイの森』は「村上」によって書かれた。",
+        ] {
+            for v in variants(text) {
+                if v.contains("によると") {
+                    hit("ni-yoru-to", &v);
+                } else if v.contains("として") {
+                    hit("to-shite", &v);
+                } else {
+                    hit("ni-yotte", &v);
+                }
+            }
+        }
     }
 }
