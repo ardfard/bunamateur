@@ -35957,5 +35957,12 @@ mod tests {
                 gate_miss("〈to-shite〉", &v);
             }
         }
+        // 5027121453: によるところ → 〈ni-yotte〉, not 〈ni-yoru-to〉
+        for v in variants("成功は努力によるところが大きい。") {
+            hit("ni-yotte", &v);
+            gate_hit("〈ni-yotte〉", &v);
+            miss("ni-yoru-to", &v);
+            gate_miss("〈ni-yoru-to〉", &v);
+        }
     }
 }
