@@ -36126,5 +36126,14 @@ mod tests {
             }
         }
 
+        // Minor: おうち stop-by; と比べてみれば main-verb
+        for v in variants("おうちによって帰った。") {
+            miss("ni-yotte", &v);
+            gate_miss("〈ni-yotte〉", &v);
+        }
+        for v in variants("去年と比べてみれば分かる。") {
+            miss("ni-kurabete", &v);
+            gate_miss("〈ni-kurabete〉", &v);
+        }
     }
 }
