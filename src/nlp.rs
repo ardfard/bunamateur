@@ -35890,5 +35890,16 @@ mod tests {
                 miss("to-shite", &v);
             }
         }
+        // 5027121425: according-to across 、来月 / 来週
+        for text in [
+            "会社によると、来月から値段が上がるそうだ。",
+            "学校によると、来週は休みだそうです。",
+        ] {
+            for v in variants(text) {
+                hit("ni-yoru-to", &v);
+                gate_hit("〈ni-yoru-to〉", &v);
+                miss("ni-yotte", &v);
+            }
+        }
     }
 }
