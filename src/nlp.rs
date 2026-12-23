@@ -35947,5 +35947,15 @@ mod tests {
                 gate_hit("〈ni-kurabete〉", &v);
             }
         }
+        // 5027121447: 〜としている progressive ≠ role として
+        for text in [
+            "助けを必要としている人がいる。",
+            "この法律は安全を目的としている。",
+        ] {
+            for v in variants(text) {
+                miss("to-shite", &v);
+                gate_miss("〈to-shite〉", &v);
+            }
+        }
     }
 }
