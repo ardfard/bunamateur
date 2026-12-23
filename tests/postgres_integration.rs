@@ -132,7 +132,7 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
             .fetch_one(&pool)
             .await
             .unwrap();
-    assert_eq!(placed_count, 193);
+    assert_eq!(placed_count, 195);
     let unplaced_count: i64 =
         sqlx::query_scalar("SELECT COUNT(*) FROM grammar_points WHERE unit_id IS NULL")
             .fetch_one(&pool)

@@ -2761,10 +2761,10 @@
             "ba-conditional",
             "hodo"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 187
         },
         {
@@ -2776,10 +2776,10 @@
             "ippou-da",
             "you-ni-naru"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 188
         }
       ]
@@ -3263,7 +3263,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 199,
+    "seed_slug_count": 201,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3273,6 +3273,7 @@
       "aru-iru",
       "ato-de",
       "ba-conditional",
+      "ba-hodo",
       "ba-ii",
       "ba-yokatta",
       "baai-wa",
@@ -3282,6 +3283,7 @@
       "causative",
       "causative-passive",
       "contrast-certainty",
+      "contrast-change",
       "contrast-conditionals",
       "contrast-evidential",
       "contrast-giving",
