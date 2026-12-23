@@ -36007,5 +36007,14 @@ mod tests {
         for v in variants("二つを比べてください。") {
             miss("ni-kurabete", &v);
         }
-    }
+        // 5027121466: に + より良い ≠ formal によって
+        for text in [
+            "健康により良い食事をする。",
+            "環境によりよい製品を選ぶ。",
+        ] {
+            for v in variants(text) {
+                miss("ni-yotte", &v);
+                gate_miss("〈ni-yotte〉", &v);
+            }
+        }    }
 }
