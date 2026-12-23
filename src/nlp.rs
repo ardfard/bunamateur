@@ -908,6 +908,18 @@ pub fn match_pattern_against_analysis(
         return match_tokoro_e(tokens, plain_text);
     }
 
+    // Unit 21 part 2: change / degree readers (after part 1, before Unit 17 part 2).
+    // contrast-change has match_patterns: &[] — no reader.
+    if NI_TSURETE_PATTERNS.contains(&cleaned) {
+        return match_ni_tsurete(tokens, plain_text);
+    }
+    if IPPOU_DA_PATTERNS.contains(&cleaned) {
+        return match_ippou_da(tokens, plain_text);
+    }
+    if BA_HODO_PATTERNS.contains(&cleaned) {
+        return match_ba_hodo(tokens, plain_text);
+    }
+
     // Unit 17 part 2: host-anchored readers.
     if MADE_NI_PATTERNS.contains(&cleaned) {
         return match_made_ni(tokens, plain_text);
@@ -2835,6 +2847,15 @@ const TSUIDE_NI_PATTERNS: &[&str] = &["〈tsuide-ni〉"];
 
 /// Seed `match_patterns` for Unit 21 part 1 〜ところに / 〜ところへ / 〜ところを (just as…).
 const TOKORO_E_PATTERNS: &[&str] = &["〈tokoro-e〉"];
+
+/// Seed `match_patterns` for Unit 21 part 2 〜につれて / 〜につれ (as X changes, Y changes).
+const NI_TSURETE_PATTERNS: &[&str] = &["〈ni-tsurete〉"];
+
+/// Seed `match_patterns` for Unit 21 part 2 〜一方だ (one-way continuing trend).
+const IPPOU_DA_PATTERNS: &[&str] = &["〈ippou-da〉"];
+
+/// Seed `match_patterns` for Unit 21 part 2 〜ば〜ほど (the more…, the more…).
+const BA_HODO_PATTERNS: &[&str] = &["〈ba-hodo〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -12950,6 +12971,470 @@ fn match_tokoro_e(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
             && unit21_tokoro_e_interrupt_cue(particle, after)
         {
             return Some("〈tokoro-e〉".into());
+        }
+    }
+    None
+}
+
+// =============================================================================
+// Unit 21 part 2 host-anchored readers
+//
+// Shared rules:
+// - Hosts must *touch* the phrase: unit20_host_end_before_phrase skips closing
+//   brackets only, never whitespace ("変化 につれて" / "Vにつれて" with a gap miss).
+// - Lone Latin placeholders (N / V / A / Adj…) are not hosts.
+// - 「…」/『…』 mentions of the bare phrase never tag.
+// - Forms before 、 still tag.
+// - Dictionary-form hosts (につれて / 一方だ) reject past / て-form / polite
+//   ます hosts. Do **not** classify 分かった / 向かった / 増した as i-adj かった
+//   or polite ました: those pasts already fail the dict-form ending check.
+//   Token-based dict detection (unit21_verb_dict_host) is preferred.
+//
+// 〈ni-tsurete〉 (につれて / につれ):
+// - TAG V辞書形 + につれて / につれ.
+// - TAG change nouns (and Nの変化-style compounds) from
+//   UNIT21_NI_TSURETE_CHANGE_NOUNS, plus 時間 / 時代 / 季節 as Nにつれて.
+// - REJECT quoted / meta, hostless English, Latin placeholders, ×食べたにつれて,
+//   ×上がりますにつれて, bare つれ without に, and に連れる conjugations.
+//
+// 〈ippou-da〉 (一方だ / です / だった / でした, kana いっぽう…):
+// - TAG only after a verb dictionary form (する-noun + する included).
+// - REJECT 一方で / 一方では / その一方 / 一方通行 / 片方 / noun 一方 /
+//   counter 一方, past hosts ×増えた一方だ, quoted / meta.
+// - The copula after 一方 (だ vs で) separates the trend pattern from look-alikes.
+//
+// 〈ba-hodo〉 (ば〜ほど):
+// - TAG only when the ば-form (or なら / であれば) and the repeated dictionary
+//   form match, then ほど: 読めば読むほど / 練習すればするほど /
+//   高ければ高いほど / 静かなら静かなほど / 静かであれば静かなほど.
+// - REJECT ばいい / ばよかった / bare なければ / ほど alone / どれほど /
+//   なるほど / さほど, and formation errors ×高ければ高くほど /
+//   ×読むば読むほど / ×読めば読んだほど / a missing repeated word.
+// - Compare both halves with chars, never byte indexes into multibyte text.
+// =============================================================================
+
+/// Change / time nouns that may host につれて without a verb.
+const UNIT21_NI_TSURETE_CHANGE_NOUNS: &[&str] = &[
+    "変化",
+    "へんか",
+    "発展",
+    "はってん",
+    "成長",
+    "せいちょう",
+    "増加",
+    "ぞうか",
+    "減少",
+    "げんしょう",
+    "高齢化",
+    "こうれいか",
+    "進歩",
+    "しんぽ",
+    "悪化",
+    "あっか",
+    "回復",
+    "かいふく",
+    "普及",
+    "ふきゅう",
+    "拡大",
+    "かくだい",
+    "縮小",
+    "しゅくしょう",
+    "向上",
+    "こうじょう",
+    "低下",
+    "ていか",
+    "上昇",
+    "じょうしょう",
+    "下落",
+    "げらく",
+    "進行",
+    "しんこう",
+    "経過",
+    "けいか",
+    "発達",
+    "はったつ",
+    "衰退",
+    "すいたい",
+    "近代化",
+    "きんだいか",
+    "都市化",
+    "としか",
+    "国際化",
+    "こくさいか",
+    "温暖化",
+    "おんだんか",
+    "少子化",
+    "しょうしか",
+    "時間",
+    "じかん",
+    "時代",
+    "じだい",
+    "季節",
+    "きせつ",
+];
+
+fn unit21_rfind_substr(s: &str, pat: &str) -> Option<usize> {
+    let pat_chars: Vec<char> = pat.chars().collect();
+    if pat_chars.is_empty() {
+        return None;
+    }
+    let chars: Vec<(usize, char)> = s.char_indices().collect();
+    if chars.len() < pat_chars.len() {
+        return None;
+    }
+    for start in (0..=chars.len() - pat_chars.len()).rev() {
+        if chars[start..start + pat_chars.len()]
+            .iter()
+            .map(|&(_, c)| c)
+            .eq(pat_chars.iter().copied())
+        {
+            return Some(chars[start].0);
+        }
+    }
+    None
+}
+
+fn unit21_listed_change_noun(word: &str) -> bool {
+    UNIT21_NI_TSURETE_CHANGE_NOUNS.contains(&word)
+}
+
+/// Noun host immediately before につれて / につれ: a listed change noun, or
+/// Nの + listed noun (時代の変化 / 技術の進歩). Unknown nouns miss.
+fn unit21_ni_tsurete_noun_host(stem: &str) -> bool {
+    let stem = unit19_host_stem_word_start(stem);
+    if stem.is_empty() || unit21_placeholder_host(stem) {
+        return false;
+    }
+    if UNIT21_NI_TSURETE_CHANGE_NOUNS
+        .iter()
+        .any(|n| unit20_whole_host_word(stem, n))
+    {
+        return true;
+    }
+    let Some(no_byte) = unit21_rfind_substr(stem, "の") else {
+        return false;
+    };
+    let after_no = &stem[no_byte + 'の'.len_utf8()..];
+    if !unit21_listed_change_noun(after_no) {
+        return false;
+    }
+    let before_no = &stem[..no_byte];
+    before_no.chars().next_back().is_some_and(unit20_host_char)
+        && !unit21_placeholder_host(before_no)
+}
+
+fn unit21_ni_tsurete_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> bool {
+    let raw = &plain_text[..at];
+    let Some((host_end, _)) = unit20_host_end_before_phrase(raw) else {
+        return false;
+    };
+    let before = &plain_text[..host_end];
+    if unit21_placeholder_host(before) {
+        return false;
+    }
+    if unit21_ni_tsurete_noun_host(before) {
+        return true;
+    }
+    // Verb hosts must touch に with a hiragana dict ending.
+    if host_end != at {
+        return false;
+    }
+    if !before.chars().next_back().is_some_and(is_hiragana) {
+        return false;
+    }
+    // ます ends in す (a dict-form kana). Reject polite / て-form / past before
+    // trusting the dict-host helper. Past 分かった already fails the dict ending.
+    if [
+        "ます",
+        "ません",
+        "ました",
+        "ませんでした",
+        "です",
+        "でした",
+        "て",
+        "で",
+    ]
+    .iter()
+    .any(|t| before.ends_with(t))
+    {
+        return false;
+    }
+    if before.ends_with('た') || before.ends_with('だ') {
+        return false;
+    }
+    unit21_verb_dict_host(tokens, plain_text, at)
+}
+
+/// Host-anchored 〜につれて / 〜につれ. See the Unit 21 part 2 decision banner.
+fn match_ni_tsurete(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (stem_len, after, short) = if let Some(a) = rest.strip_prefix("につれて") {
+            ("につれて".len(), a, false)
+        } else if let Some(a) = rest.strip_prefix("につれ") {
+            ("につれ".len(), a, true)
+        } else {
+            continue;
+        };
+        // に連れる conjugations (につれる / につれた / につれて行く as "take along").
+        // につれて is matched as the longer grammar form above; leftover につれ+る/た/て
+        // is the verb, not the written につれ variant.
+        if short
+            && after
+                .chars()
+                .next()
+                .is_some_and(|c| matches!(c, 'る' | 'た' | 'て' | 'れ'))
+        {
+            continue;
+        }
+        if unit20_topic_quoted(plain_text, i, stem_len, after) {
+            continue;
+        }
+        if unit21_ni_tsurete_host_ok(tokens, plain_text, i) {
+            return Some("〈ni-tsurete〉".into());
+        }
+    }
+    None
+}
+
+/// Copula tails of 一方だ, longest first. で / では are look-alikes, not tails.
+const UNIT21_IPPOU_TAILS: &[&str] = &[
+    "一方でした",
+    "一方だった",
+    "一方です",
+    "一方だ",
+    "いっぽうでした",
+    "いっぽうだった",
+    "いっぽうです",
+    "いっぽうだ",
+];
+
+fn unit21_ippou_da_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> bool {
+    let raw = &plain_text[..at];
+    let Some((host_end, _)) = unit20_host_end_before_phrase(raw) else {
+        return false;
+    };
+    if host_end != at {
+        return false;
+    }
+    let before = &plain_text[..at];
+    if unit21_placeholder_host(before) {
+        return false;
+    }
+    if unit21_demonstrative_host(before) {
+        return false;
+    }
+    if !before.chars().next_back().is_some_and(is_hiragana) {
+        return false;
+    }
+    if [
+        "ます",
+        "ません",
+        "ました",
+        "ませんでした",
+        "です",
+        "でした",
+        "て",
+        "で",
+    ]
+    .iter()
+    .any(|t| before.ends_with(t))
+    {
+        return false;
+    }
+    if before.ends_with('た') || before.ends_with('だ') {
+        return false;
+    }
+    unit21_verb_dict_host(tokens, plain_text, at)
+}
+
+/// Host-anchored 〜一方だ (one-way trend). 一方で / その一方 never match a だ-tail.
+fn match_ippou_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let Some(tail) = UNIT21_IPPOU_TAILS
+            .iter()
+            .copied()
+            .find(|t| rest.starts_with(t))
+        else {
+            continue;
+        };
+        let after = &rest[tail.len()..];
+        if unit20_topic_quoted(plain_text, i, tail.len(), after) {
+            continue;
+        }
+        if unit21_ippou_da_host_ok(tokens, plain_text, i) {
+            return Some("〈ippou-da〉".into());
+        }
+    }
+    None
+}
+
+/// Trailing kanji/kana run of `s` (the repeated half sitting before ほど).
+fn unit21_trailing_jp_word(s: &str) -> &str {
+    let chars: Vec<(usize, char)> = s.char_indices().collect();
+    let mut i = chars.len();
+    while i > 0 {
+        let c = chars[i - 1].1;
+        if is_kanji(c) || is_kana(c) {
+            i -= 1;
+        } else {
+            break;
+        }
+    }
+    let start = if i == chars.len() {
+        s.len()
+    } else if i == 0 {
+        0
+    } else {
+        chars[i].0
+    };
+    &s[start..]
+}
+
+fn unit21_godan_or_ichidan_ba(dict: &str) -> Option<String> {
+    if dict == "する" {
+        return Some("すれば".into());
+    }
+    if dict == "くる" {
+        return Some("くれば".into());
+    }
+    if dict == "来る" {
+        return Some("来れば".into());
+    }
+    let last = dict.chars().next_back()?;
+    let stem: String = dict
+        .chars()
+        .take(dict.chars().count().saturating_sub(1))
+        .collect();
+    if stem.is_empty() {
+        return None;
+    }
+    let ba = match last {
+        'う' => "えば",
+        'く' => "けば",
+        'ぐ' => "げば",
+        'す' => "せば",
+        'つ' => "てば",
+        'ぬ' => "ねば",
+        'ぶ' => "べば",
+        'む' => "めば",
+        'る' => "れば",
+        _ => return None,
+    };
+    Some(format!("{stem}{ba}"))
+}
+
+fn unit21_iadj_ba(adj: &str) -> Option<String> {
+    if adj == "いい" {
+        return Some("よければ".into());
+    }
+    if adj == "良い" {
+        return Some("良ければ".into());
+    }
+    if adj == "よい" {
+        return Some("よければ".into());
+    }
+    let stem = adj.strip_suffix('い')?;
+    if stem.is_empty() {
+        return None;
+    }
+    // かっこいい / カッコいい keep the よ- stem.
+    if adj.ends_with("いい") && adj.chars().count() > 2 {
+        let stem_yo: String = adj
+            .chars()
+            .take(adj.chars().count().saturating_sub(2))
+            .collect();
+        return Some(format!("{stem_yo}よければ"));
+    }
+    Some(format!("{stem}ければ"))
+}
+
+fn unit21_second_half_is_verb_dict(second: &str) -> bool {
+    matches!(
+        second.chars().next_back(),
+        Some('う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'る')
+    ) && second.chars().count() >= 2
+        && second.chars().all(|c| is_kanji(c) || is_kana(c))
+}
+
+fn unit21_ba_hodo_halves_match(first_clause: &str, second: &str) -> bool {
+    if second.is_empty() || unit21_placeholder_host(second) {
+        return false;
+    }
+    // な-adj: 静かなほど with 静かなら / 静かであれば / 静かならば.
+    if let Some(stem) = second.strip_suffix('な') {
+        if stem.is_empty() || unit21_placeholder_host(stem) {
+            return false;
+        }
+        if !stem.chars().all(|c| is_kanji(c) || is_kana(c)) {
+            return false;
+        }
+        return first_clause.ends_with(&format!("{stem}なら"))
+            || first_clause.ends_with(&format!("{stem}ならば"))
+            || first_clause.ends_with(&format!("{stem}であれば"));
+    }
+    // い-adj: 高いほど / 高ければ.
+    if second.ends_with('い')
+        && !is_na_adjective_dict(second)
+        && !is_non_i_adj_word(second)
+        && second.chars().all(|c| is_kanji(c) || is_kana(c))
+        && let Some(ba) = unit21_iadj_ba(second)
+    {
+        return first_clause.ends_with(&ba);
+    }
+    // Verb: 読むほど / 読めば. Same surface on both halves (kana/kanji consistent).
+    if unit21_second_half_is_verb_dict(second)
+        && let Some(ba) = unit21_godan_or_ichidan_ba(second)
+    {
+        return first_clause.ends_with(&ba);
+    }
+    false
+}
+
+/// True when `before` (text before ほど) is a repeated ば〜 / なら〜 half.
+fn unit21_ba_hodo_before_ok(before: &str) -> bool {
+    if before.is_empty() {
+        return false;
+    }
+    // なら path (no ば): 静かなら静かなほど.
+    if let Some(nara_byte) = unit21_rfind_substr(before, "なら") {
+        let second = &before[nara_byte + "なら".len()..];
+        if second == unit21_trailing_jp_word(second)
+            && second.ends_with('な')
+            && unit21_ba_hodo_halves_match(&before[..nara_byte + "なら".len()], second)
+        {
+            return true;
+        }
+    }
+    let Some(ba_byte) = before
+        .char_indices()
+        .rev()
+        .find(|&(_, c)| c == 'ば')
+        .map(|(i, _)| i)
+    else {
+        return false;
+    };
+    let second = &before[ba_byte + 'ば'.len_utf8()..];
+    if second != unit21_trailing_jp_word(second) {
+        return false;
+    }
+    unit21_ba_hodo_halves_match(&before[..ba_byte + 'ば'.len_utf8()], second)
+}
+
+/// Host-anchored 〜ば〜ほど. Finds ほど, then checks the repeated halves.
+fn match_ba_hodo(_tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let Some(after) = rest.strip_prefix("ほど") else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, "ほど".len(), after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if unit21_ba_hodo_before_ok(before) {
+            return Some("〈ba-hodo〉".into());
         }
     }
     None
@@ -37468,6 +37953,223 @@ mod tests {
             ("ta-totan", "〈ta-totan〉"),
             ("tsuide-ni", "〈tsuide-ni〉"),
             ("tokoro-e", "〈tokoro-e〉"),
+        ] {
+            for g in crate::seed_data_extra::all_seed_grammar() {
+                if g.slug != slug {
+                    continue;
+                }
+                for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                    for answer in std::iter::once(s.answer).chain(s.alt_answers.iter().copied()) {
+                        let text = format!(
+                            "{}{}{}",
+                            strip_ruby_text(s.jp_before),
+                            answer,
+                            strip_ruby_text(s.jp_after)
+                        );
+                        for v in variants(&text) {
+                            gate_hit(pat, &v);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unit21_part2_reader_matchers_and_traps() {
+        let wk = WkSubjectLookup::default();
+        let tokens_of = |text: &str| {
+            analyze_japanese_text(text, &wk)
+                .tokens
+                .iter()
+                .map(|t| (t.surface.clone(), t.pos.clone(), t.lemma.clone()))
+                .collect::<Vec<_>>()
+        };
+        let gate = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            match_pattern_against_analysis(pat, text, &analysis)
+        };
+        let gate_hit = |pat: &str, text: &str| {
+            assert!(
+                gate(pat, text).is_some(),
+                "expected `{pat}` to match `{text}` (tokens: {:?})",
+                tokens_of(text)
+            );
+        };
+        let gate_miss = |pat: &str, text: &str| {
+            let got = gate(pat, text);
+            assert!(
+                got.is_none(),
+                "expected `{pat}` NOT to match `{text}`, got {got:?} (tokens: {:?})",
+                tokens_of(text)
+            );
+        };
+        let variants =
+            |s: &str| -> [String; 3] { [s.to_string(), format!("🌸{s}"), format!("😀{s}")] };
+        let all_hit = |pat: &str, texts: &[&str]| {
+            for text in texts {
+                for v in variants(text) {
+                    gate_hit(pat, &v);
+                }
+            }
+        };
+        let all_miss = |pat: &str, texts: &[&str]| {
+            for text in texts {
+                for v in variants(text) {
+                    gate_miss(pat, &v);
+                }
+            }
+        };
+
+        assert_eq!(NI_TSURETE_PATTERNS, &["〈ni-tsurete〉"]);
+        assert_eq!(IPPOU_DA_PATTERNS, &["〈ippou-da〉"]);
+        assert_eq!(BA_HODO_PATTERNS, &["〈ba-hodo〉"]);
+
+        // --- ni-tsurete hits ---
+        all_hit(
+            "〈ni-tsurete〉",
+            &[
+                "年を取るにつれて、物忘れが増えてきた。",
+                "年を取るにつれて物忘れが増える。",
+                "年を取るにつれ、体が弱くなる。",
+                "山を登るにつれて、気温が下がっていきます。",
+                "時代の変化につれて、言葉の使い方も変わる。",
+                "季節の変化につれて服を替える。",
+                "産業の発展につれて、町が変わった。",
+                "技術の進歩につれ、生活はますます便利になっている。",
+                "人口の増加につれて、店も増えた。",
+                "変化につれて言葉も変わる。",
+                "成長につれて興味が広がる。",
+                "高齢化につれて医療費が増える。",
+                "時代につれて価値観が変わる。",
+                "季節につれて景色が変わる。",
+                "時間がたつにつれて慣れてきた。",
+                "日本語が分かるようになるにつれて、読書が楽しくなった。",
+                "試験の日が近づくにつれて、緊張してきました。",
+                "としをとるにつれて、ものわすれがふえてきた。",
+                "「時代の変化」につれて言葉も変わる。",
+            ],
+        );
+        // --- ni-tsurete misses ---
+        all_miss(
+            "〈ni-tsurete〉",
+            &[
+                "につれて vs にしたがって",
+                "「につれて」という言葉。",
+                "『につれ』と書いた。",
+                "Use につれて after a verb.",
+                "Nにつれて",
+                "Vにつれて",
+                "につれて。",
+                "食べたにつれて、お腹がすいた。",
+                "上がりますにつれて便利になる。",
+                "増えますにつれて店が増える。",
+                "取ったにつれて忘れた。",
+                "変化のにつれて変わる。",
+                "本につれて増える。",
+                "犬につれて歩く。",
+                "変化 につれて変わる。",
+                "つれが増えた。",
+                "子供を連れて行く。",
+                "学校に連れて行く。",
+            ],
+        );
+
+        // --- ippou-da hits (plain / polite / past; 〜くなる / する) ---
+        all_hit(
+            "〈ippou-da〉",
+            &[
+                "物価は上がる一方だ。",
+                "物価は上がる一方です。",
+                "物価は上がる一方だった。",
+                "物価は上がる一方でした。",
+                "悪くなる一方だった。",
+                "人口は毎年減る一方です。",
+                "仕事は忙しくなる一方だ。",
+                "観光客は増える一方です。",
+                "状況は悪化する一方だ。",
+                "寒くなる一方だ。",
+                "便利になる一方だ。",
+                "ぶっかはあがるいっぽうだ。",
+                "あがるいっぽうです。",
+            ],
+        );
+        // --- ippou-da misses: 一方で / 通行 / その一方 / past host / meta ---
+        all_miss(
+            "〈ippou-da〉",
+            &[
+                "増えた一方だ。",
+                "上がった一方だった。",
+                "上がります一方だ。",
+                "増えて一方だ。",
+                "一方で休みが取れない。",
+                "仕事が増える一方で、休みが取れない。",
+                "一方では便利だ。",
+                "一方通行の道だ。",
+                "その一方、物価は下がった。",
+                "その一方だ。",
+                "片方の靴がない。",
+                "一方の意見もある。",
+                "「一方だ」という言葉。",
+                "一方だ vs 一方で",
+                "V一方だ",
+                "一方だ。",
+            ],
+        );
+
+        // --- ba-hodo hits ---
+        all_hit(
+            "〈ba-hodo〉",
+            &[
+                "読めば読むほどおもしろい。",
+                "この本は読めば読むほど、おもしろくなる。",
+                "練習すればするほど上手になる。",
+                "話せば話すほど楽しくなる。",
+                "高ければ高いほどいい。",
+                "安ければ安いほどよく売れる。",
+                "静かなら静かなほど勉強しやすい。",
+                "静かであれば静かなほどいい。",
+                "静かであればあるほどいい。",
+                "よければよいほどいい。",
+                "よければいいほど嬉しい。",
+                "なればなるほど難しい。",
+                "よめばよむほどおもしろい。",
+                "たかければたかいほどいい。",
+                "しずかならしずかなほどいい。",
+            ],
+        );
+        // --- ba-hodo misses ---
+        all_miss(
+            "〈ba-hodo〉",
+            &[
+                "早ければいい。",
+                "聞けばいい。",
+                "どうすればいいですか。",
+                "連絡すればよかった。",
+                "読めばよかった。",
+                "行かなければ困る。",
+                "なければ困る。",
+                "なるほど、そうですか。",
+                "どれほど難しいか分からない。",
+                "さほど難しくない。",
+                "死ぬほど疲れた。",
+                "ほどほどにする。",
+                "高ければ高くほどいい。",
+                "読むば読むほどおもしろい。",
+                "読めば読んだほどおもしろい。",
+                "読めばほどおもしろい。",
+                "静かなら静かほどいい。",
+                "「ほど」という言葉。",
+                "ば〜ほど",
+                "VばVほど",
+            ],
+        );
+
+        // --- Seed sentences tag their own gate (answers and alts) ---
+        for (slug, pat) in [
+            ("ni-tsurete", "〈ni-tsurete〉"),
+            ("ippou-da", "〈ippou-da〉"),
+            ("ba-hodo", "〈ba-hodo〉"),
         ] {
             for g in crate::seed_data_extra::all_seed_grammar() {
                 if g.slug != slug {
