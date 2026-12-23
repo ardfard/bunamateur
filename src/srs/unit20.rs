@@ -2085,8 +2085,78 @@ mod tests {
     }
 
     #[test]
+    fn unit20_ardin_reverse_synonym_near_misses() {
+        // 5027121476: としては on plain として → A[synonym] naming として.
+        for prefix in ["", "🌸", "😀"] {
+            let input = format!("{prefix}としては");
+            match grade_answer(
+                &input,
+                "として",
+                &[],
+                "as (role / status) • representative",
+                "to-shite",
+                "意見を述べました。",
+                "代表",
+            ) {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(category, "synonym", "{input}");
+                    assert!(hint.contains("として"), "{hint}");
+                    assert!(
+                        hint.contains("→ として") && !hint.contains("→ としては"),
+                        "hint must name card target として, got {hint}"
+                    );
+                }
+                other => panic!("expected AlmostRight[synonym] for {input}, got {other:?}"),
+            }
+        }
 
+        // によっては on plain によって → A[synonym] naming によって.
+        for prefix in ["", "🌸", "😀"] {
+            let input = format!("{prefix}によっては");
+            match grade_answer(
+                &input,
+                "によって",
+                &[],
+                "by / depending on • countries differ",
+                "ni-yotte",
+                "違います。",
+                "国",
+            ) {
+                GradeOutcome::AlmostRight { category, hint } => {
+                    assert_eq!(category, "synonym", "{input}");
+                    assert!(hint.contains("によって"), "{hint}");
+                    assert!(
+                        hint.contains("→ によって") && !hint.contains("→ によっては"),
+                        "hint must name card target によって, got {hint}"
+                    );
+                }
+                other => panic!("expected AlmostRight[synonym] for {input}, got {other:?}"),
+            }
+        }
 
+        // としての cards unchanged: としても / として / としては stay Incorrect.
+        for typed in ["としても", "として", "としては"] {
+            for prefix in ["", "🌸", "😀"] {
+                let input = format!("{prefix}{typed}");
+                let o = grade_answer(
+                    &input,
+                    "としての",
+                    &[],
+                    "as (role / status) • before a noun",
+                    "to-shite",
+                    "常識です。",
+                    "社会人",
+                );
+                assert_eq!(
+                    o,
+                    GradeOutcome::Incorrect,
+                    "{input} on としての must stay Incorrect, got {o:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn unit20_part2_grammatical_swaps_synonym_or_correct() {
         // P2-6: としても on として → A[synonym], not Incorrect / concessive.
         for prefix in ["", "🌸", "😀"] {

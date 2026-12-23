@@ -36016,5 +36016,6 @@ mod tests {
                 miss("ni-yotte", &v);
                 gate_miss("〈ni-yotte〉", &v);
             }
-        }    }
+        }
+    }
 }
