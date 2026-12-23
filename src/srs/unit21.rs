@@ -320,16 +320,24 @@ fn e_to_u(c: char) -> Option<char> {
     })
 }
 
+/// `jp_after` starts a second clause with 、 / ， / ,, so につれて can fit.
+fn after_starts_with_comma(jp_after: &str) -> bool {
+    let t = crate::nlp::strip_ruby_text(jp_after);
+    let t = t.trim_start();
+    t.starts_with('、') || t.starts_with('，') || t.starts_with(',')
+}
+
 /// `jp_after` still continues the discourse, so a clause-linker can fit.
 ///
 /// Continuations: 、 / ， / , or a period (。 / ． / .) followed by more text
 /// (…一方で。[休]む時間もない。). A bare sentence-final period is not a continuation.
+/// につれて uses only the comma check: a following sentence does not complete it.
 fn after_continues_clause(jp_after: &str) -> bool {
-    let t = crate::nlp::strip_ruby_text(jp_after);
-    let t = t.trim_start();
-    if t.starts_with('、') || t.starts_with('，') || t.starts_with(',') {
+    if after_starts_with_comma(jp_after) {
         return true;
     }
+    let t = crate::nlp::strip_ruby_text(jp_after);
+    let t = t.trim_start();
     for end in ['。', '．', '.'] {
         if let Some(rest) = t.strip_prefix(end)
             && !rest.trim_start().is_empty()
@@ -610,7 +618,7 @@ fn tsurete_host_ok(before: &str) -> bool {
 }
 
 fn tsurete_grammatical(before: &str, jp_after: &str) -> bool {
-    if !tsurete_host_ok(before) || !after_continues_clause(jp_after) {
+    if !tsurete_host_ok(before) || !after_starts_with_comma(jp_after) {
         return false;
     }
     let after = plain_jp_context(jp_after);
@@ -1870,6 +1878,13 @@ mod tests {
                 grade_on("ippou-da", rise, &input),
                 GradeOutcome::Incorrect,
                 "{input} with sentence-final 一方だ card"
+            );
+            let busy = card("ippou-da", "一方だ", "仕事");
+            let input = format!("{prefix}につれて");
+            assert_eq!(
+                grade_on("ippou-da", busy, &input),
+                GradeOutcome::Incorrect,
+                "{input} on 一方だ card whose 。 is followed by another sentence"
             );
             let input = format!("{prefix}一方で");
             assert_eq!(
