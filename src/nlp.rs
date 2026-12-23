@@ -11132,12 +11132,16 @@ fn unit20_topic_host_before(tokens: &[AnalyzedToken], plain_text: &str, ni_byte:
         } else if matches!(
             prev.pos.as_str(),
             "noun" | "pronoun" | "number" | "suffix" | "na-adj"
-        ) {
-            return true;
-        } else if prev.surface == "の" || prev.surface == "こと" {
+        ) || prev.surface == "の"
+            || prev.surface == "こと"
+        {
             return true;
         } else if prev.pos == "other" {
-            return prev.surface.chars().next_back().is_some_and(unit20_host_char);
+            return prev
+                .surface
+                .chars()
+                .next_back()
+                .is_some_and(unit20_host_char);
         } else if matches!(
             prev.pos.as_str(),
             "verb" | "i-adj" | "auxiliary" | "particle" | "conjunction"
@@ -11409,7 +11413,11 @@ fn unit20_to_shite_noun_host(tokens: &[AnalyzedToken], plain_text: &str, to_byte
         return true;
     }
     // Latin / full-width alphanumeric hosts (CEOとして, NHK…).
-    if before.chars().next_back().is_some_and(unit20_alnum_host_char) {
+    if before
+        .chars()
+        .next_back()
+        .is_some_and(unit20_alnum_host_char)
+    {
         return true;
     }
     if let Some((tok_idx, _)) = token_index_at_byte(tokens, host_end) {
@@ -11833,10 +11841,7 @@ fn match_ni_yotte(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
             && !unit20_yotte_passive_after(after)
         {
             let place = unit20_yotte_place_host(before);
-            if unit20_yotte_sake_host(before)
-                || place
-                || unit20_yotte_clear_stopby_motion(after)
-            {
+            if unit20_yotte_sake_host(before) || place || unit20_yotte_clear_stopby_motion(after) {
                 continue;
             }
         }
@@ -36008,10 +36013,8 @@ mod tests {
             miss("ni-kurabete", &v);
         }
         // 5027121466: に + より良い ≠ formal によって
-        for text in [
-            "健康により良い食事をする。",
-            "環境によりよい製品を選ぶ。",
-        ] {
+        for text in ["健康により良い食事をする。", "環境によりよい製品を選ぶ。"]
+        {
             for v in variants(text) {
                 miss("ni-yotte", &v);
                 gate_miss("〈ni-yotte〉", &v);
