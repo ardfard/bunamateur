@@ -12133,8 +12133,9 @@ fn match_ni_kurabete(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Strin
 // - TAG N+の / Vdict / Vた + ついでに.
 // - TAG sentence-initial or post-、 adverb ついでに (lesson sense: "while you're
 //   at it" — ついでに、牛乳も買ってきて / じゃあ、ついでにこれもお願い).
-// - REJECT mid-clause adverb after a particle (私もついでに), そのついでに
-//   (demonstrative, no host), ×行くのついでに, ×行ってついでに.
+// - REJECT bare ついでに、 with no clause, "by the way" ついでに言えば /
+//   ついでに言うと, mid-clause adverb after a particle (私もついでに),
+//   そのついでに (demonstrative, no host), ×行くのついでに, ×行ってついでに.
 // - Look-alikes: 注いで / 継いで te-forms followed by にっこり / にこにこ
 //   (お茶をついでにっこり笑った) are rejected; 〜についで (次いで "next after") never
 //   precedes に, so に + ついでに never tags. ×ついでで is a grading error only.
@@ -12221,11 +12222,16 @@ fn unit21_verb_past_host(tokens: &[AnalyzedToken], plain_text: &str, at: usize) 
     } else {
         return false;
     };
-    if !unit21_ends_with_word_char(stem) || unit21_polite_or_copula_end(before) {
+    if !unit21_ends_with_word_char(stem) {
         return false;
     }
+    // Token-based Vた first: 分かった / 向かった / 増した end in かった / ました
+    // but are real verb pasts, not i-adj かった or polite ました.
     if is_unit16_verb_past_before(tokens, plain_text, at, false) {
         return true;
+    }
+    if unit21_polite_or_copula_end(before) {
+        return false;
     }
     // Shattered kana past (椅子からたった / 駅についた / 部屋にはいった): 音便 っ / ん / い
     // or a kanji stem right before た is a verb past; the phrase after it is the cue.
@@ -12335,6 +12341,11 @@ const UNIT21_UCHI_PERIOD_NOUNS: &[&str] = &[
     "朝",
     "あさ",
     "昼",
+    "お昼",
+    "昼間",
+    "昼休み",
+    "一生",
+    "人生",
     "夜",
     "よる",
     "夕方",
@@ -12385,7 +12396,12 @@ fn unit21_uchi_ni_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at: usize)
     if before.ends_with('お') || unit21_demonstrative_host(before) {
         return false;
     }
-    if unit21_polite_or_copula_end(before) {
+    // Polite ます / です (past かった / ました / だった end in た and are rejected below).
+    // Do not treat verb pasts like 分かった / 増した as i-adj or polite here.
+    if ["ます", "ません", "です", "でした"]
+        .iter()
+        .any(|t| before.ends_with(t))
+    {
         return false;
     }
     if before.ends_with('の') {
@@ -12498,12 +12514,29 @@ fn unit21_tsuide_adverb_context(before: &str) -> bool {
         || before.ends_with('\n')
 }
 
-/// Adverb ついでに must introduce a Japanese clause, not meta ("ついでに vs ながら").
+/// Adverb ついでに must introduce a Japanese clause, not meta ("ついでに vs ながら"),
+/// a bare comma, or the "by the way" uses 言えば / 言うと.
 fn unit21_tsuide_adverb_after_ok(after: &str) -> bool {
-    let after = after.trim_start();
-    after.chars().next().is_some_and(|c| {
-        is_kana(c) || is_kanji(c) || matches!(c, '、' | '，' | '「' | '『' | '（' | '(')
-    })
+    let mut after = after.trim_start();
+    if let Some(rest) = after
+        .strip_prefix('、')
+        .or_else(|| after.strip_prefix('，'))
+    {
+        after = rest.trim_start();
+    }
+    if after.is_empty() {
+        return false;
+    }
+    if ["言えば", "言うと", "いえば", "いうと"]
+        .iter()
+        .any(|m| after.starts_with(m))
+    {
+        return false;
+    }
+    after
+        .chars()
+        .next()
+        .is_some_and(|c| is_kana(c) || is_kanji(c) || matches!(c, '「' | '『' | '（' | '('))
 }
 
 fn unit21_tsuide_ni_host_ok(
@@ -12519,14 +12552,18 @@ fn unit21_tsuide_ni_host_ok(
     if !before.chars().next_back().is_some_and(is_hiragana) {
         return false;
     }
-    if unit21_demonstrative_host(before) || unit21_polite_or_copula_end(before) {
+    if unit21_demonstrative_host(before) {
         return false;
     }
     if before.ends_with('の') {
         return unit21_no_noun_stem(tokens, plain_text, at - 'の'.len_utf8()).is_some();
     }
+    // Vた before the polite/i-adj string check: 向かった / 増した are verb pasts.
     if before.ends_with('た') || before.ends_with('だ') {
         return unit21_verb_past_host(tokens, plain_text, at);
+    }
+    if unit21_polite_or_copula_end(before) {
+        return false;
     }
     if before.ends_with('て') || before.ends_with('で') {
         return false;
@@ -36929,6 +36966,11 @@ mod tests {
                 "子供のうちに外国語を学ぶ。",
                 "学生のうちに、いろいろな国を旅行したい。",
                 "「夏休み」のうちに宿題を終えたい。",
+                "お昼のうちに済ませる。",
+                "昼間のうちに帰ろう。",
+                "昼休みのうちに食べておく。",
+                "一生のうちに一度は行きたい。",
+                "人生のうちに、何度も会えるわけではない。",
             ],
         );
         // Kanji 内に (Correct-equivalent of うちに)
@@ -37010,6 +37052,8 @@ mod tests {
                 "静かのうちに勉強する。",
                 "駅に行ったうちに雨が降った。",
                 "寒かったうちに帰った。",
+                "分かったうちにメモする。",
+                "増したうちに準備する。",
                 "元気だうちに旅行したい。",
                 "行きますうちに分かる。",
             ],
@@ -37048,6 +37092,11 @@ mod tests {
                 "駅についたとたん、電車が出た。",
                 "部屋にはいったとたん、猫が逃げた。",
                 "部屋にはいったとたんに、猫が逃げた。",
+                // Verb pasts that happen to end in かった / ました
+                "答えが分かったとたん、笑った。",
+                "鍵が見つかったとたん、安心した。",
+                "助かったとたん、泣き出した。",
+                "売上が増したとたん、忙しくなった。",
             ],
         );
         // --- ta-totan misses: 途端 not after Vた, wrong host forms, quoted / meta ---
@@ -37061,6 +37110,7 @@ mod tests {
                 "立つとたん、倒れた。",
                 "立ってとたん、倒れた。",
                 "寒かったとたん、雪が降った。",
+                "高かったとたん、売れた。",
                 "学生だとたん、忙しくなった。",
                 "きれいだとたん、人気が出た。",
                 "静かだったとたん、音がした。",
@@ -37091,6 +37141,11 @@ mod tests {
                 // Sentence-initial / post-、 adverb ("while you're at it")
                 "ついでに、牛乳も買ってきて。",
                 "じゃあ、ついでにこれもお願い。",
+                // Verb pasts that happen to end in かった / ました
+                "駅に向かったついでに買い物した。",
+                "鍵が見つかったついでに、部屋も片付けた。",
+                "助かったついでに、お礼を言った。",
+                "売上が増したついでに、人員も増やした。",
             ],
         );
         // --- tsuide-ni misses: mid-clause adverb, demonstrative, look-alikes, wrong host, meta ---
@@ -37104,11 +37159,16 @@ mod tests {
                 "行くのついでに買った。",
                 "行ってついでに買った。",
                 "行きますついでに買う。",
+                "食べましたついでに買う。",
+                "高かったついでに買った。",
                 "「ついでに」という言葉。",
                 "ATM のついでに",
                 "Nのついでに",
                 "Vるついでに",
                 "ついでに vs ながら",
+                "ついでに、",
+                "ついでに言えば、それは正しい。",
+                "ついでに言うと、雨も降った。",
             ],
         );
 
@@ -37128,6 +37188,12 @@ mod tests {
             // Good-timing idiom: いい + ところへ/に + arrival
             "ちょうどいいところへ来たね。",
             "いいところに来たね。",
+            // Verb pasts that happen to end in かった / ました
+            "駅に向かったところに電話が来た。",
+            "答えが分かったところに、先生が来た。",
+            "鍵が見つかったところに、母が帰ってきた。",
+            "助かったところに、医者が来た。",
+            "売上が増したところに、社長が来た。",
         ];
         all_hit("〈tokoro-e〉", &tokoro_e_hits);
         // Never double-tag with tokoro-da
@@ -37155,6 +37221,8 @@ mod tests {
                 "高いところに置いた。",
                 "駅を出たところに銀行がある。",
                 "駅を出たところに店ができた。",
+                "高かったところに電話が来た。",
+                "行きましたところに電話が来た。",
                 "本を置いたところに、もうない。",
                 "彼が住んでいるところに来た。",
                 "私が働いているところに来てください。",
