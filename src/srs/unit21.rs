@@ -63,8 +63,9 @@
 //!     いっぽう in `normalize_jp`). Past 一方だった / 一方でした likewise. A present
 //!     copula on a past card (or the reverse) is left to the generic tense path.
 //! 11. **一方で on a 一方だ card** is grammatical contrast ("while / on the other
-//!     hand") → **AlmostRight[`synonym`]** naming the card's own 一方だ / 一方だった
-//!     target. It is never listed in `known_incorrect.json` and never hard Incorrect.
+//!     hand") → **AlmostRight[`synonym`]** when `jp_after` continues (、 or 。 plus
+//!     more text). Truly sentence-final 一方で。 on a 一方だ card is hard Incorrect.
+//!     It is never listed in `known_incorrect.json`.
 //! 12. **Grammatical different meaning** among the change family (ようになった where
 //!     only につれて fits, 一方だ on a につれて card when the after-clause does not
 //!     continue with 、, ば〜ほど on a contrast card, …) is **AlmostRight[`synonym`]**
@@ -319,11 +320,24 @@ fn e_to_u(c: char) -> Option<char> {
     })
 }
 
-/// `jp_after` still continues the same sentence (、 / ，), so a clause-linker can fit.
+/// `jp_after` still continues the discourse, so a clause-linker can fit.
+///
+/// Continuations: 、 / ， / , or a period (。 / ． / .) followed by more text
+/// (…一方で。[休]む時間もない。). A bare sentence-final period is not a continuation.
 fn after_continues_clause(jp_after: &str) -> bool {
     let t = crate::nlp::strip_ruby_text(jp_after);
     let t = t.trim_start();
-    t.starts_with('、') || t.starts_with('，') || t.starts_with(',')
+    if t.starts_with('、') || t.starts_with('，') || t.starts_with(',') {
+        return true;
+    }
+    for end in ['。', '．', '.'] {
+        if let Some(rest) = t.strip_prefix(end)
+            && !rest.trim_start().is_empty()
+        {
+            return true;
+        }
+    }
+    false
 }
 
 fn host_looks_like_dict_verb(host: &str) -> bool {
@@ -426,17 +440,27 @@ fn ba_hodo_host_key(s: &str) -> Option<String> {
     if body.is_empty() {
         return None;
     }
-    // い-adj: 高ければ高いほど / よければよいほど. A failed ければ match falls
-    // through so ichidan 続ければ続けるほど is still a verb.
+    // い-adj: 高ければ高いほど / よければよいほど / 頭がよければ頭がいいほど.
+    // A failed ければ match falls through so ichidan 続ければ続けるほど is still a verb.
     if let Some(idx) = body.rfind("ければ") {
         let left = &body[..idx];
         let right = &body[idx + "ければ".len()..];
         if !left.is_empty() && !right.is_empty() {
             let adj = format!("{left}い");
-            let yo_ok = left.ends_with('よ')
-                && (same_jp_word(right, "いい")
-                    || same_jp_word(right, "よい")
-                    || same_jp_word(right, &adj));
+            // いい-compounds: …よければ + …いいほど. かわいい / 可愛い / こわいい
+            // keep ければ, so ×かわよければかわいいほど is rejected.
+            let yo_ok = left.ends_with('よ') && {
+                let base: String = left.chars().take(left.chars().count() - 1).collect();
+                let ii = format!("{base}いい");
+                let yoi = format!("{base}よい");
+                let yoi_kanji = format!("{base}良い");
+                !crate::nlp::unit21_ii_ke_exception(&ii)
+                    && !crate::nlp::unit21_ii_ke_exception(right)
+                    && (same_jp_word(right, &ii)
+                        || same_jp_word(right, &yoi)
+                        || same_jp_word(right, &yoi_kanji)
+                        || same_jp_word(right, &adj))
+            };
             if same_jp_word(right, &adj) || yo_ok {
                 return Some(jp_reading(right));
             }
@@ -1606,6 +1630,12 @@ mod tests {
         let rise = card("ippou-da", "一方だ", "今年");
         let past = card("ippou-da", "一方だった", "去年");
         let polite = card("ippou-da", "一方です", "人口");
+        let busy = card("ippou-da", "一方だ", "仕事");
+        assert!(
+            after_continues_clause(busy.jp_after),
+            "ippou-da#3 continues after 。: {}",
+            busy.jp_after
+        );
         let cases: &[(&crate::seed_data::SeedSentence, &str)] = &[
             (rise, "た一方だ"),
             (rise, "ます一方だ"),
@@ -1637,6 +1667,11 @@ mod tests {
                     "{input} on sentence-final {}",
                     s.answer
                 );
+            }
+            // ippou-da#3: 。 + more text is a continuation, so 一方で is contrast AlmostRight.
+            for near in ["一方で", "いっぽうで"] {
+                let input = format!("{prefix}{near}");
+                assert_synonym_naming(grade_on("ippou-da", busy, &input), &n(busy.answer), &input);
             }
             for bad in ["一方だったら", "一方でしたら", "いっぽうだったら"] {
                 let input = format!("{prefix}{bad}");
@@ -1713,6 +1748,13 @@ mod tests {
                 "高ければたかいほど",
                 "静かならば静かなほど",
                 "練習すれば練習するほど",
+                "かわいければかわいいほど",
+                "かっこよければかっこいいほど",
+                "頭がよければ頭がいいほど",
+                "都合がよければ都合がいいほど",
+                "気持ちよければ気持ちいいほど",
+                "仲よければ仲いいほど",
+                "頭が良ければ頭が良いほど",
             ] {
                 assert!(
                     well_formed_ba_hodo(&n(form)),
@@ -1728,6 +1770,10 @@ mod tests {
                     "{input} must grade Correct against itself"
                 );
             }
+            assert!(
+                !well_formed_ba_hodo(&n("かわよければかわいいほど")),
+                "かわいい keeps ければ, not よければ"
+            );
             let mixed = format!("{prefix}読めばよむほど");
             assert!(
                 matches!(

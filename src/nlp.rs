@@ -13060,8 +13060,8 @@ fn match_tokoro_e(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
 //   伸ばす) still split at the conditional, not at a stem ば.
 // - Compare halves by reading as well as surface so mixed script
 //   (読めばよむほど / 高ければたかいほど) still tags.
-// - かわいい conjugates as かわいければ; only いい-compounds such as かっこいい
-//   take the よければ stem.
+// - Adjectives ending in いい take the よければ stem (かっこいい / 頭がいい /
+//   気持ちいい / …). Exceptions かわいい / 可愛い / こわいい keep 〜ければ.
 // =============================================================================
 
 /// Change / time nouns that may host につれて without a verb.
@@ -13441,14 +13441,16 @@ fn japanese_reading_fold(text: &str) -> String {
     katakana_to_hiragana(&out)
 }
 
-/// い-adjectives whose dictionary form is an いい-compound (not かわいい).
-const UNIT21_II_YO_STEM_ADJS: &[&str] = &[
-    "かっこいい",
-    "カッコいい",
-    "格好いい",
-    "かっこういい",
-    "かっこう良い",
-];
+/// いい-final adjectives that keep 〜ければ (not the よければ compound stem).
+pub(crate) fn unit21_ii_ke_exception(adj: &str) -> bool {
+    matches!(
+        adj,
+        "かわいい" | "可愛い" | "カワイイ" | "こわいい" | "怖いい" | "コワイイ"
+    ) || adj.ends_with("かわいい")
+        || adj.ends_with("可愛い")
+        || adj.ends_with("こわいい")
+        || adj.ends_with("カワイイ")
+}
 
 fn unit21_iadj_ba(adj: &str) -> Option<String> {
     if adj == "いい" {
@@ -13464,8 +13466,9 @@ fn unit21_iadj_ba(adj: &str) -> Option<String> {
     if stem.is_empty() {
         return None;
     }
-    // Only true いい-compounds take よければ. かわいい is かわいければ.
-    if UNIT21_II_YO_STEM_ADJS.contains(&adj) {
+    // Any いい-compound (かっこいい, 頭がいい, 気持ちいい, …) takes よければ.
+    // かわいい / 可愛い / こわいい keep 〜ければ.
+    if adj.ends_with("いい") && !unit21_ii_ke_exception(adj) {
         let stem_yo: String = adj
             .chars()
             .take(adj.chars().count().saturating_sub(2))
@@ -38408,6 +38411,11 @@ mod tests {
                 "静かならしずかなほどいい。",
                 "かわいければかわいいほど人気が出る。",
                 "かっこよければかっこいいほど人気が出る。",
+                "頭がよければ頭がいいほどいい。",
+                "都合がよければ都合がいいほどいい。",
+                "気持ちよければ気持ちいいほどいい。",
+                "仲よければ仲いいほどいい。",
+                "頭が良ければ頭が良いほどいい。",
                 "練習すれば練習するほど上手になる。",
             ],
         );
@@ -38432,6 +38440,7 @@ mod tests {
                 "読めば読んだほどおもしろい。",
                 "読めばほどおもしろい。",
                 "静かなら静かほどいい。",
+                "かわよければかわいいほど人気が出る。",
                 "「ほど」という言葉。",
                 "ば〜ほど",
                 "VばVほど",
