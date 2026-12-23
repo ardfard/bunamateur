@@ -2682,10 +2682,10 @@
           "prerequisites": [
             "plain-past"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 181
         },
         {
@@ -2695,10 +2695,10 @@
           "prerequisites": [
             "noun-modifier"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 182
         },
         {
@@ -2708,10 +2708,10 @@
           "prerequisites": [
             "tokoro-da"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 183
         },
         {
@@ -3263,7 +3263,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 196,
+    "seed_slug_count": 199,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3402,6 +3402,7 @@
       "suki-jouzu",
       "ta-bakari",
       "ta-koto-ga-aru",
+      "ta-totan",
       "tai",
       "tame-ni",
       "tame-ni-cause",
@@ -3436,6 +3437,8 @@
       "toka-toka",
       "toki",
       "tokoro-da",
+      "tokoro-e",
+      "tsuide-ni",
       "tsumori",
       "tte",
       "uchi-ni",

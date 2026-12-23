@@ -1,0 +1,252 @@
+{
+  "meaning": "〜ついでに · while you're at it; taking the opportunity of X, also do Y",
+  "gist": "**〜ついでに** means \"**while doing X anyway, also do Y**\" — X is the main thing, Y is an extra you slip in because the chance is there ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ついでに; DIJG ついでに): [駅|えき]へ[行|い]くついでに、[本屋|ほんや]に[寄|よ]った / [散歩|さんぽ]のついでに、パンを[買|か]ってきた. Hosts: **V[辞書形|じしょけい] / Vた + ついでに** and **N + の + ついでに**. On its own, **ついでに** is an adverb: ついでに[牛乳|ぎゅうにゅう]も[買|か]ってきて. The particle is always **に** (×ついでで).",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb (dictionary form)",
+        "V[辞書形|じしょけい] + ついでに",
+        "[駅|えき]へ[行|い]くついでに、[本屋|ほんや]に[寄|よ]る",
+        "Y happens on the way to / in the course of doing X."
+      ],
+      [
+        "Verb (た-form)",
+        "Vた + ついでに",
+        "[京都|きょうと]に[来|き]たついでに、[友達|ともだち]に[会|あ]った",
+        "Having already done X (being there), also do Y."
+      ],
+      [
+        "Action noun",
+        "N + の + ついでに",
+        "[買|か]い[物|もの]のついでに、[郵便局|ゆうびんきょく]に[寄|よ]った",
+        "Nouns for activities: [散歩|さんぽ], [買|か]い[物|もの], [出張|しゅっちょう] (business trip)."
+      ],
+      [
+        "Adverb",
+        "ついでに + VP",
+        "ついでに[牛乳|ぎゅうにゅう]も[買|か]ってきて",
+        "\"While you're at it\" — X is clear from context."
+      ]
+    ],
+    "note": "Verbs connect directly ([行|い]くついでに, [来|き]たついでに) — no の after a verb and no ます-form. Nouns take **の**. The particle after ついで is always **に**. Y can be a statement, a plan, or a request (ついでにこれもお[願|ねが]い)."
+  },
+  "explanation": "**〜ついでに** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ついでに; DIJG ついでに) ranks two actions: X is what you set out to do; Y is something extra you do **because you are doing X anyway**. [駅|えき]へ[行|い]くついでに、[本屋|ほんや]に[寄|よ]った = I went to the station (main errand), and on the way I dropped by ([寄|よ]る = drop by) a bookstore.\n\n**Verb tense.** **V[辞書形|じしょけい] + ついでに** puts Y on the way to or in the course of X: [郵便局|ゆうびんきょく]へ[行|い]くついでに、この[手紙|てがみ]も[出|だ]してくれる？ **Vた + ついでに** puts Y after X is done or while you are already there: [京都|きょうと]に[来|き]たついでに、[古|ふる]い[友達|ともだち]に[会|あ]った.\n\n**Nouns.** Activity nouns take **の**: [散歩|さんぽ]のついでに, [買|か]い[物|もの]のついでに, [出張|しゅっちょう]のついでに (business trip).\n\n**Adverb.** Bare **ついでに** at the start of a clause means \"while you're at it\": コンビニに[行|い]くなら、ついでに[牛乳|ぎゅうにゅう]も[買|か]ってきて.\n\nThe particle is always **に** — ×ついでで is ungrammatical. Unlike **ながら**, ついでに is not about two actions at the same instant; it is about using one errand as a chance for another. Unlike **ために**, Y is not the purpose — X is.",
+  "senses": [
+    {
+      "label": "V辞書形 + ついでに (on the way / in the course of)",
+      "body": "While doing (or heading to do) X, also take care of Y.",
+      "example_ruby": "[駅|えき]へ[行|い]くついでに、[本屋|ほんや]に[寄|よ]った。",
+      "example_en": "On my way to the station, I dropped by a bookstore."
+    },
+    {
+      "label": "Vた + ついでに (since I was there anyway)",
+      "body": "X is done or you are already there, so you also do Y.",
+      "example_ruby": "[京都|きょうと]に[来|き]たついでに、[古|ふる]い[友達|ともだち]に[会|あ]った。",
+      "example_en": "Since I'd come to Kyoto, I also met an old friend."
+    },
+    {
+      "label": "N + のついでに",
+      "body": "An activity noun names the main errand.",
+      "example_ruby": "[散歩|さんぽ]のついでに、パンを[買|か]ってきた。",
+      "example_en": "I bought some bread while I was out on my walk."
+    },
+    {
+      "label": "ついでに (adverb: while you're at it)",
+      "body": "Stands alone when X is clear from context — common in requests.",
+      "example_ruby": "コンビニに[行|い]くなら、ついでに[牛乳|ぎゅうにゅう]も[買|か]ってきて。",
+      "example_en": "If you're going to the convenience store, get some milk too while you're at it."
+    }
+  ],
+  "register_context": "ついでに is everyday, friendly Japanese. It is very common in light requests between family, friends, and coworkers: ついでにこれもお[願|ねが]い (\"while you're at it, this too, please\"). In polite speech, keep ついでに and make the ending polite: [郵便局|ゆうびんきょく]に[行|い]くついでに、この[手紙|てがみ]を[出|だ]していただけませんか.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[買|か]い[物|もの]のついでで、[郵便局|ゆうびんきょく]に[寄|よ]った。",
+      "right_ruby": "[買|か]い[物|もの]のついでに、[郵便局|ゆうびんきょく]に[寄|よ]った。",
+      "why": "The fixed form is ついでに. The particle で does not fit here."
+    },
+    {
+      "wrong_ruby": "[駅|えき]へ[行|い]きますついでに、[本屋|ほんや]に[寄|よ]った。",
+      "right_ruby": "[駅|えき]へ[行|い]くついでに、[本屋|ほんや]に[寄|よ]った。",
+      "why": "ついでに attaches to the plain form (行く / 行った), not the ます-form."
+    },
+    {
+      "wrong_ruby": "[京都|きょうと]に[来|き]てついでに、[友達|ともだち]に[会|あ]った。",
+      "right_ruby": "[京都|きょうと]に[来|き]たついでに、[友達|ともだち]に[会|あ]った。",
+      "why": "Use the た-form (来た) or dictionary form before ついでに, not the て-form."
+    },
+    {
+      "wrong_ruby": "[駅|えき]へ[行|い]くのついでに、[本屋|ほんや]に[寄|よ]った。",
+      "right_ruby": "[駅|えき]へ[行|い]くついでに、[本屋|ほんや]に[寄|よ]った。",
+      "why": "Verbs connect directly to ついでに. の is only for nouns (散歩のついでに)."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "ついでに vs ながら",
+      "summary": "ながら joins two actions done at the same time. ついでに uses one errand as the chance to do a second, separate thing.",
+      "ex_a_ruby": "[音楽|おんがく]を[聞|き]きながら、[歩|ある]いた。",
+      "ex_a_en": "I walked while listening to music. (at the same time)",
+      "ex_b_ruby": "[散歩|さんぽ]のついでに、[郵便局|ゆうびんきょく]に[寄|よ]った。",
+      "ex_b_en": "While I was out walking, I dropped by the post office. (extra errand)"
+    },
+    {
+      "other_slug": null,
+      "label": "ついでに vs ために",
+      "summary": "With ために, Y is the purpose of the trip. With ついでに, X is the main errand and Y is an extra.",
+      "ex_a_ruby": "[本|ほん]を[買|か]うために、[本屋|ほんや]へ[行|い]った。",
+      "ex_a_en": "I went to the bookstore to buy a book. (purpose)",
+      "ex_b_ruby": "[駅|えき]へ[行|い]くついでに、[本屋|ほんや]に[寄|よ]った。",
+      "ex_b_en": "On my way to the station, I dropped by a bookstore. (extra)"
+    },
+    {
+      "other_slug": null,
+      "label": "V辞書形 + ついでに vs Vた + ついでに",
+      "summary": "Dictionary form: Y happens on the way to / during X. た-form: X is done or you are already there, and Y follows.",
+      "ex_a_ruby": "[銀行|ぎんこう]へ[行|い]くついでに、パンを[買|か]った。",
+      "ex_a_en": "On the way to the bank, I bought bread.",
+      "ex_b_ruby": "[銀行|ぎんこう]へ[行|い]ったついでに、[近|ちか]くのカフェに[入|はい]った。",
+      "ex_b_en": "Since I'd gone to the bank, I stopped into a café nearby."
+    },
+    {
+      "other_slug": null,
+      "label": "Clause + ついでに vs adverb ついでに",
+      "summary": "After a verb or noun + の, ついでに names the main errand. Alone, ついでに means \"while you're at it\" and the errand comes from context.",
+      "ex_a_ruby": "コンビニに[行|い]くついでに、[牛乳|ぎゅうにゅう]を[買|か]ってきて。",
+      "ex_a_en": "When you go to the convenience store, pick up milk.",
+      "ex_b_ruby": "あ、ついでにパンもお[願|ねが]い。",
+      "ex_b_en": "Oh, and bread too while you're at it."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[駅|えき]へ[行|い]くついでに、[本屋|ほんや]に[寄|よ]った。",
+      "english": "On my way to the station, I dropped by a bookstore.",
+      "note": "V辞書形 + ついでに · 寄る = drop by"
+    },
+    {
+      "ruby": "[散歩|さんぽ]のついでに、[手紙|てがみ]を[出|だ]した。",
+      "english": "I mailed a letter while I was out on my walk.",
+      "note": "N + のついでに"
+    },
+    {
+      "ruby": "[京都|きょうと]に[来|き]たついでに、[古|ふる]い[友達|ともだち]に[会|あ]った。",
+      "english": "Since I'd come to Kyoto, I also met an old friend.",
+      "note": "Vた + ついでに"
+    },
+    {
+      "ruby": "[買|か]い[物|もの]に[行|い]ったついでに、[郵便局|ゆうびんきょく]に[寄|よ]りました。",
+      "english": "Since I'd gone shopping, I stopped by the post office.",
+      "note": "Vた + ついでに · polite"
+    },
+    {
+      "ruby": "[郵便局|ゆうびんきょく]へ[行|い]くついでに、この[手紙|てがみ]も[出|だ]してくれる？",
+      "english": "Since you're going to the post office, could you mail this letter too?",
+      "note": "request · casual"
+    },
+    {
+      "ruby": "[出張|しゅっちょう]のついでに、[大阪|おおさか]を[観光|かんこう]した。",
+      "english": "While on a business trip, I did some sightseeing in Osaka.",
+      "note": "出張 = business trip"
+    },
+    {
+      "ruby": "[部屋|へや]を[掃除|そうじ]したついでに、[窓|まど]もきれいにした。",
+      "english": "While I was cleaning my room, I cleaned the windows too.",
+      "note": "Vた + ついでに"
+    },
+    {
+      "ruby": "コンビニに[行|い]くなら、ついでに[牛乳|ぎゅうにゅう]も[買|か]ってきて。",
+      "english": "If you're going to the convenience store, get some milk too while you're at it.",
+      "note": "adverb ついでに"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "ちょっとコンビニに[行|い]ってくるね。",
+      "english": "I'm just popping out to the convenience store."
+    },
+    {
+      "speaker": "B",
+      "ruby": "あ、[行|い]くついでに、[牛乳|ぎゅうにゅう]を[買|か]ってきてくれる？",
+      "english": "Oh, since you're going, could you pick up some milk?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "いいよ。ついでに[郵便局|ゆうびんきょく]にも[寄|よ]ってくるね。",
+      "english": "Sure. I'll stop by the post office too while I'm out."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ありがとう。じゃ、ついでにこの[手紙|てがみ]も[出|だ]してきて。",
+      "english": "Thanks. Then while you're at it, mail this letter too."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[駅|えき]へ[行|い]く（　）、[本屋|ほんや]に[寄|よ]った。 (while I was at it · on the way)",
+      "options": [
+        "ついでに",
+        "ついでで",
+        "ために"
+      ],
+      "answer_idx": 0,
+      "why": "Doing an extra errand on the way uses ついでに. ×ついでで is ungrammatical, and ために would make the station trip a purpose."
+    },
+    {
+      "prompt": "[散歩|さんぽ]（　）ついでに、パンを[買|か]ってきた。 (on my walk · noun host)",
+      "options": [
+        "な",
+        "の",
+        "を"
+      ],
+      "answer_idx": 1,
+      "why": "A noun takes の before ついでに: 散歩のついでに."
+    },
+    {
+      "prompt": "[京都|きょうと]に（　）ついでに、[友達|ともだち]に[会|あ]った。 (since I had come to Kyoto · already there)",
+      "options": [
+        "来ます",
+        "来て",
+        "来た"
+      ],
+      "answer_idx": 2,
+      "why": "Being already there after arriving takes the た-form: 来たついでに. ます-form and て-form do not attach to ついでに."
+    },
+    {
+      "prompt": "コンビニに[行|い]くなら、（　）[牛乳|ぎゅうにゅう]も[買|か]ってきて。 (while you're at it · adverb)",
+      "options": [
+        "ついでに",
+        "ながら",
+        "うちに"
+      ],
+      "answer_idx": 0,
+      "why": "Standing alone, ついでに means \"while you're at it.\" ながら and うちに need a verb or adjective in front."
+    },
+    {
+      "prompt": "Fix the error: ×[買|か]い[物|もの]のついでで、[郵便局|ゆうびんきょく]に[寄|よ]った。 (while I was out shopping)",
+      "options": [
+        "買い物ついでで、郵便局に寄った。",
+        "買い物のついでに、郵便局に寄った。",
+        "買い物のついでを、郵便局に寄った。"
+      ],
+      "answer_idx": 1,
+      "why": "The fixed form is N + のついでに. Neither で nor を follows ついで here."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "noun-modifier"
+    ],
+    "next": [
+      "tokoro-e"
+    ]
+  },
+  "lesson_version": 1
+}

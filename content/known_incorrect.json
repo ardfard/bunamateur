@@ -4974,6 +4974,135 @@
           "correct": "と比べて"
         }
       ]
+    },
+    {
+      "label": "Unit 21 part 1: うちに / たとたん / ついでに / ところに formation",
+      "pairs": [
+        {
+          "wrong": "若いの内に",
+          "correct": "若いうちに"
+        },
+        {
+          "wrong": "若いなうちに",
+          "correct": "若いうちに"
+        },
+        {
+          "wrong": "静かの内に",
+          "correct": "静かなうちに"
+        },
+        {
+          "wrong": "静かうちに",
+          "correct": "静かなうちに"
+        },
+        {
+          "wrong": "静かだうちに",
+          "correct": "静かなうちに"
+        },
+        {
+          "wrong": "だうちに",
+          "correct": "うちに"
+        },
+        {
+          "wrong": "のうちに",
+          "correct": "うちに"
+        },
+        {
+          "wrong": "なうちに",
+          "correct": "うちに"
+        },
+        {
+          "wrong": "立つとたん",
+          "correct": "立ったとたん"
+        },
+        {
+          "wrong": "立ってとたん",
+          "correct": "立ったとたん"
+        },
+        {
+          "wrong": "立ちとたん",
+          "correct": "立ったとたん"
+        },
+        {
+          "wrong": "着くとたん",
+          "correct": "着いたとたん"
+        },
+        {
+          "wrong": "着いてとたん",
+          "correct": "着いたとたん"
+        },
+        {
+          "wrong": "入るとたん",
+          "correct": "入ったとたん"
+        },
+        {
+          "wrong": "入ってとたん",
+          "correct": "入ったとたん"
+        },
+        {
+          "wrong": "るとたん",
+          "correct": "たとたん"
+        },
+        {
+          "wrong": "てとたん",
+          "correct": "たとたん"
+        },
+        {
+          "wrong": "とたん",
+          "correct": "たとたん"
+        },
+        {
+          "wrong": "だとたん",
+          "correct": "たとたん"
+        },
+        {
+          "wrong": "たとたんを",
+          "correct": "たとたん"
+        },
+        {
+          "wrong": "たとたんで",
+          "correct": "たとたん"
+        },
+        {
+          "wrong": "たのとたん",
+          "correct": "たとたん"
+        },
+        {
+          "wrong": "ついでで",
+          "correct": "ついでに"
+        },
+        {
+          "wrong": "のついでに",
+          "correct": "ついでに"
+        },
+        {
+          "wrong": "だついでに",
+          "correct": "ついでに"
+        },
+        {
+          "wrong": "ついでの",
+          "correct": "ついでに"
+        },
+        {
+          "wrong": "のところに",
+          "correct": "ところに"
+        },
+        {
+          "wrong": "のところへ",
+          "correct": "ところへ"
+        },
+        {
+          "wrong": "だところに",
+          "correct": "ところに"
+        },
+        {
+          "wrong": "ところにへ",
+          "correct": "ところに"
+        },
+        {
+          "wrong": "ところへに",
+          "correct": "ところへ"
+        }
+      ]
     }
   ]
 }

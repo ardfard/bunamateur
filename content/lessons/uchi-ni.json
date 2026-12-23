@@ -1,0 +1,266 @@
+{
+  "meaning": "〜うちに · while (before things change); while doing, something changes",
+  "gist": "**〜うちに** has **two senses** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] うちに; DBJG うちに; DIJG): (1) **do it while the current state lasts, before it changes** — [熱|あつ]いうちに[食|た]べてください / [暗|くら]くならないうちに[帰|かえ]ろう / [夏休|なつやす]みのうちに、この[本|ほん]を[読|よ]み[終|お]えたい; (2) **while doing something, a change happens on its own** — [音楽|おんがく]を[聞|き]いているうちに、[眠|ねむ]ってしまった. Hosts are non-past: V[辞書形|じしょけい] / Vている / Vない, い-adj, な-adj + **な**, and N + **の** with a time-period noun. ×[若|わか]いのうちに and ×[静|しず]かのうちに are ungrammatical.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb",
+        "V[辞書形|じしょけい] / Vている / Vない + うちに",
+        "[日本|にほん]にいるうちに / [聞|き]いているうちに / [暗|くら]くならないうちに",
+        "Non-past only. Vないうちに = before X happens."
+      ],
+      [
+        "い-adjective",
+        "い-adj + うちに",
+        "[熱|あつ]いうちに[食|た]べる",
+        "Attach directly — no の."
+      ],
+      [
+        "な-adjective",
+        "な-adj + な + うちに",
+        "[元気|げんき]なうちに[旅行|りょこう]する",
+        "Keep な — not ×の, not ×だ."
+      ],
+      [
+        "Time-period noun",
+        "N + の + うちに",
+        "[夏休|なつやす]みのうちに / [今日|きょう]のうちに",
+        "Use with nouns that name a stretch of time ([夏休|なつやす]み, [今日|きょう], [午前中|ごぜんちゅう])."
+      ]
+    ],
+    "note": "うちに is also written [内|うち]に; both are the same word. The host is always **non-past**, even when the main clause is past ([聞|き]いているうちに[眠|ねむ]ってしまった). For a stretch of time, use a period noun + の ([夏休|なつやす]みのうちに). For a stage of life, an adjective or verb host is the safest choice here: [若|わか]いうちに, [日本|にほん]にいるうちに."
+  },
+  "explanation": "**〜うちに** looks at a stretch of time from the inside ([日本語|にほんご][文型|ぶんけい][辞典|じてん] うちに; DBJG うちに; DIJG).\n\n**Sense 1 — before the state changes.** The host names a state that will not last: something is hot, it is still light, you are still young, summer break is still on. The main clause is something you do **while you still can** — often advice, a wish, or a plan: [熱|あつ]いうちに[食|た]べてください (eat it before it gets cold), [若|わか]いうちにいろいろな[国|くに]へ[行|い]きたい, [夏休|なつやす]みのうちに、この[本|ほん]を[読|よ]み[終|お]えたい. With a negative host, **Vないうちに** means \"before X happens\": [雨|あめ]が[降|ふ]らないうちに[帰|かえ]ろう, [忘|わす]れないうちにメモしておこう.\n\n**Sense 2 — a change happens along the way.** With **Vている + うちに**, the main clause reports a change that came about naturally, often without anyone intending it: [音楽|おんがく]を[聞|き]いているうちに、[眠|ねむ]ってしまった; [毎日|まいにち][話|はな]しているうちに、[仲良|なかよ]くなった. Change words like 〜てしまう, 〜くなる, 〜ようになる are common here.\n\nFormation: verbs in [辞書形|じしょけい], ている, or ない form; い-adjectives directly; な-adjectives with **な**; time-period nouns with **の**. A た-form host does not fit (×[聞|き]いたうちに). Compare **[間|あいだ]に**, which just marks a time span neutrally, and **[前|まえ]に**, which just orders two events.",
+  "senses": [
+    {
+      "label": "Before the state changes (while you still can)",
+      "body": "The host is a temporary state. Do the main action before it ends — common with ください, 〜たい, 〜よう.",
+      "example_ruby": "[熱|あつ]いうちに[食|た]べてください。",
+      "example_en": "Please eat it while it's hot (before it cools down)."
+    },
+    {
+      "label": "Vないうちに (before X happens)",
+      "body": "A negative host means \"before the change comes\": [暗|くら]くならないうちに = while it's still light.",
+      "example_ruby": "[暗|くら]くならないうちに、[家|いえ]に[帰|かえ]ろう。",
+      "example_en": "Let's go home before it gets dark."
+    },
+    {
+      "label": "Time-period noun + のうちに",
+      "body": "A noun naming a stretch of time takes の: [夏休|なつやす]みのうちに, [今日|きょう]のうちに.",
+      "example_ruby": "[夏休|なつやす]みのうちに、この[本|ほん]を[読|よ]み[終|お]えたい。",
+      "example_en": "I want to finish reading this book during summer break (before it ends)."
+    },
+    {
+      "label": "Vているうちに (a change happens along the way)",
+      "body": "While one thing continues, a change happens naturally — often not on purpose.",
+      "example_ruby": "[音楽|おんがく]を[聞|き]いているうちに、[眠|ねむ]ってしまった。",
+      "example_en": "While I was listening to music, I fell asleep."
+    }
+  ],
+  "register_context": "うちに is everyday spoken and written Japanese. Sense 1 often carries a warm nudge — [熱|あつ]いうちにどうぞ (\"have it while it's hot\") is a common thing to say when serving food. まだ (still) often pairs with sense 1: まだ[明|あか]るいうちに[帰|かえ]ろう. Sense 2 is common in stories and personal accounts of gradual change. The kanji spelling [内|うち]に appears in writing, but kana うちに is more common.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[若|わか]いの[内|うち]に、いろいろな[国|くに]へ[行|い]きたい。",
+      "right_ruby": "[若|わか]いうちに、いろいろな[国|くに]へ[行|い]きたい。",
+      "why": "い-adjectives attach directly to うちに (内に). No の after an い-adjective."
+    },
+    {
+      "wrong_ruby": "[静|しず]かの[内|うち]に、[勉強|べんきょう]しよう。",
+      "right_ruby": "[静|しず]かなうちに、[勉強|べんきょう]しよう。",
+      "why": "な-adjectives keep な before うちに: 静かなうちに. ×静かの is ungrammatical."
+    },
+    {
+      "wrong_ruby": "[元気|げんき]だうちに、[旅行|りょこう]したい。",
+      "right_ruby": "[元気|げんき]なうちに、[旅行|りょこう]したい。",
+      "why": "だ cannot come before うちに. Use the noun-modifying form: 元気なうちに."
+    },
+    {
+      "wrong_ruby": "[夏休|なつやす]みうちに、この[本|ほん]を[読|よ]み[終|お]えたい。",
+      "right_ruby": "[夏休|なつやす]みのうちに、この[本|ほん]を[読|よ]み[終|お]えたい。",
+      "why": "A noun needs の before うちに: 夏休みのうちに."
+    },
+    {
+      "wrong_ruby": "[音楽|おんがく]を[聞|き]いたうちに、[眠|ねむ]ってしまった。",
+      "right_ruby": "[音楽|おんがく]を[聞|き]いているうちに、[眠|ねむ]ってしまった。",
+      "why": "The verb before うちに stays non-past (dictionary form, ている, or ない), even when the sentence is about the past."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "うちに vs 間に",
+      "summary": "間に just marks a time span in which something happens. うちに adds \"while it still lasts\" — take the chance before the state changes.",
+      "ex_a_ruby": "[両親|りょうしん]が[元気|げんき]なうちに、いっしょに[旅行|りょこう]したい。",
+      "ex_a_en": "I want to travel with my parents while they're still healthy. (before that changes)",
+      "ex_b_ruby": "[夏休|なつやす]みの[間|あいだ]に、[北海道|ほっかいどう]へ[行|い]った。",
+      "ex_b_en": "I went to Hokkaido during summer break. (neutral time span)"
+    },
+    {
+      "other_slug": null,
+      "label": "Vないうちに vs V辞書形 + 前に",
+      "summary": "前に simply orders two events. ないうちに stresses acting while conditions are still good, before the change arrives.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]らないうちに、[帰|かえ]ろう。",
+      "ex_a_en": "Let's go home before it starts raining (while it's still dry).",
+      "ex_b_ruby": "[寝|ね]る[前|まえ]に、[歯|は]を[磨|みが]く。",
+      "ex_b_en": "I brush my teeth before going to bed. (simple order)"
+    },
+    {
+      "other_slug": null,
+      "label": "Sense 1 (act before it changes) vs sense 2 (a change happens)",
+      "summary": "In sense 1 you act on purpose while a state lasts. In sense 2, with ている, a change happens on its own while something continues.",
+      "ex_a_ruby": "[熱|あつ]いうちに、どうぞ。",
+      "ex_a_en": "Please have it while it's hot. (act before it changes)",
+      "ex_b_ruby": "[毎日|まいにち][話|はな]しているうちに、[仲良|なかよ]くなった。",
+      "ex_b_en": "As we talked every day, we became close. (change happened)"
+    },
+    {
+      "other_slug": null,
+      "label": "Vているうちに vs Vながら",
+      "summary": "ながら joins two actions done at the same time. ているうちに says that while one thing continued, something changed.",
+      "ex_a_ruby": "テレビを[見|み]ているうちに、[寝|ね]てしまった。",
+      "ex_a_en": "While I was watching TV, I fell asleep.",
+      "ex_b_ruby": "テレビを[見|み]ながら、ご[飯|はん]を[食|た]べた。",
+      "ex_b_en": "I ate while watching TV. (two actions at once)"
+    },
+    {
+      "other_slug": null,
+      "label": "〜うちに (while) vs うちに帰る (home + に)",
+      "summary": "After a host (adjective, verb, or noun + の), うちに means \"while.\" On its own before a movement verb, うち is the noun \"home\" and に marks the destination.",
+      "ex_a_ruby": "[明|あか]るいうちに、[帰|かえ]ろう。",
+      "ex_a_en": "Let's go back while it's still light.",
+      "ex_b_ruby": "[六時|ろくじ]にうちに[帰|かえ]った。",
+      "ex_b_en": "I went home at six."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[若|わか]いうちに、いろいろ[経験|けいけん]したい。",
+      "english": "I want to experience lots of things while I'm young.",
+      "note": "い-adj + うちに · before it changes"
+    },
+    {
+      "ruby": "[熱|あつ]いうちに[食|た]べてください。",
+      "english": "Please eat it while it's hot.",
+      "note": "い-adj + うちに · before it cools"
+    },
+    {
+      "ruby": "[明|あか]るいうちに[帰|かえ]りましょう。",
+      "english": "Let's go home while it's still light.",
+      "note": "い-adj + うちに"
+    },
+    {
+      "ruby": "[忘|わす]れないうちにメモしておきます。",
+      "english": "I'll make a note before I forget.",
+      "note": "Vないうちに · メモ = note"
+    },
+    {
+      "ruby": "[元気|げんき]なうちに、いろいろな[所|ところ]へ[行|い]っておきたい。",
+      "english": "I want to go to lots of places while I'm still healthy.",
+      "note": "な-adj + な + うちに"
+    },
+    {
+      "ruby": "[今日|きょう]のうちに、[宿題|しゅくだい]を[終|お]わらせよう。",
+      "english": "Let's finish the homework today (before the day is over).",
+      "note": "period noun + のうちに"
+    },
+    {
+      "ruby": "[音楽|おんがく]を[聞|き]いているうちに、[眠|ねむ]くなってしまった。",
+      "english": "While I was listening to music, I got sleepy.",
+      "note": "Vているうちに · unintended change"
+    },
+    {
+      "ruby": "[話|はな]しているうちに、[暗|くら]くなった。",
+      "english": "While we were talking, it got dark.",
+      "note": "Vているうちに · change along the way"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "ご[飯|はん]ができたよ。[熱|あつ]いうちに[食|た]べて。",
+      "english": "Dinner's ready. Eat it while it's hot."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ありがとう。でも、[雨|あめ]が[降|ふ]らないうちに、[洗濯物|せんたくもの]を[入|い]れてくるね。",
+      "english": "Thanks. But I'll bring in the laundry before it starts raining."
+    },
+    {
+      "speaker": "A",
+      "ruby": "あ、そうだね。さっき[本|ほん]を[読|よ]んでいるうちに[寝|ね]ちゃって、[忘|わす]れてた。",
+      "english": "Oh, right. I dozed off while reading earlier and forgot about it."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[大丈夫|だいじょうぶ]、すぐ[戻|もど]るから。[冷|さ]めないうちに[食|た]べよう。",
+      "english": "No problem, I'll be right back. Let's eat before it gets cold."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "ラーメンが[熱|あつ]い（　）、[食|た]べてください。 (while it's still hot · before it cools down)",
+      "options": [
+        "間に",
+        "うちに",
+        "前に"
+      ],
+      "answer_idx": 1,
+      "why": "Acting before a temporary state ends takes うちに. 間に is a neutral time span, and 前に does not attach to an い-adjective."
+    },
+    {
+      "prompt": "[暗|くら]く（　）うちに、[家|いえ]に[帰|かえ]ろう。 (before it gets dark)",
+      "options": [
+        "なる",
+        "なった",
+        "ならない"
+      ],
+      "answer_idx": 2,
+      "why": "\"Before X happens\" uses the negative host: 暗くならないうちに. A た-form host does not fit うちに."
+    },
+    {
+      "prompt": "[夏休|なつやす]み（　）、この[本|ほん]を[読|よ]み[終|お]えたい。 (during summer break, before it ends · noun host)",
+      "options": [
+        "のうちに",
+        "うちに",
+        "なうちに"
+      ],
+      "answer_idx": 0,
+      "why": "A time-period noun takes の before うちに: 夏休みのうちに. な is for な-adjectives."
+    },
+    {
+      "prompt": "[音楽|おんがく]を[聞|き]いている（　）、[眠|ねむ]ってしまった。 (while listening, I fell asleep without meaning to)",
+      "options": [
+        "ながら",
+        "うちに",
+        "前に"
+      ],
+      "answer_idx": 1,
+      "why": "Vているうちに reports a change that happened along the way. ながら and 前に do not follow ている."
+    },
+    {
+      "prompt": "[両親|りょうしん]が[元気|げんき]（　）うちに、いっしょに[旅行|りょこう]したい。 (while they're still healthy · な-adjective)",
+      "options": [
+        "だ",
+        "の",
+        "な"
+      ],
+      "answer_idx": 2,
+      "why": "な-adjectives keep な before うちに: 元気なうちに. ×元気だ and ×元気の are ungrammatical here."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-nonpast"
+    ],
+    "next": [
+      "ta-totan"
+    ]
+  },
+  "lesson_version": 1
+}

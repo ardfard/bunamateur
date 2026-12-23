@@ -1,0 +1,255 @@
+{
+  "meaning": "〜ところに / 〜ところへ · just as (I was about to / in the middle of) X, something came along",
+  "gist": "**V + ところに / ところへ** sets the scene at an exact **stage** of an action — about to, in the middle of, just after — and then says **something came along at that moment** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ところに・ところへ・ところを; DBJG ところ): [出|で]かけようとしたところに、[電話|でんわ]がかかってきた / [晩|ばん]ご[飯|はん]を[食|た]べているところへ、[友達|ともだち]が[来|き]た. Hosts: V[辞書形|じしょけい] / Vている / Vた / **Vようとした** + ところに / へ. ところに and ところへ mean the same; へ suits someone arriving. When the next verb acts directly on that scene ([見|み]る, [起|お]こす, [助|たす]ける), use **ところを**: [寝|ね]ているところを[起|お]こされた. Compare **ところだ**, which just states the stage and ends the sentence.",
+  "formation": {
+    "columns": [
+      "Stage",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "About to",
+        "V[辞書形|じしょけい] / Vようとした + ところに / へ",
+        "[出|で]かけようとしたところに、[電話|でんわ]がかかってきた",
+        "Vようとした = was just about to / was trying to."
+      ],
+      [
+        "In the middle of",
+        "Vている + ところに / へ",
+        "[食|た]べているところへ、[友達|ともだち]が[来|き]た",
+        "Full ている — never bare て-form."
+      ],
+      [
+        "Just after",
+        "Vた + ところに / へ",
+        "[家|いえ]に[帰|かえ]ったところに、[荷物|にもつ]が[届|とど]いた",
+        "Right after X, Y arrived."
+      ],
+      [
+        "Verb acts on the scene",
+        "V + ところを + [見|み]る / [起|お]こす / [助|たす]ける…",
+        "[寝|ね]ているところを[起|お]こされた",
+        "を when the next verb does something to that scene (often passive)."
+      ]
+    ],
+    "note": "Verbs connect to ところ directly — no の, no ます-form. After ところに / ところへ comes the interruption: someone arrives ([来|く]る), a call comes in ([電話|でんわ]がかかってくる), a package arrives, something happens. ところを needs a verb that acts on the scene ([見|み]られた, [起|お]こされた, [助|たす]けてもらった); [来|く]る takes に / へ, not を."
+  },
+  "explanation": "**〜ところに / 〜ところへ** builds on 〜ところだ ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ところに・ところへ・ところを; DBJG ところ). With ところだ, you stop and say which stage an action is at: [今|いま]から[出|で]かけるところです. With **ところに / ところへ**, that stage becomes the **setting**, and the sentence goes on to say what **came along and interrupted** it: [出|で]かけるところに、[友達|ともだち]から[電話|でんわ]がかかってきた.\n\n**Stage.** The verb form picks the moment, just as with ところだ: V[辞書形|じしょけい] (about to), **Vようとした** (was just about to — very common here), Vている (in the middle of), Vた (just finished). [帰|かえ]ろうとしたところへ、[先生|せんせい]が[来|き]た; [晩|ばん]ご[飯|はん]を[食|た]べているところへ、[友達|ともだち]が[遊|あそ]びに[来|き]た.\n\n**に vs へ.** Both work. へ pictures something moving toward the scene, so it is common when someone arrives; に is a little more general.\n\n**ところを.** When the next verb acts directly on that scene — seeing it, waking someone, helping someone — use **ところを**: [泣|な]いているところを[母|はは]に[見|み]られた, [困|こま]っているところを[助|たす]けてもらった. Arrival verbs like [来|く]る don't take を, so ×[寝|ね]ているところを[友達|ともだち]が[来|き]た is ungrammatical.\n\nThe fixed phrase **ちょうどいいところに[来|き]た** (\"you came at just the right moment\") uses the same ところに.",
+  "senses": [
+    {
+      "label": "About to + ところに / へ",
+      "body": "Just as you were about to do X, something came along. Vようとしたところに is the most common shape.",
+      "example_ruby": "[出|で]かけようとしたところに、[電話|でんわ]がかかってきた。",
+      "example_en": "Just as I was about to go out, the phone rang."
+    },
+    {
+      "label": "In the middle of + ところへ / に",
+      "body": "While X was going on, someone or something arrived.",
+      "example_ruby": "[晩|ばん]ご[飯|はん]を[食|た]べているところへ、[友達|ともだち]が[遊|あそ]びに[来|き]た。",
+      "example_en": "Right in the middle of dinner, a friend came over."
+    },
+    {
+      "label": "Just after + ところに / へ",
+      "body": "Right after X finished, Y arrived or happened.",
+      "example_ruby": "[家|いえ]に[帰|かえ]ったところに、[荷物|にもつ]が[届|とど]いた。",
+      "example_en": "Just as I got home, a package arrived."
+    },
+    {
+      "label": "ところを + verb acting on the scene",
+      "body": "The next verb does something to that scene: see it, wake someone, help someone. Often passive or てもらう.",
+      "example_ruby": "[泣|な]いているところを[母|はは]に[見|み]られた。",
+      "example_en": "My mother saw me while I was crying."
+    }
+  ],
+  "register_context": "ところに / ところへ is common in stories, diaries, and explaining why something got delayed: [出|で]かけようとしたところに[電話|でんわ]がかかってきて、[遅|おく]れました. In conversation, ちょうどいいところに[来|き]たね (\"good timing!\") is a set phrase. ところを is common in polite apologies like お[忙|いそが]しいところをすみません (\"sorry to bother you when you're busy\").",
+  "mistakes": [
+    {
+      "wrong_ruby": "[出|で]かけるのところに、[電話|でんわ]がかかってきた。",
+      "right_ruby": "[出|で]かけるところに、[電話|でんわ]がかかってきた。",
+      "why": "Verbs connect directly to ところ, with no の."
+    },
+    {
+      "wrong_ruby": "[晩|ばん]ご[飯|はん]を[食|た]べてところへ、[友達|ともだち]が[来|き]た。",
+      "right_ruby": "[晩|ばん]ご[飯|はん]を[食|た]べているところへ、[友達|ともだち]が[来|き]た。",
+      "why": "\"In the middle of\" needs the full ている form before ところ, not the bare て-form."
+    },
+    {
+      "wrong_ruby": "[出|で]かけますところに、[電話|でんわ]がかかってきた。",
+      "right_ruby": "[出|で]かけるところに、[電話|でんわ]がかかってきた。",
+      "why": "Use the plain form before ところ, not the ます-form."
+    },
+    {
+      "wrong_ruby": "[帰|かえ]ろうところへ、[先生|せんせい]が[来|き]た。",
+      "right_ruby": "[帰|かえ]ろうとしたところへ、[先生|せんせい]が[来|き]た。",
+      "why": "The volitional form needs とした before ところ: 帰ろうとしたところへ."
+    },
+    {
+      "wrong_ruby": "[寝|ね]ているところを[友達|ともだち]が[来|き]た。",
+      "right_ruby": "[寝|ね]ているところに[友達|ともだち]が[来|き]た。",
+      "why": "来る does not take を. Use ところに / ところへ when someone arrives; ところを is for verbs that act on the scene (見る, 起こす)."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "tokoro-da",
+      "label": "ところに / ところへ (interruption) vs ところだ (stage)",
+      "summary": "ところだ ends the sentence and says which stage an action is at. ところに / ところへ keeps going: at that stage, something came along.",
+      "ex_a_ruby": "[出|で]かけるところに、[友達|ともだち]から[電話|でんわ]がかかってきた。",
+      "ex_a_en": "Just as I was about to go out, a friend called. (interruption)",
+      "ex_b_ruby": "[今|いま]から[出|で]かけるところです。",
+      "ex_b_en": "I'm just about to go out. (stage)"
+    },
+    {
+      "other_slug": "ta-totan",
+      "label": "ところに / ところへ vs たとたん",
+      "summary": "ところに / ところへ: something came along at a stage of X. たとたん: X finished, and instantly something sudden followed.",
+      "ex_a_ruby": "[家|いえ]を[出|で]ようとしたところに、[友達|ともだち]が[来|き]た。",
+      "ex_a_en": "Just as I was about to leave the house, a friend came by.",
+      "ex_b_ruby": "[家|いえ]を[出|で]たとたん、[雨|あめ]が[降|ふ]り[出|だ]した。",
+      "ex_b_en": "The moment I stepped out of the house, it started raining."
+    },
+    {
+      "other_slug": null,
+      "label": "ところに / へ vs ところを",
+      "summary": "に / へ: something arrives or happens at that moment. を: the next verb acts on the scene itself (seen, woken, helped).",
+      "ex_a_ruby": "[泣|な]いているところへ、[母|はは]が[来|き]た。",
+      "ex_a_en": "My mother came in while I was crying.",
+      "ex_b_ruby": "[泣|な]いているところを[母|はは]に[見|み]られた。",
+      "ex_b_en": "My mother saw me crying."
+    },
+    {
+      "other_slug": null,
+      "label": "ところに vs ときに",
+      "summary": "ときに just gives the time. ところに pins an exact stage and implies an interruption.",
+      "ex_a_ruby": "[出|で]かけるときに、[電話|でんわ]をかけた。",
+      "ex_a_en": "I made a call when I was going out. (time)",
+      "ex_b_ruby": "[出|で]かけるところに、[電話|でんわ]がかかってきた。",
+      "ex_b_en": "Just as I was going out, a call came in. (interruption)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[出|で]かけようとしたところに、[電話|でんわ]がかかってきた。",
+      "english": "Just as I was about to go out, the phone rang.",
+      "note": "Vようとした + ところに"
+    },
+    {
+      "ruby": "お[昼|ひる]ご[飯|はん]を[食|た]べているところへ、[友|とも]だちが[来|き]た。",
+      "english": "Right in the middle of lunch, a friend came over.",
+      "note": "Vている + ところへ"
+    },
+    {
+      "ruby": "[帰|かえ]ろうとしたところへ、[先生|せんせい]が[来|き]た。",
+      "english": "Just as I was about to head home, the teacher came.",
+      "note": "arrival · へ"
+    },
+    {
+      "ruby": "[家|いえ]に[帰|かえ]ったところに、[荷物|にもつ]が[届|とど]いた。",
+      "english": "Just as I got home, a package arrived.",
+      "note": "Vた + ところに · 届く = arrive (delivery)"
+    },
+    {
+      "ruby": "[困|こま]っていたところに、[田中|たなか]さんが[来|き]てくれた。",
+      "english": "Just when I was stuck, Tanaka-san came by to help.",
+      "note": "Vていた + ところに"
+    },
+    {
+      "ruby": "[寝|ね]ているところを[電話|でんわ]で[起|お]こされた。",
+      "english": "I was woken up by a phone call while I was sleeping.",
+      "note": "ところを + passive"
+    },
+    {
+      "ruby": "[泣|な]いているところを[母|はは]に[見|み]られた。",
+      "english": "My mother saw me while I was crying.",
+      "note": "ところを + 見られる"
+    },
+    {
+      "ruby": "ちょうどいいところへ[来|き]たね。",
+      "english": "You came at just the right time.",
+      "note": "set phrase · へ"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[遅|おそ]かったね。どうしたの？",
+      "english": "You're late. What happened?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ごめん。[家|いえ]を[出|で]ようとしたところに、[母|はは]から[電話|でんわ]がかかってきたんだ。",
+      "english": "Sorry. Just as I was about to leave, my mom called."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうなんだ。こっちも[準備|じゅんび]しているところへ、[急|きゅう]に[雨|あめ]が[降|ふ]ってきて、[大変|たいへん]だったよ。",
+      "english": "I see. Over here, right in the middle of setting up, it suddenly started raining. It was rough."
+    },
+    {
+      "speaker": "B",
+      "ruby": "じゃ、ちょうどいいところに[来|き]たね。[片付|かたづ]けを[手伝|てつだ]うよ。",
+      "english": "Then I came at just the right time. I'll help clean up."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[出|で]かけようとした（　）、[電話|でんわ]がかかってきた。 (just as I was about to leave · a call came in)",
+      "options": [
+        "ところだ",
+        "ところに",
+        "ところを"
+      ],
+      "answer_idx": 1,
+      "why": "When something comes along at that stage, use ところに (or ところへ). ところだ ends a sentence, and かかってくる does not take を."
+    },
+    {
+      "prompt": "[晩|ばん]ご[飯|はん]を（　）ところへ、[友達|ともだち]が[来|き]た。 (right in the middle of eating)",
+      "options": [
+        "食べて",
+        "食べている",
+        "食べます"
+      ],
+      "answer_idx": 1,
+      "why": "\"In the middle of\" takes the full ている form before ところ: 食べているところへ."
+    },
+    {
+      "prompt": "[泣|な]いている（　）[母|はは]に[見|み]られた。 (was seen · the verb acts on the scene)",
+      "options": [
+        "ところに",
+        "ところだ",
+        "ところを"
+      ],
+      "answer_idx": 2,
+      "why": "When the next verb acts on the scene itself (見られた), use ところを."
+    },
+    {
+      "prompt": "[帰|かえ]ろう（　）ところへ、[先生|せんせい]が[来|き]た。 (just as I was about to go home)",
+      "options": [
+        "とした",
+        "と",
+        "の"
+      ],
+      "answer_idx": 0,
+      "why": "\"Was just about to\" is Vようとした + ところへ / ところに: 帰ろうとしたところへ."
+    },
+    {
+      "prompt": "[今|いま]、ちょうど[出|で]かける（　）。 (I'm just about to head out · nothing interrupting, end of sentence)",
+      "options": [
+        "ところに",
+        "ところへ",
+        "ところです"
+      ],
+      "answer_idx": 2,
+      "why": "Stating the stage at the end of a sentence is ところです. ところに / ところへ need a following event that interrupts."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "tokoro-da"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}
