@@ -36091,5 +36091,40 @@ mod tests {
             }
         }
 
+        // P2-1: hostless pattern names / English explanations must not tag
+        for text in [
+            "によると vs によって",
+            "として vs にとって",
+            "について vs に関して",
+            "clause + のに対して",
+            "Evaluation from a standpoint takes にとって.",
+        ] {
+            for v in variants(text) {
+                miss("ni-yoru-to", &v);
+                miss("ni-yotte", &v);
+                miss("to-shite", &v);
+                miss("ni-totte", &v);
+                miss("ni-tsuite", &v);
+                miss("ni-kanshite", &v);
+                miss("ni-taishite", &v);
+            }
+        }
+        // Keep alphanumeric + bracket hosts
+        for text in [
+            "NHKによると雨だ。",
+            "CEOとして働く。",
+            "「先生」として働く。",
+            "留学生（20歳）として来た。",
+            "「天声人語」によると雨だ。",
+        ] {
+            for v in variants(text) {
+                if v.contains("によると") {
+                    hit("ni-yoru-to", &v);
+                } else {
+                    hit("to-shite", &v);
+                }
+            }
+        }
+
     }
 }
