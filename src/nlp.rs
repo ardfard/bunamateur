@@ -13260,6 +13260,13 @@ fn match_ippou_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
             continue;
         };
         let after = &rest[tail.len()..];
+        // 一方だったら / 一方だって are conditionals / emphasis, not the trend copula.
+        if (tail.ends_with("だった") && after.starts_with('ら'))
+            || ((tail.ends_with('だ') || tail.ends_with("です"))
+                && (after.starts_with("ったら") || after.starts_with("って")))
+        {
+            continue;
+        }
         if unit20_topic_quoted(plain_text, i, tail.len(), after) {
             continue;
         }
@@ -38114,6 +38121,8 @@ mod tests {
                 "一方だ vs 一方で",
                 "V一方だ",
                 "一方だ。",
+                "悪くなる一方だったら困る。",
+                "増える一方だって問題だ。",
             ],
         );
 

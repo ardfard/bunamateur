@@ -17576,7 +17576,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_after: "。",
                 answer: "一方です",
                 alt_answers: &["いっぽうです", "一方だ", "いっぽうだ"],
-                hint: "(keeps getting worse) • one-way trend",
+                hint: "(just keeps rising) • one-way trend",
                 english: "Prices just keep rising.",
                 nuance_note: "No second changing clause; the rise itself continues → 一方だ.",
             },
