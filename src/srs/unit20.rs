@@ -31,8 +31,9 @@
 //!   ×Nにとして and ×として+noun (missing の) are hard Incorrect. On **としての**
 //!   cards, として / としては / としても are hard Incorrect. **としても** on a role
 //!   として card is **AlmostRight[`synonym`]** (“as (role) → として”); on a
-//!   としては card the hint names としては. Bare として on a としては-only card
-//!   is **AlmostRight[`synonym`]** (not Correct).
+//!   としては card the hint names としては. Reverse: **としては** on a plain
+//!   として card is **AlmostRight[`synonym`]** naming として. Bare として on a
+//!   としては-only card is **AlmostRight[`synonym`]** (not Correct).
 //! - **によって vs によると**: cross-sense mix-ups are hard Incorrect (structural),
 //!   never typo — English cues on cards pin the intended sense. Hints for related
 //!   near-misses name the card's own target form via `display_form` / `wanted_display`.
@@ -45,7 +46,8 @@
 //!   bare に beyond ordinary Incorrect.
 //! - **によっては cards**: typing によって / により is **AlmostRight[`synonym`]**
 //!   (hint names によっては, e.g. “On some days → によっては”) — never hard Incorrect
-//!   and never typo/register for that near-miss.
+//!   and never typo/register for that near-miss. Reverse: **によっては** on a
+//!   plain によって card is **AlmostRight[`synonym`]** naming によって.
 //! - **によると / によれば / によりますと**: Correct when listed as alts (polite
 //!   broadcast によりますと shares meaning with によると). によって on these cards
 //!   is hard Incorrect (never typo).
@@ -865,6 +867,21 @@ pub(super) fn try_unit20_near_miss(
         return Some((format!("{lead} → によっては"), "synonym"));
     }
 
+    // Reverse: によっては on a plain によって / により / による card → A[synonym]
+    // naming the card's own target (not によっては).
+    if matches!(tf, Some(TopicFamily::NiYotte))
+        && s == "によっては"
+        && !niyotte_wa_target(targets)
+        && targets.iter().any(|t| {
+            matches!(
+                t.as_str(),
+                "によって" | "により" | "による" | "によりまして"
+            )
+        })
+    {
+        return Some((format!("by / depending on → {wanted}"), "synonym"));
+    }
+
     // としても near-miss (not concessive teaching):
     // - target としての → Incorrect (handled structurally; never soft-grade)
     // - target としては → A[synonym] naming としては
@@ -877,6 +894,18 @@ pub(super) fn try_unit20_near_miss(
             return Some((format!("as (category) → {wanted}"), "synonym"));
         }
         return Some(("as (role) → として".to_string(), "synonym"));
+    }
+
+    // Reverse: としては on a plain として card → A[synonym] naming として.
+    // としての cards stay hard Incorrect (structural) for としては.
+    if matches!(tf, Some(TopicFamily::ToShite))
+        && s == "としては"
+        && targets.iter().any(|t| t.as_str() == "として")
+        && !targets
+            .iter()
+            .any(|t| matches!(t.as_str(), "としては" | "としての"))
+    {
+        return Some((format!("as (role) → {wanted}"), "synonym"));
     }
 
     // Bare として on a としては-only card (e.g. 日本人___背が高い) → A[synonym].
@@ -2056,6 +2085,8 @@ mod tests {
     }
 
     #[test]
+
+
     fn unit20_part2_grammatical_swaps_synonym_or_correct() {
         // P2-6: としても on として → A[synonym], not Incorrect / concessive.
         for prefix in ["", "🌸", "😀"] {
