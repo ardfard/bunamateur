@@ -8,8 +8,8 @@ use crate::auth::{
 use crate::db::{
     AppState, CreateUserError, GoogleUpsertError, GrammarMutationError, ImportProgressError,
     SubmitOutcome, analyze_reading_text, build_review_queue, cancel_wanikani_sync_job,
-    complete_onboarding as db_complete_onboarding, compute_dashboard, compute_study_analytics,
-    consume_email_verification_token, consume_password_reset_token,
+    check_submit_gate, complete_onboarding as db_complete_onboarding, compute_dashboard,
+    compute_study_analytics, consume_email_verification_token, consume_password_reset_token,
     create_email_verification_token, create_password_reset_token, create_session, create_user,
     delete_session, delete_vocab_bookmark as db_delete_vocab_bookmark,
     disconnect_wanikani as db_disconnect_wanikani, export_user_progress, find_user_by_email,
@@ -715,6 +715,22 @@ async fn submit_review(
                 Ok(None) => return err_response(StatusCode::NOT_FOUND, "Grammar point not found"),
                 Err(e) => return internal_err("submit_review.get_progress_stages", e),
             };
+        // Gate before offering the free retry: a stale card for a locked (unstarted, unmet
+        // prerequisites) point must get the same 409 the transaction would return, not a retry
+        // prompt. Cram is not gated (it never writes SRS state).
+        match check_submit_gate(
+            &state.pool,
+            auth.user_id(),
+            req.grammar_id,
+            &req.mode,
+            prev_srs,
+        )
+        .await
+        {
+            Ok(Some(missing)) => return locked_response(missing),
+            Ok(None) => {}
+            Err(e) => return internal_err("submit_review.check_gate", e),
+        }
         let resp = SubmitAnswerResponse {
             correct: false,
             almost_right: true,
@@ -1320,16 +1336,8 @@ async fn connect_wanikani(
     };
 
     if let Err(e) = spawn_wanikani_sync_job_replacing(state.clone(), auth.user_id(), true).await {
-        let _ = mark_wanikani_sync_progress(
-            &state.pool,
-            auth.user_id(),
-            "failed",
-            0,
-            0,
-            "Failed to start WaniKani sync",
-            Some("Background WaniKani sync could not be started"),
-        )
-        .await;
+        // Spawn already records a stamp-guarded start failure when appropriate; do not clear a
+        // newer concurrent run's sync_started_at with an unguarded write here.
         return internal_err("connect_wanikani.spawn_sync", e);
     }
 
@@ -1364,16 +1372,8 @@ async fn resync_wanikani(
     // `spawn_wanikani_sync_job` checks in-memory `wk_sync_inflight`, so if no active worker
     // owns this user (even if a stale DB row says 'running'), it cleanly starts a new sync.
     if let Err(e) = spawn_wanikani_sync_job(state.clone(), auth.user_id(), force_full).await {
-        let _ = mark_wanikani_sync_progress(
-            &state.pool,
-            auth.user_id(),
-            "failed",
-            0,
-            0,
-            "Failed to start WaniKani sync",
-            Some("Background WaniKani sync could not be started"),
-        )
-        .await;
+        // Spawn already records a stamp-guarded start failure when appropriate; do not clear a
+        // newer concurrent run's sync_started_at with an unguarded write here.
         return internal_err("resync_wanikani.spawn_sync", e);
     }
 

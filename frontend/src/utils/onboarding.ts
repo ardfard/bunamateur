@@ -11,31 +11,31 @@ export const STUDY_PATHS: readonly StudyPathOption[] = [
   {
     id: 'JLPT Core',
     label: 'JLPT Core',
-    desc: 'Balanced grammar progression across all JLPT levels (N5 → N1)',
+    desc: 'Prioritises extra topics in JLPT level order (N5 → N1)',
     badge: 'N5–N1',
   },
   {
     id: 'Genki I',
     label: 'Genki I',
-    desc: 'Beginner essentials aligned with Genki Volume 1',
+    desc: 'Prioritises extra topics from Genki Volume 1 beginner essentials',
     badge: 'JLPT N5',
   },
   {
     id: 'Genki II',
     label: 'Genki II',
-    desc: 'Elementary structures aligned with Genki Volume 2',
+    desc: 'Prioritises extra topics from Genki Volume 2 elementary structures',
     badge: 'JLPT N4',
   },
   {
     id: 'Tobira',
     label: 'Tobira',
-    desc: 'Intermediate bridge to authentic Japanese texts',
+    desc: 'Prioritises extra topics from Tobira, the intermediate bridge to authentic texts',
     badge: 'JLPT N3',
   },
   {
     id: 'Quartet',
     label: 'Quartet',
-    desc: 'Upper-intermediate reading, writing, and nuance',
+    desc: 'Prioritises extra topics from Quartet upper-intermediate reading and nuance',
     badge: 'JLPT N2',
   },
 ] as const
