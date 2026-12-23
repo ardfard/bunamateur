@@ -35901,5 +35901,23 @@ mod tests {
                 miss("ni-yotte", &v);
             }
         }
+        // 5027121430: Latin-letter / alphanumeric hosts
+        for text in [
+            "NHKによると雨だ。",
+            "CEOとして働く。",
+            "NASAによって作られた。",
+            "ATMによって手数料が違う。",
+            "この橋はIBMによって作られた。",
+        ] {
+            for v in variants(text) {
+                if v.contains("によると") {
+                    hit("ni-yoru-to", &v);
+                } else if v.contains("として") {
+                    hit("to-shite", &v);
+                } else {
+                    hit("ni-yotte", &v);
+                }
+            }
+        }
     }
 }
