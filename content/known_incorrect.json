@@ -4869,6 +4869,111 @@
           "correct": "につれて"
         }
       ]
+    },
+    {
+      "label": "Unit 20 part 2: として / によって / によると / に比べて formation",
+      "pairs": [
+        {
+          "wrong": "にとして",
+          "correct": "として"
+        },
+        {
+          "wrong": "として仕事",
+          "correct": "としての"
+        },
+        {
+          "wrong": "として本",
+          "correct": "としての"
+        },
+        {
+          "wrong": "として常識",
+          "correct": "としての"
+        },
+        {
+          "wrong": "として責任",
+          "correct": "としての"
+        },
+        {
+          "wrong": "だとして",
+          "correct": "として"
+        },
+        {
+          "wrong": "としてを",
+          "correct": "として"
+        },
+        {
+          "wrong": "によって被害",
+          "correct": "による"
+        },
+        {
+          "wrong": "によって本",
+          "correct": "による"
+        },
+        {
+          "wrong": "によって違い",
+          "correct": "による"
+        },
+        {
+          "wrong": "によるの",
+          "correct": "による"
+        },
+        {
+          "wrong": "だによって",
+          "correct": "によって"
+        },
+        {
+          "wrong": "によってを",
+          "correct": "によって"
+        },
+        {
+          "wrong": "だによると",
+          "correct": "によると"
+        },
+        {
+          "wrong": "によるとを",
+          "correct": "によると"
+        },
+        {
+          "wrong": "だによれば",
+          "correct": "によれば"
+        },
+        {
+          "wrong": "に比べで",
+          "correct": "に比べて"
+        },
+        {
+          "wrong": "を比べて",
+          "correct": "に比べて"
+        },
+        {
+          "wrong": "を比べると",
+          "correct": "に比べると"
+        },
+        {
+          "wrong": "だに比べて",
+          "correct": "に比べて"
+        },
+        {
+          "wrong": "に比べてを",
+          "correct": "に比べて"
+        },
+        {
+          "wrong": "に比べた",
+          "correct": "に比べて"
+        },
+        {
+          "wrong": "と比べた",
+          "correct": "と比べて"
+        },
+        {
+          "wrong": "に比べる",
+          "correct": "に比べて"
+        },
+        {
+          "wrong": "と比べる",
+          "correct": "と比べて"
+        }
+      ]
     }
   ]
 }
