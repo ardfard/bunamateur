@@ -12133,9 +12133,11 @@ fn match_ni_kurabete(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Strin
 // - TAG N+の / Vdict / Vた + ついでに.
 // - TAG sentence-initial or post-、 adverb ついでに (lesson sense: "while you're
 //   at it" — ついでに、牛乳も買ってきて / じゃあ、ついでにこれもお願い).
-// - REJECT bare ついでに、 with no clause, "by the way" ついでに言えば /
-//   ついでに言うと, mid-clause adverb after a particle (私もついでに),
-//   そのついでに (demonstrative, no host), ×行くのついでに, ×行ってついでに.
+// - REJECT bare ついでに、 with no clause; "by the way" ついでに言えば /
+//   言うと / 言うなら / 聞けば / 申し上げると / 申しますと; mid-clause adverb
+//   after a particle (私もついでに); そのついでに; ×行くのついでに / ×行ってついでに.
+// - Adverb after 、 may start with a Latin host that continues into Japanese
+//   (ついでに、NHKのニュースを見た) but not an English meta word (ついでに vs …).
 // - Look-alikes: 注いで / 継いで te-forms followed by にっこり / にこにこ
 //   (お茶をついでにっこり笑った) are rejected; 〜についで (次いで "next after") never
 //   precedes に, so に + ついでに never tags. ×ついでで is a grading error only.
@@ -12209,6 +12211,48 @@ fn unit21_copula_da_host(stem_before_da: &str) -> bool {
     }
 }
 
+/// Kana polite `ました` / `ませんでした` that the tokenizer may split as `ま` + `した`
+/// (する past). Real 〜す verb pasts that also end in ました (増した / 冷ました /
+/// 済ました / 騙した) stay accepted when a particle or start bounds the stem.
+fn unit21_kana_polite_mashita(before: &str) -> bool {
+    if before.ends_with("ませんでした") {
+        // Negative polite is never a plain Vた host.
+        return !before
+            .strip_suffix("ませんでした")
+            .is_some_and(|s| s.chars().next_back().is_some_and(is_kanji));
+    }
+    let Some(stem) = before.strip_suffix("ました") else {
+        return false;
+    };
+    // Kanji + ました (食べました) is handled by the token polite reject.
+    if stem.chars().next_back().is_some_and(is_kanji) {
+        return false;
+    }
+    // Real 〜ます (す-verb) pasts: ました / さました / すました / だました / …
+    // after a particle or at the start of the host span. Bare ました alone is polite
+    // debris (ましたとたん), not 増した.
+    const SU_STEMS: &[&str] = &["さ", "す", "だ", "な", "ま", "ら", "か", "が", "ば", "や"];
+    let particle_or_start = |rest: &str| {
+        rest.is_empty()
+            || rest
+                .chars()
+                .next_back()
+                .is_some_and(|c| "がをはもにでとへや".contains(c))
+    };
+    for su in SU_STEMS {
+        if let Some(rest) = stem.strip_suffix(su)
+            && particle_or_start(rest)
+        {
+            return false;
+        }
+    }
+    // 増した in kana: particle + ました (売上がました / うりあげがました).
+    !stem
+        .chars()
+        .next_back()
+        .is_some_and(|c| "がをはも".contains(c))
+}
+
 /// Verb plain past `Vた` / `Vだ` touching `at` (読んだ / 開けた / ようとした).
 fn unit21_verb_past_host(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> bool {
     let before = &plain_text[..at];
@@ -12223,6 +12267,11 @@ fn unit21_verb_past_host(tokens: &[AnalyzedToken], plain_text: &str, at: usize) 
         return false;
     };
     if !unit21_ends_with_word_char(stem) {
+        return false;
+    }
+    // Kana polite ました splits as ま+した and fools the token past check; reject
+    // those before trusting is_unit16. Keep かった (分かった) and real 〜す pasts.
+    if unit21_kana_polite_mashita(before) {
         return false;
     }
     // Token-based Vた first: 分かった / 向かった / 増した end in かった / ました
@@ -12515,7 +12564,7 @@ fn unit21_tsuide_adverb_context(before: &str) -> bool {
 }
 
 /// Adverb ついでに must introduce a Japanese clause, not meta ("ついでに vs ながら"),
-/// a bare comma, or the "by the way" uses 言えば / 言うと.
+/// a bare comma, or the "by the way" uses 言えば / 言うと / 申し上げると ….
 fn unit21_tsuide_adverb_after_ok(after: &str) -> bool {
     let mut after = after.trim_start();
     if let Some(rest) = after
@@ -12527,16 +12576,48 @@ fn unit21_tsuide_adverb_after_ok(after: &str) -> bool {
     if after.is_empty() {
         return false;
     }
-    if ["言えば", "言うと", "いえば", "いうと"]
-        .iter()
-        .any(|m| after.starts_with(m))
+    if [
+        "言えば",
+        "言うと",
+        "言うなら",
+        "いえば",
+        "いうと",
+        "いうなら",
+        "聞けば",
+        "きけば",
+        "申し上げると",
+        "もうしあげると",
+        "申しますと",
+        "もうしますと",
+    ]
+    .iter()
+    .any(|m| after.starts_with(m))
     {
         return false;
     }
-    after
-        .chars()
-        .next()
-        .is_some_and(|c| is_kana(c) || is_kanji(c) || matches!(c, '「' | '『' | '（' | '('))
+    let Some(first) = after.chars().next() else {
+        return false;
+    };
+    if is_kana(first) || is_kanji(first) || matches!(first, '「' | '『' | '（' | '(') {
+        return true;
+    }
+    // Latin host continuing into Japanese (NHKのニュース), not "vs ながら".
+    if unit20_alnum_host_char(first) {
+        let latin_end = after
+            .char_indices()
+            .find(|&(_, c)| !unit20_alnum_host_char(c) && c != '_' && c != '-')
+            .map(|(i, _)| i)
+            .unwrap_or(after.len());
+        let rest = &after[latin_end..];
+        if rest.starts_with(|c: char| c.is_whitespace()) {
+            return false;
+        }
+        return rest
+            .chars()
+            .next()
+            .is_some_and(|c| is_kana(c) || is_kanji(c) || "がをにではともへやの".contains(c));
+    }
+    false
 }
 
 fn unit21_tsuide_ni_host_ok(
@@ -37097,6 +37178,8 @@ mod tests {
                 "鍵が見つかったとたん、安心した。",
                 "助かったとたん、泣き出した。",
                 "売上が増したとたん、忙しくなった。",
+                // Kana 〜す past ました (増した), not polite ました
+                "うりあげがましたとたん、いそがしくなった。",
             ],
         );
         // --- ta-totan misses: 途端 not after Vた, wrong host forms, quoted / meta ---
@@ -37115,6 +37198,12 @@ mod tests {
                 "きれいだとたん、人気が出た。",
                 "静かだったとたん、音がした。",
                 "行きましたとたん、雨が降った。",
+                // Kana polite ました (tokenizer splits ま+した)
+                "たべましたとたん、ねむくなった。",
+                "かえりましたとたん、でんわがなった。",
+                "でましたとたん、あめがふった。",
+                "ねましたとたん、ゆめをみた。",
+                "ましたとたん",
                 "「とたん」という言葉。",
                 "『途端に』と書いた。",
                 "Vた + とたん",
@@ -37146,6 +37235,10 @@ mod tests {
                 "鍵が見つかったついでに、部屋も片付けた。",
                 "助かったついでに、お礼を言った。",
                 "売上が増したついでに、人員も増やした。",
+                "お茶が冷めたついでに、片付けた。",
+                "うりあげがましたついでに、じんいんもふやした。",
+                // Latin host after 、 continuing into Japanese
+                "ついでに、NHKのニュースを見た。",
             ],
         );
         // --- tsuide-ni misses: mid-clause adverb, demonstrative, look-alikes, wrong host, meta ---
@@ -37160,6 +37253,18 @@ mod tests {
                 "行ってついでに買った。",
                 "行きますついでに買う。",
                 "食べましたついでに買う。",
+                "たべましたついでにかう。",
+                "たべましたついでに、かう。",
+                "かえりましたついでに",
+                "でましたついでにかう。",
+                "ねましたついでにかう。",
+                "はいりましたついでにかう。",
+                "つけましたついでにけす。",
+                "かんがえましたついでにかく。",
+                "わすれましたついでにかく。",
+                "あそびましたついでにかう。",
+                "おしえましたついでにかく。",
+                "かりましたついでにかえす。",
                 "高かったついでに買った。",
                 "「ついでに」という言葉。",
                 "ATM のついでに",
@@ -37169,6 +37274,10 @@ mod tests {
                 "ついでに、",
                 "ついでに言えば、それは正しい。",
                 "ついでに言うと、雨も降った。",
+                "ついでに言うなら、やめた方がいい。",
+                "ついでに聞けば、分かるよ。",
+                "ついでに申し上げると、それは違う。",
+                "ついでに申しますと、反対です。",
             ],
         );
 
@@ -37194,6 +37303,7 @@ mod tests {
             "鍵が見つかったところに、母が帰ってきた。",
             "助かったところに、医者が来た。",
             "売上が増したところに、社長が来た。",
+            "うりあげがましたところに、しゃちょうがきた。",
         ];
         all_hit("〈tokoro-e〉", &tokoro_e_hits);
         // Never double-tag with tokoro-da
@@ -37223,6 +37333,10 @@ mod tests {
                 "駅を出たところに店ができた。",
                 "高かったところに電話が来た。",
                 "行きましたところに電話が来た。",
+                "たべましたところに、でんわがきた。",
+                "かえりましたところに、ともだちがきた。",
+                "かえりましたところへ、にもつがとどいた。",
+                "でましたところに、あめがふった。",
                 "本を置いたところに、もうない。",
                 "彼が住んでいるところに来た。",
                 "私が働いているところに来てください。",
