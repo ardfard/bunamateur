@@ -35997,5 +35997,15 @@ mod tests {
                 hit("ni-yotte", &v);
             }
         }
+        // 5027121462: main-verb と比べて + みる / ください
+        for text in ["以前と比べてみた。", "兄と比べてください。"] {
+            for v in variants(text) {
+                miss("ni-kurabete", &v);
+                gate_miss("〈ni-kurabete〉", &v);
+            }
+        }
+        for v in variants("二つを比べてください。") {
+            miss("ni-kurabete", &v);
+        }
     }
 }
