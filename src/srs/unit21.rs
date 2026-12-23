@@ -528,9 +528,12 @@ fn ba_hodo_host_key(s: &str) -> Option<String> {
         let Some(dict) = dict_from_ba_stem(left) else {
             continue;
         };
-        let short_suru = same_jp_word(right, "する") && jp_reading(&dict).ends_with("する");
-        if same_jp_word(&dict, right) || short_suru {
-            return Some(canon_ba_hodo_key(jp_reading(&dict)));
+        // 練習をする / 練習する / short する are the same host.
+        let dict_key = canon_ba_hodo_key(jp_reading(&dict));
+        let right_key = canon_ba_hodo_key(jp_reading(right));
+        let short_suru = right_key == "する" && dict_key.ends_with("する");
+        if dict_key == right_key || short_suru || same_jp_word(&dict, right) {
+            return Some(dict_key);
         }
     }
     None
@@ -1832,6 +1835,7 @@ mod tests {
             for near in [
                 "練習すれば練習するほど",
                 "練習をすればするほど",
+                "練習をすれば練習するほど",
                 "練習をすれば練習をするほど",
                 "静かならば静かなほど",
             ] {

@@ -13252,22 +13252,22 @@ fn unit21_tsurete_main_is_request(after: &str) -> bool {
     ENDS.iter().any(|e| clause.ends_with(e))
 }
 
-/// に連れて行く / 連れてくる is "take along", not 〜につれて. Match real motion
-/// verbs, not a single leading character (行動 / いろいろ are not take-along).
-fn unit21_tsurete_is_take_along(after: &str) -> bool {
-    // A comma after につれて starts the main clause (行くのが…), not take-along.
+/// Take-along に連れて行く, not proportional 〜につれて.
+///
+/// - Hiragana につれて never uses this: くる / いく / 参る are 〜てくる, modifiers, or humble 参る.
+/// - Kanji に連れて + 行く-family is take-along (に連れて行きました).
+/// - Kanji に連れて + くる / 参る after a verb host is still 〜てくる / humble (に連れてきた).
+/// - A を-marked host + motion (行く or 来る) is take-along (犬を…連れてくる).
+fn unit21_tsurete_is_take_along(kanji_tsure: bool, host_before: &str, after: &str) -> bool {
+    // A comma starts the main clause, not take-along.
     if after.starts_with(['、', '，', ',', '。', '！', '？']) {
         return false;
     }
     let rest = after.trim_start();
-    const MOTION: &[&str] = &[
-        "行く",
-        "いく",
-        "行っ",
-        "いき",
-        "行け",
-        "行か",
-        "行こ",
+    const IKU: &[&str] = &[
+        "行く", "いく", "行き", "行っ", "いき", "行け", "行か", "行こ",
+    ];
+    const KURU: &[&str] = &[
         "来る",
         "くる",
         "来た",
@@ -13287,22 +13287,35 @@ fn unit21_tsurete_is_take_along(after: &str) -> bool {
         "まいります",
         "まいりました",
         "まいっ",
+        "まいら",
+        "まいれ",
     ];
-    MOTION.iter().any(|m| rest.starts_with(m))
+    let iku = IKU.iter().any(|m| rest.starts_with(m));
+    let kuru = KURU.iter().any(|m| rest.starts_with(m));
+    if !iku && !kuru {
+        return false;
+    }
+    let wo_host = host_before.ends_with('を');
+    if wo_host {
+        return true;
+    }
+    // Verb-clause / change-noun + に連れて行く is take-along; + くる/参る is not.
+    kanji_tsure && iku
 }
 
 /// Host-anchored 〜につれて / 〜につれ. See the Unit 21 part 2 decision banner.
 fn match_ni_tsurete(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
-        let (stem_len, after, short) = if let Some(a) = rest.strip_prefix("につれて") {
-            ("につれて".len(), a, false)
+        let (stem_len, after, short, kanji_tsure) = if let Some(a) = rest.strip_prefix("につれて")
+        {
+            ("につれて".len(), a, false, false)
         } else if let Some(a) = rest.strip_prefix("に連れて") {
-            ("に連れて".len(), a, false)
+            ("に連れて".len(), a, false, true)
         } else if let Some(a) = rest.strip_prefix("につれ") {
-            ("につれ".len(), a, true)
+            ("につれ".len(), a, true, false)
         } else if let Some(a) = rest.strip_prefix("に連れ") {
-            ("に連れ".len(), a, true)
+            ("に連れ".len(), a, true, true)
         } else {
             continue;
         };
@@ -13317,8 +13330,8 @@ fn match_ni_tsurete(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String
         {
             continue;
         }
-        // に連れて行く / 連れてくる is "take along", not につれて.
-        if !short && unit21_tsurete_is_take_along(after) {
+        let host_before = &plain_text[..i];
+        if unit21_tsurete_is_take_along(kanji_tsure, host_before, after) {
             continue;
         }
         if unit20_topic_quoted(plain_text, i, stem_len, after) {
@@ -13413,26 +13426,17 @@ fn match_ippou_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
     None
 }
 
-/// Trailing kanji/kana run of `s` (the repeated half sitting before ほど).
-fn unit21_trailing_jp_word(s: &str) -> &str {
-    let chars: Vec<(usize, char)> = s.char_indices().collect();
-    let mut i = chars.len();
-    while i > 0 {
-        let c = chars[i - 1].1;
-        if is_kanji(c) || is_kana(c) {
-            i -= 1;
-        } else {
-            break;
+/// True when `s` is a non-empty kanji/kana run (the repeated half before ほど).
+/// Equivalent to `s == trailing_jp_word(s)`, without allocating a char index vec.
+fn unit21_is_jp_word_run(s: &str) -> bool {
+    let mut any = false;
+    for c in s.chars() {
+        if !(is_kanji(c) || is_kana(c)) {
+            return false;
         }
+        any = true;
     }
-    let start = if i == chars.len() {
-        s.len()
-    } else if i == 0 {
-        0
-    } else {
-        chars[i].0
-    };
-    &s[start..]
+    any
 }
 
 fn unit21_godan_or_ichidan_ba(dict: &str) -> Option<String> {
@@ -13628,6 +13632,18 @@ fn unit21_ba_hodo_halves_match(
         return unit21_clause_ends_with_form(tokens, plain_text, first_clause, &ba);
     }
     // Verb: 読むほど / 読めば. Surface or reading may differ (読めばよむほど).
+    // する-verbs also allow an optional を on the ば-half (練習をすれば練習するほど).
+    if let Some(noun) = second.strip_suffix("する").filter(|n| !n.is_empty())
+        && noun.chars().all(|c| is_kanji(c) || is_kana(c))
+    {
+        let ba = format!("{noun}すれば");
+        let ba_wo = format!("{noun}をすれば");
+        if unit21_clause_ends_with_form(tokens, plain_text, first_clause, &ba)
+            || unit21_clause_ends_with_form(tokens, plain_text, first_clause, &ba_wo)
+        {
+            return true;
+        }
+    }
     if unit21_second_half_is_verb_dict(second)
         && let Some(ba) = unit21_godan_or_ichidan_ba(second)
     {
@@ -13668,18 +13684,21 @@ fn unit21_ba_hodo_halves_match(
     false
 }
 
+/// Max chars in the repeated second half of ば〜ほど. Cloze / natural examples
+/// are short; scanning farther only burns time on long pastes.
+const UNIT21_BA_HODO_MAX_SECOND_CHARS: usize = 24;
+
 /// True when `before` (text before ほど) is a repeated ば〜 / なら〜 half.
 fn unit21_ba_hodo_before_ok(tokens: &[AnalyzedToken], plain_text: &str, before: &str) -> bool {
     if before.is_empty() {
         return false;
     }
     // なら path (no ば): 静かなら静かなほど. Try each なら from the right.
-    let before_chars: Vec<(usize, char)> = before.char_indices().collect();
-    for start in (0..before_chars.len()).rev() {
-        if before_chars[start].1 != 'な' {
+    // Bound the second-half length so a long paste is O(n), not O(n²).
+    for (nara_byte, c) in before.char_indices().rev() {
+        if c != 'な' {
             continue;
         }
-        let nara_byte = before_chars[start].0;
         if !before[nara_byte..].starts_with("なら") {
             continue;
         }
@@ -13689,7 +13708,11 @@ fn unit21_ba_hodo_before_ok(tokens: &[AnalyzedToken], plain_text: &str, before: 
             "なら".len()
         };
         let second = &before[nara_byte + marker_len..];
-        if second == unit21_trailing_jp_word(second)
+        let second_chars = second.chars().count();
+        if second_chars > UNIT21_BA_HODO_MAX_SECOND_CHARS {
+            break;
+        }
+        if unit21_is_jp_word_run(second)
             && second.ends_with('な')
             && unit21_ba_hodo_halves_match(
                 tokens,
@@ -13703,11 +13726,15 @@ fn unit21_ba_hodo_before_ok(tokens: &[AnalyzedToken], plain_text: &str, before: 
     }
     // Try each e-row + ば from the right (skips stem ば in がんばる / 伸ばす).
     for (ba_byte, c) in before.char_indices().rev() {
-        if c != 'ば' || !unit21_e_row_ba(before, ba_byte) {
+        if c != 'ば' {
             continue;
         }
         let second = &before[ba_byte + 'ば'.len_utf8()..];
-        if second != unit21_trailing_jp_word(second) {
+        let second_chars = second.chars().count();
+        if second_chars > UNIT21_BA_HODO_MAX_SECOND_CHARS {
+            break;
+        }
+        if !unit21_e_row_ba(before, ba_byte) || !unit21_is_jp_word_run(second) {
             continue;
         }
         if unit21_ba_hodo_halves_match(
@@ -38360,6 +38387,30 @@ mod tests {
                 "成長につれて毎日の習慣が変わる。",
                 "時代の変化につれて、言葉も変わる。辞書を見てください。",
                 "年を取るにつれて、物忘れが増えた。友達が助けてくれた。",
+                // 〜てくる / いく / 参る after hiragana につれて are not take-along.
+                "年を取るにつれてきた。",
+                "年を取るにつれてきて、体が弱くなった。",
+                "年を取るにつれてこない。",
+                "年を取るにつれてこない日もある。",
+                "年を取るにつれてまいります",
+                "年を取るに連れてきた。",
+                "年を取るにつれてくる。",
+                "年を取るにつれて来た。",
+                "年を取るにつれて来て、体が弱くなった。",
+                "年を取るにつれて来る人が増える。",
+                "年を取るにつれてくる人が増える。",
+                "景気が回復するにつれてくる人が増えた。",
+                "町が発展するにつれてくる観光客が増えた。",
+                "年を取るにつれて参った。",
+                "年を取るにつれて参りました。",
+                "時代の変化につれて参ります",
+                "年を取るにつれていく。",
+                "年を取るにつれていきます。",
+                "年を取るにつれて行く人が多い。",
+                "年を取るにつれて行こうと思う。",
+                "年を取るにつれて行かない。",
+                "年を取るにつれて行きたい。",
+                "年を取るにつれて行きたくなる。",
                 "試験の日が近づくにつれて、緊張してきました。",
                 "としをとるにつれて、ものわすれがふえてきた。",
                 "「時代の変化」につれて言葉も変わる。",
@@ -38389,6 +38440,18 @@ mod tests {
                 "学校に連れて行く。",
                 "学校に連れていく。",
                 "犬を連れて散歩する。",
+                "年を取るに連れて行きました。",
+                "年を取るに連れて行きました",
+                "年を取るに連れて行きましたか。",
+                "年を取るに連れて行く",
+                "子供を連れてくる",
+                "犬を連れて行った。",
+                "家族を連れてきた。",
+                "子供を連れて行きます。",
+                "犬を連れてこない。",
+                "お客様を連れて参ります。",
+                "母は子供を連れて行きました。",
+                "犬を連れて行きました。",
                 "駅に着くにつれて、電話してください。",
             ],
         );
@@ -38487,6 +38550,7 @@ mod tests {
                 "頭が良ければ頭が良いほどいい。",
                 "練習すれば練習するほど上手になる。",
                 "練習をすればするほど上手になる。",
+                "練習をすれば練習するほど上手になる。",
                 "昨日読んだこの本は読めばよむほどおもしろい。",
             ],
         );
