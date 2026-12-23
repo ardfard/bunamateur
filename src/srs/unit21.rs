@@ -626,7 +626,9 @@ fn tsurete_grammatical(before: &str, jp_after: &str) -> bool {
 }
 
 fn ippou_da_grammatical(before: &str, jp_after: &str) -> bool {
-    if after_continues_clause(jp_after) {
+    // 一方だ is sentence-final. A following sentence after 。 is fine; only a
+    // comma continuation makes it ungrammatical.
+    if after_starts_with_comma(jp_after) {
         return false;
     }
     host_looks_like_dict_verb(before) && !host_looks_like_i_adj(before)
@@ -1699,6 +1701,16 @@ mod tests {
             for near in ["一方で", "いっぽうで"] {
                 let input = format!("{prefix}{near}");
                 assert_synonym_naming(grade_on("ippou-da", busy, &input), &n(busy.answer), &input);
+            }
+            // につれて still needs a 、 continuation. A following sentence after 。
+            // does not make 忙しくなるにつれて。 a free retry.
+            for form in ["につれて", "につれ"] {
+                let input = format!("{prefix}{form}");
+                assert_eq!(
+                    grade_on("ippou-da", busy, &input),
+                    GradeOutcome::Incorrect,
+                    "{input} on work-keeps-getting-busier card"
+                );
             }
             for bad in ["一方だったら", "一方でしたら", "いっぽうだったら"] {
                 let input = format!("{prefix}{bad}");
