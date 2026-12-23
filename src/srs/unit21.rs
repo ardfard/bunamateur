@@ -1,4 +1,6 @@
-//! Unit 21 part 1 grading: 〜うちに / 〜たとたん / 〜ついでに / 〜ところに・〜ところへ.
+//! Unit 21 grading: part 1 time phrases (〜うちに / 〜たとたん / 〜ついでに /
+//! 〜ところに・〜ところへ) and part 2 change patterns (〜につれて / 〜一方だ /
+//! 〜ば〜ほど / `contrast-change`).
 //!
 //! Strictly gated on `is_unit21_slug(grammar_slug)` so Units 1–20 stay untouched.
 //! All string surgery uses `strip_prefix` / `strip_suffix` / `char_indices` / `ends_with`
@@ -52,12 +54,53 @@
 //!   cards (blank = たとたん after an ichidan stem), stem+ると is the same near-miss.
 //! - **ながら on tsuide-ni cards** stays Incorrect: every tsuide-ni host is Vdict / Vた /
 //!   N+の, so ながら (which needs a ます-stem) is ungrammatical there.
+//!
+//! # Part 2 design decisions
+//! 9. **につれて / につれ** are Correct-equivalents on every current seed card (both
+//!    listed as answer/alt). If a future card listed only one, the other would be
+//!    **AlmostRight[`register`]** (written につれ vs spoken につれて).
+//! 10. **一方です / いっぽうだ / いっぽうです** stay Correct via seed alts (and 一方→
+//!     いっぽう in `normalize_jp`). Past 一方だった / 一方でした likewise. A present
+//!     copula on a past card (or the reverse) is left to the generic tense path.
+//! 11. **一方で on a 一方だ card** is grammatical contrast ("while / on the other
+//!     hand") → **AlmostRight[`synonym`]** naming the card's own 一方だ / 一方だった
+//!     target. It is never listed in `known_incorrect.json` and never hard Incorrect.
+//! 12. **Grammatical different meaning** among the change family (ようになった where
+//!     only につれて fits, 一方だ on a につれて card when the after-clause does not
+//!     continue with 、, ば〜ほど on a contrast card, …) is **AlmostRight[`synonym`]**
+//!     naming the card's own target, and only when the form is grammatical after the
+//!     shown host. Ungrammatical mix-ups (につれて with a sentence-final 。, 一方だ
+//!     before a 、 continuation, noun host + ようになった) are hard Incorrect.
+//! 13. **Formation** is hard Incorrect, never typo: ×たにつれて / ×ますにつれて /
+//!     ×のにつれて / ×増えた一方だ / ×ます一方だ / ×一方だです / ×高ければ高くほど /
+//!     ×読むば読むほど / ×読めば読んだほど / missing ば〜ほど repeat / ×なりました
+//!     without よう. Command / request / volition after につれて is also hard Incorrect.
+//! 14. **ば〜ほど** full-form cards compare both repeated halves and the ば / ければ /
+//!     なら host. **ばいい / ばよかった** in a ば〜ほど blank are ungrammatical in that
+//!     context → Incorrect; they stay different patterns, not alts.
+//! 15. **にしたがって** is not taught here; it is not a near-miss unless a later card
+//!     lists it. **hodo** is out of this unit's slug gate (no lesson/seed in this PR).
 
-/// Unit 21 part 1 grammar slugs (time / occasion phrases).
-const UNIT21_SLUGS: &[&str] = &["uchi-ni", "ta-totan", "tsuide-ni", "tokoro-e"];
+/// Unit 21 grammar slugs (part 1 time phrases + part 2 change patterns).
+const UNIT21_SLUGS: &[&str] = &[
+    "uchi-ni",
+    "ta-totan",
+    "tsuide-ni",
+    "tokoro-e",
+    "ni-tsurete",
+    "ippou-da",
+    "ba-hodo",
+    "contrast-change",
+];
+
+const UNIT21_PART2_SLUGS: &[&str] = &["ni-tsurete", "ippou-da", "ba-hodo", "contrast-change"];
 
 fn is_unit21_slug(slug: &str) -> bool {
     UNIT21_SLUGS.contains(&slug)
+}
+
+fn is_unit21_part2_slug(slug: &str) -> bool {
+    UNIT21_PART2_SLUGS.contains(&slug)
 }
 
 fn is_kana_char(c: char) -> bool {
@@ -234,6 +277,402 @@ fn is_formation_structural_error(s: &str, targets: &[String], before: &str, afte
 }
 
 // ---------------------------------------------------------------------------
+// Unit 21 part 2: につれて / 一方だ / ば〜ほど / contrast-change
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ChangeFamily {
+    Tsurete,
+    IppouDa,
+    IppouDe,
+    YouNiNaru,
+    BaHodo,
+}
+
+fn last_char(s: &str) -> Option<char> {
+    s.chars().next_back()
+}
+
+fn drop_last_char(s: &str) -> &str {
+    match s.char_indices().next_back() {
+        Some((i, _)) => &s[..i],
+        None => s,
+    }
+}
+
+fn e_to_u(c: char) -> Option<char> {
+    Some(match c {
+        'え' => 'う',
+        'け' => 'く',
+        'げ' => 'ぐ',
+        'せ' => 'す',
+        'て' => 'つ',
+        'ね' => 'ぬ',
+        'べ' => 'ぶ',
+        'め' => 'む',
+        'れ' => 'る',
+        _ => return None,
+    })
+}
+
+/// `jp_after` still continues the same sentence (、 / ，), so a clause-linker can fit.
+fn after_continues_clause(jp_after: &str) -> bool {
+    let t = crate::nlp::strip_ruby_text(jp_after);
+    let t = t.trim_start();
+    t.starts_with('、') || t.starts_with('，') || t.starts_with(',')
+}
+
+fn host_looks_like_dict_verb(host: &str) -> bool {
+    matches!(
+        last_char(host),
+        Some('る' | 'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む')
+    )
+}
+
+fn host_looks_like_i_adj(host: &str) -> bool {
+    last_char(host) == Some('い') && host.chars().count() >= 2
+}
+
+fn ippou_copula_ending(s: &str) -> Option<&'static str> {
+    const ENDINGS: &[&str] = &[
+        "いっぽうでした",
+        "いっぽうだった",
+        "いっぽうです",
+        "いっぽうだ",
+        "いっぽうで",
+    ];
+    ENDINGS.iter().copied().find(|e| s.ends_with(e))
+}
+
+fn you_ni_naru_ending(s: &str) -> Option<&'static str> {
+    const ENDINGS: &[&str] = &[
+        "ようになりました",
+        "ようになります",
+        "ようになった",
+        "ようになる",
+    ];
+    ENDINGS.iter().copied().find(|e| s.ends_with(e))
+}
+
+fn dict_from_ba_stem(stem: &str) -> Option<String> {
+    if stem.is_empty() {
+        return None;
+    }
+    if stem == "すれ" || stem.ends_with("すれ") {
+        let head = stem.strip_suffix("すれ").unwrap_or("");
+        return Some(format!("{head}する"));
+    }
+    if stem == "くれ" {
+        return Some("くる".into());
+    }
+    if stem == "これ" {
+        return Some("くる".into());
+    }
+    let last = last_char(stem)?;
+    // Ichidan: たべれ → たべる (stem already includes れ).
+    if last == 'れ' && stem.chars().count() >= 2 {
+        return Some(format!("{}る", drop_last_char(stem)));
+    }
+    let u = e_to_u(last)?;
+    Some(format!("{}{u}", drop_last_char(stem)))
+}
+
+/// Well-formed ば〜ほど (both halves + host). Returns the repeated dictionary / adj form.
+fn well_formed_ba_hodo(s: &str) -> bool {
+    let Some(body) = s.strip_suffix("ほど") else {
+        return false;
+    };
+    if body.is_empty() {
+        return false;
+    }
+    if let Some((left, right)) = body.split_once("ければ") {
+        if left.is_empty() || right.is_empty() {
+            return false;
+        }
+        if left.ends_with('よ') {
+            return right == format!("{left}い") || right == "いい" || right == "よい";
+        }
+        return right == format!("{left}い");
+    }
+    if let Some((left, right)) = body.split_once("であれば") {
+        if left.is_empty() {
+            return false;
+        }
+        return right == format!("{left}な") || right == format!("{left}である") || right == "ある";
+    }
+    if let Some((left, right)) = body.split_once("なら") {
+        if left.is_empty() || right.is_empty() {
+            return false;
+        }
+        return right == format!("{left}な");
+    }
+    if let Some((left, right)) = body.split_once('ば') {
+        if left.is_empty() || right.is_empty() {
+            return false;
+        }
+        let Some(dict) = dict_from_ba_stem(left) else {
+            return false;
+        };
+        // する-verbs: 練習すればするほど (short repeat) or 練習すれば練習するほど.
+        return dict == right || (right == "する" && dict.ends_with("する"));
+    }
+    false
+}
+
+fn looks_like_ba_hodo_attempt(s: &str) -> bool {
+    s.ends_with("ほど")
+        && (s.contains('ば')
+            || s.contains("ければ")
+            || s.contains("なら")
+            || s.contains("であれば"))
+}
+
+fn looks_like_ba_advice(s: &str) -> bool {
+    s.ends_with("ばいい")
+        || s.ends_with("ばいいです")
+        || s.ends_with("ばよかった")
+        || s.ends_with("ばよかったです")
+        || s.contains("ばいい")
+        || s.contains("ばよかった")
+}
+
+fn change_family(s: &str) -> Option<ChangeFamily> {
+    if you_ni_naru_ending(s).is_some() {
+        return Some(ChangeFamily::YouNiNaru);
+    }
+    if let Some(end) = ippou_copula_ending(s) {
+        return if end.ends_with('で') {
+            Some(ChangeFamily::IppouDe)
+        } else {
+            Some(ChangeFamily::IppouDa)
+        };
+    }
+    if s.contains("につれ") {
+        return Some(ChangeFamily::Tsurete);
+    }
+    if well_formed_ba_hodo(s) || looks_like_ba_hodo_attempt(s) {
+        return Some(ChangeFamily::BaHodo);
+    }
+    None
+}
+
+fn change_target_family(targets: &[String]) -> Option<ChangeFamily> {
+    targets.iter().find_map(|t| match change_family(t) {
+        Some(ChangeFamily::IppouDe) => Some(ChangeFamily::IppouDa),
+        other => other,
+    })
+}
+
+fn is_bare_tsurete(s: &str) -> bool {
+    s == "につれて" || s == "につれ"
+}
+
+fn host_ends_with_particle(host: &str) -> bool {
+    matches!(
+        last_char(host),
+        Some('は' | 'が' | 'を' | 'に' | 'の' | 'と' | 'も' | 'へ' | 'で' | 'や')
+    )
+}
+
+fn tsurete_host_ok(before: &str) -> bool {
+    !before.is_empty() && (host_looks_like_dict_verb(before) || !host_ends_with_particle(before))
+}
+
+fn tsurete_grammatical(before: &str, jp_after: &str) -> bool {
+    if !tsurete_host_ok(before) || !after_continues_clause(jp_after) {
+        return false;
+    }
+    let after = plain_jp_context(jp_after);
+    !after_is_request_or_volitional(&after)
+}
+
+fn ippou_da_grammatical(before: &str, jp_after: &str) -> bool {
+    if after_continues_clause(jp_after) {
+        return false;
+    }
+    host_looks_like_dict_verb(before) && !host_looks_like_i_adj(before)
+}
+
+fn ippou_de_grammatical(before: &str) -> bool {
+    host_looks_like_dict_verb(before)
+}
+
+fn you_ni_grammatical(before: &str) -> bool {
+    host_looks_like_dict_verb(before)
+}
+
+fn is_well_formed_change_form(s: &str) -> bool {
+    match change_family(s) {
+        Some(ChangeFamily::Tsurete) => {
+            if is_bare_tsurete(s) {
+                true
+            } else if let Some(host) = s
+                .strip_suffix("につれて")
+                .or_else(|| s.strip_suffix("につれ"))
+            {
+                !host.is_empty()
+                    && !host.ends_with('た')
+                    && !host.ends_with('だ')
+                    && !host.ends_with("ます")
+                    && !host.ends_with('て')
+                    && !host.ends_with('で')
+                    && !host.ends_with('の')
+                    && (host_looks_like_dict_verb(host) || !host_ends_with_particle(host))
+            } else {
+                false
+            }
+        }
+        Some(ChangeFamily::IppouDa) | Some(ChangeFamily::IppouDe) => {
+            let Some(end) = ippou_copula_ending(s) else {
+                return false;
+            };
+            let host = s.strip_suffix(end).unwrap_or("");
+            if host.is_empty() {
+                return true;
+            }
+            host_looks_like_dict_verb(host) && !host.ends_with('た') && !host.ends_with("ます")
+        }
+        Some(ChangeFamily::YouNiNaru) => {
+            let Some(end) = you_ni_naru_ending(s) else {
+                return false;
+            };
+            let host = s.strip_suffix(end).unwrap_or("");
+            host.is_empty() || host_looks_like_dict_verb(host)
+        }
+        Some(ChangeFamily::BaHodo) => well_formed_ba_hodo(s),
+        None => false,
+    }
+}
+
+fn grammatical_after_host(s: &str, before: &str, jp_after: &str) -> bool {
+    if !is_well_formed_change_form(s) {
+        return false;
+    }
+    match change_family(s) {
+        Some(ChangeFamily::Tsurete) => tsurete_grammatical(before, jp_after),
+        Some(ChangeFamily::IppouDa) => ippou_da_grammatical(before, jp_after),
+        Some(ChangeFamily::IppouDe) => ippou_de_grammatical(before),
+        Some(ChangeFamily::YouNiNaru) => you_ni_grammatical(before),
+        // Full-form ば〜ほど only fills a blank that expects that pattern.
+        Some(ChangeFamily::BaHodo) => well_formed_ba_hodo(s),
+        None => false,
+    }
+}
+
+fn is_ippou_tense_or_register_variant(s: &str, targets: &[String]) -> bool {
+    let Some(user_end) = ippou_copula_ending(s) else {
+        return false;
+    };
+    if user_end.ends_with('で') {
+        return false;
+    }
+    let user_host = s.strip_suffix(user_end).unwrap_or("");
+    targets.iter().any(|t| {
+        ippou_copula_ending(t)
+            .is_some_and(|te| !te.ends_with('で') && t.strip_suffix(te).unwrap_or("") == user_host)
+    })
+}
+
+fn is_tsurete_register_variant(s: &str, targets: &[String]) -> bool {
+    if !is_bare_tsurete(s) {
+        return false;
+    }
+    targets.iter().any(|t| is_bare_tsurete(t) && t != s)
+}
+
+fn is_part2_structural_error(
+    s: &str,
+    targets: &[String],
+    grammar_slug: &str,
+    jp_after: &str,
+    before: &str,
+) -> bool {
+    if !is_unit21_part2_slug(grammar_slug) {
+        return false;
+    }
+    let after = plain_jp_context(jp_after);
+    if matches!(change_family(s), Some(ChangeFamily::Tsurete))
+        && after_is_request_or_volitional(&after)
+    {
+        return true;
+    }
+    if grammar_slug == "ba-hodo" || change_target_family(targets) == Some(ChangeFamily::BaHodo) {
+        if looks_like_ba_advice(s) && !is_target(s, targets) {
+            return true;
+        }
+        if looks_like_ba_hodo_attempt(s) && !well_formed_ba_hodo(s) {
+            return true;
+        }
+    }
+    if is_ippou_tense_or_register_variant(s, targets) || is_tsurete_register_variant(s, targets) {
+        return false;
+    }
+    if change_family(s).is_some() && !is_well_formed_change_form(s) {
+        return true;
+    }
+    // ようになる formation: ×なりました / ×になる after a verb host.
+    if (s == "なりました" || s == "なる" || s == "になります" || s == "になった")
+        && change_target_family(targets) == Some(ChangeFamily::YouNiNaru)
+    {
+        return true;
+    }
+    match change_family(s) {
+        Some(ChangeFamily::BaHodo) if well_formed_ba_hodo(s) && !is_target(s, targets) => {
+            // Wrong repeated word, or a full ば〜ほど stuffed into a short blank.
+            true
+        }
+        Some(_) if grammatical_after_host(s, before, jp_after) => false,
+        Some(_) => true,
+        None => false,
+    }
+}
+
+fn part2_near_miss(
+    s: &str,
+    targets: &[String],
+    grammar_slug: &str,
+    jp_after: &str,
+    before: &str,
+) -> Option<(String, &'static str)> {
+    if !is_unit21_part2_slug(grammar_slug) {
+        return None;
+    }
+    let wanted = wanted_display(targets);
+    if is_tsurete_register_variant(s, targets) {
+        return Some((
+            format!("Almost! Same pattern, different written/spoken form → {wanted}"),
+            "register",
+        ));
+    }
+    if !grammatical_after_host(s, before, jp_after) {
+        return None;
+    }
+    let user_fam = change_family(s)?;
+    let target_fam = change_target_family(targets)?;
+    if user_fam == target_fam {
+        return None;
+    }
+    let msg = match user_fam {
+        ChangeFamily::IppouDe => format!(
+            "Almost! 一方で links two sides (while / on the other hand); this card wants → {wanted}"
+        ),
+        ChangeFamily::IppouDa => {
+            format!("Almost! 一方だ is a one-way continuing trend; this card wants → {wanted}")
+        }
+        ChangeFamily::Tsurete => format!(
+            "Almost! につれて is as A changes, B changes with it; this card wants → {wanted}"
+        ),
+        ChangeFamily::YouNiNaru => format!(
+            "Almost! ようになる reports a reached ability or habit; this card wants → {wanted}"
+        ),
+        ChangeFamily::BaHodo => {
+            format!("Almost! ば〜ほど is the more…, the more… scale; this card wants → {wanted}")
+        }
+    };
+    Some((msg, "synonym"))
+}
+
+// ---------------------------------------------------------------------------
 // Public hooks called from `src/srs.rs`
 // ---------------------------------------------------------------------------
 
@@ -275,6 +714,9 @@ pub(super) fn is_unit21_structural_error(
     if matches!(time_family(s), Some(TimeFamily::Totan)) && after_is_request_or_volitional(&after) {
         return true;
     }
+    if is_unit21_part2_slug(grammar_slug) {
+        return is_part2_structural_error(s, targets, grammar_slug, jp_after, &before);
+    }
     is_formation_structural_error(s, targets, &before, &after)
 }
 
@@ -297,6 +739,10 @@ pub(super) fn try_unit21_near_miss(
     let before = plain_jp_context(jp_before);
     let after = plain_jp_context(jp_after);
     let wanted = wanted_display(targets);
+
+    if let Some(hit) = part2_near_miss(s, targets, grammar_slug, jp_after, &before) {
+        return Some(hit);
+    }
 
     match target_family(targets)? {
         TimeFamily::Uchi => {
@@ -424,6 +870,8 @@ mod tests {
             "aida-ni",
             "tara-conditional",
             "nagara",
+            "hodo",
+            "you-ni-naru",
         ] {
             assert!(!is_unit21_slug(slug));
         }
@@ -887,6 +1335,319 @@ mod tests {
         assert_eq!(
             try_unit21_emoji_exact_correct(&n("ところに"), &targets, "tokoro-e"),
             None
+        );
+    }
+
+    fn assert_register_naming(o: GradeOutcome, wanted: &str, ctx: &str) {
+        match o {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "register", "{ctx}: {hint}");
+                assert!(
+                    hint.contains(wanted),
+                    "{ctx}: hint must name {wanted}: {hint}"
+                );
+            }
+            other => panic!("{ctx}: expected AlmostRight[register], got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn unit21_part2_every_seed_answer_and_alt_correct_bare_and_emoji() {
+        for slug in UNIT21_PART2_SLUGS {
+            let g = crate::seed_data_extra::all_seed_grammar()
+                .into_iter()
+                .find(|g| g.slug == *slug)
+                .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+            let sents = crate::seed_data_extra::sentences_for_grammar(g);
+            assert!(sents.len() >= 6, "{slug} needs 6+ cards");
+            for s in sents {
+                for form in std::iter::once(&s.answer).chain(s.alt_answers.iter()) {
+                    for prefix in PREFIXES {
+                        let input = format!("{prefix}{form}");
+                        assert!(
+                            matches!(grade_on(slug, s, &input), GradeOutcome::Correct { .. }),
+                            "{slug}: {input} must be Correct on {}",
+                            s.jp_before
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unit21_tsurete_formation_incorrect_bare_and_emoji() {
+        let age = card("ni-tsurete", "につれて", "取");
+        let climb = card("ni-tsurete", "につれて", "登");
+        let noun = card("ni-tsurete", "につれて", "変化");
+        let written = card("ni-tsurete", "につれ", "進歩");
+        let cases: &[(&crate::seed_data::SeedSentence, &str)] = &[
+            (age, "たにつれて"),
+            (age, "ますにつれて"),
+            (age, "ってにつれて"),
+            (age, "のにつれて"),
+            (age, "取ったにつれて"),
+            (age, "食べたにつれて"),
+            (climb, "登ったにつれて"),
+            (climb, "登ってにつれて"),
+            (noun, "のにつれて"),
+            (noun, "変化のにつれて"),
+            (written, "たにつれ"),
+            (written, "ますにつれ"),
+        ];
+        for prefix in PREFIXES {
+            for &(s, bad) in cases {
+                let slug = "ni-tsurete";
+                let input = format!("{prefix}{bad}");
+                assert_eq!(
+                    grade_on(slug, s, &input),
+                    GradeOutcome::Incorrect,
+                    "{input} on {}",
+                    s.answer
+                );
+            }
+            for ok in ["につれて", "につれ"] {
+                let input = format!("{prefix}{ok}");
+                assert!(
+                    matches!(
+                        grade_on("ni-tsurete", age, &input),
+                        GradeOutcome::Correct { .. }
+                    ),
+                    "{input}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn unit21_tsurete_command_after_is_incorrect() {
+        assert!(is_unit21_structural_error(
+            &n("につれて"),
+            &[n("一方だ")],
+            "",
+            "ippou-da",
+            "、電話してください。",
+            "駅に着く"
+        ));
+        // Exact listed targets still hit the Correct path first; a request after
+        // につれて on a card whose target is not につれて is hard Incorrect.
+        assert!(is_unit21_structural_error(
+            &n("😀につれ"),
+            &[n("一方だ")],
+            "",
+            "contrast-change",
+            "、電話してください。",
+            "駅に着く"
+        ));
+    }
+
+    #[test]
+    fn unit21_ippou_formation_incorrect_and_ippou_de_is_synonym() {
+        let rise = card("ippou-da", "一方だ", "今年");
+        let past = card("ippou-da", "一方だった", "去年");
+        let polite = card("ippou-da", "一方です", "人口");
+        let cases: &[(&crate::seed_data::SeedSentence, &str)] = &[
+            (rise, "た一方だ"),
+            (rise, "ます一方だ"),
+            (rise, "って一方だ"),
+            (rise, "一方だです"),
+            (rise, "上がった一方だ"),
+            (rise, "増えた一方だ"),
+            (past, "一方だだった"),
+            (past, "上がった一方だった"),
+            (polite, "ます一方だ"),
+        ];
+        for prefix in PREFIXES {
+            for &(s, bad) in cases {
+                let input = format!("{prefix}{bad}");
+                assert_eq!(
+                    grade_on("ippou-da", s, &input),
+                    GradeOutcome::Incorrect,
+                    "{input} on {}",
+                    s.answer
+                );
+            }
+            for (s, near) in [(rise, "一方で"), (past, "一方で"), (polite, "いっぽうで")]
+            {
+                let input = format!("{prefix}{near}");
+                let o = grade_on("ippou-da", s, &input);
+                assert_ne!(o, GradeOutcome::Incorrect, "{input} must not hard-fail");
+                assert_synonym_naming(o, &n(s.answer), &input);
+            }
+        }
+    }
+
+    #[test]
+    fn unit21_ba_hodo_formation_incorrect_never_typo() {
+        let read = card("ba-hodo", "読めば読むほど", "本");
+        let practice = card("ba-hodo", "練習すればするほど", "毎日");
+        let high = card("ba-hodo", "高ければ高いほど", "山");
+        let quiet = card("ba-hodo", "静かなら静かなほど", "図書館");
+        let speak = card("ba-hodo", "話せば話すほど", "日本語");
+        let cheap = card("ba-hodo", "安ければ安いほど", "パン");
+        let cases: &[(&crate::seed_data::SeedSentence, &str)] = &[
+            (read, "読むば読むほど"),
+            (read, "読めば読んだほど"),
+            (read, "読めばほど"),
+            (read, "読むなら読むほど"),
+            (read, "読めばいい"),
+            (read, "読めばよかった"),
+            (practice, "練習するばするほど"),
+            (practice, "練習したらするほど"),
+            (practice, "練習すればほど"),
+            (high, "高ければ高くほど"),
+            (high, "高いば高いほど"),
+            (high, "高ければほど"),
+            (quiet, "静かば静かなほど"),
+            (quiet, "静かなら静かほど"),
+            (speak, "話すば話すほど"),
+            (speak, "話せば話したほど"),
+            (cheap, "安ければ安くほど"),
+            (cheap, "安いば安いほど"),
+        ];
+        for prefix in PREFIXES {
+            for &(s, bad) in cases {
+                let input = format!("{prefix}{bad}");
+                assert_eq!(
+                    grade_on("ba-hodo", s, &input),
+                    GradeOutcome::Incorrect,
+                    "{input} on {}",
+                    s.answer
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn unit21_part2_grammatical_mixups_are_synonym_naming_target() {
+        let age = card("ni-tsurete", "につれて", "取");
+        let rise = card("ippou-da", "一方だ", "今年");
+        let contrast_age = card("contrast-change", "につれて", "取");
+        let contrast_rise = card("contrast-change", "一方です", "物価");
+        let contrast_able = card("contrast-change", "ようになりました", "話");
+        for prefix in PREFIXES {
+            for (slug, s, near) in [
+                ("ni-tsurete", age, "ようになった"),
+                ("ni-tsurete", age, "一方で"),
+                ("ippou-da", rise, "ようになった"),
+                ("contrast-change", contrast_age, "ようになった"),
+                ("contrast-change", contrast_rise, "一方で"),
+                ("contrast-change", contrast_rise, "ようになった"),
+                ("contrast-change", contrast_able, "一方で"),
+            ] {
+                let input = format!("{prefix}{near}");
+                assert_synonym_naming(grade_on(slug, s, &input), &n(s.answer), &input);
+            }
+        }
+        // Ungrammatical after the shown host / after-clause.
+        let noun = card("ni-tsurete", "につれて", "変化");
+        for prefix in PREFIXES {
+            let input = format!("{prefix}ようになった");
+            assert_eq!(
+                grade_on("ni-tsurete", noun, &input),
+                GradeOutcome::Incorrect,
+                "{input} after noun host"
+            );
+            let input = format!("{prefix}一方だ");
+            assert_eq!(
+                grade_on("ni-tsurete", age, &input),
+                GradeOutcome::Incorrect,
+                "{input} before a 、 continuation"
+            );
+            let input = format!("{prefix}につれて");
+            assert_eq!(
+                grade_on("ippou-da", rise, &input),
+                GradeOutcome::Incorrect,
+                "{input} with sentence-final 一方だ card"
+            );
+        }
+    }
+
+    #[test]
+    fn unit21_part2_known_incorrect_pairs_hard_fail_on_seed_cards() {
+        let all_grammar = crate::seed_data_extra::all_seed_grammar();
+        let mut cards = Vec::new();
+        for slug in UNIT21_PART2_SLUGS {
+            let g = all_grammar
+                .iter()
+                .find(|g| g.slug == *slug)
+                .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                cards.push((*slug, s));
+            }
+        }
+        let pairs = super::super::known_incorrect_pairs();
+        assert_eq!(pairs.len(), 1245);
+        for (wrong, correct) in &pairs[1190..] {
+            let matching: Vec<_> = cards
+                .iter()
+                .filter(|(_, s)| {
+                    n(s.answer) == *correct || s.alt_answers.iter().any(|a| n(a) == *correct)
+                })
+                .collect();
+            assert!(
+                !matching.is_empty(),
+                "no Unit 21 part 2 seed card matches correct={correct:?} (wrong={wrong:?})"
+            );
+            for (slug, s) in matching {
+                for prefix in PREFIXES {
+                    let input = format!("{prefix}{wrong}");
+                    assert_eq!(
+                        grade_on(slug, s, &input),
+                        GradeOutcome::Incorrect,
+                        "{slug}/{correct} on {}: {input} must grade Incorrect",
+                        s.jp_before
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unit21_part2_emoji_grade_input_parity() {
+        assert_eq!(
+            unit21_grade_input("🌸につれて".into(), "ni-tsurete"),
+            "につれて"
+        );
+        assert_eq!(unit21_grade_input("😀一方で".into(), "ippou-da"), "一方で");
+        assert_eq!(
+            unit21_grade_input("🌸読めば読むほど".into(), "ba-hodo"),
+            "読めば読むほど"
+        );
+        assert_eq!(
+            unit21_grade_input("😀ようになった".into(), "contrast-change"),
+            "ようになった"
+        );
+        assert_eq!(
+            unit21_grade_input("🌸につれて".into(), "hodo"),
+            "🌸につれて"
+        );
+        let targets = vec![n("につれて"), n("につれ")];
+        assert_eq!(
+            try_unit21_emoji_exact_correct(&n("🌸につれ"), &targets, "ni-tsurete"),
+            Some(n("につれ"))
+        );
+    }
+
+    #[test]
+    fn unit21_tsurete_register_when_only_one_form_listed() {
+        // Current seeds list both; this synthetic target set drills the fallback.
+        let hit = try_unit21_near_miss(
+            &n("につれ"),
+            &[n("につれて")],
+            "casual",
+            "ni-tsurete",
+            "、物忘れが増えてきた。",
+            "年を取る",
+        );
+        let (hint, cat) = hit.expect("register near-miss");
+        assert_register_naming(
+            GradeOutcome::AlmostRight {
+                hint,
+                category: cat,
+            },
+            &n("につれて"),
+            "につれ vs につれて",
         );
     }
 }
