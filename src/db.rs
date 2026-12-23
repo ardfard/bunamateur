@@ -844,6 +844,15 @@ pub async fn upsert_google_user(
     .map_err(|e| GoogleUpsertError::Other(e.into()))?;
 
     if let Some(user) = existing_linked {
+        // Lock `users` before `oauth_identities`. Concurrent callbacks that miss the
+        // identity lookup take `SELECT ... FOR UPDATE` on the email user, then refresh
+        // the identity; updating the identity first here inverts that order and can deadlock.
+        sqlx::query("SELECT id FROM users WHERE id = $1 FOR UPDATE")
+            .bind(user.id)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| GoogleUpsertError::Other(e.into()))?;
+
         sqlx::query(
             "UPDATE oauth_identities
              SET email = $2, avatar_url = $3, updated_at = NOW()
