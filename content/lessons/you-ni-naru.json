@@ -127,6 +127,33 @@
       "ex_a_en": "I've come to eat vegetables every day. (a change happened)",
       "ex_b_ruby": "[毎日|まいにち][野菜|やさい]を[食|た]べるようにしています。",
       "ex_b_en": "I make a point of eating vegetables every day. (deliberate effort)"
+    },
+    {
+      "other_slug": "ni-tsurete",
+      "label": "ようになる vs につれて",
+      "summary": "ようになる reports that a new ability or habit came about. につれて says two changes move together as time passes.",
+      "ex_a_ruby": "[日本語|にほんご]が[話|はな]せるようになりました。",
+      "ex_a_en": "I've become able to speak Japanese. (new ability)",
+      "ex_b_ruby": "[日本語|にほんご]が[上手|じょうず]になるにつれて、[日本|にほん]の[友|とも]だちができた。",
+      "ex_b_en": "As my Japanese got better, I made Japanese friends. (two changes together)"
+    },
+    {
+      "other_slug": "ippou-da",
+      "label": "ようになる vs 一方だ",
+      "summary": "ようになる is came to be able to or came to do. 一方だ is a one-way trend that keeps getting more or worse.",
+      "ex_a_ruby": "[日本語|にほんご]が[話|はな]せるようになりました。",
+      "ex_a_en": "I've become able to speak Japanese.",
+      "ex_b_ruby": "[仕事|しごと]が[増|ふ]える[一方|いっぽう]だ。",
+      "ex_b_en": "The work just keeps increasing."
+    },
+    {
+      "other_slug": "contrast-change",
+      "label": "ようになる among change patterns",
+      "summary": "Use ようになる when the cue is came to be able to or came to do. につれて is as time passes, in proportion. 一方だ keeps getting more.",
+      "ex_a_ruby": "[日本語|にほんご]が[話|はな]せるようになりました。",
+      "ex_a_en": "I've become able to speak Japanese. (came to be able to)",
+      "ex_b_ruby": "[年|とし]を[取|と]るにつれて、[忘|わす]れっぽくなった。",
+      "ex_b_en": "As I got older, I became more forgetful. (in proportion)"
     }
   ],
   "examples": [

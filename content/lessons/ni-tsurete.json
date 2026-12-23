@@ -1,0 +1,284 @@
+{
+  "meaning": "〜につれて / 〜につれ · as A changes, B changes with it",
+  "gist": "**〜につれて** (also written **〜につれ**) means **as A changes, B changes along with it** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] につれて; DIJG につれて／つれ; DBJG lists related change patterns under 〜ば〜ほど). Both sides name a **gradual change**: [年|とし]を[取|と]るにつれて、[忘|わす]れっぽくなった / [町|まち]の[人口|じんこう]が[増|ふ]えるにつれて、[店|みせ]も[増|ふ]えてきた. Hosts are V[辞書形|じしょけい] + につれて, or a **noun of change** + につれて ([気温|きおん]の[変化|へんか], [季節|きせつ]の[変化|へんか], [産業|さんぎょう]の[発展|はってん], [時代|じだい]の[変化|へんか]). The main clause cannot be a one-time event, command, request, or volition: ×[駅|えき]に[着|つ]くにつれて、[電話|でんわ]してください is ungrammatical.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb",
+        "V[辞書形|じしょけい] + につれて",
+        "[年|とし]を[取|と]るにつれて / [人口|じんこう]が[増|ふ]えるにつれて",
+        "Dictionary form only — not た-form, ます-form, or て-form."
+      ],
+      [
+        "Noun of change",
+        "N + につれて",
+        "[気温|きおん]の[変化|へんか]につれて / [季節|きせつ]の[変化|へんか]につれて",
+        "The noun itself implies change: [変化|へんか], [発展|はってん], [成長|せいちょう], [増加|ぞうか]."
+      ],
+      [
+        "Set noun phrases",
+        "[時代|じだい]の[変化|へんか] / [産業|さんぎょう]の[発展|はってん] + につれて",
+        "[時代|じだい]の[変化|へんか]につれて、[生活|せいかつ]も[変|か]わる",
+        "Safe hosts taught here: [気温|きおん]の[変化|へんか], [季節|きせつ]の[変化|へんか], [産業|さんぎょう]の[発展|はってん]."
+      ],
+      [
+        "Shorter written form",
+        "V / N + につれ",
+        "[年|とし]を[取|と]るにつれ、[体|からだ]が[弱|よわ]くなる",
+        "Same meaning; につれ is more written."
+      ],
+      [
+        "Main clause",
+        "…につれて、+ gradual change",
+        "…につれて、[忘|わす]れっぽくなった / [店|みせ]も[増|ふ]えてきた",
+        "A change that unfolds. No ください, 〜よう, or one-time た event as the only main action."
+      ]
+    ],
+    "note": "につれて and につれ are the same pattern. The host stays **non-past**: [取|と]るにつれて, never ×[取|と]ったにつれて. A noun host already names change ([変化|へんか], [発展|はってん], [成長|せいちょう], [増加|ぞうか]); a plain object noun does not fit (×[本|ほん]につれて). Both clauses describe change that moves together. A request, command, or single completed event cannot sit in the main clause."
+  },
+  "explanation": "**〜につれて** ties two changes together: as the first change moves, the second change moves with it ([日本語|にほんご][文型|ぶんけい][辞典|じてん] につれて; DIJG につれて／つれ).\n\n**Two-sided gradual change.** [年|とし]を[取|と]るにつれて、[忘|わす]れっぽくなった says forgetfulness grew as age grew. [町|まち]の[人口|じんこう]が[増|ふ]えるにつれて、[店|みせ]も[増|ふ]えてきた says shops increased as the town's population increased. [日本語|にほんご]が[上手|じょうず]になるにつれて、[日本|にほん]の[友|とも]だちができた reports friends appearing as Japanese skill rose. Endings like 〜くなる, 〜になる, 〜てきた, and 〜ていく are common in the main clause because they show change over time.\n\n**Hosts.** Use the **dictionary form** of a change verb: [増|ふ]える, [取|と]る, [上手|じょうず]になる. A た-form, ます-form, or て-form host is ungrammatical (×[食|た]べたにつれて, ×[増|ふ]えますにつれて). Noun hosts must imply change: [気温|きおん]の[変化|へんか]につれて, [季節|きせつ]の[変化|へんか]につれて, [産業|さんぎょう]の[発展|はってん]につれて, [時代|じだい]の[変化|へんか]につれて.\n\n**What the main clause cannot be.** Because につれて describes change that unfolds with another change, the main clause is not a one-time event, a command, a request, or a statement of will: ×[駅|えき]に[着|つ]くにつれて、[電話|でんわ]してください. For \"when you arrive, please call,\" use たら: [駅|えき]に[着|つ]いたら、[電話|でんわ]してください. Compare **ようになる**, which reports that a new ability or habit came about, without saying that two changes moved together.",
+  "senses": [
+    {
+      "label": "As A changes, B changes (verb host)",
+      "body": "A dictionary-form change verb before につれて; the main clause shows a matching change.",
+      "example_ruby": "[年|とし]を[取|と]るにつれて、[忘|わす]れっぽくなった。",
+      "example_en": "As I got older, I became more forgetful."
+    },
+    {
+      "label": "Population, shops, and other parallel increases",
+      "body": "Two quantities rise together over time.",
+      "example_ruby": "[町|まち]の[人口|じんこう]が[増|ふ]えるにつれて、[店|みせ]も[増|ふ]えてきた。",
+      "example_en": "As the town's population grew, the number of shops grew too."
+    },
+    {
+      "label": "Skill and a resulting change",
+      "body": "Skill rises; something else in life changes with it.",
+      "example_ruby": "[日本語|にほんご]が[上手|じょうず]になるにつれて、[日本|にほん]の[友|とも]だちができた。",
+      "example_en": "As my Japanese got better, I made Japanese friends."
+    },
+    {
+      "label": "Noun of change + につれて",
+      "body": "A noun that already names change takes につれて with no の extra particle after the noun.",
+      "example_ruby": "[季節|きせつ]の[変化|へんか]につれて、[景色|けしき]も[変|か]わる。",
+      "example_en": "The scenery also changes as the seasons change."
+    },
+    {
+      "label": "Written につれ",
+      "body": "につれ is the shorter written twin of につれて.",
+      "example_ruby": "[産業|さんぎょう]の[発展|はってん]につれ、[公害|こうがい]も[増|ふ]えていく。",
+      "example_en": "As industry develops, pollution also increases. (公害 = pollution)"
+    }
+  ],
+  "register_context": "につれて is common in explanations, essays, and careful speech about trends: aging, town growth, skill, seasons. Everyday talk often uses 〜くなる / 〜てきた without につれて when the speaker is not stressing that two changes moved together. につれ is the more written shortening. Keep the main clause as a change, not a request.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[年|とし]を[取|と]ったにつれて、[忘|わす]れっぽくなった。",
+      "right_ruby": "[年|とし]を[取|と]るにつれて、[忘|わす]れっぽくなった。",
+      "why": "The verb before につれて stays in dictionary form, even when the sentence is about the past."
+    },
+    {
+      "wrong_ruby": "[町|まち]の[人口|じんこう]が[増|ふ]えますにつれて、[店|みせ]も[増|ふ]えてきた。",
+      "right_ruby": "[町|まち]の[人口|じんこう]が[増|ふ]えるにつれて、[店|みせ]も[増|ふ]えてきた。",
+      "why": "A ます-form host cannot come before につれて. Use the dictionary form: 増えるにつれて."
+    },
+    {
+      "wrong_ruby": "[食|た]べたにつれて、おなかがいっぱいになった。",
+      "right_ruby": "[食|た]べるにつれて、おなかがいっぱいになった。",
+      "why": "×食べたにつれて uses a た-form host. につれて needs the dictionary form, and both sides need gradual change."
+    },
+    {
+      "wrong_ruby": "[季節|きせつ]の[変化|へんか]のにつれて、[景色|けしき]も[変|か]わる。",
+      "right_ruby": "[季節|きせつ]の[変化|へんか]につれて、[景色|けしき]も[変|か]わる。",
+      "why": "A noun of change attaches directly: 変化につれて. Extra の before につれて is ungrammatical."
+    },
+    {
+      "wrong_ruby": "[駅|えき]に[着|つ]くにつれて、[電話|でんわ]してください。",
+      "right_ruby": "[駅|えき]に[着|つ]いたら、[電話|でんわ]してください。",
+      "why": "につれて cannot take a request in the main clause, and 着く is a one-time event. Use たら for that request."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "you-ni-naru",
+      "label": "につれて vs ようになる",
+      "summary": "につれて says two changes move together. ようになる reports that a new ability or habit came about.",
+      "ex_a_ruby": "[日本語|にほんご]が[上手|じょうず]になるにつれて、[日本|にほん]の[友|とも]だちができた。",
+      "ex_a_en": "As my Japanese got better, I made Japanese friends. (two changes together)",
+      "ex_b_ruby": "[日本語|にほんご]が[話|はな]せるようになりました。",
+      "ex_b_en": "I've become able to speak Japanese. (a new ability)"
+    },
+    {
+      "other_slug": "contrast-change",
+      "label": "につれて among change patterns",
+      "summary": "Use につれて when as-time-passes, in proportion is the job. 一方だ is a one-way trend; ようになる is came to be able to or came to do.",
+      "ex_a_ruby": "[年|とし]を[取|と]るにつれて、[忘|わす]れっぽくなった。",
+      "ex_a_en": "As I got older, I became more forgetful. (proportion over time)",
+      "ex_b_ruby": "[物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ。",
+      "ex_b_en": "Prices just keep rising. (one-way trend)"
+    },
+    {
+      "other_slug": "ippou-da",
+      "label": "につれて vs 一方だ",
+      "summary": "につれて needs two changing sides. 一方だ names one trend that keeps going in one direction.",
+      "ex_a_ruby": "[人口|じんこう]が[増|ふ]えるにつれて、[店|みせ]も[増|ふ]えてきた。",
+      "ex_a_en": "As the population grew, shops grew too. (two sides)",
+      "ex_b_ruby": "[最近|さいきん]、[仕事|しごと]が[増|ふ]える[一方|いっぽう]だ。",
+      "ex_b_en": "Lately the work just keeps increasing. (one trend)"
+    },
+    {
+      "other_slug": "ba-hodo",
+      "label": "につれて vs ば〜ほど",
+      "summary": "Both can describe proportional change. ば〜ほど repeats the same word on a scale (the more…, the more…). につれて follows one unfolding change with another.",
+      "ex_a_ruby": "[練習|れんしゅう]すればするほど、[上手|じょうず]になる。",
+      "ex_a_en": "The more you practice, the better you get.",
+      "ex_b_ruby": "[日本語|にほんご]が[上手|じょうず]になるにつれて、[日本|にほん]の[友|とも]だちができた。",
+      "ex_b_en": "As my Japanese got better, I made Japanese friends."
+    },
+    {
+      "other_slug": null,
+      "label": "につれて vs たら for a one-time request",
+      "summary": "A request after a one-time event uses たら. につれて needs gradual change on both sides.",
+      "ex_a_ruby": "[駅|えき]に[着|つ]いたら、[電話|でんわ]してください。",
+      "ex_a_en": "When you arrive at the station, please call.",
+      "ex_b_ruby": "[暗|くら]くなるにつれて、[寒|さむ]くなった。",
+      "ex_b_en": "As it got darker, it got colder."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[年|とし]を[取|と]るにつれて、[忘|わす]れっぽくなった。",
+      "english": "As I got older, I became more forgetful.",
+      "note": "verb host · gradual change on both sides"
+    },
+    {
+      "ruby": "[町|まち]の[人口|じんこう]が[増|ふ]えるにつれて、[店|みせ]も[増|ふ]えてきた。",
+      "english": "As the town's population grew, the number of shops grew too.",
+      "note": "parallel increase · てきた"
+    },
+    {
+      "ruby": "[日本語|にほんご]が[上手|じょうず]になるにつれて、[日本|にほん]の[友|とも]だちができた。",
+      "english": "As my Japanese got better, I made Japanese friends.",
+      "note": "skill rises · life changes with it"
+    },
+    {
+      "ruby": "[季節|きせつ]の[変化|へんか]につれて、[景色|けしき]も[変|か]わる。",
+      "english": "The scenery also changes as the seasons change.",
+      "note": "noun of change · 変化"
+    },
+    {
+      "ruby": "[気温|きおん]の[変化|へんか]につれて、[天気|てんき]も[変|か]わる。",
+      "english": "The weather also changes as the temperature changes.",
+      "note": "気温の変化 · DIJG-style noun host"
+    },
+    {
+      "ruby": "[産業|さんぎょう]の[発展|はってん]につれて、[町|まち]も[大|おお]きくなった。",
+      "english": "As industry developed, the town also grew larger.",
+      "note": "発展 · development"
+    },
+    {
+      "ruby": "[時代|じだい]の[変化|へんか]につれて、[生活|せいかつ]も[変|か]わっていく。",
+      "english": "As the times change, daily life also keeps changing.",
+      "note": "時代の変化 · ていく"
+    },
+    {
+      "ruby": "[暗|くら]くなるにつれて、[星|ほし]がよく[見|み]えるようになった。",
+      "english": "As it got darker, the stars became easier to see.",
+      "note": "verb host · ようになった in the main clause"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "この[町|まち]、[最近|さいきん]ずいぶん[変|か]わりましたね。",
+      "english": "This town has really changed lately, hasn't it?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ。[人口|じんこう]が[増|ふ]えるにつれて、[店|みせ]も[増|ふ]えてきました。",
+      "english": "Yes. As the population grew, the number of shops grew too."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[駅|えき]の[前|まえ]にも[新|あたら]しいカフェができましたよ。",
+      "english": "A new cafe opened in front of the station too."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[便利|べんり]になりましたね。[季節|きせつ]の[変化|へんか]につれて、おまつりも[増|ふ]えたそうです。",
+      "english": "It's gotten convenient. I heard festivals also increased as the seasons changed."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうですか。[年|とし]を[取|と]るにつれて、こういう[変化|へんか]に[気|き]がつくようになりました。",
+      "english": "Is that so? As I've gotten older, I've come to notice changes like these."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[年|とし]を（　）につれて、[忘|わす]れっぽくなった。 (dictionary-form host · as I got older)",
+      "options": [
+        "取る",
+        "取った",
+        "取ります"
+      ],
+      "answer_idx": 0,
+      "why": "につれて takes the dictionary form. ×取った and ×取ります cannot host につれて."
+    },
+    {
+      "prompt": "[季節|きせつ]の[変化|へんか]（　）、[景色|けしき]も[変|か]わる。 (noun of change · as the seasons change)",
+      "options": [
+        "のにつれて",
+        "につれて",
+        "をにつれて"
+      ],
+      "answer_idx": 1,
+      "why": "A noun of change attaches directly: 変化につれて. Extra の or を before につれて is ungrammatical."
+    },
+    {
+      "prompt": "[駅|えき]に（　）、[電話|でんわ]してください。 (once you arrive — request after a one-time event)",
+      "options": [
+        "着くにつれて",
+        "着いたにつれて",
+        "着いたら"
+      ],
+      "answer_idx": 2,
+      "why": "A request after arrival takes たら. につれて cannot take ください, and 着く is not gradual change."
+    },
+    {
+      "prompt": "[町|まち]の[人口|じんこう]が[増|ふ]える（　）、[店|みせ]も[増|ふ]えてきた。 (as A changes, B changes with it)",
+      "options": [
+        "につれて",
+        "ようになる",
+        "一方だ"
+      ],
+      "answer_idx": 0,
+      "why": "Two changes moving together take につれて. ようになる reports a new ability or habit, and 一方だ names one trend and ends the sentence."
+    },
+    {
+      "prompt": "[日本語|にほんご]が[上手|じょうず]に（　）につれて、[日本|にほん]の[友|とも]だちができた。 (as my Japanese got better)",
+      "options": [
+        "なった",
+        "なる",
+        "なります"
+      ],
+      "answer_idx": 1,
+      "why": "The host stays dictionary form: 上手になるにつれて. A past or ます host is ungrammatical."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "naru",
+      "you-ni-naru"
+    ],
+    "next": [
+      "ippou-da"
+    ]
+  },
+  "lesson_version": 1
+}

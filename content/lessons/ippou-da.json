@@ -1,0 +1,280 @@
+{
+  "meaning": "〜一方だ · keeps getting more and more (one-way trend)",
+  "gist": "**V[辞書形|じしょけい] + [一方|いっぽう]だ** says a change **keeps going in one direction**: [物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ / [父|ちち]の[病気|びょうき]は[悪|わる]くなる[一方|いっぽう]だった ([日本語|にほんご][文型|ぶんけい][辞典|じてん] [一方|いっぽう]だ; DIJG [一方|いっぽう]だ). The host is a **change verb** ([増|ふ]える, [減|へ]る, [上|あ]がる, [悪|わる]くなる). Polite is [一方|いっぽう]です; past is [一方|いっぽう]だった. ×[増|ふ]えた[一方|いっぽう]だ is ungrammatical. Keep this apart from **[一方|いっぽう]で** (\"on the other hand / while\"), which is a different, grammatical pattern: [最近|さいきん]、[仕事|しごと]が[増|ふ]える[一方|いっぽう]で、[休|やす]みが[取|と]れない.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Change verb",
+        "V[辞書形|じしょけい] + [一方|いっぽう]だ",
+        "[物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ",
+        "The verb names a direction: [増|ふ]える, [減|へ]る, [上|あ]がる, [悪|わる]くなる."
+      ],
+      [
+        "Polite",
+        "V[辞書形|じしょけい] + [一方|いっぽう]です",
+        "[仕事|しごと]が[増|ふ]える[一方|いっぽう]です",
+        "です for polite speech; だ for plain."
+      ],
+      [
+        "Past",
+        "V[辞書形|じしょけい] + [一方|いっぽう]だった / でした",
+        "[病気|びょうき]は[悪|わる]くなる[一方|いっぽう]だった",
+        "The verb stays dictionary form; only だ moves to だった."
+      ],
+      [
+        "〜くなる / 〜になる",
+        "change form + [一方|いっぽう]だ",
+        "[寒|さむ]くなる[一方|いっぽう]だ / [便利|べんり]になる[一方|いっぽう]だ",
+        "Adjective change forms are change verbs here."
+      ],
+      [
+        "Not いっぽうで",
+        "[一方|いっぽう]だ ends the trend clause",
+        "[物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ。",
+        "[一方|いっぽう]で links two sides (while / on the other hand) and is a different pattern."
+      ]
+    ],
+    "note": "[一方|いっぽう]だ needs a **dictionary-form change verb**. ×[増|ふ]えた[一方|いっぽう]だ, ×[増|ふ]えます[一方|いっぽう]だ, and ×[増|ふ]えて[一方|いっぽう]だ are ungrammatical. The sentence often carries worry, but the core meaning is a one-way trend that does not stop. Do not rewrite a grammatical [一方|いっぽう]で sentence as if [一方|いっぽう]で itself were broken."
+  },
+  "explanation": "**〜[一方|いっぽう]だ** says something keeps moving one way ([日本語|にほんご][文型|ぶんけい][辞典|じてん] [一方|いっぽう]だ; DIJG [一方|いっぽう]だ): [物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ (prices just keep rising), [父|ちち]の[病気|びょうき]は[悪|わる]くなる[一方|いっぽう]だった (my father's illness just kept getting worse).\n\n**Formation.** Attach だ / です / だった to [一方|いっぽう], and put a **dictionary-form change verb** in front: [増|ふ]える[一方|いっぽう]だ, [減|へ]る[一方|いっぽう]です. The verb does **not** go into た-form for the past of the trend: ×[悪|わる]くなった[一方|いっぽう]だ. Past meaning lives on だった: [悪|わる]くなる[一方|いっぽう]だった.\n\n**Tone.** The trend is often unwelcome — prices, illness, work piling up — so learners meet it in complaints and news. The pattern itself still just marks one-way change.\n\n**[一方|いっぽう]で is a different job.** [一方|いっぽう]で means \"on the other hand\" or \"while\": [最近|さいきん]、[仕事|しごと]が[増|ふ]える[一方|いっぽう]で、[休|やす]みが[取|と]れない (lately work keeps increasing, and on the other hand I cannot take time off). That sentence is grammatical. It is not the sentence-ending trend pattern [一方|いっぽう]だ. Choose [一方|いっぽう]だ when the clause reports a trend that keeps going. Choose [一方|いっぽう]で when you are linking two sides.\n\nCompare **につれて**, which needs two changing sides moving together, and **ようになる**, which reports that a new ability or habit came about.",
+  "senses": [
+    {
+      "label": "Keeps rising / increasing",
+      "body": "A quantity or price moves one way and does not stop.",
+      "example_ruby": "[物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ。",
+      "example_en": "Prices just keep rising."
+    },
+    {
+      "label": "Keeps getting worse",
+      "body": "A bad state continues to worsen.",
+      "example_ruby": "[父|ちち]の[病気|びょうき]は[悪|わる]くなる[一方|いっぽう]だった。",
+      "example_en": "My father's illness just kept getting worse."
+    },
+    {
+      "label": "Polite 一方です",
+      "body": "Same trend in polite speech.",
+      "example_ruby": "[最近|さいきん]、[仕事|しごと]が[増|ふ]える[一方|いっぽう]です。",
+      "example_en": "Lately the work just keeps increasing."
+    },
+    {
+      "label": "Population or savings keep dropping",
+      "body": "The one-way move can be downward: [減|へ]る, [下|さ]がる.",
+      "example_ruby": "この[町|まち]の[人口|じんこう]は[減|へ]る[一方|いっぽう]だ。",
+      "example_en": "This town's population just keeps dropping."
+    },
+    {
+      "label": "Keep distinct from 一方で",
+      "body": "[一方|いっぽう]で joins two sides. [一方|いっぽう]だ ends a one-way trend.",
+      "example_ruby": "[仕事|しごと]が[増|ふ]える[一方|いっぽう]で、[休|やす]みが[取|と]れない。",
+      "example_en": "Work keeps increasing, and on the other hand I cannot take time off."
+    }
+  ],
+  "register_context": "[一方|いっぽう]だ / [一方|いっぽう]です is common in news, complaints, and explanations of trends. Plain [一方|いっぽう]だ is fine in casual talk; polite speech uses [一方|いっぽう]です. Past trends use [一方|いっぽう]だった / [一方|いっぽう]でした, with the verb still in dictionary form. When you hear [一方|いっぽう]で in the middle of a sentence, read it as \"while / on the other hand,\" not as the one-way trend ending.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[物価|ぶっか]は[上|あ]がった[一方|いっぽう]だ。",
+      "right_ruby": "[物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ。",
+      "why": "The verb before 一方だ stays in dictionary form. ×上がった一方だ is ungrammatical."
+    },
+    {
+      "wrong_ruby": "[仕事|しごと]が[増|ふ]えます[一方|いっぽう]です。",
+      "right_ruby": "[仕事|しごと]が[増|ふ]える[一方|いっぽう]です。",
+      "why": "A ます-form host cannot come before 一方です. Use 増える一方です."
+    },
+    {
+      "wrong_ruby": "[父|ちち]の[病気|びょうき]は[悪|わる]くなった[一方|いっぽう]だった。",
+      "right_ruby": "[父|ちち]の[病気|びょうき]は[悪|わる]くなる[一方|いっぽう]だった。",
+      "why": "Past trend meaning sits on だった. The verb stays dictionary form: 悪くなる一方だった."
+    },
+    {
+      "wrong_ruby": "この[町|まち]の[人口|じんこう]は[減|へ]って[一方|いっぽう]だ。",
+      "right_ruby": "この[町|まち]の[人口|じんこう]は[減|へ]る[一方|いっぽう]だ。",
+      "why": "A て-form host is ungrammatical before 一方だ. Use 減る一方だ."
+    },
+    {
+      "wrong_ruby": "[最近|さいきん]、[仕事|しごと]が[増|ふ]える[一方|いっぽう]だです。",
+      "right_ruby": "[最近|さいきん]、[仕事|しごと]が[増|ふ]える[一方|いっぽう]です。",
+      "why": "Use だ or です, not both. ×一方だです doubles the copula."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "contrast-change",
+      "label": "一方だ among change patterns",
+      "summary": "一方だ is a one-way trend that keeps going. につれて is as-time-passes, in proportion. ようになる is came to be able to or came to do.",
+      "ex_a_ruby": "[父|ちち]の[病気|びょうき]は[悪|わる]くなる[一方|いっぽう]だった。",
+      "ex_a_en": "My father's illness just kept getting worse.",
+      "ex_b_ruby": "[年|とし]を[取|と]るにつれて、[忘|わす]れっぽくなった。",
+      "ex_b_en": "As I got older, I became more forgetful."
+    },
+    {
+      "other_slug": "ni-tsurete",
+      "label": "一方だ vs につれて",
+      "summary": "一方だ names one trend. につれて needs two changes moving together.",
+      "ex_a_ruby": "[物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ。",
+      "ex_a_en": "Prices just keep rising.",
+      "ex_b_ruby": "[物価|ぶっか]が[上|あ]がるにつれて、[生活|せいかつ]が[大変|たいへん]になった。",
+      "ex_b_en": "As prices rose, daily life got harder."
+    },
+    {
+      "other_slug": "you-ni-naru",
+      "label": "一方だ vs ようになる",
+      "summary": "一方だ is a trend that keeps going. ようになる reports that a new ability or habit came about.",
+      "ex_a_ruby": "[仕事|しごと]が[増|ふ]える[一方|いっぽう]だ。",
+      "ex_a_en": "The work just keeps increasing.",
+      "ex_b_ruby": "[日本語|にほんご]が[話|はな]せるようになった。",
+      "ex_b_en": "I've become able to speak Japanese."
+    },
+    {
+      "other_slug": null,
+      "label": "一方だ vs 一方で",
+      "summary": "一方だ ends a one-way trend. 一方で means on the other hand / while and links two sides. Both can be grammatical; they do different jobs.",
+      "ex_a_ruby": "[最近|さいきん]、[仕事|しごと]が[増|ふ]える[一方|いっぽう]だ。",
+      "ex_a_en": "Lately the work just keeps increasing. (one-way trend)",
+      "ex_b_ruby": "[最近|さいきん]、[仕事|しごと]が[増|ふ]える[一方|いっぽう]で、[休|やす]みが[取|と]れない。",
+      "ex_b_en": "Lately work keeps increasing, and on the other hand I cannot take time off."
+    },
+    {
+      "other_slug": "ba-hodo",
+      "label": "一方だ vs ば〜ほど",
+      "summary": "一方だ reports a trend already moving one way. ば〜ほど sets a scale: the more A, the more B.",
+      "ex_a_ruby": "[物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ。",
+      "ex_a_en": "Prices just keep rising.",
+      "ex_b_ruby": "[高|たか]ければ[高|たか]いほど、いいとは[限|かぎ]らない。",
+      "ex_b_en": "The more expensive something is, the better it is not necessarily."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ。",
+      "english": "Prices just keep rising.",
+      "note": "one-way trend · plain だ"
+    },
+    {
+      "ruby": "[父|ちち]の[病気|びょうき]は[悪|わる]くなる[一方|いっぽう]だった。",
+      "english": "My father's illness just kept getting worse.",
+      "note": "past · だった"
+    },
+    {
+      "ruby": "[最近|さいきん]、[仕事|しごと]が[増|ふ]える[一方|いっぽう]です。",
+      "english": "Lately the work just keeps increasing.",
+      "note": "polite · です"
+    },
+    {
+      "ruby": "この[町|まち]の[人口|じんこう]は[減|へ]る[一方|いっぽう]だ。",
+      "english": "This town's population just keeps dropping.",
+      "note": "downward trend · 減る"
+    },
+    {
+      "ruby": "[夏|なつ]の[間|あいだ]、[気温|きおん]は[上|あ]がる[一方|いっぽう]でした。",
+      "english": "During the summer, the temperature just kept rising.",
+      "note": "polite past · でした"
+    },
+    {
+      "ruby": "[日本語|にほんご]の[勉強|べんきょう]は[難|むずか]しくなる[一方|いっぽう]だ。",
+      "english": "Japanese study just keeps getting harder.",
+      "note": "〜くなる + 一方だ"
+    },
+    {
+      "ruby": "このごろ、[忙|いそが]しくなる[一方|いっぽう]で、[友|とも]だちに[会|あ]えない。",
+      "english": "These days I keep getting busier, and on the other hand I cannot meet friends.",
+      "note": "一方で · while / on the other hand (different pattern)"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[最近|さいきん]、[仕事|しごと]が[増|ふ]える[一方|いっぽう]です。",
+      "english": "Lately the work just keeps increasing."
+    },
+    {
+      "speaker": "B",
+      "ruby": "それは[大変|たいへん]ですね。[休|やす]みは[取|と]れていますか。",
+      "english": "That's rough. Are you able to take time off?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "いいえ。[仕事|しごと]が[増|ふ]える[一方|いっぽう]で、[休|やす]みが[取|と]れないんです。",
+      "english": "No. Work keeps increasing, and on the other hand I cannot take time off."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[父|ちち]の[病気|びょうき]も[悪|わる]くなる[一方|いっぽう]で、[心配|しんぱい]です。",
+      "english": "My father's illness also keeps getting worse, and I'm worried."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうですか。[体|からだ]を[大切|たいせつ]にしてください。",
+      "english": "I see. Please take care of yourself."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[物価|ぶっか]は（　）[一方|いっぽう]だ。 (prices just keep rising · dictionary-form change verb)",
+      "options": [
+        "上がった",
+        "上がる",
+        "上がります"
+      ],
+      "answer_idx": 1,
+      "why": "一方だ takes a dictionary-form change verb: 上がる一方だ. ×上がった一方だ and ×上がります一方だ are ungrammatical."
+    },
+    {
+      "prompt": "[父|ちち]の[病気|びょうき]は[悪|わる]くなる（　）。 (kept getting worse · past trend)",
+      "options": [
+        "一方だった",
+        "一方だだった",
+        "一方でった"
+      ],
+      "answer_idx": 0,
+      "why": "Past one-way trend is 一方だった. ×一方だだった doubles だ, and 一方でった is not this pattern."
+    },
+    {
+      "prompt": "[最近|さいきん]、[仕事|しごと]が[増|ふ]える（　）、[休|やす]みが[取|と]れない。 (while / on the other hand · two sides)",
+      "options": [
+        "一方だ",
+        "につれて",
+        "一方で"
+      ],
+      "answer_idx": 2,
+      "why": "Linking two sides with a following clause takes 一方で. 一方だ ends a one-way trend, so it cannot introduce 休みが取れない. につれて needs a matching gradual change in the main clause."
+    },
+    {
+      "prompt": "この[町|まち]の[人口|じんこう]は（　）[一方|いっぽう]だ。 (just keeps dropping)",
+      "options": [
+        "減って",
+        "減る",
+        "減った"
+      ],
+      "answer_idx": 1,
+      "why": "Dictionary form 減る hosts 一方だ. ×減って一方だ and ×減った一方だ are ungrammatical."
+    },
+    {
+      "prompt": "[最近|さいきん]、[仕事|しごと]が[増|ふ]える（　）。 (just keeps increasing · sentence-ending trend)",
+      "options": [
+        "一方で",
+        "一方だったら",
+        "一方です"
+      ],
+      "answer_idx": 2,
+      "why": "A sentence-ending one-way trend in polite speech is 一方です. 一方で needs a following clause, and 一方だったら is not the trend ending."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "naru",
+      "you-ni-naru",
+      "ni-tsurete"
+    ],
+    "next": [
+      "ba-hodo"
+    ]
+  },
+  "lesson_version": 1
+}
