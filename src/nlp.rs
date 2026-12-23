@@ -35865,5 +35865,30 @@ mod tests {
                 gate_hit("〈ni-yotte〉", &v);
             }
         }
+        // 5027121420: role nouns ending in 々 / 主 / ちゃん
+        for text in [
+            "我々としては賛成だ。",
+            "株主として意見を述べた。",
+            "飼い主としての責任がある。",
+            "お兄ちゃんとして頑張る。",
+        ] {
+            for v in variants(text) {
+                hit("to-shite", &v);
+                gate_hit("〈to-shite〉", &v);
+            }
+        }
+        // Keep manner / onomatopoeia traps untagged
+        for text in [
+            "依然として問題は解決していない。",
+            "堂々として話した。",
+            "断固として反対した。",
+            "ほっとして安心した。",
+            "ちゃんとしてください。",
+            "主として日本語を使う。",
+        ] {
+            for v in variants(text) {
+                miss("to-shite", &v);
+            }
+        }
     }
 }
