@@ -35964,5 +35964,38 @@ mod tests {
             miss("ni-yoru-to", &v);
             gate_miss("〈ni-yoru-to〉", &v);
         }
+        // 5027121459: stop-by when place missing from list / clear auxiliaries
+        for text in [
+            "実家によってから帰る。",
+            "実家によってきた。",
+            "こちらによってください。",
+            "ここによって休んだ。",
+        ] {
+            for v in variants(text) {
+                miss("ni-yotte", &v);
+                gate_miss("〈ni-yotte〉", &v);
+            }
+        }
+        // Prior stop-by / sake / 寄ると traps stay untagged
+        for text in [
+            "帰りにコンビニによって帰った。",
+            "帰りに本屋によって帰った。",
+            "お酒に酔って寝た。",
+            "コンビニによると便利だ。",
+        ] {
+            for v in variants(text) {
+                miss("ni-yotte", &v);
+                miss("ni-yoru-to", &v);
+            }
+        }
+        // Agent passives with 〜家 occupation hosts stay tagged
+        for text in [
+            "この小説は有名な作家によって書かれました。",
+            "橋は有名な建築家によって設計されました。",
+        ] {
+            for v in variants(text) {
+                hit("ni-yotte", &v);
+            }
+        }
     }
 }
