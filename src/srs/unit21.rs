@@ -21,9 +21,13 @@
 //! 5. **途端 without a prior た** (×立つとたん / ×立ってとたん / ×とたん after a bare stem)
 //!    is a formation error → hard **Incorrect**, never typo. Any input containing とたん
 //!    that is not an exact target on a ta-totan card is hard Incorrect.
-//! 6. **うちに vs 間に**: contrast only. On uchi-ni cards 間に / あいだに after the same
-//!    host is **AlmostRight[`synonym`]** naming うちに whenever that host can take 間に,
-//!    including ない hosts (暗くならない間に is grammatical, with a different shade).
+//! 6. **うちに vs 間に**: contrast only. On short-blank uchi-ni cards, bare 間に /
+//!    あいだに is **AlmostRight[`synonym`]** naming うちに (including after ない hosts —
+//!    暗くならない間に is grammatical, with a different shade). On full-host cards
+//!    (若いうちに / 静かなうちに) the blank already includes the host, so bare 間に /
+//!    あいだに is hard **Incorrect** (structural, before the generic confusable);
+//!    host+間に (若い間に / 静かな間に) stays **AlmostRight[`synonym`]** naming the
+//!    full target.
 //! 7. **ところだ on a tokoro-e card** (ところだ / ところです / ところだった / ところでした)
 //!    is **AlmostRight[`synonym`]** naming ところに / ところへ — it is a grammatical stage
 //!    marker, but it does not connect to the interrupting clause.
@@ -156,10 +160,20 @@ fn is_aida_ni(s: &str) -> Option<&str> {
         .or_else(|| s.strip_suffix("間に"))
 }
 
-/// 間に / あいだに after the card's own host. `Some(true)` when the host is present,
-/// including ない hosts — ない間に is grammatical, so the near-miss stays AlmostRight.
+/// 間に / あいだに on an uchi-ni card.
+/// - `Some(true)` → AlmostRight[`synonym`]: bare 間に on a short blank, or host+間に
+///   matching a full-host target (若い間に / 静かな間に), including ない hosts.
+/// - `Some(false)` → structural Incorrect: bare 間に / あいだに on a full-host card
+///   (若いうちに / 静かなうちに), where the blank already includes the host.
 fn aida_ni_on_uchi_card(s: &str, targets: &[String], before: &str) -> Option<bool> {
     let user_host = is_aida_ni(s)?;
+    let full_host_card = targets
+        .iter()
+        .any(|t| uchi_host(t).is_some_and(|h| !h.is_empty()));
+    // Bare 間に alone cannot fill a blank that expects 若いうちに / 静かなうちに.
+    if user_host.is_empty() && full_host_card {
+        return Some(false);
+    }
     for t in targets {
         let Some(host) = uchi_host(t) else {
             continue;
@@ -541,12 +555,14 @@ mod tests {
         let hot = card("uchi-ni", "うちに", "熱");
         let listening = card("uchi-ni", "うちに", "聞");
         let quiet = card("uchi-ni", "静かなうちに", "周");
+        let young = card("uchi-ni", "若いうちに", "");
         for prefix in PREFIXES {
             for (s, input) in [
                 (hot, "間に"),
                 (hot, "あいだに"),
                 (listening, "間に"),
                 (quiet, "静かな間に"),
+                (young, "若い間に"),
             ] {
                 let input = format!("{prefix}{input}");
                 assert_synonym_naming(grade_on("uchi-ni", s, &input), &n(s.answer), &input);
@@ -562,6 +578,45 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn unit21_uchi_bare_aida_ni_incorrect_on_full_host_cards() {
+        let young = card("uchi-ni", "若いうちに", "");
+        let quiet = card("uchi-ni", "静かなうちに", "周");
+        for prefix in PREFIXES {
+            for (s, bad) in [
+                (young, "間に"),
+                (young, "あいだに"),
+                (quiet, "間に"),
+                (quiet, "あいだに"),
+            ] {
+                let input = format!("{prefix}{bad}");
+                assert_eq!(
+                    grade_on("uchi-ni", s, &input),
+                    GradeOutcome::Incorrect,
+                    "{input} on {}",
+                    s.answer
+                );
+            }
+        }
+        // Structural check alone (before generic CONFUSABLE うちに↔間に).
+        assert!(is_unit21_structural_error(
+            &n("間に"),
+            &[n("若いうちに"), n("わかいうちに")],
+            "",
+            "uchi-ni",
+            "、いろいろな国へ行ってみたい。",
+            ""
+        ));
+        assert!(is_unit21_structural_error(
+            &n("😀あいだに"),
+            &[n("静かなうちに"), n("しずかなうちに")],
+            "",
+            "uchi-ni",
+            "、勉強しておこう。",
+            "朝、周りが"
+        ));
     }
 
     #[test]
