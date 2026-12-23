@@ -35936,5 +35936,16 @@ mod tests {
                 }
             }
         }
+        // 5027121443: と比べ / と比べれば / と比べたら
+        for text in [
+            "前と比べ、生活が楽になった。",
+            "去年と比べれば安い。",
+            "去年と比べたら安い。",
+        ] {
+            for v in variants(text) {
+                hit("ni-kurabete", &v);
+                gate_hit("〈ni-kurabete〉", &v);
+            }
+        }
     }
 }
