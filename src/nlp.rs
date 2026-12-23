@@ -12211,46 +12211,138 @@ fn unit21_copula_da_host(stem_before_da: &str) -> bool {
     }
 }
 
+/// Drop leading decorative / emoji so `🌸だました` has the same host start as bare.
+fn unit21_strip_leading_decorative(s: &str) -> &str {
+    let start = s
+        .char_indices()
+        .find(|&(_, c)| {
+            is_kanji(c)
+                || is_kana(c)
+                || unit20_alnum_host_char(c)
+                || is_jp_punctuation(c)
+                || c.is_ascii_punctuation()
+        })
+        .map(|(i, _)| i)
+        .unwrap_or(s.len());
+    &s[start..]
+}
+
+/// Kana run immediately before `した` in a `…ました` host, bounded on the left by a
+/// particle (with a host before it), punctuation, or the start after emoji strip.
+/// Returns `(run, at_start)` where `at_start` means no particle bound the run.
+fn unit21_kana_run_before_shita(before_shita: &str) -> (&str, bool) {
+    let before_shita = unit21_strip_leading_decorative(before_shita);
+    let chars: Vec<(usize, char)> = before_shita.char_indices().collect();
+    if chars.is_empty() {
+        return ("", true);
+    }
+    let mut i = chars.len();
+    let mut particle_bound = false;
+    while i > 0 {
+        let (byte, c) = chars[i - 1];
+        if c.is_whitespace()
+            || "、。，．！？!?,.…".contains(c)
+            || matches!(c, '「' | '『' | '（' | '(' | '」' | '』' | '）' | ')')
+        {
+            break;
+        }
+        if "がをはもにでとへや".contains(c) {
+            // Particle only bounds when a real host precedes it (うりあげがました).
+            // Sentence-initial でました / はげました keep で / は inside the run.
+            let preceding = unit21_strip_leading_decorative(&before_shita[..byte]);
+            if !preceding.is_empty() {
+                particle_bound = true;
+                break;
+            }
+            // Fall through: treat as kana of the verb stem.
+        }
+        if !is_hiragana(c) {
+            break;
+        }
+        i -= 1;
+    }
+    let start = if i == chars.len() {
+        before_shita.len()
+    } else if i == 0 {
+        0
+    } else {
+        chars[i].0
+    };
+    let at_start =
+        !particle_bound && unit21_strip_leading_decorative(&before_shita[..start]).is_empty();
+    (&before_shita[start..], at_start)
+}
+
+/// Real 〜ます (す-verb) past whose kana form ends in ました (くらました / だました /
+/// がました). Uses the whole bounded kana run before した, not a one-kana list.
+///
+/// Prefer lexicon / Unit 16 su-stems; the embedded lexicon omits many 〜ます verbs,
+/// so a small Unit 21 allowlist covers くらます / 励ます / 冷ます / 増す ….
+/// Unknown runs (たべま / つけま / かえりま) stay polite.
+fn unit21_kana_su_verb_mashita_past(kana_run: &str, at_start: bool) -> bool {
+    if !kana_run.ends_with('ま') {
+        return false;
+    }
+    // Bare ました (run == "ま" at start) is polite debris, not 増した.
+    if kana_run == "ま" && at_start {
+        return false;
+    }
+    let dict = format!("{kana_run}す");
+    if is_godan_verb_dict(&dict) || is_unit16_godan_dict(&dict) {
+        return true;
+    }
+    let shi = format!("{kana_run}し");
+    if UNIT16_EXTRA_SU_STEMS.contains(&shi.as_str()) {
+        return true;
+    }
+    // Allowlist: full stem before した for 〜ます su-verbs (and particle+ま for 増す).
+    const KNOWN_RUNS: &[&str] = &[
+        "ま",     // 増す after が/を/は/も
+        "さま",   // 冷ます / 覚ます
+        "すま",   // 済ます / 澄ます
+        "だま",   // 騙す
+        "くらま", // くらます
+        "はげま", // 励ます
+        "なま",
+        "らま",
+        "かま",
+        "がま",
+        "ばま",
+        "やま",
+    ];
+    KNOWN_RUNS.contains(&kana_run)
+}
+
 /// Kana polite `ました` / `ませんでした` that the tokenizer may split as `ま` + `した`
-/// (する past). Real 〜す verb pasts that also end in ました (増した / 冷ました /
-/// 済ました / 騙した) stay accepted when a particle or start bounds the stem.
+/// (する past). Real 〜す verb pasts that also end in ました stay accepted.
 fn unit21_kana_polite_mashita(before: &str) -> bool {
     if before.ends_with("ませんでした") {
         // Negative polite is never a plain Vた host.
-        return !before
-            .strip_suffix("ませんでした")
-            .is_some_and(|s| s.chars().next_back().is_some_and(is_kanji));
-    }
-    let Some(stem) = before.strip_suffix("ました") else {
-        return false;
-    };
-    // Kanji + ました (食べました) is handled by the token polite reject.
-    if stem.chars().next_back().is_some_and(is_kanji) {
-        return false;
-    }
-    // Real 〜ます (す-verb) pasts: ました / さました / すました / だました / …
-    // after a particle or at the start of the host span. Bare ました alone is polite
-    // debris (ましたとたん), not 増した.
-    const SU_STEMS: &[&str] = &["さ", "す", "だ", "な", "ま", "ら", "か", "が", "ば", "や"];
-    let particle_or_start = |rest: &str| {
-        rest.is_empty()
-            || rest
+        return !before.strip_suffix("ませんでした").is_some_and(|s| {
+            unit21_strip_leading_decorative(s)
                 .chars()
                 .next_back()
-                .is_some_and(|c| "がをはもにでとへや".contains(c))
-    };
-    for su in SU_STEMS {
-        if let Some(rest) = stem.strip_suffix(su)
-            && particle_or_start(rest)
-        {
-            return false;
-        }
+                .is_some_and(is_kanji)
+        });
     }
-    // 増した in kana: particle + ました (売上がました / うりあげがました).
-    !stem
+    let Some(before_shita) = before.strip_suffix("した") else {
+        return false;
+    };
+    if !before_shita.ends_with('ま') {
+        return false;
+    }
+    // Kanji + ました (食べました) is handled by the token polite reject.
+    let stem_before_ma = before_shita.strip_suffix('ま').unwrap_or(before_shita);
+    if unit21_strip_leading_decorative(stem_before_ma)
         .chars()
         .next_back()
-        .is_some_and(|c| "がをはも".contains(c))
+        .is_some_and(is_kanji)
+    {
+        return false;
+    }
+    let (kana_run, at_start) = unit21_kana_run_before_shita(before_shita);
+    // Real 〜す past → not polite; everything else is kana polite ました.
+    !unit21_kana_su_verb_mashita_past(kana_run, at_start)
 }
 
 /// Verb plain past `Vた` / `Vだ` touching `at` (読んだ / 開けた / ようとした).
@@ -12570,6 +12662,7 @@ fn unit21_tsuide_adverb_after_ok(after: &str) -> bool {
     if let Some(rest) = after
         .strip_prefix('、')
         .or_else(|| after.strip_prefix('，'))
+        .or_else(|| after.strip_prefix(','))
     {
         after = rest.trim_start();
     }
@@ -36935,6 +37028,7 @@ mod tests {
     }
 
     #[test]
+
     fn unit21_part1_reader_matchers_and_traps() {
         let wk = WkSubjectLookup::default();
         let tokens_of = |text: &str| {
@@ -37178,8 +37272,17 @@ mod tests {
                 "鍵が見つかったとたん、安心した。",
                 "助かったとたん、泣き出した。",
                 "売上が増したとたん、忙しくなった。",
-                // Kana 〜す past ました (増した), not polite ました
+                // Kana 〜す past ました (増した / くらます / 励ます / …), not polite
                 "うりあげがましたとたん、いそがしくなった。",
+                "だましたとたん",
+                "だましたとたん、にげた。",
+                "すましたとたん",
+                "さましたとたん",
+                "くらましたとたん、にげた。",
+                "はげましたとたん、がんばった。",
+                "おゆがさましたとたん、のんだ。",
+                "しごとがすましたとたん、かえった。",
+                "かれをだましたとたん、にげた。",
             ],
         );
         // --- ta-totan misses: 途端 not after Vた, wrong host forms, quoted / meta ---
@@ -37237,8 +37340,15 @@ mod tests {
                 "売上が増したついでに、人員も増やした。",
                 "お茶が冷めたついでに、片付けた。",
                 "うりあげがましたついでに、じんいんもふやした。",
-                // Latin host after 、 continuing into Japanese
+                "だましたついでに",
+                "くらましたついでに、にげた。",
+                "はげましたついでに、てがみをかいた。",
+                "おゆがさましたついでに、お茶を入れた。",
+                "しごとがすましたついでに、休んだ。",
+                "かれをだましたついでに、にげた。",
+                // Latin host after 、 / , continuing into Japanese
                 "ついでに、NHKのニュースを見た。",
+                "ついでに,NHKのニュースを見た。",
             ],
         );
         // --- tsuide-ni misses: mid-clause adverb, demonstrative, look-alikes, wrong host, meta ---
@@ -37304,6 +37414,9 @@ mod tests {
             "助かったところに、医者が来た。",
             "売上が増したところに、社長が来た。",
             "うりあげがましたところに、しゃちょうがきた。",
+            "くらましたところに、けいかんがきた。",
+            "はげましたところに、ともだちがきた。",
+            "だましたところに、けいかんがきた。",
         ];
         all_hit("〈tokoro-e〉", &tokoro_e_hits);
         // Never double-tag with tokoro-da
