@@ -35855,5 +35855,15 @@ mod tests {
                 gate_hit("〈ni-yotte〉", &v);
             }
         }
+        // 5027121414: non-past passives after place hosts
+        for text in [
+            "この製品は有名な会社によって作られています。",
+            "試験は学校によって行われる。",
+        ] {
+            for v in variants(text) {
+                hit("ni-yotte", &v);
+                gate_hit("〈ni-yotte〉", &v);
+            }
+        }
     }
 }
