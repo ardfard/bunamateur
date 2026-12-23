@@ -11087,9 +11087,7 @@ fn unit20_host_end_before_phrase(before: &str) -> Option<(usize, bool)> {
     let mut skipped_closer = false;
     loop {
         let s = &before[..end];
-        let Some(c) = s.chars().next_back() else {
-            return None;
-        };
+        let c = s.chars().next_back()?;
         let clen = c.len_utf8();
         if matches!(c, '」' | '』' | '）' | ')' | '〉' | '】') {
             end -= clen;
