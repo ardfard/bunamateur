@@ -12109,13 +12109,14 @@ fn match_ni_kurabete(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Strin
 //   copula だ (×元気だうちに) and bare て-form.
 // - REJECT house うち: no host (うちに帰る / 私はうちにいる), おうちに, pronoun /
 //   person hosts (私のうちに / 友達のうちに / 田中さんのうちに), place hosts
-//   (家のうちに / うちの内に / 家の内に), and Nの + a house cue right after
-//   (帰る / 来る / 行く / 遊びに / 泊まる / いる / ある / は / も …).
+//   (家のうちに / うちの内に / 家の内に), and unknown Nの hosts that are not
+//   period / life-stage nouns (会議のうちに / 犬のうちに / CEOのうちに).
 // - Period nouns (今 / 今日 / 夏休み / 子供 / 学生 / 赤ちゃん …) + のうちに always tag.
 //   Decision: 学生のうちに is grammatical and tags here even though the lesson
-//   teaches 夏休みのうちに instead.
+//   teaches 夏休みのうちに instead. Nの hosts tag ONLY when the noun is in
+//   UNIT21_UCHI_PERIOD_NOUNS — no fallthrough for unknown nouns.
 // - Verb / adjective hosts always win over the house reading (a relative clause
-//   on うち 'house' is rare); only Nの hosts check what follows.
+//   on うち 'house' is rare).
 // - REJECT そのうちに / このうちに / あのうちに / どのうちに (demonstratives, no host).
 // - REJECT ×若いのうちに / ×静かのうちに (の after verb / adj host).
 // - Kanji 内に: same hosts, but a kanji immediately before 内 is a compound
@@ -12130,8 +12131,10 @@ fn match_ni_kurabete(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Strin
 //
 // 〈tsuide-ni〉 (ついでに / 序でに):
 // - TAG N+の / Vdict / Vた + ついでに.
-// - REJECT bare adverb ついでに (sentence-initial / after a particle or 、),
-//   そのついでに (demonstrative, no host), ×行くのついでに, ×行ってついでに.
+// - TAG sentence-initial or post-、 adverb ついでに (lesson sense: "while you're
+//   at it" — ついでに、牛乳も買ってきて / じゃあ、ついでにこれもお願い).
+// - REJECT mid-clause adverb after a particle (私もついでに), そのついでに
+//   (demonstrative, no host), ×行くのついでに, ×行ってついでに.
 // - Look-alikes: 注いで / 継いで te-forms followed by にっこり / にこにこ
 //   (お茶をついでにっこり笑った) are rejected; 〜についで (次いで "next after") never
 //   precedes に, so に + ついでに never tags. ×ついでで is a grading error only.
@@ -12361,165 +12364,19 @@ const UNIT21_UCHI_PERIOD_NOUNS: &[&str] = &[
     "一日",
 ];
 
-const UNIT21_UCHI_PERSON_NOUNS: &[&str] = &[
-    "私",
-    "わたし",
-    "僕",
-    "ぼく",
-    "俺",
-    "おれ",
-    "あなた",
-    "彼",
-    "かれ",
-    "彼女",
-    "かのじょ",
-    "彼ら",
-    "友達",
-    "友だち",
-    "ともだち",
-    "先生",
-    "祖母",
-    "祖父",
-    "両親",
-    "親",
-    "親戚",
-    "家族",
-    "兄",
-    "姉",
-    "弟",
-    "妹",
-    "母",
-    "父",
-    "叔父",
-    "叔母",
-    "伯父",
-    "伯母",
-    "息子",
-    "娘",
-    "隣",
-    "となり",
-    "近所",
-    "知り合い",
-    "同僚",
-    "上司",
-    "恋人",
-    "彼氏",
-    "人",
-    "誰",
-    "だれ",
-    "みんな",
-];
-
-const UNIT21_UCHI_PLACE_NOUNS: &[&str] = &[
-    "家",
-    "いえ",
-    "うち",
-    "お家",
-    "おうち",
-    "お宅",
-    "宅",
-    "実家",
-    "部屋",
-    "心",
-    "胸",
-    "腹",
-];
-
-/// What follows うちに reads as the house うち (go home / come over / be at home).
-fn unit21_uchi_house_cue_after(after: &str) -> bool {
-    const CUES: &[&str] = &[
-        "帰",
-        "かえ",
-        "来",
-        "きた",
-        "きて",
-        "きま",
-        "くる",
-        "こない",
-        "行",
-        "いく",
-        "いき",
-        "いっ",
-        "遊び",
-        "あそび",
-        "泊",
-        "とま",
-        "寄",
-        "よっ",
-        "よる",
-        "戻",
-        "もど",
-        "いる",
-        "います",
-        "いた",
-        "いない",
-        "いら",
-        "おいで",
-        "お邪魔",
-        "おじゃま",
-        "届",
-        "とど",
-        "着",
-        "ある",
-        "あり",
-        "あっ",
-        "住",
-        "置",
-        "電話",
-        "は",
-        "も",
-    ];
-    CUES.iter().any(|c| after.starts_with(c))
-}
-
-fn unit21_uchi_no_host_ok(
-    tokens: &[AnalyzedToken],
-    plain_text: &str,
-    no_byte: usize,
-    kanji_uchi: bool,
-    after: &str,
-) -> bool {
+/// N + のうちに / の内に tags only for period / life-stage nouns in
+/// `UNIT21_UCHI_PERIOD_NOUNS`. Unknown nouns (会議 / 犬 / CEO / NHK …), person
+/// hosts, and place hosts never tag — there is no house-cue fallthrough.
+fn unit21_uchi_no_host_ok(tokens: &[AnalyzedToken], plain_text: &str, no_byte: usize) -> bool {
     let Some(stem) = unit21_no_noun_stem(tokens, plain_text, no_byte) else {
         return false;
     };
-    if UNIT21_UCHI_PERIOD_NOUNS
+    UNIT21_UCHI_PERIOD_NOUNS
         .iter()
         .any(|w| unit20_whole_host_word(stem, w))
-    {
-        return true;
-    }
-    if kanji_uchi {
-        return false;
-    }
-    if UNIT21_UCHI_PLACE_NOUNS
-        .iter()
-        .chain(UNIT21_UCHI_PERSON_NOUNS)
-        .any(|w| unit20_whole_host_word(stem, w))
-    {
-        return false;
-    }
-    if ["さん", "くん", "君", "ちゃん", "様", "さま", "氏"]
-        .iter()
-        .any(|s| stem.ends_with(s))
-    {
-        return false;
-    }
-    if let Some((tok_idx, _)) = token_index_at_byte(tokens, no_byte)
-        && tok_idx > 0
-        && tokens[tok_idx - 1].pos == "pronoun"
-    {
-        return false;
-    }
-    !unit21_uchi_house_cue_after(after)
 }
 
-fn unit21_uchi_ni_host_ok(
-    tokens: &[AnalyzedToken],
-    plain_text: &str,
-    at: usize,
-    kanji_uchi: bool,
-    after: &str,
-) -> bool {
+fn unit21_uchi_ni_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> bool {
     let before = &plain_text[..at];
     // Must touch a hiragana host ending; a kanji right before 内 is a compound (以内).
     if !before.chars().next_back().is_some_and(is_hiragana) {
@@ -12532,7 +12389,7 @@ fn unit21_uchi_ni_host_ok(
         return false;
     }
     if before.ends_with('の') {
-        return unit21_uchi_no_host_ok(tokens, plain_text, at - 'の'.len_utf8(), kanji_uchi, after);
+        return unit21_uchi_no_host_ok(tokens, plain_text, at - 'の'.len_utf8());
     }
     if let Some(stem) = before.strip_suffix('な') {
         if ["みんな", "おんな", "さかな"]
@@ -12580,17 +12437,17 @@ fn unit21_uchi_ni_host_ok(
 fn match_uchi_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
-        let (kanji_uchi, stem_len, after) = if let Some(a) = rest.strip_prefix("うちに") {
-            (false, "うちに".len(), a)
+        let (stem_len, after) = if let Some(a) = rest.strip_prefix("うちに") {
+            ("うちに".len(), a)
         } else if let Some(a) = rest.strip_prefix("内に") {
-            (true, "内に".len(), a)
+            ("内に".len(), a)
         } else {
             continue;
         };
         if unit20_topic_quoted(plain_text, i, stem_len, after) {
             continue;
         }
-        if unit21_uchi_ni_host_ok(tokens, plain_text, i, kanji_uchi, after) {
+        if unit21_uchi_ni_host_ok(tokens, plain_text, i) {
             return Some("〈uchi-ni〉".into());
         }
     }
@@ -12618,8 +12475,47 @@ fn match_ta_totan(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
     None
 }
 
-fn unit21_tsuide_ni_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> bool {
+/// Sentence-initial or post-、 adverb ついでに ("while you're at it"), including a
+/// decorative-only prefix (🌸ついでに…). Mid-clause after a particle stays host-only.
+fn unit21_tsuide_adverb_context(before: &str) -> bool {
+    // Ignore trailing decorative emoji so 🌸ついでに counts as sentence-initial.
+    let before = before.trim_end_matches(|c: char| {
+        !c.is_whitespace()
+            && !is_kana(c)
+            && !is_kanji(c)
+            && !c.is_ascii_alphanumeric()
+            && !is_jp_punctuation(c)
+    });
+    let before = before.trim_end();
+    before.is_empty()
+        || before.ends_with('、')
+        || before.ends_with('，')
+        || before.ends_with('。')
+        || before.ends_with('！')
+        || before.ends_with('？')
+        || before.ends_with('!')
+        || before.ends_with('?')
+        || before.ends_with('\n')
+}
+
+/// Adverb ついでに must introduce a Japanese clause, not meta ("ついでに vs ながら").
+fn unit21_tsuide_adverb_after_ok(after: &str) -> bool {
+    let after = after.trim_start();
+    after.chars().next().is_some_and(|c| {
+        is_kana(c) || is_kanji(c) || matches!(c, '、' | '，' | '「' | '『' | '（' | '(')
+    })
+}
+
+fn unit21_tsuide_ni_host_ok(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    at: usize,
+    after: &str,
+) -> bool {
     let before = &plain_text[..at];
+    if unit21_tsuide_adverb_context(before) {
+        return unit21_tsuide_adverb_after_ok(after);
+    }
     if !before.chars().next_back().is_some_and(is_hiragana) {
         return false;
     }
@@ -12642,7 +12538,7 @@ fn unit21_tsuide_ni_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at: usiz
     stem_ok && unit21_verb_dict_host(tokens, plain_text, at)
 }
 
-/// Host-anchored 〜のついでに / Vdict・Vた + ついでに. Bare adverb ついでに never tags.
+/// Host-anchored 〜のついでに / Vdict・Vた + ついでに, plus sentence-initial / post-、 adverb.
 fn match_tsuide_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
@@ -12660,7 +12556,7 @@ fn match_tsuide_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String>
         if unit20_topic_quoted(plain_text, i, stem_len, after) {
             continue;
         }
-        if unit21_tsuide_ni_host_ok(tokens, plain_text, i) {
+        if unit21_tsuide_ni_host_ok(tokens, plain_text, i, after) {
             return Some("〈tsuide-ni〉".into());
         }
     }
@@ -37063,7 +36959,7 @@ mod tests {
             "〈uchi-ni〉",
             &["おうちに帰ろうね。", "大きいおうちに住みたい。"],
         );
-        // Person / pronoun / place hosts and Nの + house cue
+        // Person / pronoun / place hosts (not period nouns)
         all_miss(
             "〈uchi-ni〉",
             &[
@@ -37075,6 +36971,18 @@ mod tests {
                 "家のうちに入る。",
                 "隣のうちに引っ越してきた人だ。",
                 "祖母のうちにいる。",
+            ],
+        );
+        // Unknown / non-period Nの hosts (no fallthrough; Latin-letter hosts too)
+        all_miss(
+            "〈uchi-ni〉",
+            &[
+                "会議のうちに決まった。",
+                "授業のうちに質問した。",
+                "出張のうちに会った。",
+                "NHKのうちに発表した。",
+                "CEOのうちに決めた。",
+                "犬のうちに遊んだ。",
             ],
         );
         // 家の内に / うちの内に (spatial 内); kanji compounds ending in 内
@@ -37180,14 +37088,15 @@ mod tests {
                 "ぎんこうにいったついでに、かいものをした。",
                 // Latin host touching の
                 "ATMのついでに、通帳も記入した。",
+                // Sentence-initial / post-、 adverb ("while you're at it")
+                "ついでに、牛乳も買ってきて。",
+                "じゃあ、ついでにこれもお願い。",
             ],
         );
-        // --- tsuide-ni misses: bare adverb, demonstrative, look-alikes, wrong host, meta ---
+        // --- tsuide-ni misses: mid-clause adverb, demonstrative, look-alikes, wrong host, meta ---
         all_miss(
             "〈tsuide-ni〉",
             &[
-                "ついでに、牛乳も買ってきて。",
-                "じゃあ、ついでにこれもお願い。",
                 "私もついでに買った。",
                 "そのついでに寄った。",
                 "お茶をついでにっこり笑った。",
