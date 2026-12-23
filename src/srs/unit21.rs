@@ -390,6 +390,10 @@ fn jp_reading(s: &str) -> String {
     if s.is_empty() {
         return String::new();
     }
+    // Halves are short; do not tokenize a huge paste.
+    if s.chars().count() > 64 {
+        return fold_kana_reading(s);
+    }
     let wk = crate::nlp::WkSubjectLookup::default();
     let analysis = crate::nlp::analyze_japanese_text(s, &wk);
     let mut out = String::new();
@@ -434,8 +438,23 @@ fn dict_from_ba_stem(stem: &str) -> Option<String> {
     Some(format!("{}{u}", drop_last_char(stem)))
 }
 
+/// Nをする and Nする are the same する-verb host (練習をする / 練習する).
+fn canon_ba_hodo_key(key: String) -> String {
+    if let Some(head) = key.strip_suffix("をする")
+        && !head.is_empty()
+    {
+        format!("{head}する")
+    } else {
+        key
+    }
+}
+
 /// Repeated host of a well-formed ば〜ほど, as a hiragana reading.
 fn ba_hodo_host_key(s: &str) -> Option<String> {
+    // Cloze answers are short; a huge paste is not a ば〜ほど fill.
+    if s.chars().count() > 64 {
+        return None;
+    }
     let body = s.strip_suffix("ほど")?;
     if body.is_empty() {
         return None;
@@ -462,7 +481,7 @@ fn ba_hodo_host_key(s: &str) -> Option<String> {
                         || same_jp_word(right, &adj))
             };
             if same_jp_word(right, &adj) || yo_ok {
-                return Some(jp_reading(right));
+                return Some(canon_ba_hodo_key(jp_reading(right)));
             }
         }
     }
@@ -474,7 +493,7 @@ fn ba_hodo_host_key(s: &str) -> Option<String> {
                 || same_jp_word(right, &format!("{left}である"))
                 || same_jp_word(right, "ある"))
         {
-            return Some(jp_reading(left));
+            return Some(canon_ba_hodo_key(jp_reading(left)));
         }
     }
     // ならば before なら, so 静かならば静かなほど is not split as なら + ば….
@@ -483,7 +502,7 @@ fn ba_hodo_host_key(s: &str) -> Option<String> {
             let left = &body[..idx];
             let right = &body[idx + marker.len()..];
             if !left.is_empty() && same_jp_word(right, &format!("{left}な")) {
-                return Some(jp_reading(left));
+                return Some(canon_ba_hodo_key(jp_reading(left)));
             }
         }
     }
@@ -503,7 +522,7 @@ fn ba_hodo_host_key(s: &str) -> Option<String> {
         };
         let short_suru = same_jp_word(right, "する") && jp_reading(&dict).ends_with("する");
         if same_jp_word(&dict, right) || short_suru {
-            return Some(jp_reading(&dict));
+            return Some(canon_ba_hodo_key(jp_reading(&dict)));
         }
     }
     None
@@ -1790,7 +1809,12 @@ mod tests {
                 ),
                 "{mixed_adj}"
             );
-            for near in ["練習すれば練習するほど", "静かならば静かなほど"] {
+            for near in [
+                "練習すれば練習するほど",
+                "練習をすればするほど",
+                "練習をすれば練習をするほど",
+                "静かならば静かなほど",
+            ] {
                 let card = if near.starts_with("練習") {
                     practice
                 } else {

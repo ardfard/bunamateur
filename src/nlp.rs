@@ -13226,16 +13226,69 @@ fn unit21_ni_tsurete_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at: usi
 
 /// Main clause after につれて is a command / request / volition — the lesson marks
 /// 駅に着くにつれて、電話してください ungrammatical, so the reader must not tag it.
+fn unit21_first_clause(after: &str) -> &str {
+    let end = after
+        .char_indices()
+        .find(|(_, c)| matches!(c, '。' | '．' | '！' | '？' | '!' | '?' | '\n'))
+        .map(|(i, _)| i)
+        .unwrap_or(after.len());
+    after[..end].trim()
+}
+
+/// Main clause after につれて is a command / request / volition — the lesson marks
+/// 駅に着くにつれて、電話してください ungrammatical, so the reader must not tag it.
+/// Only the first clause is checked, so a later ください / てくれた does not matter.
 fn unit21_tsurete_main_is_request(after: &str) -> bool {
-    const CUES: &[&str] = &[
+    let clause = unit21_first_clause(after);
+    const ENDS: &[&str] = &[
         "ください",
         "下さい",
         "ましょう",
         "なさい",
         "てくれ",
+        "でくれ",
         "ないで",
     ];
-    CUES.iter().any(|c| after.contains(c))
+    ENDS.iter().any(|e| clause.ends_with(e))
+}
+
+/// に連れて行く / 連れてくる is "take along", not 〜につれて. Match real motion
+/// verbs, not a single leading character (行動 / いろいろ are not take-along).
+fn unit21_tsurete_is_take_along(after: &str) -> bool {
+    // A comma after につれて starts the main clause (行くのが…), not take-along.
+    if after.starts_with(['、', '，', ',', '。', '！', '？']) {
+        return false;
+    }
+    let rest = after.trim_start();
+    const MOTION: &[&str] = &[
+        "行く",
+        "いく",
+        "行っ",
+        "いき",
+        "行け",
+        "行か",
+        "行こ",
+        "来る",
+        "くる",
+        "来た",
+        "きた",
+        "来て",
+        "きて",
+        "来ない",
+        "こない",
+        "参る",
+        "参ります",
+        "参りました",
+        "参り",
+        "参っ",
+        "参ら",
+        "参れ",
+        "まいる",
+        "まいります",
+        "まいりました",
+        "まいっ",
+    ];
+    MOTION.iter().any(|m| rest.starts_with(m))
 }
 
 /// Host-anchored 〜につれて / 〜につれ. See the Unit 21 part 2 decision banner.
@@ -13265,12 +13318,7 @@ fn match_ni_tsurete(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String
             continue;
         }
         // に連れて行く / 連れてくる is "take along", not につれて.
-        if !short
-            && after
-                .chars()
-                .next()
-                .is_some_and(|c| matches!(c, '行' | 'い' | '来' | 'く' | '参'))
-        {
+        if !short && unit21_tsurete_is_take_along(after) {
             continue;
         }
         if unit20_topic_quoted(plain_text, i, stem_len, after) {
@@ -13491,7 +13539,21 @@ fn unit21_clause_ends_with_form(
     if form_r.is_empty() {
         return false;
     }
-    japanese_reading_fold(clause).ends_with(&form_r)
+    // Fold only a suffix long enough for `form`, not the whole preceding text.
+    let keep = form
+        .chars()
+        .count()
+        .saturating_mul(2)
+        .max(form.chars().count() + 8);
+    let tail: String = clause
+        .chars()
+        .rev()
+        .take(keep)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect();
+    japanese_reading_fold(&tail).ends_with(&form_r)
 }
 
 fn unit21_e_row_ba(before: &str, ba_byte: usize) -> bool {
@@ -38293,6 +38355,11 @@ mod tests {
                 "季節につれて景色が変わる。",
                 "時間がたつにつれて慣れてきた。",
                 "日本語が分かるようになるにつれて、読書が楽しくなった。",
+                "成長につれて行動範囲が広がる。",
+                "年を取るにつれていろいろ忘れる。",
+                "成長につれて毎日の習慣が変わる。",
+                "時代の変化につれて、言葉も変わる。辞書を見てください。",
+                "年を取るにつれて、物忘れが増えた。友達が助けてくれた。",
                 "試験の日が近づくにつれて、緊張してきました。",
                 "としをとるにつれて、ものわすれがふえてきた。",
                 "「時代の変化」につれて言葉も変わる。",
@@ -38320,6 +38387,7 @@ mod tests {
                 "つれが増えた。",
                 "子供を連れて行く。",
                 "学校に連れて行く。",
+                "学校に連れていく。",
                 "駅に着くにつれて、電話してください。",
             ],
         );
@@ -38417,6 +38485,7 @@ mod tests {
                 "仲よければ仲いいほどいい。",
                 "頭が良ければ頭が良いほどいい。",
                 "練習すれば練習するほど上手になる。",
+                "練習をすればするほど上手になる。",
             ],
         );
         // --- ba-hodo misses ---
