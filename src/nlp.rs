@@ -11080,20 +11080,20 @@ fn unit20_host_char(c: char) -> bool {
 
 /// Skip back over closing brackets / parentheticals so 「天声人語」/ 留学生（20歳）
 /// still count as hosts before によると / によって / として.
-fn unit20_host_end_before_phrase(before: &str) -> usize {
+/// Does **not** skip whitespace — Latin/digit hosts must touch the phrase.
+/// Returns `(host_end, skipped_closing_bracket)`.
+fn unit20_host_end_before_phrase(before: &str) -> Option<(usize, bool)> {
     let mut end = before.len();
+    let mut skipped_closer = false;
     loop {
         let s = &before[..end];
         let Some(c) = s.chars().next_back() else {
-            return end;
+            return None;
         };
         let clen = c.len_utf8();
-        if c.is_whitespace() {
-            end -= clen;
-            continue;
-        }
         if matches!(c, '」' | '』' | '）' | ')' | '〉' | '】') {
             end -= clen;
+            skipped_closer = true;
             // Strip matching opener…closer parenthetical when we just ate ）/).
             if matches!(c, '）' | ')') {
                 let open = if c == '）' { '（' } else { '(' };
@@ -11105,22 +11105,40 @@ fn unit20_host_end_before_phrase(before: &str) -> usize {
         }
         break;
     }
-    end
+    if end == 0 {
+        return None;
+    }
+    // Require a real host character immediately before the phrase / bracket.
+    if !before[..end]
+        .chars()
+        .next_back()
+        .is_some_and(unit20_host_char)
+    {
+        return None;
+    }
+    // Between host and phrase: only closers/parens we skipped — never whitespace.
+    if before[end..].chars().any(|c| c.is_whitespace()) {
+        return None;
+    }
+    Some((end, skipped_closer))
 }
 
 fn unit20_topic_host_before(tokens: &[AnalyzedToken], plain_text: &str, ni_byte: usize) -> bool {
     let raw_before = &plain_text[..ni_byte];
-    let host_end = unit20_host_end_before_phrase(raw_before);
+    let Some((host_end, skipped_closer)) = unit20_host_end_before_phrase(raw_before) else {
+        return false;
+    };
     let before = &plain_text[..host_end];
     if before.is_empty() || !before.chars().any(unit20_host_char) {
         return false;
     }
-    // Nominalizer の / こと (incl. sense-2 のに対して).
+    // Nominalizer の / こと (incl. sense-2 のに対して) — stem must *end* in a host char
+    // so "clause + のに対して" does not count.
     if let Some(stem) = before
         .strip_suffix("こと")
         .or_else(|| before.strip_suffix('の'))
     {
-        return stem.chars().any(unit20_host_char);
+        return stem.chars().next_back().is_some_and(unit20_host_char);
     }
     if let Some((tok_idx, _)) = token_index_at_byte(tokens, host_end) {
         if tok_idx == 0 {
@@ -11128,7 +11146,10 @@ fn unit20_topic_host_before(tokens: &[AnalyzedToken], plain_text: &str, ni_byte:
         }
         let prev = &tokens[tok_idx - 1];
         if prev.pos == "punctuation" {
-            // May be a closing bracket we already skipped in `before`; fall through.
+            // Only fall through when we skipped a closing bracket over this punctuation.
+            if !skipped_closer {
+                return false;
+            }
         } else if matches!(
             prev.pos.as_str(),
             "noun" | "pronoun" | "number" | "suffix" | "na-adj"
@@ -11403,7 +11424,9 @@ fn unit20_to_shite_kana_pronoun_host(before: &str) -> bool {
 /// Kana pronouns (わたしとしては) are accepted by surface even when tokens split.
 fn unit20_to_shite_noun_host(tokens: &[AnalyzedToken], plain_text: &str, to_byte: usize) -> bool {
     let raw_before = &plain_text[..to_byte];
-    let host_end = unit20_host_end_before_phrase(raw_before);
+    let Some((host_end, skipped_closer)) = unit20_host_end_before_phrase(raw_before) else {
+        return false;
+    };
     let before = &plain_text[..host_end];
     if before.is_empty() || !before.chars().any(unit20_host_char) {
         return false;
@@ -11412,7 +11435,8 @@ fn unit20_to_shite_noun_host(tokens: &[AnalyzedToken], plain_text: &str, to_byte
     if unit20_to_shite_kana_pronoun_host(before) {
         return true;
     }
-    // Latin / full-width alphanumeric hosts (CEOとして, NHK…).
+    // Latin / full-width alphanumeric hosts (CEOとして, NHK…) — must touch the phrase
+    // (enforced by unit20_host_end_before_phrase: no skipped whitespace).
     if before
         .chars()
         .next_back()
@@ -11426,7 +11450,10 @@ fn unit20_to_shite_noun_host(tokens: &[AnalyzedToken], plain_text: &str, to_byte
         }
         let prev = &tokens[tok_idx - 1];
         if prev.pos == "punctuation" {
-            // Closing bracket already skipped in `before`; fall through to surface.
+            // Only fall through when we skipped a closing bracket over this punctuation.
+            if !skipped_closer {
+                return false;
+            }
         } else if matches!(
             prev.pos.as_str(),
             "noun" | "pronoun" | "number" | "suffix" | "na-adj"
@@ -11534,14 +11561,18 @@ fn unit20_to_shite_onomatopoeia_host(before: &str) -> bool {
 }
 
 /// 〜然 / 〜々 taru-adjective / manner adverb + として, plus lexical 主として.
-/// Match whole host words (堂々 / 主), not suffixes of 我々 / 株主.
+/// Reject any host ending in 々 except 我々 / われわれ (role noun, not adverb).
 fn unit20_to_shite_taru_adverb_host(before: &str) -> bool {
     // 〜然 manner adverbs (平然 / 呆然 / 依然 / …).
     if before.chars().next_back().is_some_and(|c| c == '然') {
         return true;
     }
-    // Whole-word 々 / lexical manner hosts only.
-    const BAD_WHOLE: &[&str] = &["堂々", "主", "断固", "依然"];
+    // 〜々 manner adverbs (続々 / 堂々 / 黙々 / …) — keep 我々 / われわれ as role nouns.
+    if before.chars().next_back().is_some_and(|c| c == '々') {
+        return !(before.ends_with("我々") || before.ends_with("われわれ"));
+    }
+    // Lexical manner hosts (whole word only — not 株主).
+    const BAD_WHOLE: &[&str] = &["主", "断固", "依然"];
     BAD_WHOLE.iter().any(|b| unit20_whole_host_word(before, b))
 }
 
@@ -11598,6 +11629,10 @@ fn match_to_shite(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> 
 /// 家 / うち as place only when the host is exactly those nouns (start of text,
 /// or after の / a particle) — never the suffix of 作家 / 建築家 / 画家 / ….
 fn unit20_yotte_ie_place_host(before: &str) -> bool {
+    // Honorific お + うち/家 is still a place (おうちによって帰った).
+    if before.ends_with("おうち") || before.ends_with("お家") {
+        return true;
+    }
     for host in ["家", "うち"] {
         if let Some(rest) = before.strip_suffix(host) {
             // Bare 家 / うち, or only decorative/emoji prefix (🌸家…).
@@ -11936,11 +11971,14 @@ fn match_ni_yoru_to(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String
 /// 比べて + みる / みた / ください… = main-verb "compare", not connective "compared to".
 fn unit20_kurabete_main_verb_aux(after: &str) -> bool {
     const AUX: &[&str] = &[
+        "みれば",
+        "みると",
         "みる",
         "みて",
         "みた",
         "みます",
         "みました",
+        "見れば",
         "見ると",
         "見て",
         "見た",
@@ -36020,5 +36058,38 @@ mod tests {
                 gate_miss("〈ni-yotte〉", &v);
             }
         }
+
+        // --- Teacher re-review after Ardin (P1-1 / P2-1 / minors) ---
+        // P1-1: 〜々 manner adverbs must stay untagged (except 我々 / われわれ).
+        for text in [
+            "続々として",
+            "悠々として",
+            "淡々として",
+            "黙々として仕事をする",
+            "延々として",
+            "代々として",
+            "諸々として",
+            "続々として集まった。",
+            "黙々として働く。",
+            "淡々として答えた。",
+            "悠々として暮らす。",
+        ] {
+            for v in variants(text) {
+                miss("to-shite", &v);
+                gate_miss("〈to-shite〉", &v);
+            }
+        }
+        // Ardin 我々 / role hits still tag
+        for text in [
+            "我々としては賛成だ。",
+            "株主として意見を述べた。",
+            "飼い主としての責任がある。",
+            "お兄ちゃんとして頑張る。",
+        ] {
+            for v in variants(text) {
+                hit("to-shite", &v);
+            }
+        }
+
     }
 }
