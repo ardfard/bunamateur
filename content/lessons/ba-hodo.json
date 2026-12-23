@@ -42,7 +42,7 @@
     ],
     "note": "The same word appears twice: ば-form, then the plain / dictionary form, then ほど. Verbs never take ×[読|よ]むば or ×[読|よ]めば[読|よ]んだ. い-adjectives never take ×[高|たか]ければ[高|たか]くほど. な-adjectives never take ×[静|しず]かば; use なら or であれば. This lesson uses the full repeated form. A shortened V[辞書形|じしょけい] + ほど without the ば-half is a later pattern."
   },
-  "explanation": "**〜ば〜ほど** puts two scales side by side: the more A happens or holds, the more B follows ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ば〜ほど; DIJG ば〜ほど): [練習|れんしゅう]すればするほど、[上手|じょうず]になる / この[本|ほん]は[読|よ]めば[読|よ]むほど、おもしろくなる / [高|たか]ければ[高|たか]いほど、いいとは[限|かぎ]らない / [静|しず]かなら[静|しず]かなほど、いい.\n\n**ほど as a degree marker.** In this pattern, ほど marks degree — English \"the more…, the more…\". It is not a free-standing \"about / to the extent\" lesson here. The ほど half needs the repeated ば-form half: [読|よ]めば[読|よ]むほど. A lone ほど / くらい lesson for extent and rough amounts is planned later in the curriculum and is not part of this unit's lesson files. Learn ば〜ほど as one repeated construction.\n\n**Formation details.** Verbs: make the ば-form, then repeat the dictionary form, then ほど. ×[読|よ]むば[読|よ]むほど attaches ば to the dictionary form. ×[読|よ]めば[読|よ]んだほど puts a た-form in the second half. ×[読|よ]めばほど drops the repeated word. い-adjectives: [高|たか]ければ[高|たか]いほど. ×[高|たか]ければ[高|たか]くほど uses the く-form by mistake. な-adjectives: [静|しず]かなら[静|しず]かなほど, or the more formal [静|しず]かであればあるほど. ×[静|しず]かば[静|しず]かなほど is ungrammatical.\n\nThe main clause often uses 〜くなる / 〜になる, or a judgment such as いい / [難|むずか]しい / [限|かぎ]らない. Distinguish **ばいい** (soft advice) and **ばよかった** (regret): those keep いい / よかった after a single ば-form and do not repeat the word before ほど.",
+  "explanation": "**〜ば〜ほど** puts two scales side by side: the more A happens or holds, the more B follows ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ば〜ほど; DIJG ば〜ほど): [練習|れんしゅう]すればするほど、[上手|じょうず]になる / この[本|ほん]は[読|よ]めば[読|よ]むほど、おもしろくなる / [高|たか]ければ[高|たか]いほど、いいとは[限|かぎ]らない / [静|しず]かなら[静|しず]かなほど、いい.\n\n**ほど as a degree marker.** In this pattern, ほど marks degree — English \"the more…, the more…\". It is not a free-standing \"about / to the extent\" lesson here. The ほど half needs the repeated ば-form half: [読|よ]めば[読|よ]むほど. ほど here marks degree (the more…). ほど / くらい meaning about / to the extent of is a different use. Learn ば〜ほど as one repeated construction.\n\n**Formation details.** Verbs: make the ば-form, then repeat the dictionary form, then ほど. ×[読|よ]むば[読|よ]むほど attaches ば to the dictionary form. ×[読|よ]めば[読|よ]んだほど puts a た-form in the second half. ×[読|よ]めばほど drops the repeated word. い-adjectives: [高|たか]ければ[高|たか]いほど. ×[高|たか]ければ[高|たか]くほど uses the く-form by mistake. な-adjectives: [静|しず]かなら[静|しず]かなほど, or the more formal [静|しず]かであればあるほど. ×[静|しず]かば[静|しず]かなほど is ungrammatical.\n\nThe main clause often uses 〜くなる / 〜になる, or a judgment such as いい / [難|むずか]しい / [限|かぎ]らない. Distinguish **ばいい** (soft advice) and **ばよかった** (regret): those keep いい / よかった after a single ば-form and do not repeat the word before ほど.",
   "senses": [
     {
       "label": "The more you do A, the more B (verb)",
@@ -60,7 +60,7 @@
       "label": "い-adjective scale",
       "body": "ければ + い + ほど. Higher degree does not always mean a better result.",
       "example_ruby": "[高|たか]ければ[高|たか]いほど、いいとは[限|かぎ]らない。",
-      "example_en": "The more expensive it is, the better it is not necessarily."
+      "example_en": "More expensive doesn't necessarily mean better."
     },
     {
       "label": "な-adjective scale",
@@ -75,7 +75,7 @@
       "example_en": "The better the weather, the happier I am."
     }
   ],
-  "register_context": "ば〜ほど is common in explanations, advice, and comments about degree: practice, reading, price, quiet rooms. Casual and polite speech both use it; the main clause can stay plain or take です / ます. Decision for this unit: the planned ほど / くらい lesson (extent and rough amounts) stays in the later Unit 25 curriculum plan, and there is no ほど lesson file in this set. Explain ほど here only as the \"the more…, the more…\" degree marker that needs the repeated ば-form half. Keep ばいい (advice) and ばよかった (regret) as different patterns built on a single ば-form.",
+  "register_context": "ば〜ほど is common in explanations, advice, and comments about degree: practice, reading, price, quiet rooms. Casual and polite speech both use it; the main clause can stay plain or take です / ます. ほど here marks degree (the more…). ほど / くらい meaning about / to the extent of is a different use. Keep ばいい (advice) and ばよかった (regret) as different patterns built on a single ば-form.",
   "mistakes": [
     {
       "wrong_ruby": "[高|たか]ければ[高|たか]くほど、いいとは[限|かぎ]らない。",
@@ -129,7 +129,7 @@
       "ex_a_ruby": "[物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ。",
       "ex_a_en": "Prices just keep rising.",
       "ex_b_ruby": "[高|たか]ければ[高|たか]いほど、いいとは[限|かぎ]らない。",
-      "ex_b_en": "The more expensive it is, the better it is not necessarily."
+      "ex_b_en": "More expensive doesn't necessarily mean better."
     },
     {
       "other_slug": null,
@@ -172,7 +172,7 @@
     },
     {
       "ruby": "[高|たか]ければ[高|たか]いほど、いいとは[限|かぎ]らない。",
-      "english": "The more expensive it is, the better it is not necessarily.",
+      "english": "More expensive doesn't necessarily mean better.",
       "note": "い-adjective · 限らない = not necessarily"
     },
     {
@@ -224,8 +224,8 @@
     },
     {
       "speaker": "A",
-      "ruby": "じゃあ、[図書館|としょかん]で[読|よ]みます。[高|たか]ければ[高|たか]いほどいいとは[限|かぎ]らないし。",
-      "english": "Then I'll read at the library. The more expensive it is, the better it is not necessarily, either."
+      "ruby": "じゃあ、[静|しず]かな[図書館|としょかん]で[読|よ]みます。",
+      "english": "Then I'll read at a quiet library."
     }
   ],
   "checks": [

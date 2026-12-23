@@ -76,8 +76,12 @@
 //!     ×読むば読むほど / ×読めば読んだほど / missing ば〜ほど repeat / ×なりました
 //!     without よう. Command / request / volition after につれて is also hard Incorrect.
 //! 14. **ば〜ほど** full-form cards compare both repeated halves and the ば / ければ /
-//!     なら host. **ばいい / ばよかった** in a ば〜ほど blank are ungrammatical in that
-//!     context → Incorrect; they stay different patterns, not alts.
+//!     なら host. Try every ば so verbs that contain ば (がんばる / 伸ばす) still
+//!     parse. Ichidan ければ (続ければ) falls through to the verb branch. Mixed
+//!     kanji/kana (読めばよむほど) is Correct when the reading matches a target.
+//!     Same-host variants (練習すれば練習するほど, 静かならば静かなほど) are
+//!     **AlmostRight[`synonym`]**. **ばいい / ばよかった** in a ば〜ほど blank are
+//!     ungrammatical in that context → Incorrect; they stay different patterns, not alts.
 //! 15. **にしたがって** is not taught here; it is not a near-miss unless a later card
 //!     lists it. **hodo** is out of this unit's slug gate (no lesson/seed in this PR).
 
@@ -354,6 +358,45 @@ fn you_ni_naru_ending(s: &str) -> Option<&'static str> {
     ENDINGS.iter().copied().find(|e| s.ends_with(e))
 }
 
+fn fold_kana_reading(s: &str) -> String {
+    s.chars()
+        .map(|c| {
+            let code = c as u32;
+            if (0x30A1..=0x30F6).contains(&code) {
+                char::from_u32(code - 0x60).unwrap_or(c)
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
+/// Hiragana reading of a short ば〜ほど half, so 読む and よむ compare equal.
+fn jp_reading(s: &str) -> String {
+    if s.is_empty() {
+        return String::new();
+    }
+    let wk = crate::nlp::WkSubjectLookup::default();
+    let analysis = crate::nlp::analyze_japanese_text(s, &wk);
+    let mut out = String::new();
+    for tok in analysis.tokens {
+        if tok.reading.is_empty() {
+            out.push_str(&fold_kana_reading(&tok.surface));
+        } else {
+            out.push_str(&fold_kana_reading(&tok.reading));
+        }
+    }
+    if out.is_empty() {
+        fold_kana_reading(s)
+    } else {
+        out
+    }
+}
+
+fn same_jp_word(a: &str, b: &str) -> bool {
+    a == b || (!a.is_empty() && !b.is_empty() && jp_reading(a) == jp_reading(b))
+}
+
 fn dict_from_ba_stem(stem: &str) -> Option<String> {
     if stem.is_empty() {
         return None;
@@ -377,46 +420,91 @@ fn dict_from_ba_stem(stem: &str) -> Option<String> {
     Some(format!("{}{u}", drop_last_char(stem)))
 }
 
-/// Well-formed ば〜ほど (both halves + host). Returns the repeated dictionary / adj form.
-fn well_formed_ba_hodo(s: &str) -> bool {
-    let Some(body) = s.strip_suffix("ほど") else {
-        return false;
-    };
+/// Repeated host of a well-formed ば〜ほど, as a hiragana reading.
+fn ba_hodo_host_key(s: &str) -> Option<String> {
+    let body = s.strip_suffix("ほど")?;
     if body.is_empty() {
-        return false;
+        return None;
     }
-    if let Some((left, right)) = body.split_once("ければ") {
+    // い-adj: 高ければ高いほど / よければよいほど. A failed ければ match falls
+    // through so ichidan 続ければ続けるほど is still a verb.
+    if let Some(idx) = body.rfind("ければ") {
+        let left = &body[..idx];
+        let right = &body[idx + "ければ".len()..];
+        if !left.is_empty() && !right.is_empty() {
+            let adj = format!("{left}い");
+            let yo_ok = left.ends_with('よ')
+                && (same_jp_word(right, "いい")
+                    || same_jp_word(right, "よい")
+                    || same_jp_word(right, &adj));
+            if same_jp_word(right, &adj) || yo_ok {
+                return Some(jp_reading(right));
+            }
+        }
+    }
+    if let Some(idx) = body.rfind("であれば") {
+        let left = &body[..idx];
+        let right = &body[idx + "であれば".len()..];
+        if !left.is_empty()
+            && (same_jp_word(right, &format!("{left}な"))
+                || same_jp_word(right, &format!("{left}である"))
+                || same_jp_word(right, "ある"))
+        {
+            return Some(jp_reading(left));
+        }
+    }
+    // ならば before なら, so 静かならば静かなほど is not split as なら + ば….
+    for marker in ["ならば", "なら"] {
+        if let Some(idx) = body.rfind(marker) {
+            let left = &body[..idx];
+            let right = &body[idx + marker.len()..];
+            if !left.is_empty() && same_jp_word(right, &format!("{left}な")) {
+                return Some(jp_reading(left));
+            }
+        }
+    }
+    // Verb: try every ば from the right so がんばればがんばるほど splits at the
+    // conditional ば, not the ば inside がんば.
+    for (i, c) in body.char_indices().rev() {
+        if c != 'ば' {
+            continue;
+        }
+        let left = &body[..i];
+        let right = &body[i + c.len_utf8()..];
         if left.is_empty() || right.is_empty() {
-            return false;
-        }
-        if left.ends_with('よ') {
-            return right == format!("{left}い") || right == "いい" || right == "よい";
-        }
-        return right == format!("{left}い");
-    }
-    if let Some((left, right)) = body.split_once("であれば") {
-        if left.is_empty() {
-            return false;
-        }
-        return right == format!("{left}な") || right == format!("{left}である") || right == "ある";
-    }
-    if let Some((left, right)) = body.split_once("なら") {
-        if left.is_empty() || right.is_empty() {
-            return false;
-        }
-        return right == format!("{left}な");
-    }
-    if let Some((left, right)) = body.split_once('ば') {
-        if left.is_empty() || right.is_empty() {
-            return false;
+            continue;
         }
         let Some(dict) = dict_from_ba_stem(left) else {
-            return false;
+            continue;
         };
-        // する-verbs: 練習すればするほど (short repeat) or 練習すれば練習するほど.
-        return dict == right || (right == "する" && dict.ends_with("する"));
+        let short_suru = same_jp_word(right, "する") && jp_reading(&dict).ends_with("する");
+        if same_jp_word(&dict, right) || short_suru {
+            return Some(jp_reading(&dict));
+        }
     }
-    false
+    None
+}
+
+/// Well-formed ば〜ほど (both halves + host).
+fn well_formed_ba_hodo(s: &str) -> bool {
+    ba_hodo_host_key(s).is_some()
+}
+
+fn ba_hodo_same_pattern(a: &str, b: &str) -> bool {
+    match (ba_hodo_host_key(a), ba_hodo_host_key(b)) {
+        (Some(ka), Some(kb)) => ka == kb,
+        _ => false,
+    }
+}
+
+fn ba_hodo_reading_equivalent_target(s: &str, targets: &[String]) -> Option<String> {
+    if !well_formed_ba_hodo(s) {
+        return None;
+    }
+    targets
+        .iter()
+        .find(|t| well_formed_ba_hodo(t) && same_jp_word(s, t))
+        .cloned()
 }
 
 fn looks_like_ba_hodo_attempt(s: &str) -> bool {
@@ -573,6 +661,18 @@ fn is_ippou_tense_or_register_variant(s: &str, targets: &[String]) -> bool {
     })
 }
 
+fn is_ippou_conditional(s: &str) -> bool {
+    s.ends_with("だったら") || s.ends_with("でしたら")
+}
+
+fn is_ni_tsukete(s: &str) -> bool {
+    s == "につけて" || s == "につけ" || s.ends_with("につけて") || s.ends_with("につけ")
+}
+
+fn hint_kanji_target(wanted: &str) -> String {
+    wanted.replace("いっぽう", "一方")
+}
+
 fn is_tsurete_register_variant(s: &str, targets: &[String]) -> bool {
     if !is_bare_tsurete(s) {
         return false;
@@ -593,6 +693,25 @@ fn is_part2_structural_error(
     let after = plain_jp_context(jp_after);
     if matches!(change_family(s), Some(ChangeFamily::Tsurete))
         && after_is_request_or_volitional(&after)
+    {
+        return true;
+    }
+    if change_family(s) == Some(ChangeFamily::IppouDe)
+        && change_target_family(targets) == Some(ChangeFamily::IppouDa)
+        && !after_continues_clause(jp_after)
+    {
+        // Sentence-final …一方で。 on a 一方だ card is not the contrast use.
+        return true;
+    }
+    if is_ippou_conditional(s)
+        && (grammar_slug == "ippou-da"
+            || change_target_family(targets) == Some(ChangeFamily::IppouDa))
+    {
+        return true;
+    }
+    if is_ni_tsukete(s)
+        && (grammar_slug == "ni-tsurete"
+            || change_target_family(targets) == Some(ChangeFamily::Tsurete))
     {
         return true;
     }
@@ -618,8 +737,18 @@ fn is_part2_structural_error(
     }
     match change_family(s) {
         Some(ChangeFamily::BaHodo) if well_formed_ba_hodo(s) && !is_target(s, targets) => {
-            // Wrong repeated word, or a full ば〜ほど stuffed into a short blank.
-            true
+            if change_target_family(targets) == Some(ChangeFamily::BaHodo)
+                && targets.iter().any(|t| ba_hodo_same_pattern(s, t))
+            {
+                // Same repeated host in another valid form (ならば / long する).
+                false
+            } else if grammar_slug == "contrast-change" {
+                // Design note 12: grammatical ば〜ほど on a contrast card is a synonym near-miss.
+                false
+            } else {
+                // Wrong repeated word, or a full ば〜ほど stuffed into a short blank.
+                true
+            }
         }
         Some(_) if grammatical_after_host(s, before, jp_after) => false,
         Some(_) => true,
@@ -637,7 +766,7 @@ fn part2_near_miss(
     if !is_unit21_part2_slug(grammar_slug) {
         return None;
     }
-    let wanted = wanted_display(targets);
+    let wanted = hint_kanji_target(&wanted_display(targets));
     if is_tsurete_register_variant(s, targets) {
         return Some((
             format!("Almost! Same pattern, different written/spoken form → {wanted}"),
@@ -650,6 +779,17 @@ fn part2_near_miss(
     let user_fam = change_family(s)?;
     let target_fam = change_target_family(targets)?;
     if user_fam == target_fam {
+        if user_fam == ChangeFamily::BaHodo
+            && well_formed_ba_hodo(s)
+            && targets.iter().any(|t| ba_hodo_same_pattern(s, t))
+        {
+            return Some((
+                format!(
+                    "Almost! That is a valid ば〜ほど form of the same word; this card wants → {wanted}"
+                ),
+                "synonym",
+            ));
+        }
         return None;
     }
     let msg = match user_fam {
@@ -686,10 +826,18 @@ pub(super) fn try_unit21_emoji_exact_correct(
         return None;
     }
     let stripped = strip_decorative_prefix(norm_in);
-    if stripped != norm_in && !stripped.is_empty() {
-        return targets.iter().find(|t| t.as_str() == stripped).cloned();
+    if stripped != norm_in
+        && !stripped.is_empty()
+        && let Some(hit) = targets.iter().find(|t| t.as_str() == stripped)
+    {
+        return Some(hit.clone());
     }
-    None
+    let candidate = if stripped.is_empty() {
+        norm_in
+    } else {
+        stripped
+    };
+    ba_hodo_reading_equivalent_target(candidate, targets)
 }
 
 /// Unit 21 hard `Incorrect` formation / mix-up errors (before near-miss and confusable).
@@ -802,11 +950,22 @@ pub(super) fn unit21_grade_input(norm_in: String, grammar_slug: &str) -> String 
         return norm_in;
     }
     let stripped = strip_decorative_prefix(&norm_in);
-    if stripped.is_empty() || stripped == norm_in.as_str() {
+    let mut s = if stripped.is_empty() || stripped == norm_in.as_str() {
         norm_in
     } else {
         stripped.to_string()
+    };
+    if matches!(grammar_slug, "ni-tsurete" | "contrast-change") {
+        s = s
+            .replace("に連れて", "につれて")
+            .replace("に連れ", "につれ");
     }
+    if matches!(grammar_slug, "ba-hodo" | "contrast-change")
+        && let Some(head) = s.strip_suffix('程')
+    {
+        s = format!("{head}ほど");
+    }
+    s
 }
 
 #[cfg(test)]
@@ -850,9 +1009,10 @@ mod tests {
         match o {
             GradeOutcome::AlmostRight { category, hint } => {
                 assert_eq!(category, "synonym", "{ctx}: {hint}");
+                let kanji = wanted.replace("いっぽう", "一方");
                 assert!(
-                    hint.contains(wanted),
-                    "{ctx}: hint must name {wanted}: {hint}"
+                    hint.contains(wanted) || hint.contains(&kanji),
+                    "{ctx}: hint must name {wanted} or {kanji}: {hint}"
                 );
             }
             other => panic!("{ctx}: expected AlmostRight[synonym], got {other:?}"),
@@ -1470,9 +1630,26 @@ mod tests {
             for (s, near) in [(rise, "一方で"), (past, "一方で"), (polite, "いっぽうで")]
             {
                 let input = format!("{prefix}{near}");
-                let o = grade_on("ippou-da", s, &input);
-                assert_ne!(o, GradeOutcome::Incorrect, "{input} must not hard-fail");
-                assert_synonym_naming(o, &n(s.answer), &input);
+                // These cards end right after the blank, so …一方で。 is not the contrast use.
+                assert_eq!(
+                    grade_on("ippou-da", s, &input),
+                    GradeOutcome::Incorrect,
+                    "{input} on sentence-final {}",
+                    s.answer
+                );
+            }
+            for bad in ["一方だったら", "一方でしたら", "いっぽうだったら"] {
+                let input = format!("{prefix}{bad}");
+                assert_eq!(
+                    grade_on("ippou-da", past, &input),
+                    GradeOutcome::Incorrect,
+                    "{input} is a conditional, not 一方だった"
+                );
+                assert_eq!(
+                    grade_on("ippou-da", rise, &input),
+                    GradeOutcome::Incorrect,
+                    "{input} on present card"
+                );
             }
         }
     }
@@ -1519,6 +1696,70 @@ mod tests {
     }
 
     #[test]
+    fn unit21_ba_hodo_parser_accepts_ba_in_stem_ichidan_and_mixed_script() {
+        let read = card("ba-hodo", "読めば読むほど", "本");
+        let practice = card("ba-hodo", "練習すればするほど", "毎日");
+        let high = card("ba-hodo", "高ければ高いほど", "山");
+        let quiet = card("ba-hodo", "静かなら静かなほど", "図書館");
+        for prefix in PREFIXES {
+            for form in [
+                "がんばればがんばるほど",
+                "頑張れば頑張るほど",
+                "伸ばせば伸ばすほど",
+                "続ければ続けるほど",
+                "受ければ受けるほど",
+                "書ければ書けるほど",
+                "読めばよむほど",
+                "高ければたかいほど",
+                "静かならば静かなほど",
+                "練習すれば練習するほど",
+            ] {
+                assert!(
+                    well_formed_ba_hodo(&n(form)),
+                    "{form} must parse as well-formed ば〜ほど"
+                );
+                let input = format!("{prefix}{form}");
+                let alts: Vec<String> = Vec::new();
+                assert!(
+                    matches!(
+                        grade_answer(&input, form, &alts, "the more…", "ba-hodo", "。", ""),
+                        GradeOutcome::Correct { .. }
+                    ),
+                    "{input} must grade Correct against itself"
+                );
+            }
+            let mixed = format!("{prefix}読めばよむほど");
+            assert!(
+                matches!(
+                    grade_on("ba-hodo", read, &mixed),
+                    GradeOutcome::Correct { .. }
+                ),
+                "{mixed}"
+            );
+            let mixed_adj = format!("{prefix}高ければたかいほど");
+            assert!(
+                matches!(
+                    grade_on("ba-hodo", high, &mixed_adj),
+                    GradeOutcome::Correct { .. }
+                ),
+                "{mixed_adj}"
+            );
+            for near in ["練習すれば練習するほど", "静かならば静かなほど"] {
+                let card = if near.starts_with("練習") {
+                    practice
+                } else {
+                    quiet
+                };
+                let input = format!("{prefix}{near}");
+                assert_synonym_naming(grade_on("ba-hodo", card, &input), &n(card.answer), &input);
+            }
+        }
+        assert!(!well_formed_ba_hodo(&n("読むば読むほど")));
+        assert!(!well_formed_ba_hodo(&n("高ければ高くほど")));
+        assert!(!well_formed_ba_hodo(&n("読めば読んだほど")));
+    }
+
+    #[test]
     fn unit21_part2_grammatical_mixups_are_synonym_naming_target() {
         let age = card("ni-tsurete", "につれて", "取");
         let rise = card("ippou-da", "一方だ", "今年");
@@ -1531,9 +1772,9 @@ mod tests {
                 ("ni-tsurete", age, "一方で"),
                 ("ippou-da", rise, "ようになった"),
                 ("contrast-change", contrast_age, "ようになった"),
-                ("contrast-change", contrast_rise, "一方で"),
                 ("contrast-change", contrast_rise, "ようになった"),
                 ("contrast-change", contrast_able, "一方で"),
+                ("contrast-change", contrast_age, "練習すればするほど"),
             ] {
                 let input = format!("{prefix}{near}");
                 assert_synonym_naming(grade_on(slug, s, &input), &n(s.answer), &input);
@@ -1559,6 +1800,38 @@ mod tests {
                 grade_on("ippou-da", rise, &input),
                 GradeOutcome::Incorrect,
                 "{input} with sentence-final 一方だ card"
+            );
+            let input = format!("{prefix}一方で");
+            assert_eq!(
+                grade_on("contrast-change", contrast_rise, &input),
+                GradeOutcome::Incorrect,
+                "{input} on sentence-final 一方です card"
+            );
+            for (slug, form) in [
+                ("ni-tsurete", "につけて"),
+                ("ni-tsurete", "につけ"),
+                ("ni-tsurete", "に連れて"),
+                ("ni-tsurete", "に連れ"),
+            ] {
+                let input = format!("{prefix}{form}");
+                let o = grade_on(slug, age, &input);
+                if form.starts_with("に連") {
+                    assert!(
+                        matches!(o, GradeOutcome::Correct { .. }),
+                        "{input} kanji spelling must be Correct, got {o:?}"
+                    );
+                } else {
+                    assert_eq!(o, GradeOutcome::Incorrect, "{input} is a different pattern");
+                }
+            }
+            let read = card("ba-hodo", "読めば読むほど", "本");
+            let input = format!("{prefix}読めば読む程");
+            assert!(
+                matches!(
+                    grade_on("ba-hodo", read, &input),
+                    GradeOutcome::Correct { .. }
+                ),
+                "{input} kanji 程 must be Correct"
             );
         }
     }
@@ -1613,6 +1886,14 @@ mod tests {
         assert_eq!(
             unit21_grade_input("🌸読めば読むほど".into(), "ba-hodo"),
             "読めば読むほど"
+        );
+        assert_eq!(
+            unit21_grade_input("読めば読む程".into(), "ba-hodo"),
+            "読めば読むほど"
+        );
+        assert_eq!(
+            unit21_grade_input("に連れて".into(), "ni-tsurete"),
+            "につれて"
         );
         assert_eq!(
             unit21_grade_input("😀ようになった".into(), "contrast-change"),

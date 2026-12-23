@@ -17594,7 +17594,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_after: "。",
                 answer: "一方です",
                 alt_answers: &["いっぽうです", "一方だ", "いっぽうだ"],
-                hint: "(keeps getting worse) • population decline",
+                hint: "(keeps decreasing) • population decline",
                 english: "Lately, this town's population just keeps decreasing.",
                 nuance_note: "減る一方です: one-way decline with no paired Y-clause.",
             },
