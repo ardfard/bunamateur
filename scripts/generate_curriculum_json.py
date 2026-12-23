@@ -209,9 +209,9 @@ UNITS: list[dict] = [
   ], "contrasts": ["contrast-topic-phrases: について vs に対して vs にとって"], "dojo": "", "reading": "A news-style paragraph about a survey" },
   { "n": 21, "level": "N3", "title": "Time, sequence and change", "goal": "Timing and gradual change in narratives.", "points": [
     ["uchi-ni", "〜うちに", "While (before things change)", "plain-nonpast", "keep"],
-    ["ta-totan", "〜たとたん", "The moment that", "plain-past", "new"],
-    ["tsuide-ni", "〜ついでに", "While you're at it", "noun-modifier", "new"],
-    ["tokoro-e", "〜ところに / 〜ところへ", "Just as something happened", "tokoro-da", "new"],
+    ["ta-totan", "〜たとたん", "The moment that", "plain-past", "keep"],
+    ["tsuide-ni", "〜ついでに", "While you're at it", "noun-modifier", "keep"],
+    ["tokoro-e", "〜ところに / 〜ところへ", "Just as something happened", "tokoro-da", "keep"],
     ["ni-tsurete", "〜につれて", "As X changes, Y changes", "naru", "keep:N2→N3"],
     ["ippou-da", "〜一方だ", "Keeps getting more and more", "naru", "keep:N2→N3"],
     ["hodo", "〜ほど / 〜くらい", "Extent and rough amounts", "yori-hou-ga", "new"],

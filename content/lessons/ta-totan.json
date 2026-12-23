@@ -1,0 +1,251 @@
+{
+  "meaning": "〜たとたん(に) · the moment that; just as … (something unexpected happened)",
+  "gist": "**Vた + とたん(に)** means \"**the very moment** X happened, Y happened\" — and Y is usually **sudden or unexpected** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] とたん(に); DIJG とたん(に)): [立|た]ち[上|あ]がったとたん、めまいがした / ドアを[開|あ]けたとたん、[猫|ねこ]が[飛|と]び[出|だ]してきた. The host is always the **た-form** (×[立|た]つとたん, ×[立|た]ってとたん). The main clause reports **what actually happened** — not a request, invitation, or plan (×[着|つ]いたとたん、[電話|でんわ]してください). とたん and とたんに mean the same thing.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb た-form",
+        "Vた + とたん",
+        "[家|いえ]を[出|で]たとたん、[雨|あめ]が[降|ふ]り[出|だ]した",
+        "た-form only — not [辞書形|じしょけい], て-form, or ます-form."
+      ],
+      [
+        "Verb た-form + に",
+        "Vた + とたんに",
+        "[電車|でんしゃ]に[乗|の]ったとたんに、ドアが[閉|し]まった",
+        "Same meaning; に is optional."
+      ],
+      [
+        "Change verbs",
+        "Vた (なる etc.) + とたん",
+        "[有名|ゆうめい]になったとたん、[友達|ともだち]が[増|ふ]えた",
+        "Right after a change, another change follows."
+      ],
+      [
+        "Main clause",
+        "… とたん、+ past event",
+        "[立|た]ち[上|あ]がったとたん、めまいがした",
+        "An event that happened (often surprising). No ください / 〜よう / 〜つもり."
+      ]
+    ],
+    "note": "とたん (also written [途端|とたん]) follows the plain **た-form** directly, with no の or particle in between. The main clause is a **past fact** the speaker noticed, usually something outside anyone's control. To ask, invite, or plan \"as soon as X,\" use **たら** or **たらすぐ** instead."
+  },
+  "explanation": "**〜たとたん(に)** links two events with almost no gap between them ([日本語|にほんご][文型|ぶんけい][辞典|じてん] とたん(に); DIJG とたん(に)): the moment X happened, Y happened. It carries a feeling of **surprise** — Y came suddenly, often unexpectedly: [立|た]ち[上|あ]がったとたん、めまいがした (I got dizzy — めまい = dizziness), [窓|まど]を[開|あ]けたとたん、[強|つよ]い[風|かぜ]が[入|はい]ってきた.\n\n**Formation.** Only the **た-form** comes before とたん: [家|いえ]を[出|で]たとたん, [飲|の]んだとたん. ×[出|で]るとたん (dictionary form), ×[出|で]てとたん (て-form), ×[出|で]ましたとたん (ます-form), and ×[出|で]たのとたん (extra の) are ungrammatical. とたん and とたんに mean the same.\n\n**Main clause.** Because たとたん reports a surprise, the main clause is a **past event that actually happened**, usually something nobody planned. It cannot be a request, invitation, or intention: ×[家|いえ]に[着|つ]いたとたん、[電話|でんわ]してください, ×[着|つ]いたとたん、[出|で]かけよう. For those, use **たら**: [家|いえ]に[着|つ]いたら、すぐ[電話|でんわ]してください. Also avoid using たとたん for your own planned next step (\"as soon as I got home, I did my homework\") — **てすぐ** fits that better.",
+  "senses": [
+    {
+      "label": "The moment X happened, Y happened (sudden)",
+      "body": "Y follows X with no gap and often comes as a surprise.",
+      "example_ruby": "[立|た]ち[上|あ]がったとたん、めまいがした。",
+      "example_en": "The moment I stood up, I felt dizzy."
+    },
+    {
+      "label": "Unexpected event outside the speaker's control",
+      "body": "The main clause is something that happened to or around the speaker — weather, other people, objects.",
+      "example_ruby": "[家|いえ]を[出|で]たとたん、[雨|あめ]が[降|ふ]り[出|だ]した。",
+      "example_en": "Just as I left the house, it started to rain."
+    },
+    {
+      "label": "Change right after a change",
+      "body": "After a change like 〜になる, another change follows at once — often with a slightly ironic tone.",
+      "example_ruby": "[有名|ゆうめい]になったとたん、[友達|ともだち]が[急|きゅう]に[増|ふ]えた。",
+      "example_en": "The moment he became famous, he suddenly had a lot more friends."
+    }
+  ],
+  "register_context": "たとたん(に) appears in conversation, stories, and written narrative. It is a natural way to tell what happened in an anecdote: [電車|でんしゃ]に[乗|の]ったとたん、ドアが[閉|し]まったんだよ. The kanji [途端|とたん] is common in writing; kana is fine everywhere. Keep requests and plans out of the main clause — たら handles those.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[立|た]つとたん、めまいがした。",
+      "right_ruby": "[立|た]ったとたん、めまいがした。",
+      "why": "とたん takes the た-form only: 立ったとたん, not the dictionary form."
+    },
+    {
+      "wrong_ruby": "[立|た]ってとたん、めまいがした。",
+      "right_ruby": "[立|た]ったとたん、めまいがした。",
+      "why": "Use the た-form, not the て-form, before とたん."
+    },
+    {
+      "wrong_ruby": "ドアを[開|あ]けましたとたん、[猫|ねこ]が[飛|と]び[出|だ]してきた。",
+      "right_ruby": "ドアを[開|あ]けたとたん、[猫|ねこ]が[飛|と]び[出|だ]してきた。",
+      "why": "とたん attaches to the plain た-form. Keep politeness at the end of the sentence (飛び出してきました)."
+    },
+    {
+      "wrong_ruby": "[家|いえ]を[出|で]たのとたん、[雨|あめ]が[降|ふ]り[出|だ]した。",
+      "right_ruby": "[家|いえ]を[出|で]たとたん、[雨|あめ]が[降|ふ]り[出|だ]した。",
+      "why": "No の between the verb and とたん: 出たとたん."
+    },
+    {
+      "wrong_ruby": "[家|いえ]に[着|つ]いたとたん、[電話|でんわ]してください。",
+      "right_ruby": "[家|いえ]に[着|つ]いたら、すぐ[電話|でんわ]してください。",
+      "why": "たとたん reports a sudden event that already happened. It cannot end in a request or invitation; use たら (すぐ) for that."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "たとたん vs たら",
+      "summary": "たら can lead to any main clause, including requests and plans. たとたん only reports a sudden past event.",
+      "ex_a_ruby": "[家|いえ]に[着|つ]いたら、[電話|でんわ]してください。",
+      "ex_a_en": "Please call me when you get home. (request)",
+      "ex_b_ruby": "[家|いえ]に[着|つ]いたとたん、[電話|でんわ]が[鳴|な]った。",
+      "ex_b_en": "The moment I got home, the phone rang. (sudden event)"
+    },
+    {
+      "other_slug": null,
+      "label": "たとたん vs past と (discovery)",
+      "summary": "Past と calmly reports what you found or what followed. たとたん stresses that it happened instantly and was a surprise.",
+      "ex_a_ruby": "ドアを[開|あ]けると、[猫|ねこ]がいた。",
+      "ex_a_en": "When I opened the door, there was a cat. (discovery)",
+      "ex_b_ruby": "ドアを[開|あ]けたとたん、[猫|ねこ]が[飛|と]び[出|だ]してきた。",
+      "ex_b_en": "The instant I opened the door, a cat jumped out. (sudden)"
+    },
+    {
+      "other_slug": null,
+      "label": "たとたん vs てすぐ",
+      "summary": "てすぐ is neutral \"right after\" and works for your own planned actions. たとたん is for sudden, unplanned events.",
+      "ex_a_ruby": "[家|いえ]に[帰|かえ]ってすぐ、[宿題|しゅくだい]をした。",
+      "ex_a_en": "Right after getting home, I did my homework. (planned)",
+      "ex_b_ruby": "[家|いえ]に[帰|かえ]ったとたん、[眠|ねむ]くなった。",
+      "ex_b_en": "The moment I got home, I got sleepy. (just happened)"
+    },
+    {
+      "other_slug": "tokoro-e",
+      "label": "たとたん vs ところに / ところへ",
+      "summary": "たとたん: X finished, and instantly something sudden followed. ところに / ところへ: at a stage of X (about to, in the middle of), something came along and interrupted.",
+      "ex_a_ruby": "[家|いえ]を[出|で]たとたん、[雨|あめ]が[降|ふ]り[出|だ]した。",
+      "ex_a_en": "The moment I stepped out of the house, it started raining.",
+      "ex_b_ruby": "[家|いえ]を[出|で]ようとしたところに、[友達|ともだち]が[来|き]た。",
+      "ex_b_en": "Just as I was about to leave the house, a friend came by."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[立|た]ち[上|あ]がったとたん、めまいがした。",
+      "english": "The moment I stood up, I felt dizzy.",
+      "note": "めまい = dizziness"
+    },
+    {
+      "ruby": "ドアを[開|あ]けたとたん、[猫|ねこ]が[飛|と]び[出|だ]してきた。",
+      "english": "The instant I opened the door, a cat jumped out.",
+      "note": "飛び出す = jump out"
+    },
+    {
+      "ruby": "[家|いえ]を[出|で]たとたん、[雨|あめ]が[降|ふ]り[出|だ]した。",
+      "english": "Just as I left the house, it started to rain.",
+      "note": "unexpected weather"
+    },
+    {
+      "ruby": "[電車|でんしゃ]に[乗|の]ったとたんに、ドアが[閉|し]まった。",
+      "english": "The moment I got on the train, the doors closed.",
+      "note": "とたんに · same meaning"
+    },
+    {
+      "ruby": "[子|こ]どもは[母親|ははおや]の[顔|かお]を[見|み]たとたん、[泣|な]き[出|だ]した。",
+      "english": "The moment the child saw its mother's face, it burst into tears.",
+      "note": "泣き出す = burst into tears"
+    },
+    {
+      "ruby": "[窓|まど]を[開|あ]けたとたん、[強|つよ]い[風|かぜ]が[入|はい]ってきた。",
+      "english": "The moment I opened the window, a strong wind blew in.",
+      "note": "sudden event"
+    },
+    {
+      "ruby": "ベルが[鳴|な]ったとたん、[学生|がくせい]たちは[教室|きょうしつ]を[飛|と]び[出|だ]した。",
+      "english": "The moment the bell rang, the students rushed out of the classroom.",
+      "note": "飛び出す = rush out"
+    },
+    {
+      "ruby": "[有名|ゆうめい]になったとたん、[友達|ともだち]が[急|きゅう]に[増|ふ]えた。",
+      "english": "The moment he became famous, he suddenly had a lot more friends.",
+      "note": "change after a change"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "どうしたの？びしょびしょだね。",
+      "english": "What happened? You're soaking wet."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[駅|えき]を[出|で]たとたん、[雨|あめ]が[降|ふ]り[出|だ]したんだ。",
+      "english": "The moment I left the station, it started pouring."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[傘|かさ]は[持|も]っていなかったの？",
+      "english": "Didn't you have an umbrella?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[持|も]っていたよ。でも、[開|ひら]いたとたんに、[強|つよ]い[風|かぜ]で[壊|こわ]れちゃった。",
+      "english": "I did. But the moment I opened it, the strong wind broke it."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[立|た]ち[上|あ]がった（　）、めまいがした。 (the moment I stood up · sudden)",
+      "options": [
+        "うちに",
+        "とたん",
+        "前に"
+      ],
+      "answer_idx": 1,
+      "why": "\"The moment X happened, something sudden happened\" is たとたん. うちに and 前に do not follow a た-form."
+    },
+    {
+      "prompt": "ドアを（　）とたん、[猫|ねこ]が[飛|と]び[出|だ]してきた。 (the moment I opened it)",
+      "options": [
+        "開ける",
+        "開けて",
+        "開けた"
+      ],
+      "answer_idx": 2,
+      "why": "とたん takes the plain た-form only: 開けたとたん."
+    },
+    {
+      "prompt": "[家|いえ]に（　）、すぐ[電話|でんわ]してください。 (when you get home · a request)",
+      "options": [
+        "着いたとたん",
+        "着いたら",
+        "着いたとたんに"
+      ],
+      "answer_idx": 1,
+      "why": "A request cannot follow たとたん(に), which reports sudden past events. たら works with requests: 着いたら、すぐ電話してください."
+    },
+    {
+      "prompt": "[窓|まど]を[開|あ]けたとたん、[強|つよ]い[風|かぜ]が（　）。 (what actually happened)",
+      "options": [
+        "入ってきた",
+        "入ってこよう",
+        "入ってきてください"
+      ],
+      "answer_idx": 0,
+      "why": "The main clause after たとたん is a past event that actually happened, not a plan or a request."
+    },
+    {
+      "prompt": "Fix the error: ×[家|いえ]を[出|で]るとたん、[雨|あめ]が[降|ふ]り[出|だ]した。 (the moment I left)",
+      "options": [
+        "家を出たとたん、雨が降り出した。",
+        "家を出てとたん、雨が降り出した。",
+        "家を出ますとたん、雨が降り出した。"
+      ],
+      "answer_idx": 0,
+      "why": "とたん needs the plain た-form (出た), not the dictionary form, て-form, or ます-form."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-past"
+    ],
+    "next": [
+      "tsuide-ni"
+    ]
+  },
+  "lesson_version": 1
+}

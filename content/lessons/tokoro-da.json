@@ -127,6 +127,15 @@
       "ex_a_en": "I'm just about to head out (point in time).",
       "ex_b_ruby": "この[町|まち]はとても[静|しず]かなところです。",
       "ex_b_en": "This town is a very quiet place (noun: place)."
+    },
+    {
+      "other_slug": "tokoro-e",
+      "label": "ところだ (stage) vs ところに / ところへ (interruption)",
+      "summary": "ところだ ends the sentence and says which stage an action is at. ところに / ところへ keeps the sentence going: at that stage, something came along and interrupted.",
+      "ex_a_ruby": "[今|いま]から[出|で]かけるところです。",
+      "ex_a_en": "I'm just about to go out. (stage)",
+      "ex_b_ruby": "[出|で]かけるところに、[友達|ともだち]から[電話|でんわ]がかかってきた。",
+      "ex_b_en": "Just as I was about to go out, a friend called. (interruption)"
     }
   ],
   "examples": [
@@ -248,7 +257,8 @@
     ],
     "next": [
       "ta-bakari",
-      "contrast-just-did"
+      "contrast-just-did",
+      "tokoro-e"
     ]
   },
   "lesson_version": 1

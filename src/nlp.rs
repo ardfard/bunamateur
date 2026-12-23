@@ -893,6 +893,21 @@ pub fn match_pattern_against_analysis(
         return match_ni_kurabete(tokens, plain_text);
     }
 
+    // Unit 21 part 1: time-clause readers (after Unit 20 part 2, before Unit 17 part 2).
+    // 〈tokoro-e〉 never overlaps 〈tokoro-da〉: tokoro_da_after_ok rejects ところに/へ/を.
+    if UCHI_NI_PATTERNS.contains(&cleaned) {
+        return match_uchi_ni(tokens, plain_text);
+    }
+    if TA_TOTAN_PATTERNS.contains(&cleaned) {
+        return match_ta_totan(tokens, plain_text);
+    }
+    if TSUIDE_NI_PATTERNS.contains(&cleaned) {
+        return match_tsuide_ni(tokens, plain_text);
+    }
+    if TOKORO_E_PATTERNS.contains(&cleaned) {
+        return match_tokoro_e(tokens, plain_text);
+    }
+
     // Unit 17 part 2: host-anchored readers.
     if MADE_NI_PATTERNS.contains(&cleaned) {
         return match_made_ni(tokens, plain_text);
@@ -2808,6 +2823,18 @@ const NI_YORU_TO_PATTERNS: &[&str] = &["〈ni-yoru-to〉"];
 
 /// Seed `match_patterns` for Unit 20 part 2 〜に比べて (compared with).
 const NI_KURABETE_PATTERNS: &[&str] = &["〈ni-kurabete〉"];
+
+/// Seed `match_patterns` for Unit 21 part 1 〜うちに (while / before the state changes).
+const UCHI_NI_PATTERNS: &[&str] = &["〈uchi-ni〉"];
+
+/// Seed `match_patterns` for Unit 21 part 1 〜たとたん(に) (the moment that).
+const TA_TOTAN_PATTERNS: &[&str] = &["〈ta-totan〉"];
+
+/// Seed `match_patterns` for Unit 21 part 1 〜ついでに (while you're at it).
+const TSUIDE_NI_PATTERNS: &[&str] = &["〈tsuide-ni〉"];
+
+/// Seed `match_patterns` for Unit 21 part 1 〜ところに / 〜ところへ / 〜ところを (just as…).
+const TOKORO_E_PATTERNS: &[&str] = &["〈tokoro-e〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -12058,6 +12085,871 @@ fn match_ni_kurabete(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Strin
         }
         if unit20_topic_host_before(tokens, plain_text, i) {
             return Some("〈ni-kurabete〉".into());
+        }
+    }
+    None
+}
+
+// =============================================================================
+// Unit 21 part 1: 〈uchi-ni〉, 〈ta-totan〉, 〈tsuide-ni〉, 〈tokoro-e〉
+//
+// Shared rules (every hit / miss class tested bare + 🌸 + 😀):
+// - Host-anchored only. The character touching the phrase must be the end of a
+//   real host form; whitespace is never skipped, so English meta text
+//   ("うちに vs 間に", "Vた + とたん") and hostless pattern names never tag.
+// - Lone Latin placeholders (N / V / A / Adj…) are not hosts ("Nのうちに",
+//   "Vたとたん"). Multi-letter Latin nouns and closing brackets are accepted
+//   before の only when they touch it (unit20_host_end_before_phrase).
+// - 「…」/『…』 mentions of the bare phrase never tag.
+// - Forms before 、 still tag (若いうちに、… / 開けたとたん、…).
+//
+// 〈uchi-ni〉 (うちに / 内に):
+// - TAG Vdict / Vている / Vてる / Vない(ぬ) / い-adj / な-adj+な / N+の + うちに.
+// - REJECT past and polite hosts (×行ったうちに / ×寒かったうちに / ×行きますうちに),
+//   copula だ (×元気だうちに) and bare て-form.
+// - REJECT house うち: no host (うちに帰る / 私はうちにいる), おうちに, pronoun /
+//   person hosts (私のうちに / 友達のうちに / 田中さんのうちに), place hosts
+//   (家のうちに / うちの内に / 家の内に), and unknown Nの hosts that are not
+//   period / life-stage nouns (会議のうちに / 犬のうちに / CEOのうちに).
+// - Period nouns (今 / 今日 / 夏休み / 子供 / 学生 / 赤ちゃん …) + のうちに always tag.
+//   Decision: 学生のうちに is grammatical and tags here even though the lesson
+//   teaches 夏休みのうちに instead. Nの hosts tag ONLY when the noun is in
+//   UNIT21_UCHI_PERIOD_NOUNS — no fallthrough for unknown nouns.
+// - Verb / adjective hosts always win over the house reading (a relative clause
+//   on うち 'house' is rare).
+// - REJECT そのうちに / このうちに / あのうちに / どのうちに (demonstratives, no host).
+// - REJECT ×若いのうちに / ×静かのうちに (の after verb / adj host).
+// - Kanji 内に: same hosts, but a kanji immediately before 内 is a compound
+//   (以内に / 国内に / 案内に) and Nの内に tags only with a period noun
+//   (家の内に / 心の内に are spatial). 内に is the Correct-equivalent of うちに
+//   (normalize_grammar_form folds it).
+//
+// 〈ta-totan〉 (とたん / とたんに / 途端 / 途端に):
+// - TAG Vた / Vだ + とたん(に). REJECT 途端 / とたん not right after a verb past:
+//   この途端 / その途端 / sentence-initial とたんに, ×立つとたん, ×立ってとたん,
+//   ×寒かったとたん, ×学生だとたん / ×静かだったとたん, ×行きましたとたん.
+//
+// 〈tsuide-ni〉 (ついでに / 序でに):
+// - TAG N+の / Vdict / Vた + ついでに.
+// - TAG sentence-initial or post-、 adverb ついでに (lesson sense: "while you're
+//   at it" — ついでに、牛乳も買ってきて / じゃあ、ついでにこれもお願い).
+// - REJECT bare ついでに、 with no clause; "by the way" ついでに言えば /
+//   言うと / 言うなら / 聞けば / 申し上げると / 申しますと; mid-clause adverb
+//   after a particle (私もついでに); そのついでに; ×行くのついでに / ×行ってついでに.
+// - Adverb after 、 may start with a Latin host that continues into Japanese
+//   (ついでに、NHKのニュースを見た) but not an English meta word (ついでに vs …).
+// - Look-alikes: 注いで / 継いで te-forms followed by にっこり / にこにこ
+//   (お茶をついでにっこり笑った) are rejected; 〜についで (次いで "next after") never
+//   precedes に, so に + ついでに never tags. ×ついでで is a grading error only.
+//
+// 〈tokoro-e〉 (ところに / ところへ / ところを):
+// - TAG Vdict / Vている / Vた / Vようとした + ところ + に / へ / を when the rest
+//   of the sentence shows the interruption (arrival / call / discovery cue:
+//   来た / 帰ってきた / 電話がかかって / 見られた / 起こされた / すみません …).
+// - REJECT ところだ / bare ところ / ところ、 / ところが (no に/へ/を) — those are
+//   〈tokoro-da〉 territory or other grammar, and tokoro-da never tags ところに/へ/を,
+//   so the two gates never double-tag.
+// - TAG the good-timing idiom (ちょうど)いい / 良い + ところに・へ + arrival
+//   (ちょうどいいところへ来たね): an arrival at a convenient moment.
+// - REJECT place ところ: noun / other adjective hosts (私のところに / 静かなところに /
+//   高いところに), stative hosts (住んでいるところに), no interruption cue
+//   (駅を出たところに銀行がある / 置いたところに), request main clauses
+//   (働いているところに来てください), and ところにより / ところによって.
+// - Kana ところ only (kanji 所 reads as place in practice).
+// =============================================================================
+
+fn unit21_placeholder_host(stem: &str) -> bool {
+    let run: String = stem
+        .chars()
+        .rev()
+        .take_while(|c| c.is_ascii_alphabetic())
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect();
+    run.chars().count() == 1
+        || matches!(
+            run.to_ascii_lowercase().as_str(),
+            "adj" | "na" | "noun" | "verb" | "vdict" | "vta" | "vte" | "vnai"
+        )
+}
+
+fn unit21_word_char(c: char) -> bool {
+    is_kanji(c) || is_kana(c)
+}
+
+fn unit21_ends_with_word_char(s: &str) -> bool {
+    s.chars().next_back().is_some_and(unit21_word_char)
+}
+
+fn unit21_polite_or_copula_end(before: &str) -> bool {
+    [
+        "ます",
+        "ません",
+        "ました",
+        "ませんでした",
+        "です",
+        "でした",
+        "だった",
+        "かった",
+    ]
+    .iter()
+    .any(|t| before.ends_with(t))
+}
+
+/// Text before a final だ is a copula host (学生だ / きれいだ), not a verb past (読んだ).
+fn unit21_copula_da_host(stem_before_da: &str) -> bool {
+    match stem_before_da.chars().next_back() {
+        Some('ん') => false,
+        Some('い') => {
+            ["きれい", "きらい", "綺麗", "嫌い", "有名", "ゆうめい"]
+                .iter()
+                .any(|w| stem_before_da.ends_with(w))
+                || is_na_adjective_dict(unit19_host_stem_word_start(stem_before_da))
+        }
+        _ => true,
+    }
+}
+
+/// Drop leading decorative / emoji so `🌸だました` has the same host start as bare.
+fn unit21_strip_leading_decorative(s: &str) -> &str {
+    let start = s
+        .char_indices()
+        .find(|&(_, c)| {
+            is_kanji(c)
+                || is_kana(c)
+                || unit20_alnum_host_char(c)
+                || is_jp_punctuation(c)
+                || c.is_ascii_punctuation()
+        })
+        .map(|(i, _)| i)
+        .unwrap_or(s.len());
+    &s[start..]
+}
+
+/// Kana run immediately before `した` in a `…ました` host, bounded on the left by a
+/// particle (with a host before it), punctuation, or the start after emoji strip.
+/// Returns `(run, at_start)` where `at_start` means no particle bound the run.
+fn unit21_kana_run_before_shita(before_shita: &str) -> (&str, bool) {
+    let before_shita = unit21_strip_leading_decorative(before_shita);
+    let chars: Vec<(usize, char)> = before_shita.char_indices().collect();
+    if chars.is_empty() {
+        return ("", true);
+    }
+    let mut i = chars.len();
+    let mut particle_bound = false;
+    while i > 0 {
+        let (byte, c) = chars[i - 1];
+        if c.is_whitespace()
+            || "、。，．！？!?,.…".contains(c)
+            || matches!(c, '「' | '『' | '（' | '(' | '」' | '』' | '）' | ')')
+        {
+            break;
+        }
+        if "がをはもにでとへや".contains(c) {
+            // Particle only bounds when a real host precedes it (うりあげがました).
+            // Sentence-initial でました / はげました keep で / は inside the run.
+            let preceding = unit21_strip_leading_decorative(&before_shita[..byte]);
+            if !preceding.is_empty() {
+                particle_bound = true;
+                break;
+            }
+            // Fall through: treat as kana of the verb stem.
+        }
+        if !is_hiragana(c) {
+            break;
+        }
+        i -= 1;
+    }
+    let start = if i == chars.len() {
+        before_shita.len()
+    } else if i == 0 {
+        0
+    } else {
+        chars[i].0
+    };
+    let at_start =
+        !particle_bound && unit21_strip_leading_decorative(&before_shita[..start]).is_empty();
+    (&before_shita[start..], at_start)
+}
+
+/// Real 〜ます (す-verb) past whose kana form ends in ました (くらました / だました /
+/// がました). Uses the whole bounded kana run before した, not a one-kana list.
+///
+/// Prefer lexicon / Unit 16 su-stems; the embedded lexicon omits many 〜ます verbs,
+/// so a small Unit 21 allowlist covers くらます / 励ます / 冷ます / 増す ….
+/// Unknown runs (たべま / つけま / かえりま) stay polite.
+fn unit21_kana_su_verb_mashita_past(kana_run: &str, at_start: bool) -> bool {
+    if !kana_run.ends_with('ま') {
+        return false;
+    }
+    // Bare ました (run == "ま" at start) is polite debris, not 増した.
+    if kana_run == "ま" && at_start {
+        return false;
+    }
+    let dict = format!("{kana_run}す");
+    if is_godan_verb_dict(&dict) || is_unit16_godan_dict(&dict) {
+        return true;
+    }
+    let shi = format!("{kana_run}し");
+    if UNIT16_EXTRA_SU_STEMS.contains(&shi.as_str()) {
+        return true;
+    }
+    // Allowlist: full stem before した for 〜ます su-verbs (and particle+ま for 増す).
+    const KNOWN_RUNS: &[&str] = &[
+        "ま",     // 増す after が/を/は/も
+        "さま",   // 冷ます / 覚ます
+        "すま",   // 済ます / 澄ます
+        "だま",   // 騙す
+        "くらま", // くらます
+        "はげま", // 励ます
+        "なま",
+        "らま",
+        "かま",
+        "がま",
+        "ばま",
+        "やま",
+    ];
+    KNOWN_RUNS.contains(&kana_run)
+}
+
+/// Kana polite `ました` / `ませんでした` that the tokenizer may split as `ま` + `した`
+/// (する past). Real 〜す verb pasts that also end in ました stay accepted.
+fn unit21_kana_polite_mashita(before: &str) -> bool {
+    if before.ends_with("ませんでした") {
+        // Negative polite is never a plain Vた host.
+        return !before.strip_suffix("ませんでした").is_some_and(|s| {
+            unit21_strip_leading_decorative(s)
+                .chars()
+                .next_back()
+                .is_some_and(is_kanji)
+        });
+    }
+    let Some(before_shita) = before.strip_suffix("した") else {
+        return false;
+    };
+    if !before_shita.ends_with('ま') {
+        return false;
+    }
+    // Kanji + ました (食べました) is handled by the token polite reject.
+    let stem_before_ma = before_shita.strip_suffix('ま').unwrap_or(before_shita);
+    if unit21_strip_leading_decorative(stem_before_ma)
+        .chars()
+        .next_back()
+        .is_some_and(is_kanji)
+    {
+        return false;
+    }
+    let (kana_run, at_start) = unit21_kana_run_before_shita(before_shita);
+    // Real 〜す past → not polite; everything else is kana polite ました.
+    !unit21_kana_su_verb_mashita_past(kana_run, at_start)
+}
+
+/// Verb plain past `Vた` / `Vだ` touching `at` (読んだ / 開けた / ようとした).
+fn unit21_verb_past_host(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> bool {
+    let before = &plain_text[..at];
+    let stem = if let Some(s) = before.strip_suffix('た') {
+        s
+    } else if let Some(s) = before.strip_suffix('だ') {
+        if unit21_copula_da_host(s) {
+            return false;
+        }
+        s
+    } else {
+        return false;
+    };
+    if !unit21_ends_with_word_char(stem) {
+        return false;
+    }
+    // Kana polite ました splits as ま+した and fools the token past check; reject
+    // those before trusting is_unit16. Keep かった (分かった) and real 〜す pasts.
+    if unit21_kana_polite_mashita(before) {
+        return false;
+    }
+    // Token-based Vた first: 分かった / 向かった / 増した end in かった / ました
+    // but are real verb pasts, not i-adj かった or polite ました.
+    if is_unit16_verb_past_before(tokens, plain_text, at, false) {
+        return true;
+    }
+    if unit21_polite_or_copula_end(before) {
+        return false;
+    }
+    // Shattered kana past (椅子からたった / 駅についた / 部屋にはいった): 音便 っ / ん / い
+    // or a kanji stem right before た is a verb past; the phrase after it is the cue.
+    if [
+        "あした",
+        "あなた",
+        "また",
+        "うた",
+        "かた",
+        "ただ",
+        "まだ",
+        "いた",
+    ]
+    .iter()
+    .any(|w| unit20_whole_host_word(before, w))
+    {
+        return false;
+    }
+    stem.chars()
+        .next_back()
+        .is_some_and(|c| matches!(c, 'っ' | 'ん' | 'い') || is_kanji(c))
+}
+
+/// Verb dictionary form touching `at` (行く / 食べる / いる / ある).
+fn unit21_verb_dict_host(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> bool {
+    let before = &plain_text[..at];
+    let Some(last) = before.chars().next_back() else {
+        return false;
+    };
+    if !matches!(
+        last,
+        'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'る'
+    ) {
+        return false;
+    }
+    if let Some((tok_idx, _)) = token_index_at_byte(tokens, at)
+        && tok_idx > 0
+    {
+        let prev = &tokens[tok_idx - 1];
+        if prev.pos == "verb" {
+            return prev.surface.ends_with(last);
+        }
+        if matches!(
+            prev.pos.as_str(),
+            "particle" | "adverb" | "conjunction" | "punctuation" | "pronoun"
+        ) {
+            return false;
+        }
+    }
+    is_shattered_verb_dict_before(before) || is_unit16_verb_dict_before(before)
+}
+
+fn unit21_demonstrative_host(before: &str) -> bool {
+    ["その", "この", "あの", "どの"]
+        .iter()
+        .any(|d| unit20_whole_host_word(before, d))
+}
+
+/// Host before の for Nのうちに / Nのついでに. Returns the trimmed noun stem when the
+/// text before の is a real noun host (not a verb / adjective / placeholder).
+fn unit21_no_noun_stem<'a>(
+    tokens: &[AnalyzedToken],
+    plain_text: &'a str,
+    no_byte: usize,
+) -> Option<&'a str> {
+    let raw = &plain_text[..no_byte];
+    let (host_end, _) = unit20_host_end_before_phrase(raw)?;
+    let stem = &raw[..host_end];
+    if unit21_placeholder_host(stem) {
+        return None;
+    }
+    if unit19_no_host_is_clear_verb_or_iadj(tokens, plain_text, stem, no_byte) {
+        return None;
+    }
+    if let Some((tok_idx, _)) = token_index_at_byte(tokens, no_byte)
+        && tok_idx > 0
+    {
+        let prev = &tokens[tok_idx - 1];
+        if matches!(prev.pos.as_str(), "na-adj" | "verb" | "i-adj" | "auxiliary") {
+            return None;
+        }
+    }
+    if is_na_adjective_dict(unit19_host_stem_word_start(stem)) {
+        return None;
+    }
+    Some(stem)
+}
+
+const UNIT21_UCHI_PERIOD_NOUNS: &[&str] = &[
+    "今",
+    "いま",
+    "今日",
+    "きょう",
+    "明日",
+    "昨日",
+    "きのう",
+    "今週",
+    "今月",
+    "今年",
+    "ことし",
+    "今夜",
+    "今晩",
+    "今朝",
+    "午前",
+    "午後",
+    "午前中",
+    "朝",
+    "あさ",
+    "昼",
+    "お昼",
+    "昼間",
+    "昼休み",
+    "一生",
+    "人生",
+    "夜",
+    "よる",
+    "夕方",
+    "夏休み",
+    "冬休み",
+    "春休み",
+    "休み",
+    "連休",
+    "週末",
+    "平日",
+    "春",
+    "夏",
+    "秋",
+    "冬",
+    "子供",
+    "子ども",
+    "こども",
+    "赤ちゃん",
+    "あかちゃん",
+    "学生",
+    "独身",
+    "新婚",
+    "前半",
+    "最初",
+    "初め",
+    "はじめ",
+    "一日",
+];
+
+/// N + のうちに / の内に tags only for period / life-stage nouns in
+/// `UNIT21_UCHI_PERIOD_NOUNS`. Unknown nouns (会議 / 犬 / CEO / NHK …), person
+/// hosts, and place hosts never tag — there is no house-cue fallthrough.
+fn unit21_uchi_no_host_ok(tokens: &[AnalyzedToken], plain_text: &str, no_byte: usize) -> bool {
+    let Some(stem) = unit21_no_noun_stem(tokens, plain_text, no_byte) else {
+        return false;
+    };
+    UNIT21_UCHI_PERIOD_NOUNS
+        .iter()
+        .any(|w| unit20_whole_host_word(stem, w))
+}
+
+fn unit21_uchi_ni_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> bool {
+    let before = &plain_text[..at];
+    // Must touch a hiragana host ending; a kanji right before 内 is a compound (以内).
+    if !before.chars().next_back().is_some_and(is_hiragana) {
+        return false;
+    }
+    if before.ends_with('お') || unit21_demonstrative_host(before) {
+        return false;
+    }
+    // Polite ます / です (past かった / ました / だった end in た and are rejected below).
+    // Do not treat verb pasts like 分かった / 増した as i-adj or polite here.
+    if ["ます", "ません", "です", "でした"]
+        .iter()
+        .any(|t| before.ends_with(t))
+    {
+        return false;
+    }
+    if before.ends_with('の') {
+        return unit21_uchi_no_host_ok(tokens, plain_text, at - 'の'.len_utf8());
+    }
+    if let Some(stem) = before.strip_suffix('な') {
+        if ["みんな", "おんな", "さかな"]
+            .iter()
+            .any(|w| before.ends_with(w))
+            || !unit21_ends_with_word_char(stem)
+        {
+            return false;
+        }
+        return unit19_adj_host_before(tokens, plain_text, at);
+    }
+    // Past / copula / bare て-form hosts are ungrammatical before うちに.
+    if before.ends_with('た') || before.ends_with('だ') {
+        return false;
+    }
+    for prog in ["ている", "でいる", "てる", "でる", "ていない", "でいない"] {
+        if let Some(stem) = before.strip_suffix(prog) {
+            return unit21_ends_with_word_char(stem);
+        }
+    }
+    if before.ends_with('て') || before.ends_with('で') {
+        return false;
+    }
+    for neg in ["ない", "ぬ"] {
+        if let Some(stem) = before.strip_suffix(neg) {
+            return unit21_ends_with_word_char(stem);
+        }
+    }
+    if let Some((tok_idx, _)) = token_index_at_byte(tokens, at)
+        && tok_idx > 0
+        && matches!(
+            tokens[tok_idx - 1].pos.as_str(),
+            "particle" | "adverb" | "conjunction" | "punctuation" | "pronoun"
+        )
+    {
+        return false;
+    }
+    if before.ends_with('い') && unit19_adj_host_before(tokens, plain_text, at) {
+        return unit21_ends_with_word_char(before.trim_end_matches('い'));
+    }
+    unit21_verb_dict_host(tokens, plain_text, at)
+}
+
+/// Host-anchored 〜うちに / 〜内に. See the Unit 21 decision banner.
+fn match_uchi_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (stem_len, after) = if let Some(a) = rest.strip_prefix("うちに") {
+            ("うちに".len(), a)
+        } else if let Some(a) = rest.strip_prefix("内に") {
+            ("内に".len(), a)
+        } else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, stem_len, after) {
+            continue;
+        }
+        if unit21_uchi_ni_host_ok(tokens, plain_text, i) {
+            return Some("〈uchi-ni〉".into());
+        }
+    }
+    None
+}
+
+/// Host-anchored 〜たとたん(に) / 〜た途端(に). Rejects 途端 not right after Vた.
+fn match_ta_totan(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (stem_len, after) = if let Some(a) = rest.strip_prefix("とたん") {
+            ("とたん".len(), a)
+        } else if let Some(a) = rest.strip_prefix("途端") {
+            ("途端".len(), a)
+        } else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, stem_len, after) {
+            continue;
+        }
+        if unit21_verb_past_host(tokens, plain_text, i) {
+            return Some("〈ta-totan〉".into());
+        }
+    }
+    None
+}
+
+/// Sentence-initial or post-、 adverb ついでに ("while you're at it"), including a
+/// decorative-only prefix (🌸ついでに…). Mid-clause after a particle stays host-only.
+fn unit21_tsuide_adverb_context(before: &str) -> bool {
+    // Ignore trailing decorative emoji so 🌸ついでに counts as sentence-initial.
+    let before = before.trim_end_matches(|c: char| {
+        !c.is_whitespace()
+            && !is_kana(c)
+            && !is_kanji(c)
+            && !c.is_ascii_alphanumeric()
+            && !is_jp_punctuation(c)
+    });
+    let before = before.trim_end();
+    before.is_empty()
+        || before.ends_with('、')
+        || before.ends_with('，')
+        || before.ends_with('。')
+        || before.ends_with('！')
+        || before.ends_with('？')
+        || before.ends_with('!')
+        || before.ends_with('?')
+        || before.ends_with('\n')
+}
+
+/// Adverb ついでに must introduce a Japanese clause, not meta ("ついでに vs ながら"),
+/// a bare comma, or the "by the way" uses 言えば / 言うと / 申し上げると ….
+fn unit21_tsuide_adverb_after_ok(after: &str) -> bool {
+    let mut after = after.trim_start();
+    if let Some(rest) = after
+        .strip_prefix('、')
+        .or_else(|| after.strip_prefix('，'))
+        .or_else(|| after.strip_prefix(','))
+    {
+        after = rest.trim_start();
+    }
+    if after.is_empty() {
+        return false;
+    }
+    if [
+        "言えば",
+        "言うと",
+        "言うなら",
+        "いえば",
+        "いうと",
+        "いうなら",
+        "聞けば",
+        "きけば",
+        "申し上げると",
+        "もうしあげると",
+        "申しますと",
+        "もうしますと",
+    ]
+    .iter()
+    .any(|m| after.starts_with(m))
+    {
+        return false;
+    }
+    let Some(first) = after.chars().next() else {
+        return false;
+    };
+    if is_kana(first) || is_kanji(first) || matches!(first, '「' | '『' | '（' | '(') {
+        return true;
+    }
+    // Latin host continuing into Japanese (NHKのニュース), not "vs ながら".
+    if unit20_alnum_host_char(first) {
+        let latin_end = after
+            .char_indices()
+            .find(|&(_, c)| !unit20_alnum_host_char(c) && c != '_' && c != '-')
+            .map(|(i, _)| i)
+            .unwrap_or(after.len());
+        let rest = &after[latin_end..];
+        if rest.starts_with(|c: char| c.is_whitespace()) {
+            return false;
+        }
+        return rest
+            .chars()
+            .next()
+            .is_some_and(|c| is_kana(c) || is_kanji(c) || "がをにではともへやの".contains(c));
+    }
+    false
+}
+
+fn unit21_tsuide_ni_host_ok(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    at: usize,
+    after: &str,
+) -> bool {
+    let before = &plain_text[..at];
+    if unit21_tsuide_adverb_context(before) {
+        return unit21_tsuide_adverb_after_ok(after);
+    }
+    if !before.chars().next_back().is_some_and(is_hiragana) {
+        return false;
+    }
+    if unit21_demonstrative_host(before) {
+        return false;
+    }
+    if before.ends_with('の') {
+        return unit21_no_noun_stem(tokens, plain_text, at - 'の'.len_utf8()).is_some();
+    }
+    // Vた before the polite/i-adj string check: 向かった / 増した are verb pasts.
+    if before.ends_with('た') || before.ends_with('だ') {
+        return unit21_verb_past_host(tokens, plain_text, at);
+    }
+    if unit21_polite_or_copula_end(before) {
+        return false;
+    }
+    if before.ends_with('て') || before.ends_with('で') {
+        return false;
+    }
+    let stem_ok = before
+        .char_indices()
+        .next_back()
+        .is_some_and(|(idx, _)| unit21_ends_with_word_char(&before[..idx]));
+    stem_ok && unit21_verb_dict_host(tokens, plain_text, at)
+}
+
+/// Host-anchored 〜のついでに / Vdict・Vた + ついでに, plus sentence-initial / post-、 adverb.
+fn match_tsuide_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (stem_len, after) = if let Some(a) = rest.strip_prefix("ついでに") {
+            ("ついでに".len(), a)
+        } else if let Some(a) = rest.strip_prefix("序でに") {
+            ("序でに".len(), a)
+        } else {
+            continue;
+        };
+        // 注いで + にっこり / にこにこ: te-form of 注ぐ, not ついでに.
+        if after.starts_with("っこり") || after.starts_with("こにこ") {
+            continue;
+        }
+        if unit20_topic_quoted(plain_text, i, stem_len, after) {
+            continue;
+        }
+        if unit21_tsuide_ni_host_ok(tokens, plain_text, i, after) {
+            return Some("〈tsuide-ni〉".into());
+        }
+    }
+    None
+}
+
+/// Verb host before ところ for 〈tokoro-e〉: Vdict / Vている (non-stative) / Vた.
+fn unit21_tokoro_e_verb_host(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> bool {
+    let before = &plain_text[..at];
+    if !before.chars().next_back().is_some_and(is_hiragana) {
+        return false;
+    }
+    let stem_ok = before
+        .char_indices()
+        .next_back()
+        .is_some_and(|(idx, _)| unit21_ends_with_word_char(&before[..idx]));
+    if !stem_ok {
+        return false;
+    }
+    for te_tail in [
+        "ている",
+        "てる",
+        "ていた",
+        "てた",
+        "でいる",
+        "でる",
+        "でいた",
+        "でた",
+    ] {
+        if let Some(stem) = before.strip_suffix(te_tail) {
+            let te_end = stem.len() + 'て'.len_utf8();
+            if is_unit16_verb_te_host_before(tokens, plain_text, te_end) {
+                return !is_tokoro_da_stative_or_place_te_host(
+                    tokens,
+                    &plain_text[..te_end],
+                    te_end,
+                );
+            }
+        }
+    }
+    if before.ends_with('た') || before.ends_with('だ') {
+        return unit21_verb_past_host(tokens, plain_text, at);
+    }
+    tokoro_da_verb_dict_before(tokens, before, at)
+}
+
+/// Rest of the sentence shows an interruption / discovery after ところに・へ・を.
+fn unit21_tokoro_e_interrupt_cue(particle: char, after: &str) -> bool {
+    let end = after
+        .find(['。', '！', '？', '!', '?', '\n'])
+        .unwrap_or(after.len());
+    let clause = &after[..end];
+    if ["ください", "下さい", "なさい", "ましょう", "てほしい"]
+        .iter()
+        .any(|r| clause.contains(r))
+    {
+        return false;
+    }
+    let has = |cue: &str| {
+        clause.match_indices(cue).any(|(idx, _)| {
+            // できた / 出来た are "be built" (place), not 来た / きた arrivals.
+            !(cue.starts_with(['き', '来'])
+                && clause[..idx]
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| c == 'で' || c == '出'))
+        })
+    };
+    const ARRIVAL: &[&str] = &[
+        "来た",
+        "来て",
+        "来ま",
+        "来る",
+        "来られ",
+        "きた",
+        "きて",
+        "きま",
+        "くる",
+        "帰って",
+        "帰った",
+        "帰宅",
+        "かえって",
+        "かえった",
+        "戻って",
+        "戻った",
+        "もどって",
+        "もどった",
+        "電話",
+        "メール",
+        "連絡",
+        "現れ",
+        "あらわれ",
+        "訪ね",
+        "たずね",
+        "やって",
+        "入って",
+        "入った",
+        "はいって",
+        "はいった",
+        "鳴っ",
+        "なり出",
+        "降り出",
+        "ふり出",
+        "声をかけ",
+        "話しかけ",
+        "呼ば",
+        "呼び止め",
+        "届い",
+        "とどい",
+        "起こさ",
+        "おこさ",
+        "邪魔",
+        "じゃま",
+        "着い",
+        "到着",
+        "起きた",
+        "おきた",
+    ];
+    const DISCOVERY: &[&str] = &[
+        "見",
+        "みら",
+        "みつ",
+        "みか",
+        "みた",
+        "起こさ",
+        "おこさ",
+        "邪魔",
+        "じゃま",
+        "すみません",
+        "すいません",
+        "申し訳",
+        "失礼",
+        "助け",
+        "たすけ",
+        "救",
+        "呼び止め",
+        "捕ま",
+        "つかま",
+        "撮",
+        "声をかけ",
+        "話しかけ",
+    ];
+    let cues = if particle == 'を' {
+        DISCOVERY
+    } else {
+        ARRIVAL
+    };
+    cues.iter().any(|c| has(c))
+}
+
+/// Host-anchored 〜ところに / 〜ところへ / 〜ところを (interruption "just as …").
+fn match_tokoro_e(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let Some(after_tokoro) = plain_text[i..].strip_prefix("ところ") else {
+            continue;
+        };
+        let Some(particle) = after_tokoro
+            .chars()
+            .next()
+            .filter(|c| matches!(c, 'に' | 'へ' | 'を'))
+        else {
+            continue;
+        };
+        let after = &after_tokoro[particle.len_utf8()..];
+        if particle == 'に' && (after.starts_with("より") || after.starts_with("よっ")) {
+            continue;
+        }
+        if unit20_topic_quoted(plain_text, i, "ところ".len() + particle.len_utf8(), after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        let good_timing = particle != 'を'
+            && ["いい", "良い", "よい"].iter().any(|w| {
+                unit20_whole_host_word(before, w)
+                    || before
+                        .strip_suffix(w)
+                        .is_some_and(|b| b.ends_with("ちょうど") || b.ends_with("丁度"))
+            });
+        if (good_timing || unit21_tokoro_e_verb_host(tokens, plain_text, i))
+            && unit21_tokoro_e_interrupt_cue(particle, after)
+        {
+            return Some("〈tokoro-e〉".into());
         }
     }
     None
@@ -36132,6 +37024,469 @@ mod tests {
         for v in variants("去年と比べてみれば分かる。") {
             miss("ni-kurabete", &v);
             gate_miss("〈ni-kurabete〉", &v);
+        }
+    }
+
+    #[test]
+
+    fn unit21_part1_reader_matchers_and_traps() {
+        let wk = WkSubjectLookup::default();
+        let tokens_of = |text: &str| {
+            analyze_japanese_text(text, &wk)
+                .tokens
+                .iter()
+                .map(|t| (t.surface.clone(), t.pos.clone(), t.lemma.clone()))
+                .collect::<Vec<_>>()
+        };
+        let gate = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            match_pattern_against_analysis(pat, text, &analysis)
+        };
+        let gate_hit = |pat: &str, text: &str| {
+            assert!(
+                gate(pat, text).is_some(),
+                "expected `{pat}` to match `{text}` (tokens: {:?})",
+                tokens_of(text)
+            );
+        };
+        let gate_miss = |pat: &str, text: &str| {
+            let got = gate(pat, text);
+            assert!(
+                got.is_none(),
+                "expected `{pat}` NOT to match `{text}`, got {got:?} (tokens: {:?})",
+                tokens_of(text)
+            );
+        };
+        let variants =
+            |s: &str| -> [String; 3] { [s.to_string(), format!("🌸{s}"), format!("😀{s}")] };
+        let all_hit = |pat: &str, texts: &[&str]| {
+            for text in texts {
+                for v in variants(text) {
+                    gate_hit(pat, &v);
+                }
+            }
+        };
+        let all_miss = |pat: &str, texts: &[&str]| {
+            for text in texts {
+                for v in variants(text) {
+                    gate_miss(pat, &v);
+                }
+            }
+        };
+
+        assert_eq!(UCHI_NI_PATTERNS, &["〈uchi-ni〉"]);
+        assert_eq!(TA_TOTAN_PATTERNS, &["〈ta-totan〉"]);
+        assert_eq!(TSUIDE_NI_PATTERNS, &["〈tsuide-ni〉"]);
+        assert_eq!(TOKORO_E_PATTERNS, &["〈tokoro-e〉"]);
+
+        // --- uchi-ni hits ---
+        // い-adj (incl. before 、 and before いろいろ, which is not a house cue for adj hosts)
+        all_hit(
+            "〈uchi-ni〉",
+            &[
+                "料理が温かいうちに、食べてください。",
+                "熱いうちに食べてください。",
+                "若いうちにいろいろ挑戦したい。",
+                "若いうちに、いろいろな国へ行ってみたい。",
+                "明るいうちに帰ろう。",
+            ],
+        );
+        // Vない / ぬ
+        all_hit(
+            "〈uchi-ni〉",
+            &[
+                "暗くならないうちに、家に帰りましょう。",
+                "忘れないうちに、メモを取っておきます。",
+                "知らないうちに寝てしまった。",
+                "雨が降らないうちに帰ろう。",
+                "知らぬうちに時間が過ぎた。",
+            ],
+        );
+        // Vている / Vてる (conjugated predicates)
+        all_hit(
+            "〈uchi-ni〉",
+            &[
+                "音楽を聞いているうちに、眠ってしまった。",
+                "話しているうちに、駅に着いた。",
+                "見てるうちに好きになった。",
+                "本を読んでいるうちに暗くなった。",
+            ],
+        );
+        // Vdict (incl. いる / ある)
+        all_hit(
+            "〈uchi-ni〉",
+            &[
+                "日本にいるうちに、富士山に登りたい。",
+                "時間があるうちに、宿題をしよう。",
+                "何度も聞くうちに覚えた。",
+            ],
+        );
+        // な-adj + な
+        all_hit(
+            "〈uchi-ni〉",
+            &[
+                "元気なうちに、旅行したい。",
+                "静かなうちに勉強する。",
+                "朝、周りが静かなうちに、散歩に行く。",
+            ],
+        );
+        // N + の (period nouns; period wins over a following house cue)
+        all_hit(
+            "〈uchi-ni〉",
+            &[
+                "夏休みのうちに、この本を読み終えたい。",
+                "今のうちに、準備しておこう。",
+                "今日のうちに帰ります。",
+                "午前中のうちに終わらせる。",
+                "子供のうちに外国語を学ぶ。",
+                "学生のうちに、いろいろな国を旅行したい。",
+                "「夏休み」のうちに宿題を終えたい。",
+                "お昼のうちに済ませる。",
+                "昼間のうちに帰ろう。",
+                "昼休みのうちに食べておく。",
+                "一生のうちに一度は行きたい。",
+                "人生のうちに、何度も会えるわけではない。",
+            ],
+        );
+        // Kanji 内に (Correct-equivalent of うちに)
+        all_hit(
+            "〈uchi-ni〉",
+            &[
+                "若い内に勉強しなさい。",
+                "忘れない内にメモする。",
+                "子供の内に外国語を学ぶ。",
+                "今日の内に終わらせたい。",
+            ],
+        );
+
+        // --- uchi-ni misses ---
+        // House うち without a predicate host
+        all_miss(
+            "〈uchi-ni〉",
+            &[
+                "うちに帰る。",
+                "早くうちに帰りたい。",
+                "私はうちにいる。",
+                "今日はうちにいます。",
+                "まだうちに着かない。",
+            ],
+        );
+        // おうちに
+        all_miss(
+            "〈uchi-ni〉",
+            &["おうちに帰ろうね。", "大きいおうちに住みたい。"],
+        );
+        // Person / pronoun / place hosts (not period nouns)
+        all_miss(
+            "〈uchi-ni〉",
+            &[
+                "私のうちに来てください。",
+                "友達のうちに遊びに行った。",
+                "田中さんのうちに泊まった。",
+                "先生のうちにパソコンがある。",
+                "あなたのうちには猫がいる。",
+                "家のうちに入る。",
+                "隣のうちに引っ越してきた人だ。",
+                "祖母のうちにいる。",
+            ],
+        );
+        // Unknown / non-period Nの hosts (no fallthrough; Latin-letter hosts too)
+        all_miss(
+            "〈uchi-ni〉",
+            &[
+                "会議のうちに決まった。",
+                "授業のうちに質問した。",
+                "出張のうちに会った。",
+                "NHKのうちに発表した。",
+                "CEOのうちに決めた。",
+                "犬のうちに遊んだ。",
+            ],
+        );
+        // 家の内に / うちの内に (spatial 内); kanji compounds ending in 内
+        all_miss(
+            "〈uchi-ni〉",
+            &[
+                "家の内に入った。",
+                "うちの内に隠れた。",
+                "心の内に秘めた。",
+                "三日以内に返事をください。",
+                "国内に工場がある。",
+                "道案内に従った。",
+            ],
+        );
+        // Demonstratives (そのうちに = sometime soon)
+        all_miss(
+            "〈uchi-ni〉",
+            &["そのうちに分かるよ。", "このうちに一つ選んで。"],
+        );
+        // Ungrammatical hosts: の after adj / na-adj, past, polite, copula
+        all_miss(
+            "〈uchi-ni〉",
+            &[
+                "若いのうちに遊ぶ。",
+                "静かのうちに勉強する。",
+                "駅に行ったうちに雨が降った。",
+                "寒かったうちに帰った。",
+                "分かったうちにメモする。",
+                "増したうちに準備する。",
+                "元気だうちに旅行したい。",
+                "行きますうちに分かる。",
+            ],
+        );
+        // Quoted / hostless meta / bare
+        all_miss(
+            "〈uchi-ni〉",
+            &[
+                "「うちに」という言葉。",
+                "『内に』と書いた。",
+                "うちに vs 間に",
+                "Use うちに after a verb.",
+                "Nのうちに",
+                "Vているうちに",
+                "Vないうちに",
+                "い-adj + うちに",
+                "うちに。",
+            ],
+        );
+
+        // --- ta-totan hits ---
+        all_hit(
+            "〈ta-totan〉",
+            &[
+                "ドアを開けたとたん、猫が飛び出した。",
+                "家を出たとたんに、雨が降り出した。",
+                "立ち上がったとたん、めまいがした。",
+                "ビールを飲んだとたん、顔が赤くなった。",
+                "泳いだとたん、足がつった。",
+                "窓を開けた途端、風が入ってきた。",
+                "家に着いた途端に、電話が鳴った。",
+                "出かけようとしたとたん、雨が降ってきた。",
+                // Shattered kana past (seed alts)
+                "椅子からたったとたん、電話が鳴った。",
+                "椅子からたったとたんに、電話が鳴った。",
+                "駅についたとたん、電車が出た。",
+                "部屋にはいったとたん、猫が逃げた。",
+                "部屋にはいったとたんに、猫が逃げた。",
+                // Verb pasts that happen to end in かった / ました
+                "答えが分かったとたん、笑った。",
+                "鍵が見つかったとたん、安心した。",
+                "助かったとたん、泣き出した。",
+                "売上が増したとたん、忙しくなった。",
+                // Kana 〜す past ました (増した / くらます / 励ます / …), not polite
+                "うりあげがましたとたん、いそがしくなった。",
+                "だましたとたん",
+                "だましたとたん、にげた。",
+                "すましたとたん",
+                "さましたとたん",
+                "くらましたとたん、にげた。",
+                "はげましたとたん、がんばった。",
+                "おゆがさましたとたん、のんだ。",
+                "しごとがすましたとたん、かえった。",
+                "かれをだましたとたん、にげた。",
+            ],
+        );
+        // --- ta-totan misses: 途端 not after Vた, wrong host forms, quoted / meta ---
+        all_miss(
+            "〈ta-totan〉",
+            &[
+                "この途端、電話が鳴った。",
+                "その途端、電話が鳴った。",
+                "とたんに雨が降り出した。",
+                "途端に静かになった。",
+                "立つとたん、倒れた。",
+                "立ってとたん、倒れた。",
+                "寒かったとたん、雪が降った。",
+                "高かったとたん、売れた。",
+                "学生だとたん、忙しくなった。",
+                "きれいだとたん、人気が出た。",
+                "静かだったとたん、音がした。",
+                "行きましたとたん、雨が降った。",
+                // Kana polite ました (tokenizer splits ま+した)
+                "たべましたとたん、ねむくなった。",
+                "かえりましたとたん、でんわがなった。",
+                "でましたとたん、あめがふった。",
+                "ねましたとたん、ゆめをみた。",
+                "ましたとたん",
+                "「とたん」という言葉。",
+                "『途端に』と書いた。",
+                "Vた + とたん",
+                "Vたとたん",
+                "たとたん vs たら",
+            ],
+        );
+
+        // --- tsuide-ni hits ---
+        all_hit(
+            "〈tsuide-ni〉",
+            &[
+                "買い物のついでに、郵便局に寄った。",
+                "散歩のついでに、パンを買った。",
+                "出張のついでに京都を観光した。",
+                "「出張」のついでに京都へ行った。",
+                "駅へ行くついでに、手紙を出してきて。",
+                "掃除をするついでに、窓も拭いた。",
+                "コンビニに行ったついでに、雑誌を買った。",
+                "東京に来たついでに、友達に会った。",
+                "ぎんこうにいったついでに、かいものをした。",
+                // Latin host touching の
+                "ATMのついでに、通帳も記入した。",
+                // Sentence-initial / post-、 adverb ("while you're at it")
+                "ついでに、牛乳も買ってきて。",
+                "じゃあ、ついでにこれもお願い。",
+                // Verb pasts that happen to end in かった / ました
+                "駅に向かったついでに買い物した。",
+                "鍵が見つかったついでに、部屋も片付けた。",
+                "助かったついでに、お礼を言った。",
+                "売上が増したついでに、人員も増やした。",
+                "お茶が冷めたついでに、片付けた。",
+                "うりあげがましたついでに、じんいんもふやした。",
+                "だましたついでに",
+                "くらましたついでに、にげた。",
+                "はげましたついでに、てがみをかいた。",
+                "おゆがさましたついでに、お茶を入れた。",
+                "しごとがすましたついでに、休んだ。",
+                "かれをだましたついでに、にげた。",
+                // Latin host after 、 / , continuing into Japanese
+                "ついでに、NHKのニュースを見た。",
+                "ついでに,NHKのニュースを見た。",
+            ],
+        );
+        // --- tsuide-ni misses: mid-clause adverb, demonstrative, look-alikes, wrong host, meta ---
+        all_miss(
+            "〈tsuide-ni〉",
+            &[
+                "私もついでに買った。",
+                "そのついでに寄った。",
+                "お茶をついでにっこり笑った。",
+                "お茶をついでにこにこした。",
+                "行くのついでに買った。",
+                "行ってついでに買った。",
+                "行きますついでに買う。",
+                "食べましたついでに買う。",
+                "たべましたついでにかう。",
+                "たべましたついでに、かう。",
+                "かえりましたついでに",
+                "でましたついでにかう。",
+                "ねましたついでにかう。",
+                "はいりましたついでにかう。",
+                "つけましたついでにけす。",
+                "かんがえましたついでにかく。",
+                "わすれましたついでにかく。",
+                "あそびましたついでにかう。",
+                "おしえましたついでにかく。",
+                "かりましたついでにかえす。",
+                "高かったついでに買った。",
+                "「ついでに」という言葉。",
+                "ATM のついでに",
+                "Nのついでに",
+                "Vるついでに",
+                "ついでに vs ながら",
+                "ついでに、",
+                "ついでに言えば、それは正しい。",
+                "ついでに言うと、雨も降った。",
+                "ついでに言うなら、やめた方がいい。",
+                "ついでに聞けば、分かるよ。",
+                "ついでに申し上げると、それは違う。",
+                "ついでに申しますと、反対です。",
+            ],
+        );
+
+        // --- tokoro-e hits (interruption ところに / へ / を) ---
+        let tokoro_e_hits = [
+            "出かけようとしたところに、電話がかかってきた。",
+            "寝ているところへ、友達が来た。",
+            "ご飯を食べているところに、母が帰ってきた。",
+            "家を出たところに、雨が降ってきた。",
+            "帰ったところへ、荷物が届いた。",
+            "出かけるところに、客が来た。",
+            "お風呂に入っているところに、電話が鳴った。",
+            "泣いているところを見られた。",
+            "寝ているところを起こされた。",
+            "タバコを吸っているところを先生に見つかった。",
+            "会社を出ようとしたところを、部長に呼び止められた。",
+            // Good-timing idiom: いい + ところへ/に + arrival
+            "ちょうどいいところへ来たね。",
+            "いいところに来たね。",
+            // Verb pasts that happen to end in かった / ました
+            "駅に向かったところに電話が来た。",
+            "答えが分かったところに、先生が来た。",
+            "鍵が見つかったところに、母が帰ってきた。",
+            "助かったところに、医者が来た。",
+            "売上が増したところに、社長が来た。",
+            "うりあげがましたところに、しゃちょうがきた。",
+            "くらましたところに、けいかんがきた。",
+            "はげましたところに、ともだちがきた。",
+            "だましたところに、けいかんがきた。",
+        ];
+        all_hit("〈tokoro-e〉", &tokoro_e_hits);
+        // Never double-tag with tokoro-da
+        all_miss("〈tokoro-da〉", &tokoro_e_hits);
+
+        // --- tokoro-e misses: ところだ / bare ところ / place ところ / no cue / request / meta ---
+        let tokoro_da_hits = [
+            "今帰ったところだ。",
+            "これから出かけるところです。",
+            "今、ご飯を食べているところだ。",
+        ];
+        all_hit("〈tokoro-da〉", &tokoro_da_hits);
+        all_miss("〈tokoro-e〉", &tokoro_da_hits);
+        all_miss(
+            "〈tokoro-e〉",
+            &[
+                "帰ったところ、誰もいなかった。",
+                "ところが、雨が降った。",
+                "私のところに来てください。",
+                "静かなところに住みたい。",
+                "暖かいところに来た。",
+                "いいところに住んでいる。",
+                "ちょうどいいところに来てください。",
+                "いいところを見せたい。",
+                "高いところに置いた。",
+                "駅を出たところに銀行がある。",
+                "駅を出たところに店ができた。",
+                "高かったところに電話が来た。",
+                "行きましたところに電話が来た。",
+                "たべましたところに、でんわがきた。",
+                "かえりましたところに、ともだちがきた。",
+                "かえりましたところへ、にもつがとどいた。",
+                "でましたところに、あめがふった。",
+                "本を置いたところに、もうない。",
+                "彼が住んでいるところに来た。",
+                "私が働いているところに来てください。",
+                "明日はところにより雨が降るでしょう。",
+                "ところによって違う。",
+                "「ところに」という言葉。",
+                "『ところへ』と書いた。",
+                "ところに vs ところだ",
+                "Vているところに",
+            ],
+        );
+
+        // --- Seed sentences tag their own gate (answers and alts) ---
+        for (slug, pat) in [
+            ("uchi-ni", "〈uchi-ni〉"),
+            ("ta-totan", "〈ta-totan〉"),
+            ("tsuide-ni", "〈tsuide-ni〉"),
+            ("tokoro-e", "〈tokoro-e〉"),
+        ] {
+            for g in crate::seed_data_extra::all_seed_grammar() {
+                if g.slug != slug {
+                    continue;
+                }
+                for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                    for answer in std::iter::once(s.answer).chain(s.alt_answers.iter().copied()) {
+                        let text = format!(
+                            "{}{}{}",
+                            strip_ruby_text(s.jp_before),
+                            answer,
+                            strip_ruby_text(s.jp_after)
+                        );
+                        for v in variants(&text) {
+                            gate_hit(pat, &v);
+                        }
+                    }
+                }
+            }
         }
     }
 }
