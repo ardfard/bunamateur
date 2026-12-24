@@ -155,6 +155,15 @@
       "ex_a_en": "If you're late, please call (たら).",
       "ex_b_ruby": "[遅|おく]れる[場合|ばあい]は、[電話|でんわ]してください。",
       "ex_b_en": "If you will be late, please call (場合は)."
+    },
+    {
+      "other_slug": "to-shitara",
+      "label": "Later: たら vs としたら",
+      "summary": "たら is the everyday if / when, and it also covers things that will surely happen. Later, としたら marks a pure supposition the speaker sets up to think about.",
+      "ex_a_ruby": "[駅|えき]に[着|つ]いたら、[電話|でんわ]してください。",
+      "ex_a_en": "When you get to the station, please call me. (たら · will surely happen)",
+      "ex_b_ruby": "もし[宝|たから]くじが[当|あ]たったとしたら、[何|なに]をしますか。",
+      "ex_b_en": "Supposing you won the lottery, what would you do? (としたら · pure supposition)"
     }
   ],
   "examples": [
@@ -295,7 +304,8 @@
       "contrast-conditionals",
       "ba-ii",
       "tara-dou",
-      "baai-wa"
+      "baai-wa",
+      "to-shitara"
     ]
   },
   "lesson_version": 2

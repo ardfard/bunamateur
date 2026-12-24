@@ -5163,6 +5163,41 @@
         { "wrong": "なりました", "correct": "ようになりました" },
         { "wrong": "になりました", "correct": "ようになりました" }
       ]
+    },
+    {
+      "label": "Unit 22 part 1: としたら / としても / にしては formation",
+      "pairs": [
+        { "wrong": "学生としたら", "correct": "学生だとしたら" },
+        { "wrong": "学生なとしたら", "correct": "学生だとしたら" },
+        { "wrong": "学生のとしたら", "correct": "学生だとしたら" },
+        { "wrong": "学生とすれば", "correct": "学生だとすれば" },
+        { "wrong": "学生なとすれば", "correct": "学生だとすれば" },
+        { "wrong": "行くのとしたら", "correct": "行くとしたら" },
+        { "wrong": "行くだとしたら", "correct": "行くとしたら" },
+        { "wrong": "行くのとすれば", "correct": "行くとすれば" },
+        { "wrong": "だとしたら", "correct": "としたら" },
+        { "wrong": "のとしたら", "correct": "としたら" },
+        { "wrong": "だとすれば", "correct": "とすれば" },
+        { "wrong": "とすると", "correct": "だとすると" },
+        { "wrong": "なとすると", "correct": "だとすると" },
+        { "wrong": "のとすると", "correct": "だとすると" },
+        { "wrong": "本当としても", "correct": "本当だとしても" },
+        { "wrong": "本当なとしても", "correct": "本当だとしても" },
+        { "wrong": "本当のとしても", "correct": "本当だとしても" },
+        { "wrong": "静かとしても", "correct": "静かだとしても" },
+        { "wrong": "静かなとしても", "correct": "静かだとしても" },
+        { "wrong": "子供なとしても", "correct": "子供だとしても" },
+        { "wrong": "子供のとしても", "correct": "子供だとしても" },
+        { "wrong": "だとしても", "correct": "としても" },
+        { "wrong": "のとしても", "correct": "としても" },
+        { "wrong": "学生だにしては", "correct": "学生にしては" },
+        { "wrong": "学生なにしては", "correct": "学生にしては" },
+        { "wrong": "学生のにしては", "correct": "学生にしては" },
+        { "wrong": "有名なにしては", "correct": "有名にしては" },
+        { "wrong": "有名だにしては", "correct": "有名にしては" },
+        { "wrong": "だにしては", "correct": "にしては" },
+        { "wrong": "なにしては", "correct": "にしては" }
+      ]
     }
   ]
 }

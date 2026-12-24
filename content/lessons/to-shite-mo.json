@@ -1,0 +1,258 @@
+{
+  "meaning": "〜としても · even supposing (that); even if",
+  "gist": "**〜としても** means **\"even if we suppose X is true, the result stays the same\"** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] としても; DIJG としても; DBJG ても). It is the concessive partner of としたら: と + しても, the ても form of する. The host is a **plain-form** clause, and **たとえ** (even if) often comes first: たとえ[雨|あめ]が[降|ふ]ったとしても、[試合|しあい]はあります / お[金|かね]があったとしても、[買|か]いたくない. Nouns and な-adjectives take **だ**: [本当|ほんとう]だとしても、[信|しん]じられない / [子供|こども]だとしても、[許|ゆる]されない. ×[本当|ほんとう]としても is ungrammatical.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb",
+        "V plain (non-past / past / ない) + としても",
+        "[降|ふ]ったとしても / [失敗|しっぱい]するとしても / [来|こ]ないとしても",
+        "Attach directly — no の, no だ, not the て-form."
+      ],
+      [
+        "い-adjective",
+        "い-adj plain + としても",
+        "[高|たか]いとしても / [安|やす]かったとしても",
+        "Attach directly."
+      ],
+      [
+        "な-adjective",
+        "な-adj + だ + としても",
+        "[静|しず]かだとしても",
+        "Keep だ — not ×[静|しず]かなとしても."
+      ],
+      [
+        "Noun",
+        "N + だ + としても",
+        "[本当|ほんとう]だとしても / [子供|こども]だとしても",
+        "Keep だ — not ×[本当|ほんとう]としても. [子供|こども]としても without だ is a different pattern: the role marker として + も (\"as a child, too\")."
+      ]
+    ],
+    "note": "たとえ (\"even if\") often comes first and makes the concession clear: たとえ[失敗|しっぱい]するとしても. The past form is common even for a future supposition: たとえ[雨|あめ]が[降|ふ]ったとしても、[明日|あした]の[試合|しあい]はあります."
+  },
+  "explanation": "**〜としても** says: even if we grant that X is the case, the main clause does not change ([日本語|にほんご][文型|ぶんけい][辞典|じてん] としても; DIJG としても; DBJG ても). It combines the quoting と with しても, the ても form of する, so it is the concessive partner of としたら: としたら asks what would follow from a supposition, while としても says the outcome stays the same anyway. **たとえ** often comes first: たとえ[雨|あめ]が[降|ふ]ったとしても、[試合|しあい]はあります.\n\nCompared with plain **ても** ([雨|あめ]が[降|ふ]っても、[行|い]きます), としても puts more weight on X being **only a supposition** — something the speaker grants for the sake of argument and often thinks unlikely: お[金|かね]があったとしても、あの[車|くるま]は[買|か]いたくない. It is also common when the speaker accepts a claim but still disagrees: その[話|はなし]が[本当|ほんとう]だとしても、[信|しん]じられない.\n\n**Formation.** Use the plain form before と. Verbs and い-adjectives attach directly ([降|ふ]ったとしても, [高|たか]いとしても). Nouns and な-adjectives need **だ** ([本当|ほんとう]だとしても, [静|しず]かだとしても); ×[本当|ほんとう]としても drops it. Note that without だ, [子供|こども]としても is grammatical but means something else: it is the role marker として + も, \"as a child, too\" (see 〜として). For \"even if he is a child,\" say [子供|こども]だとしても.",
+  "senses": [
+    {
+      "label": "Even supposing X happens (たとえ…としても)",
+      "body": "A future or imagined event won't change the result. たとえ often comes first.",
+      "example_ruby": "たとえ[雨|あめ]が[降|ふ]ったとしても、[試合|しあい]はあります。",
+      "example_en": "Even if it rains, the game will still be on."
+    },
+    {
+      "label": "Even granting a claim is true",
+      "body": "Accept a statement for the sake of argument, then say it doesn't change your view.",
+      "example_ruby": "その[話|はなし]が[本当|ほんとう]だとしても、[信|しん]じられない。",
+      "example_en": "Even if that story is true, I can't believe it."
+    },
+    {
+      "label": "Even with an unlikely condition",
+      "body": "A condition the speaker treats as unlikely or unreal; the main clause stays the same.",
+      "example_ruby": "お[金|かね]があったとしても、[買|か]いたくない。",
+      "example_en": "Even if I had the money, I wouldn't want to buy it."
+    },
+    {
+      "label": "Noun + だとしても (no excuse)",
+      "body": "Even granting who or what someone is, the judgment does not change.",
+      "example_ruby": "やったのが[子供|こども]だとしても、[許|ゆる]されないことです。",
+      "example_en": "Even if the one who did it was a child, it can't be excused."
+    }
+  ],
+  "register_context": "としても is used in both speech and writing. It sounds a little more deliberate than plain ても, so it is common in opinions, arguments, and news commentary. たとえ…としても is a set pairing in careful speech and writing. In relaxed conversation, people often use plain ても instead: [本当|ほんとう]でも、[信|しん]じられない.",
+  "mistakes": [
+    {
+      "wrong_ruby": "その[話|はなし]が[本当|ほんとう]としても、[信|しん]じられない。",
+      "right_ruby": "その[話|はなし]が[本当|ほんとう]だとしても、[信|しん]じられない。",
+      "why": "本当 is a noun / な-adjective, so it needs だ before としても: 本当だとしても."
+    },
+    {
+      "wrong_ruby": "その[話|はなし]が[本当|ほんとう]なとしても、[信|しん]じられない。",
+      "right_ruby": "その[話|はなし]が[本当|ほんとう]だとしても、[信|しん]じられない。",
+      "why": "な links a な-adjective to a following noun. Before としても, use だ: 本当だとしても."
+    },
+    {
+      "wrong_ruby": "その[部屋|へや]が[静|しず]かなとしても、[駅|えき]から[遠|とお]すぎます。",
+      "right_ruby": "その[部屋|へや]が[静|しず]かだとしても、[駅|えき]から[遠|とお]すぎます。",
+      "why": "な-adjectives take だ before としても: 静かだとしても."
+    },
+    {
+      "wrong_ruby": "たとえ[雨|あめ]が[降|ふ]ってとしても、[試合|しあい]はあります。",
+      "right_ruby": "たとえ[雨|あめ]が[降|ふ]ったとしても、[試合|しあい]はあります。",
+      "why": "としても follows the plain form (降る / 降った), not the て-form. ×降ってとしても mixes it up with 降っても."
+    },
+    {
+      "wrong_ruby": "お[金|かね]があったのとしても、[買|か]いたくない。",
+      "right_ruby": "お[金|かね]があったとしても、[買|か]いたくない。",
+      "why": "Verbs attach directly to としても. Do not insert の: あったとしても."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "te-mo-even-if",
+      "label": "としても vs ても",
+      "summary": "Both mean \"even if.\" ても attaches to the て-form and is the everyday choice. としても follows the plain form and stresses that the condition is only a supposition, granted for the sake of argument.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]っても、[試合|しあい]はあります。",
+      "ex_a_en": "Even if it rains, the game is on. (everyday ても)",
+      "ex_b_ruby": "たとえ[雨|あめ]が[降|ふ]ったとしても、[試合|しあい]はあります。",
+      "ex_b_en": "Even supposing it rains, the game is on. (supposition stressed)"
+    },
+    {
+      "other_slug": "to-shitara",
+      "label": "としても (even supposing → still) vs としたら (supposing → then)",
+      "summary": "Both set up a supposition. としたら asks or judges what would follow from it. としても says the result stays the same even if it were true.",
+      "ex_a_ruby": "[本当|ほんとう]だとしても、[信|しん]じられない。",
+      "ex_a_en": "Even if it's true, I can't believe it.",
+      "ex_b_ruby": "[本当|ほんとう]だとしたら、[大問題|だいもんだい]だ。",
+      "ex_b_en": "If it's true, it's a big problem."
+    },
+    {
+      "other_slug": "to-shite",
+      "label": "Concessive だとしても vs role として + も",
+      "summary": "Concessive としても follows a plain clause, so a noun takes だ: 医者だとしても. Without だ, 医者としても is the role marker として plus も: \"as a doctor, too.\"",
+      "ex_a_ruby": "[彼|かれ]が[医者|いしゃ]だとしても、その[意見|いけん]には[賛成|さんせい]できない。",
+      "ex_a_en": "Even if he is a doctor, I can't agree with that opinion. (concessive)",
+      "ex_b_ruby": "[彼|かれ]は[医者|いしゃ]としても、[作家|さっか]としても[有名|ゆうめい]だ。",
+      "ex_b_en": "He is famous both as a doctor and as a writer. (role + も)"
+    },
+    {
+      "other_slug": "ni-shite-wa",
+      "label": "だとしても (result unchanged) vs にしては (result unexpected)",
+      "summary": "だとしても grants X and says the judgment stays the same. にしては starts from a real X and says the result is surprising for it. にしては takes no だ.",
+      "ex_a_ruby": "[子供|こども]だとしても、[許|ゆる]されないことです。",
+      "ex_a_en": "Even if he's a child, it can't be excused.",
+      "ex_b_ruby": "[子供|こども]にしては、よく[頑張|がんば]りましたね。",
+      "ex_b_en": "For a child, he did really well."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "たとえ[雨|あめ]が[降|ふ]ったとしても、[試合|しあい]はあります。",
+      "english": "Even if it rains, the game will still be on.",
+      "note": "たとえ + V past + としても"
+    },
+    {
+      "ruby": "お[金|かね]があったとしても、あの[車|くるま]は[買|か]いたくない。",
+      "english": "Even if I had the money, I wouldn't want to buy that car.",
+      "note": "unlikely condition"
+    },
+    {
+      "ruby": "その[話|はなし]が[本当|ほんとう]だとしても、[信|しん]じられない。",
+      "english": "Even if that story is true, I can't believe it.",
+      "note": "N + だ + としても"
+    },
+    {
+      "ruby": "やったのが[子供|こども]だとしても、[許|ゆる]されないことです。",
+      "english": "Even if the one who did it was a child, it can't be excused.",
+      "note": "N + だ + としても · 許す = forgive"
+    },
+    {
+      "ruby": "[今|いま]から[急|いそ]いで[行|い]ったとしても、もう[間|ま]に[合|あ]わないだろう。",
+      "english": "Even if we hurried there now, we probably wouldn't make it in time.",
+      "note": "V past + としても · 間に合う = be in time"
+    },
+    {
+      "ruby": "その[部屋|へや]が[静|しず]かだとしても、[駅|えき]から[遠|とお]すぎます。",
+      "english": "Even if that room is quiet, it's too far from the station.",
+      "note": "な-adj + だ + としても"
+    },
+    {
+      "ruby": "たとえ[失敗|しっぱい]するとしても、やってみたい。",
+      "english": "Even if I fail, I want to give it a try.",
+      "note": "V dictionary form + としても"
+    },
+    {
+      "ruby": "[少|すこ]し[高|たか]いとしても、[質|しつ]がよければ[買|か]います。",
+      "english": "Even if it's a bit expensive, I'll buy it if the quality is good.",
+      "note": "い-adj + としても · 質 = quality"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[明日|あした]のバーベキュー、[雨|あめ]だったらどうする？",
+      "english": "What do we do about tomorrow's barbecue if it rains?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "たとえ[雨|あめ]が[降|ふ]ったとしても、やるよ。[公園|こうえん]に[屋根|やね]があるから。",
+      "english": "Even if it rains, we're doing it. The park has a roof (屋根 = roof)."
+    },
+    {
+      "speaker": "A",
+      "ruby": "でも、[田中|たなか]さんは[来|こ]られないかもしれないって。",
+      "english": "But Tanaka-san said she might not be able to come."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[田中|たなか]さんが[来|こ]られないとしても、ほかのみんなで[楽|たの]しもうよ。",
+      "english": "Even if Tanaka-san can't come, let's enjoy it with everyone else."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "たとえ[雨|あめ]が[降|ふ]った（　）、[試合|しあい]はあります。 (even supposing · the result stays the same)",
+      "options": [
+        "としたら",
+        "としても",
+        "のに"
+      ],
+      "answer_idx": 1,
+      "why": "たとえ + \"the result stays the same\" calls for concessive としても. としたら asks what would follow, and のに reports a real, frustrating fact."
+    },
+    {
+      "prompt": "その[話|はなし]が[本当|ほんとう]（　）、[信|しん]じられない。 (even supposing · noun host)",
+      "options": [
+        "としても",
+        "なとしても",
+        "だとしても"
+      ],
+      "answer_idx": 2,
+      "why": "本当 needs だ before としても: 本当だとしても. ×本当としても and ×本当なとしても are ungrammatical."
+    },
+    {
+      "prompt": "[彼|かれ]が[医者|いしゃ]（　）、その[意見|いけん]には[賛成|さんせい]できない。 (even if he is a doctor · concessive)",
+      "options": [
+        "だとしても",
+        "としても",
+        "にしては"
+      ],
+      "answer_idx": 0,
+      "why": "Concessive \"even if\" after a noun needs だ: 医者だとしても. 医者としても without だ is the role marker (\"as a doctor, too\"), and にしては means \"for a doctor, surprisingly.\""
+    },
+    {
+      "prompt": "お[金|かね]が（　）としても、あの[車|くるま]は[買|か]いたくない。 (even if I had the money · plain form)",
+      "options": [
+        "あって",
+        "あった",
+        "あったの"
+      ],
+      "answer_idx": 1,
+      "why": "としても follows the plain form: あったとしても. The て-form and an extra の do not fit."
+    },
+    {
+      "prompt": "[雨|あめ]が（　）、[行|い]きます。 (even if it rains · everyday て-form pattern)",
+      "options": [
+        "降っても",
+        "降ってとしても",
+        "降るだとしても"
+      ],
+      "answer_idx": 0,
+      "why": "Everyday ても attaches to the て-form: 降っても. としても needs the plain form (降るとしても), and a verb never takes だ."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "te-mo-even-if",
+      "to-shitara"
+    ],
+    "next": [
+      "ni-shite-wa"
+    ]
+  },
+  "lesson_version": 1
+}

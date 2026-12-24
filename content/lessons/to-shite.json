@@ -120,13 +120,22 @@
       "ex_b_en": "For a Japanese person, he/she is tall."
     },
     {
-      "other_slug": null,
-      "label": "としても (as … too) — not concessive \"even if\"",
-      "summary": "In this lesson, としても means \"also in that capacity.\" Concessive としても (\"even if\") is a different pattern and is not taught here.",
+      "other_slug": "to-shite-mo",
+      "label": "としても (as … too) vs concessive だとしても",
+      "summary": "In this lesson, としても is として plus も: \"also in that capacity,\" attached straight to a noun. Concessive としても (\"even if\") follows a plain clause, so a noun takes だ: 学生だとしても.",
       "ex_a_ruby": "[代表|だいひょう]としても[会議|かいぎ]に[出|で]る。",
-      "ex_a_en": "I will attend the meeting as a representative too.",
-      "ex_b_ruby": "[趣味|しゅみ]として[絵|え]を[描|か]いている。",
-      "ex_b_en": "I paint as a hobby. (basic として)"
+      "ex_a_en": "I will attend the meeting as a representative too. (role + も)",
+      "ex_b_ruby": "[学生|がくせい]だとしても、ルールは[守|まも]らなければならない。",
+      "ex_b_en": "Even if you're a student, you have to follow the rules. (concessive)"
+    },
+    {
+      "other_slug": "ni-shite-wa",
+      "label": "としては (position) vs にしては (surprisingly for)",
+      "summary": "としては judges from a role, category, or position, often neutrally (私としては = speaking for myself). にしては stresses surprise: the result does not fit what you would expect of X.",
+      "ex_a_ruby": "[私|わたし]としては、この[案|あん]に[賛成|さんせい]です。",
+      "ex_a_en": "Speaking for myself, I agree with this plan. (position)",
+      "ex_b_ruby": "[子供|こども]にしては、[字|じ]が[上手|じょうず]ですね。",
+      "ex_b_en": "For a child, the handwriting is really good. (surprise)"
     },
     {
       "other_slug": null,
@@ -259,7 +268,8 @@
       "desu-da"
     ],
     "next": [
-      "ni-yotte"
+      "ni-yotte",
+      "ni-shite-wa"
     ]
   },
   "lesson_version": 1

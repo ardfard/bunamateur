@@ -2815,10 +2815,10 @@
             "te-mo-even-if",
             "to-shitara"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 190
         },
         {
@@ -2828,10 +2828,10 @@
           "prerequisites": [
             "plain-past"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 191
         },
         {
@@ -3263,7 +3263,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 201,
+    "seed_slug_count": 203,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3371,6 +3371,7 @@
       "ni-kurabete",
       "ni-location",
       "ni-recipient",
+      "ni-shite-wa",
       "ni-taishite",
       "ni-time",
       "ni-totte",
@@ -3435,6 +3436,7 @@
       "to-omou",
       "to-shitara",
       "to-shite",
+      "to-shite-mo",
       "to-with",
       "toka-toka",
       "toki",

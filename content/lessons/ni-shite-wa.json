@@ -1,0 +1,257 @@
+{
+  "meaning": "〜にしては · for (considering that); for a …, surprisingly",
+  "gist": "**〜にしては** means **\"for X / considering X, the result is not what you'd expect\"** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] にしては; DBJG にしては; DIJG). Start from a real fact X, then say something that departs from the usual standard for X — better or worse: [子供|こども]にしては、[字|じ]が[上手|じょうず]ですね / [日本人|にほんじん]にしては、[背|せ]が[高|たか]い / [初|はじ]めて[作|つく]ったにしては、おいしい. Nouns attach **directly** — no だ and no な. ×[学生|がくせい]だにしては and ×[静|しず]かなにしては are ungrammatical.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Noun",
+        "N + にしては",
+        "[子供|こども]にしては / [三月|さんがつ]にしては / [学生|がくせい]にしては",
+        "Attach directly — not ×[学生|がくせい]だにしては, not ×[学生|がくせい]なにしては."
+      ],
+      [
+        "Verb",
+        "V plain (often past) + にしては",
+        "[初|はじ]めて[作|つく]ったにしては / [一年|いちねん]しか[勉強|べんきょう]していないにしては",
+        "Attach directly in the plain form."
+      ],
+      [
+        "な-adjective",
+        "な-adj stem + にしては",
+        "[有名|ゆうめい]にしては",
+        "Stem only — not ×[有名|ゆうめい]なにしては, not ×[静|しず]かなにしては. A noun phrase is often more natural: [有名|ゆうめい]な[店|みせ]にしては."
+      ]
+    ],
+    "note": "にしては starts from a **fact** that is actually true, unlike としたら and としても, which set up a supposition. The main clause is the speaker's evaluation — often surprise, praise, or mild criticism — not a request or a plan."
+  },
+  "explanation": "**〜にしては** compares a result against what is normally expected of X ([日本語|にほんご][文型|ぶんけい][辞典|じてん] にしては; DBJG にしては; DIJG). X is a real fact — the person really is a child, it really is March, you really made it for the first time — and the main clause says the result **does not match the usual standard** for X: [子供|こども]にしては、[字|じ]が[上手|じょうず]ですね (better than you'd expect of a child), [三月|さんがつ]にしては[寒|さむ]い (colder than March usually is).\n\nThe evaluation can be positive or negative. [初|はじ]めて[作|つく]ったにしては、おいしい is praise; [駅前|えきまえ]にしては、[値段|ねだん]が[安|やす]い notes a pleasant surprise; [有名|ゆうめい]にしては、あまり[混|こ]んでいない notes an unexpected gap. Because it is a judgment, the main clause describes a state or an evaluation, not a request or a plan.\n\n**Formation.** Nouns attach directly: [子供|こども]にしては, [学生|がくせい]にしては. Do not add だ or な: ×[学生|がくせい]だにしては, ×[静|しず]かなにしては. Verbs use the plain form ([作|つく]ったにしては). Keep it apart from look-alikes: **にしても** means \"even if / even granting\" ([冗談|じょうだん]にしても、[言|い]いすぎだ), **としては** judges from a position or category, **にとって** gives someone's point of view, and **について** names a topic.",
+  "senses": [
+    {
+      "label": "Better than expected for X",
+      "body": "Praise that goes beyond the usual standard for X.",
+      "example_ruby": "[子供|こども]にしては、[字|じ]が[上手|じょうず]ですね。",
+      "example_en": "For a child, the handwriting is really good."
+    },
+    {
+      "label": "Not what you'd expect for X (surprise)",
+      "body": "A neutral or negative surprise measured against the usual standard.",
+      "example_ruby": "[三月|さんがつ]にしては、[寒|さむ]い[日|ひ]ですね。",
+      "example_en": "It's a cold day for March."
+    },
+    {
+      "label": "Verb host: considering that you did X",
+      "body": "A plain verb (often past) gives the fact being considered.",
+      "example_ruby": "[初|はじ]めて[作|つく]ったにしては、おいしいです。",
+      "example_en": "For your first time making it, it's delicious."
+    }
+  ],
+  "register_context": "にしては is common in both conversation and writing. Because it measures against a low or fixed expectation, praise with にしては can sound backhanded when aimed at an adult (\"good — for a beginner\"). Among friends it is light and friendly, but in polite situations a plain compliment is safer. The main clause is the speaker's evaluation, so it often ends in ね, よ, or a description.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]だにしては、いい[車|くるま]に[乗|の]っている。",
+      "right_ruby": "[彼|かれ]は[学生|がくせい]にしては、いい[車|くるま]に[乗|の]っている。",
+      "why": "Nouns attach directly to にしては. Do not add だ: 学生にしては."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]なにしては、いい[車|くるま]に[乗|の]っている。",
+      "right_ruby": "[彼|かれ]は[学生|がくせい]にしては、いい[車|くるま]に[乗|の]っている。",
+      "why": "No な before にしては. A noun attaches directly: 学生にしては."
+    },
+    {
+      "wrong_ruby": "あの[店|みせ]は[有名|ゆうめい]なにしては、あまり[混|こ]んでいない。",
+      "right_ruby": "あの[店|みせ]は[有名|ゆうめい]にしては、あまり[混|こ]んでいない。",
+      "why": "A な-adjective drops な before にしては: 有名にしては. You can also use a noun phrase: 有名な店にしては."
+    },
+    {
+      "wrong_ruby": "[初|はじ]めて[作|つく]ってにしては、おいしいです。",
+      "right_ruby": "[初|はじ]めて[作|つく]ったにしては、おいしいです。",
+      "why": "Use the plain form before にしては (作った), not the て-form."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "to-shite",
+      "label": "にしては vs としては",
+      "summary": "としては judges from a role, category, or position, often neutrally (私としては = speaking for myself). にしては stresses surprise: the result does not fit what you would expect of X.",
+      "ex_a_ruby": "[私|わたし]としては、この[案|あん]に[賛成|さんせい]です。",
+      "ex_a_en": "Speaking for myself, I agree with this plan. (position)",
+      "ex_b_ruby": "[子供|こども]にしては、[字|じ]が[上手|じょうず]ですね。",
+      "ex_b_en": "For a child, the handwriting is really good. (surprise)"
+    },
+    {
+      "other_slug": "to-shite-mo",
+      "label": "にしては (result unexpected) vs だとしても (result unchanged)",
+      "summary": "にしては starts from a real X and says the result is surprising for it, with no だ. だとしても grants X and says the judgment stays the same.",
+      "ex_a_ruby": "[子供|こども]にしては、よく[頑張|がんば]りましたね。",
+      "ex_a_en": "For a child, he did really well.",
+      "ex_b_ruby": "[子供|こども]だとしても、[許|ゆる]されないことです。",
+      "ex_b_en": "Even if he's a child, it can't be excused."
+    },
+    {
+      "other_slug": "to-shitara",
+      "label": "にしては (real fact) vs としたら (supposition)",
+      "summary": "にしては starts from something that is actually true. としたら imagines a situation that may not be true and asks or judges what would follow.",
+      "ex_a_ruby": "[子供|こども]にしては、[字|じ]が[上手|じょうず]ですね。",
+      "ex_a_en": "For a child, the handwriting is really good. (real fact)",
+      "ex_b_ruby": "これを[子供|こども]が[書|か]いたとしたら、すごいですね。",
+      "ex_b_en": "If a child wrote this, that's amazing. (supposition)"
+    },
+    {
+      "other_slug": null,
+      "label": "にしては vs にしても",
+      "summary": "にしては means \"for X\" — the result is unexpected for X. にしても means \"even if / even granting X\" — the judgment holds anyway.",
+      "ex_a_ruby": "[冗談|じょうだん]にしては、[顔|かお]が[真剣|しんけん]だった。",
+      "ex_a_en": "For a joke, his face was serious. (冗談 = joke, 真剣 = serious)",
+      "ex_b_ruby": "[冗談|じょうだん]にしても、[言|い]いすぎだ。",
+      "ex_b_en": "Even if it was a joke, that went too far."
+    },
+    {
+      "other_slug": null,
+      "label": "にしては vs にとって",
+      "summary": "にとって gives whose point of view an evaluation comes from. にしては compares a result with what is expected of X.",
+      "ex_a_ruby": "[子供|こども]にとって、この[本|ほん]は[難|むずか]しい。",
+      "ex_a_en": "For children (from their point of view), this book is difficult.",
+      "ex_b_ruby": "[子供|こども]にしては、[難|むずか]しい[本|ほん]を[読|よ]んでいる。",
+      "ex_b_en": "For a child, he's reading a difficult book. (unexpected)"
+    },
+    {
+      "other_slug": null,
+      "label": "にしては vs について",
+      "summary": "について names the topic you talk or write about. にしては compares a result with what is expected of X.",
+      "ex_a_ruby": "[子供|こども]の[教育|きょういく]について[話|はな]した。",
+      "ex_a_en": "We talked about children's education. (topic)",
+      "ex_b_ruby": "[子供|こども]にしては、[話|はな]し[方|かた]がしっかりしている。",
+      "ex_b_en": "For a child, she speaks very maturely. (しっかり = steady, mature)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[子供|こども]にしては、[字|じ]が[上手|じょうず]ですね。",
+      "english": "For a child, the handwriting is really good.",
+      "note": "N + にしては · praise"
+    },
+    {
+      "ruby": "[日本人|にほんじん]にしては、[背|せ]が[高|たか]い。",
+      "english": "He's tall for a Japanese person.",
+      "note": "N + にしては"
+    },
+    {
+      "ruby": "[初|はじ]めて[作|つく]ったにしては、おいしいです。",
+      "english": "For a first try, it's delicious.",
+      "note": "V past + にしては"
+    },
+    {
+      "ruby": "[三月|さんがつ]にしては、[暖|あたた]かい[日|ひ]ですね。",
+      "english": "It's a warm day for March.",
+      "note": "time noun + にしては"
+    },
+    {
+      "ruby": "[彼|かれ]は[学生|がくせい]にしては、いい[車|くるま]に[乗|の]っている。",
+      "english": "He drives a nice car for a student.",
+      "note": "N + にしては · no だ"
+    },
+    {
+      "ruby": "[一年|いちねん]しか[勉強|べんきょう]していないにしては、[日本語|にほんご]が[上手|じょうず]ですね。",
+      "english": "For someone who has only studied for a year, your Japanese is good.",
+      "note": "V ない + にしては"
+    },
+    {
+      "ruby": "この[店|みせ]は[駅前|えきまえ]にしては、[値段|ねだん]が[安|やす]い。",
+      "english": "For a shop right by the station, the prices are low.",
+      "note": "駅前 = in front of the station"
+    },
+    {
+      "ruby": "あの[店|みせ]は[有名|ゆうめい]にしては、あまり[混|こ]んでいない。",
+      "english": "For a famous shop, it isn't very crowded.",
+      "note": "な-adj stem + にしては · 混む = be crowded"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "このケーキ、[自分|じぶん]で[作|つく]ったの？",
+      "english": "Did you make this cake yourself?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。[初|はじ]めて[作|つく]ったんだけど、どう？",
+      "english": "Yeah. It's my first time making one. How is it?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "[初|はじ]めてにしては、すごくおいしいよ。お[店|みせ]のケーキみたい。",
+      "english": "For a first try, it's really good. It's like a cake from a shop."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ありがとう。でも、[見|み]た[目|め]はちょっと[変|へん]だよね。",
+      "english": "Thanks. But it looks a little strange, doesn't it? (見た目 = appearance)"
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[子供|こども]（　）、[字|じ]が[上手|じょうず]ですね。 (for a child, surprisingly)",
+      "options": [
+        "にしては",
+        "にとって",
+        "について"
+      ],
+      "answer_idx": 0,
+      "why": "A result that beats the usual standard for X takes にしては. にとって gives a point of view, and について names a topic."
+    },
+    {
+      "prompt": "[彼|かれ]は[学生|がくせい]（　）、いい[車|くるま]に[乗|の]っている。 (for a student, surprisingly · noun host)",
+      "options": [
+        "だにしては",
+        "なにしては",
+        "にしては"
+      ],
+      "answer_idx": 2,
+      "why": "Nouns attach directly to にしては: 学生にしては. ×学生だにしては and ×学生なにしては are ungrammatical."
+    },
+    {
+      "prompt": "[初|はじ]めて[作|つく]った（　）、おいしいです。 (for a first try, surprisingly)",
+      "options": [
+        "としても",
+        "にしては",
+        "としたら"
+      ],
+      "answer_idx": 1,
+      "why": "The cake really was made for the first time, and the result is better than expected, so にしては fits. としても and としたら set up a supposition."
+    },
+    {
+      "prompt": "[冗談|じょうだん]（　）、[顔|かお]が[真剣|しんけん]だった。 (for a joke · surprisingly, his face was serious)",
+      "options": [
+        "にしても",
+        "として",
+        "にしては"
+      ],
+      "answer_idx": 2,
+      "why": "Something unexpected for a joke takes にしては. にしても means \"even if it was a joke,\" and として marks a role or capacity."
+    },
+    {
+      "prompt": "[三月|さんがつ]（　）、[寒|さむ]い[日|ひ]ですね。 (cold, considering it's March)",
+      "options": [
+        "について",
+        "にしては",
+        "だとしても"
+      ],
+      "answer_idx": 1,
+      "why": "Weather that does not fit the usual standard for March takes にしては. について names a topic, and だとしても sets up a supposition."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "to-shite",
+      "to-shite-mo"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

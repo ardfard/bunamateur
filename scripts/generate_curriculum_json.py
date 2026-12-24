@@ -221,8 +221,8 @@ UNITS: list[dict] = [
   ], "contrasts": ["contrast-change: につれて vs 一方だ vs ようになる"], "dojo": "", "reading": "How my town has changed" },
   { "n": 22, "level": "N3", "title": "Concession, alternatives and assumption", "goal": "Even-though, even-if and instead.", "points": [
     ["to-shitara", "〜としたら", "Assuming that", "tara-conditional", "keep:N2→N3"],
-    ["to-shite-mo", "〜としても", "Even supposing", "te-mo-even-if,to-shitara", "new"],
-    ["ni-shite-wa", "〜にしては", "For (considering that)", "plain-past", "new"],
+    ["to-shite-mo", "〜としても", "Even supposing", "te-mo-even-if,to-shitara", "keep"],
+    ["ni-shite-wa", "〜にしては", "For (considering that)", "plain-past", "keep"],
     ["kuse-ni", "〜くせに", "Even though (critical)", "noni", "new"],
     ["nagara-mo", "〜ながらも", "Although (concessive ながら)", "nagara", "new"],
     ["kawari-ni", "〜かわりに", "Instead of; in exchange for", "noun-modifier", "keep"],

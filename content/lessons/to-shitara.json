@@ -1,0 +1,273 @@
+{
+  "meaning": "〜としたら / 〜とすれば / 〜とすると · assuming that; supposing (that)",
+  "gist": "**〜としたら / 〜とすれば / 〜とすると** set up a **supposition** — \"if we suppose X is the case\" — and then ask or judge what would follow ([日本語|にほんご][文型|ぶんけい][辞典|じてん] としたら・とすれば・とすると; DIJG とすると; DBJG たら). The host is a **plain-form** clause: もし[宝|たから]くじが[当|あ]たったとしたら、[何|なに]をしますか / [彼|かれ]が[来|こ]ないとしたら、どうしますか. Nouns and な-adjectives take **だ**: [学生|がくせい]だとしたら, これが[本物|ほんもの]だとすると、とても[高|たか]いはずです. The main clause is usually a question, a guess (だろう, はずだ), or a judgment. ×[学生|がくせい]としたら, ×[学生|がくせい]なとしたら, and ×[行|い]くのとしたら are ungrammatical.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb",
+        "V plain (non-past / past / ない) + としたら",
+        "[行|い]くとしたら / [当|あ]たったとしたら / [来|こ]ないとしたら",
+        "Attach directly — no の, no だ."
+      ],
+      [
+        "い-adjective",
+        "い-adj plain + としたら",
+        "[高|たか]いとしたら / [正|ただ]しいとすれば",
+        "Attach directly."
+      ],
+      [
+        "な-adjective",
+        "な-adj + だ + としたら",
+        "[静|しず]かだとしたら",
+        "Keep だ — not ×[静|しず]かなとしたら."
+      ],
+      [
+        "Noun",
+        "N + だ + としたら",
+        "[学生|がくせい]だとしたら / [本物|ほんもの]だとすると",
+        "Keep だ — not ×[学生|がくせい]としたら, not ×[学生|がくせい]なとしたら."
+      ],
+      [
+        "Variants",
+        "… + とすれば / とすると",
+        "[正|ただ]しいとすれば / [本物|ほんもの]だとすると",
+        "Same host rules for all three forms."
+      ]
+    ],
+    "note": "All three forms attach to the **plain form**, just like a quote with と. Nouns and な-adjectives need **だ** ([学生|がくせい]だとしたら); the past だった also works ([学生|がくせい]だったとしたら). もし or [仮|かり]に (\"hypothetically\") often comes first to signal the supposition."
+  },
+  "explanation": "**〜としたら** literally means \"if we take it that …\": と quotes an idea, and したら is the たら form of する ([日本語|にほんご][文型|ぶんけい][辞典|じてん] としたら; DIJG とすると; DBJG たら). The speaker **sets up a supposition** that may or may not be true and then looks at what would follow: もし[宝|たから]くじが[当|あ]たったとしたら、[何|なに]をしますか. The main clause is typically a **question** (どうしますか, [何|なに]を…か), a **guess** (〜だろう, 〜でしょう, 〜はずだ), or a **judgment** (〜[必要|ひつよう]がある, [大問題|だいもんだい]だ).\n\n**とすれば** and **とすると** are close variants. とすれば sounds a little more logical or formal; とすると often reasons from information just given: これが[本物|ほんもの]だとすると、とても[高|たか]いはずです. In everyday talk, としたら is the most common of the three.\n\n**Formation.** Put the plain form before と. Verbs and い-adjectives attach directly ([行|い]くとしたら, [高|たか]いとしたら); nouns and な-adjectives need **だ** ([学生|がくせい]だとしたら, [静|しず]かだとしたら). ×[学生|がくせい]としたら drops だ, ×[学生|がくせい]なとしたら uses the wrong linker, and ×[行|い]くのとしたら adds an extra の. Compare plain **たら**: たら is the everyday \"if / when\" and also covers things that will surely happen ([駅|えき]に[着|つ]いたら[電話|でんわ]してください); としたら stresses that this is only a supposition.",
+  "senses": [
+    {
+      "label": "Supposition + question (what would you do?)",
+      "body": "Set up an imaginary situation and ask about it. もし often comes first.",
+      "example_ruby": "もし[宝|たから]くじが[当|あ]たったとしたら、[何|なに]をしますか。",
+      "example_en": "Supposing you won the lottery, what would you do?"
+    },
+    {
+      "label": "Supposition + guess or judgment",
+      "body": "Assume something is true and say what must follow — often with はずだ, でしょう, or a judgment.",
+      "example_ruby": "これが[本物|ほんもの]だとすると、とても[高|たか]いはずです。",
+      "example_en": "If this is the real thing, it must be very expensive."
+    },
+    {
+      "label": "An unwelcome possibility (what if…?)",
+      "body": "Suppose something you don't want to happen and ask what to do about it.",
+      "example_ruby": "[彼|かれ]が[来|こ]ないとしたら、どうしますか。",
+      "example_en": "Supposing he doesn't come, what will you do?"
+    },
+    {
+      "label": "とすれば (logical, a bit formal)",
+      "body": "Same meaning with a slightly more analytical tone, common in discussions and writing.",
+      "example_ruby": "この[情報|じょうほう]が[正|ただ]しいとすれば、[計画|けいかく]を[見直|みなお]す[必要|ひつよう]があります。",
+      "example_en": "If this information is correct, we need to review the plan."
+    }
+  ],
+  "register_context": "としたら is common in both conversation and writing. とすれば sounds a little more formal or logical, and とすると is natural when reasoning from what was just said (そうだとすると、… = if that's so, then …). もし or [仮|かり]に (hypothetically) often comes first to make the supposition clear. The main clause usually asks a question or gives a guess or judgment.",
+  "mistakes": [
+    {
+      "wrong_ruby": "もし[彼|かれ]がまだ[学生|がくせい]としたら、[今年|ことし][卒業|そつぎょう]するはずです。",
+      "right_ruby": "もし[彼|かれ]がまだ[学生|がくせい]だとしたら、[今年|ことし][卒業|そつぎょう]するはずです。",
+      "why": "A noun needs だ before としたら: 学生だとしたら."
+    },
+    {
+      "wrong_ruby": "もし[彼|かれ]がまだ[学生|がくせい]なとしたら、[今年|ことし][卒業|そつぎょう]するはずです。",
+      "right_ruby": "もし[彼|かれ]がまだ[学生|がくせい]だとしたら、[今年|ことし][卒業|そつぎょう]するはずです。",
+      "why": "な links a な-adjective to a following noun. Before としたら, a noun takes だ: 学生だとしたら."
+    },
+    {
+      "wrong_ruby": "もし[明日|あした][東京|とうきょう]へ[行|い]くのとしたら、[何時|なんじ]の[電車|でんしゃ]がいいですか。",
+      "right_ruby": "もし[明日|あした][東京|とうきょう]へ[行|い]くとしたら、[何時|なんじ]の[電車|でんしゃ]がいいですか。",
+      "why": "Verbs attach directly to としたら in the plain form. Do not insert の: 行くとしたら."
+    },
+    {
+      "wrong_ruby": "その[店|みせ]が[静|しず]かなとしたら、[行|い]ってみたいです。",
+      "right_ruby": "その[店|みせ]が[静|しず]かだとしたら、[行|い]ってみたいです。",
+      "why": "な-adjectives take だ before としたら: 静かだとしたら."
+    },
+    {
+      "wrong_ruby": "[雨|あめ]が[降|ふ]るだとしたら、[試合|しあい]は[中止|ちゅうし]でしょう。",
+      "right_ruby": "[雨|あめ]が[降|ふ]るとしたら、[試合|しあい]は[中止|ちゅうし]でしょう。",
+      "why": "だ is only for nouns and な-adjectives. A verb attaches directly: 降るとしたら."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "tara-conditional",
+      "label": "としたら vs たら",
+      "summary": "たら is the everyday if / when, and it also covers things that will surely happen. としたら marks a pure supposition — something that may well not be true.",
+      "ex_a_ruby": "[駅|えき]に[着|つ]いたら、[電話|でんわ]してください。",
+      "ex_a_en": "When you get to the station, please call me. (たら · will surely happen)",
+      "ex_b_ruby": "もし[宝|たから]くじが[当|あ]たったとしたら、[何|なに]をしますか。",
+      "ex_b_en": "Supposing you won the lottery, what would you do? (としたら · pure supposition)"
+    },
+    {
+      "other_slug": "nara-conditional",
+      "label": "としたら vs なら",
+      "summary": "なら picks up something the listener said or plans (\"if that's the case\") and often gives advice. としたら is the speaker setting up a supposition to think about.",
+      "ex_a_ruby": "[京都|きょうと]へ[行|い]くなら、[新幹線|しんかんせん]が[便利|べんり]ですよ。",
+      "ex_a_en": "If you're going to Kyoto, the bullet train is convenient. (なら · advice on the listener's plan)",
+      "ex_b_ruby": "[京都|きょうと]へ[行|い]くとしたら、いつがいいですか。",
+      "ex_b_en": "Supposing we went to Kyoto, when would be a good time? (としたら · supposition)"
+    },
+    {
+      "other_slug": "to-shite-mo",
+      "label": "としたら (supposing → then) vs としても (even supposing → still)",
+      "summary": "Both set up a supposition. としたら asks or judges what would follow from it. としても says the result stays the same even if it were true.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]るとしたら、[試合|しあい]は[中止|ちゅうし]でしょう。",
+      "ex_a_en": "If it rains, the game will probably be called off (中止 = cancelled).",
+      "ex_b_ruby": "たとえ[雨|あめ]が[降|ふ]ったとしても、[試合|しあい]はあります。",
+      "ex_b_en": "Even if it rains, the game will still be on."
+    },
+    {
+      "other_slug": "ni-shite-wa",
+      "label": "としたら (supposed) vs にしては (real, but surprising)",
+      "summary": "としたら imagines a situation that may not be true. にしては starts from a real fact and says the result is not what you would expect from it.",
+      "ex_a_ruby": "これを[子供|こども]が[書|か]いたとしたら、すごいですね。",
+      "ex_a_en": "If a child wrote this, that's amazing. (supposition)",
+      "ex_b_ruby": "[子供|こども]にしては、[字|じ]が[上手|じょうず]ですね。",
+      "ex_b_en": "For a child, the handwriting is really good. (real fact)"
+    },
+    {
+      "other_slug": null,
+      "label": "としたら vs とすれば vs とすると",
+      "summary": "All three mean \"supposing that.\" としたら is the most conversational; とすれば sounds a little more logical or formal; とすると often reasons from what was just said.",
+      "ex_a_ruby": "[一日|いちにち][休|やす]みがあるとしたら、どこへ[行|い]きたい？",
+      "ex_a_en": "If you had a day off, where would you want to go?",
+      "ex_b_ruby": "そうだとすると、[彼|かれ]はもう[家|いえ]を[出|で]たはずです。",
+      "ex_b_en": "If that's so, he must have already left home."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "もし[宝|たから]くじが[当|あ]たったとしたら、[何|なに]をしますか。",
+      "english": "Supposing you won the lottery, what would you do?",
+      "note": "V past + としたら · 宝くじ = lottery"
+    },
+    {
+      "ruby": "[彼|かれ]が[来|こ]ないとしたら、どうしますか。",
+      "english": "Supposing he doesn't come, what will you do?",
+      "note": "V ない + としたら"
+    },
+    {
+      "ruby": "これが[本物|ほんもの]だとすると、とても[高|たか]いはずです。",
+      "english": "If this is the real thing, it must be very expensive.",
+      "note": "N + だ + とすると · 本物 = the real thing"
+    },
+    {
+      "ruby": "もし[彼|かれ]がまだ[学生|がくせい]だとしたら、[今年|ことし][卒業|そつぎょう]するはずです。",
+      "english": "If he's still a student, he should graduate this year.",
+      "note": "N + だ + としたら"
+    },
+    {
+      "ruby": "[今|いま]から[出発|しゅっぱつ]するとしたら、[着|つ]くのは[夜|よる]になるでしょう。",
+      "english": "If we leave now, we'll probably arrive at night.",
+      "note": "V + としたら + でしょう"
+    },
+    {
+      "ruby": "この[情報|じょうほう]が[正|ただ]しいとすれば、[計画|けいかく]を[見直|みなお]す[必要|ひつよう]があります。",
+      "english": "If this information is correct, we need to review the plan.",
+      "note": "い-adj + とすれば · 見直す = review"
+    },
+    {
+      "ruby": "[日本|にほん]に[住|す]むとしたら、どの[町|まち]がいいですか。",
+      "english": "If you were to live in Japan, which town would be good?",
+      "note": "V + としたら + question"
+    },
+    {
+      "ruby": "その[店|みせ]が[静|しず]かだとしたら、[行|い]ってみたいです。",
+      "english": "If that shop is quiet, I'd like to try going there.",
+      "note": "な-adj + だ + としたら"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "もし[一|いっ]か[月|げつ][休|やす]みがあるとしたら、どうする？",
+      "english": "If you had a month off, what would you do?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "そうだね。[旅行|りょこう]するとしたら、まずヨーロッパに[行|い]きたいな。",
+      "english": "Hmm. If I traveled, I'd want to go to Europe first."
+    },
+    {
+      "speaker": "A",
+      "ruby": "でも、ヨーロッパは[高|たか]いよ。[一|いっ]か[月|げつ]いるとすると、かなりお[金|かね]がかかるはずだよ。",
+      "english": "But Europe is expensive. If you stayed a whole month, it would cost quite a lot."
+    },
+    {
+      "speaker": "B",
+      "ruby": "そうか。じゃあ、[宝|たから]くじが[当|あ]たったとしたら、[行|い]くよ。",
+      "english": "I see. Then I'll go if I win the lottery."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "もし[宝|たから]くじが[当|あ]たった（　）、[何|なに]を[買|か]いますか。 (supposing that · a pure hypothesis)",
+      "options": [
+        "ても",
+        "のに",
+        "としたら"
+      ],
+      "answer_idx": 2,
+      "why": "A pure supposition followed by a question takes としたら. ても needs the て-form and means \"even if,\" and のに reports a real, frustrating fact."
+    },
+    {
+      "prompt": "もし[彼|かれ]がまだ[学生|がくせい]（　）、[今年|ことし][卒業|そつぎょう]するはずです。 (supposing that · noun host)",
+      "options": [
+        "だとしたら",
+        "としたら",
+        "なとしたら"
+      ],
+      "answer_idx": 0,
+      "why": "Nouns take だ before としたら: 学生だとしたら. ×学生としたら and ×学生なとしたら are ungrammatical."
+    },
+    {
+      "prompt": "もし[明日|あした][東京|とうきょう]へ（　）、[何時|なんじ]の[電車|でんしゃ]がいいですか。 (supposing that · verb host)",
+      "options": [
+        "行くのとしたら",
+        "行くとしたら",
+        "行くだとしたら"
+      ],
+      "answer_idx": 1,
+      "why": "Verbs attach directly to としたら in the plain form: 行くとしたら. Do not add の or だ."
+    },
+    {
+      "prompt": "これが[本物|ほんもの]（　）、とても[高|たか]いはずです。 (if that's so, then · noun host)",
+      "options": [
+        "なとすると",
+        "のとすると",
+        "だとすると"
+      ],
+      "answer_idx": 2,
+      "why": "とすると follows the same rule as としたら: a noun takes だ, so 本物だとすると. な and の cannot come before とすると."
+    },
+    {
+      "prompt": "[駅|えき]に（　）、[電話|でんわ]してください。 (when you get there · it will surely happen)",
+      "options": [
+        "着いたら",
+        "着いたとしたら",
+        "着くとすれば"
+      ],
+      "answer_idx": 0,
+      "why": "For something that will surely happen, use plain たら. としたら and とすれば treat it as a mere supposition, which does not fit a request about a sure event."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "tara-conditional",
+      "nara-conditional"
+    ],
+    "next": [
+      "to-shite-mo"
+    ]
+  },
+  "lesson_version": 1
+}

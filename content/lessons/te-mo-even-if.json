@@ -108,6 +108,15 @@
       "ex_a_en": "Even if it rains, I'll go (hypothetical / determination).",
       "ex_b_ruby": "[雨|あめ]が[降|ふ]っているのに、[彼|かれ]は[出|で]かけた。",
       "ex_b_en": "Even though it is raining, he went out (surprise at real event)."
+    },
+    {
+      "other_slug": "to-shite-mo",
+      "label": "Later: ても vs としても",
+      "summary": "Both mean \"even if.\" ても attaches to the て-form and is the everyday choice. Later, としても follows the plain form and stresses that the condition is only a supposition.",
+      "ex_a_ruby": "[雨|あめ]が[降|ふ]っても、[試合|しあい]はあります。",
+      "ex_a_en": "Even if it rains, the game is on. (everyday ても)",
+      "ex_b_ruby": "たとえ[雨|あめ]が[降|ふ]ったとしても、[試合|しあい]はあります。",
+      "ex_b_en": "Even supposing it rains, the game is on. (supposition stressed)"
     }
   ],
   "examples": [
@@ -242,7 +251,8 @@
       "te-mo-ii"
     ],
     "next": [
-      "baai-wa"
+      "baai-wa",
+      "to-shite-mo"
     ]
   },
   "lesson_version": 1

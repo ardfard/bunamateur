@@ -1,0 +1,1009 @@
+//! Unit 22 grading, part 1: assumption and concession (〜としたら / 〜としても /
+//! 〜にしては).
+//!
+//! Strictly gated on `is_unit22_slug(grammar_slug)` so Units 1–21 stay untouched.
+//! All string surgery uses `strip_prefix` / `strip_suffix` / `char_indices` / `ends_with`
+//! (never byte indexes into multibyte UTF-8). Bare and 🌸/😀-prefixed answers share every
+//! path: `unit22_grade_input` strips the decorative prefix once before step 0.
+//!
+//! The structural and near-miss hooks share one classifier (`classify`), so a form is
+//! never both hard Incorrect and AlmostRight.
+//!
+//! # Design decisions
+//! 1. **としたら / とすれば / とすると** are one family. A form listed as answer/alt is
+//!    Correct. A well-formed family member on the same host that the card does not list
+//!    is **AlmostRight[`synonym`]** naming the card target (same rule on short and
+//!    full-host cards).
+//! 2. **Formation** is hard **Incorrect**, never typo: ×学生としたら / ×学生なとしたら /
+//!    ×行くのとしたら / ×住むだとしたら; ×本当としても / ×便利なとしても (noun and
+//!    な-adj hosts need だ); ×学生だにしては / ×有名なにしては (にしては takes the bare
+//!    noun / な-adj stem). Any family input whose host is not a target host and is not a
+//!    listed near-miss below is hard Incorrect.
+//! 3. **Role reading.** N+としても without だ (子供としても) is grammatical as
+//!    として + も ("even as a child"). When N is a person/role noun (`ROLE_NOUNS`) and the
+//!    card wants N+だとしても, it is **AlmostRight[`synonym`]** naming the full target,
+//!    never hard Incorrect. Non-role hosts (本当 / 便利) have no role reading, so
+//!    ×本当としても stays a formation error. The same role reading applies on としたら
+//!    cards (学生としても on a 学生だとしたら card). Bare として (no も) drops the
+//!    concession and is hard Incorrect.
+//! 4. **にしても on a にしては card** on the same host is grammatical ("even granting")
+//!    → **AlmostRight[`synonym`]** naming にしては. It is never hard Incorrect and is not
+//!    listed in `known_incorrect.json`. **としては** on a noun-host にしては card
+//!    (四月としては, "as a standard") is the same near-miss; after a verb host it is
+//!    Incorrect.
+//! 5. **たら / なら / ても** on としたら and としても cards are **AlmostRight[`synonym`]**
+//!    naming the target when grammatical after the shown host (当たった+ら, 住む+なら,
+//!    学生だったら, 便利でも). Ungrammatical attachments (×住むたら / ×当たったても /
+//!    ×学生だなら / ×便利ても) are hard Incorrect. にしても (concessive "even if") is the
+//!    same near-miss on these cards after the bare host.
+//! 6. **としても vs としたら**: on each other's cards, the other ending on the same host
+//!    is **AlmostRight[`synonym`]** naming the card target.
+//! 7. **Cross-slug mix-ups** that change the function are hard Incorrect: にしては on a
+//!    supposition card (it judges a real fact, not a supposition), and としたら /
+//!    としても on a にしては card. Plain conditionals on a にしては card are left to the
+//!    generic grader.
+//! 8. Bare and emoji answers grade identically (the prefix is stripped first).
+//! 9. Multibyte-safe: `char_indices` / `ends_with` / `strip_prefix` only.
+
+/// Unit 22 part 1 grammar slugs.
+const UNIT22_PART1_SLUGS: &[&str] = &["to-shitara", "to-shite-mo", "ni-shite-wa"];
+
+fn is_unit22_slug(slug: &str) -> bool {
+    UNIT22_PART1_SLUGS.contains(&slug)
+}
+
+fn is_kana_char(c: char) -> bool {
+    ('\u{3040}'..='\u{309f}').contains(&c) || ('\u{30a0}'..='\u{30ff}').contains(&c)
+}
+
+fn is_cjk_char(c: char) -> bool {
+    ('\u{4e00}'..='\u{9fff}').contains(&c) || ('\u{3400}'..='\u{4dbf}').contains(&c)
+}
+
+fn strip_decorative_prefix(s: &str) -> &str {
+    for (i, c) in s.char_indices() {
+        if is_kana_char(c) || is_cjk_char(c) {
+            let pre = &s[..i];
+            if !pre.chars().any(|c| is_kana_char(c) || is_cjk_char(c)) {
+                return &s[i..];
+            }
+            return s;
+        }
+    }
+    s
+}
+
+/// Plain `jp_before` matching `grade_answer`'s normalization (ruby stripped + kana fold).
+fn plain_jp_context(s: &str) -> String {
+    super::normalize_jp(&crate::nlp::strip_ruby_text(s))
+}
+
+fn wanted_display(targets: &[String]) -> String {
+    targets.first().cloned().unwrap_or_default()
+}
+
+fn last_char(s: &str) -> Option<char> {
+    s.chars().next_back()
+}
+
+fn is_target(s: &str, targets: &[String]) -> bool {
+    targets.iter().any(|t| t == s)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Family {
+    ToShitara,
+    ToShiteMo,
+    NiShiteWa,
+    NiShiteMo,
+    ToShiteWa,
+    ToShite,
+}
+
+const FAMILY_ENDINGS: &[(&str, Family)] = &[
+    ("としたら", Family::ToShitara),
+    ("とすれば", Family::ToShitara),
+    ("とすると", Family::ToShitara),
+    ("としても", Family::ToShiteMo),
+    ("にしては", Family::NiShiteWa),
+    ("にしても", Family::NiShiteMo),
+    ("としては", Family::ToShiteWa),
+    ("として", Family::ToShite),
+];
+
+/// `(host, family)` of an already-normalized form.
+fn split_family(s: &str) -> Option<(&str, Family)> {
+    FAMILY_ENDINGS
+        .iter()
+        .find_map(|(end, fam)| s.strip_suffix(end).map(|h| (h, *fam)))
+}
+
+fn slug_family(slug: &str) -> Option<Family> {
+    match slug {
+        "to-shitara" => Some(Family::ToShitara),
+        "to-shite-mo" => Some(Family::ToShiteMo),
+        "ni-shite-wa" => Some(Family::NiShiteWa),
+        _ => None,
+    }
+}
+
+fn is_supposition(f: Family) -> bool {
+    matches!(f, Family::ToShitara | Family::ToShiteMo)
+}
+
+/// Person / role nouns that read naturally with として ("as N").
+const ROLE_NOUNS: &[&str] = &[
+    "子供",
+    "子ども",
+    "こども",
+    "大人",
+    "おとな",
+    "学生",
+    "がくせい",
+    "先生",
+    "せんせい",
+    "教師",
+    "きょうし",
+    "医者",
+    "いしゃ",
+    "親",
+    "社会人",
+    "しゃかいじん",
+    "日本人",
+    "にほんじん",
+    "外国人",
+    "がいこくじん",
+    "友達",
+    "ともだち",
+    "選手",
+    "せんしゅ",
+    "社員",
+    "しゃいん",
+    "専門家",
+    "せんもんか",
+    "初心者",
+    "しょしんしゃ",
+    "先輩",
+    "せんぱい",
+    "人間",
+    "にんげん",
+];
+
+fn is_role_noun(host: &str) -> bool {
+    ROLE_NOUNS.iter().any(|n| host.ends_with(n))
+}
+
+/// One cloze card: the slug's family, every target's host before the family ending
+/// ("" / "だ" on short blanks, "学生だ" / "初めて作った" on full blanks), and `jp_before`.
+struct Card<'a> {
+    fam: Family,
+    hosts: Vec<&'a str>,
+    before: &'a str,
+}
+
+impl Card<'_> {
+    fn has_host(&self, h: &str) -> bool {
+        self.hosts.contains(&h)
+    }
+
+    /// Noun + だ host without the だ (子供だ → 子供, short "だ" → "").
+    fn copula_bases(&self) -> impl Iterator<Item = &str> {
+        self.hosts.iter().filter_map(|th| th.strip_suffix('だ'))
+    }
+
+    /// Lexical host without a copula (学生だ → 学生, 住む-card "" → "").
+    fn bare_bases(&self) -> impl Iterator<Item = &str> {
+        self.hosts
+            .iter()
+            .map(|th| th.strip_suffix('だ').unwrap_or(th))
+    }
+
+    fn full(&self, host: &str) -> String {
+        format!("{}{host}", self.before)
+    }
+
+    /// N+としても without だ where N is a role noun (decision 3).
+    fn role_reading(&self, user_host: &str) -> bool {
+        self.copula_bases()
+            .any(|base| base == user_host && is_role_noun(&self.full(base)))
+    }
+
+    /// Host ends in a kanji noun / な-adj stem (学生 / 四月), not a verb or kana form.
+    fn is_nominal(&self) -> bool {
+        self.hosts
+            .iter()
+            .any(|th| last_char(&self.full(th)).is_some_and(is_cjk_char))
+    }
+}
+
+enum Verdict {
+    Pass,
+    Incorrect,
+    Near(String),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CondKind {
+    Nara,
+    Tara,
+    Temo,
+}
+
+fn plain_conditional(s: &str) -> Option<(&str, CondKind)> {
+    if s == "ら" {
+        return Some(("", CondKind::Tara));
+    }
+    const ENDINGS: &[(&str, CondKind)] = &[
+        ("ならば", CondKind::Nara),
+        ("なら", CondKind::Nara),
+        ("たら", CondKind::Tara),
+        ("だら", CondKind::Tara),
+        ("ても", CondKind::Temo),
+        ("でも", CondKind::Temo),
+    ];
+    ENDINGS
+        .iter()
+        .find_map(|(end, k)| s.strip_suffix(end).map(|h| (h, *k)))
+}
+
+fn is_ichidan_stem_kana(c: char) -> bool {
+    "えけげせぜてでねへべぺめれいきぎしじちぢにひびぴみり".contains(c)
+}
+
+/// Single-kanji ichidan stems written without okurigana (見る / 寝る / 出る …).
+fn is_ichidan_kanji(c: char) -> bool {
+    "見寝出着居似".contains(c)
+}
+
+/// Stem before a た / て: 当たっ / 書い / 話し / 高く / 食べ / 見.
+fn unvoiced_stem_ok(y: &str, allow_ku: bool) -> bool {
+    last_char(y).is_some_and(|c| {
+        matches!(c, 'っ' | 'い' | 'し')
+            || (allow_ku && c == 'く')
+            || is_ichidan_stem_kana(c)
+            || is_ichidan_kanji(c)
+    })
+}
+
+/// Stem before a だ / で: 読ん / 泳い.
+fn voiced_stem_ok(y: &str) -> bool {
+    matches!(last_char(y), Some('ん' | 'い'))
+}
+
+/// `before + s` is a well-formed なら / たら / ても attachment.
+fn conditional_grammatical(card: &Card<'_>, s: &str, kind: CondKind) -> bool {
+    let h = card.full(s);
+    match kind {
+        CondKind::Nara => {
+            let x = h
+                .strip_suffix("ならば")
+                .or_else(|| h.strip_suffix("なら"))
+                .unwrap_or("");
+            last_char(x).is_some_and(|c| {
+                !matches!(
+                    c,
+                    'だ' | 'な' | 'て' | 'で' | 'に' | 'を' | 'が' | 'は' | 'も' | 'と'
+                )
+            })
+        }
+        CondKind::Tara => {
+            let x = h.strip_suffix('ら').unwrap_or("");
+            if let Some(y) = x.strip_suffix('た') {
+                unvoiced_stem_ok(y, false)
+            } else if let Some(y) = x.strip_suffix('だ') {
+                voiced_stem_ok(y)
+            } else {
+                false
+            }
+        }
+        CondKind::Temo => {
+            let x = h.strip_suffix('も').unwrap_or("");
+            if let Some(y) = x.strip_suffix('て') {
+                unvoiced_stem_ok(y, true)
+            } else if let Some(y) = x.strip_suffix('で') {
+                voiced_stem_ok(y)
+                    || last_char(y).is_some_and(is_cjk_char)
+                    || card.copula_bases().any(|b| y == card.full(b))
+            } else {
+                false
+            }
+        }
+    }
+}
+
+/// Short cards only take a short kana tail; full cards need the card's own host first.
+fn conditional_fits_host(card: &Card<'_>, s: &str, user_host: &str) -> bool {
+    let tail_ok = |t: &str| t.chars().count() <= 4 && t.chars().all(is_kana_char);
+    card.bare_bases().any(|base| {
+        if base.is_empty() {
+            return tail_ok(user_host);
+        }
+        // Drop trailing okurigana so 行く matches 行った / 行けば.
+        let stem = match last_char(base) {
+            Some(c) if is_kana_char(c) && base.chars().any(is_cjk_char) => {
+                base.strip_suffix(c).unwrap_or(base)
+            }
+            _ => base,
+        };
+        s.strip_prefix(stem).is_some_and(tail_ok)
+    })
+}
+
+fn cond_message(kind: CondKind, card_fam: Family, wanted: &str) -> String {
+    match (kind, card_fam) {
+        (CondKind::Temo, Family::ToShiteMo) => format!(
+            "Almost! ても is the everyday even if; this card wants the hypothetical even supposing → {wanted}"
+        ),
+        (CondKind::Temo, _) => {
+            format!("Almost! ても is even if; this card wants suppose that → {wanted}")
+        }
+        (_, Family::ToShiteMo) => {
+            format!("Almost! That is a plain if; this card wants even supposing → {wanted}")
+        }
+        _ => format!(
+            "Almost! That is an everyday if; this card wants the explicit suppose that → {wanted}"
+        ),
+    }
+}
+
+fn classify(s: &str, targets: &[String], grammar_slug: &str, before: &str) -> Verdict {
+    let Some(card_fam) = slug_family(grammar_slug) else {
+        return Verdict::Pass;
+    };
+    let hosts: Vec<&str> = targets
+        .iter()
+        .filter_map(|t| split_family(t))
+        .filter(|(_, f)| *f == card_fam)
+        .map(|(h, _)| h)
+        .collect();
+    if hosts.is_empty() {
+        return Verdict::Pass;
+    }
+    let card = Card {
+        fam: card_fam,
+        hosts,
+        before,
+    };
+    let wanted = wanted_display(targets);
+
+    if let Some((user_host, fam)) = split_family(s) {
+        let same_host = card.has_host(user_host);
+        let msg = match (card.fam, fam) {
+            (Family::ToShitara, Family::ToShitara) if same_host => format!(
+                "Almost! Same suppose that family on the same host; this card lists → {wanted}"
+            ),
+            (Family::ToShitara, Family::ToShiteMo) if same_host => format!(
+                "Almost! としても is even supposing (no change); this card wants suppose that → {wanted}"
+            ),
+            (Family::ToShiteMo, Family::ToShitara) if same_host => format!(
+                "Almost! としたら is supposing that (then a result); this card wants even supposing → {wanted}"
+            ),
+            (Family::ToShitara | Family::ToShiteMo, Family::ToShiteMo)
+                if card.role_reading(user_host) =>
+            {
+                format!(
+                    "Almost! Without だ that reads as even as (として + も); for even supposing it is so, use → {wanted}"
+                )
+            }
+            (Family::ToShitara | Family::ToShiteMo, Family::NiShiteMo)
+                if card.bare_bases().any(|b| b == user_host)
+                    && !matches!(last_char(&card.full(user_host)), Some('だ' | 'な')) =>
+            {
+                format!("Almost! にしても is even granting; this card wants → {wanted}")
+            }
+            (Family::NiShiteWa, Family::NiShiteMo) if same_host => format!(
+                "Almost! にしても is even granting; this card wants for (considering), with a surprise → {wanted}"
+            ),
+            (Family::NiShiteWa, Family::ToShiteWa) if same_host && card.is_nominal() => format!(
+                "Almost! としては judges from a role or standard; this card wants for (unexpectedly) → {wanted}"
+            ),
+            _ => return Verdict::Incorrect,
+        };
+        return Verdict::Near(msg);
+    }
+
+    if is_supposition(card.fam)
+        && let Some((user_host, kind)) = plain_conditional(s)
+    {
+        if conditional_fits_host(&card, s, user_host) && conditional_grammatical(&card, s, kind) {
+            return Verdict::Near(cond_message(kind, card.fam, &wanted));
+        }
+        return Verdict::Incorrect;
+    }
+    Verdict::Pass
+}
+
+// ---------------------------------------------------------------------------
+// Public hooks called from `src/srs.rs`
+// ---------------------------------------------------------------------------
+
+/// Emoji / decorative-prefix exact match → Correct (before structural / near-miss paths).
+pub(super) fn try_unit22_emoji_exact_correct(
+    norm_in: &str,
+    targets: &[String],
+    grammar_slug: &str,
+) -> Option<String> {
+    if !is_unit22_slug(grammar_slug) {
+        return None;
+    }
+    let stripped = strip_decorative_prefix(norm_in);
+    if stripped == norm_in || stripped.is_empty() {
+        return None;
+    }
+    targets.iter().find(|t| t.as_str() == stripped).cloned()
+}
+
+/// Unit 22 hard `Incorrect` formation / mix-up errors (before near-miss and confusable).
+pub(super) fn is_unit22_structural_error(
+    norm_in: &str,
+    targets: &[String],
+    _hint: &str,
+    grammar_slug: &str,
+    _jp_after: &str,
+    jp_before: &str,
+) -> bool {
+    if !is_unit22_slug(grammar_slug) {
+        return false;
+    }
+    let s = strip_decorative_prefix(norm_in);
+    if s.is_empty() || is_target(s, targets) {
+        return false;
+    }
+    let before = plain_jp_context(jp_before);
+    matches!(
+        classify(s, targets, grammar_slug, &before),
+        Verdict::Incorrect
+    )
+}
+
+/// Unit 22 grammatical near-misses (`AlmostRight` with identical bare / emoji parity).
+pub(super) fn try_unit22_near_miss(
+    norm_in: &str,
+    targets: &[String],
+    _hint: &str,
+    grammar_slug: &str,
+    _jp_after: &str,
+    jp_before: &str,
+) -> Option<(String, &'static str)> {
+    if !is_unit22_slug(grammar_slug) {
+        return None;
+    }
+    let s = strip_decorative_prefix(norm_in);
+    if s.is_empty() || is_target(s, targets) {
+        return None;
+    }
+    let before = plain_jp_context(jp_before);
+    match classify(s, targets, grammar_slug, &before) {
+        Verdict::Near(msg) => Some((msg, "synonym")),
+        Verdict::Incorrect | Verdict::Pass => None,
+    }
+}
+
+/// For Unit 22 only: strip 🌸/😀 once so bare and emoji-prefixed inputs share every
+/// subsequent grading path. Other units unchanged.
+pub(super) fn unit22_grade_input(norm_in: String, grammar_slug: &str) -> String {
+    if !is_unit22_slug(grammar_slug) {
+        return norm_in;
+    }
+    let stripped = strip_decorative_prefix(&norm_in);
+    if stripped.is_empty() || stripped == norm_in.as_str() {
+        norm_in
+    } else {
+        stripped.to_string()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{GradeOutcome, grade_answer};
+    use super::*;
+
+    const PREFIXES: [&str; 3] = ["", "🌸", "😀"];
+
+    fn n(s: &str) -> String {
+        super::super::normalize_jp(s)
+    }
+
+    /// Seed card for `slug` whose primary answer is `answer` and whose `jp_before`
+    /// contains `needle`.
+    fn card(slug: &str, answer: &str, needle: &str) -> &'static crate::seed_data::SeedSentence {
+        let g = crate::seed_data_extra::all_seed_grammar()
+            .into_iter()
+            .find(|g| g.slug == slug)
+            .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+        crate::seed_data_extra::sentences_for_grammar(g)
+            .into_iter()
+            .find(|s| s.answer == answer && s.jp_before.contains(needle))
+            .unwrap_or_else(|| panic!("no {slug} card {answer} / {needle}"))
+    }
+
+    fn grade_on(slug: &str, s: &crate::seed_data::SeedSentence, input: &str) -> GradeOutcome {
+        let alts: Vec<String> = s.alt_answers.iter().map(|a| (*a).to_string()).collect();
+        grade_answer(
+            input,
+            s.answer,
+            &alts,
+            s.hint,
+            slug,
+            s.jp_after,
+            s.jp_before,
+        )
+    }
+
+    fn assert_synonym_naming(o: GradeOutcome, wanted: &str, ctx: &str) {
+        match o {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "synonym", "{ctx}: {hint}");
+                assert!(
+                    hint.contains(wanted),
+                    "{ctx}: hint must name {wanted}: {hint}"
+                );
+            }
+            other => panic!("{ctx}: expected AlmostRight[synonym], got {other:?}"),
+        }
+    }
+
+    fn assert_incorrect_all_prefixes(cases: &[(&str, &crate::seed_data::SeedSentence, &str)]) {
+        for prefix in PREFIXES {
+            for &(slug, s, bad) in cases {
+                let input = format!("{prefix}{bad}");
+                assert_eq!(
+                    grade_on(slug, s, &input),
+                    GradeOutcome::Incorrect,
+                    "{slug}: {input} on {} / {}",
+                    s.jp_before,
+                    s.answer
+                );
+            }
+        }
+    }
+
+    fn assert_synonym_all_prefixes(cases: &[(&str, &crate::seed_data::SeedSentence, &str)]) {
+        for prefix in PREFIXES {
+            for &(slug, s, near) in cases {
+                let input = format!("{prefix}{near}");
+                assert_synonym_naming(
+                    grade_on(slug, s, &input),
+                    &n(s.answer),
+                    &format!("{slug}: {input} on {}", s.jp_before),
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn unit22_slug_gate_blocks_other_units() {
+        for slug in UNIT22_PART1_SLUGS {
+            assert!(is_unit22_slug(slug));
+        }
+        for slug in [
+            "tara-conditional",
+            "te-mo-even-if",
+            "to-shite",
+            "uchi-ni",
+            "contrast-concession",
+            "kuse-ni",
+        ] {
+            assert!(!is_unit22_slug(slug));
+            assert!(!is_unit22_structural_error(
+                "学生としたら",
+                &[n("学生だとしたら")],
+                "",
+                slug,
+                "。",
+                "もし彼がまだ"
+            ));
+            assert!(
+                try_unit22_near_miss("子供としても", &[n("子供だとしても")], "", slug, "。", "")
+                    .is_none()
+            );
+            assert!(try_unit22_emoji_exact_correct("🌸としたら", &[n("としたら")], slug).is_none());
+            assert_eq!(unit22_grade_input("🌸としたら".into(), slug), "🌸としたら");
+        }
+        assert_eq!(
+            unit22_grade_input("🌸としたら".into(), "to-shitara"),
+            "としたら"
+        );
+        assert_eq!(
+            unit22_grade_input("😀にしては".into(), "ni-shite-wa"),
+            "にしては"
+        );
+        assert_eq!(
+            try_unit22_emoji_exact_correct("😀としても", &[n("としても")], "to-shite-mo"),
+            Some(n("としても"))
+        );
+    }
+
+    #[test]
+    fn unit22_seed_match_patterns_are_gated_reader_keys() {
+        for (slug, pat) in [
+            ("to-shitara", "〈to-shitara〉"),
+            ("to-shite-mo", "〈to-shite-mo〉"),
+            ("ni-shite-wa", "〈ni-shite-wa〉"),
+        ] {
+            let g = crate::seed_data_extra::all_seed_grammar()
+                .into_iter()
+                .find(|g| g.slug == slug)
+                .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+            assert_eq!(g.match_patterns, &[pat]);
+        }
+    }
+
+    #[test]
+    fn unit22_every_seed_answer_and_alt_correct_bare_and_emoji() {
+        for slug in UNIT22_PART1_SLUGS {
+            let g = crate::seed_data_extra::all_seed_grammar()
+                .into_iter()
+                .find(|g| g.slug == *slug)
+                .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+            let sents = crate::seed_data_extra::sentences_for_grammar(g);
+            assert!(sents.len() >= 6, "{slug} needs 6+ cards");
+            for s in sents {
+                for form in std::iter::once(&s.answer).chain(s.alt_answers.iter()) {
+                    for prefix in PREFIXES {
+                        let input = format!("{prefix}{form}");
+                        assert!(
+                            matches!(grade_on(slug, s, &input), GradeOutcome::Correct { .. }),
+                            "{slug}: {input} must be Correct on {}",
+                            s.jp_before
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unit22_to_shitara_family_variants_correct_or_synonym() {
+        let depart = card("to-shitara", "としたら", "出発");
+        for prefix in PREFIXES {
+            for form in ["としたら", "とすれば", "とすると"] {
+                let input = format!("{prefix}{form}");
+                assert!(
+                    matches!(
+                        grade_on("to-shitara", depart, &input),
+                        GradeOutcome::Correct { .. }
+                    ),
+                    "{input} listed on 出発 card"
+                );
+            }
+        }
+        let lottery = card("to-shitara", "としたら", "宝");
+        let mistake = card("to-shitara", "とすれば", "情報");
+        // Listed family members are Correct; an unlisted same-host member is
+        // AlmostRight only when the card omitted it. Content seeds list the
+        // three supposition endings on these cards, so とすると is Correct there.
+        for prefix in PREFIXES {
+            for (slug_card, form) in [
+                (lottery, "とすると"),
+                (mistake, "とすると"),
+                (
+                    card("to-shitara", "学生だとしたら", "まだ"),
+                    "学生だとすると",
+                ),
+                (
+                    card("to-shitara", "学生だとしたら", "まだ"),
+                    "がくせいだとすると",
+                ),
+            ] {
+                let input = format!("{prefix}{form}");
+                assert!(
+                    matches!(
+                        grade_on("to-shitara", slug_card, &input),
+                        GradeOutcome::Correct { .. }
+                    ),
+                    "{input} listed on {}",
+                    slug_card.jp_before
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn unit22_formation_errors_incorrect_bare_and_emoji() {
+        let student = card("to-shitara", "学生だとしたら", "まだ");
+        let live = card("to-shitara", "としたら", "住");
+        let lottery = card("to-shitara", "としたら", "宝");
+        let child = card("to-shite-mo", "子供だとしても", "やった");
+        let truth = card("to-shite-mo", "本当だとしても", "話");
+        let quiet = card("to-shite-mo", "静かだとしても", "部屋");
+        let rain = card("to-shite-mo", "としても", "雨");
+        let kid = card("ni-shite-wa", "にしては", "子供");
+        let gakusei = card("ni-shite-wa", "学生にしては", "彼");
+        let famous = card("ni-shite-wa", "有名にしては", "店");
+        let first = card("ni-shite-wa", "にしては", "はじ");
+        assert_incorrect_all_prefixes(&[
+            ("to-shitara", student, "学生としたら"),
+            ("to-shitara", student, "学生なとしたら"),
+            ("to-shitara", student, "学生のとしたら"),
+            ("to-shitara", student, "がくせいとしたら"),
+            ("to-shitara", student, "学生とすれば"),
+            ("to-shitara", live, "のとしたら"),
+            ("to-shitara", live, "だとしたら"),
+            ("to-shitara", lottery, "のとしたら"),
+            ("to-shite-mo", truth, "本当としても"),
+            ("to-shite-mo", truth, "本当なとしても"),
+            ("to-shite-mo", truth, "ほんとうとしても"),
+            ("to-shite-mo", child, "子供なとしても"),
+            ("to-shite-mo", quiet, "静かとしても"),
+            ("to-shite-mo", quiet, "静かなとしても"),
+            ("to-shite-mo", rain, "のとしても"),
+            ("to-shite-mo", rain, "だとしても"),
+            ("ni-shite-wa", kid, "だにしては"),
+            ("ni-shite-wa", kid, "なにしては"),
+            ("ni-shite-wa", gakusei, "学生だにしては"),
+            ("ni-shite-wa", gakusei, "学生なにしては"),
+            ("ni-shite-wa", gakusei, "がくせいだにしては"),
+            ("ni-shite-wa", famous, "有名なにしては"),
+            ("ni-shite-wa", famous, "有名だにしては"),
+            ("ni-shite-wa", first, "だにしては"),
+            ("ni-shite-wa", first, "のにしては"),
+        ]);
+        // Structural check alone for full-host forms not on a seed card.
+        for (input, target, slug) in [
+            ("😀行くのとしたら", "行くとしたら", "to-shitara"),
+            ("行くだとしたら", "行くとしたら", "to-shitara"),
+            ("🌸静かなにしては", "静かにしては", "ni-shite-wa"),
+            ("静かだとしても", "静かだとしても", "to-shite-mo"),
+        ] {
+            let expect = input.trim_start_matches(['😀', '🌸']) != target;
+            assert_eq!(
+                is_unit22_structural_error(&n(input), &[n(target)], "", slug, "。", ""),
+                expect,
+                "{input} vs {target}"
+            );
+        }
+        assert!(is_unit22_structural_error(
+            &n("静かとしても"),
+            &[n("静かだとしても")],
+            "",
+            "to-shite-mo",
+            "。",
+            "どんなに"
+        ));
+    }
+
+    #[test]
+    fn unit22_role_reading_toshitemo_is_almost_right_never_incorrect() {
+        let child = card("to-shite-mo", "子供だとしても", "やった");
+        let student = card("to-shitara", "学生だとしたら", "まだ");
+        assert_synonym_all_prefixes(&[
+            ("to-shite-mo", child, "子供としても"),
+            ("to-shite-mo", child, "こどもとしても"),
+            ("to-shitara", student, "学生としても"),
+        ]);
+        let o = grade_on("to-shite-mo", child, "🌸子供としても");
+        let GradeOutcome::AlmostRight { hint, .. } = o else {
+            panic!("expected AlmostRight");
+        };
+        assert!(hint.contains("子供だとしても"), "{hint}");
+        // Bare として drops the concession.
+        assert_incorrect_all_prefixes(&[
+            ("to-shite-mo", child, "子供として"),
+            ("to-shite-mo", child, "子供だとして"),
+        ]);
+    }
+
+    #[test]
+    fn unit22_nishitemo_on_nishitewa_card_is_almost_right() {
+        let kid = card("ni-shite-wa", "にしては", "子供");
+        let gakusei = card("ni-shite-wa", "学生にしては", "彼");
+        let first = card("ni-shite-wa", "にしては", "はじ");
+        let studied = card("ni-shite-wa", "にしては", "勉強");
+        let march = card("ni-shite-wa", "にしては", "三月");
+        assert_synonym_all_prefixes(&[
+            ("ni-shite-wa", kid, "にしても"),
+            ("ni-shite-wa", gakusei, "学生にしても"),
+            ("ni-shite-wa", gakusei, "がくせいにしても"),
+            ("ni-shite-wa", first, "にしても"),
+            ("ni-shite-wa", studied, "にしても"),
+            ("ni-shite-wa", march, "としては"),
+            ("ni-shite-wa", gakusei, "学生としては"),
+        ]);
+        assert_incorrect_all_prefixes(&[
+            ("ni-shite-wa", gakusei, "学生だにしても"),
+            ("ni-shite-wa", kid, "なにしても"),
+            ("ni-shite-wa", studied, "としては"),
+            ("ni-shite-wa", kid, "としても"),
+            ("ni-shite-wa", kid, "だとしても"),
+            ("ni-shite-wa", kid, "だとしたら"),
+            ("ni-shite-wa", gakusei, "学生だとしたら"),
+        ]);
+    }
+
+    #[test]
+    fn unit22_plain_conditionals_on_supposition_cards() {
+        let lottery = card("to-shitara", "としたら", "宝");
+        let live = card("to-shitara", "としたら", "住");
+        let student = card("to-shitara", "学生だとしたら", "まだ");
+        let rain = card("to-shite-mo", "としても", "雨");
+        let truth = card("to-shite-mo", "本当だとしても", "話");
+        let quiet = card("to-shite-mo", "静かだとしても", "部屋");
+        let hurry = card("to-shite-mo", "としても", "急");
+        assert_synonym_all_prefixes(&[
+            ("to-shitara", lottery, "ら"),
+            ("to-shitara", lottery, "なら"),
+            ("to-shitara", live, "なら"),
+            ("to-shitara", live, "のなら"),
+            ("to-shitara", student, "学生なら"),
+            ("to-shitara", student, "学生だったら"),
+            ("to-shitara", student, "学生でも"),
+            ("to-shitara", live, "にしても"),
+            ("to-shite-mo", rain, "なら"),
+            ("to-shite-mo", rain, "にしても"),
+            ("to-shite-mo", truth, "本当でも"),
+            ("to-shite-mo", truth, "本当だったら"),
+            ("to-shite-mo", truth, "本当にしても"),
+            ("to-shite-mo", quiet, "静かでも"),
+            ("to-shite-mo", quiet, "静かなら"),
+            ("to-shite-mo", hurry, "ら"),
+        ]);
+        assert_incorrect_all_prefixes(&[
+            ("to-shitara", lottery, "たら"),
+            ("to-shitara", lottery, "ても"),
+            ("to-shitara", live, "たら"),
+            ("to-shitara", live, "ても"),
+            ("to-shitara", student, "学生たら"),
+            ("to-shitara", student, "学生だなら"),
+            ("to-shitara", student, "学生だにしても"),
+            ("to-shitara", live, "学生なら"),
+            ("to-shite-mo", rain, "ても"),
+            ("to-shite-mo", rain, "たら"),
+            ("to-shite-mo", quiet, "静かても"),
+            ("to-shite-mo", quiet, "静かだなら"),
+            ("to-shite-mo", quiet, "静かなにしても"),
+            ("to-shite-mo", hurry, "ても"),
+        ]);
+    }
+
+    #[test]
+    fn unit22_toshitemo_vs_toshitara_cross_cards() {
+        let rain = card("to-shite-mo", "としても", "雨");
+        let truth = card("to-shite-mo", "本当だとしても", "話");
+        let quiet = card("to-shite-mo", "静かだとしても", "部屋");
+        let live = card("to-shitara", "としたら", "住");
+        let student = card("to-shitara", "学生だとしたら", "まだ");
+        assert_synonym_all_prefixes(&[
+            ("to-shite-mo", rain, "としたら"),
+            ("to-shite-mo", rain, "とすれば"),
+            ("to-shite-mo", truth, "本当だとしたら"),
+            ("to-shite-mo", quiet, "静かだとしたら"),
+            ("to-shitara", live, "としても"),
+            ("to-shitara", student, "学生だとしても"),
+        ]);
+        assert_incorrect_all_prefixes(&[
+            ("to-shite-mo", truth, "本当としたら"),
+            ("to-shite-mo", quiet, "静かとしたら"),
+            ("to-shitara", live, "だとしても"),
+        ]);
+    }
+
+    #[test]
+    fn unit22_cross_slug_nishitewa_on_supposition_cards_incorrect() {
+        let rain = card("to-shite-mo", "としても", "雨");
+        let child = card("to-shite-mo", "子供だとしても", "やった");
+        let live = card("to-shitara", "としたら", "住");
+        let student = card("to-shitara", "学生だとしたら", "まだ");
+        assert_incorrect_all_prefixes(&[
+            ("to-shite-mo", rain, "にしては"),
+            ("to-shite-mo", child, "子供にしては"),
+            ("to-shitara", live, "にしては"),
+            ("to-shitara", student, "学生にしては"),
+            ("to-shitara", live, "として"),
+        ]);
+    }
+
+    #[test]
+    fn unit22_bare_and_emoji_grade_identically() {
+        let probes: &[(&str, &crate::seed_data::SeedSentence, &str)] = &[
+            (
+                "to-shite-mo",
+                card("to-shite-mo", "子供だとしても", "やった"),
+                "子供としても",
+            ),
+            (
+                "to-shite-mo",
+                card("to-shite-mo", "本当だとしても", "話"),
+                "本当としても",
+            ),
+            (
+                "ni-shite-wa",
+                card("ni-shite-wa", "にしては", "子供"),
+                "にしても",
+            ),
+            (
+                "ni-shite-wa",
+                card("ni-shite-wa", "にしては", "子供"),
+                "だにしては",
+            ),
+            (
+                "to-shitara",
+                card("to-shitara", "としたら", "宝"),
+                "とすれば",
+            ),
+            ("to-shitara", card("to-shitara", "としたら", "宝"), "ら"),
+        ];
+        for &(slug, s, form) in probes {
+            let bare = grade_on(slug, s, form);
+            for prefix in ["🌸", "😀"] {
+                assert_eq!(
+                    grade_on(slug, s, &format!("{prefix}{form}")),
+                    bare,
+                    "{slug}: {prefix}{form}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn unit22_unlisted_family_variant_is_synonym() {
+        // When a card lists only としたら / とすれば, the same-host とすると is
+        // AlmostRight[synonym] naming the card target.
+        let targets = vec![n("としたら"), n("とすれば")];
+        for prefix in PREFIXES {
+            let input = n(&format!("{prefix}とすると"));
+            let hit = try_unit22_near_miss(
+                &input,
+                &targets,
+                "",
+                "to-shitara",
+                "、何を買いますか。",
+                "もし宝くじが当たった",
+            );
+            let Some((hint, cat)) = hit else {
+                panic!("{prefix}とすると should be AlmostRight");
+            };
+            assert_eq!(cat, "synonym");
+            assert!(hint.contains("としたら"), "{hint}");
+            assert!(!is_unit22_structural_error(
+                &input,
+                &targets,
+                "",
+                "to-shitara",
+                "、何を買いますか。",
+                "もし宝くじが当たった",
+            ));
+        }
+    }
+
+    #[test]
+    fn unit22_part1_known_incorrect_pairs_hard_fail_on_seed_cards() {
+        let all_grammar = crate::seed_data_extra::all_seed_grammar();
+        let mut cards = Vec::new();
+        for slug in UNIT22_PART1_SLUGS {
+            let g = all_grammar
+                .iter()
+                .find(|g| g.slug == *slug)
+                .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                cards.push((*slug, s));
+            }
+        }
+        let pairs = super::super::known_incorrect_pairs();
+        assert_eq!(pairs.len(), 1275);
+        // Unit 21 part 2 is [1190..1245]; Unit 22 part 1 is [1245..1275].
+        for (wrong, correct) in &pairs[1245..] {
+            let matching: Vec<_> = cards
+                .iter()
+                .filter(|(_, s)| {
+                    n(s.answer) == *correct || s.alt_answers.iter().any(|a| n(a) == *correct)
+                })
+                .collect();
+            assert!(
+                !matching.is_empty(),
+                "no Unit 22 part 1 seed card matches correct={correct:?} (wrong={wrong:?})"
+            );
+            for (slug, s) in matching {
+                for prefix in PREFIXES {
+                    let input = format!("{prefix}{wrong}");
+                    assert_eq!(
+                        grade_on(slug, s, &input),
+                        GradeOutcome::Incorrect,
+                        "{slug}/{correct} on {}: {input} must grade Incorrect",
+                        s.jp_before
+                    );
+                }
+            }
+        }
+    }
+}

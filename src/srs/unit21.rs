@@ -1951,8 +1951,8 @@ mod tests {
             }
         }
         let pairs = super::super::known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1245);
-        for (wrong, correct) in &pairs[1190..] {
+        assert_eq!(pairs.len(), 1275);
+        for (wrong, correct) in &pairs[1190..1245] {
             let matching: Vec<_> = cards
                 .iter()
                 .filter(|(_, s)| {
