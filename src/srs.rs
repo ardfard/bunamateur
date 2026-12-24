@@ -47,6 +47,10 @@ use unit22::{
     is_unit22_structural_error, try_unit22_emoji_exact_correct, try_unit22_near_miss,
     unit22_grade_input,
 };
+mod unit23;
+use unit23::{
+    is_unit23_structural_error, try_unit23_exact_correct, try_unit23_near_miss, unit23_grade_input,
+};
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
 pub const MAX_NEAR_MISS_RETRIES: u32 = 2;
@@ -4199,13 +4203,14 @@ pub fn grade_answer(
         }
     }
 
-    // Unit 18–22: strip 🌸/😀 once before step 0 so structural / boundary / typo paths agree.
+    // Unit 18–23: strip 🌸/😀 once before step 0 so structural / boundary / typo paths agree.
     // Each helper no-ops for non-owned slugs; compose all.
     norm_in = unit18_grade_input(norm_in, grammar_slug);
     norm_in = unit19_grade_input(norm_in, grammar_slug);
     norm_in = unit20_grade_input(norm_in, grammar_slug);
     norm_in = unit21_grade_input(norm_in, grammar_slug);
     norm_in = unit22_grade_input(norm_in, grammar_slug);
+    norm_in = unit23_grade_input(norm_in, grammar_slug);
     if let Some(matched) = targets.iter().find(|t| t.as_str() == norm_in) {
         return GradeOutcome::Correct {
             matched: matched.clone(),
@@ -4284,6 +4289,20 @@ pub fn grade_answer(
         return GradeOutcome::Correct { matched };
     }
     if is_unit22_structural_error(
+        &norm_in,
+        &targets,
+        _hint,
+        grammar_slug,
+        jp_after,
+        jp_before,
+        primary,
+    ) {
+        return GradeOutcome::Incorrect;
+    }
+    if let Some(matched) = try_unit23_exact_correct(&norm_in, &targets, grammar_slug) {
+        return GradeOutcome::Correct { matched };
+    }
+    if is_unit23_structural_error(
         &norm_in,
         &targets,
         _hint,
@@ -4373,6 +4392,19 @@ pub fn grade_answer(
 
     // 0a12. Unit 22 part 1 (としたら family / としても role reading / にしても on にしては).
     if let Some((hint, category)) = try_unit22_near_miss(
+        &norm_in,
+        &targets,
+        _hint,
+        grammar_slug,
+        jp_after,
+        jp_before,
+        primary,
+    ) {
+        return GradeOutcome::AlmostRight { hint, category };
+    }
+
+    // 0a13. Unit 23 part 1 (べきだ / ことはない / しかない / ことだ and their contrast).
+    if let Some((hint, category)) = try_unit23_near_miss(
         &norm_in,
         &targets,
         _hint,
