@@ -31,18 +31,22 @@
 //!    listed in `known_incorrect.json`. **としては** on a noun-host にしては card
 //!    (四月としては, "as a standard") is the same near-miss; after a verb host it is
 //!    Incorrect.
-//! 5. **たら / なら / ても** on としたら and としても cards are **AlmostRight[`synonym`]**
+//! 5. **たら / なら / ても / ば** on としたら and としても cards are **AlmostRight[`synonym`]**
 //!    naming the target when grammatical after the shown host (当たった+ら, 住む+なら,
-//!    学生だったら, 便利でも). Short-blank cards enforce host-fit: past hosts allow only ら /
-//!    なら (not たら / かったら / ても / でも / ば); い-adj and ない hosts allow なら only.
-//!    Ungrammatical attachments (×住むたら / ×当たったても / ×学生だなら / ×便利ても) are
-//!    hard Incorrect. Bare ば on short としたら cards is hard Incorrect (before confusable).
-//!    Past / explanatory host variants (学生だったとしたら, 行ったとしたら, のだとしたら) are
+//!    学生だったら, 便利でも, すれば / あれば / 正しければ / 住めば). Short-blank cards
+//!    enforce host-fit: past hosts allow only ら / なら (not たら / かったら / ても / でも /
+//!    ば); い-adj and ない hosts allow なら (and host-fit ければ); dictionary-verb hosts
+//!    reject i-adj/copula-shaped shorts (×するかったら / ×するだったら / ×あるくても).
+//!    Ungrammatical attachments (×住むたら / ×当たったても / ×学生だなら / ×便利ても) and
+//!    bare / misfit ば (×ば / ×住むれば) are hard Incorrect. Past / explanatory host
+//!    variants (学生だったとしたら, 行ったとしたら, のだとしたら, だったとすると) are
 //!    **AlmostRight[`synonym`]**, never Correct. にしても (concessive "even if") is the same
 //!    near-miss on these cards after the bare host.
 //!
-//! 5b. **わりに(は) / 割に(は)** on a にしては card after the shown host (子供のわりには,
-//!     有名なわりには, 初めて作ったわりには) → **AlmostRight[`synonym`]** naming にしては.
+//! 5b. **わりに(は) / 割に(は)** on a にしては card after the shown host (子供のわりには /
+//!     駅前のわりには, 有名なわりには, 初めて作ったわりには) → **AlmostRight[`synonym`]**
+//!     naming にしては. Nouns need の (×学生わりには / ×学生なわりには); な-adj need な
+//!     (×有名わりには / ×有名のわりには). `jp_before` is ruby-stripped before host checks.
 //! 6. **としても vs としたら**: on each other's cards, the other ending on the same host
 //!    is **AlmostRight[`synonym`]** naming the card target.
 //! 7. **Cross-slug mix-ups** that change the function are hard Incorrect: にしては on a
@@ -347,9 +351,12 @@ fn hosts_equal_norm(a: &str, b: &str) -> bool {
     super::normalize_jp(a) == super::normalize_jp(b)
 }
 
-/// Noun / な-adj + だ host (学生だ) answered with past copula (学生だった).
+/// Noun / な-adj + だ host (学生だ / short だ) answered with past copula (学生だった / だった).
 fn copula_past_host_variant(card: &Card<'_>, user_host: &str) -> bool {
     card.hosts.iter().any(|&th| {
+        if th == "だ" {
+            return hosts_equal_norm(user_host, "だった");
+        }
         let Some(base) = th.strip_suffix('だ') else {
             return false;
         };
@@ -420,6 +427,21 @@ fn before_tail(before: &str) -> BeforeTail {
     BeforeTail::Open
 }
 
+/// i-adj / ない / copula-shaped short fills that never attach to a dictionary verb.
+fn dict_verb_bad_short_cond(s: &str) -> bool {
+    matches!(
+        s,
+        "かったら"
+            | "なかったら"
+            | "だったら"
+            | "くても"
+            | "れても"
+            | "でも"
+            | "ければ"
+            | "なければ"
+    )
+}
+
 /// Extra guard for short-blank supposition cards: plain conditionals must fit the shown predicate.
 fn supposition_short_cond_allows(before: &str, s: &str, kind: CondKind) -> bool {
     match before_tail(before) {
@@ -429,7 +451,7 @@ fn supposition_short_cond_allows(before: &str, s: &str, kind: CondKind) -> bool 
             CondKind::Temo => false,
         },
         BeforeTail::IAdj | BeforeTail::Neg => matches!(kind, CondKind::Nara),
-        BeforeTail::Open => true,
+        BeforeTail::Open => !dict_verb_bad_short_cond(s),
     }
 }
 
@@ -437,9 +459,42 @@ fn is_short_supposition_card(card: &Card<'_>) -> bool {
     card.hosts.iter().any(|h| h.is_empty())
 }
 
-fn is_bare_b_conditional(s: &str) -> bool {
-    (s == "ば" || (s.ends_with('ば') && !s.ends_with("ならば") && s.chars().all(is_kana_char)))
-        && s != "ならば"
+/// Short-blank ば fill that fits the shown host (すれば / あれば / 正しければ / 住めば).
+/// Bare ば and misfits (住むれば) return false.
+fn ba_fill_fits_before(before: &str, s: &str) -> bool {
+    if s == "ば" || s == "ならば" || !s.ends_with('ば') || !s.chars().all(is_kana_char) {
+        return false;
+    }
+    let b = super::normalize_jp(before);
+    if s == "ければ" {
+        // い-adj / ない → 〜ければ (正しければ / なければ).
+        return b.ends_with('い');
+    }
+    if s == "れば" {
+        // る-verbs (する / ある / いる / ichidan / godan る) → 〜れば.
+        return b.ends_with('る');
+    }
+    // Godan e-row + ば: けば / げば / せば / てば / ねば / べば / めば / えば.
+    if s.chars().count() != 2 {
+        return false;
+    }
+    let Some(e_row) = s.chars().next() else {
+        return false;
+    };
+    let Some(u_row) = last_char(&b) else {
+        return false;
+    };
+    matches!(
+        (u_row, e_row),
+        ('く', 'け')
+            | ('ぐ', 'げ')
+            | ('す', 'せ')
+            | ('つ', 'て')
+            | ('ぬ', 'ね')
+            | ('ぶ', 'べ')
+            | ('む', 'め')
+            | ('う', 'え')
+    )
 }
 
 const WARINI_SUFFIXES: &[&str] = &["わりには", "わりに", "割には", "割に"];
@@ -450,32 +505,66 @@ fn strip_warini_suffix(s: &str) -> Option<(&str, &str)> {
         .find_map(|suf| s.strip_suffix(suf).map(|stem| (stem, *suf)))
 }
 
+fn is_na_adj_host_surface(h: &str) -> bool {
+    crate::nlp::is_na_adjective_dict(h) || crate::nlp::is_na_adjective_dict(&super::normalize_jp(h))
+}
+
+/// Verb / い-adj / ない hosts take bare わりに(は); nouns need の.
+fn short_warini_verbish(before: &str) -> bool {
+    match before_tail(before) {
+        BeforeTail::PastPred | BeforeTail::IAdj | BeforeTail::Neg => true,
+        BeforeTail::Open => last_char(before).is_some_and(|c| {
+            matches!(
+                c,
+                'る' | 'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'だ'
+            )
+        }),
+    }
+}
+
 /// Grammatical わりに(は) after the host shown on a にしては card.
+/// Noun → host+の+わりに(は); な-adj → host+な+わりに(は); verb/い-adj → bare わりに(は).
+/// `card.before` is already ruby-stripped + normalized (`plain_jp_context`).
 fn warini_after_shown_host(card: &Card<'_>, s: &str) -> bool {
     let Some((stem, _)) = strip_warini_suffix(s) else {
         return false;
     };
     card.hosts.iter().any(|&th| {
         if th.is_empty() {
-            // Short blank: learner types only のわりに(は) or わりに(は).
-            if stem == "の" {
-                return last_char(card.before).is_some_and(is_cjk_char);
+            // Short blank. normalize_jp may fold 駅前→駅まえ, so do not require a CJK final.
+            if let Some(noun) = stem.strip_suffix('の') {
+                // Noun hosts only (駅前 / 子供); verb/い-adj take bare わりに, not の.
+                if short_warini_verbish(card.before) {
+                    return false;
+                }
+                if noun.is_empty() {
+                    return true;
+                }
+                // 駅前のわりには / 子供のわりには — noun matches the end of before.
+                let n = super::normalize_jp(noun);
+                return !n.is_empty() && card.before.ends_with(&n);
             }
             if stem.is_empty() {
-                let b = card.before;
-                return b.ends_with('た')
-                    || b.ends_with('る')
-                    || b.ends_with("ない")
-                    || b.ends_with('い');
+                return short_warini_verbish(card.before);
             }
-            hosts_equal_norm(stem, card.before)
-                || hosts_equal_norm(stem, &format!("{}の", card.before))
+            false
+        } else if is_na_adj_host_surface(th) {
+            hosts_equal_norm(stem, &format!("{th}な"))
         } else {
+            // Noun (or other bare) host: only N+の+わりに(は).
             hosts_equal_norm(stem, &format!("{th}の"))
-                || hosts_equal_norm(stem, &format!("{th}な"))
-                || hosts_equal_norm(stem, th)
         }
     })
+}
+
+fn past_host_near_message(user_host: &str, wanted: &str) -> String {
+    if user_host.ends_with("だった") || user_host == "だった" {
+        format!("Almost! だった is the past of だ; this card shows → {wanted}")
+    } else if matches!(user_host, "の" | "ん" | "のだ" | "んだ") {
+        format!("Almost! の makes it explanatory; this card shows → {wanted}")
+    } else {
+        format!("Almost! That past form is fine Japanese; this card shows → {wanted}")
+    }
 }
 
 fn cond_message(kind: CondKind, card_fam: Family, wanted: &str) -> String {
@@ -558,26 +647,30 @@ fn classify(
                         || verb_past_host_variant(&card, user_host)
                         || noda_host_variant(&card, user_host, before)) =>
             {
-                format!(
-                    "Almost! Same suppose-that family on a related host; this card shows → {wanted}"
-                )
+                past_host_near_message(user_host, &wanted)
             }
             (Family::ToShiteMo, Family::ToShiteMo)
                 if !same_host
                     && (copula_past_host_variant(&card, user_host)
                         || verb_past_host_variant(&card, user_host)) =>
             {
-                format!(
-                    "Almost! Same even-supposing family on a related host; this card shows → {wanted}"
-                )
+                past_host_near_message(user_host, &wanted)
             }
             _ => return Verdict::Incorrect,
         };
         return Verdict::Near(msg);
     }
 
-    if is_supposition(card.fam) && is_short_supposition_card(&card) && is_bare_b_conditional(s) {
-        return Verdict::Incorrect;
+    // Short-blank ば: grammatical host-fit (すれば / あれば / 正しければ / 住めば)
+    // → AlmostRight; bare ば and misfits (住むれば) → Incorrect (block generic
+    // confusable AlmostRight on the same forms).
+    if is_supposition(card.fam) && is_short_supposition_card(&card) {
+        if ba_fill_fits_before(before, s) {
+            return Verdict::Near(cond_message(CondKind::Nara, card.fam, &wanted));
+        }
+        if s.ends_with('ば') && !s.ends_with("ならば") {
+            return Verdict::Incorrect;
+        }
     }
 
     if is_supposition(card.fam)
@@ -1021,15 +1114,22 @@ mod tests {
         let truth = card("to-shite-mo", "本当だとしても", "話");
         let quiet = card("to-shite-mo", "静かだとしても", "部屋");
         let hurry = card("to-shite-mo", "としても", "急");
+        let depart = card("to-shitara", "としたら", "出発");
+        let aru = card("to-shitara", "としたら", "自由");
+        let tadashii = card("to-shitara", "とすれば", "正");
         assert_synonym_all_prefixes(&[
             ("to-shitara", lottery, "ら"),
             ("to-shitara", lottery, "なら"),
             ("to-shitara", live, "なら"),
             ("to-shitara", live, "のなら"),
+            ("to-shitara", live, "めば"),
             ("to-shitara", student, "学生なら"),
             ("to-shitara", student, "学生だったら"),
             ("to-shitara", student, "学生でも"),
             ("to-shitara", live, "にしても"),
+            ("to-shitara", depart, "れば"),
+            ("to-shitara", aru, "れば"),
+            ("to-shitara", tadashii, "ければ"),
             ("to-shite-mo", rain, "なら"),
             ("to-shite-mo", rain, "にしても"),
             ("to-shite-mo", truth, "本当でも"),
@@ -1047,13 +1147,32 @@ mod tests {
             ("to-shitara", live, "たら"),
             ("to-shitara", live, "ても"),
             ("to-shitara", live, "ば"),
+            ("to-shitara", live, "れば"),
+            ("to-shitara", live, "住むれば"),
+            ("to-shitara", live, "かったら"),
+            ("to-shitara", live, "くても"),
+            ("to-shitara", live, "なかったら"),
+            ("to-shitara", live, "だったら"),
+            ("to-shitara", live, "れても"),
+            ("to-shitara", depart, "ば"),
+            ("to-shitara", depart, "かったら"),
+            ("to-shitara", depart, "くても"),
+            ("to-shitara", depart, "なかったら"),
+            ("to-shitara", depart, "だったら"),
+            ("to-shitara", depart, "れても"),
+            ("to-shitara", aru, "かったら"),
+            ("to-shitara", aru, "くても"),
+            ("to-shitara", aru, "なかったら"),
+            ("to-shitara", aru, "だったら"),
+            ("to-shitara", aru, "れても"),
             ("to-shitara", student, "学生たら"),
             ("to-shitara", student, "学生だなら"),
             ("to-shitara", student, "学生だにしても"),
             ("to-shitara", live, "学生なら"),
-            ("to-shitara", card("to-shitara", "とすれば", "正"), "たら"),
-            ("to-shitara", card("to-shitara", "とすれば", "正"), "ても"),
-            ("to-shitara", card("to-shitara", "とすれば", "正"), "でも"),
+            ("to-shitara", tadashii, "たら"),
+            ("to-shitara", tadashii, "ても"),
+            ("to-shitara", tadashii, "でも"),
+            ("to-shitara", tadashii, "ば"),
             (
                 "to-shitara",
                 card("to-shitara", "としたら", "来|こ"),
@@ -1086,6 +1205,7 @@ mod tests {
         let truth = card("to-shite-mo", "本当だとしても", "話");
         let ikou = card("to-shitara", "行くとしたら", "東京");
         let konai = card("to-shitara", "としたら", "来|こ");
+        let honmono = card("to-shitara", "だとすると", "本物");
         assert_synonym_all_prefixes(&[
             ("to-shitara", student, "学生だったとしたら"),
             ("to-shitara", student, "学生だったとすれば"),
@@ -1096,6 +1216,9 @@ mod tests {
             ("to-shitara", ikou, "いったとしたら"),
             ("to-shitara", konai, "のだとしたら"),
             ("to-shitara", konai, "んだとしたら"),
+            ("to-shitara", honmono, "だったとすると"),
+            ("to-shitara", honmono, "だったとしたら"),
+            ("to-shitara", honmono, "だったとすれば"),
         ]);
         for prefix in PREFIXES {
             let input = format!("{prefix}学生だったとしたら");
@@ -1106,6 +1229,29 @@ mod tests {
             assert!(
                 hint.contains("学生だとしたら"),
                 "{input}: hint must name card target: {hint}"
+            );
+            assert!(
+                hint.contains("だった is the past of だ"),
+                "{input}: hint should say what differs: {hint}"
+            );
+            assert!(
+                !hint.contains("related host"),
+                "{input}: hint must not say vague 'related host': {hint}"
+            );
+        }
+        for prefix in PREFIXES {
+            let input = format!("{prefix}だったとすると");
+            let o = grade_on("to-shitara", honmono, &input);
+            let GradeOutcome::AlmostRight { hint, .. } = o else {
+                panic!("{input}: expected AlmostRight");
+            };
+            assert!(
+                hint.contains("だとすると"),
+                "{input}: hint must name card target: {hint}"
+            );
+            assert!(
+                hint.contains("だった is the past of だ"),
+                "{input}: hint should say what differs: {hint}"
             );
         }
         assert_incorrect_all_prefixes(&[
@@ -1119,13 +1265,18 @@ mod tests {
         let kid = card("ni-shite-wa", "にしては", "子供");
         let famous = card("ni-shite-wa", "有名にしては", "店");
         let first = card("ni-shite-wa", "にしては", "はじ");
+        let station = card("ni-shite-wa", "にしては", "駅前");
+        let gakusei = card("ni-shite-wa", "学生にしては", "彼");
         let cases: &[(&str, &crate::seed_data::SeedSentence, &str)] = &[
             ("ni-shite-wa", kid, "のわりには"),
             ("ni-shite-wa", kid, "のわりに"),
+            ("ni-shite-wa", station, "のわりには"),
+            ("ni-shite-wa", station, "駅前のわりには"),
             ("ni-shite-wa", famous, "有名なわりには"),
             ("ni-shite-wa", famous, "ゆうめいなわりには"),
             ("ni-shite-wa", first, "わりには"),
             ("ni-shite-wa", first, "わりに"),
+            ("ni-shite-wa", gakusei, "学生のわりには"),
         ];
         for prefix in PREFIXES {
             for &(slug, s, near) in cases {
@@ -1137,6 +1288,13 @@ mod tests {
                 );
             }
         }
+        assert_incorrect_all_prefixes(&[
+            ("ni-shite-wa", station, "わりには"),
+            ("ni-shite-wa", gakusei, "学生わりには"),
+            ("ni-shite-wa", gakusei, "学生なわりには"),
+            ("ni-shite-wa", famous, "有名わりには"),
+            ("ni-shite-wa", famous, "有名のわりには"),
+        ]);
     }
 
     #[test]

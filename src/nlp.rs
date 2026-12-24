@@ -13969,16 +13969,21 @@ fn unit22_kana_verb_shatter_tail(s: &str) -> bool {
         || (s.ends_with('た') && s.chars().count() >= 2)
 }
 
+/// Kana-only nominal hosts accepted for Unit 22 bare にしては (not arbitrary hiragana).
+const UNIT22_KANA_NOMINAL_HOSTS: &[&str] = &["たんじょうび", "ふたり"];
+
 /// Lexicon N / な-adj on the trailing run; shattered kana may use a shorter lexicon stem.
 fn unit22_trailing_nominal_lexicon(run: &str) -> bool {
     if run.chars().count() < 2 {
         return false;
     }
-    if UNIT17_KARA_MADENI_PURE_TIME_ATOMS.contains(&run) {
+    if UNIT17_KARA_MADENI_PURE_TIME_ATOMS.contains(&run) || UNIT22_KANA_NOMINAL_HOSTS.contains(&run)
+    {
         return true;
     }
     if lexicon_has_kind(run, WordKind::Noun)
         || lexicon_has_kind(run, WordKind::Pronoun)
+        || lexicon_has_kind(run, WordKind::Number)
         || is_na_adjective_dict(run)
     {
         return true;
@@ -13991,7 +13996,9 @@ fn unit22_trailing_nominal_lexicon(run: &str) -> bool {
         let w: String = chars[..end].iter().collect();
         if !(lexicon_has_kind(&w, WordKind::Noun)
             || lexicon_has_kind(&w, WordKind::Pronoun)
-            || is_na_adjective_dict(&w))
+            || lexicon_has_kind(&w, WordKind::Number)
+            || is_na_adjective_dict(&w)
+            || UNIT22_KANA_NOMINAL_HOSTS.contains(&w.as_str()))
         {
             continue;
         }
@@ -14243,6 +14250,7 @@ fn unit22_clause_before_host(before_host: &str) -> &str {
 }
 
 /// Set-にする idiom hosts (気にする / 口にする / …), not comparison 〜にしては.
+/// Also 目にする / 手にする (+ conditional ては) and 別にしては (別に = not particularly).
 fn unit22_suru_ni_set_host(before: &str) -> bool {
     [
         "気",
@@ -14255,6 +14263,12 @@ fn unit22_suru_ni_set_host(before: &str) -> bool {
         "むだ",
         "口調",
         "くちょう",
+        "目",
+        "め",
+        "手",
+        "て",
+        "別",
+        "べつ",
     ]
     .iter()
     .any(|w| unit20_whole_host_word(before, w))
@@ -39373,6 +39387,9 @@ mod tests {
                 "当時子供だったにしては、よく覚えている。",
                 "「学生」にしては上手だ。",
                 "AIにしては自然な文章だ。",
+                // Kana-only nominal hosts (lexicon Number / allowlisted readings).
+                "ふたりにしては、静かだ。",
+                "たんじょうびにしては、さびしい。",
             ],
         );
         // --- ni-shite-wa misses ---
@@ -39399,6 +39416,9 @@ mod tests {
                 "気にしては負けだ。",
                 "無駄にしては損だ。",
                 "何度も口にしては黙った。",
+                "目にしては、驚いた。",
+                "手にしては、嬉しかった。",
+                "別にしては、問題ない。",
                 "あいうえてにしては。",
                 "明日にしてはどうですか。",
                 "勝手にしては困る。",
