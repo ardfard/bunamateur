@@ -113,6 +113,33 @@
       "ex_a_en": "You'd better add a little salt.",
       "ex_b_ruby": "[塩|しお]を[入|い]れすぎました。",
       "ex_b_en": "I added too much salt."
+    },
+    {
+      "other_slug": "beki-da",
+      "label": "ほうがいい (practical advice) vs べきだ (duty, principle)",
+      "summary": "たほうがいい is a friendly suggestion for this situation. べきだ says what is right as a matter of duty or principle, and sounds firmer. Note the host: たほうがいい takes the past, べきだ takes the dictionary form.",
+      "ex_a_ruby": "[熱|ねつ]があるなら、[早|はや]く[寝|ね]たほうがいいよ。",
+      "ex_a_en": "If you have a fever, you'd better go to bed early. (friendly advice)",
+      "ex_b_ruby": "[約束|やくそく]は[守|まも]るべきだ。",
+      "ex_b_en": "One ought to keep one's promises. (principle)"
+    },
+    {
+      "other_slug": "koto-da",
+      "label": "ほうがいい (friendly suggestion) vs ことだ (the best thing is)",
+      "summary": "たほうがいい is everyday, friendly advice. ことだ is firmer and sounds like advice from experience, often after 〜たければ or 〜なら. ことだ takes the dictionary form: 寝ることだ, not 寝たことだ.",
+      "ex_a_ruby": "[疲|つか]れているなら、[早|はや]く[寝|ね]たほうがいいよ。",
+      "ex_a_en": "If you're tired, you'd better go to bed early. (friendly suggestion)",
+      "ex_b_ruby": "[風邪|かぜ]を[治|なお]したいなら、[早|はや]く[寝|ね]ることだ。",
+      "ex_b_en": "If you want to get over your cold, the best thing is to go to bed early. (firm advice)"
+    },
+    {
+      "other_slug": "contrast-should",
+      "label": "ほうがいい among the should patterns",
+      "summary": "Choose たほうがいい when the cue is a friendly suggestion. For duty: you ought to use べきだ, and for advice: the best thing to do use ことだ.",
+      "ex_a_ruby": "もっと[運動|うんどう]したほうがいいですよ。",
+      "ex_a_en": "You'd better exercise more. (friendly suggestion)",
+      "ex_b_ruby": "もっと[運動|うんどう]することです。",
+      "ex_b_en": "The best thing is to exercise more. (advice)"
     }
   ],
   "examples": [
@@ -247,7 +274,10 @@
     ],
     "next": [
       "nakereba-naranai",
-      "sugiru"
+      "sugiru",
+      "beki-da",
+      "koto-da",
+      "contrast-should"
     ]
   },
   "lesson_version": 1
