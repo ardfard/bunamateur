@@ -15637,7 +15637,7 @@ fn unit23_koto_da_identifying_topic(before_host: &str) -> bool {
         .char_indices()
         .filter(|&(_, c)| matches!(c, '。' | '！' | '？' | '!' | '?' | '\n'))
         .map(|(b, c)| b + c.len_utf8())
-        .last()
+        .next_back()
         .unwrap_or(0);
     let sentence = &before_host[start..];
     if ["のは", "ことは", "事は", "とは"]
