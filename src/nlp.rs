@@ -15298,6 +15298,10 @@ fn unit23_verb_host(
     if core.is_empty() || unit22_placeholder_host(core) {
         return false;
     }
+    // Non-verb く adverbs (とにかく / おそらく / 如く) are never verb hosts.
+    if unit23_adverbial_ku(core) {
+        return false;
+    }
     // する with no Japanese before it is the pattern name (〜するべきだ), not a host.
     // Bare する / す for 〈beki-da〉 is handled in `unit23_beki_host_ok` instead.
     if core
@@ -15335,16 +15339,41 @@ const UNIT23_EXTRA_GODAN_KU_STEMS: &[&str] = &[
     "近づ", // also in lexicon; harmless
 ];
 
-/// Classical / fixed adverbial く (如し→如く, 曰く, …) — not godan verbs.
+/// Classical / fixed adverbial く (如し→如く, 曰く, とにかく, …) — not godan verbs.
 fn unit23_adverbial_ku(cand: &str) -> bool {
-    matches!(
+    if matches!(
         cand,
-        "如く" | "ごとく" | "曰く" | "斯く" | "漸く" | "ようやく" | "兎に角く" | "とにかくく"
+        "如く"
+            | "ごとく"
+            | "曰く"
+            | "斯く"
+            | "かく"
+            | "漸く"
+            | "ようやく"
+            | "兎に角"
+            | "兎に角く"
+            | "とにかく"
+            | "おそらく"
+            | "しばらく"
+            | "さっそく"
+            | "せっかく"
+            | "まったく"
+            | "ことごとく"
+            | "あいにく"
+            | "おおく"
     ) || cand.ends_with("ごとく")
         || cand.ends_with("如く")
         || cand.ends_with("曰く")
         || cand.ends_with("斯く")
         || cand.ends_with("漸く")
+    {
+        return true;
+    }
+    // Lexicon adverb ending in く that is not also a verb (JMdict POS).
+    cand.ends_with('く')
+        && lexicon_has_kind(cand, WordKind::Adverb)
+        && !is_godan_verb_dict(cand)
+        && !is_ichidan_verb_dict(cand)
 }
 
 fn unit23_extra_godan_ku(cand: &str) -> bool {
@@ -15444,9 +15473,9 @@ fn unit23_rebuilt_verb_before(before: &str) -> bool {
             return false;
         }
         if last == 'く' {
-            // Unknown single く: need a verb-phrase signal (を解く), not bare 如く.
-            let head: String = chars[..kanji_start].iter().collect();
-            return unit23_verb_phrase_signal(&head) || unit23_extra_godan_ku(&cand);
+            // Godan-shaped kanji+く by class (巻く / 描く / 解く). Adverbial く
+            // and i-adj く are rejected above; no particle whitelist required.
+            return true;
         }
         if matches!(last, 'う' | 'つ' | 'る') {
             return is_godan_utsuru_stem(&stem)
@@ -15524,20 +15553,54 @@ fn unit23_morphological_kana_verb(cand: &str) -> bool {
         }
         return cand.chars().count() >= 3 && unit23_ichidan_pre_ru(cand.chars().nth_back(1));
     }
-    if !matches!(last, 'う' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む') {
-        // Bare unknown く (ごとく / とく): only via lexicon / extra stems above.
-        return false;
+    if last == 'く' {
+        // Kana godan く (えがく / まねく / あるく). Adverbial く already rejected;
+        // i-adj stem+い (はやく) is not a verb host.
+        let stem = &cand[..cand.len() - 'く'.len_utf8()];
+        if stem.is_empty() || is_i_adjective_dict_form(&format!("{stem}い")) {
+            return false;
+        }
+        return true;
     }
-    true
+    matches!(last, 'う' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む')
 }
 
-/// Left boundary before a kana verb: particle / word token, or i-adj く adverbial
-/// (はやくねる / おそくねる / よくきく).
+/// Left boundary before a kana verb: particle / word token, i-adj く adverbial
+/// (はやくねる / よくきく), or fixed く-adverb (とにかくあるく).
 fn unit23_kana_left_boundary(tokens: &[AnalyzedToken], head: &str) -> bool {
     if unit17_kana_boundary_or_word_before(tokens, head) {
         return true;
     }
-    unit23_iadj_ku_adverbial_boundary(head)
+    unit23_iadj_ku_adverbial_boundary(head) || unit23_ku_adverb_boundary(head)
+}
+
+/// Fixed / lexicon く-adverb immediately before a kana verb (とにかくあるく).
+fn unit23_ku_adverb_boundary(head: &str) -> bool {
+    let head = head.trim_end_matches(|c: char| c.is_whitespace() || "、。，,".contains(c));
+    if head.is_empty() {
+        return false;
+    }
+    let chars: Vec<char> = head.chars().collect();
+    for len in 2..=chars.len().min(8) {
+        let start = chars.len() - len;
+        let suf: String = chars[start..].iter().collect();
+        if !unit23_adverbial_ku(&suf) {
+            continue;
+        }
+        if start == 0 {
+            return true;
+        }
+        let prev = chars[start - 1];
+        if !is_hiragana(prev)
+            || matches!(
+                prev,
+                'は' | 'が' | 'を' | 'に' | 'へ' | 'で' | 'と' | 'も' | 'の'
+            )
+        {
+            return true;
+        }
+    }
+    false
 }
 
 fn unit23_iadj_ku_adverbial_boundary(head: &str) -> bool {
@@ -16060,8 +16123,16 @@ fn unit23_koto_da_descriptive_host(before: &str) -> bool {
     {
         return true;
     }
-    // Godan passive: 書かれる / 言われる / 怒られる — a-row + れる / れた.
-    // Not 忘れない (れ + ない with no a-row passive).
+    // Godan passive: 書かれる / 言われる / 読まれる — a-row + れる / れた.
+    // Not 忘れない (れ + ない with no a-row passive). Lexical ichidan 生まれる
+    // overlaps まれ+る and stays advisory.
+    if b.ends_with("生まれる")
+        || b.ends_with("生まれた")
+        || b.ends_with("うまれる")
+        || b.ends_with("うまれた")
+    {
+        return false;
+    }
     for stem in [
         "かれ", "がれ", "され", "たれ", "なれ", "ばれ", "まれ", "われ",
     ] {
@@ -41922,6 +41993,21 @@ mod tests {
                 "近づくべきだ。",
                 "届くべきだ。",
                 "高くなるべきだ。",
+                "とにかく歩くべきだ。",
+                // Real godan く without a preceding particle.
+                "巻くべきだ。",
+                "描くべきだ。",
+                "築くべきだ。",
+                "導くべきだ。",
+                "招くべきだ。",
+                "省くべきだ。",
+                "裁くべきだ。",
+                "嘆くべきだ。",
+                "覗くべきだ。",
+                "退くべきだ。",
+                "炊くべきだ。",
+                "妬くべきだ。",
+                "瞬くべきだ。",
             ],
         );
         unit23_all_miss(
@@ -41976,6 +42062,11 @@ mod tests {
                 "斯くべきだ。",
                 "漸くべきだ。",
                 "兎に角くべきだ。",
+                "とにかくべきだ。",
+                "おそらくべきだ。",
+                "しばらくべきだ。",
+                "せっかくべきだ。",
+                "高くべきだ。",
                 // Look-alikes.
                 "壁に絵をかけた。",
                 "かべきれいだね。",
@@ -42003,6 +42094,9 @@ mod tests {
                 "あきらめることはない。",
                 "かんがえることはない。",
                 "届くことはない。",
+                "響くことはない。",
+                "空くことはない。",
+                "渇くことはない。",
             ],
         );
         unit23_all_miss(
@@ -42035,6 +42129,7 @@ mod tests {
                 "ことはない。",
                 "心配する ことはない。",
                 "ごとくことはない。",
+                "とにかくことはない。",
             ],
         );
     }
@@ -42066,6 +42161,8 @@ mod tests {
                 "ちゃんとあるくしかない。",
                 "続くしかない。",
                 "聞くしかない。",
+                "とにかくあるくしかない。",
+                "とにかく行くしかない。",
             ],
         );
         unit23_all_miss(
@@ -42105,6 +42202,7 @@ mod tests {
                 "しかない。",
                 "歩く しかない。",
                 "ごとくしかない。",
+                "とにかくしかない。",
             ],
         );
     }
@@ -42148,6 +42246,14 @@ mod tests {
                 "おそくねることだ。",
                 "夜遅く食べないことだ。",
                 "あやまることだ。",
+                "とにかく休むことだ。",
+                "とにかくきくことだ。",
+                "とにかくみがくことだ。",
+                "傾くことだ。",
+                "轟くことだ。",
+                "えがくことだ。",
+                "まねくことだ。",
+                "生まれることだ。",
             ],
         );
         unit23_all_miss(
@@ -42181,12 +42287,19 @@ mod tests {
                 "信じられないことだ。",
                 "忘れられないことだ。",
                 "言われることだ。",
+                "書かれることだ。",
+                "聞かれることだ。",
+                "呼ばれることだ。",
+                "読まれることだ。",
+                "使われることだ。",
+                "思われることだ。",
                 "されることだ。",
                 "怒られることだ。",
                 "見られることだ。",
                 "言われたことだ。",
                 // Non-verb adverbial く hosts.
                 "曰くことだ。",
+                "とにかくことだ。",
                 // Stative facts and identifying sentences.
                 "よくあることだ。",
                 "それは誰にでも起こることだ。",

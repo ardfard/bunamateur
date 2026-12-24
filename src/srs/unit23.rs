@@ -727,6 +727,13 @@ fn nai_forms(d: &str) -> Vec<String> {
         let stem = d.strip_suffix("くる").unwrap_or("");
         return vec![format!("{stem}こない")];
     }
+    // 〜がる / 〜たがる: 怖がる → 怖がらない (not 怖がない).
+    if let Some(stem) = d.strip_suffix("たがる") {
+        return vec![format!("{stem}たがらない")];
+    }
+    if let Some(stem) = d.strip_suffix("がる") {
+        return vec![format!("{stem}がらない")];
+    }
     if let Some(stem) = d.strip_suffix("ある") {
         return vec![format!("{stem}ない")];
     }
@@ -799,6 +806,11 @@ impl Card<'_> {
         let mut v: Vec<&str> = self.entries.iter().map(|e| e.host).collect();
         if self.short && !self.shown_host.is_empty() {
             v.push(self.shown_host.as_str());
+        }
+        // Ruby reading of the shown host (こわがらない for 怖がらない) so kana
+        // polarity / tense variants match when jp_reading has no lexicon hit.
+        if self.short && !self.shown_reading.is_empty() && self.shown_reading != self.shown_host {
+            v.push(self.shown_reading.as_str());
         }
         v
     }
@@ -2442,5 +2454,24 @@ mod tests {
             shown_host_reading("失敗を[怖|こわ]がらない"),
             "こわがらない"
         );
+
+        // Polarity near-miss: affirmative がる of the shown ない host.
+        for form in ["怖がることです", "こわがることです"] {
+            each_prefix(form, |input| {
+                assert_almost_naming(
+                    grade(
+                        input,
+                        "ことです",
+                        &["ことだ"],
+                        "koto-da",
+                        "。",
+                        "上手になりたいなら、失敗を[怖|こわ]がらない",
+                    ),
+                    "polarity",
+                    "ことです",
+                    input,
+                );
+            });
+        }
     }
 }
