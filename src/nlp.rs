@@ -920,6 +920,19 @@ pub fn match_pattern_against_analysis(
         return match_ba_hodo(tokens, plain_text);
     }
 
+    // Unit 22 part 1: assumption / concession / standard readers (after Unit 21
+    // part 2, before Unit 17 part 2). 〈to-shite〉 never tags としたら / とすれば,
+    // and these readers never tag noun-role として / としても.
+    if TO_SHITARA_PATTERNS.contains(&cleaned) {
+        return match_to_shitara(tokens, plain_text);
+    }
+    if TO_SHITE_MO_PATTERNS.contains(&cleaned) {
+        return match_to_shite_mo(tokens, plain_text);
+    }
+    if NI_SHITE_WA_PATTERNS.contains(&cleaned) {
+        return match_ni_shite_wa(tokens, plain_text);
+    }
+
     // Unit 17 part 2: host-anchored readers.
     if MADE_NI_PATTERNS.contains(&cleaned) {
         return match_made_ni(tokens, plain_text);
@@ -2856,6 +2869,15 @@ const IPPOU_DA_PATTERNS: &[&str] = &["〈ippou-da〉"];
 
 /// Seed `match_patterns` for Unit 21 part 2 〜ば〜ほど (the more…, the more…).
 const BA_HODO_PATTERNS: &[&str] = &["〈ba-hodo〉"];
+
+/// Seed `match_patterns` for Unit 22 part 1 〜としたら / とすれば / とすると (supposing that).
+const TO_SHITARA_PATTERNS: &[&str] = &["〈to-shitara〉"];
+
+/// Seed `match_patterns` for Unit 22 part 1 〜としても (even if / even supposing).
+const TO_SHITE_MO_PATTERNS: &[&str] = &["〈to-shite-mo〉"];
+
+/// Seed `match_patterns` for Unit 22 part 1 〜にしては (for a…, considering that).
+const NI_SHITE_WA_PATTERNS: &[&str] = &["〈ni-shite-wa〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -13766,6 +13788,525 @@ fn match_ba_hodo(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         let before = &plain_text[..i];
         if unit21_ba_hodo_before_ok(tokens, plain_text, before) {
             return Some("〈ba-hodo〉".into());
+        }
+    }
+    None
+}
+
+// =============================================================================
+// Unit 22 part 1 host-anchored readers: 〈to-shitara〉, 〈to-shite-mo〉, 〈ni-shite-wa〉
+//
+// Shared rules (every hit / miss class tested bare + 🌸 + 😀):
+// - Host-anchored: the character touching the phrase must end a real host.
+//   Closing brackets are skipped but whitespace never is
+//   (unit20_host_end_before_phrase), so 「本当」だとしたら / AIにしては tag while
+//   "Use としたら" / "学生 にしては" / sentence-initial だとしたら miss.
+// - Lone Latin placeholders and placeholder + okurigana (N / Vた / Nだ / Vる)
+//   are not hosts.
+// - 「…」/『…』 mentions of the bare phrase never tag.
+// - unit22_host_kind classifies only the text touching the phrase (bounded
+//   suffix checks, no re-tokenizing of prefixes), so long pastes stay linear.
+// - Polite hosts (ます / ました / です / でした / ません) are not plain forms. Real
+//   〜す verbs whose kana ends in ます / ました (だます / 冷ます / 増した) stay
+//   verbs. かった is always a plain past here, whether verb (分かった) or
+//   い-adj (高かった), so it never needs the i-adj-vs-verb split.
+// - Volitional + とする (食べようとしたら / 行こうとしても = "try to") never tags.
+//
+// 〈to-shitara〉 (としたら / とすれば / とすると):
+// - TAG after a plain predicate: Vdict / Vた / Vない / Vたい / い-adj (incl. past)
+//   / N・な-adj + だ / だった. Kana and kanji spellings classify the same way.
+// - REJECT bare とする and とすれ違う (no ら / ば / と), noun-only hosts
+//   (私としたら "for me", 彼とすると "doing it with him"), ほっとしたら,
+//   落としたら, attributive 静かなとしたら.
+//
+// 〈to-shite-mo〉 (としても, concessive):
+// - TAG after the same plain-predicate hosts as 〈to-shitara〉.
+// - REJECT として without も, and noun-only としても (親としても / 子供としても):
+//   that is the role reading and stays 〈to-shite〉.
+// - Decision: 何としても / なんとしても ("by any means") is an idiom, not the
+//   concessive, so it never tags. 何が起こったとしても still tags through its
+//   verb host.
+//
+// 〈ni-shite-wa〉 (にしては):
+// - TAG after N / な-adj stem with no copula (学生にしては / 静かにしては),
+//   Vdict / Vた (作ったにしては / 住んでいるにしては), い-adj, or Nだった.
+// - Decision: 学生だにしては / 静かなにしては are formation errors (N / な-adj
+//   take neither だ nor な before にしては), so the reader does not tag them.
+// - にしても / として / について / にとって / にして (no は) never share the stem.
+// - REJECT にする + ては look-alikes by what follows in the same clause
+//   (にしてはいけない / ならない / だめ / 困る / どうですか / いかが), XをYにしては
+//   (causative "make X Y"), and にしては with no main clause after it.
+// =============================================================================
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Unit22Host {
+    /// Plain verb or い-adj form (dictionary, past, ない, たい, かった).
+    Predicate,
+    /// N / な-adj + だ.
+    CopulaDa,
+    /// N / な-adj + だった.
+    CopulaDaPast,
+    /// な-adj + attributive な.
+    NaAttributive,
+    /// N / な-adj stem with no copula (or a bracketed host).
+    Bare,
+}
+
+/// Up to `max_chars` trailing kanji / kana of `s`.
+fn unit22_trailing_jp_run(s: &str, max_chars: usize) -> &str {
+    let mut start = s.len();
+    for (n, (b, c)) in s.char_indices().rev().enumerate() {
+        if n >= max_chars || !(is_kanji(c) || is_kana(c)) {
+            break;
+        }
+        start = b;
+    }
+    &s[start..]
+}
+
+/// Lone Latin placeholder, optionally followed by kana okurigana (N / Vた / Nだ / Vる).
+fn unit22_placeholder_host(core: &str) -> bool {
+    let without_kana = core.trim_end_matches(is_hiragana);
+    without_kana
+        .chars()
+        .next_back()
+        .is_some_and(|c| c.is_ascii_alphabetic())
+        && unit21_placeholder_host(without_kana)
+}
+
+/// `stem` (text before a copula) ends in a real host that touches the copula.
+fn unit22_stem_has_host(stem: &str) -> bool {
+    unit20_host_end_before_phrase(stem).is_some() && !unit22_placeholder_host(stem)
+}
+
+/// 〜ます that is a real す-verb (だます / 冷ます), not polite ます (見ます / 行きます).
+fn unit22_su_verb_masu(tokens: &[AnalyzedToken], core: &str) -> bool {
+    let Some(before_su) = core.strip_suffix('す') else {
+        return false;
+    };
+    let Some(stem_before_ma) = before_su.strip_suffix('ま') else {
+        return false;
+    };
+    if let Some(k) = stem_before_ma.chars().next_back().filter(|&c| is_kanji(c)) {
+        let dict = format!("{k}ます");
+        if is_godan_verb_dict(&dict) || is_unit16_godan_dict(&dict) {
+            return true;
+        }
+        // Polite 見ます is one verb token; an unknown す-verb shatters into a lone ま.
+        return token_index_at_byte(tokens, stem_before_ma.len())
+            .is_some_and(|(idx, _)| tokens[idx].surface == "ま");
+    }
+    let (run, at_start) = unit21_kana_run_before_shita(before_su);
+    unit21_kana_su_verb_mashita_past(run, at_start)
+}
+
+/// Plain い-final predicate: Vない / Vたい / い-adj. Nouns ending in い (先生 /
+/// 間違い) and な-adjectives (きれい) are not.
+fn unit22_iadj_host(tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
+    let core = &plain_text[..host_end];
+    let Some(stem) = core.strip_suffix('い') else {
+        return false;
+    };
+    if !unit21_ends_with_word_char(stem) {
+        return false;
+    }
+    for tail in ["ない", "たい"] {
+        if let Some(s) = core.strip_suffix(tail) {
+            return unit21_ends_with_word_char(s);
+        }
+    }
+    if let Some((idx, _)) = token_index_at_byte(tokens, host_end - 'い'.len_utf8()) {
+        match tokens[idx].pos.as_str() {
+            "i-adj" => return true,
+            "noun" | "pronoun" | "na-adj" | "suffix" => return false,
+            _ => {}
+        }
+    }
+    let run = unit22_trailing_jp_run(core, 6);
+    run.char_indices().any(|(b, _)| {
+        let w = &run[b..];
+        w.chars().count() >= 2 && is_i_adjective_dict_form(w) && !is_non_i_adj_word(w)
+    })
+}
+
+/// な-adj stem + attributive な (静かな), not a noun ending in な (みんな / おとな).
+fn unit22_na_attributive(tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
+    let core = unit21_strip_leading_decorative(&plain_text[..host_end]);
+    if lexicon_has_kind(core, WordKind::Noun) || lexicon_has_kind(core, WordKind::Pronoun) {
+        return false;
+    }
+    let Some(stem) = core.strip_suffix('な') else {
+        return false;
+    };
+    if !unit22_stem_has_host(stem) {
+        return false;
+    }
+    if let Some((idx, _)) = token_index_at_byte(tokens, stem.len())
+        && tokens[idx].surface == "な"
+    {
+        return true;
+    }
+    let run = unit22_trailing_jp_run(stem, 6);
+    run.char_indices()
+        .any(|(b, _)| is_na_adjective_dict(&run[b..]))
+}
+
+/// Trailing kana window matches lexicon N / pronoun / な-adj (not arbitrary hiragana).
+fn unit22_kana_verb_shatter_tail(s: &str) -> bool {
+    unit21_kana_polite_mashita(s)
+        || [
+            "ました",
+            "ません",
+            "しょう",
+            "した",
+            "して",
+            "ます",
+            "たい",
+            "ない",
+        ]
+        .iter()
+        .any(|t| s.ends_with(t))
+        || (s.ends_with('た') && s.chars().count() >= 2)
+}
+
+/// Kana-only nominal hosts accepted for Unit 22 bare にしては (not arbitrary hiragana).
+const UNIT22_KANA_NOMINAL_HOSTS: &[&str] = &["たんじょうび", "ふたり"];
+
+/// Lexicon N / な-adj on the trailing run; shattered kana may use a shorter lexicon stem.
+fn unit22_trailing_nominal_lexicon(run: &str) -> bool {
+    if run.chars().count() < 2 {
+        return false;
+    }
+    if UNIT17_KARA_MADENI_PURE_TIME_ATOMS.contains(&run) || UNIT22_KANA_NOMINAL_HOSTS.contains(&run)
+    {
+        return true;
+    }
+    if lexicon_has_kind(run, WordKind::Noun)
+        || lexicon_has_kind(run, WordKind::Pronoun)
+        || lexicon_has_kind(run, WordKind::Number)
+        || is_na_adjective_dict(run)
+    {
+        return true;
+    }
+    if !run.chars().all(is_hiragana) {
+        return false;
+    }
+    let chars: Vec<char> = run.chars().collect();
+    for end in (2..=chars.len()).rev() {
+        let w: String = chars[..end].iter().collect();
+        if !(lexicon_has_kind(&w, WordKind::Noun)
+            || lexicon_has_kind(&w, WordKind::Pronoun)
+            || lexicon_has_kind(&w, WordKind::Number)
+            || is_na_adjective_dict(&w)
+            || UNIT22_KANA_NOMINAL_HOSTS.contains(&w.as_str()))
+        {
+            continue;
+        }
+        let suffix: String = chars[end..].iter().collect();
+        if suffix.is_empty()
+            || (suffix.chars().count() <= 2 && !unit22_kana_verb_shatter_tail(&suffix))
+        {
+            return true;
+        }
+    }
+    false
+}
+
+/// N / な-adj host with no copula: kanji / katakana / Latin-final, or a kana
+/// word the tokenizer or lexicon treats as nominal (がくせい / みんな).
+fn unit22_bare_nominal_host(tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
+    let raw = &plain_text[..host_end];
+    let core = unit21_strip_leading_decorative(raw);
+    let Some(last) = core.chars().next_back() else {
+        return false;
+    };
+    if is_kanji(last) || unit20_alnum_host_char(last) || (is_kana(last) && !is_hiragana(last)) {
+        return true;
+    }
+    if !is_hiragana(last) {
+        return false;
+    }
+    if (core.ends_with("初めて") || core.ends_with("はじめて")) && unit22_stem_has_host(core)
+    {
+        return true;
+    }
+    if unit21_kana_polite_mashita(core) {
+        return false;
+    }
+    let run = unit22_trailing_jp_run(core, 8);
+    if unit22_trailing_nominal_lexicon(run) {
+        return true;
+    }
+    if core.ends_with('い')
+        && core.chars().any(is_kanji)
+        && !is_i_adjective_dict_form(core)
+        && !unit22_iadj_host(tokens, plain_text, host_end)
+        && unit22_stem_has_host(core)
+    {
+        return true;
+    }
+    if let Some((idx, _)) = token_index_at_byte(tokens, host_end - last.len_utf8()) {
+        match tokens[idx].pos.as_str() {
+            "noun" | "pronoun" | "na-adj" | "suffix" | "number" => return true,
+            "particle" | "auxiliary" | "verb" | "i-adj" | "conjunction" | "punctuation"
+            | "adverb" => return false,
+            _ => {}
+        }
+    }
+    false
+}
+
+/// Lexicon N / pronoun whose surface ends in た (あなた), after Vた is ruled out.
+fn unit22_bare_host_ta_nominal(core: &str) -> bool {
+    if !core.ends_with('た') || !unit22_stem_has_host(core) {
+        return false;
+    }
+    let run = unit22_trailing_jp_run(core, 8);
+    lexicon_has_kind(run, WordKind::Pronoun) || lexicon_has_kind(run, WordKind::Noun)
+}
+
+/// Classify the host touching byte `at` (the start of と… / に…).
+fn unit22_host_kind(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> Option<Unit22Host> {
+    let (host_end, skipped_closer) = unit20_host_end_before_phrase(&plain_text[..at])?;
+    let core = &plain_text[..host_end];
+    if unit22_placeholder_host(core) {
+        return None;
+    }
+    if skipped_closer {
+        return Some(Unit22Host::Bare);
+    }
+    if let Some(stem) = core.strip_suffix("だった") {
+        return unit22_stem_has_host(stem).then_some(Unit22Host::CopulaDaPast);
+    }
+    if let Some(stem) = core.strip_suffix('だ') {
+        if unit21_copula_da_host(stem) {
+            return unit22_stem_has_host(stem).then_some(Unit22Host::CopulaDa);
+        }
+        if unit21_verb_past_host(tokens, plain_text, host_end) {
+            return Some(Unit22Host::Predicate);
+        }
+    }
+    if ["ません", "ませんでした", "です", "でした"]
+        .iter()
+        .any(|t| core.ends_with(t))
+    {
+        return None;
+    }
+    if core.ends_with("ます") {
+        return unit22_su_verb_masu(tokens, core).then_some(Unit22Host::Predicate);
+    }
+    if let Some(stem) = core.strip_suffix("かった") {
+        return unit21_ends_with_word_char(stem).then_some(Unit22Host::Predicate);
+    }
+    if (core.ends_with("初めて") || core.ends_with("はじめて")) && unit22_stem_has_host(core)
+    {
+        return Some(Unit22Host::Bare);
+    }
+    if core.ends_with("さん") && unit22_stem_has_host(core) {
+        return Some(Unit22Host::Bare);
+    }
+    if core.ends_with('た') {
+        if unit21_verb_past_host(tokens, plain_text, host_end) {
+            return Some(Unit22Host::Predicate);
+        }
+        if unit22_bare_host_ta_nominal(core) {
+            return Some(Unit22Host::Bare);
+        }
+    }
+    if unit22_iadj_host(tokens, plain_text, host_end) {
+        return Some(Unit22Host::Predicate);
+    }
+    if unit22_na_attributive(tokens, plain_text, host_end) {
+        return Some(Unit22Host::NaAttributive);
+    }
+    if core.ends_with(['う', 'く', 'ぐ', 'す', 'つ', 'ぬ', 'ぶ', 'む', 'る'])
+        && unit21_verb_dict_host(tokens, plain_text, host_end)
+    {
+        return Some(Unit22Host::Predicate);
+    }
+    unit22_bare_nominal_host(tokens, plain_text, host_end).then_some(Unit22Host::Bare)
+}
+
+/// Volitional + とする ("try to"). Kana dictionary verbs that end like a
+/// volitional (おもう / かよう / まよう …) are not volitional.
+fn unit22_volitional_host(before: &str) -> bool {
+    unit20_to_shite_volitional_host(before)
+        && !["おもう", "におう", "かよう", "まよう", "ただよう"]
+            .iter()
+            .any(|w| before.ends_with(w))
+}
+
+/// Plain-predicate host before the と of としたら / とすれば / とすると / としても.
+fn unit22_to_suru_host_ok(tokens: &[AnalyzedToken], plain_text: &str, to_byte: usize) -> bool {
+    if unit22_volitional_host(&plain_text[..to_byte]) {
+        return false;
+    }
+    matches!(
+        unit22_host_kind(tokens, plain_text, to_byte),
+        Some(Unit22Host::Predicate | Unit22Host::CopulaDa | Unit22Host::CopulaDaPast)
+    )
+}
+
+/// Host-anchored 〜としたら / とすれば / とすると. See the Unit 22 part 1 banner.
+fn match_to_shitara(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, c) in plain_text.char_indices() {
+        if c != 'と' {
+            continue;
+        }
+        let rest = &plain_text[i..];
+        let Some(stem) = ["としたら", "とすれば", "とすると"]
+            .into_iter()
+            .find(|p| rest.starts_with(p))
+        else {
+            continue;
+        };
+        let after = &rest[stem.len()..];
+        if unit20_topic_quoted(plain_text, i, stem.len(), after) {
+            continue;
+        }
+        if unit22_to_suru_host_ok(tokens, plain_text, i) {
+            return Some("〈to-shitara〉".into());
+        }
+    }
+    None
+}
+
+/// 何 / なん / なに directly before としても: the idiom 何としても "by any means".
+fn unit22_nanto_idiom_host(before: &str) -> bool {
+    ["何", "なん", "なに"]
+        .iter()
+        .any(|w| unit20_whole_host_word(unit21_strip_leading_decorative(before), w))
+}
+
+/// Host-anchored concessive 〜としても. See the Unit 22 part 1 banner.
+fn match_to_shite_mo(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, c) in plain_text.char_indices() {
+        if c != 'と' {
+            continue;
+        }
+        let Some(after) = plain_text[i..].strip_prefix("としても") else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, "としても".len(), after) {
+            continue;
+        }
+        // Decision: 何としても is the "by any means" idiom, never the concessive.
+        if unit22_nanto_idiom_host(&plain_text[..i]) {
+            continue;
+        }
+        if unit22_to_suru_host_ok(tokens, plain_text, i) {
+            return Some("〈to-shite-mo〉".into());
+        }
+    }
+    None
+}
+
+/// The clause after にしては shows にする + ては (prohibition / suggestion /
+/// complaint) or there is no main clause at all.
+fn unit22_ni_shite_wa_after_rejects(after: &str) -> bool {
+    let clause = unit21_first_clause(after)
+        .trim_start_matches(|c: char| matches!(c, '、' | '，' | ',') || c.is_whitespace());
+    if clause.is_empty() {
+        return true;
+    }
+    if clause == "どう" {
+        return true;
+    }
+    const SURU_TEWA: &[&str] = &[
+        "いけな",
+        "いけま",
+        "いかん",
+        "ならな",
+        "なりま",
+        "だめ",
+        "ダメ",
+        "駄目",
+        "困る",
+        "困り",
+        "こまる",
+        "こまり",
+        "どうです",
+        "どうでしょ",
+        "どうか",
+        "どうだ",
+        "いかが",
+        "如何",
+    ];
+    SURU_TEWA.iter().any(|t| clause.starts_with(t))
+}
+
+/// Clause-local text before the host (for spotting XをYにしては causatives).
+fn unit22_clause_before_host(before_host: &str) -> &str {
+    let mut cut = 0;
+    for (i, ch) in before_host.char_indices() {
+        if matches!(
+            ch,
+            '。' | '！' | '？' | '!' | '?' | '、' | ',' | 'は' | 'が'
+        ) {
+            cut = i + ch.len_utf8();
+        }
+    }
+    &before_host[cut..]
+}
+
+/// Set-にする idiom hosts (気にする / 口にする / …), not comparison 〜にしては.
+/// Also 目にする / 手にする (+ conditional ては) and 別にしては (別に = not particularly).
+fn unit22_suru_ni_set_host(before: &str) -> bool {
+    [
+        "気",
+        "き",
+        "口",
+        "くち",
+        "一緒",
+        "いっしょ",
+        "無駄",
+        "むだ",
+        "口調",
+        "くちょう",
+        "目",
+        "め",
+        "手",
+        "て",
+        "別",
+        "べつ",
+    ]
+    .iter()
+    .any(|w| unit20_whole_host_word(before, w))
+}
+
+/// XをYにしては: the bare host is the result of causative にする, not a standard.
+fn unit22_bare_host_after_wo(_tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
+    let before_host = &plain_text[..host_end];
+    unit22_clause_before_host(before_host).contains('を')
+}
+
+/// Host-anchored 〜にしては. See the Unit 22 part 1 banner.
+fn match_ni_shite_wa(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, c) in plain_text.char_indices() {
+        if c != 'に' {
+            continue;
+        }
+        let Some(after) = plain_text[i..].strip_prefix("にしては") else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, "にしては".len(), after) {
+            continue;
+        }
+        if unit22_ni_shite_wa_after_rejects(after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        let ok = match unit22_host_kind(tokens, plain_text, i) {
+            Some(Unit22Host::Predicate | Unit22Host::CopulaDaPast) => true,
+            Some(Unit22Host::Bare) => {
+                !unit22_bare_host_after_wo(tokens, plain_text, i)
+                    && !unit22_suru_ni_set_host(before)
+            }
+            // Decision: ×学生だにしては / ×静かなにしては are formation errors.
+            Some(Unit22Host::CopulaDa | Unit22Host::NaAttributive) | None => false,
+        };
+        if ok {
+            return Some("〈ni-shite-wa〉".into());
         }
     }
     None
@@ -38587,6 +39128,360 @@ mod tests {
             ("ni-tsurete", "〈ni-tsurete〉"),
             ("ippou-da", "〈ippou-da〉"),
             ("ba-hodo", "〈ba-hodo〉"),
+        ] {
+            for g in crate::seed_data_extra::all_seed_grammar() {
+                if g.slug != slug {
+                    continue;
+                }
+                for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                    for answer in std::iter::once(s.answer).chain(s.alt_answers.iter().copied()) {
+                        let text = format!(
+                            "{}{}{}",
+                            strip_ruby_text(s.jp_before),
+                            answer,
+                            strip_ruby_text(s.jp_after)
+                        );
+                        for v in variants(&text) {
+                            gate_hit(pat, &v);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unit22_part1_reader_matchers_and_traps() {
+        let wk = WkSubjectLookup::default();
+        let tokens_of = |text: &str| {
+            analyze_japanese_text(text, &wk)
+                .tokens
+                .iter()
+                .map(|t| (t.surface.clone(), t.pos.clone(), t.lemma.clone()))
+                .collect::<Vec<_>>()
+        };
+        let gate = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            match_pattern_against_analysis(pat, text, &analysis)
+        };
+        let gate_hit = |pat: &str, text: &str| {
+            assert!(
+                gate(pat, text).is_some(),
+                "expected `{pat}` to match `{text}` (tokens: {:?})",
+                tokens_of(text)
+            );
+        };
+        let gate_miss = |pat: &str, text: &str| {
+            let got = gate(pat, text);
+            assert!(
+                got.is_none(),
+                "expected `{pat}` NOT to match `{text}`, got {got:?} (tokens: {:?})",
+                tokens_of(text)
+            );
+        };
+        let variants =
+            |s: &str| -> [String; 3] { [s.to_string(), format!("🌸{s}"), format!("😀{s}")] };
+        let all_hit = |pat: &str, texts: &[&str]| {
+            for text in texts {
+                for v in variants(text) {
+                    gate_hit(pat, &v);
+                }
+            }
+        };
+        let all_miss = |pat: &str, texts: &[&str]| {
+            for text in texts {
+                for v in variants(text) {
+                    gate_miss(pat, &v);
+                }
+            }
+        };
+
+        // Decisions are reached through the host classifier, not by accident.
+        for (text, phrase, want) in [
+            (
+                "学生だにしては上手だ。",
+                "にしては",
+                Some(Unit22Host::CopulaDa),
+            ),
+            (
+                "静かなにしては人が多い。",
+                "にしては",
+                Some(Unit22Host::NaAttributive),
+            ),
+            (
+                "静かにしては、人が多い。",
+                "にしては",
+                Some(Unit22Host::Bare),
+            ),
+            ("みんなにしては珍しい。", "にしては", Some(Unit22Host::Bare)),
+            ("こどもにしては上手だ。", "にしては", Some(Unit22Host::Bare)),
+            ("あなたにしては早い。", "にしては", Some(Unit22Host::Bare)),
+            ("田中さんにしては遅い。", "にしては", Some(Unit22Host::Bare)),
+            ("親としても心配だ。", "としても", Some(Unit22Host::Bare)),
+            ("行きましたとしたら困る。", "としたら", None),
+            ("見ますとしたら困る。", "としたら", None),
+            (
+                "冷ますとしたら困る。",
+                "としたら",
+                Some(Unit22Host::Predicate),
+            ),
+            (
+                "水かさが増したとしたら危ない。",
+                "としたら",
+                Some(Unit22Host::Predicate),
+            ),
+        ] {
+            let analysis = analyze_japanese_text(text, &wk);
+            let at = text.find(phrase).unwrap();
+            assert_eq!(
+                unit22_host_kind(&analysis.tokens, text, at),
+                want,
+                "host kind for `{text}` (tokens: {:?})",
+                tokens_of(text)
+            );
+        }
+
+        assert_eq!(TO_SHITARA_PATTERNS, &["〈to-shitara〉"]);
+        assert_eq!(TO_SHITE_MO_PATTERNS, &["〈to-shite-mo〉"]);
+        assert_eq!(NI_SHITE_WA_PATTERNS, &["〈ni-shite-wa〉"]);
+
+        // --- to-shitara hits: Vた / Vdict / Vない / Vたい / い-adj / Nだ / Nだった ---
+        all_hit(
+            "〈to-shitara〉",
+            &[
+                "宝くじが当たったとしたら、何を買いますか。",
+                "もし宝くじが当たったとしたら、何を買いますか。",
+                "たからくじがあたったとしたら、なにをかいますか。",
+                "学生だとしたら、割引がある。",
+                "彼が来るとしたら困る。",
+                "彼が来ないとしたら、どうしよう。",
+                "本当だとしたら大変だ。",
+                "ほんとうだとしたら大変だ。",
+                "それが本当だとすれば、大問題だ。",
+                "今から出発するとすると、到着は夜になるでしょう。",
+                "一日自由な時間があるとしたら、どこへ行きたい？",
+                "これが間違いでないとすれば、計画を見直す必要がある。",
+                "日本に住むとしたら、どの都市がいいですか。",
+                "高いとしたら買わない。",
+                "寒かったとしたら、コートを着た。",
+                "行きたいとしたら、連絡して。",
+                "静かだとしたら住みたい。",
+                "学生だったとしたら、割引があった。",
+                "雨が降ったとすれば、試合は中止だ。",
+                "彼が本当にそう言ったとしたら、大問題だ。",
+                // かった / ました look-alikes that are real plain pasts.
+                "分かったとしたら教えて。",
+                "水かさが増したとしたら危ない。",
+                "彼がだましたとしたら許さない。",
+                "スープを冷ますとしたら、どのくらいかかる？",
+                // Bracket / Latin hosts touching the copula.
+                "「本当」だとしたら大変だ。",
+                "OKだとしたら、始めよう。",
+            ],
+        );
+        // --- to-shitara misses ---
+        all_miss(
+            "〈to-shitara〉",
+            &[
+                // Meta / quoted / hostless / placeholder / space-separated.
+                "としたら vs なら",
+                "「としたら」という言葉。",
+                "『とすれば』と書いた。",
+                "Use としたら after a verb.",
+                "Vとしたら",
+                "Vたとしたら",
+                "Nだとしたら",
+                "としたら、どうする。",
+                "だとしたら、大変だ。",
+                "雨だ とすれば中止だ。",
+                // Bare とする (assume / regard) and とすれ違う.
+                "行くとする。",
+                "彼が来るとする。",
+                "友達とすれ違った。",
+                // Noun-only hosts: とする "regard as" / と + する.
+                "私としたら、反対だ。",
+                "彼とすると楽しい。",
+                // Volitional + とする ("try to").
+                "食べようとしたら、電話が鳴った。",
+                "行こうとすると、雨が降った。",
+                // Onomatopoeia / 落とす.
+                "ほっとしたら眠くなった。",
+                "財布を落としたら困る。",
+                // Polite / attributive hosts are not plain forms.
+                "行きましたとしたら困る。",
+                "行きますとしたら困る。",
+                "見ますとしたら困る。",
+                "学生ですとしたら困る。",
+                "学生でしたとすれば困る。",
+                "静かなとしたら住みたい。",
+            ],
+        );
+
+        // --- to-shite-mo hits (concessive) ---
+        all_hit(
+            "〈to-shite-mo〉",
+            &[
+                "雨が降ったとしても、行きます。",
+                "あめがふったとしても、いきます。",
+                "本当だとしても、信じられない。",
+                "ほんとうだとしても、信じられない。",
+                "高いとしても買う。",
+                "静かだとしても住みたくない。",
+                "何が起こったとしても、諦めない。",
+                "なにがおこったとしても、あきらめない。",
+                "彼が来ないとしても、始めよう。",
+                "学生だったとしても、許されない。",
+                "失敗するとしても、やってみたい。",
+                "分かったとしても言わない。",
+                "水かさが増したとしても問題ない。",
+                "「本当」だとしても信じない。",
+            ],
+        );
+        // --- to-shite-mo misses ---
+        all_miss(
+            "〈to-shite-mo〉",
+            &[
+                // Role として / としても after a bare noun stays 〈to-shite〉.
+                "先生として働いている。",
+                "親としても心配だ。",
+                "子供としても楽しめる。",
+                // Decision: 何としても idiom ("by any means") never tags.
+                "何としても勝ちたい。",
+                "なんとしても勝ちたい。",
+                // Volitional + とする ("try to").
+                "行こうとしても行けない。",
+                // Meta / quoted / hostless / placeholder / space-separated.
+                "「としても」という言葉。",
+                "としても vs ても",
+                "Vとしても",
+                "本当だ としても信じない。",
+                // Polite host.
+                "行きますとしても困る。",
+            ],
+        );
+
+        // --- ni-shite-wa hits: N / な-adj stem (no copula), Vdict / Vた, い-adj ---
+        all_hit(
+            "〈ni-shite-wa〉",
+            &[
+                "子供にしては、よく知っている。",
+                "子供にしてはよく知っている。",
+                "こどもにしては、字が上手ですね。",
+                "初めてにしては、すごくおいしいよ。",
+                "はじめてにしては、すごくおいしいよ。",
+                "初めて作ったにしては、上手にできた。",
+                "学生にしては日本語が上手だ。",
+                "静かにしては、人が多い。",
+                "しずかにしては人が多い。",
+                "にほんじんにしては背が高い。",
+                "さんがつにしては寒い。",
+                "おんなにしては力が強い。",
+                "田中さんにしては遅い。",
+                "間違いにしてはひどい。",
+                "あなたにしては早い。",
+                "この町は都会にしては静かだ。",
+                "十年住んでいるにしては、日本語が下手だ。",
+                "日本に十年住んだにしては下手だ。",
+                "勉強しなかったにしては、よくできた。",
+                "安いにしてはおいしい。",
+                "当時子供だったにしては、よく覚えている。",
+                "「学生」にしては上手だ。",
+                "AIにしては自然な文章だ。",
+                // Kana-only nominal hosts (lexicon Number / allowlisted readings).
+                "ふたりにしては、静かだ。",
+                "たんじょうびにしては、さびしい。",
+            ],
+        );
+        // --- ni-shite-wa misses ---
+        all_miss(
+            "〈ni-shite-wa〉",
+            &[
+                // Decision: N / な-adj + だ / な before にしては is a formation error.
+                "学生だにしては上手だ。",
+                "静かなにしては人が多い。",
+                // Different stems.
+                "子供にしても、ひどい。",
+                "子供として参加する。",
+                "日本について話す。",
+                "私にとって大切だ。",
+                "彼は医者にして作家だ。",
+                // にする + ては, read from what follows / causative XをYに.
+                "静かにしてはいけない。",
+                "部屋をきれいにしてはいけない。",
+                "部屋をきれいにしては、また汚す。",
+                "ここを会議室にしては、狭いでしょう。",
+                "この部屋を会議室にしては、狭すぎる。",
+                "ここを会議室にしてはいけない。",
+                "一緒にしては失礼だ。",
+                "気にしては負けだ。",
+                "無駄にしては損だ。",
+                "何度も口にしては黙った。",
+                "目にしては、驚いた。",
+                "手にしては、嬉しかった。",
+                "別にしては、問題ない。",
+                "あいうえてにしては。",
+                "明日にしてはどうですか。",
+                "勝手にしては困る。",
+                // No main clause after にしては.
+                "子供にしては。",
+                "子供にしては？",
+                // Meta / quoted / hostless / placeholder / space-separated.
+                "「にしては」という言葉。",
+                "にしては vs わりに",
+                "Nにしては上手だ。",
+                "Vたにしては上手だ。",
+                "学生 にしては上手だ。",
+                // Polite host.
+                "行きましたにしては上手だ。",
+            ],
+        );
+
+        // --- Look-ahead stays in the current clause ---
+        all_hit(
+            "〈ni-shite-wa〉",
+            &[
+                "学生にしては上手だ。静かにしてはいけない。",
+                "子供にしては上手だ。どうですか。",
+            ],
+        );
+        all_miss(
+            "〈ni-shite-wa〉",
+            &["子供にしては。上手だ。", "明日にしては、どうですか。"],
+        );
+
+        // --- Long pastes: many rejected candidates, then a real host ---
+        let noise_to = "食べようとしたら親としても何としても私としたら。".repeat(200);
+        let noise_ni = "静かにしてはいけない。学生だにしては。".repeat(200);
+        gate_miss("〈to-shitara〉", &noise_to);
+        gate_miss("〈to-shite-mo〉", &noise_to);
+        gate_miss("〈ni-shite-wa〉", &noise_ni);
+        gate_hit(
+            "〈to-shitara〉",
+            &format!("{noise_to}雨が降ったとしたら中止だ。"),
+        );
+        gate_hit(
+            "〈to-shite-mo〉",
+            &format!("{noise_to}雨が降ったとしても行く。"),
+        );
+        gate_hit(
+            "〈ni-shite-wa〉",
+            &format!("{noise_ni}子供にしては上手だ。"),
+        );
+
+        // --- Existing 〈to-shite〉 behavior stays intact ---
+        for v in variants("彼が来るとしたら困る。") {
+            gate_miss("〈to-shite〉", &v);
+        }
+        for v in variants("親としても心配だ。") {
+            gate_hit("〈to-shite〉", &v);
+            gate_miss("〈to-shitara〉", &v);
+        }
+
+        // --- Seed sentences tag their own gate (answers and alts) ---
+        for (slug, pat) in [
+            ("to-shitara", "〈to-shitara〉"),
+            ("to-shite-mo", "〈to-shite-mo〉"),
+            ("ni-shite-wa", "〈ni-shite-wa〉"),
         ] {
             for g in crate::seed_data_extra::all_seed_grammar() {
                 if g.slug != slug {

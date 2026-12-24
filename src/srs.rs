@@ -42,6 +42,11 @@ use unit21::{
     is_unit21_structural_error, try_unit21_emoji_exact_correct, try_unit21_near_miss,
     unit21_grade_input,
 };
+mod unit22;
+use unit22::{
+    is_unit22_structural_error, try_unit22_emoji_exact_correct, try_unit22_near_miss,
+    unit22_grade_input,
+};
 
 /// Max non-penalizing near-miss retries before a miss counts (enforced by routes).
 pub const MAX_NEAR_MISS_RETRIES: u32 = 2;
@@ -4194,12 +4199,13 @@ pub fn grade_answer(
         }
     }
 
-    // Unit 18–21: strip 🌸/😀 once before step 0 so structural / boundary / typo paths agree.
+    // Unit 18–22: strip 🌸/😀 once before step 0 so structural / boundary / typo paths agree.
     // Each helper no-ops for non-owned slugs; compose all.
     norm_in = unit18_grade_input(norm_in, grammar_slug);
     norm_in = unit19_grade_input(norm_in, grammar_slug);
     norm_in = unit20_grade_input(norm_in, grammar_slug);
     norm_in = unit21_grade_input(norm_in, grammar_slug);
+    norm_in = unit22_grade_input(norm_in, grammar_slug);
     if let Some(matched) = targets.iter().find(|t| t.as_str() == norm_in) {
         return GradeOutcome::Correct {
             matched: matched.clone(),
@@ -4272,6 +4278,20 @@ pub fn grade_answer(
         return GradeOutcome::Correct { matched };
     }
     if is_unit21_structural_error(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before) {
+        return GradeOutcome::Incorrect;
+    }
+    if let Some(matched) = try_unit22_emoji_exact_correct(&norm_in, &targets, grammar_slug) {
+        return GradeOutcome::Correct { matched };
+    }
+    if is_unit22_structural_error(
+        &norm_in,
+        &targets,
+        _hint,
+        grammar_slug,
+        jp_after,
+        jp_before,
+        primary,
+    ) {
         return GradeOutcome::Incorrect;
     }
 
@@ -4348,6 +4368,19 @@ pub fn grade_answer(
     if let Some((hint, category)) =
         try_unit21_near_miss(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before)
     {
+        return GradeOutcome::AlmostRight { hint, category };
+    }
+
+    // 0a12. Unit 22 part 1 (としたら family / としても role reading / にしても on にしては).
+    if let Some((hint, category)) = try_unit22_near_miss(
+        &norm_in,
+        &targets,
+        _hint,
+        grammar_slug,
+        jp_after,
+        jp_before,
+        primary,
+    ) {
         return GradeOutcome::AlmostRight { hint, category };
     }
 
@@ -4705,7 +4738,7 @@ mod tests {
     #[test]
     fn known_incorrect_json_parses_with_expected_count() {
         init_known_incorrect().expect("known_incorrect.json must parse and validate");
-        assert_eq!(known_incorrect_pairs().len(), 1245);
+        assert_eq!(known_incorrect_pairs().len(), 1275);
     }
 
     #[test]
@@ -15041,7 +15074,7 @@ mod tests {
         // Every one of the 108 Unit 16 Part 2 known_incorrect pairs must match a seed card
         // and grade hard Incorrect both bare and 🌸-prefixed!
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1245);
+        assert_eq!(pairs.len(), 1275);
         for (wrong, correct) in &pairs[701..809] {
             let (slug, s) = cards
                 .iter()
@@ -15317,7 +15350,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1245);
+        assert_eq!(pairs.len(), 1275);
         for (wrong, correct) in &pairs[809..857] {
             let (slug, s) = cards
                 .iter()
@@ -15750,7 +15783,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1245);
+        assert_eq!(pairs.len(), 1275);
         for (wrong, correct) in &pairs[857..978] {
             let (slug, s) = cards
                 .iter()
@@ -16102,7 +16135,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1245);
+        assert_eq!(pairs.len(), 1275);
         // Part 1 block remains pairs[978..1004]; part 2 is [1004..1033]; part 3 is [1033..1059];
         // N5 伺い traps appended at [1059..1063] (Ardin 6340143906).
         // Unit 19 part 1 is [1063..1076].
@@ -16169,7 +16202,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1245);
+        assert_eq!(pairs.len(), 1275);
         for (wrong, correct) in &pairs[1004..1033] {
             if let Some((slug, s)) = cards.iter().find(|(_, s)| {
                 normalize_jp(s.answer) == *correct
@@ -16219,7 +16252,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1245);
+        assert_eq!(pairs.len(), 1275);
         for (wrong, correct) in &pairs[1033..1059] {
             if let Some((slug, s)) = cards.iter().find(|(_, s)| {
                 normalize_jp(s.answer) == *correct
@@ -16285,7 +16318,7 @@ mod tests {
             }
         }
         let pairs = known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1245);
+        assert_eq!(pairs.len(), 1275);
         // Unit 21 part 1 block is pairs[1159..1190].
         for (wrong, correct) in &pairs[1159..1190] {
             let matching: Vec<_> = cards

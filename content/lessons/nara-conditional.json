@@ -123,6 +123,15 @@
       "ex_a_en": "If you're going, please go early (なら)",
       "ex_b_ruby": "[安|やす]ければ[買|か]います。",
       "ex_b_en": "If it's cheap, I'll buy it (ば)"
+    },
+    {
+      "other_slug": "to-shitara",
+      "label": "Later: なら vs としたら",
+      "summary": "なら picks up something the listener said or plans and often gives advice. Later, としたら is the speaker setting up a supposition to think about.",
+      "ex_a_ruby": "[京都|きょうと]へ[行|い]くなら、[新幹線|しんかんせん]が[便利|べんり]ですよ。",
+      "ex_a_en": "If you're going to Kyoto, the bullet train is convenient. (なら · advice on the listener's plan)",
+      "ex_b_ruby": "[京都|きょうと]へ[行|い]くとしたら、いつがいいですか。",
+      "ex_b_en": "Supposing we went to Kyoto, when would be a good time? (としたら · supposition)"
     }
   ],
   "examples": [
@@ -260,7 +269,8 @@
       "plain forms"
     ],
     "next": [
-      "contrast-conditionals"
+      "contrast-conditionals",
+      "to-shitara"
     ]
   },
   "lesson_version": 2
