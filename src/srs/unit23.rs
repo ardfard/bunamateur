@@ -461,6 +461,22 @@ fn trailing_predicate(s: &str) -> &str {
         return &s[chars[start].0..];
     }
 
+    // 〜がる / 〜たがる (怖がらない / 欲しがる): keep the kanji stem with がる.
+    for suf in ["たがらない", "がらない", "たがる", "がる"] {
+        if let Some(stem) = s.strip_suffix(suf) {
+            let pre: Vec<(usize, char)> = stem.char_indices().collect();
+            if pre.is_empty() {
+                return &s[s.len() - suf.len()..];
+            }
+            let start = kanji_run_start(&pre, pre.len());
+            return if start < pre.len() {
+                &s[pre[start].0..]
+            } else {
+                &s[s.len() - suf.len()..]
+            };
+        }
+    }
+
     // ない-form: 歩かない / 心配しない / しない
     if s.ends_with("ない") {
         let nai_start = s.len() - "ない".len();
@@ -641,6 +657,32 @@ fn host_equiv(fam: Fam, card_host: &str, user_host: &str) -> bool {
     readings_equal(card_host, user_host)
 }
 
+/// Beki blank is す / する after a shown する-noun (相談 / 管理): accept
+/// `相談すべきだった` / `そうだんするべきだった` as the card host.
+fn beki_shown_suru_noun_host(
+    shown: &str,
+    shown_reading: &str,
+    card_host: &str,
+    user_host: &str,
+) -> bool {
+    if !matches!(card_host, "す" | "する") || shown.is_empty() || user_host.is_empty() {
+        return false;
+    }
+    let nouns = [shown, shown_reading];
+    for noun in nouns.into_iter().filter(|n| !n.is_empty()) {
+        for su in ["す", "する"] {
+            let full = format!("{noun}{su}");
+            if user_host != full && !readings_equal(&full, user_host) {
+                continue;
+            }
+            if su == card_host || swap_su(su).as_deref() == Some(card_host) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 fn past_forms(d: &str) -> Vec<String> {
     if let Some(stem) = d.strip_suffix("する") {
         return vec![format!("{stem}した")];
@@ -797,11 +839,16 @@ fn hosts_same_verb(card_host: &str, user_host: &str) -> bool {
 }
 
 fn host_rel(card: &Card<'_>, user_host: &str) -> HostRel {
-    if card
-        .entries
-        .iter()
-        .any(|e| host_equiv(card.fam, e.host, user_host))
-    {
+    if card.entries.iter().any(|e| {
+        host_equiv(card.fam, e.host, user_host)
+            || (card.fam == Fam::Beki
+                && beki_shown_suru_noun_host(
+                    &card.shown_host,
+                    &card.shown_reading,
+                    e.host,
+                    user_host,
+                ))
+    }) {
         return HostRel::Same(card.kind_of(user_host));
     }
     // Short blank: empty typed host uses the shown predicate. A typed host must
@@ -809,12 +856,16 @@ fn host_rel(card: &Card<'_>, user_host: &str) -> HostRel {
     if card.short && user_host.is_empty() {
         return HostRel::Same(card.shown);
     }
-    if card.short
-        && !user_host.is_empty()
-        && (host_equiv(card.fam, &card.shown_host, user_host)
-            || host_matches_shown(&card.shown_host, &card.shown_reading, user_host))
-    {
-        return HostRel::Same(card.kind_of(user_host));
+    if card.short && !user_host.is_empty() {
+        let shown_ok = host_equiv(card.fam, &card.shown_host, user_host)
+            || host_matches_shown(&card.shown_host, &card.shown_reading, user_host);
+        let suru_ok = card.fam == Fam::Beki
+            && card.entries.iter().any(|e| {
+                beki_shown_suru_noun_host(&card.shown_host, &card.shown_reading, e.host, user_host)
+            });
+        if shown_ok || suru_ok {
+            return HostRel::Same(card.kind_of(user_host));
+        }
     }
     if user_host.is_empty() {
         return HostRel::Mismatch;
@@ -1153,11 +1204,15 @@ pub(super) fn try_unit23_exact_correct(
                 if e.text != ending.text {
                     return false;
                 }
-                if h != user_host && host_equiv(e.fam, h, user_host) {
+                if h != user_host
+                    && (host_equiv(e.fam, h, user_host)
+                        || (e.fam == Fam::Beki
+                            && beki_shown_suru_noun_host(&shown, &shown_reading, h, user_host)))
+                {
                     return true;
                 }
                 // Short blank: retyping the shown host plus the listed ending is the
-                // card sentence (守るべきです), not a polarity miss.
+                // card sentence (守るべきです / 怖がらないことです), not a polarity miss.
                 short
                     && h.is_empty()
                     && !user_host.is_empty()
@@ -2290,5 +2345,102 @@ mod tests {
                 );
             });
         }
+    }
+
+    #[test]
+    fn unit23_shown_host_retypes_of_suru_noun_and_garu_are_correct() {
+        // beki-da#2: 相談 [すべきだった]
+        for form in [
+            "すべきだった",
+            "するべきだった",
+            "相談すべきだった",
+            "相談するべきだった",
+            "そうだんすべきだった",
+            "そうだんするべきだった",
+        ] {
+            each_prefix(form, |input| {
+                assert_correct(
+                    grade(
+                        input,
+                        "すべきだった",
+                        &["するべきだった", "すべきでした", "するべきでした"],
+                        "beki-da",
+                        "。",
+                        "もっと[早|はや]く[相談|そうだん]",
+                    ),
+                    input,
+                );
+            });
+        }
+        for bad in [
+            "相談したべきだった",
+            "相談しないべきだった",
+            "食べるべきだった",
+        ] {
+            each_prefix(bad, |input| {
+                assert_incorrect_not_typo(
+                    grade(
+                        input,
+                        "すべきだった",
+                        &["するべきだった"],
+                        "beki-da",
+                        "。",
+                        "もっと[早|はや]く[相談|そうだん]",
+                    ),
+                    input,
+                );
+            });
+        }
+
+        // beki-da#3: 管理 [すべきだ]
+        for form in [
+            "すべきだ",
+            "するべきだ",
+            "管理すべきだ",
+            "管理するべきだ",
+            "かんりすべきだ",
+            "かんりするべきだ",
+        ] {
+            each_prefix(form, |input| {
+                assert_correct(
+                    grade(
+                        input,
+                        "すべきだ",
+                        &["するべきだ", "すべきです", "するべきです"],
+                        "beki-da",
+                        "。",
+                        "[自分|じぶん]の[健康|けんこう]は[自分|じぶん]で[管理|かんり]",
+                    ),
+                    input,
+                );
+            });
+        }
+
+        // koto-da#2: 怖がらない [ことです]
+        for form in [
+            "ことです",
+            "ことだ",
+            "怖がらないことです",
+            "こわがらないことです",
+        ] {
+            each_prefix(form, |input| {
+                assert_correct(
+                    grade(
+                        input,
+                        "ことです",
+                        &["ことだ"],
+                        "koto-da",
+                        "。",
+                        "上手になりたいなら、失敗を[怖|こわ]がらない",
+                    ),
+                    input,
+                );
+            });
+        }
+        assert_eq!(shown_host("失敗を[怖|こわ]がらない"), "怖がらない");
+        assert_eq!(
+            shown_host_reading("失敗を[怖|こわ]がらない"),
+            "こわがらない"
+        );
     }
 }

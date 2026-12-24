@@ -15250,7 +15250,26 @@ fn unit23_phrase_is_meta(plain_text: &str, start: usize, phrase_len: usize, afte
 
 /// Text before the host with leading emoji and a pattern-name 〜 dropped.
 fn unit23_host_core(before: &str) -> &str {
-    unit21_strip_leading_decorative(before).trim_start_matches(['〜', '～', '~'])
+    unit21_strip_leading_decorative(before).trim_start_matches(['〜', '～', '~', '／', '/'])
+}
+
+/// Pattern-name placeholder immediately before bare す / する (〜すべきだ / ／するべきだ).
+/// Checked on the raw host span so stripping 〜 for other hosts does not also
+/// reject real bare すべきだ. `／` is skipped by `unit21_strip_leading_decorative`
+/// (not JP punctuation), so the raw span is consulted when deco is bare す/する.
+fn unit23_pattern_name_su_prefix(before: &str) -> bool {
+    const PH: &[char] = &['〜', '～', '~', '／', '/'];
+    let deco = unit21_strip_leading_decorative(before).trim_end();
+    for &p in PH {
+        if let Some(rest) = deco.strip_prefix(p) {
+            let rest = rest.trim_start();
+            return rest == "す" || rest == "する";
+        }
+    }
+    if deco == "す" || deco == "する" {
+        return before.chars().any(|c| PH.contains(&c));
+    }
+    false
 }
 
 fn unit23_has_jp(s: &str) -> bool {
@@ -15309,9 +15328,67 @@ fn unit23_verb_host(
         || unit23_kana_verb_host(tokens, plain_text, at, allow_nai, allow_stative)
 }
 
+/// Godan く stems the embedded lexicon omits (解く / 磨く / 跪く …). Same role as
+/// `EXTRA_GODAN_UTSURU_STEMS` for う/つ/る — a stem class, not a one-off word.
+const UNIT23_EXTRA_GODAN_KU_STEMS: &[&str] = &[
+    "解", "磨", "跪", "頷", "呟", "赴", "働", "届", "輝", "湧", "片付",
+    "近づ", // also in lexicon; harmless
+];
+
+/// Classical / fixed adverbial く (如し→如く, 曰く, …) — not godan verbs.
+fn unit23_adverbial_ku(cand: &str) -> bool {
+    matches!(
+        cand,
+        "如く" | "ごとく" | "曰く" | "斯く" | "漸く" | "ようやく" | "兎に角く" | "とにかくく"
+    ) || cand.ends_with("ごとく")
+        || cand.ends_with("如く")
+        || cand.ends_with("曰く")
+        || cand.ends_with("斯く")
+        || cand.ends_with("漸く")
+}
+
+fn unit23_extra_godan_ku(cand: &str) -> bool {
+    UNIT23_EXTRA_GODAN_KU_STEMS.iter().any(|stem| {
+        let dict = format!("{stem}く");
+        cand == dict.as_str() || cand.strip_prefix(stem).is_some_and(|rest| rest == "く")
+    }) || matches!(
+        cand,
+        "とく"
+            | "みがく"
+            | "ひざまずく"
+            | "うなずく"
+            | "つぶやく"
+            | "おもむく"
+            | "はたらく"
+            | "とどく"
+            | "かたづく"
+            | "ちかづく"
+    )
+}
+
+/// Verb-phrase signal before an unknown host (を解く / に近づく / 、跪く).
+fn unit23_verb_phrase_signal(head: &str) -> bool {
+    let head = head.trim_end_matches(|c: char| c.is_whitespace() || "、。，,！!？?".contains(c));
+    let Some(last) = head.chars().next_back() else {
+        return false;
+    };
+    matches!(
+        last,
+        'を' | 'に' | 'が' | 'で' | 'と' | 'も' | 'は' | 'へ' | '、' | '。' | '，' | ','
+    ) || (is_hiragana(last) && {
+        // Adverbial / quantifier kana after a particle (たくさん解く).
+        let chars: Vec<char> = head.chars().collect();
+        chars.iter().rev().skip(1).any(|c| {
+            matches!(*c, 'を' | 'に' | 'が' | 'で' | 'と' | 'も' | 'は' | 'へ')
+                || is_kanji(*c)
+                || is_jp_punctuation(*c)
+        })
+    })
+}
+
 /// Kanji + okurigana dictionary verb the lexicon misses (解く / 磨く / 慌てる).
-/// Class-based: godan okurigana endings, or ichidan-shaped 〜(i/e)る, rejecting
-/// i-adjective adverbials (高く from 高い).
+/// Class-based: lexicon / extra く stems / ichidan-shaped 〜(i/e)る; rejects
+/// i-adjective adverbials and classical adverbial く (如く / 曰く).
 fn unit23_rebuilt_verb_before(before: &str) -> bool {
     // Trim clause punctuation only — spaces mean the host does not touch the gate.
     let before = before.trim_end_matches(|c: char| "、。，,！!？?".contains(c));
@@ -15322,6 +15399,9 @@ fn unit23_rebuilt_verb_before(before: &str) -> bool {
     {
         return false;
     }
+    if unit23_adverbial_ku(before) {
+        return false;
+    }
     let chars: Vec<char> = before.chars().collect();
     let Some(k_idx) = chars.iter().rposition(|&c| is_kanji(c)) else {
         return false;
@@ -15329,11 +15409,19 @@ fn unit23_rebuilt_verb_before(before: &str) -> bool {
     if k_idx + 1 >= chars.len() || !chars[k_idx + 1..].iter().all(|&c| is_hiragana(c)) {
         return false;
     }
-    let cand: String = chars[k_idx..].iter().collect();
+    // Prefer the full kanji run + okurigana (片付く), not only the last kanji.
+    let kanji_start = chars[..k_idx + 1]
+        .iter()
+        .rposition(|&c| !is_kanji(c))
+        .map_or(0, |p| p + 1);
+    let cand: String = chars[kanji_start..].iter().collect();
     if cand.chars().count() < 2 {
         return false;
     }
-    if is_godan_verb_dict(&cand) || is_ichidan_verb_dict(&cand) {
+    if unit23_adverbial_ku(&cand) {
+        return false;
+    }
+    if is_godan_verb_dict(&cand) || is_ichidan_verb_dict(&cand) || unit23_extra_godan_ku(&cand) {
         return true;
     }
     if matches!(cand.as_str(), "する" | "くる") {
@@ -15351,11 +15439,26 @@ fn unit23_rebuilt_verb_before(before: &str) -> bool {
             return false;
         }
         // 高い → 高く is an adverbial, not a verb host.
-        let stem: String = chars[k_idx..=k_idx].iter().collect();
+        let stem: String = chars[kanji_start..=k_idx].iter().collect();
         if last == 'く' && is_i_adjective_dict_form(&format!("{stem}い")) {
             return false;
         }
-        return true;
+        if last == 'く' {
+            // Unknown single く: need a verb-phrase signal (を解く), not bare 如く.
+            let head: String = chars[..kanji_start].iter().collect();
+            return unit23_verb_phrase_signal(&head) || unit23_extra_godan_ku(&cand);
+        }
+        if matches!(last, 'う' | 'つ' | 'る') {
+            return is_godan_utsuru_stem(&stem)
+                || unit23_verb_phrase_signal(&{
+                    let head: String = chars[..kanji_start].iter().collect();
+                    head
+                });
+        }
+        return unit23_verb_phrase_signal(&{
+            let head: String = chars[..kanji_start].iter().collect();
+            head
+        });
     }
     // Multi-kana okurigana: ichidan-shaped 慌てる / 認める.
     last == 'る' && unit23_ichidan_pre_ru(okuri.chars().nth_back(1))
@@ -15400,7 +15503,10 @@ fn unit23_morphological_kana_verb(cand: &str) -> bool {
     if is_non_i_adj_word(cand) || is_na_adjective_dict(cand) || is_i_adjective_dict_form(cand) {
         return false;
     }
-    if is_godan_verb_dict(cand) || is_ichidan_verb_dict(cand) {
+    if unit23_adverbial_ku(cand) {
+        return false;
+    }
+    if is_godan_verb_dict(cand) || is_ichidan_verb_dict(cand) || unit23_extra_godan_ku(cand) {
         return true;
     }
     let Some(last) = cand.chars().next_back() else {
@@ -15418,15 +15524,9 @@ fn unit23_morphological_kana_verb(cand: &str) -> bool {
         }
         return cand.chars().count() >= 3 && unit23_ichidan_pre_ru(cand.chars().nth_back(1));
     }
-    if !matches!(last, 'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む') {
+    if !matches!(last, 'う' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む') {
+        // Bare unknown く (ごとく / とく): only via lexicon / extra stems above.
         return false;
-    }
-    // はやい → はやく adverbial is not a verb.
-    if last == 'く' {
-        let stem: String = cand.chars().take(cand.chars().count() - 1).collect();
-        if is_i_adjective_dict_form(&format!("{stem}い")) {
-            return false;
-        }
     }
     true
 }
@@ -15712,15 +15812,9 @@ fn unit23_beki_attributive_noun(after: &str) -> bool {
         .is_some_and(|c| is_kanji(c) || is_kana(c))
 }
 
-/// Predicate tails after べき that are not covered by `unit23_beki_tail_ok`
-/// (colloquial past / polite past without では: べきなかった / べきませんでした).
-fn unit23_beki_extra_predicate_tail(after: &str) -> bool {
-    let t = after.trim_start_matches(char::is_whitespace);
-    t.starts_with("なかった") || t.starts_with("ませんでした")
-}
-
 /// Dictionary-verb / す host for べき. Bare する / す tags for both predicate and
-/// attributive べき (すべきだ / するべきだ / すべきこと).
+/// attributive べき (すべきだ / するべきだ / すべきこと). Pattern-name 〜すべきだ
+/// stays untagged.
 fn unit23_beki_host_ok(
     tokens: &[AnalyzedToken],
     plain_text: &str,
@@ -15728,16 +15822,20 @@ fn unit23_beki_host_ok(
     _attributive: bool,
 ) -> bool {
     let before = &plain_text[..at];
+    if unit23_pattern_name_su_prefix(before) {
+        return false;
+    }
+    let core = unit23_host_core(before);
     if before.ends_with('す') {
         if unit23_beki_su_host(tokens, plain_text, at) {
             return true;
         }
-        return unit23_host_core(before) == "す";
+        return core == "す";
     }
     if unit23_verb_host(tokens, plain_text, at, false, true) {
         return true;
     }
-    unit23_host_core(before) == "する"
+    core == "する"
 }
 
 /// Longest-first predicate tails after べき (for quoted / meta checks on the whole phrase).
@@ -15763,7 +15861,7 @@ fn match_beki_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
             continue;
         };
         let attributive = unit23_beki_attributive_noun(after);
-        if !unit23_beki_tail_ok(after) && !attributive && !unit23_beki_extra_predicate_tail(after) {
+        if !unit23_beki_tail_ok(after) && !attributive {
             continue;
         }
         let tail_len = UNIT23_BEKI_TAILS
@@ -15951,14 +16049,27 @@ fn match_koto_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
 }
 
 /// Descriptive / evaluative predicate before ことだ: passive / potential
-/// られる・られない / される・されない (許されないことです). Plain volitional
-/// ない (しないことだ / 忘れないことだ) stays.
+/// られる・られない / される・されない, and godan passive あ-row+れる/れた
+/// (言われることだ). Plain volitional ない (しないことだ / 忘れないことだ) stays.
 fn unit23_koto_da_descriptive_host(before: &str) -> bool {
     let b = before.trim_end_matches(|c: char| c.is_whitespace() || "、。，,！!？?".contains(c));
-    b.ends_with("られない")
+    if b.ends_with("られない")
         || b.ends_with("られる")
         || b.ends_with("されない")
         || b.ends_with("される")
+    {
+        return true;
+    }
+    // Godan passive: 書かれる / 言われる / 怒られる — a-row + れる / れた.
+    // Not 忘れない (れ + ない with no a-row passive).
+    for stem in [
+        "かれ", "がれ", "され", "たれ", "なれ", "ばれ", "まれ", "われ",
+    ] {
+        if b.ends_with(&format!("{stem}る")) || b.ends_with(&format!("{stem}た")) {
+            return true;
+        }
+    }
+    false
 }
 
 // ---------------------------------------------------------------------------
@@ -41776,10 +41887,12 @@ mod tests {
                 "行くべきなのか。",
                 "〜行くべきだ",
                 "あんなことは言うべきではなかった。",
-                "行くべきなかった。",
-                "行くべきませんでした。",
                 "行くべきじゃない。",
                 "行くべきではない。",
+                "行くべきではなかった。",
+                "行くべきじゃなかった。",
+                "行くべきじゃありません。",
+                "行くべきではありませんでした。",
                 // Attributive べき + noun (lesson formation).
                 "読むべき本がたくさんある。",
                 "これは誰でも一度は読むべき本だ。",
@@ -41791,7 +41904,7 @@ mod tests {
                 "行くべき理由",
                 "あるべき姿",
                 "あるべき姿だ。",
-                // Godan く / kana hosts.
+                // Godan く / kana hosts (lexicon + extra stems).
                 "もっと早くねるべきだ。",
                 "もっとはやくねるべきだった。",
                 "よくみるべきだ。",
@@ -41799,12 +41912,22 @@ mod tests {
                 "ちゃんとたべるべきだ。",
                 "みがくべきだ。",
                 "働くべきだ。",
+                "解くべきだ。",
+                "磨くべきだ。",
+                "跪くべきだ。",
+                "頷くべきだ。",
+                "呟くべきだ。",
+                "赴くべきだ。",
+                "片付くべきだ。",
+                "近づくべきだ。",
+                "届くべきだ。",
+                "高くなるべきだ。",
             ],
         );
         unit23_all_miss(
             "〈beki-da〉",
             &[
-                // Quoted / meta / hostless.
+                // Quoted / meta / hostless / pattern-name 〜す.
                 "「べきだ」という表現。",
                 "「べきだ」は強い。",
                 "「すべきだ」は義務。",
@@ -41814,6 +41937,11 @@ mod tests {
                 "Lesson: するべきだ",
                 "Vるべきだ",
                 "〜べきだ",
+                "〜すべきだ",
+                "〜するべきだ",
+                "～すべきだ",
+                "~すべきだ",
+                "／すべきだ",
                 "Nすべきだ",
                 "べきだ。",
                 "べきです。",
@@ -41832,10 +41960,22 @@ mod tests {
                 "行きますべき本。",
                 "学生べき本。",
                 "読むべきない。",
+                "行くべきない。",
                 "行くべきません。",
+                "行くべきなかった。",
+                "行くべきませんでした。",
+                "すべきなかった。",
+                "相談すべきなかった。",
                 "行くべきくない。",
                 "行くべきないです。",
                 "行くべきくなかった。",
+                // Non-verb adverbial く hosts.
+                "ごとくべきだ。",
+                "如くべきだ。",
+                "曰くべきだ。",
+                "斯くべきだ。",
+                "漸くべきだ。",
+                "兎に角くべきだ。",
                 // Look-alikes.
                 "壁に絵をかけた。",
                 "かべきれいだね。",
@@ -41894,6 +42034,7 @@ mod tests {
                 "Vることはない",
                 "ことはない。",
                 "心配する ことはない。",
+                "ごとくことはない。",
             ],
         );
     }
@@ -41963,6 +42104,7 @@ mod tests {
                 "Vるしかない",
                 "しかない。",
                 "歩く しかない。",
+                "ごとくしかない。",
             ],
         );
     }
@@ -42038,6 +42180,13 @@ mod tests {
                 "考えられないことだ。",
                 "信じられないことだ。",
                 "忘れられないことだ。",
+                "言われることだ。",
+                "されることだ。",
+                "怒られることだ。",
+                "見られることだ。",
+                "言われたことだ。",
+                // Non-verb adverbial く hosts.
+                "曰くことだ。",
                 // Stative facts and identifying sentences.
                 "よくあることだ。",
                 "それは誰にでも起こることだ。",
