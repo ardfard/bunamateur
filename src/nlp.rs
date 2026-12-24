@@ -15285,6 +15285,118 @@ fn unit23_verb_host(
         false,
         false,
     ) || unit23_garu_host(core, allow_nai)
+        || unit23_kana_verb_host(tokens, plain_text, at, allow_nai, allow_stative)
+}
+
+/// Lexicon dictionary / ない-form whose analyzer tokens shattered into `other`
+/// kana, with a real word boundary before the verb (よくきく, まずきく, あるかない).
+/// `is_shattered_verb_dict_before` only treats particles as a kana boundary, so
+/// an adverb immediately before the verb is otherwise missed.
+fn unit23_kana_verb_host(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    at: usize,
+    allow_nai: bool,
+    allow_stative: bool,
+) -> bool {
+    let before = &plain_text[..at];
+    if allow_nai && let Some(stem) = before.strip_suffix("ない") {
+        return unit23_kana_nai_stem(tokens, stem);
+    }
+    let chars: Vec<char> = before.chars().collect();
+    for len in (2..=8.min(chars.len())).rev() {
+        let start = chars.len() - len;
+        let cand: String = chars[start..].iter().collect();
+        if !cand.chars().all(is_hiragana) {
+            continue;
+        }
+        if is_non_i_adj_word(&cand) || is_na_adjective_dict(&cand) {
+            continue;
+        }
+        let verb = is_godan_verb_dict(&cand)
+            || is_ichidan_verb_dict(&cand)
+            || matches!(cand.as_str(), "する" | "くる" | "ある" | "いる");
+        if !verb {
+            continue;
+        }
+        if !allow_stative && matches!(cand.as_str(), "できる" | "わかる" | "いる" | "ある")
+        {
+            continue;
+        }
+        if !allow_stative && is_unit17_potential_or_non_volitional_verb_before(tokens, before, at) {
+            return false;
+        }
+        let head: String = chars[..start].iter().collect();
+        if unit17_kana_boundary_or_word_before(tokens, &head) {
+            return true;
+        }
+    }
+    false
+}
+
+/// ない-form of a lexicon verb: きかない / あるかない / しない / こない.
+fn unit23_kana_nai_stem(tokens: &[AnalyzedToken], stem: &str) -> bool {
+    let chars: Vec<char> = stem.chars().collect();
+    for len in (1..=8.min(chars.len())).rev() {
+        let start = chars.len() - len;
+        let piece: String = chars[start..].iter().collect();
+        if !piece.chars().all(|c| is_hiragana(c) || is_kanji(c)) {
+            continue;
+        }
+        let dicts = unit23_nai_stem_dicts(&piece);
+        if dicts.is_empty() {
+            continue;
+        }
+        let head: String = chars[..start].iter().collect();
+        if unit17_kana_boundary_or_word_before(tokens, &head)
+            || head.chars().last().is_some_and(is_kanji)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn unit23_nai_stem_dicts(stem: &str) -> Vec<String> {
+    if stem == "し" {
+        return vec!["する".into()];
+    }
+    if stem.ends_with('し') {
+        let head = &stem[..stem.len() - 'し'.len_utf8()];
+        return vec![format!("{head}する")];
+    }
+    if stem == "こ" {
+        return vec!["くる".into(), "来る".into()];
+    }
+    let Some(last) = stem.chars().next_back() else {
+        return Vec::new();
+    };
+    let head = &stem[..stem.len() - last.len_utf8()];
+    let dict_end = match last {
+        'わ' => 'う',
+        'か' => 'く',
+        'が' => 'ぐ',
+        'さ' => 'す',
+        'た' => 'つ',
+        'な' => 'ぬ',
+        'ば' => 'ぶ',
+        'ま' => 'む',
+        'ら' => 'る',
+        _ => {
+            // Ichidan: 食べない / 見ない — stem is the dictionary minus る.
+            let dict = format!("{stem}る");
+            if is_ichidan_verb_dict(&dict) {
+                return vec![dict];
+            }
+            return Vec::new();
+        }
+    };
+    let dict = format!("{head}{dict_end}");
+    if is_godan_verb_dict(&dict) || is_ichidan_verb_dict(&dict) {
+        vec![dict]
+    } else {
+        Vec::new()
+    }
 }
 
 /// 〜がる / 〜たがる hosts the analyzer often shatters (怖がらない → 怖 + が + ら + ない).
@@ -41410,6 +41522,7 @@ mod tests {
                 "どうすべきか考えた。",
                 "そんなことは話すべきではない。",
                 "学生は勉強するべきだ。",
+                "約束はまもるべきだ。",
                 "先生であるべきだ。",
                 "君は行くべき。",
                 "メールをチェックすべきだ。",
@@ -41532,6 +41645,7 @@ mod tests {
                 "待つしかないよ。",
                 "あの時は謝るしかなかった。",
                 "頑張るしかないです。",
+                "道が分からないから、人にきくしかない。",
                 "やるしかない！",
                 "勉強するしかない。",
                 "すごいというしかない。",
@@ -41599,6 +41713,8 @@ mod tests {
                 "人の悪口を言わないことですね。",
                 "毎日練習することだと思う。",
                 "よく休む事だ。",
+                "まず相手の話をよくきくことです。",
+                "まずきくことだ。",
                 "知らないことだ。",
                 "人に頼らないことだ。",
                 "まず寝ることだ。",
@@ -41658,6 +41774,7 @@ mod tests {
     }
 
     #[test]
+
     fn unit23_part1_reader_matchers_and_traps() {
         // Cross-gate: each sentence tags exactly its own gate (never double-tags).
         let own = [
