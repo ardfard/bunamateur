@@ -540,6 +540,41 @@ fn shown_host(raw_before: &str) -> String {
     trailing_predicate(&src).to_string()
 }
 
+/// Trailing `[base|reading]okurigana` from `jp_before` → reading+okurigana
+/// (`[謝|あやま]る` → あやまる). Used when `jp_reading("謝る")` has no lexicon hit.
+fn trailing_ruby_host_reading(raw_before: &str) -> Option<String> {
+    let trimmed = raw_before.trim_end_matches(|c: char| c.is_whitespace() || "、。，,".contains(c));
+    let close = trimmed.rfind(']')?;
+    let after = &trimmed[close + 1..];
+    if !after.is_empty() && !after.chars().all(is_kana_char) {
+        return None;
+    }
+    let open = trimmed[..close].rfind('[')?;
+    let inner = &trimmed[open + 1..close];
+    let (base, reading) = inner.split_once('|')?;
+    if base.is_empty()
+        || reading.is_empty()
+        || base.contains(['[', ']', '\n'])
+        || reading.contains(['[', '\n'])
+    {
+        return None;
+    }
+    let surface = format!("{base}{after}");
+    let host = shown_host(raw_before);
+    if host != surface && !host.ends_with(&surface) {
+        return None;
+    }
+    Some(super::normalize_jp(&format!("{reading}{after}")))
+}
+
+/// Trailing host reading from `jp_before` ruby (fallback when `jp_reading` misses).
+fn shown_host_reading(raw_before: &str) -> String {
+    if let Some(r) = trailing_ruby_host_reading(raw_before) {
+        return r;
+    }
+    jp_reading(&shown_host(raw_before))
+}
+
 /// Hiragana reading of a short host, so 歩く / あるく compare equal.
 fn jp_reading(s: &str) -> String {
     if s.is_empty() {
@@ -568,6 +603,24 @@ fn jp_reading(s: &str) -> String {
 
 fn readings_equal(a: &str, b: &str) -> bool {
     !a.is_empty() && !b.is_empty() && (a == b || jp_reading(a) == jp_reading(b))
+}
+
+fn host_matches_shown(shown: &str, shown_reading: &str, user_host: &str) -> bool {
+    if host_equiv_reading(shown, user_host) {
+        return true;
+    }
+    if shown_reading.is_empty() {
+        return false;
+    }
+    let user = super::normalize_jp(user_host);
+    !user.is_empty()
+        && (user == *shown_reading
+            || readings_equal(shown_reading, &user)
+            || jp_reading(&user) == *shown_reading)
+}
+
+fn host_equiv_reading(card_host: &str, user_host: &str) -> bool {
+    card_host == user_host || readings_equal(card_host, user_host)
 }
 
 /// すべき ↔ するべき host swap (beki only).
@@ -672,6 +725,8 @@ struct Card<'a> {
     shown: Kind,
     /// Predicate sitting immediately before a short blank (守る / 心配する / へた).
     shown_host: String,
+    /// Ruby-derived reading of `shown_host` (`[謝|あやま]る` → あやまる).
+    shown_reading: String,
     neg: bool,
 }
 
@@ -757,7 +812,7 @@ fn host_rel(card: &Card<'_>, user_host: &str) -> HostRel {
     if card.short
         && !user_host.is_empty()
         && (host_equiv(card.fam, &card.shown_host, user_host)
-            || readings_equal(&card.shown_host, user_host))
+            || host_matches_shown(&card.shown_host, &card.shown_reading, user_host))
     {
         return HostRel::Same(card.kind_of(user_host));
     }
@@ -818,6 +873,7 @@ fn build_card<'a>(targets: &'a [String], grammar_slug: &str, raw_before: &str) -
     let first = entries.first()?;
     let short = entries.iter().all(|e| e.host.is_empty());
     let shown_host = shown_host(raw_before);
+    let shown_reading = shown_host_reading(raw_before);
     let shown = pred_kind(&shown_host);
     let host_kind = if first.host.is_empty() {
         shown
@@ -831,6 +887,7 @@ fn build_card<'a>(targets: &'a [String], grammar_slug: &str, raw_before: &str) -
         short,
         shown,
         shown_host,
+        shown_reading,
         neg,
     })
 }
@@ -891,7 +948,7 @@ fn tail_category(card: &Card<'_>, user_host: &str, ending: &Ending) -> Option<&'
                 || (card.short
                     && e.host.is_empty()
                     && !user_host.is_empty()
-                    && (readings_equal(&card.shown_host, user_host)
+                    && (host_matches_shown(&card.shown_host, &card.shown_reading, user_host)
                         || host_equiv(card.fam, &card.shown_host, user_host)))
         })
         .collect();
@@ -1085,6 +1142,7 @@ pub(super) fn try_unit23_exact_correct(
         return None;
     }
     let shown = shown_host(jp_before);
+    let shown_reading = shown_host_reading(jp_before);
     let short = targets
         .iter()
         .all(|t| split_ending(t).is_some_and(|(h, _)| h.is_empty()));
@@ -1103,7 +1161,8 @@ pub(super) fn try_unit23_exact_correct(
                 short
                     && h.is_empty()
                     && !user_host.is_empty()
-                    && (readings_equal(&shown, user_host) || host_equiv(e.fam, &shown, user_host))
+                    && (host_matches_shown(&shown, &shown_reading, user_host)
+                        || host_equiv(e.fam, &shown, user_host))
             })
         })
         .cloned()
@@ -1279,6 +1338,17 @@ mod tests {
             );
             assert_correct(
                 grade(
+                    &format!("{prefix}まもるべきです"),
+                    "べきです",
+                    &["べきだ"],
+                    "beki-da",
+                    "。",
+                    "約束は必ず[守|まも]る",
+                ),
+                "retyped まもるべきです",
+            );
+            assert_correct(
+                grade(
                     &format!("{prefix}心配することはない"),
                     "ことはない",
                     &["ことはありません"],
@@ -1287,6 +1357,29 @@ mod tests {
                     "そんなに心配する",
                 ),
                 "retyped 心配することはない",
+            );
+            // Ruby fallback: tokenizer has no reading for 謝る, but jp_before has [謝|あやま].
+            assert_correct(
+                grade(
+                    &format!("{prefix}あやまることはありません"),
+                    "ことはありません",
+                    &["ことはない"],
+                    "koto-wa-nai",
+                    "。",
+                    "あなたが[謝|あやま]る",
+                ),
+                "retyped あやまることはありません",
+            );
+            assert_correct(
+                grade(
+                    &format!("{prefix}あやまることだ"),
+                    "ことだ",
+                    &["ことです"],
+                    "koto-da",
+                    "よ。",
+                    "[友達|ともだち]と[仲直|なかなお]りしたいなら、[自分|じぶん]から[先|さき]に[謝|あやま]る",
+                ),
+                "retyped あやまることだ",
             );
         }
     }
