@@ -14334,6 +14334,11 @@ fn match_nagara_while(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Stri
         if host.ends_with("残念") || host.ends_with("ざんねん") {
             continue;
         }
+        // Verb ます-stems first: 見 / 歌い / 着 / 使い end in kanji or い and would
+        // otherwise be rejected as nominal or adjective hosts.
+        if unit22_masu_stem_before_nagara(tokens, plain_text, host_end) {
+            return Some("ながら".into());
+        }
         // Action ます-stem (聞き / 歩き / 食べ) — not い-adj / noun concessive.
         if unit22_iadj_host(tokens, plain_text, host_end)
             || unit22_bare_nominal_host(tokens, plain_text, host_end)
@@ -14343,6 +14348,31 @@ fn match_nagara_while(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Stri
         return Some("ながら".into());
     }
     None
+}
+
+/// ます-stem immediately before simultaneous ながら (見ながら / 歌いながら / 着ながら).
+fn unit22_masu_stem_before_nagara(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    host_end: usize,
+) -> bool {
+    let host = unit21_strip_leading_decorative(&plain_text[..host_end]);
+    let Some(last) = host.chars().next_back() else {
+        return false;
+    };
+    if unit22_iadj_host(tokens, plain_text, host_end) {
+        return false;
+    }
+    const STEM_KANA: &str = "いきぎしちにひびみりえけげせてでねへべめれ";
+    if STEM_KANA.contains(last) {
+        return true;
+    }
+    if !is_kanji(last) {
+        return false;
+    }
+    token_index_at_byte(tokens, host_end - last.len_utf8()).is_some_and(|(idx, _)| {
+        tokens[idx].pos == "verb" || tokens[idx].surface.chars().all(is_kanji)
+    })
 }
 
 /// True when this ながら token is the start of concessive ながらも.
@@ -14391,11 +14421,54 @@ fn match_kuse_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         if phrase == "癖に" && (host.ends_with("悪い") || host.ends_with("わるい")) {
             continue;
         }
+        if unit22_kuse_habit_follow(after) || unit22_kuse_habit_host(host, phrase) {
+            continue;
+        }
         if unit22_kuse_host_ok(tokens, plain_text, host_end) {
             return Some("〈kuse-ni〉".into());
         }
     }
     None
+}
+
+fn unit22_kuse_habit_follow(after: &str) -> bool {
+    let after = after.trim_start_matches(|c: char| c.is_whitespace() || c == '、' || c == ',');
+    [
+        "気づ",
+        "きづ",
+        "悩",
+        "なや",
+        "困",
+        "こま",
+        "注意",
+        "ちゅうい",
+        "気がつ",
+        "きがつ",
+        "気をつけ",
+    ]
+    .iter()
+    .any(|v| after.starts_with(v))
+}
+
+fn unit22_kuse_habit_host(host: &str, phrase: &str) -> bool {
+    if phrase != "癖に" && phrase != "くせに" {
+        return false;
+    }
+    const HABIT_HOSTS: &[&str] = &[
+        "その",
+        "この",
+        "あの",
+        "どの",
+        "変な",
+        "へんな",
+        "たばこの",
+        "タバコの",
+        "寝る前の",
+        "ねるまえの",
+        "噛む",
+        "かむ",
+    ];
+    HABIT_HOSTS.iter().any(|h| host.ends_with(h))
 }
 
 fn unit22_kuse_habit_use(host: &str, after: &str) -> bool {
@@ -39817,6 +39890,14 @@ mod tests {
                 "くせがある。",
                 "悪い癖に弱い。",
                 "癖になる。",
+                "彼の癖に気づいた。",
+                "いつもの癖に気づいた。",
+                "爪を噛む癖に悩む。",
+                "その癖に。",
+                "変な癖に悩む。",
+                "たばこの癖に困っている。",
+                "寝る前の癖に注意する。",
+                "癖に気がつく。",
                 "学生くせに勉強しない。",
                 "下手くせに偉そうだ。",
                 "くせに、勉強しない。",
@@ -39859,8 +39940,41 @@ mod tests {
         );
         all_hit(
             "ながら",
-            &["歩きながら話した。", "音楽を聞きながら散歩する。"],
+            &[
+                "歩きながら話した。",
+                "音楽を聞きながら散歩する。",
+                "テレビを見ながらごはんを食べます。",
+                "テレビを見ながら、ご飯を食べた。",
+                "テレビを見ながらごはんを食べる。",
+                "歌いながら、歩いた。",
+                "歌いながら歩いた。",
+                "歌を歌いながら踊る。",
+                "笑いながら話した。",
+                "笑いながら話す。",
+                "寝ながらテレビを見る。",
+                "着ながら出かける。",
+                "本を使いながら勉強する。",
+                "言いながら笑った。",
+                "休みながら歩く。",
+                "いいえ、先月引っ越してきたばかりなので、まだ地図を見ながら乗っています。",
+            ],
         );
+        for g in crate::seed_data_extra::all_seed_grammar() {
+            if g.slug != "nagara" {
+                continue;
+            }
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                let text = format!(
+                    "{}{}{}",
+                    strip_ruby_text(s.jp_before),
+                    s.answer,
+                    strip_ruby_text(s.jp_after)
+                );
+                for v in variants(&text) {
+                    assert!(gate("ながら", &v).is_some(), "nagara seed should tag {v}");
+                }
+            }
+        }
         all_miss("〈nagara-mo〉", &["歩きながら話した。"]);
 
         all_hit(
