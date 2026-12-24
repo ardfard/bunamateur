@@ -232,8 +232,8 @@ UNITS: list[dict] = [
     ["koto-wa-nai", "〜ことはない", "There's no need to", "plain-nonpast", "keep:N2→N3"],
     ["wake-niwa-ikanai", "〜わけにはいかない", "Can't very well", "wake-da", "keep:N2→N3"],
     ["ni-chigainai", "〜に違いない", "Must be (strong guess)", "hazu-da", "keep:N2→N3"],
-    ["shika-nai", "〜しかない", "Have no choice but", "shika-negative", "new"],
-    ["koto-da", "〜ことだ (advice)", "The best thing is to", "plain-nonpast,hou-ga-ii,beki-da", "new"],
+    ["shika-nai", "〜しかない", "Have no choice but", "shika-negative", "keep"],
+    ["koto-da", "〜ことだ (advice)", "The best thing is to", "plain-nonpast,hou-ga-ii,beki-da", "keep"],
     ["mono-da", "〜ものだ", "That's how things are; used to; should", "plain-past", "new"],
   ], "contrasts": ["contrast-should: べきだ vs ほうがいい vs ことだ", "contrast-wake: わけだ / わけではない / わけがない / わけにはいかない"], "dojo": "", "reading": "An advice-column reply" },
   { "n": 24, "level": "N3", "title": "Quoting, naming and explaining", "goal": "Define, report and pass on requests.", "points": [
@@ -280,6 +280,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-topic-phrases": "keep",
     "contrast-change": "keep",
     "contrast-concession": "keep",
+    "contrast-should": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.
