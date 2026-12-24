@@ -1,0 +1,2148 @@
+//! Unit 23 grading, part 1: judgment and advice (〜べきだ / 〜ことはない / 〜しかない /
+//! 〜ことだ, plus the べきだ・ほうがいい・ことだ contrast).
+//!
+//! Strictly gated on `is_unit23_slug(grammar_slug)` so Units 1–22 stay untouched.
+//! All string surgery uses `strip_prefix` / `strip_suffix` / `char_indices` / `ends_with`
+//! (never byte indexes into multibyte UTF-8). Bare and 🌸/😀-prefixed answers share every
+//! path: `unit23_grade_input` strips the decorative prefix once before step 0.
+//!
+//! The structural and near-miss hooks share one classifier (`classify`), so a form is
+//! never both hard Incorrect and AlmostRight. Any input that ends in a watched ending
+//! (`endings()`) is decided here, so formation errors never fall through to the generic
+//! typo path.
+//!
+//! # Design decisions
+//! 1. **Host check.** Every input is split into `host + ending`. On short blanks (the
+//!    card supplies the verb) the typed host must be empty, match the shown host, or
+//!    equal a host the card's own answers put inside the blank (す / する on すべき
+//!    cards, である). On full-host cards the typed host must be the card host (kana
+//!    spelling allowed), or its past / ない / dictionary form where a decision below
+//!    names that variant. Any other host is hard **Incorrect**, including unrelated
+//!    hosts (お金しかない on a 歩くしかない card). Near-misses use the same host check.
+//! 2. **Formation** is hard **Incorrect**, never typo: ×行かないべき / ×行ったべき /
+//!    ×行きますべき / ×のべき / ×なべき / ×学生べき; ×歩いたしかない / ×歩きますしかない /
+//!    ×のしかない; ×したことだ / ×ますことだ / ×のことだ; bare ×べき; a polite or copula
+//!    ending before a `jp_after` that already starts with です / だ (×ほうがいいですですよ).
+//!    Host kind is read from the shown predicate. な-adjective stems are never past just
+//!    because they end in た (下手 / へた), and noun / な-adj + だ is not 〜んだ past.
+//! 3. **Same pattern, different ending** on the same host is AlmostRight naming the card
+//!    target, with the category of what differs: `register` (べきだ ↔ べきです,
+//!    しかない ↔ しかありません), `tense` (ことはない ↔ ことはなかった), `polarity`
+//!    (べきだ ↔ べきではない), or `synonym` for a spelling variant with the same features
+//!    (ではない ↔ じゃない ↔ でない, ことだ ↔ ことである, ほうがいい ↔ ほうがよい).
+//!    すべき ↔ するべき and a kana spelling of the card's host are **Correct**
+//!    (`try_unit23_exact_correct`).
+//! 4. **beki-da.** ほうがいい and ことだ on the same host are AlmostRight[`synonym`]
+//!    naming べきだ when they attach grammatically (dictionary host; past host for
+//!    たほうがいい on full cards) and keep the card's polarity. ほうがいい on a
+//!    べきではない card flips the meaning and is Incorrect.
+//! 5. **koto-wa-nai.** Past host + ことはない / ことがない (experience, "have never") on
+//!    the same verb is AlmostRight[`synonym`] naming ことはない. Dictionary + ことがない
+//!    ("never happens"), colloquial ことない, and 必要はない are AlmostRight naming the
+//!    target. なくてもいい is AlmostRight only when the typed form is the ない-stem of the
+//!    card's own verb (shown verb on short blanks, or the host inside a full blank);
+//!    after a shown dictionary verb, bare なくてもいい cannot attach and is Incorrect.
+//! 6. **shika-nai.** Dictionary + しかない / しかありません. ほかない / ほかはない /
+//!    よりほかない are AlmostRight naming しかない. しかいない (only a person) and any
+//!    non-verb host are Incorrect. On verb cards N+しか ("only") can only appear with an
+//!    unrelated host, so it is Incorrect under decision 1.
+//! 7. **koto-da.** Dictionary / ない host + ことだ / ことです / ことである. ということだ
+//!    (it means / I hear) is AlmostRight naming ことだ. ほうがいい and べきだ on the same
+//!    host are AlmostRight naming ことだ (polarity kept). Advice ことだ has no past or
+//!    negative, so ことだった / ことではない are Incorrect on these cards.
+//! 8. **contrast-should** runs through this grader. The card target's own family
+//!    (べきだ / ほうがいい / ことだ) picks the rules above, and the other two members are
+//!    AlmostRight naming the target when they fit the shown host. Members that do not
+//!    attach (×寝たべきだ, ×寝たことだ, ×守るたほうがいい) are Incorrect.
+//! 9. Cross-pattern mix-ups outside the lists above change the function and are hard
+//!    Incorrect (しかない on a べきだ card, ことだ on a ことはない card).
+//! 10. Bare and emoji answers grade identically (the prefix is stripped first).
+//! 11. Multibyte-safe: `char_indices` / `ends_with` / `strip_prefix` only.
+
+use std::sync::OnceLock;
+
+const UNIT23_PART1_SLUGS: &[&str] = &[
+    "beki-da",
+    "koto-wa-nai",
+    "shika-nai",
+    "koto-da",
+    "contrast-should",
+];
+
+fn is_unit23_slug(slug: &str) -> bool {
+    UNIT23_PART1_SLUGS.contains(&slug)
+}
+
+fn is_kana_char(c: char) -> bool {
+    ('\u{3040}'..='\u{309f}').contains(&c) || ('\u{30a0}'..='\u{30ff}').contains(&c)
+}
+
+fn is_cjk_char(c: char) -> bool {
+    ('\u{4e00}'..='\u{9fff}').contains(&c) || ('\u{3400}'..='\u{4dbf}').contains(&c)
+}
+
+fn strip_decorative_prefix(s: &str) -> &str {
+    for (i, c) in s.char_indices() {
+        if is_kana_char(c) || is_cjk_char(c) {
+            let pre = &s[..i];
+            if !pre.chars().any(|c| is_kana_char(c) || is_cjk_char(c)) {
+                return &s[i..];
+            }
+            return s;
+        }
+    }
+    s
+}
+
+fn last_char(s: &str) -> Option<char> {
+    s.chars().next_back()
+}
+
+/// Plain context matching `grade_answer`'s normalization (ruby stripped + kana fold).
+fn plain_jp_context(s: &str) -> String {
+    super::normalize_jp(&crate::nlp::strip_ruby_text(s))
+}
+
+/// Hint spelling: prefer the card's primary answer (kanji display), not normalized targets.
+fn wanted_display(primary: &str, targets: &[String]) -> String {
+    let stripped = crate::nlp::strip_ruby_text(primary);
+    let p = stripped.trim();
+    if p.is_empty() {
+        targets.first().cloned().unwrap_or_default()
+    } else {
+        p.to_string()
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Endings
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Fam {
+    Beki,
+    KotoWaNai,
+    /// Colloquial こと(は)ない without は.
+    KotoNai,
+    KotoGaNai,
+    Hitsuyou,
+    NakuteMoIi,
+    ShikaNai,
+    HokaNai,
+    KotoDa,
+    /// ことだった / ことではない: not advice.
+    KotoDaOther,
+    ToIuKotoDa,
+    HouGaIi,
+    /// Watched endings that never fit these cards (ことがある / しかいない).
+    Unrelated,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+struct Tail {
+    polite: bool,
+    past: bool,
+    neg: bool,
+    /// べき with nothing after it.
+    bare: bool,
+}
+
+const fn tl(polite: bool, past: bool, neg: bool) -> Tail {
+    Tail {
+        polite,
+        past,
+        neg,
+        bare: false,
+    }
+}
+
+struct Ending {
+    text: String,
+    fam: Fam,
+    tail: Tail,
+}
+
+const COPULA_TAILS: &[(&str, Tail)] = &[
+    ("だ", tl(false, false, false)),
+    ("です", tl(true, false, false)),
+    ("だった", tl(false, true, false)),
+    ("でした", tl(true, true, false)),
+    ("ではない", tl(false, false, true)),
+    ("じゃない", tl(false, false, true)),
+    ("でない", tl(false, false, true)),
+    ("ではありません", tl(true, false, true)),
+    ("じゃありません", tl(true, false, true)),
+    ("ではないです", tl(true, false, true)),
+    ("じゃないです", tl(true, false, true)),
+    ("ではなかった", tl(false, true, true)),
+    ("じゃなかった", tl(false, true, true)),
+    ("ではありませんでした", tl(true, true, true)),
+    ("じゃありませんでした", tl(true, true, true)),
+    ("ではなかったです", tl(true, true, true)),
+    ("じゃなかったです", tl(true, true, true)),
+];
+
+/// Tails of lexically negative patterns (ことはない / しかない): ない is not a polarity flip.
+const NAI_TAILS: &[(&str, Tail)] = &[
+    ("ない", tl(false, false, false)),
+    ("ないです", tl(true, false, false)),
+    ("ありません", tl(true, false, false)),
+    ("なかった", tl(false, true, false)),
+    ("なかったです", tl(true, true, false)),
+    ("ありませんでした", tl(true, true, false)),
+];
+
+const NAI_STEMS: &[(&str, Fam)] = &[
+    ("ことは", Fam::KotoWaNai),
+    ("ことが", Fam::KotoGaNai),
+    ("しか", Fam::ShikaNai),
+    ("ほか", Fam::HokaNai),
+    ("ほかは", Fam::HokaNai),
+    ("よりほか", Fam::HokaNai),
+    ("よりほかは", Fam::HokaNai),
+    ("必要は", Fam::Hitsuyou),
+    ("必要が", Fam::Hitsuyou),
+    ("ひつようは", Fam::Hitsuyou),
+    ("ひつようが", Fam::Hitsuyou),
+];
+
+const FIXED_ENDINGS: &[(&str, Fam, Tail)] = &[
+    ("ことない", Fam::KotoNai, tl(false, false, false)),
+    ("ことないです", Fam::KotoNai, tl(true, false, false)),
+    ("ことなかった", Fam::KotoNai, tl(false, true, false)),
+    ("ことだ", Fam::KotoDa, tl(false, false, false)),
+    ("ことです", Fam::KotoDa, tl(true, false, false)),
+    ("ことである", Fam::KotoDa, tl(false, false, false)),
+    ("ことだった", Fam::KotoDaOther, tl(false, true, false)),
+    ("ことでした", Fam::KotoDaOther, tl(true, true, false)),
+    ("ことではない", Fam::KotoDaOther, tl(false, false, true)),
+    ("ことじゃない", Fam::KotoDaOther, tl(false, false, true)),
+    (
+        "ことではありません",
+        Fam::KotoDaOther,
+        tl(true, false, true),
+    ),
+    (
+        "ことじゃありません",
+        Fam::KotoDaOther,
+        tl(true, false, true),
+    ),
+    ("ということだ", Fam::ToIuKotoDa, tl(false, false, false)),
+    ("ということです", Fam::ToIuKotoDa, tl(true, false, false)),
+    // normalize_jp folds 方 → ほう and 良か → よか.
+    ("ほうがいい", Fam::HouGaIi, tl(false, false, false)),
+    ("ほうがいいです", Fam::HouGaIi, tl(true, false, false)),
+    ("ほうがよい", Fam::HouGaIi, tl(false, false, false)),
+    ("ほうがよいです", Fam::HouGaIi, tl(true, false, false)),
+    ("ほうが良い", Fam::HouGaIi, tl(false, false, false)),
+    ("ほうが良いです", Fam::HouGaIi, tl(true, false, false)),
+    ("ほうがいいでしょう", Fam::HouGaIi, tl(true, false, false)),
+    ("ほうがいいだろう", Fam::HouGaIi, tl(false, false, false)),
+    ("ほうがよかった", Fam::HouGaIi, tl(false, true, false)),
+    ("ほうがよかったです", Fam::HouGaIi, tl(true, true, false)),
+    ("なくてもいい", Fam::NakuteMoIi, tl(false, false, false)),
+    ("なくてもいいです", Fam::NakuteMoIi, tl(true, false, false)),
+    ("なくてもよい", Fam::NakuteMoIi, tl(false, false, false)),
+    (
+        "なくてもかまわない",
+        Fam::NakuteMoIi,
+        tl(false, false, false),
+    ),
+    (
+        "なくてもかまいません",
+        Fam::NakuteMoIi,
+        tl(true, false, false),
+    ),
+    ("なくても大丈夫", Fam::NakuteMoIi, tl(false, false, false)),
+    (
+        "なくても大丈夫です",
+        Fam::NakuteMoIi,
+        tl(true, false, false),
+    ),
+    (
+        "なくてもだいじょうぶ",
+        Fam::NakuteMoIi,
+        tl(false, false, false),
+    ),
+    (
+        "なくてもだいじょうぶです",
+        Fam::NakuteMoIi,
+        tl(true, false, false),
+    ),
+    ("ことがある", Fam::Unrelated, tl(false, false, false)),
+    ("ことがあります", Fam::Unrelated, tl(true, false, false)),
+    ("ことがあった", Fam::Unrelated, tl(false, true, false)),
+    ("ことはある", Fam::Unrelated, tl(false, false, false)),
+    ("ことはあります", Fam::Unrelated, tl(true, false, false)),
+    ("しかいない", Fam::Unrelated, tl(false, false, false)),
+    ("しかいません", Fam::Unrelated, tl(true, false, false)),
+];
+
+fn endings() -> &'static [Ending] {
+    static ENDINGS: OnceLock<Vec<Ending>> = OnceLock::new();
+    ENDINGS.get_or_init(|| {
+        let mut v = Vec::new();
+        for &(t, tail) in COPULA_TAILS {
+            v.push(Ending {
+                text: format!("べき{t}"),
+                fam: Fam::Beki,
+                tail,
+            });
+        }
+        v.push(Ending {
+            text: "べき".into(),
+            fam: Fam::Beki,
+            tail: Tail {
+                bare: true,
+                ..Tail::default()
+            },
+        });
+        for &(stem, fam) in NAI_STEMS {
+            for &(t, tail) in NAI_TAILS {
+                v.push(Ending {
+                    text: format!("{stem}{t}"),
+                    fam,
+                    tail,
+                });
+            }
+        }
+        for &(text, fam, tail) in FIXED_ENDINGS {
+            v.push(Ending {
+                text: text.into(),
+                fam,
+                tail,
+            });
+        }
+        v
+    })
+}
+
+/// `(host, ending)` using the longest watched ending (ということだ beats ことだ).
+fn split_ending(s: &str) -> Option<(&str, &'static Ending)> {
+    endings()
+        .iter()
+        .filter_map(|e| s.strip_suffix(e.text.as_str()).map(|h| (h, e)))
+        .max_by_key(|(_, e)| e.text.len())
+}
+
+fn slug_fam(slug: &str, primary_fam: Option<Fam>) -> Option<Fam> {
+    match slug {
+        "beki-da" => Some(Fam::Beki),
+        "koto-wa-nai" => Some(Fam::KotoWaNai),
+        "shika-nai" => Some(Fam::ShikaNai),
+        "koto-da" => Some(Fam::KotoDa),
+        "contrast-should" => {
+            primary_fam.filter(|f| matches!(f, Fam::Beki | Fam::HouGaIi | Fam::KotoDa))
+        }
+        _ => None,
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Hosts
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Dict,
+    Past,
+    Neg,
+    Masu,
+    IAdj,
+    Nominal,
+    Other,
+}
+
+/// Kana な-adjective stems that end in た (下手 → へた) and are not past verbs.
+const KANA_NA_TA: &[&str] = &["へた"];
+
+/// な-adjective stems ending in い, so their + だ is the copula, not 〜いだ past.
+const NA_STEMS_I: &[&str] = &[
+    "きれい",
+    "嫌い",
+    "きらい",
+    "ゆうめい",
+    "ていねい",
+    "しつれい",
+];
+
+/// Fold 下手 → へた (and other grammar kanji) before host-shape checks so a
+/// な-adjective stem ending in た is never classified as a past verb.
+fn fold_host(s: &str) -> String {
+    super::normalize_jp(s)
+}
+
+/// Shape of the predicate a fill attaches to.
+fn pred_kind(s: &str) -> Kind {
+    let folded = fold_host(s);
+    let s = if folded.is_empty() {
+        s
+    } else {
+        folded.as_str()
+    };
+    let Some(last) = last_char(s) else {
+        return Kind::Other;
+    };
+    if KANA_NA_TA.iter().any(|st| s.ends_with(st)) {
+        return Kind::Nominal;
+    }
+    if is_cjk_char(last) {
+        return Kind::Nominal;
+    }
+    if s.ends_with("ない") {
+        return Kind::Neg;
+    }
+    if s.ends_with("ます") {
+        return Kind::Masu;
+    }
+    if last == 'た' {
+        return Kind::Past;
+    }
+    if let Some(stem) = s.strip_suffix('だ') {
+        let verb_past = stem.chars().any(is_cjk_char)
+            && matches!(last_char(stem), Some('ん' | 'い'))
+            && !NA_STEMS_I.iter().any(|st| stem.ends_with(st));
+        return if verb_past { Kind::Past } else { Kind::Nominal };
+    }
+    if "うくぐすつぬぶむる".contains(last) {
+        return Kind::Dict;
+    }
+    if last == 'い' {
+        return Kind::IAdj;
+    }
+    Kind::Other
+}
+
+fn is_particle_boundary(c: char) -> bool {
+    matches!(
+        c,
+        'は' | 'が' | 'を' | 'に' | 'で' | 'と' | 'へ' | 'も' | 'の' | 'や' | 'か' | '、' | '。'
+    )
+}
+
+fn kanji_run_start(chars: &[(usize, char)], mut i: usize) -> usize {
+    while i > 0 && is_cjk_char(chars[i - 1].1) {
+        i -= 1;
+    }
+    i
+}
+
+/// する-verb host: include a kanji noun immediately before する/した/し, otherwise
+/// just the する-form (無理をしない → しない).
+fn suru_host(s: &str, cut: usize) -> &str {
+    let pre: Vec<(usize, char)> = s[..cut].char_indices().collect();
+    if pre.is_empty() {
+        return &s[cut..];
+    }
+    let start = kanji_run_start(&pre, pre.len());
+    if start < pre.len() {
+        &s[pre[start].0..]
+    } else {
+        &s[cut..]
+    }
+}
+
+/// Trailing predicate of `s` (already ruby-stripped / optionally folded).
+fn trailing_predicate(s: &str) -> &str {
+    if s.is_empty() {
+        return s;
+    }
+    for st in KANA_NA_TA {
+        if s.ends_with(st) {
+            return &s[s.len() - st.len()..];
+        }
+    }
+    let chars: Vec<(usize, char)> = s.char_indices().collect();
+    let last_i = chars.len() - 1;
+    let last = chars[last_i].1;
+
+    if is_cjk_char(last) {
+        let start = kanji_run_start(&chars, chars.len());
+        return &s[chars[start].0..];
+    }
+
+    // ない-form: 歩かない / 心配しない / しない
+    if s.ends_with("ない") {
+        let nai_start = s.len() - "ない".len();
+        let before: Vec<(usize, char)> = s[..nai_start].char_indices().collect();
+        if before.is_empty() {
+            return s;
+        }
+        if s[..nai_start].ends_with("し") {
+            let shi = nai_start - "し".len();
+            return suru_host(s, shi);
+        }
+        // a-row + ない: consume the a-row kana, then kanji stem (歩か / 言わ).
+        let mut i = before.len();
+        if i > 0 && is_kana_char(before[i - 1].1) {
+            i -= 1;
+        }
+        let start = kanji_run_start(&before, i);
+        return if start < before.len() {
+            &s[before[start].0..]
+        } else {
+            s
+        };
+    }
+
+    // する-verb past / dict: 心配した / 心配する / した / する
+    if s.ends_with("する") || s.ends_with("した") {
+        let cut = if s.ends_with("する") {
+            s.len() - "する".len()
+        } else {
+            s.len() - "した".len()
+        };
+        return suru_host(s, cut);
+    }
+
+    // Past た / だ: 守った / 読んだ / 寝た / 来た
+    if last == 'た' || (last == 'だ' && pred_kind(s) == Kind::Past) {
+        let mut i = chars.len() - 1; // index of た/だ
+        // った / んだ / いた / いだ / した already handled; consume extra okurigana kana.
+        while i > 0 && is_kana_char(chars[i - 1].1) {
+            i -= 1;
+        }
+        let start = kanji_run_start(&chars, i);
+        return if start < chars.len() {
+            &s[chars[start].0..]
+        } else {
+            s
+        };
+    }
+
+    // Dictionary / ます / い-adj: consume trailing kana, then kanji stem.
+    if "うくぐすつぬぶむる".contains(last) || s.ends_with("ます") || last == 'い' {
+        let mut i = chars.len();
+        while i > 0 && is_kana_char(chars[i - 1].1) && !is_particle_boundary(chars[i - 1].1) {
+            i -= 1;
+        }
+        let start = kanji_run_start(&chars, i);
+        return if start < chars.len() {
+            &s[chars[start].0..]
+        } else {
+            s
+        };
+    }
+
+    s
+}
+
+/// Host shown on a short-blank card, from `jp_before`.
+fn shown_host(raw_before: &str) -> String {
+    let plain = crate::nlp::strip_ruby_text(raw_before);
+    let trimmed = plain.trim_end_matches(|c: char| c.is_whitespace() || "、。，,".contains(c));
+    let folded = fold_host(trimmed);
+    let src = if folded.is_empty() {
+        trimmed.to_string()
+    } else {
+        folded
+    };
+    trailing_predicate(&src).to_string()
+}
+
+/// Hiragana reading of a short host, so 歩く / あるく compare equal.
+fn jp_reading(s: &str) -> String {
+    if s.is_empty() {
+        return String::new();
+    }
+    if s.chars().count() > 64 {
+        return super::normalize_jp(s);
+    }
+    let wk = crate::nlp::WkSubjectLookup::default();
+    let analysis = crate::nlp::analyze_japanese_text(s, &wk);
+    let mut out = String::new();
+    for tok in analysis.tokens {
+        let piece = if tok.reading.is_empty() {
+            tok.surface.as_str()
+        } else {
+            tok.reading.as_str()
+        };
+        out.push_str(&super::normalize_jp(piece));
+    }
+    if out.is_empty() {
+        super::normalize_jp(s)
+    } else {
+        out
+    }
+}
+
+fn readings_equal(a: &str, b: &str) -> bool {
+    !a.is_empty() && !b.is_empty() && (a == b || jp_reading(a) == jp_reading(b))
+}
+
+/// すべき ↔ するべき host swap (beki only).
+fn swap_su(h: &str) -> Option<String> {
+    if let Some(stem) = h.strip_suffix("する") {
+        return Some(format!("{stem}す"));
+    }
+    h.strip_suffix('す').map(|stem| format!("{stem}する"))
+}
+
+fn host_equiv(fam: Fam, card_host: &str, user_host: &str) -> bool {
+    if card_host == user_host {
+        return true;
+    }
+    if fam == Fam::Beki && swap_su(user_host).is_some_and(|sw| sw == card_host) {
+        return true;
+    }
+    readings_equal(card_host, user_host)
+}
+
+fn past_forms(d: &str) -> Vec<String> {
+    if let Some(stem) = d.strip_suffix("する") {
+        return vec![format!("{stem}した")];
+    }
+    if let Some(stem) = d.strip_suffix("来る") {
+        return vec![format!("{stem}きた"), format!("{stem}来た")];
+    }
+    if d == "くる" || d.ends_with("てくる") {
+        let stem = d.strip_suffix("くる").unwrap_or("");
+        return vec![format!("{stem}きた")];
+    }
+    if let Some(stem) = d.strip_suffix("行く") {
+        return vec![format!("{stem}行った")];
+    }
+    if d == "いく" || d.ends_with("ていく") {
+        let stem = d.strip_suffix("いく").unwrap_or("");
+        return vec![format!("{stem}いった")];
+    }
+    let Some(last) = last_char(d) else {
+        return Vec::new();
+    };
+    let stem = d.strip_suffix(last).unwrap_or("");
+    match last {
+        'う' | 'つ' => vec![format!("{stem}った")],
+        'る' => vec![format!("{stem}た"), format!("{stem}った")],
+        'ぬ' | 'ぶ' | 'む' => vec![format!("{stem}んだ")],
+        'く' => vec![format!("{stem}いた")],
+        'ぐ' => vec![format!("{stem}いだ")],
+        'す' => vec![format!("{stem}した")],
+        _ => Vec::new(),
+    }
+}
+
+fn nai_forms(d: &str) -> Vec<String> {
+    if let Some(stem) = d.strip_suffix("する") {
+        return vec![format!("{stem}しない")];
+    }
+    if let Some(stem) = d.strip_suffix("来る") {
+        return vec![format!("{stem}こない"), format!("{stem}来ない")];
+    }
+    if d == "くる" || d.ends_with("てくる") {
+        let stem = d.strip_suffix("くる").unwrap_or("");
+        return vec![format!("{stem}こない")];
+    }
+    if let Some(stem) = d.strip_suffix("ある") {
+        return vec![format!("{stem}ない")];
+    }
+    let Some(last) = last_char(d) else {
+        return Vec::new();
+    };
+    let stem = d.strip_suffix(last).unwrap_or("");
+    let a_row = match last {
+        'う' => "わ",
+        'く' => "か",
+        'ぐ' => "が",
+        'す' => "さ",
+        'つ' => "た",
+        'ぬ' => "な",
+        'ぶ' => "ば",
+        'む' => "ま",
+        'る' => return vec![format!("{stem}ない"), format!("{stem}らない")],
+        _ => return Vec::new(),
+    };
+    vec![format!("{stem}{a_row}ない")]
+}
+
+fn any_form_matches(forms: &[String], user: &str) -> bool {
+    forms.iter().any(|f| f == user || readings_equal(f, user))
+}
+
+struct Entry<'a> {
+    host: &'a str,
+    ending: &'static Ending,
+}
+
+/// One cloze card: its pattern, every listed answer split into host + ending, and context.
+struct Card<'a> {
+    fam: Fam,
+    entries: Vec<Entry<'a>>,
+    /// Every answer leaves the host outside the blank.
+    short: bool,
+    shown: Kind,
+    /// Predicate sitting immediately before a short blank (守る / 心配する / へた).
+    shown_host: String,
+    neg: bool,
+}
+
+impl Card<'_> {
+    /// Dictionary hosts inside the blank (相談する, 心配する), skipping the す of すべき.
+    fn dict_hosts(&self) -> Vec<&str> {
+        let mut v: Vec<&str> = self
+            .entries
+            .iter()
+            .map(|e| e.host)
+            .filter(|h| {
+                !h.is_empty()
+                    && pred_kind(h) == Kind::Dict
+                    && !(h.ends_with('す')
+                        && self
+                            .entries
+                            .iter()
+                            .any(|e| e.host.strip_suffix('る') == Some(*h)))
+            })
+            .collect();
+        if self.short && pred_kind(&self.shown_host) == Kind::Dict {
+            v.push(self.shown_host.as_str());
+        }
+        v
+    }
+
+    fn listed_hosts(&self) -> Vec<&str> {
+        let mut v: Vec<&str> = self.entries.iter().map(|e| e.host).collect();
+        if self.short && !self.shown_host.is_empty() {
+            v.push(self.shown_host.as_str());
+        }
+        v
+    }
+
+    fn kind_of(&self, user_host: &str) -> Kind {
+        if user_host.is_empty() {
+            self.shown
+        } else {
+            pred_kind(user_host)
+        }
+    }
+}
+
+enum HostRel {
+    Same(Kind),
+    Variant(Kind),
+    Mismatch,
+}
+
+fn hosts_same_verb(card_host: &str, user_host: &str) -> bool {
+    if card_host.is_empty() || user_host.is_empty() {
+        return false;
+    }
+    if card_host == user_host || readings_equal(card_host, user_host) {
+        return true;
+    }
+    if any_form_matches(&past_forms(card_host), user_host)
+        || any_form_matches(&nai_forms(card_host), user_host)
+    {
+        return true;
+    }
+    if any_form_matches(&past_forms(user_host), card_host)
+        || any_form_matches(&nai_forms(user_host), card_host)
+    {
+        return true;
+    }
+    false
+}
+
+fn host_rel(card: &Card<'_>, user_host: &str) -> HostRel {
+    if card
+        .entries
+        .iter()
+        .any(|e| host_equiv(card.fam, e.host, user_host))
+    {
+        return HostRel::Same(card.kind_of(user_host));
+    }
+    // Short blank: empty typed host uses the shown predicate. A typed host must
+    // still be that same shown host (Ardin PR #54); unrelated hosts are Incorrect.
+    if card.short && user_host.is_empty() {
+        return HostRel::Same(card.shown);
+    }
+    if card.short
+        && !user_host.is_empty()
+        && (host_equiv(card.fam, &card.shown_host, user_host)
+            || readings_equal(&card.shown_host, user_host))
+    {
+        return HostRel::Same(card.kind_of(user_host));
+    }
+    if user_host.is_empty() {
+        return HostRel::Mismatch;
+    }
+    for h in card.dict_hosts() {
+        if any_form_matches(&past_forms(h), user_host) {
+            return HostRel::Variant(Kind::Past);
+        }
+        if any_form_matches(&nai_forms(h), user_host) {
+            return HostRel::Variant(Kind::Neg);
+        }
+    }
+    // Contrast ほうがいい cards list a past / ない host (寝た / 歩かない). The
+    // dictionary form of that same verb is a variant, so べきだ / ことだ near-misses
+    // can still match the shown verb.
+    for h in card.listed_hosts() {
+        if h.is_empty() {
+            continue;
+        }
+        if pred_kind(h) == Kind::Past && any_form_matches(&past_forms(user_host), h) {
+            return HostRel::Variant(pred_kind(user_host));
+        }
+        if pred_kind(h) == Kind::Neg && any_form_matches(&nai_forms(user_host), h) {
+            return HostRel::Variant(pred_kind(user_host));
+        }
+        if hosts_same_verb(h, user_host) && pred_kind(h) != pred_kind(user_host) {
+            return HostRel::Variant(pred_kind(user_host));
+        }
+    }
+    HostRel::Mismatch
+}
+
+/// なくてもいい built on the ない-stem of the card's own verb.
+fn nakute_fits(card: &Card<'_>, user_host: &str) -> bool {
+    if user_host.is_empty() {
+        return false;
+    }
+    let nai = format!("{user_host}ない");
+    card.dict_hosts()
+        .iter()
+        .any(|h| any_form_matches(&nai_forms(h), &nai))
+}
+
+fn build_card<'a>(targets: &'a [String], grammar_slug: &str, raw_before: &str) -> Option<Card<'a>> {
+    let primary_fam = targets
+        .first()
+        .and_then(|t| split_ending(t))
+        .map(|(_, e)| e.fam);
+    let fam = slug_fam(grammar_slug, primary_fam)?;
+    let entries: Vec<Entry<'_>> = targets
+        .iter()
+        .filter_map(|t| split_ending(t))
+        .filter(|(_, e)| e.fam == fam && !e.tail.bare)
+        .map(|(host, ending)| Entry { host, ending })
+        .collect();
+    let first = entries.first()?;
+    let short = entries.iter().all(|e| e.host.is_empty());
+    let shown_host = shown_host(raw_before);
+    let shown = pred_kind(&shown_host);
+    let host_kind = if first.host.is_empty() {
+        shown
+    } else {
+        pred_kind(first.host)
+    };
+    let neg = first.ending.tail.neg || host_kind == Kind::Neg;
+    Some(Card {
+        fam,
+        entries,
+        short,
+        shown,
+        shown_host,
+        neg,
+    })
+}
+
+// ---------------------------------------------------------------------------
+// Classifier
+// ---------------------------------------------------------------------------
+
+enum Verdict {
+    Pass,
+    Incorrect,
+    Near(String, &'static str),
+}
+
+fn allowed(fam: Fam, kind: Kind) -> bool {
+    match fam {
+        Fam::Beki
+        | Fam::KotoWaNai
+        | Fam::KotoNai
+        | Fam::Hitsuyou
+        | Fam::ShikaNai
+        | Fam::HokaNai => kind == Kind::Dict,
+        Fam::KotoGaNai => matches!(kind, Kind::Dict | Kind::Past),
+        Fam::KotoDa => matches!(kind, Kind::Dict | Kind::Neg),
+        Fam::ToIuKotoDa => matches!(kind, Kind::Dict | Kind::Past | Kind::Neg | Kind::IAdj),
+        Fam::HouGaIi => matches!(kind, Kind::Dict | Kind::Past | Kind::Neg),
+        Fam::NakuteMoIi | Fam::KotoDaOther | Fam::Unrelated => false,
+    }
+}
+
+/// `jp_after` already supplies the copula (ですよ), so a copula / polite tail doubles it.
+fn doubles_after_copula(ending: &str, after: &str) -> bool {
+    let after_copula = after.starts_with("です")
+        || after.starts_with("でし")
+        || (after.starts_with('だ') && !after.starts_with("だけ"));
+    after_copula
+        && [
+            "です",
+            "でした",
+            "だ",
+            "だった",
+            "ません",
+            "ませんでした",
+            "でしょう",
+            "だろう",
+            "である",
+        ]
+        .iter()
+        .any(|t| ending.ends_with(t))
+}
+
+fn tail_category(card: &Card<'_>, user_host: &str, ending: &Ending) -> Option<&'static str> {
+    let same: Vec<&Entry<'_>> = card
+        .entries
+        .iter()
+        .filter(|e| host_equiv(card.fam, e.host, user_host))
+        .collect();
+    if same.iter().any(|e| e.ending.text == ending.text) {
+        return None;
+    }
+    let u = ending.tail;
+    let diff = |e: &&Entry<'_>| {
+        let t = e.ending.tail;
+        (t.neg != u.neg, t.past != u.past, t.polite != u.polite)
+    };
+    let cat = if same.iter().any(|e| diff(e) == (false, false, false)) {
+        "synonym"
+    } else if same.iter().any(|e| diff(e) == (false, false, true)) {
+        "register"
+    } else if same.iter().any(|e| !diff(e).0) {
+        "tense"
+    } else {
+        "polarity"
+    };
+    Some(cat)
+}
+
+fn tail_message(cat: &str, wanted: &str) -> String {
+    match cat {
+        "register" => {
+            format!("Almost! Right pattern, different politeness; this card wants → {wanted}")
+        }
+        "tense" => format!("Almost! Right pattern, check the tense; this card wants → {wanted}"),
+        "polarity" => format!("Almost! Right pattern, check polarity; this card wants → {wanted}"),
+        _ => format!("Almost! Same pattern, another spelling; this card lists → {wanted}"),
+    }
+}
+
+fn cross_message(card: Fam, user: Fam, kind: Kind, wanted: &str) -> Option<String> {
+    let msg = match (card, user) {
+        (Fam::Beki, Fam::HouGaIi) => format!(
+            "Almost! ほうがいい is friendly advice; this card wants a duty or principle (ought to) → {wanted}"
+        ),
+        (Fam::Beki, Fam::KotoDa) => format!(
+            "Almost! ことだ gives advice (the best thing is to); this card wants a duty (ought to) → {wanted}"
+        ),
+        (Fam::KotoDa, Fam::HouGaIi) => format!(
+            "Almost! ほうがいい is a friendly suggestion; this card wants advice (the best thing to do) → {wanted}"
+        ),
+        (Fam::KotoDa, Fam::Beki) => format!(
+            "Almost! べきだ states a duty; this card wants advice (the best thing to do) → {wanted}"
+        ),
+        (Fam::KotoDa, Fam::ToIuKotoDa) => format!(
+            "Almost! ということだ explains or reports (it means / I hear); this card wants advice → {wanted}"
+        ),
+        (Fam::HouGaIi, Fam::Beki) => format!(
+            "Almost! べきだ states a duty; this card wants a friendly suggestion → {wanted}"
+        ),
+        (Fam::HouGaIi, Fam::KotoDa) => format!(
+            "Almost! ことだ gives firm advice; this card wants a friendly suggestion → {wanted}"
+        ),
+        (Fam::KotoWaNai, Fam::KotoNai) => {
+            format!("Almost! Casual speech drops は; this card wants → {wanted}")
+        }
+        (Fam::KotoWaNai, Fam::KotoGaNai) if kind == Kind::Past => format!(
+            "Almost! Past + ことがない is experience (have never done); for there's no need to, use the dictionary form → {wanted}"
+        ),
+        (Fam::KotoWaNai, Fam::KotoGaNai) => format!(
+            "Almost! ことがない after the dictionary form means it never happens; for there's no need to, use → {wanted}"
+        ),
+        (Fam::KotoWaNai, Fam::Hitsuyou) => format!(
+            "Almost! 必要はない is a neutral no need; this card wants the reassuring → {wanted}"
+        ),
+        (Fam::ShikaNai, Fam::HokaNai) => {
+            format!("Almost! ほかない is the formal no choice but; this card wants → {wanted}")
+        }
+        _ => return None,
+    };
+    Some(msg)
+}
+
+/// Cross-pattern pairs whose meaning depends on polarity (duty / advice / suggestion).
+fn polarity_sensitive(fam: Fam) -> bool {
+    matches!(
+        fam,
+        Fam::Beki | Fam::KotoDa | Fam::HouGaIi | Fam::ToIuKotoDa
+    )
+}
+
+fn classify(
+    s: &str,
+    primary: &str,
+    targets: &[String],
+    grammar_slug: &str,
+    raw_before: &str,
+    jp_after: &str,
+) -> Verdict {
+    let Some(card) = build_card(targets, grammar_slug, raw_before) else {
+        return Verdict::Pass;
+    };
+    let Some((user_host, ending)) = split_ending(s) else {
+        return Verdict::Pass;
+    };
+    let wanted = wanted_display(primary, targets);
+
+    if doubles_after_copula(&ending.text, &plain_jp_context(jp_after)) {
+        return Verdict::Incorrect;
+    }
+    if ending.fam == Fam::NakuteMoIi {
+        if card.fam == Fam::KotoWaNai && nakute_fits(&card, user_host) {
+            return Verdict::Near(
+                format!(
+                    "Almost! なくてもいい gives permission not to; this card wants the reassuring there's no need to → {wanted}"
+                ),
+                "synonym",
+            );
+        }
+        return Verdict::Incorrect;
+    }
+    if ending.fam == Fam::Unrelated || ending.tail.bare {
+        return Verdict::Incorrect;
+    }
+
+    let (kind, variant) = match host_rel(&card, user_host) {
+        HostRel::Same(k) => (k, false),
+        HostRel::Variant(k) => (k, true),
+        HostRel::Mismatch => return Verdict::Incorrect,
+    };
+    let user_neg = kind == Kind::Neg || ending.tail.neg;
+
+    if ending.fam == card.fam {
+        if !variant {
+            // The card's own answers use this host with this pattern, so the host fits.
+            return match tail_category(&card, user_host, ending) {
+                None => Verdict::Pass,
+                Some(cat) => Verdict::Near(tail_message(cat, &wanted), cat),
+            };
+        }
+        return match (card.fam, kind) {
+            (Fam::KotoWaNai, Kind::Past) => Verdict::Near(
+                format!(
+                    "Almost! Past + ことはない reads as experience (have never done); for there's no need to, use the dictionary form → {wanted}"
+                ),
+                "synonym",
+            ),
+            (Fam::HouGaIi | Fam::KotoDa, _) if allowed(card.fam, kind) && user_neg != card.neg => {
+                Verdict::Near(tail_message("polarity", &wanted), "polarity")
+            }
+            (Fam::HouGaIi, Kind::Past | Kind::Dict) => Verdict::Near(
+                format!(
+                    "Almost! For advice, the past form + ほうがいい is standard, but this card shows → {wanted}"
+                ),
+                "synonym",
+            ),
+            _ => Verdict::Incorrect,
+        };
+    }
+
+    if !allowed(ending.fam, kind) {
+        return Verdict::Incorrect;
+    }
+    if polarity_sensitive(card.fam) && polarity_sensitive(ending.fam) && user_neg != card.neg {
+        return Verdict::Incorrect;
+    }
+    match cross_message(card.fam, ending.fam, kind, &wanted) {
+        Some(msg) => Verdict::Near(msg, "synonym"),
+        None => Verdict::Incorrect,
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Public hooks called from `src/srs.rs`
+// ---------------------------------------------------------------------------
+
+/// Correct-equivalent forms the exact target match misses: a decorative prefix,
+/// すべき ↔ するべき, and a kana spelling of the card's host with the listed ending.
+pub(super) fn try_unit23_exact_correct(
+    norm_in: &str,
+    targets: &[String],
+    grammar_slug: &str,
+) -> Option<String> {
+    if !is_unit23_slug(grammar_slug) {
+        return None;
+    }
+    let s = strip_decorative_prefix(norm_in);
+    if s.is_empty() {
+        return None;
+    }
+    if let Some(t) = targets.iter().find(|t| t.as_str() == s) {
+        return Some(t.clone());
+    }
+    let (user_host, ending) = split_ending(s)?;
+    if ending.tail.bare || matches!(ending.fam, Fam::Unrelated | Fam::NakuteMoIi) {
+        return None;
+    }
+    targets
+        .iter()
+        .find(|t| {
+            split_ending(t).is_some_and(|(h, e)| {
+                e.text == ending.text && (h != user_host) && host_equiv(e.fam, h, user_host)
+            })
+        })
+        .cloned()
+}
+
+/// Unit 23 hard `Incorrect` formation / mix-up errors (before near-miss and confusable).
+#[allow(clippy::too_many_arguments)]
+pub(super) fn is_unit23_structural_error(
+    norm_in: &str,
+    targets: &[String],
+    _hint: &str,
+    grammar_slug: &str,
+    jp_after: &str,
+    jp_before: &str,
+    primary: &str,
+) -> bool {
+    if !is_unit23_slug(grammar_slug) {
+        return false;
+    }
+    let s = strip_decorative_prefix(norm_in);
+    if s.is_empty() || targets.iter().any(|t| t == s) {
+        return false;
+    }
+    matches!(
+        classify(s, primary, targets, grammar_slug, jp_before, jp_after),
+        Verdict::Incorrect
+    )
+}
+
+/// Unit 23 grammatical near-misses (`AlmostRight` with identical bare / emoji parity).
+#[allow(clippy::too_many_arguments)]
+pub(super) fn try_unit23_near_miss(
+    norm_in: &str,
+    targets: &[String],
+    _hint: &str,
+    grammar_slug: &str,
+    jp_after: &str,
+    jp_before: &str,
+    primary: &str,
+) -> Option<(String, &'static str)> {
+    if !is_unit23_slug(grammar_slug) {
+        return None;
+    }
+    let s = strip_decorative_prefix(norm_in);
+    if s.is_empty() || targets.iter().any(|t| t == s) {
+        return None;
+    }
+    match classify(s, primary, targets, grammar_slug, jp_before, jp_after) {
+        Verdict::Near(msg, cat) => Some((msg, cat)),
+        Verdict::Incorrect | Verdict::Pass => None,
+    }
+}
+
+/// For Unit 23 only: strip 🌸/😀 once so bare and emoji-prefixed inputs share every
+/// subsequent grading path. Other units unchanged.
+pub(super) fn unit23_grade_input(norm_in: String, grammar_slug: &str) -> String {
+    if !is_unit23_slug(grammar_slug) {
+        return norm_in;
+    }
+    let stripped = strip_decorative_prefix(&norm_in);
+    if stripped.is_empty() {
+        norm_in
+    } else {
+        stripped.to_string()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{GradeOutcome, grade_answer};
+    use super::*;
+
+    const PREFIXES: [&str; 3] = ["", "🌸", "😀"];
+
+    fn alts(xs: &[&str]) -> Vec<String> {
+        xs.iter().map(|s| (*s).to_string()).collect()
+    }
+
+    /// slug, primary, alts, jp_after, jp_before, typed form
+    type CardCase = (
+        &'static str,
+        &'static str,
+        &'static [&'static str],
+        &'static str,
+        &'static str,
+        &'static str,
+    );
+
+    fn grade(
+        input: &str,
+        primary: &str,
+        alt: &[&str],
+        slug: &str,
+        after: &str,
+        before: &str,
+    ) -> GradeOutcome {
+        grade_answer(input, primary, &alts(alt), "", slug, after, before)
+    }
+
+    fn assert_correct(o: GradeOutcome, ctx: &str) {
+        assert!(
+            matches!(o, GradeOutcome::Correct { .. }),
+            "{ctx}: expected Correct, got {o:?}"
+        );
+    }
+
+    fn assert_incorrect_not_typo(o: GradeOutcome, ctx: &str) {
+        match o {
+            GradeOutcome::Incorrect => {}
+            GradeOutcome::AlmostRight { category, hint } => {
+                panic!(
+                    "{ctx}: expected Incorrect (never typo), got AlmostRight[{category}]: {hint}"
+                )
+            }
+            other => panic!("{ctx}: expected Incorrect, got {other:?}"),
+        }
+    }
+
+    fn assert_almost_naming(o: GradeOutcome, cat: &str, wanted: &str, ctx: &str) {
+        match o {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, cat, "{ctx}: {hint}");
+                assert!(
+                    hint.contains(wanted),
+                    "{ctx}: hint must name {wanted}: {hint}"
+                );
+            }
+            other => panic!("{ctx}: expected AlmostRight[{cat}], got {other:?}"),
+        }
+    }
+
+    fn each_prefix(form: &str, mut f: impl FnMut(&str)) {
+        for p in PREFIXES {
+            f(&format!("{p}{form}"));
+        }
+    }
+
+    #[test]
+    fn unit23_slug_gate_blocks_other_units() {
+        for slug in UNIT23_PART1_SLUGS {
+            assert!(is_unit23_slug(slug));
+        }
+        for slug in ["hou-ga-ii", "ta-koto-ga-aru", "shika-negative", "kuse-ni"] {
+            assert!(!is_unit23_slug(slug));
+            assert_eq!(unit23_grade_input("🌸べきです".into(), slug), "🌸べきです");
+            assert!(try_unit23_exact_correct("べきだ", &["べきです".into()], slug).is_none());
+        }
+        assert_eq!(
+            unit23_grade_input("🌸べきです".into(), "beki-da"),
+            "べきです"
+        );
+        assert_eq!(
+            unit23_grade_input("😀ことはない".into(), "koto-wa-nai"),
+            "ことはない"
+        );
+    }
+
+    #[test]
+    fn unit23_heta_na_adj_is_not_past() {
+        assert_eq!(pred_kind("下手"), Kind::Nominal);
+        assert_eq!(pred_kind("へた"), Kind::Nominal);
+        assert_eq!(pred_kind("下手だ"), Kind::Nominal);
+        assert_eq!(pred_kind("へただ"), Kind::Nominal);
+        assert_ne!(pred_kind("へた"), Kind::Past);
+        assert_eq!(shown_host("このやり方は下手"), "へた");
+        assert_eq!(shown_host("[下手|へた]"), "へた");
+        // Past verbs still past.
+        assert_eq!(pred_kind("行った"), Kind::Past);
+        assert_eq!(pred_kind("寝た"), Kind::Past);
+    }
+
+    #[test]
+    fn unit23_shown_host_extracts_seed_predicates() {
+        assert_eq!(
+            shown_host("[約束|やくそく]は[必|かなら]ず[守|まも]る"),
+            "守る"
+        );
+        assert_eq!(shown_host("そんなに[心配|しんぱい]する"), "心配する");
+        assert_eq!(shown_host("まず[事実|じじつ]を[調|しら]べる"), "調べる");
+        assert_eq!(
+            shown_host("わざわざ[駅|えき]まで[迎|むか]えに[来|く]る"),
+            "来る"
+        );
+        assert_eq!(shown_host("[無理|むり]をしない"), "しない");
+        assert_eq!(shown_host("もっと[早|はや]く[相談|そうだん]"), "相談");
+    }
+
+    #[test]
+    fn unit23_existing_beki_da_seed_answers_correct_bare_and_emoji() {
+        let g = crate::seed_data_extra::all_seed_grammar()
+            .into_iter()
+            .find(|g| g.slug == "beki-da")
+            .expect("beki-da seeds");
+        for s in crate::seed_data_extra::sentences_for_grammar(g) {
+            for form in std::iter::once(&s.answer).chain(s.alt_answers.iter()) {
+                each_prefix(form, |input| {
+                    assert_correct(
+                        grade(
+                            input,
+                            s.answer,
+                            s.alt_answers,
+                            "beki-da",
+                            s.jp_after,
+                            s.jp_before,
+                        ),
+                        &format!("beki-da {input} on {}", s.jp_before),
+                    );
+                });
+            }
+        }
+    }
+
+    #[test]
+    fn unit23_existing_koto_wa_nai_seed_answers_correct_bare_and_emoji() {
+        let g = crate::seed_data_extra::all_seed_grammar()
+            .into_iter()
+            .find(|g| g.slug == "koto-wa-nai")
+            .expect("koto-wa-nai seeds");
+        for s in crate::seed_data_extra::sentences_for_grammar(g) {
+            for form in std::iter::once(&s.answer).chain(s.alt_answers.iter()) {
+                each_prefix(form, |input| {
+                    assert_correct(
+                        grade(
+                            input,
+                            s.answer,
+                            s.alt_answers,
+                            "koto-wa-nai",
+                            s.jp_after,
+                            s.jp_before,
+                        ),
+                        &format!("koto-wa-nai {input} on {}", s.jp_before),
+                    );
+                });
+            }
+        }
+    }
+
+    #[test]
+    fn unit23_planned_and_actual_new_seed_answers_correct() {
+        // Planned SEED_CARD_SPEC plus the seeds worker's actual answers.
+        let cards: &[(&str, &str, &[&str], &str, &str)] = &[
+            // shika-nai spec
+            (
+                "しかない",
+                "しかありません",
+                &["しかありません"],
+                "。",
+                "電車がないので、歩く",
+            ),
+            (
+                "しかない",
+                "しかない",
+                &[],
+                "。",
+                "締切が近いから、今夜やる",
+            ),
+            ("しかありません", "しかありません", &[], "。", "ここにいる"),
+            ("しかない", "しかない", &[], "。", "諦める"),
+            (
+                "しかない",
+                "しかない",
+                &[],
+                "。",
+                "バスが来ないので、タクシーを呼ぶ",
+            ),
+            ("しかない", "しかない", &[], "よ。", "待つ"),
+            // shika-nai actual
+            (
+                "しかない",
+                "しかない",
+                &["しかありません"],
+                "。",
+                "[終電|しゅうでん]がないから、[歩|ある]いて[帰|かえ]る",
+            ),
+            (
+                "しかありません",
+                "しかありません",
+                &["しかない"],
+                "。",
+                "バスが[来|こ]ないので、タクシーで[行|い]く",
+            ),
+            (
+                "やるしかない",
+                "やるしかない",
+                &["やるしかありません"],
+                "。",
+                "[誰|だれ]も[手伝|てつだ]ってくれないなら、[自分|じぶん]で",
+            ),
+            (
+                "しかなかった",
+                "しかなかった",
+                &["しかありませんでした"],
+                "。",
+                "[事故|じこ]で[電車|でんしゃ]が[止|と]まったので、[待|ま]つ",
+            ),
+            (
+                "勉強するしかない",
+                "勉強するしかない",
+                &[
+                    "べんきょうするしかない",
+                    "勉強するしかありません",
+                    "べんきょうするしかありません",
+                ],
+                "。",
+                "[試験|しけん]まであと[三日|みっか]だ。[今|いま]から",
+            ),
+            (
+                "聞くしかありません",
+                "聞くしかありません",
+                &["きくしかありません", "聞くしかない", "きくしかない"],
+                "。",
+                "[道|みち]が[分|わ]からないから、[人|ひと]に",
+            ),
+            // koto-da spec
+            (
+                "ことです",
+                "ことです",
+                &["ことだ"],
+                "。",
+                "上手になりたければ、毎日練習する",
+            ),
+            ("ことだ", "ことだ", &[], "。", "風邪の時は、よく寝る"),
+            ("ことだ", "ことだ", &["ことです"], "。", "無理をしない"),
+            (
+                "ことです",
+                "ことです",
+                &[],
+                "。",
+                "健康のためには、野菜を食べる",
+            ),
+            ("ことだ", "ことだ", &[], "。", "迷ったら、先生に聞く"),
+            ("ことだ", "ことだ", &[], "よ。", "早く寝る"),
+            // koto-da actual
+            (
+                "ことです",
+                "ことです",
+                &["ことだ"],
+                "。",
+                "[風邪|かぜ]を[早|はや]く[治|なお]したいなら、ゆっくり[休|やす]む",
+            ),
+            (
+                "ことだ",
+                "ことだ",
+                &["ことです"],
+                "。",
+                "[合格|ごうかく]したければ、[毎日|まいにち][少|すこ]しずつ[勉強|べんきょう]する",
+            ),
+            (
+                "ことです",
+                "ことです",
+                &["ことだ"],
+                "。",
+                "[上手|じょうず]になりたいなら、[失敗|しっぱい]を[怖|こわ]がらない",
+            ),
+            (
+                "聞くことです",
+                "聞くことです",
+                &["きくことです", "聞くことだ", "きくことだ"],
+                "。",
+                "[人|ひと]に[好|す]かれたいなら、まず[相手|あいて]の[話|はなし]をよく",
+            ),
+            (
+                "しないことです",
+                "しないことです",
+                &["しないことだ"],
+                "。",
+                "[疲|つか]れているときは、[無理|むり]を",
+            ),
+            (
+                "ことだ",
+                "ことだ",
+                &["ことです"],
+                "よ。",
+                "[友達|ともだち]と[仲直|なかなお]りしたいなら、[自分|じぶん]から[先|さき]に[謝|あやま]る",
+            ),
+            // contrast-should spec + actual
+            ("べきです", "べきです", &["べきだ"], "。", "約束は守る"),
+            ("ほうがいい", "ほうがいい", &[], "。", "疲れたら、早く寝た"),
+            (
+                "ことだ",
+                "ことだ",
+                &[],
+                "。",
+                "上手になりたければ、毎日練習する",
+            ),
+            (
+                "べきではない",
+                "べきではない",
+                &[],
+                "。",
+                "そんなことを言う",
+            ),
+            ("ほうがいい", "ほうがいい", &[], "ですよ。", "薬を飲んだ"),
+            ("ことだ", "ことだ", &[], "。", "風邪の時は、よく寝る"),
+            (
+                "べきです",
+                "べきです",
+                &["べきだ"],
+                "。",
+                "[電車|でんしゃ]の[中|なか]ではお[年寄|としよ]りに[席|せき]を[譲|ゆず]る",
+            ),
+            (
+                "寝たほうがいい",
+                "寝たほうがいい",
+                &[
+                    "ねたほうがいい",
+                    "寝た方がいい",
+                    "ねた方がいい",
+                    "寝たほうがいいです",
+                    "ねたほうがいいです",
+                    "寝た方がいいです",
+                    "ねた方がいいです",
+                ],
+                "よ。",
+                "[熱|ねつ]があるなら、[今日|きょう]は[早|はや]く",
+            ),
+            (
+                "ことです",
+                "ことです",
+                &["ことだ"],
+                "。",
+                "[日本語|にほんご]が[上手|じょうず]になりたいなら、[毎日|まいにち][話|はな]す",
+            ),
+            (
+                "読むべきではありません",
+                "読むべきではありません",
+                &[
+                    "よむべきではありません",
+                    "読むべきではない",
+                    "よむべきではない",
+                    "読むべきじゃない",
+                    "よむべきじゃない",
+                    "読むべきじゃありません",
+                    "よむべきじゃありません",
+                ],
+                "。",
+                "[他人|たにん]の[手紙|てがみ]を[勝手|かって]に",
+            ),
+            (
+                "ことです",
+                "ことです",
+                &["ことだ"],
+                "。",
+                "[太|ふと]りたくなければ、[夜|よる][遅|おそ]く[食|た]べない",
+            ),
+            (
+                "歩かないほうがいい",
+                "歩かないほうがいい",
+                &[
+                    "あるかないほうがいい",
+                    "歩かない方がいい",
+                    "あるかない方がいい",
+                    "歩かないほうがいいです",
+                    "あるかないほうがいいです",
+                    "歩かない方がいいです",
+                    "あるかない方がいいです",
+                ],
+                "よ。",
+                "[雨|あめ]の[日|ひ]は、その[山道|やまみち]を",
+            ),
+        ];
+        for (i, &(_tag, primary, alt, after, before)) in cards.iter().enumerate() {
+            let slug = if i < 12 {
+                "shika-nai"
+            } else if i < 24 {
+                "koto-da"
+            } else {
+                "contrast-should"
+            };
+            let forms: Vec<&str> = std::iter::once(primary)
+                .chain(alt.iter().copied())
+                .collect();
+            for form in forms {
+                each_prefix(form, |input| {
+                    assert_correct(
+                        grade(input, primary, alt, slug, after, before),
+                        &format!("{slug} {input} on {before} / {primary}"),
+                    );
+                });
+            }
+        }
+    }
+
+    #[test]
+    fn unit23_formation_errors_incorrect_never_typo() {
+        let cases: &[CardCase] = &[
+            (
+                "beki-da",
+                "べきです",
+                &["べきだ"],
+                "。",
+                "[約束|やくそく]は[必|かなら]ず[守|まも]る",
+                "行かないべき",
+            ),
+            (
+                "beki-da",
+                "べきです",
+                &["べきだ"],
+                "。",
+                "[約束|やくそく]は[必|かなら]ず[守|まも]る",
+                "行ったべき",
+            ),
+            (
+                "beki-da",
+                "べきです",
+                &["べきだ"],
+                "。",
+                "[約束|やくそく]は[必|かなら]ず[守|まも]る",
+                "ますべき",
+            ),
+            (
+                "beki-da",
+                "べきです",
+                &["べきだ"],
+                "。",
+                "[約束|やくそく]は[必|かなら]ず[守|まも]る",
+                "のべき",
+            ),
+            (
+                "beki-da",
+                "べきです",
+                &["べきだ"],
+                "。",
+                "[約束|やくそく]は[必|かなら]ず[守|まも]る",
+                "なべき",
+            ),
+            (
+                "beki-da",
+                "すべきだ",
+                &["するべきだ", "すべきです", "するべきです"],
+                "。",
+                "[自分|じぶん]の[健康|けんこう]は[自分|じぶん]で[管理|かんり]",
+                "学生べき",
+            ),
+            (
+                "shika-nai",
+                "しかない",
+                &["しかありません"],
+                "。",
+                "電車がないので、歩く",
+                "歩いたしかない",
+            ),
+            (
+                "shika-nai",
+                "しかない",
+                &["しかありません"],
+                "。",
+                "電車がないので、歩く",
+                "歩きますしかない",
+            ),
+            (
+                "shika-nai",
+                "やるしかない",
+                &["やるしかありません"],
+                "。",
+                "自分で",
+                "やったしかない",
+            ),
+            (
+                "koto-da",
+                "ことです",
+                &["ことだ"],
+                "。",
+                "ゆっくり休む",
+                "したことだ",
+            ),
+            (
+                "koto-da",
+                "ことです",
+                &["ことだ"],
+                "。",
+                "ゆっくり休む",
+                "休みますことだ",
+            ),
+            (
+                "koto-da",
+                "ことです",
+                &["ことだ"],
+                "。",
+                "ゆっくり休む",
+                "休むのことだ",
+            ),
+            (
+                "koto-da",
+                "聞くことです",
+                &["聞くことだ"],
+                "。",
+                "よく",
+                "聞いたことだ",
+            ),
+            (
+                "contrast-should",
+                "べきです",
+                &["べきだ"],
+                "。",
+                "席を譲る",
+                "譲らないべき",
+            ),
+            (
+                "contrast-should",
+                "寝たほうがいい",
+                &["寝たほうがいいです"],
+                "よ。",
+                "早く",
+                "寝たべきだ",
+            ),
+            (
+                "contrast-should",
+                "ことです",
+                &["ことだ"],
+                "。",
+                "毎日話す",
+                "話したことだ",
+            ),
+            (
+                "beki-da",
+                "べきです",
+                &["べきだ"],
+                "。",
+                "約束は必ず守る",
+                "お金しかない",
+            ),
+            ("shika-nai", "しかない", &[], "。", "歩く", "食べるしかない"),
+            (
+                "koto-wa-nai",
+                "ことはない",
+                &["ことはありません"],
+                "よ。",
+                "そんなに心配する",
+                "したことはない",
+            ),
+        ];
+        for &(slug, primary, alt, after, before, bad) in cases {
+            each_prefix(bad, |input| {
+                assert_incorrect_not_typo(
+                    grade(input, primary, alt, slug, after, before),
+                    &format!("{slug} {input} on {before}"),
+                );
+            });
+        }
+    }
+
+    #[test]
+    fn unit23_near_miss_requires_same_shown_host() {
+        // Same host: ほうがいい on a べきだ card is AlmostRight naming べきだ.
+        each_prefix("ほうがいい", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "べきです",
+                    &["べきだ"],
+                    "beki-da",
+                    "。",
+                    "約束は必ず守る",
+                ),
+                "synonym",
+                "べきです",
+                input,
+            );
+        });
+        each_prefix("守るほうがいい", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "べきです",
+                    &["べきだ"],
+                    "beki-da",
+                    "。",
+                    "約束は必ず守る",
+                ),
+                "synonym",
+                "べきです",
+                input,
+            );
+        });
+        // Unrelated host is hard Incorrect.
+        each_prefix("行くほうがいい", |input| {
+            assert_incorrect_not_typo(
+                grade(
+                    input,
+                    "べきです",
+                    &["べきだ"],
+                    "beki-da",
+                    "。",
+                    "約束は必ず守る",
+                ),
+                input,
+            );
+        });
+        each_prefix("聞くことだ", |input| {
+            assert_incorrect_not_typo(
+                grade(
+                    input,
+                    "ことです",
+                    &["ことだ"],
+                    "koto-da",
+                    "。",
+                    "ゆっくり休む",
+                ),
+                input,
+            );
+        });
+    }
+
+    #[test]
+    fn unit23_grammatical_near_misses_name_the_target() {
+        // beki-da: ことだ / ほうがいい on the same host
+        each_prefix("ことだ", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "べきだ",
+                    &[],
+                    "beki-da",
+                    "と思います。",
+                    "まず事実を調べる",
+                ),
+                "synonym",
+                "べきだ",
+                input,
+            );
+        });
+        // koto-wa-nai: experience たことはない / たことがない
+        each_prefix("心配したことはない", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ことはない",
+                    &["ことはありません"],
+                    "koto-wa-nai",
+                    "よ。",
+                    "そんなに心配する",
+                ),
+                "synonym",
+                "ことはない",
+                input,
+            );
+        });
+        each_prefix("心配したことがない", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ことはない",
+                    &["ことはありません"],
+                    "koto-wa-nai",
+                    "よ。",
+                    "そんなに心配する",
+                ),
+                "synonym",
+                "ことはない",
+                input,
+            );
+        });
+        each_prefix("心配しなくてもいい", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ことはない",
+                    &["ことはありません"],
+                    "koto-wa-nai",
+                    "よ。",
+                    "そんなに心配する",
+                ),
+                "synonym",
+                "ことはない",
+                input,
+            );
+        });
+        // shika-nai: ほかない
+        each_prefix("ほかない", |input| {
+            assert_almost_naming(
+                grade(input, "しかない", &[], "shika-nai", "。", "歩く"),
+                "synonym",
+                "しかない",
+                input,
+            );
+        });
+        // koto-da: べきだ / ほうがいい / ということだ
+        each_prefix("べきだ", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ことだ",
+                    &["ことです"],
+                    "koto-da",
+                    "。",
+                    "毎日練習する",
+                ),
+                "synonym",
+                "ことだ",
+                input,
+            );
+        });
+        each_prefix("ほうがいい", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ことだ",
+                    &["ことです"],
+                    "koto-da",
+                    "。",
+                    "毎日練習する",
+                ),
+                "synonym",
+                "ことだ",
+                input,
+            );
+        });
+        each_prefix("ということだ", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ことだ",
+                    &["ことです"],
+                    "koto-da",
+                    "。",
+                    "毎日練習する",
+                ),
+                "synonym",
+                "ことだ",
+                input,
+            );
+        });
+        // contrast-should: other members on the same host
+        each_prefix("譲るほうがいい", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "べきです",
+                    &["べきだ"],
+                    "contrast-should",
+                    "。",
+                    "席を譲る",
+                ),
+                "synonym",
+                "べきです",
+                input,
+            );
+        });
+        each_prefix("寝るべきだ", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "寝たほうがいい",
+                    &["寝たほうがいいです"],
+                    "contrast-should",
+                    "よ。",
+                    "早く",
+                ),
+                "synonym",
+                "寝たほうがいい",
+                input,
+            );
+        });
+        each_prefix("寝ることだ", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "寝たほうがいい",
+                    &["寝たほうがいいです"],
+                    "contrast-should",
+                    "よ。",
+                    "早く",
+                ),
+                "synonym",
+                "寝たほうがいい",
+                input,
+            );
+        });
+        each_prefix("歩くべきではない", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "歩かないほうがいい",
+                    &["歩かないほうがいいです"],
+                    "contrast-should",
+                    "よ。",
+                    "その山道を",
+                ),
+                "synonym",
+                "歩かないほうがいい",
+                input,
+            );
+        });
+        each_prefix("食べないほうがいい", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ことです",
+                    &["ことだ"],
+                    "contrast-should",
+                    "。",
+                    "夜遅く食べない",
+                ),
+                "synonym",
+                "ことです",
+                input,
+            );
+        });
+    }
+
+    #[test]
+    fn unit23_register_mismatch_when_card_lists_one_register() {
+        each_prefix("べきです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "べきだ",
+                    &[],
+                    "beki-da",
+                    "と思います。",
+                    "まず事実を調べる",
+                ),
+                "register",
+                "べきだ",
+                input,
+            );
+        });
+        each_prefix("しかない", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "しかありません",
+                    &[],
+                    "shika-nai",
+                    "。",
+                    "ここにいる",
+                ),
+                "register",
+                "しかありません",
+                input,
+            );
+        });
+        each_prefix("ことです", |input| {
+            assert_almost_naming(
+                grade(input, "ことだ", &[], "koto-da", "。", "よく寝る"),
+                "register",
+                "ことだ",
+                input,
+            );
+        });
+        each_prefix("ことはない", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ことはなかった",
+                    &["ことはありませんでした"],
+                    "koto-wa-nai",
+                    "。",
+                    "そんなに高いものを買う",
+                ),
+                "tense",
+                "ことはなかった",
+                input,
+            );
+        });
+    }
+
+    #[test]
+    fn unit23_contrast_should_uses_this_grader() {
+        assert!(is_unit23_slug("contrast-should"));
+        each_prefix("寝るべきだ", |input| {
+            let o = grade(
+                input,
+                "寝たほうがいい",
+                &[],
+                "contrast-should",
+                "よ。",
+                "早く",
+            );
+            assert_almost_naming(o, "synonym", "寝たほうがいい", input);
+        });
+        // Without the unit23 slug gate this would not get a べきだ/ほうがいい hint.
+        let o = grade(
+            "寝るべきだ",
+            "寝たほうがいい",
+            &[],
+            "hou-ga-ii",
+            "よ。",
+            "早く",
+        );
+        assert!(
+            !matches!(
+                o,
+                GradeOutcome::AlmostRight { ref hint, .. } if hint.contains("寝たほうがいい")
+                    && hint.contains("べきだ")
+            ),
+            "hou-ga-ii must not steal contrast-should hints: {o:?}"
+        );
+    }
+
+    #[test]
+    fn unit23_bare_and_emoji_grade_identically() {
+        let probes: &[CardCase] = &[
+            (
+                "beki-da",
+                "べきです",
+                &["べきだ"],
+                "。",
+                "約束は必ず守る",
+                "べきです",
+            ),
+            (
+                "beki-da",
+                "べきです",
+                &["べきだ"],
+                "。",
+                "約束は必ず守る",
+                "ほうがいい",
+            ),
+            (
+                "beki-da",
+                "べきです",
+                &["べきだ"],
+                "。",
+                "約束は必ず守る",
+                "行ったべき",
+            ),
+            (
+                "koto-wa-nai",
+                "ことはない",
+                &["ことはありません"],
+                "よ。",
+                "そんなに心配する",
+                "心配したことはない",
+            ),
+            ("shika-nai", "しかない", &[], "。", "歩く", "しかありません"),
+            ("koto-da", "ことだ", &[], "。", "よく寝る", "ことです"),
+            (
+                "contrast-should",
+                "寝たほうがいい",
+                &[],
+                "よ。",
+                "早く",
+                "寝るべきだ",
+            ),
+        ];
+        for &(slug, primary, alt, after, before, form) in probes {
+            let bare = grade(form, primary, alt, slug, after, before);
+            for p in ["🌸", "😀"] {
+                let got = grade(&format!("{p}{form}"), primary, alt, slug, after, before);
+                assert_eq!(got, bare, "{slug} {p}{form}");
+            }
+        }
+    }
+
+    #[test]
+    fn unit23_su_beki_and_suru_beki_both_correct() {
+        for form in ["すべきだ", "するべきだ", "すべきです", "するべきです"] {
+            each_prefix(form, |input| {
+                assert_correct(
+                    grade(
+                        input,
+                        "すべきだ",
+                        &["するべきだ", "すべきです", "するべきです"],
+                        "beki-da",
+                        "。",
+                        "自分の健康は自分で管理",
+                    ),
+                    input,
+                );
+            });
+        }
+    }
+}
