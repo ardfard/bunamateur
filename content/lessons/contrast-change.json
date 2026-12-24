@@ -1,0 +1,259 @@
+{
+  "meaning": "につれて vs 一方だ vs ようになる · proportional change vs one-way trend vs came to",
+  "gist": "Three change patterns English often blurs. **につれて** = **as A changes, B changes in proportion** ([年|とし]を[取|と]るにつれて[忘|わす]れっぽくなった). **[一方|いっぽう]だ** = **keeps getting more and more**, one-way trend ([物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ). **ようになる** = **came to be able to / came to do** ([日本語|にほんご]が[話|はな]せるようになった) ([日本語|にほんご][文型|ぶんけい][辞典|じてん]; DIJG につれて／[一方|いっぽう]だ; DBJG ようになる). **ば〜ほど** is the scale **the more A, the more B** and is useful when the cue is a repeated degree. English cues pick exactly one pattern.",
+  "formation": {
+    "columns": [
+      "Feature",
+      "につれて",
+      "一方だ (いっぽうだ)",
+      "ようになる"
+    ],
+    "rows": [
+      [
+        "Job",
+        "As A changes, B changes with it",
+        "Keeps getting more / worse in one direction",
+        "Came to be able to, or came to do as a habit"
+      ],
+      [
+        "Host",
+        "V[辞書形|じしょけい] or noun of change + につれて",
+        "Change verb V[辞書形|じしょけい] + [一方|いっぽう]だ",
+        "V[辞書形|じしょけい] (often potential) + ようになる"
+      ],
+      [
+        "Main clause / ending",
+        "A second gradual change",
+        "だ / です / だった ends the trend",
+        "なる / なった / なります reports the new state"
+      ],
+      [
+        "Cue that fits",
+        "as time passes, in proportion",
+        "keeps getting worse / just keeps rising",
+        "came to be able to / came to drink"
+      ],
+      [
+        "Example",
+        "[年|とし]を[取|と]るにつれて、[忘|わす]れっぽくなった",
+        "[物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ",
+        "[日本語|にほんご]が[話|はな]せるようになった"
+      ]
+    ],
+    "note": "Ask: (1) Are two changes moving together over time? → につれて. (2) Is one trend just continuing in one direction? → [一方|いっぽう]だ. (3) Did a new ability or habit come about? → ようになる. If the cue is the more A, the more B with a repeated word, that is ば〜ほど. [一方|いっぽう]で (while / on the other hand) is a different pattern from [一方|いっぽう]だ. Mix-ups among these jobs belong in contrasts; broken forms such as ×[取|と]ったにつれて, ×[上|あ]がった[一方|いっぽう]だ, and ×[話|はな]せるになりました stay formation errors."
+  },
+  "explanation": "English \"as / keep / become\" covers several Japanese change patterns ([日本語|にほんご][文型|ぶんけい][辞典|じてん]; DIJG; DBJG ようになる).\n\n**につれて** needs two gradual changes: as the first moves, the second moves with it. [年|とし]を[取|と]るにつれて、[忘|わす]れっぽくなった. [町|まち]の[人口|じんこう]が[増|ふ]えるにつれて、[店|みせ]も[増|ふ]えてきた. A request or one-time event does not fit.\n\n**[一方|いっぽう]だ** names one trend that keeps going: [物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ, [父|ちち]の[病気|びょうき]は[悪|わる]くなる[一方|いっぽう]だった. The verb stays dictionary form. [一方|いっぽう]で means while / on the other hand and is not this ending.\n\n**ようになる** reports that a new ability or habit came about: [日本語|にほんご]が[話|はな]せるようになった, コーヒーを[飲|の]むようになった. It does not by itself say that two quantities rose together, and it is not a one-way worsening trend.\n\n**ば〜ほど** is the scale the more A, the more B: [練習|れんしゅう]すればするほど、[上手|じょうず]になる. Use it when the English cue repeats degree, not when the cue is \"came to be able to.\"\n\nChoice checks use English cues so only one pattern fits: (as time passes, in proportion), (keeps getting worse), (came to be able to).",
+  "senses": [
+    {
+      "label": "につれて — as time passes, in proportion",
+      "body": "Two changes move together.",
+      "example_ruby": "[年|とし]を[取|と]るにつれて、[忘|わす]れっぽくなった。",
+      "example_en": "As I got older, I became more forgetful."
+    },
+    {
+      "label": "一方だ — keeps getting more / worse",
+      "body": "One-way trend that continues.",
+      "example_ruby": "[父|ちち]の[病気|びょうき]は[悪|わる]くなる[一方|いっぽう]だった。",
+      "example_en": "My father's illness just kept getting worse."
+    },
+    {
+      "label": "ようになる — came to be able to",
+      "body": "A new ability or habit.",
+      "example_ruby": "[日本語|にほんご]が[話|はな]せるようになった。",
+      "example_en": "I've become able to speak Japanese."
+    },
+    {
+      "label": "ば〜ほど — the more A, the more B",
+      "body": "A repeated scale of degree.",
+      "example_ruby": "[練習|れんしゅう]すればするほど、[上手|じょうず]になる。",
+      "example_en": "The more you practice, the better you get."
+    }
+  ],
+  "register_context": "All three core patterns appear in everyday talk and in writing. につれて and [一方|いっぽう]だ are common in explanations of trends; ようになる is the usual way to report progress in study. Choice drills here use English cues so the job is clear. [一方|いっぽう]で is mentioned only to keep it apart from [一方|いっぽう]だ.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[年|とし]を[取|と]ったにつれて、[忘|わす]れっぽくなった。",
+      "right_ruby": "[年|とし]を[取|と]るにつれて、[忘|わす]れっぽくなった。",
+      "why": "につれて takes the dictionary form. ×取ったにつれて is ungrammatical."
+    },
+    {
+      "wrong_ruby": "[物価|ぶっか]は[上|あ]がった[一方|いっぽう]だ。",
+      "right_ruby": "[物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ。",
+      "why": "一方だ also takes the dictionary form. Past trend meaning uses 一方だった, not a た-form verb."
+    },
+    {
+      "wrong_ruby": "[日本語|にほんご]が[話|はな]せるになりました。",
+      "right_ruby": "[日本語|にほんご]が[話|はな]せるようになりました。",
+      "why": "ようになる needs よう. ×話せるになりました drops よう."
+    },
+    {
+      "wrong_ruby": "[練習|れんしゅう]するばするほど、[上手|じょうず]になる。",
+      "right_ruby": "[練習|れんしゅう]すればするほど、[上手|じょうず]になる。",
+      "why": "ば〜ほど needs the ば-form: すればするほど. ×するば is ungrammatical."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "ni-tsurete",
+      "label": "につれて — as A changes, B changes",
+      "summary": "Choose につれて when two changes move together as time passes, in proportion.",
+      "ex_a_ruby": "[年|とし]を[取|と]るにつれて、[忘|わす]れっぽくなった。",
+      "ex_a_en": "As I got older, I became more forgetful.",
+      "ex_b_ruby": "[物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ。",
+      "ex_b_en": "Prices just keep rising."
+    },
+    {
+      "other_slug": "ippou-da",
+      "label": "一方だ — keeps getting more / worse",
+      "summary": "Choose 一方だ for one trend that continues in one direction.",
+      "ex_a_ruby": "[父|ちち]の[病気|びょうき]は[悪|わる]くなる[一方|いっぽう]だった。",
+      "ex_a_en": "My father's illness just kept getting worse.",
+      "ex_b_ruby": "[日本語|にほんご]が[話|はな]せるようになった。",
+      "ex_b_en": "I've become able to speak Japanese."
+    },
+    {
+      "other_slug": "you-ni-naru",
+      "label": "ようになる — came to be able to / came to do",
+      "summary": "Choose ようになる when a new ability or habit came about.",
+      "ex_a_ruby": "[日本語|にほんご]が[話|はな]せるようになった。",
+      "ex_a_en": "I've become able to speak Japanese.",
+      "ex_b_ruby": "[日本語|にほんご]が[上手|じょうず]になるにつれて、[日本|にほん]の[友|とも]だちができた。",
+      "ex_b_en": "As my Japanese got better, I made Japanese friends."
+    },
+    {
+      "other_slug": "ba-hodo",
+      "label": "ば〜ほど — the more A, the more B",
+      "summary": "Choose ば〜ほど when the cue is a repeated scale of degree.",
+      "ex_a_ruby": "[練習|れんしゅう]すればするほど、[上手|じょうず]になる。",
+      "ex_a_en": "The more you practice, the better you get.",
+      "ex_b_ruby": "[練習|れんしゅう]するにつれて、[上手|じょうず]になってきた。",
+      "ex_b_en": "As I practiced, I gradually got better."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[年|とし]を[取|と]るにつれて、[忘|わす]れっぽくなった。",
+      "english": "As I got older, I became more forgetful.",
+      "note": "につれて · in proportion"
+    },
+    {
+      "ruby": "[物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ。",
+      "english": "Prices just keep rising.",
+      "note": "一方だ · one-way trend"
+    },
+    {
+      "ruby": "[日本語|にほんご]が[話|はな]せるようになった。",
+      "english": "I've become able to speak Japanese.",
+      "note": "ようになる · came to be able to"
+    },
+    {
+      "ruby": "[父|ちち]の[病気|びょうき]は[悪|わる]くなる[一方|いっぽう]だった。",
+      "english": "My father's illness just kept getting worse.",
+      "note": "一方だ · keeps getting worse"
+    },
+    {
+      "ruby": "[町|まち]の[人口|じんこう]が[増|ふ]えるにつれて、[店|みせ]も[増|ふ]えてきた。",
+      "english": "As the town's population grew, the shops grew too.",
+      "note": "につれて · two sides"
+    },
+    {
+      "ruby": "[最近|さいきん]、コーヒーを[飲|の]むようになった。",
+      "english": "Recently I've come to drink coffee.",
+      "note": "ようになる · new habit"
+    },
+    {
+      "ruby": "[練習|れんしゅう]すればするほど、[上手|じょうず]になる。",
+      "english": "The more you practice, the better you get.",
+      "note": "ば〜ほど · scale"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[日本語|にほんご]が[話|はな]せるようになりましたね。",
+      "english": "You've become able to speak Japanese."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ありがとうございます。[練習|れんしゅう]すればするほど、[話|はな]しやすくなりました。",
+      "english": "Thank you. The more I practice, the easier speaking gets."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[日本|にほん]に[住|す]む[時間|じかん]が[長|なが]くなるにつれて、[友|とも]だちも[増|ふ]えましたか。",
+      "english": "As the time you've lived in Japan got longer, did your friends increase too?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。でも[仕事|しごと]は[増|ふ]える[一方|いっぽう]です。なかなか[会|あ]えません。",
+      "english": "Yes. But work just keeps increasing. I can hardly meet them."
+    },
+    {
+      "speaker": "A",
+      "ruby": "それは[大変|たいへん]ですね。[無理|むり]しないでください。",
+      "english": "That's rough. Please don't overdo it."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[年|とし]を[取|と]る（　）、[忘|わす]れっぽくなった。 (as time passes, in proportion)",
+      "options": [
+        "につれて",
+        "一方だ",
+        "ようになる"
+      ],
+      "answer_idx": 0,
+      "why": "Two changes moving together as time passes take につれて. 一方だ ends a one-way trend, and ようになる reports a new ability or habit."
+    },
+    {
+      "prompt": "[父|ちち]の[病気|びょうき]は[悪|わる]くなる（　）。 (keeps getting worse)",
+      "options": [
+        "につれて",
+        "一方だった",
+        "ようになった"
+      ],
+      "answer_idx": 1,
+      "why": "A one-way worsening trend in the past is 一方だった. につれて needs a second changing clause, and ようになった would mean came to get worse as a new habit, which the cue does not ask for."
+    },
+    {
+      "prompt": "[日本語|にほんご]が[話|はな]せる（　）。 (came to be able to)",
+      "options": [
+        "につれて",
+        "一方だ",
+        "ようになった"
+      ],
+      "answer_idx": 2,
+      "why": "A new ability takes ようになった. につれて and 一方だ do not follow a potential verb to mean came to be able to."
+    },
+    {
+      "prompt": "[練習|れんしゅう]（　）、[上手|じょうず]になる。 (the more…, the more… · repeated scale with ば and ほど)",
+      "options": [
+        "するにつれて",
+        "すればするほど",
+        "する一方で"
+      ],
+      "answer_idx": 1,
+      "why": "The the-more scale is すればするほど. するにつれて would need a following change clause of the につれて type, and する一方で means while practicing / on the other hand."
+    },
+    {
+      "prompt": "[町|まち]の[人口|じんこう]が[増|ふ]える（　）、[店|みせ]も[増|ふ]えてきた。 (as the population grew, shops grew too)",
+      "options": [
+        "につれて",
+        "一方だ",
+        "ようになって"
+      ],
+      "answer_idx": 0,
+      "why": "Two quantities rising together take につれて. 一方だ would end the first clause, and ようになって does not mean in proportion."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ni-tsurete",
+      "ippou-da",
+      "you-ni-naru",
+      "ba-hodo"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

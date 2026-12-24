@@ -903,10 +903,11 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
         study_path: "Quartet",
         structure: "Verb [Dictionary — change verbs] + 一方だ",
         nuance: "Describes a continuous, unstoppable trend in one direction (often negative or alarming, such as rising prices or worsening traffic).",
-        caution: "Must follow a verb of change (増える, 減る, 悪化する, 高くなる).",
+        caution: "Must follow a verb of change in dictionary form (増える, 減る, 悪化する, 高くなる). Never ×上がった一方だ / ×上がって一方だ. Do not confuse with contrastive 一方で.",
         confusable_with: "〜一方で ('on the other hand' contrast) vs 〜一方だ (one-way continuous trend).",
         pitch_note: "いっぽ＼うだ.",
-        match_patterns: &["一方だ", "いっぽうだ", "一方です"],
+        // Gated reader key (not bare 一方だ) — see nlp.rs 〈ippou-da〉.
+        match_patterns: &["〈ippou-da〉"],
         initial_srs: 0,
         initial_due_offset_hours: None,
         initial_ghost: 0,
@@ -915,9 +916,9 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
             jp_after: "。",
             answer: "一方だ",
             alt_answers: &["いっぽうだ", "一方です", "いっぽうです"],
-            hint: "plain • keeps rising relentlessly",
+            hint: "plain • keeps rising (one-way trend)",
             english: "Prices just keep rising this year as well.",
-            nuance_note: "上がる + 一方だ captures an unbroken upward trend.",
+            nuance_note: "Dictionary-form 上がる + 一方だ: an unbroken one-way rise. Not contrastive 一方で.",
         }],
     },
     SeedGrammar {
@@ -1120,6 +1121,13 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         topic: "News & Survey",
         content_ruby: "[最近|さいきん]、[若者|わかもの]の[読書|どくしょ]についての[調査|ちょうさ]が[行|おこな]われました。この[調査|ちょうさ]に[関|かん]して、[専門家|せんもんか]は[次|つぎ]のように[説明|せつめい]しています。[調査|ちょうさ]によると、[毎日|まいにち][本|ほん]を[読|よ]む[人|ひと]は[全体|ぜんたい]の[二十|にじゅう]パーセントで、ときどき[読|よ]む[人|ひと]は[四十五|よんじゅうご]パーセント、まったく[読|よ]まない[人|ひと]は[三十五|さんじゅうご]パーセントだったということです。[十年|じゅうねん][前|まえ]に[比|くら]べて、[毎日|まいにち][読|よ]む[人|ひと]は[十|じゅう]ポイント[減|へ]り、まったく[読|よ]まない[人|ひと]は[十|じゅう]ポイント[増|ふ]えています。スマホの[影響|えいきょう]によって[読|よ]む[時間|じかん]が[短|みじか]くなったという[意見|いけん]があります。しかし、その[意見|いけん]に[対|たい]して[反対|はんたい]の[声|こえ]もあります。[若者|わかもの]にとって、[読書|どくしょ]は[今|いま]も[大切|たいせつ]なものです。ある[先生|せんせい]は「[教師|きょうし]として、[学生|がくせい]にもっと[図書館|としょかん]を[利用|りよう]してほしい」と[話|はな]しています。",
         english: "Recently, a survey (調査 = survey / investigation) was conducted about young people's reading. Regarding this survey, specialists explain as follows. According to the survey, people who read books every day are 20% of the total, people who read sometimes are 45%, and people who do not read at all are 35%. Compared to ten years ago, people who read every day have decreased by 10 points, and people who do not read at all have increased by 10 points. There is an opinion that reading time has become shorter due to the influence (影響 = influence) of smartphones. However, there are also opposing voices toward that opinion. For young people, reading is still something important. One teacher says, \"As a teacher, I want students to use the library more.\"",
+    },
+    SeedPassage {
+        title: "町の変化 (How my town has changed)",
+        jlpt_level: "N3",
+        topic: "Change / Town",
+        content_ruby: "[私|わたし]の[町|まち]は、この[十年|じゅうねん]でずいぶん[変|か]わりました。[駅|えき]の[近|ちか]くに[新|あたら]しい[店|みせ]が[増|ふ]えるにつれて、この[町|まち]に[住|す]む[人|ひと]も[増|ふ]えてきました。[町|まち]が[便利|べんり]になるにつれて、[車|くるま]は[増|ふ]える[一方|いっぽう]です。[道|みち]が[混|こ]むにつれて、[静|しず]かな[道|みち]をゆっくり[歩|ある]く[時間|じかん]は[減|へ]ってきました。[子供|こども]のころは[自転車|じてんしゃ]に[乗|の]れませんでしたが、[公園|こうえん]で[練習|れんしゅう]しているうちに、[一人|ひとり]で[乗|の]れるようになりました。[駅前|えきまえ]の[古|ふる]いパン[屋|や]が[閉|し]まったとたん、その[場所|ばしょ]に[大|おお]きなスーパーができました。この[町|まち]に[住|す]めば[住|す]むほど、[変|か]わっていく[様子|ようす]がよく[分|わ]かります。それでも、[私|わたし]はこの[町|まち]が[好|す]きです。",
+        english: "My town has changed a lot (ずいぶん = quite a lot) in these ten years. As new shops increased (増える = increase) near the station, the number of people living in this town also increased (につれて = as X changes, Y changes). As the town became more convenient, the number of cars just keeps increasing (一方だ = keeps getting more and more). As the roads became crowded (混む = to get crowded), the time I spend walking slowly on quiet streets has decreased. When I was a child I could not ride a bicycle, but while I was practicing in the park (うちに = while / before things change), I became able to ride by myself (ようになる = come to be able). The moment the old bakery in front of the station closed (たとたん = the moment that), a large supermarket appeared in that place. The longer I live in this town (ば〜ほど = the more…, the more…), the more clearly I can see how it keeps changing. Even so, I like this town.",
     },
 ];
 

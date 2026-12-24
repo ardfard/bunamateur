@@ -215,7 +215,9 @@ UNITS: list[dict] = [
     ["ni-tsurete", "〜につれて", "As X changes, Y changes", "naru", "keep:N2→N3"],
     ["ippou-da", "〜一方だ", "Keeps getting more and more", "naru", "keep:N2→N3"],
     ["hodo", "〜ほど / 〜くらい", "Extent and rough amounts", "yori-hou-ga", "new"],
-    ["ba-hodo", "〜ば〜ほど", "The more…, the more…", "ba-conditional,hodo", "new"],
+    # ba-hodo keeps hodo as a curriculum prereq (hodo is still planned, taught earlier in this unit).
+    # Lesson related links omit hodo until that point is seeded.
+    ["ba-hodo", "〜ば〜ほど", "The more…, the more…", "ba-conditional,hodo", "keep"],
   ], "contrasts": ["contrast-change: につれて vs 一方だ vs ようになる"], "dojo": "", "reading": "How my town has changed" },
   { "n": 22, "level": "N3", "title": "Concession, alternatives and assumption", "goal": "Even-though, even-if and instead.", "points": [
     ["to-shitara", "〜としたら", "Assuming that", "tara-conditional", "keep:N2→N3"],
@@ -276,6 +278,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-voice": "keep",
     "contrast-okage-sei": "keep",
     "contrast-topic-phrases": "keep",
+    "contrast-change": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

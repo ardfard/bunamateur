@@ -1,0 +1,292 @@
+{
+  "meaning": "〜ば〜ほど · the more A, the more B",
+  "gist": "**〜ば〜ほど** means **the more A, the more B**: as the degree of A rises, B changes in proportion ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ば〜ほど; DIJG ば〜ほど). Full repeated forms: verb **ば-form + dictionary form + ほど** ([読|よ]めば[読|よ]むほど); い-adjective **〜ければ + 〜い + ほど** ([高|たか]ければ[高|たか]いほど); な-adjective **〜なら / 〜であれば + 〜な + ほど** ([静|しず]かなら[静|しず]かなほど). する-verbs: [練習|れんしゅう]すればするほど. **ほど** here is the degree marker \"the more…, the more…\" and needs the repeated ば-form half. ×[高|たか]ければ[高|たか]くほど, ×[読|よ]むば[読|よ]むほど, and ×[読|よ]めば[読|よ]んだほど are ungrammatical.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb",
+        "ば-form + dictionary form + ほど",
+        "[読|よ]めば[読|よ]むほど / [話|はな]せば[話|はな]すほど",
+        "Repeat the same verb. The second half is dictionary form, not た-form."
+      ],
+      [
+        "する-verb",
+        "Nすればするほど / Nすれば Nするほど",
+        "[練習|れんしゅう]すればするほど",
+        "すればするほど is the natural short form for する-verbs."
+      ],
+      [
+        "い-adjective",
+        "〜ければ + 〜い + ほど",
+        "[高|たか]ければ[高|たか]いほど / [安|やす]ければ[安|やす]いほど",
+        "Keep い on the second half: [高|たか]いほど, not ×[高|たか]くほど."
+      ],
+      [
+        "な-adjective",
+        "〜なら + 〜な + ほど",
+        "[静|しず]かなら[静|しず]かなほど",
+        "なら (or であれば) on the first half; keep な before ほど."
+      ],
+      [
+        "いい / よい",
+        "よければ + よい / いい + ほど",
+        "よければよいほど",
+        "いい uses the よ- stem in the ば-form: よければ."
+      ]
+    ],
+    "note": "The same word appears twice: ば-form, then the plain / dictionary form, then ほど. Verbs never take ×[読|よ]むば or ×[読|よ]めば[読|よ]んだ. い-adjectives never take ×[高|たか]ければ[高|たか]くほど. な-adjectives never take ×[静|しず]かば; use なら or であれば. This lesson uses the full repeated form. A shortened V[辞書形|じしょけい] + ほど without the ば-half is a later pattern."
+  },
+  "explanation": "**〜ば〜ほど** puts two scales side by side: the more A happens or holds, the more B follows ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ば〜ほど; DIJG ば〜ほど): [練習|れんしゅう]すればするほど、[上手|じょうず]になる / この[本|ほん]は[読|よ]めば[読|よ]むほど、おもしろくなる / [高|たか]ければ[高|たか]いほど、いいとは[限|かぎ]らない / [静|しず]かなら[静|しず]かなほど、いい.\n\n**ほど as a degree marker.** In this pattern, ほど marks degree — English \"the more…, the more…\". It is not a free-standing \"about / to the extent\" lesson here. The ほど half needs the repeated ば-form half: [読|よ]めば[読|よ]むほど. ほど / くらい meaning about / to the extent of is a different use. Learn ば〜ほど as one repeated construction.\n\n**Formation details.** Verbs: make the ば-form, then repeat the dictionary form, then ほど. ×[読|よ]むば[読|よ]むほど attaches ば to the dictionary form. ×[読|よ]めば[読|よ]んだほど puts a た-form in the second half. ×[読|よ]めばほど drops the repeated word. い-adjectives: [高|たか]ければ[高|たか]いほど. ×[高|たか]ければ[高|たか]くほど uses the く-form by mistake. な-adjectives: [静|しず]かなら[静|しず]かなほど, or the more formal [静|しず]かであればあるほど. ×[静|しず]かば[静|しず]かなほど is ungrammatical.\n\nThe main clause often uses 〜くなる / 〜になる, or a judgment such as いい / [難|むずか]しい / [限|かぎ]らない. Distinguish **ばいい** (soft advice) and **ばよかった** (regret): those keep いい / よかった after a single ば-form and do not repeat the word before ほど.",
+  "senses": [
+    {
+      "label": "The more you do A, the more B (verb)",
+      "body": "Repeat the verb: ば-form, dictionary form, then ほど.",
+      "example_ruby": "[練習|れんしゅう]すればするほど、[上手|じょうず]になる。",
+      "example_en": "The more you practice, the better you get."
+    },
+    {
+      "label": "The more you read, the more interesting",
+      "body": "A book or task grows more interesting as you continue.",
+      "example_ruby": "この[本|ほん]は[読|よ]めば[読|よ]むほど、おもしろくなる。",
+      "example_en": "The more I read this book, the more interesting it gets."
+    },
+    {
+      "label": "い-adjective scale",
+      "body": "ければ + い + ほど. Higher degree does not always mean a better result.",
+      "example_ruby": "[高|たか]ければ[高|たか]いほど、いいとは[限|かぎ]らない。",
+      "example_en": "More expensive doesn't necessarily mean better."
+    },
+    {
+      "label": "な-adjective scale",
+      "body": "なら + な + ほど for な-adjectives.",
+      "example_ruby": "[静|しず]かなら[静|しず]かなほど、いい。",
+      "example_en": "The quieter it is, the better."
+    },
+    {
+      "label": "いい → よければ",
+      "body": "The ば-form of いい is よければ, then repeat よい or いい.",
+      "example_ruby": "[天気|てんき]はよければよいほど、うれしい。",
+      "example_en": "The better the weather, the happier I am."
+    }
+  ],
+  "register_context": "ば〜ほど is common in explanations, advice, and comments about degree: practice, reading, price, quiet rooms. Casual and polite speech both use it; the main clause can stay plain or take です / ます. ほど here marks degree (the more…). ほど / くらい meaning about / to the extent of is a different use. Keep ばいい (advice) and ばよかった (regret) as different patterns built on a single ば-form.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[高|たか]ければ[高|たか]くほど、いいとは[限|かぎ]らない。",
+      "right_ruby": "[高|たか]ければ[高|たか]いほど、いいとは[限|かぎ]らない。",
+      "why": "The second half of an い-adjective keeps い: 高いほど. ×高くほど is ungrammatical."
+    },
+    {
+      "wrong_ruby": "この[本|ほん]は[読|よ]むば[読|よ]むほど、おもしろくなる。",
+      "right_ruby": "この[本|ほん]は[読|よ]めば[読|よ]むほど、おもしろくなる。",
+      "why": "The first half must be the ば-form: 読めば. ×読むば attaches ば to the dictionary form."
+    },
+    {
+      "wrong_ruby": "この[本|ほん]は[読|よ]めば[読|よ]んだほど、おもしろくなる。",
+      "right_ruby": "この[本|ほん]は[読|よ]めば[読|よ]むほど、おもしろくなる。",
+      "why": "The second half stays dictionary form: 読むほど. ×読んだほど uses a た-form."
+    },
+    {
+      "wrong_ruby": "この[本|ほん]は[読|よ]めばほど、おもしろくなる。",
+      "right_ruby": "この[本|ほん]は[読|よ]めば[読|よ]むほど、おもしろくなる。",
+      "why": "The full form repeats the verb: 読めば読むほど. Dropping the second 読む is ungrammatical in this lesson's pattern."
+    },
+    {
+      "wrong_ruby": "この[本|ほん]は[読|よ]むなら[読|よ]むほど、おもしろくなる。",
+      "right_ruby": "この[本|ほん]は[読|よ]めば[読|よ]むほど、おもしろくなる。",
+      "why": "なら is for な-adjectives in this pattern. A verb needs the ば-form: 読めば読むほど."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "contrast-change",
+      "label": "ば〜ほど among change patterns",
+      "summary": "ば〜ほど is a scale: the more A, the more B. につれて is as time passes, in proportion. 一方だ keeps getting more. ようになる is came to be able to.",
+      "ex_a_ruby": "[練習|れんしゅう]すればするほど、[上手|じょうず]になる。",
+      "ex_a_en": "The more you practice, the better you get.",
+      "ex_b_ruby": "[日本語|にほんご]が[話|はな]せるようになった。",
+      "ex_b_en": "I've become able to speak Japanese."
+    },
+    {
+      "other_slug": "ni-tsurete",
+      "label": "ば〜ほど vs につれて",
+      "summary": "ば〜ほど repeats the same word on a scale. につれて follows one unfolding change with another change.",
+      "ex_a_ruby": "[日本語|にほんご]を[勉強|べんきょう]すればするほど、おもしろくなる。",
+      "ex_a_en": "The more you study Japanese, the more interesting it gets.",
+      "ex_b_ruby": "[日本語|にほんご]が[上手|じょうず]になるにつれて、[日本|にほん]の[友|とも]だちができた。",
+      "ex_b_en": "As my Japanese got better, I made Japanese friends."
+    },
+    {
+      "other_slug": "ippou-da",
+      "label": "ば〜ほど vs 一方だ",
+      "summary": "一方だ reports one trend already moving. ば〜ほど states a general scale.",
+      "ex_a_ruby": "[物価|ぶっか]は[上|あ]がる[一方|いっぽう]だ。",
+      "ex_a_en": "Prices just keep rising.",
+      "ex_b_ruby": "[高|たか]ければ[高|たか]いほど、いいとは[限|かぎ]らない。",
+      "ex_b_en": "More expensive doesn't necessarily mean better."
+    },
+    {
+      "other_slug": null,
+      "label": "ば〜ほど vs ばいい",
+      "summary": "ばいい is soft advice after one ば-form. ば〜ほど repeats the word and adds ほど for a scale.",
+      "ex_a_ruby": "[早|はや]く[寝|ね]ればいいですよ。",
+      "ex_a_en": "You should go to bed early. (advice)",
+      "ex_b_ruby": "[早|はや]く[寝|ね]れば[寝|ね]るほど、[朝|あさ]が[楽|らく]になる。",
+      "ex_b_en": "The earlier you go to bed, the easier the morning gets."
+    },
+    {
+      "other_slug": null,
+      "label": "ば〜ほど vs ばよかった",
+      "summary": "ばよかった is past regret. ば〜ほど is a present or general scale, not regret.",
+      "ex_a_ruby": "もっと[練習|れんしゅう]すればよかった。",
+      "ex_a_en": "I should have practiced more. (regret)",
+      "ex_b_ruby": "[練習|れんしゅう]すればするほど、[上手|じょうず]になる。",
+      "ex_b_en": "The more you practice, the better you get."
+    },
+    {
+      "other_slug": null,
+      "label": "ば〜ほど vs plain ば",
+      "summary": "Plain ば sets a condition: if A, then B. ば〜ほど repeats A and says the degree of B rises with A.",
+      "ex_a_ruby": "[毎日|まいにち][練習|れんしゅう]すれば、[上手|じょうず]になる。",
+      "ex_a_en": "If you practice every day, you will get better. (condition)",
+      "ex_b_ruby": "[練習|れんしゅう]すればするほど、[上手|じょうず]になる。",
+      "ex_b_en": "The more you practice, the better you get. (scale)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[練習|れんしゅう]すればするほど、[上手|じょうず]になる。",
+      "english": "The more you practice, the better you get.",
+      "note": "する-verb · すればするほど"
+    },
+    {
+      "ruby": "この[本|ほん]は[読|よ]めば[読|よ]むほど、おもしろくなる。",
+      "english": "The more I read this book, the more interesting it gets.",
+      "note": "verb · 読めば読むほど"
+    },
+    {
+      "ruby": "[高|たか]ければ[高|たか]いほど、いいとは[限|かぎ]らない。",
+      "english": "More expensive doesn't necessarily mean better.",
+      "note": "い-adjective · 限らない = not necessarily"
+    },
+    {
+      "ruby": "[静|しず]かなら[静|しず]かなほど、いい。",
+      "english": "The quieter it is, the better.",
+      "note": "な-adjective · なら … なほど"
+    },
+    {
+      "ruby": "[安|やす]ければ[安|やす]いほど、よく[売|う]れる。",
+      "english": "The cheaper it is, the better it sells.",
+      "note": "い-adjective scale"
+    },
+    {
+      "ruby": "[考|かんが]えれば[考|かんが]えるほど、わからなくなる。",
+      "english": "The more I think about it, the less I understand.",
+      "note": "verb · result can go down as well"
+    },
+    {
+      "ruby": "[日本語|にほんご]は[勉強|べんきょう]すればするほど、おもしろくなる。",
+      "english": "The more you study Japanese, the more interesting it becomes.",
+      "note": "DIJG-style する-verb"
+    },
+    {
+      "ruby": "[天気|てんき]はよければよいほど、うれしい。",
+      "english": "The better the weather, the happier I am.",
+      "note": "いい → よければ"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[日本語|にほんご]がなかなか[上手|じょうず]になりません。",
+      "english": "My Japanese just isn't getting better."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[練習|れんしゅう]すればするほど、[上手|じょうず]になりますよ。",
+      "english": "The more you practice, the better you get."
+    },
+    {
+      "speaker": "A",
+      "ruby": "この[本|ほん]も、[読|よ]めば[読|よ]むほどおもしろくなりました。",
+      "english": "This book also got more interesting the more I read it."
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいですね。[静|しず]かなら[静|しず]かなほど、[読|よ]みやすいですよ。",
+      "english": "That's good. The quieter it is, the easier it is to read."
+    },
+    {
+      "speaker": "A",
+      "ruby": "じゃあ、[静|しず]かな[図書館|としょかん]で[読|よ]みます。",
+      "english": "Then I'll read at a quiet library."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "この[本|ほん]は（　）、おもしろくなる。 (the more I read · full repeated verb form)",
+      "options": [
+        "読むば読むほど",
+        "読めば読むほど",
+        "読めば読んだほど"
+      ],
+      "answer_idx": 1,
+      "why": "Verb pattern is ば-form + dictionary form + ほど: 読めば読むほど. ×読むば and ×読んだほど are ungrammatical."
+    },
+    {
+      "prompt": "（　）、いいとは[限|かぎ]らない。 (the more expensive · い-adjective)",
+      "options": [
+        "高ければ高いほど",
+        "高ければ高くほど",
+        "高いば高いほど"
+      ],
+      "answer_idx": 0,
+      "why": "い-adjectives use ければ + い + ほど: 高ければ高いほど. ×高くほど and ×高いば are ungrammatical."
+    },
+    {
+      "prompt": "（　）、いい。 (the quieter · な-adjective)",
+      "options": [
+        "静かば静かなほど",
+        "静かなら静かほど",
+        "静かなら静かなほど"
+      ],
+      "answer_idx": 2,
+      "why": "な-adjectives use なら + な + ほど: 静かなら静かなほど. ×静かば and missing な before ほど are ungrammatical."
+    },
+    {
+      "prompt": "[練習|れんしゅう]すれば（　）、[上手|じょうず]になる。 (the more you practice · repeat the する-verb)",
+      "options": [
+        "すればほど",
+        "練習したほど",
+        "するほど"
+      ],
+      "answer_idx": 2,
+      "why": "する-verbs use すればするほど. The repeated second half is するほど. ×したほど is た-form, and ×すればほど drops the repeated word."
+    },
+    {
+      "prompt": "Which is soft advice, not a the-more scale? (you should go to bed early)",
+      "options": [
+        "早く寝ればいいですよ。",
+        "早く寝れば寝るほどいい。",
+        "早く寝ればよかった。"
+      ],
+      "answer_idx": 0,
+      "why": "Soft advice is ばいい: 早く寝ればいいですよ. ば〜ほど is a scale, and ばよかった is regret."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "ba-conditional"
+    ],
+    "next": [
+      "contrast-change"
+    ]
+  },
+  "lesson_version": 1
+}
