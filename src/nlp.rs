@@ -13971,7 +13971,9 @@ fn unit22_na_attributive(tokens: &[AnalyzedToken], plain_text: &str, host_end: u
     if !unit22_stem_has_host(stem) {
         return false;
     }
-    if let Some((idx, _)) = token_index_at_byte(tokens, stem.len())
+    // Offset into plain_text (not stem.len() after decorative strip).
+    let na_at = host_end - 'な'.len_utf8();
+    if let Some((idx, _)) = token_index_at_byte(tokens, na_at)
         && tokens[idx].surface == "な"
     {
         return true;
@@ -14505,11 +14507,17 @@ fn unit22_kuse_person_about_habit(host: &str, phrase: &str, after: &str) -> bool
 
     // Active 注意… — role hosts across 、 stay concessive (学生のくせに、注意した).
     // 彼のくせに、注意した remains habit.
+    // Polite 注意しました after a role host is concessive even same-clause.
     if stem.starts_with("注意") || stem.starts_with("ちゅうい") {
         if !unit22_kuse_active_note_follow(stem) {
             return false;
         }
         if across && !unit22_kuse_personal_deictic_no(host) {
+            return false;
+        }
+        if !unit22_kuse_personal_deictic_no(host)
+            && (stem.starts_with("注意しました") || stem.starts_with("ちゅういしました"))
+        {
             return false;
         }
         return true;
@@ -14775,15 +14783,7 @@ fn unit22_kuse_habit_quality_na(host: &str, after: &str) -> bool {
     // Always habit-quality (including bare 変な癖に。 / その変な癖に。).
     // Short stems need a clean boundary so 大変な ≠ 変な.
     const EXACT: &[&str] = &["変", "へん", "妙", "みょう", "嫌", "いや"];
-    const SUFFIX: &[&str] = &[
-        "おかし",
-        "異常",
-        "いじょう",
-        "奇妙",
-        "きみょう",
-        "特別",
-        "とくべつ",
-    ];
+    const SUFFIX: &[&str] = &["おかし", "異常", "いじょう", "奇妙", "きみょう"];
     if EXACT
         .iter()
         .any(|s| unit22_kuse_quality_stem_at_end(run, s))
@@ -14791,9 +14791,14 @@ fn unit22_kuse_habit_quality_na(host: &str, after: &str) -> bool {
     {
         return true;
     }
-    // 危険な: habit only when the follow is about the habit (危険な癖に悩む),
-    // not when it describes something else (危険な癖に、近づくな).
-    if run.ends_with("危険") || run.ends_with("きけん") {
+    // 危険な / 特別な: habit only when the follow is about the habit
+    // (危険な癖に悩む / 特別な癖に気づいた), not concessive uses
+    // (危険な癖に、近づくな / 特別なくせに、使わない).
+    if run.ends_with("危険")
+        || run.ends_with("きけん")
+        || run.ends_with("特別")
+        || run.ends_with("とくべつ")
+    {
         return unit22_kuse_about_habit_follow(after);
     }
     false
@@ -14838,8 +14843,17 @@ fn unit22_kuse_habit_quality_iadj(host: &str, after: &str) -> bool {
     {
         return true;
     }
-    // 古い: habit only with a habit-verb follow (古い癖に気づいた); 古いくせに、きれいだ is concessive.
-    if host.ends_with("古い") || host.ends_with("ふるい") {
+    // 古い / 新しい / つまらない / くだらない / 面白い: habit only with a
+    // habit-verb follow (新しい癖に気づいた); 新しいくせに、壊れた is concessive.
+    if host.ends_with("古い")
+        || host.ends_with("ふるい")
+        || host.ends_with("新しい")
+        || host.ends_with("あたらしい")
+        || host.ends_with("つまらない")
+        || host.ends_with("くだらない")
+        || host.ends_with("面白い")
+        || host.ends_with("おもしろい")
+    {
         return unit22_kuse_about_habit_follow(after);
     }
     false
@@ -14948,8 +14962,10 @@ fn unit22_kuse_host_ok(tokens: &[AnalyzedToken], plain_text: &str, host_end: usi
     let host = unit21_strip_leading_decorative(&plain_text[..host_end]);
     if host.ends_with('の') {
         let stem = host.strip_suffix('の').unwrap_or("");
+        // `host_end` is into plain_text; do not use stem.len() after decorative strip.
+        let stem_end = host_end - 'の'.len_utf8();
         return unit22_stem_has_host(stem)
-            || unit22_bare_nominal_host(tokens, plain_text, stem.len());
+            || unit22_bare_nominal_host(tokens, plain_text, stem_end);
     }
     // Ordinary な-/い-adj hosts (正直な / 狭いくせに), including after emoji prefixes.
     if host.ends_with('な') && host.chars().count() >= 2 {
@@ -15058,11 +15074,12 @@ fn match_kawari_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String>
 }
 
 fn unit22_kawari_host_ok(tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
-    let host = &plain_text[..host_end];
+    let host = unit21_strip_leading_decorative(&plain_text[..host_end]);
     if host.ends_with('の') {
-        let stem = &host[..host.len() - 'の'.len_utf8()];
+        let stem = host.strip_suffix('の').unwrap_or("");
+        let stem_end = host_end - 'の'.len_utf8();
         return unit22_stem_has_host(stem)
-            || unit22_bare_nominal_host(tokens, plain_text, stem.len());
+            || unit22_bare_nominal_host(tokens, plain_text, stem_end);
     }
     if unit22_na_attributive(tokens, plain_text, host_end) {
         return true;
@@ -40522,6 +40539,13 @@ mod tests {
                 "学生のくせに注意を払わない。",
                 "よく噛むくせに、太る。",
                 "学生のくせに困る。",
+                // Re-review 6 P1-A: 特別な is concessive when the follow is not about the habit.
+                "特別なくせに、使わない。",
+                "特別な癖に、誰にも見せない。",
+                // Re-review 6 P2: polite 注意しました after a role host is concessive.
+                "医者のくせに注意しました。",
+                "大人のくせに注意しました。",
+                "学生のくせに注意しました。",
             ],
         );
         all_miss(
@@ -40651,8 +40675,29 @@ mod tests {
                 "ガムを噛むくせに。",
                 "肉を噛むくせに悩む。",
                 "ペンをかむくせに悩む。",
+                // Re-review 6 P1-A: 特別な stays habit with a habit-verb follow.
+                "特別な癖に気づいた。",
+                "特別なくせに気づいた。",
+                // Re-review 6 P1-B: 新しい/つまらない/くだらない/面白い + habit verb.
+                "新しい癖に気づいた。",
+                "新しいくせに気づいた。",
+                "新しい癖に、困っている。",
+                "つまらない癖に悩む。",
+                "つまらない癖に、困っている。",
+                "くだらない癖に悩む。",
+                "くだらないくせに悩む。",
+                "面白い癖に気づいた。",
             ],
         );
+
+        // Re-review 6 P0: lesson English with embedded のくせに must not panic under emoji.
+        let lesson_why = "A result measured against the usual standard for X takes にしては. のくせに would blame the person, and ながらも is a written although.";
+        for v in variants(lesson_why) {
+            let analysis = analyze_japanese_text(&v, &wk);
+            let _ = match_pattern_against_analysis("〈kuse-ni〉", &v, &analysis);
+            let _ = match_pattern_against_analysis("〈nagara-mo〉", &v, &analysis);
+            let _ = match_pattern_against_analysis("にしては", &v, &analysis);
+        }
 
         all_hit(
             "〈nagara-mo〉",
@@ -40783,6 +40828,78 @@ mod tests {
                         for v in variants(&text) {
                             assert!(gate(pat, &v).is_some(), "seed `{slug}` `{v}` should tag");
                         }
+                    }
+                }
+            }
+        }
+
+        // Re-review 6 P0: full lesson corpus must not panic under bare / 🌸 / 😀.
+        let lessons = crate::lesson::load_embedded_lessons().expect("embedded lessons");
+        let patterns = [
+            "〈kuse-ni〉",
+            "〈nagara-mo〉",
+            "〈kawari-ni〉",
+            "にしては",
+            "ながら",
+        ];
+        for lesson in lessons.values() {
+            let mut fields: Vec<&str> = vec![
+                &lesson.meaning,
+                &lesson.gist,
+                &lesson.explanation,
+                &lesson.register_context,
+                &lesson.formation.note,
+            ];
+            for row in &lesson.formation.rows {
+                for cell in row {
+                    fields.push(cell);
+                }
+            }
+            for s in &lesson.senses {
+                fields.push(&s.label);
+                fields.push(&s.body);
+                fields.push(&s.example_ruby);
+                fields.push(&s.example_en);
+            }
+            for m in &lesson.mistakes {
+                fields.push(&m.wrong_ruby);
+                fields.push(&m.right_ruby);
+                fields.push(&m.why);
+            }
+            for c in &lesson.contrasts {
+                fields.push(&c.label);
+                fields.push(&c.summary);
+                fields.push(&c.ex_a_ruby);
+                fields.push(&c.ex_a_en);
+                fields.push(&c.ex_b_ruby);
+                fields.push(&c.ex_b_en);
+            }
+            for e in &lesson.examples {
+                fields.push(&e.ruby);
+                fields.push(&e.english);
+                fields.push(&e.note);
+            }
+            for d in &lesson.dialogue {
+                fields.push(&d.speaker);
+                fields.push(&d.ruby);
+                fields.push(&d.english);
+            }
+            for ch in &lesson.checks {
+                fields.push(&ch.prompt);
+                fields.push(&ch.why);
+                for opt in &ch.options {
+                    fields.push(opt);
+                }
+            }
+            for field in fields {
+                let plain = strip_ruby_text(field);
+                if plain.trim().is_empty() {
+                    continue;
+                }
+                for v in variants(&plain) {
+                    let analysis = analyze_japanese_text(&v, &wk);
+                    for pat in patterns {
+                        let _ = match_pattern_against_analysis(pat, &v, &analysis);
                     }
                 }
             }
