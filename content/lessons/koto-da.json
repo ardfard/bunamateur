@@ -1,0 +1,257 @@
+{
+  "meaning": "〜ことだ (advice) · the best thing is to, you should",
+  "gist": "**〜ことだ** gives firm advice: **\"the best thing (to do) is…\"** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ことだ; DBJG; DIJG ことだ). It often follows a goal with 〜たければ or 〜なら: [上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]することだ / [風邪|かぜ]を[治|なお]したいなら、[無理|むり]をしないことです. Attach it to the dictionary form or the ない-form — not the past, unlike たほうがいい. It sounds like advice from someone with experience: a teacher, a senior, or an advice column.",
+  "formation": {
+    "columns": [
+      "Advice type",
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "Do this",
+        "Verb dictionary form",
+        "V dictionary form + ことだ / ことです",
+        "[毎日|まいにち][練習|れんしゅう]することだ"
+      ],
+      [
+        "Don't do this",
+        "Verb ない-form",
+        "Vない + ことだ / ことです",
+        "[無理|むり]をしないことです"
+      ],
+      [
+        "With a goal",
+        "〜たければ / 〜なら + dictionary form",
+        "〜たければ、V + ことだ",
+        "[上手|じょうず]になりたければ、[話|はな]すことだ"
+      ],
+      [
+        "Softened",
+        "Verb dictionary form",
+        "V + ことだね / ことだよ",
+        "まず[謝|あやま]ることだね"
+      ]
+    ],
+    "note": "Advice ことだ takes the dictionary form or the ない-form, not the past: [練習|れんしゅう]することだ. Past + ことだ is a different grammatical pattern and does not give advice. Not the ます-form: ×[練習|れんしゅう]しますことだ. Verbs connect directly to こと, with no の: ×[練習|れんしゅう]するのことだ. Compare たほうがいい, which takes the た-form: [練習|れんしゅう]したほうがいい."
+  },
+  "explanation": "**〜ことだ** tells someone the most important thing to do in their situation ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ことだ; DBJG; DIJG ことだ). It is usually aimed at the listener, often after a goal: [日本語|にほんご]が[上手|じょうず]になりたければ、[毎日|まいにち][話|はな]すことだ (if you want to get good at Japanese, the best thing is to speak it every day). For advice not to do something, use the ない-form: [痩|や]せたいなら、[夜|よる][遅|おそ]く[食|た]べないことだ.\n\n**Formation.** Dictionary form or ない-form + ことだ / ことです. ×[練習|れんしゅう]しますことだ and ×[練習|れんしゅう]するのことだ are ungrammatical, and past + ことだ does not give advice.\n\n**Compared with たほうがいい.** たほうがいい (DBJG ほうがいい) is the everyday friendly suggestion: [疲|つか]れているなら、[早|はや]く[寝|ね]たほうがいいよ. ことだ is firmer and sounds like advice from experience — closer to \"the key is to…\". The host differs too: [寝|ね]たほうがいい but [寝|ね]ることだ.\n\n**Compared with べきだ.** べきだ judges what anyone ought to do as a matter of duty: [約束|やくそく]は[守|まも]るべきだ. ことだ is practical advice to a person about how to get a result: [信頼|しんらい]されたいなら、まず[約束|やくそく]を[守|まも]ることだ.\n\n**Not hearsay.** ということだ (\"I hear that…\") is a different pattern with という in front: [明日|あした]は[休|やす]みだということだ. Advice ことだ attaches straight to the verb.",
+  "senses": [
+    {
+      "label": "The best way to reach a goal",
+      "body": "Often after 〜たければ or 〜なら.",
+      "example_ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]することだ。",
+      "example_en": "If you want to get good, the best thing is to practice every day."
+    },
+    {
+      "label": "Advice not to do something (ないことだ)",
+      "body": "The ない-form + ことだ: the best thing is not to.",
+      "example_ruby": "[風邪|かぜ]を[早|はや]く[治|なお]したいなら、[無理|むり]をしないことです。",
+      "example_en": "If you want to get over your cold quickly, the best thing is not to push yourself."
+    },
+    {
+      "label": "Advice from experience",
+      "body": "A senior or teacher tells someone what matters most.",
+      "example_ruby": "[分|わ]からないことがあったら、すぐ[先生|せんせい]に[聞|き]くことです。",
+      "example_en": "When there's something you don't understand, the best thing is to ask the teacher right away."
+    }
+  ],
+  "register_context": "ことだ sounds firm, like advice from someone in a position to give it: a teacher, a senior, a parent, a doctor, or an advice column. Use it with equals and juniors, or when someone has asked for your advice. Said to a superior it sounds presumptuous; use たほうがいいと[思|おも]います or a question instead. Polite: ことです; casual: ことだ, softened as ことだね / ことだよ.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]しますことです。",
+      "right_ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]することです。",
+      "why": "Politeness goes on the end (ことです), not on the verb. ×しますことです is ungrammatical."
+    },
+    {
+      "wrong_ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]するのことだ。",
+      "right_ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]することだ。",
+      "why": "Verbs connect directly to こと. Do not insert の."
+    },
+    {
+      "wrong_ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]しことだ。",
+      "right_ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]することだ。",
+      "why": "Advice ことだ needs the full dictionary form: 練習することだ. ×練習しことだ is ungrammatical."
+    },
+    {
+      "wrong_ruby": "[痩|や]せたいなら、[夜|よる][遅|おそ]く[食|た]べませんことだ。",
+      "right_ruby": "[痩|や]せたいなら、[夜|よる][遅|おそ]く[食|た]べないことだ。",
+      "why": "Advice not to do something uses the ない-form: 食べないことだ. ×食べませんことだ is ungrammatical."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "hou-ga-ii",
+      "label": "ことだ (the best thing is) vs たほうがいい (friendly suggestion)",
+      "summary": "たほうがいい is everyday, friendly advice for this situation. ことだ is firmer and sounds like advice from experience. Note the host: たほうがいい takes the past, ことだ takes the dictionary form.",
+      "ex_a_ruby": "[疲|つか]れているなら、[早|はや]く[寝|ね]たほうがいいよ。",
+      "ex_a_en": "If you're tired, you'd better go to bed early. (friendly suggestion)",
+      "ex_b_ruby": "[風邪|かぜ]を[治|なお]したいなら、[早|はや]く[寝|ね]ることだ。",
+      "ex_b_en": "If you want to get over your cold, the best thing is to go to bed early. (firm advice)"
+    },
+    {
+      "other_slug": "beki-da",
+      "label": "ことだ (practical advice) vs べきだ (duty)",
+      "summary": "べきだ judges what anyone ought to do, as a principle. ことだ tells a person the best way to get the result they want.",
+      "ex_a_ruby": "[約束|やくそく]は[守|まも]るべきだ。",
+      "ex_a_en": "One ought to keep one's promises. (duty)",
+      "ex_b_ruby": "[信頼|しんらい]されたいなら、まず[約束|やくそく]を[守|まも]ることだ。",
+      "ex_b_en": "If you want people to trust you, the best thing is to keep your promises first. (advice · 信頼 = trust)"
+    },
+    {
+      "other_slug": null,
+      "label": "Advice ことだ vs hearsay ということだ",
+      "summary": "Advice ことだ attaches straight to a dictionary-form or ない-form verb. ということだ, with という in front, reports something you heard.",
+      "ex_a_ruby": "[毎日|まいにち][練習|れんしゅう]することだ。",
+      "ex_a_en": "The best thing is to practice every day. (advice)",
+      "ex_b_ruby": "[明日|あした]は[休|やす]みだということだ。",
+      "ex_b_en": "I hear tomorrow is a day off. (hearsay)"
+    },
+    {
+      "other_slug": null,
+      "label": "Advice ことだ (dictionary / ない) vs past + ことだ",
+      "summary": "Advice ことだ takes the dictionary form or the ない-form. Past + ことだ is grammatical with a different job: it names a fact or something that was done. It does not give advice.",
+      "ex_a_ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]することだ。",
+      "ex_a_en": "If you want to get good, the best thing is to practice every day. (advice)",
+      "ex_b_ruby": "それは[昨日|きのう][練習|れんしゅう]したことだ。",
+      "ex_b_en": "That is something I practiced yesterday. (a fact, not advice)"
+    },
+    {
+      "other_slug": "contrast-should",
+      "label": "ことだ among the should patterns",
+      "summary": "Choose ことだ when the cue is advice: the best thing to do. For duty use べきだ, and for a friendly suggestion use たほうがいい.",
+      "ex_a_ruby": "もっと[運動|うんどう]することです。",
+      "ex_a_en": "The best thing is to exercise more. (advice)",
+      "ex_b_ruby": "もっと[運動|うんどう]するべきです。",
+      "ex_b_en": "You ought to exercise more. (duty)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[日本語|にほんご]が[上手|じょうず]になりたければ、[毎日|まいにち][話|はな]すことだ。",
+      "english": "If you want to get good at Japanese, the best thing is to speak it every day.",
+      "note": "たければ + ことだ"
+    },
+    {
+      "ruby": "[風邪|かぜ]を[早|はや]く[治|なお]したいなら、[無理|むり]をしないことです。",
+      "english": "If you want to get over your cold quickly, the best thing is not to push yourself.",
+      "note": "ないことです"
+    },
+    {
+      "ruby": "[試験|しけん]に[合格|ごうかく]したければ、[過去|かこ]の[問題|もんだい]をたくさん[解|と]くことだ。",
+      "english": "If you want to pass the exam, the best thing is to work through lots of past questions.",
+      "note": "合格 = passing · 過去 = past · 解く = solve"
+    },
+    {
+      "ruby": "[彼女|かのじょ]と[仲直|なかなお]りしたいなら、まず[自分|じぶん]から[謝|あやま]ることだね。",
+      "english": "If you want to make up with her, the best thing is to apologize first yourself.",
+      "note": "ことだね · 仲直り = making up"
+    },
+    {
+      "ruby": "[痩|や]せたいなら、[夜|よる][遅|おそ]く[食|た]べないことだ。",
+      "english": "If you want to lose weight, the best thing is not to eat late at night.",
+      "note": "ないことだ · 痩せる = lose weight"
+    },
+    {
+      "ruby": "[分|わ]からないことがあったら、すぐ[先生|せんせい]に[聞|き]くことです。",
+      "english": "When there's something you don't understand, the best thing is to ask the teacher right away.",
+      "note": "advice from experience"
+    },
+    {
+      "ruby": "[道|みち]に[迷|まよ]ったら、[近|ちか]くの[人|ひと]に[聞|き]いてみることだ。",
+      "english": "If you get lost, the best thing is to try asking someone nearby.",
+      "note": "てみる + ことだ"
+    },
+    {
+      "ruby": "[失敗|しっぱい]を[怖|こわ]がらないことだ。",
+      "english": "The main thing is not to be afraid of failure.",
+      "note": "ないことだ"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[先輩|せんぱい]、どうしたら[日本語|にほんご]が[早|はや]く[上手|じょうず]になりますか。",
+      "english": "How can I get good at Japanese quickly? (先輩 = senior student)"
+    },
+    {
+      "speaker": "B",
+      "ruby": "まず、[間違|まちが]いを[怖|こわ]がらないことだね。それから、[毎日|まいにち][日本語|にほんご]で[話|はな]すことだよ。",
+      "english": "First, the main thing is not to be afraid of mistakes. And then, the best thing is to speak Japanese every day. (間違い = mistake)"
+    },
+    {
+      "speaker": "A",
+      "ruby": "でも、[話|はな]す[相手|あいて]がいないんです。",
+      "english": "But I don't have anyone to talk to. (相手 = partner)"
+    },
+    {
+      "speaker": "B",
+      "ruby": "じゃあ、[学校|がっこう]の[交流|こうりゅう]パーティーに[行|い]ってみたほうがいいよ。[来週|らいしゅう]あるから。",
+      "english": "Then you'd better try going to the school's exchange party. There's one next week. (交流 = exchange)"
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[日本語|にほんご]が[上手|じょうず]になりたければ、[毎日|まいにち][話|はな]す（　）。 (advice: the best thing is to speak every day)",
+      "options": [
+        "ことだ",
+        "ことがある",
+        "ことにした"
+      ],
+      "answer_idx": 0,
+      "why": "Advice for reaching a goal takes ことだ. ことがある means sometimes, and ことにした means I decided to."
+    },
+    {
+      "prompt": "[風邪|かぜ]を[早|はや]く[治|なお]したいなら、[無理|むり]を（　）ことです。 (advice: the best thing is NOT to push yourself)",
+      "options": [
+        "しなかった",
+        "します",
+        "しない"
+      ],
+      "answer_idx": 2,
+      "why": "Advice not to do something uses the ない-form: しないことです. Past and ます-forms do not attach to advice ことだ."
+    },
+    {
+      "prompt": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]（　）。 (advice: the best thing is to practice every day)",
+      "options": [
+        "したことだ",
+        "することだ",
+        "しますことだ"
+      ],
+      "answer_idx": 1,
+      "why": "Advice ことだ takes the dictionary form: することだ. The past does not give advice, and ×しますことだ is ungrammatical."
+    },
+    {
+      "prompt": "[疲|つか]れているなら、[今日|きょう]は[早|はや]く[寝|ね]た（　）よ。 (friendly suggestion · past host)",
+      "options": [
+        "ことだ",
+        "ほうがいい",
+        "べきだ"
+      ],
+      "answer_idx": 1,
+      "why": "After the past 寝た, only ほうがいい fits: 寝たほうがいい. ことだ and べきだ take the dictionary form (寝ることだ, 寝るべきだ)."
+    },
+    {
+      "prompt": "[彼女|かのじょ]と[仲直|なかなお]りしたいなら、まず[自分|じぶん]から[謝|あやま]る（　）。 (advice: the best thing is to apologize first · [仲直|なかなお]り = making up)",
+      "options": [
+        "ことはない",
+        "ことがある",
+        "ことだ"
+      ],
+      "answer_idx": 2,
+      "why": "The best thing to do takes ことだ. ことはない would say there's no need to apologize, and ことがある means sometimes."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-nonpast",
+      "hou-ga-ii",
+      "beki-da"
+    ],
+    "next": [
+      "contrast-should"
+    ]
+  },
+  "lesson_version": 1
+}

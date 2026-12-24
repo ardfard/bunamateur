@@ -113,6 +113,15 @@
       "ex_a_en": "I can read nothing but hiragana.",
       "ex_b_ruby": "ひらがなだけ[読|よ]めます。",
       "ex_b_en": "I can only read hiragana. (neutral)"
+    },
+    {
+      "other_slug": "shika-nai",
+      "label": "N + しかない (nothing but N) vs V + しかない (no choice but to)",
+      "summary": "Look at the host. After a noun, しか〜ない limits what exists: nothing but that thing. After a dictionary-form verb, しかない says that action is the only option left.",
+      "ex_a_ruby": "[財布|さいふ]に[千円|せんえん]しかない。",
+      "ex_a_en": "I have nothing but 1,000 yen in my wallet. (only)",
+      "ex_b_ruby": "お[金|かね]がないから、[歩|ある]いて[帰|かえ]るしかない。",
+      "ex_b_en": "I have no money, so I have no choice but to walk home. (no choice)"
     }
   ],
   "examples": [
@@ -256,7 +265,8 @@
       "dake"
     ],
     "next": [
-      "contrast-shika-dake"
+      "contrast-shika-dake",
+      "shika-nai"
     ]
   },
   "lesson_version": 2

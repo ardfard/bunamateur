@@ -1,0 +1,286 @@
+{
+  "meaning": "〜べきだ · should, ought to (duty or logic)",
+  "gist": "**〜べきだ** means **\"should / ought to\"**: the speaker judges what is right, by moral or social duty or by plain logic ([日本語|にほんご][文型|ぶんけい][辞典|じてん] べきだ; DBJG; DIJG べき). [約束|やくそく]は[守|まも]るべきだ / [人|ひと]の[悪口|わるぐち]を[言|い]うべきではない / もっと[早|はや]く[相談|そうだん]すべきだった. It attaches to the dictionary form only; する becomes すべき or するべき (both forms are standard). To say \"should not,\" negate べき — べきではない — never the verb: ×[言|い]わないべきだ.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb",
+        "V dictionary form + べきだ / べきです",
+        "[守|まも]るべきだ / [読|よ]むべきです",
+        "Dictionary form only — not ×[守|まも]ったべき, not ×[守|まも]りますべき."
+      ],
+      [
+        "する verb",
+        "する → すべき / するべき",
+        "[相談|そうだん]すべきだ / [相談|そうだん]するべきだ",
+        "Both forms are standard; すべき sounds a little more formal. Not ×しべき."
+      ],
+      [
+        "Should not",
+        "V dictionary form + べきではない / べきではありません",
+        "[言|い]うべきではない / [言|い]うべきじゃない",
+        "Negate べき, not the verb — not ×[言|い]わないべきだ."
+      ],
+      [
+        "Should have / shouldn't have",
+        "V dictionary form + べきだった / べきではなかった",
+        "[行|い]くべきだった / [言|い]うべきではなかった",
+        "Only べき changes to past — not ×[行|い]ったべきだ."
+      ],
+      [
+        "Before a noun",
+        "V dictionary form + べき + N",
+        "[読|よ]むべき[本|ほん] / するべきこと",
+        "No だ before the noun: [読|よ]むべき[本|ほん] = a book you should read."
+      ],
+      [
+        "な-adjective / noun",
+        "+ である + べきだ",
+        "[公平|こうへい]であるべきだ / [学生|がくせい]であるべきだ",
+        "Needs である — not ×[公平|こうへい]なべき, not ×[学生|がくせい]べき."
+      ]
+    ],
+    "note": "べき itself never conjugates like a verb; the endings go after it: べきだ, べきです, べきではない, べきだった. The verb in front always stays in the dictionary form. With な-adjectives and nouns, である carries the link ([公平|こうへい]であるべきだ); this is written and formal, so most everyday uses have a verb host."
+  },
+  "explanation": "**〜べきだ** states what the speaker thinks is the right thing to do ([日本語|にほんご][文型|ぶんけい][辞典|じてん] べきだ; DBJG; DIJG べき). The reason can be moral or social duty — [約束|やくそく]は[守|まも]るべきだ (one ought to keep promises) — or simple logic about the situation: [問題|もんだい]があるなら、[早|はや]く[直|なお]すべきだ (if there's a problem, it should be fixed quickly). It is a judgment, so it sounds firm and principled.\n\n**Past = regret or criticism.** べきだった means \"should have\": もっと[早|はや]く[相談|そうだん]すべきだった (I should have consulted you sooner). べきではなかった means \"shouldn't have\": あんなことは[言|い]うべきではなかった.\n\n**Formation.** Only the dictionary form comes before べき. する has two forms, すべき and するべき, and both are standard. For \"should not,\" negate べき: [言|い]うべきではない, casual [言|い]うべきじゃない. ×[言|い]わないべきだ, ×[行|い]ったべきだ, ×[行|い]きますべきだ, and ×[学生|がくせい]べきだ are ungrammatical.\n\n**Not the same as advice or rules.** For friendly practical advice, use たほうがいい (DBJG ほうがいい): [熱|ねつ]があるなら、[早|はや]く[寝|ね]たほうがいいよ. For a fixed rule or requirement, use なければならない: [図書館|としょかん]では[学生証|がくせいしょう]を[見|み]せなければなりません. べきだ is the speaker's opinion about what is right. And はずだ is about expectation, not duty: [約束|やくそく]したから、[彼|かれ]は[来|く]るはずだ (he's supposed to come — I expect it).",
+  "senses": [
+    {
+      "label": "Moral or social duty",
+      "body": "A general principle about what people ought to do.",
+      "example_ruby": "[約束|やくそく]は[守|まも]るべきだ。",
+      "example_en": "One ought to keep one's promises."
+    },
+    {
+      "label": "What the situation logically calls for",
+      "body": "Given the facts, this is the sensible course.",
+      "example_ruby": "[問題|もんだい]があるなら、[早|はや]く[直|なお]すべきだ。",
+      "example_en": "If there's a problem, it should be fixed quickly."
+    },
+    {
+      "label": "Should have / shouldn't have (past)",
+      "body": "べきだった looks back with regret or criticism.",
+      "example_ruby": "もっと[早|はや]く[相談|そうだん]すべきだった。",
+      "example_en": "I should have consulted you sooner."
+    },
+    {
+      "label": "Before a noun",
+      "body": "べき + N: the thing you ought to do, read, or see.",
+      "example_ruby": "これは[誰|だれ]でも[一度|いちど]は[読|よ]むべき[本|ほん]だ。",
+      "example_en": "This is a book everyone should read at least once."
+    }
+  ],
+  "register_context": "べきだ is firm and principled. It is natural in opinions, essays, discussions between equals, and when talking about yourself (もっと[勉強|べんきょう]するべきだった). Said directly to a superior or a stranger — あなたは〜べきです — it sounds preachy, so soften it: 〜べきだと[思|おも]います, or use たほうがいいと[思|おも]います instead. Polite forms are べきです / べきではありません; casual forms are べきだ / べきじゃない. すべき is a little more written than するべき.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[約束|やくそく]は[守|まも]ったべきだ。",
+      "right_ruby": "[約束|やくそく]は[守|まも]るべきだ。",
+      "why": "べき takes the dictionary form. For should have, change べき instead: 守るべきだった."
+    },
+    {
+      "wrong_ruby": "[人|ひと]の[悪口|わるぐち]を[言|い]わないべきだ。",
+      "right_ruby": "[人|ひと]の[悪口|わるぐち]を[言|い]うべきではない。",
+      "why": "For should not, negate べき: 言うべきではない. The verb stays in the dictionary form."
+    },
+    {
+      "wrong_ruby": "もっと[早|はや]く[相談|そうだん]しべきだった。",
+      "right_ruby": "もっと[早|はや]く[相談|そうだん]すべきだった。",
+      "why": "する becomes すべき or するべき. ×しべき is not a form of する."
+    },
+    {
+      "wrong_ruby": "[約束|やくそく]は[守|まも]りますべきです。",
+      "right_ruby": "[約束|やくそく]は[守|まも]るべきです。",
+      "why": "Politeness goes on the end (べきです), not on the verb. ×守りますべき is ungrammatical."
+    },
+    {
+      "wrong_ruby": "[先生|せんせい]は[公平|こうへい]なべきだ。",
+      "right_ruby": "[先生|せんせい]は[公平|こうへい]であるべきだ。",
+      "why": "A な-adjective needs である before べき: 公平であるべきだ."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "hou-ga-ii",
+      "label": "べきだ (duty, principle) vs たほうがいい (practical advice)",
+      "summary": "べきだ says what is right, often as a general principle, and sounds firm. たほうがいい is a friendly suggestion for this situation. Note the host: べきだ takes the dictionary form, たほうがいい takes the past.",
+      "ex_a_ruby": "[約束|やくそく]は[守|まも]るべきだ。",
+      "ex_a_en": "One ought to keep one's promises. (principle)",
+      "ex_b_ruby": "[熱|ねつ]があるなら、[早|はや]く[寝|ね]たほうがいいよ。",
+      "ex_b_en": "If you have a fever, you'd better go to bed early. (friendly advice)"
+    },
+    {
+      "other_slug": "koto-da",
+      "label": "べきだ (what is right) vs ことだ (the best way to a goal)",
+      "summary": "べきだ judges what anyone ought to do. ことだ gives firm advice to a person about how to get a result, often after 〜たければ or 〜なら.",
+      "ex_a_ruby": "[学生|がくせい]はもっと[勉強|べんきょう]するべきだ。",
+      "ex_a_en": "Students ought to study more. (duty)",
+      "ex_b_ruby": "[合格|ごうかく]したければ、[毎日|まいにち][勉強|べんきょう]することだ。",
+      "ex_b_en": "If you want to pass, the best thing is to study every day. (advice · 合格 = passing)"
+    },
+    {
+      "other_slug": "hazu-da",
+      "label": "べきだ (ought to) vs はずだ (is supposed to)",
+      "summary": "はずだ is a logical expectation from facts: the speaker expects it to be true. べきだ is a judgment about what someone ought to do.",
+      "ex_a_ruby": "[約束|やくそく]したのだから、[来|く]るべきだ。",
+      "ex_a_en": "Since he promised, he ought to come. (duty)",
+      "ex_b_ruby": "[約束|やくそく]したから、[彼|かれ]は[来|く]るはずだ。",
+      "ex_b_en": "He promised, so he should be coming. (expectation)"
+    },
+    {
+      "other_slug": null,
+      "label": "べきだ (opinion) vs なければならない (rule, requirement)",
+      "summary": "なければならない reports a requirement that comes from rules or circumstances. べきだ is the speaker's opinion about what is right, so it does not fit a fixed rule.",
+      "ex_a_ruby": "[困|こま]っている[人|ひと]がいたら、[助|たす]けるべきです。",
+      "ex_a_en": "If someone is in trouble, you ought to help them. (opinion)",
+      "ex_b_ruby": "[図書館|としょかん]では[学生証|がくせいしょう]を[見|み]せなければなりません。",
+      "ex_b_en": "At the library you have to show your student ID. (rule · 学生証 = student ID)"
+    },
+    {
+      "other_slug": "contrast-should",
+      "label": "べきだ among the should patterns",
+      "summary": "Choose べきだ when the cue is duty: you ought to. For a friendly suggestion use たほうがいい, and for advice: the best thing to do use ことだ.",
+      "ex_a_ruby": "もっと[運動|うんどう]するべきです。",
+      "ex_a_en": "You ought to exercise more. (duty)",
+      "ex_b_ruby": "もっと[運動|うんどう]したほうがいいですよ。",
+      "ex_b_en": "You'd better exercise more. (friendly suggestion)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[約束|やくそく]は[守|まも]るべきだ。",
+      "english": "One ought to keep one's promises.",
+      "note": "V dict + べきだ · principle"
+    },
+    {
+      "ruby": "[人|ひと]の[悪口|わるぐち]を[言|い]うべきではありません。",
+      "english": "You should not speak ill of others.",
+      "note": "べきではありません · polite negative · 悪口 = speaking ill of others"
+    },
+    {
+      "ruby": "もっと[早|はや]く[相談|そうだん]すべきだった。",
+      "english": "I should have consulted you sooner.",
+      "note": "すべきだった · regret"
+    },
+    {
+      "ruby": "[学生|がくせい]はもっと[勉強|べんきょう]するべきです。",
+      "english": "Students ought to study more.",
+      "note": "するべきです"
+    },
+    {
+      "ruby": "これは[誰|だれ]でも[一度|いちど]は[読|よ]むべき[本|ほん]だ。",
+      "english": "This is a book everyone should read at least once.",
+      "note": "べき + N"
+    },
+    {
+      "ruby": "[困|こま]っている[人|ひと]がいたら、[助|たす]けるべきです。",
+      "english": "If someone is in trouble, you ought to help them.",
+      "note": "moral duty"
+    },
+    {
+      "ruby": "あんなことは[言|い]うべきではなかった。",
+      "english": "I shouldn't have said something like that.",
+      "note": "べきではなかった · regret"
+    },
+    {
+      "ruby": "[自分|じぶん]の[健康|けんこう]は[自分|じぶん]で[管理|かんり]すべきだ。",
+      "english": "You should look after your own health yourself.",
+      "note": "すべきだ · 管理 = manage"
+    },
+    {
+      "ruby": "[先生|せんせい]は[学生|がくせい]に[公平|こうへい]であるべきだ。",
+      "english": "Teachers ought to be fair to their students.",
+      "note": "な-adj + であるべきだ · written · 公平 = fair"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[昨日|きのう]、[友達|ともだち]との[約束|やくそく]を[忘|わす]れちゃった。",
+      "english": "Yesterday I forgot a promise I'd made with a friend."
+    },
+    {
+      "speaker": "B",
+      "ruby": "えっ、すぐ[謝|あやま]るべきだよ。",
+      "english": "What? You should apologize right away."
+    },
+    {
+      "speaker": "A",
+      "ruby": "うん…。[気|き]がついたとき、すぐ[連絡|れんらく]するべきだった。",
+      "english": "Yeah... I should have contacted him as soon as I noticed."
+    },
+    {
+      "speaker": "B",
+      "ruby": "でも、[言|い]い[訳|わけ]はするべきじゃないと[思|おも]うよ。[正直|しょうじき]に[話|はな]したほうがいい。",
+      "english": "But I don't think you should make excuses. You'd better tell him honestly. (言い訳 = excuse)"
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[約束|やくそく]は（　）べきです。 (one ought to keep promises · dictionary host)",
+      "options": [
+        "守る",
+        "守った",
+        "守ります"
+      ],
+      "answer_idx": 0,
+      "why": "べき takes the dictionary form: 守るべきです. ×守ったべき and ×守りますべき are ungrammatical."
+    },
+    {
+      "prompt": "[人|ひと]の[悪口|わるぐち]を（　）。 (you ought not to speak ill of others · [悪口|わるぐち] = speaking ill of others)",
+      "options": [
+        "言わないべきだ",
+        "言ったべきではない",
+        "言うべきではない"
+      ],
+      "answer_idx": 2,
+      "why": "For should not, negate べき and keep the dictionary form: 言うべきではない. ×言わないべきだ and ×言ったべきではない are ungrammatical."
+    },
+    {
+      "prompt": "もっと[早|はや]く[相談|そうだん]（　）。 (I should have consulted you sooner · [相談|そうだん]する)",
+      "options": [
+        "しべきだった",
+        "するべきだった",
+        "したべきだった"
+      ],
+      "answer_idx": 1,
+      "why": "する becomes するべき (or すべき), and past goes on べき: するべきだった. ×しべき and ×したべき are ungrammatical."
+    },
+    {
+      "prompt": "[図書館|としょかん]では[学生証|がくせいしょう]を（　）。 (a fixed library rule: you are required to show it — not the speaker's opinion · [学生証|がくせいしょう] = student ID)",
+      "options": [
+        "見せたほうがいいです",
+        "見せなければなりません",
+        "見せるべきです"
+      ],
+      "answer_idx": 1,
+      "why": "A fixed rule takes なければなりません. べきです is the speaker's opinion about what is right, and たほうがいいです is a suggestion."
+    },
+    {
+      "prompt": "[約束|やくそく]したから、[彼|かれ]はもうすぐ[来|く]る（　）。 (expectation: he's supposed to come soon — not a duty)",
+      "options": [
+        "べきだ",
+        "ことだ",
+        "はずだ"
+      ],
+      "answer_idx": 2,
+      "why": "An expectation based on facts takes はずだ. べきだ would say he ought to come, and ことだ gives advice."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-nonpast",
+      "hou-ga-ii",
+      "hazu-da"
+    ],
+    "next": [
+      "koto-da",
+      "contrast-should"
+    ]
+  },
+  "lesson_version": 1
+}

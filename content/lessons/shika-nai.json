@@ -1,0 +1,233 @@
+{
+  "meaning": "〜しかない · have no choice but to",
+  "gist": "**Verb + しかない** means **\"have no choice but to / the only thing left is to\"** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] しかない; DBJG しか; DIJG). [終電|しゅうでん]がないから、タクシーで[帰|かえ]るしかない / バスが[来|こ]なかったので、[歩|ある]くしかなかった / ここまで[来|き]たら、やるしかない. It is the same しか as [千円|せんえん]しかない (\"nothing but\"), but here the only thing left is an action. The verb is always in the dictionary form: ×[帰|かえ]ったしかない, ×[帰|かえ]りますしかない.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb",
+        "V dictionary form + しかない",
+        "[歩|ある]くしかない / [待|ま]つしかない",
+        "Dictionary form only — not ×[歩|ある]いたしかない, not ×[歩|ある]きますしかない."
+      ],
+      [
+        "Polite",
+        "V dictionary form + しかありません",
+        "[帰|かえ]るしかありません",
+        "しか still needs a negative — not ×[帰|かえ]るしかあります."
+      ],
+      [
+        "Past: had no choice",
+        "V dictionary form + しかなかった / しかありませんでした",
+        "[待|ま]つしかなかった",
+        "Only ない changes to past; the verb stays [待|ま]つ."
+      ],
+      [
+        "Compare: noun",
+        "N + しか + negative",
+        "[千円|せんえん]しかない",
+        "Nothing but N (the しか〜ない pattern) — a different meaning."
+      ]
+    ],
+    "note": "Verbs connect directly to しかない, with no の: ×[歩|ある]くのしかない. Think of it as \"there is nothing but walking\": the action itself is the only option left, so the feeling is resignation (あきらめるしかない) or resolve (やるしかない)."
+  },
+  "explanation": "**Verb + しかない** says that every other option is gone, so this one action is all that is left ([日本語|にほんご][文型|ぶんけい][辞典|じてん] しかない; DBJG しか; DIJG). [終電|しゅうでん]がないから、タクシーで[帰|かえ]るしかない: there are no more trains, so a taxi is the only way home. The tone can be resigned — [仕方|しかた]がないから、あきらめるしかない — or determined: ここまで[来|き]たら、やるしかない (now that we've come this far, we just have to do it).\n\n**Past.** To say \"had no choice but to,\" put ない in the past and keep the dictionary form: バスが[来|こ]なかったので、[駅|えき]まで[歩|ある]くしかなかった.\n\n**Same しか as \"nothing but.\"** You already know N + しか + negative: [財布|さいふ]に[千円|せんえん]しかない (nothing but 1,000 yen). With a verb host, the \"nothing but\" is the action. Look at what comes before しか: a noun means only that thing exists; a dictionary-form verb means no choice but to do it.\n\n**Compared with なければならない.** なければならない reports a requirement from rules or duties: [明日|あした]までにレポートを[出|だ]さなければならない. しかない says the situation has left no other way: [時間|じかん]がないから、[今夜|こんや][書|か]くしかない.",
+  "senses": [
+    {
+      "label": "No other option",
+      "body": "The situation leaves just one way forward.",
+      "example_ruby": "[終電|しゅうでん]がないから、タクシーで[帰|かえ]るしかない。",
+      "example_en": "There are no more trains, so I have no choice but to take a taxi home. (終電 = last train)"
+    },
+    {
+      "label": "Resolve: just do it",
+      "body": "やるしかない is a common phrase for making up your mind.",
+      "example_ruby": "ここまで[来|き]たら、やるしかない。",
+      "example_en": "Now that we've come this far, we just have to do it."
+    },
+    {
+      "label": "Resignation",
+      "body": "Accepting something you cannot change.",
+      "example_ruby": "[仕方|しかた]がないから、あきらめるしかない。",
+      "example_en": "It can't be helped, so I have no choice but to give up."
+    },
+    {
+      "label": "Had no choice (past)",
+      "body": "しかなかった looks back at a situation with only one way out.",
+      "example_ruby": "バスが[来|こ]なかったので、[駅|えき]まで[歩|ある]くしかなかった。",
+      "example_en": "The bus didn't come, so I had no choice but to walk to the station."
+    }
+  ],
+  "register_context": "しかない is everyday Japanese in speech and writing; polite speech uses しかありません. やるしかない and [待|ま]つしかない are very common set phrases. A more formal written version is 〜ほかない (〜よりほかない), which you will see in newspapers and essays. Keep the tone in mind: しかない sounds like a last resort, so it is not a neutral way to state a plan.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[終電|しゅうでん]がなかったので、タクシーで[帰|かえ]ったしかなかった。",
+      "right_ruby": "[終電|しゅうでん]がなかったので、タクシーで[帰|かえ]るしかなかった。",
+      "why": "The verb stays in the dictionary form, even for the past. Only ない changes: 帰るしかなかった."
+    },
+    {
+      "wrong_ruby": "バスがないので、[歩|ある]きますしかありません。",
+      "right_ruby": "バスがないので、[歩|ある]くしかありません。",
+      "why": "Politeness goes on the end (しかありません), not on the verb. ×歩きますしか is ungrammatical."
+    },
+    {
+      "wrong_ruby": "バスがないので、[歩|ある]くのしかない。",
+      "right_ruby": "バスがないので、[歩|ある]くしかない。",
+      "why": "Verbs connect directly to しか. Do not insert の."
+    },
+    {
+      "wrong_ruby": "バスがないので、[歩|ある]くしかあります。",
+      "right_ruby": "バスがないので、[歩|ある]くしかありません。",
+      "why": "しか always needs a negative: しかありません, not ×しかあります."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "shika-negative",
+      "label": "N + しかない (nothing but N) vs V + しかない (no choice but to)",
+      "summary": "Look at the host. After a noun, しか〜ない limits what exists: nothing but that thing. After a dictionary-form verb, しかない says that action is the only option left.",
+      "ex_a_ruby": "[財布|さいふ]に[千円|せんえん]しかない。",
+      "ex_a_en": "I have nothing but 1,000 yen in my wallet. (only)",
+      "ex_b_ruby": "お[金|かね]がないから、[歩|ある]いて[帰|かえ]るしかない。",
+      "ex_b_en": "I have no money, so I have no choice but to walk home. (no choice)"
+    },
+    {
+      "other_slug": null,
+      "label": "しかない (no other way) vs なければならない (required)",
+      "summary": "なければならない reports a requirement from rules or duties. しかない says the situation has left only one way, often with resignation or resolve.",
+      "ex_a_ruby": "[明日|あした]までにレポートを[出|だ]さなければならない。",
+      "ex_a_en": "I have to hand in the report by tomorrow. (requirement)",
+      "ex_b_ruby": "[時間|じかん]がないから、[今夜|こんや][書|か]くしかない。",
+      "ex_b_en": "There's no time, so I have no choice but to write it tonight. (no other way)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[終電|しゅうでん]がないから、タクシーで[帰|かえ]るしかない。",
+      "english": "There are no more trains, so I have no choice but to take a taxi home.",
+      "note": "V dict + しかない · 終電 = last train"
+    },
+    {
+      "ruby": "バスが[来|こ]なかったので、[駅|えき]まで[歩|ある]くしかなかった。",
+      "english": "The bus didn't come, so I had no choice but to walk to the station.",
+      "note": "しかなかった · past"
+    },
+    {
+      "ruby": "ここまで[来|き]たら、やるしかない。",
+      "english": "Now that we've come this far, we just have to do it.",
+      "note": "resolve"
+    },
+    {
+      "ruby": "[誰|だれ]も[手伝|てつだ]ってくれないなら、[自分|じぶん]でやるしかありません。",
+      "english": "If nobody will help, I have no choice but to do it myself.",
+      "note": "しかありません · polite"
+    },
+    {
+      "ruby": "[雨|あめ]で[試合|しあい]ができないから、[明日|あした]まで[待|ま]つしかない。",
+      "english": "We can't play because of the rain, so we have no choice but to wait until tomorrow.",
+      "note": "待つしかない"
+    },
+    {
+      "ruby": "[薬|くすり]を[飲|の]んでも[治|なお]らないなら、[病院|びょういん]に[行|い]くしかない。",
+      "english": "If it doesn't get better even with medicine, there's nothing for it but to go to the hospital.",
+      "note": "ても + しかない"
+    },
+    {
+      "ruby": "[席|せき]が[一|ひと]つもなかったので、[立|た]って[見|み]るしかなかった。",
+      "english": "There wasn't a single seat, so I had no choice but to watch standing up.",
+      "note": "past"
+    },
+    {
+      "ruby": "[壊|こわ]れたものは[仕方|しかた]がない。[新|あたら]しいのを[買|か]うしかないね。",
+      "english": "It's broken, so it can't be helped. We'll just have to buy a new one.",
+      "note": "resignation"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "あれ、[電車|でんしゃ]が[止|と]まってる。",
+      "english": "Huh, the trains have stopped."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[事故|じこ]だって。[一時間|いちじかん]は[動|うご]かないらしいよ。",
+      "english": "They say there was an accident. Apparently they won't run for an hour."
+    },
+    {
+      "speaker": "A",
+      "ruby": "えー、それじゃ[会議|かいぎ]に[間|ま]に[合|あ]わない…。タクシーで[行|い]くしかないね。",
+      "english": "What? Then we won't make it to the meeting... We'll have no choice but to take a taxi."
+    },
+    {
+      "speaker": "B",
+      "ruby": "そうだね。[念|ねん]のため、[課長|かちょう]に[電話|でんわ]しておこう。",
+      "english": "Right. Just in case, let's call the section chief. (念のため = just in case · 課長 = section chief)"
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[終電|しゅうでん]がないから、タクシーで（　）しかない。 (have no choice but to · [終電|しゅうでん] = last train)",
+      "options": [
+        "帰った",
+        "帰る",
+        "帰ります"
+      ],
+      "answer_idx": 1,
+      "why": "しかない takes the dictionary form: 帰るしかない. ×帰ったしかない and ×帰りますしかない are ungrammatical."
+    },
+    {
+      "prompt": "バスが[来|こ]なかったので、[駅|えき]まで[歩|ある]く（　）。 (I had no choice but to walk — past)",
+      "options": [
+        "しかあった",
+        "しかありました",
+        "しかなかった"
+      ],
+      "answer_idx": 2,
+      "why": "しか needs a negative, and the past goes on ない: 歩くしかなかった. ×しかあった and ×しかありました are ungrammatical."
+    },
+    {
+      "prompt": "[薬|くすり]を[飲|の]んでも[治|なお]らないなら、[病院|びょういん]に[行|い]く（　）。 (no other option left · polite)",
+      "options": [
+        "しかありません",
+        "しかあります",
+        "だけありません"
+      ],
+      "answer_idx": 0,
+      "why": "Polite no choice but to is しかありません. ×しかあります drops the negative, and ×行くだけありません is ungrammatical."
+    },
+    {
+      "prompt": "[会社|かいしゃ]の[規則|きそく]で、[毎朝|まいあさ][九時|くじ]までに（　）。 (a company rule: you are required to — not a last resort · [規則|きそく] = rule)",
+      "options": [
+        "来るしかない",
+        "来なければならない",
+        "来たしかない"
+      ],
+      "answer_idx": 1,
+      "why": "A requirement from a rule takes なければならない. 来るしかない would say the situation left no other way, and ×来たしかない is ungrammatical."
+    },
+    {
+      "prompt": "もう[時間|じかん]がない。[今|いま]から[全部|ぜんぶ]（　）。 (we have no choice but to do it all — just do it)",
+      "options": [
+        "やるしかない",
+        "やったしかない",
+        "やりますしかない"
+      ],
+      "answer_idx": 0,
+      "why": "しかない takes the dictionary form: やるしかない. ×やったしかない and ×やりますしかない are ungrammatical."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "shika-negative",
+      "plain-nonpast"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

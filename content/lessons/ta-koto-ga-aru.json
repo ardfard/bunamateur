@@ -143,6 +143,15 @@
       "ex_a_en": "I want to try going to Hokkaido. (not yet)",
       "ex_b_ruby": "[北海道|ほっかいどう]に[行|い]ったことがあります。",
       "ex_b_en": "I have been to Hokkaido. (experience)"
+    },
+    {
+      "other_slug": "koto-wa-nai",
+      "label": "たことがない (have never) vs dictionary + ことはない (no need)",
+      "summary": "Same words, different verb form. た-form + ことがない reports that something has never happened. Dictionary form + ことはない says an action is unnecessary.",
+      "ex_a_ruby": "[私|わたし]は[一度|いちど]も[入院|にゅういん]したことがない。",
+      "ex_a_en": "I have never been in hospital. (experience · 入院 = hospital stay)",
+      "ex_b_ruby": "そんなに[心配|しんぱい]することはないよ。",
+      "ex_b_en": "There's no need to worry so much. (no need)"
     }
   ],
   "examples": [
@@ -254,7 +263,8 @@
       "tari-tari"
     ],
     "next": [
-      "mou-mada"
+      "mou-mada",
+      "koto-wa-nai"
     ]
   },
   "lesson_version": 1
