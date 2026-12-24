@@ -1412,6 +1412,10 @@ fn near_miss_host<'a>(
             || shown_n
                 .strip_suffix('な')
                 .is_some_and(|stem| stem == user_n)
+            // 知っていながらも card: accept dictionary ている of the same verb
+            // (知っているのに / 知っているくせに) as a grammatical synonym host.
+            || (shown_n.ends_with("てい") && user_n == format!("{shown_n}る"))
+            || (shown_n.ends_with("でい") && user_n == format!("{shown_n}る"))
         {
             return Some(user_host);
         }
@@ -2656,6 +2660,13 @@ mod tests {
             ("nagara-mo", small, "のに"),
             ("nagara-mo", small, "ながら"),
             ("kawari-ni", meat_alt, "のに"),
+        ]);
+
+        // Full 知っていながらも blank: ている form + のに/くせに is grammatical AlmostRight.
+        let knew = card("nagara-mo", "知っていながらも", "答");
+        assert_synonym_all_prefixes(&[
+            ("nagara-mo", knew, "知っているのに"),
+            ("nagara-mo", knew, "知っているくせに"),
         ]);
 
         for prefix in PREFIXES {

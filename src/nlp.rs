@@ -14421,7 +14421,9 @@ fn match_kuse_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         if phrase == "癖に" && (host.ends_with("悪い") || host.ends_with("わるい")) {
             continue;
         }
-        if unit22_kuse_habit_follow(after) || unit22_kuse_habit_host(host, phrase) {
+        // Habit vs concessive: decide mainly from the host. Following 気づ/悩/困/注意
+        // only applies inside the same clause, and never overrides a clear concessive host.
+        if unit22_kuse_habit_reading(host, phrase, after) {
             continue;
         }
         if unit22_kuse_host_ok(tokens, plain_text, host_end) {
@@ -14431,8 +14433,27 @@ fn match_kuse_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     None
 }
 
+/// True when くせに/癖に is the noun "habit", not concessive くせに.
+fn unit22_kuse_habit_reading(host: &str, phrase: &str, after: &str) -> bool {
+    if unit22_kuse_habit_host(host, phrase) {
+        return true;
+    }
+    // Following-verb cue stays inside one clause: a 、 / 。 starts a new clause, so
+    // concessive くせに、困った… must keep tagging unless the host itself is habit-type.
+    if !unit22_kuse_same_clause_after(after) || !unit22_kuse_habit_follow(after) {
+        return false;
+    }
+    // Same-clause 困/悩/注意: keep clear concessive hosts tagged; reject ambiguous hosts.
+    !unit22_kuse_concessive_host(host)
+}
+
+fn unit22_kuse_same_clause_after(after: &str) -> bool {
+    let after = after.trim_start_matches(|c: char| c.is_whitespace());
+    !after.starts_with('、') && !after.starts_with('。') && !after.starts_with(',')
+}
+
 fn unit22_kuse_habit_follow(after: &str) -> bool {
-    let after = after.trim_start_matches(|c: char| c.is_whitespace() || c == '、' || c == ',');
+    let after = after.trim_start_matches(|c: char| c.is_whitespace());
     [
         "気づ",
         "きづ",
@@ -14454,6 +14475,7 @@ fn unit22_kuse_habit_host(host: &str, phrase: &str) -> bool {
     if phrase != "癖に" && phrase != "くせに" {
         return false;
     }
+    // Demonstrative / な-adj / non-role Nの / dictionary verb modifying the habit noun.
     const HABIT_HOSTS: &[&str] = &[
         "その",
         "この",
@@ -14461,14 +14483,74 @@ fn unit22_kuse_habit_host(host: &str, phrase: &str) -> bool {
         "どの",
         "変な",
         "へんな",
+        "悪い",
+        "わるい",
+        "いい",
+        "良い",
+        "よい",
         "たばこの",
         "タバコの",
         "寝る前の",
         "ねるまえの",
+        "彼の",
+        "かれの",
+        "いつもの",
         "噛む",
         "かむ",
     ];
     HABIT_HOSTS.iter().any(|h| host.ends_with(h))
+}
+
+/// Concessive くせに host: plain V / い-adj, person/role + の, or な-adj + な.
+fn unit22_kuse_concessive_host(host: &str) -> bool {
+    if let Some(stem) = host.strip_suffix('の') {
+        return unit22_kuse_person_role_noun(stem);
+    }
+    if host.ends_with("変な") || host.ends_with("へんな") {
+        return false;
+    }
+    if host.ends_with('な') {
+        return host.chars().count() >= 2;
+    }
+    // Plain predicate: ている / past / ない / い-adj (知っている, 来なかった, 若い).
+    host.ends_with("ている")
+        || host.ends_with("でいる")
+        || host.ends_with("ていた")
+        || host.ends_with("でいた")
+        || host.ends_with("なかった")
+        || host.ends_with("かった")
+        || host.ends_with("った")
+        || host.ends_with("んだ")
+        || host.ends_with("ない")
+        || (host.ends_with('た') && host.chars().count() >= 2)
+        || (host.ends_with('い') && host.chars().count() >= 2)
+}
+
+fn unit22_kuse_person_role_noun(stem: &str) -> bool {
+    const ROLES: &[&str] = &[
+        "学生",
+        "がくせい",
+        "子供",
+        "子ども",
+        "こども",
+        "大人",
+        "おとな",
+        "金持ち",
+        "かねもち",
+        "兄",
+        "あに",
+        "弟",
+        "おとうと",
+        "姉",
+        "あね",
+        "妹",
+        "いもうと",
+        "先生",
+        "せんせい",
+        "子供達",
+        "子供たち",
+    ];
+    ROLES.iter().any(|r| stem.ends_with(r))
 }
 
 fn unit22_kuse_habit_use(host: &str, after: &str) -> bool {
@@ -39878,6 +39960,17 @@ mod tests {
                 "若いくせに、すぐ疲れたと言う。",
                 "来なかったくせに、文句ばかり言う。",
                 "「本当」のくせに、認めない。",
+                // Concessive hosts stay tagged even when the next clause starts with 困/悩/注意.
+                "知っているくせに、困った顔をしている。",
+                "知っているくせに困ったふりをする。",
+                "知っている癖に、困ったふりをする。",
+                "学生のくせに、困ったときに先生に聞かない。",
+                "金持ちのくせに、困っている人を助けない。",
+                "兄は料理が下手なくせに、困った客に文句を言う。",
+                "若いくせに、悩んでいる友達を笑った。",
+                "大人のくせに、注意されたことを覚えていない。",
+                "学生のくせに、注意を聞かない。",
+                "学生のくせに困るような質問ばかりする。",
             ],
         );
         all_miss(
