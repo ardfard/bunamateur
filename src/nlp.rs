@@ -14417,12 +14417,7 @@ fn match_kuse_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         if unit22_kuse_habit_use(host, after) {
             continue;
         }
-        // 悪い癖に / わるい癖に is the noun 癖 "habit", not concessive くせに.
-        if phrase == "癖に" && unit22_kuse_habit_quality_iadj(host) {
-            continue;
-        }
-        // Habit vs concessive from host shape (not fixed word lists). Kanji 癖 leans
-        // noun; くせ leans concessive — but spelling alone never decides.
+        // Spelling + modifier class: 癖/クセ default habit; くせ default concessive.
         if unit22_kuse_habit_reading(tokens, plain_text, host_end, host, phrase, after) {
             continue;
         }
@@ -14433,7 +14428,13 @@ fn match_kuse_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     None
 }
 
-/// True when くせに/癖に is the noun "habit", not concessive くせに.
+/// True when くせに/癖に/クセに is the noun "habit", not concessive くせに.
+///
+/// Decision (spelling × modifier class):
+/// - 癖 / クセ default to the habit noun; tag concessive only for a person/role or
+///   person-describing predicate whose following clause is not about the habit.
+/// - くせ defaults to concessive; treat as habit only for habit-like modifiers
+///   (demonstrative, time/thing の, evaluative adj, Xを噛む, or person の + about-habit).
 fn unit22_kuse_habit_reading(
     tokens: &[AnalyzedToken],
     plain_text: &str,
@@ -14445,107 +14446,67 @@ fn unit22_kuse_habit_reading(
     if phrase != "癖に" && phrase != "くせに" && phrase != "クセに" {
         return false;
     }
-    let heki = phrase == "癖に";
-    let same = unit22_kuse_same_clause_after(after);
-    let follow = unit22_kuse_habit_follow(after);
-    let follow_across = unit22_kuse_habit_follow_across(after);
-    let concessive_hint = unit22_kuse_concessive_follow_hint(after);
+    let heki_like = phrase == "癖に" || phrase == "クセに";
+    let about = unit22_kuse_about_habit_follow(after);
+    let situ_hint = unit22_kuse_concessive_follow_hint(after);
 
-    // Demonstrative + の always modifies the habit noun.
+    // Habit-like modifiers — habit for every spelling (including bare fragments).
     if unit22_kuse_demonstrative_no(host) {
         return true;
     }
-
-    // Thing / time Nの (たばこの, 寝る前の, 長年の, 昔の, いつもの) — whole words only.
     if let Some(stem) = host.strip_suffix('の')
         && unit22_kuse_thing_time_no(stem)
     {
         return true;
     }
-
-    // Evaluative な-adj modifiers of the habit noun (変な / 妙な / 嫌な / おかしな).
-    // Habit even as a bare fragment (変な癖に。); ordinary な-adj stay concessive.
-    if unit22_kuse_evaluative_na(host) {
+    if unit22_kuse_evaluative_adj(tokens, plain_text, host_end, host) {
         return true;
     }
-    if unit22_kuse_na_attrib_host(tokens, plain_text, host_end, host) {
-        // 下手な癖に困る / 暇なくせに悩む — person-quality な-adj, not habit.
-        return false;
+    if unit22_kuse_chewing_habit_host(host) {
+        return true;
     }
 
-    // Only evaluative い-adj modifiers (悪い / 古い / いい). 若い/小さい stay concessive.
-    if unit22_kuse_habit_quality_iadj(host) {
-        return heki || (same && follow);
-    }
-    if unit22_kuse_looks_iadj_host(host) {
-        return false;
-    }
-
-    // Dictionary-form verb: 爪を噛むくせに悩む (habit) vs 行くくせに困る (concessive).
-    if unit22_kuse_dict_verb_host(tokens, plain_text, host_end, host) {
-        if unit22_kuse_chewing_habit_host(host) {
-            return follow_across;
-        }
-        return heki && follow_across;
-    }
-
-    // Noun + の: concessive by default.
+    // Person / Nの + about-habit.
+    // 癖/クセ: 気づ/悩/困/active 注意, same clause or across 、.
+    // くせ: awareness (気づ/注意/気をつけ) any clause; 悩/困 only across 、
+    // (医者のくせに困る stays concessive; 彼のくせに、悩んでいた is habit).
     if host.ends_with('の') {
-        if heki {
-            // Same-clause habit verb: 子供の癖に悩む / 彼の癖に気づいた.
-            if same && follow {
+        if !situ_hint {
+            if heki_like {
+                if about {
+                    return true;
+                }
+            } else if unit22_kuse_kuse_person_habit_follow(after) {
                 return true;
             }
-            // Across 、: only 気づく / active 悩む about the habit
-            // (彼の癖に、気づかなかった) — not 困った顔 / そんなことを言う.
-            return unit22_kuse_heki_awareness_across(after);
         }
-        // くせ: active 気づ/注意 same clause (彼のくせに気づいた); not passive 注意され.
-        if same && follow && !concessive_hint {
-            return unit22_kuse_awareness_follow(after);
+        if heki_like {
+            // 癖/クセ: person Nの without about-habit is concessive (学生の癖に、勉強しない).
+            return !unit22_kuse_person_no_host(host);
         }
         return false;
     }
 
-    // Plain predicates stay concessive (知っているくせに困るような / するくせに、困った).
-    false
+    // Person-describing predicates (下手な / 若い / 知っている / 行く): never the habit
+    // noun via 困/悩 — those continue the concessive clause.
+    if unit22_kuse_person_describing_host(tokens, plain_text, host_end, host) {
+        return false;
+    }
+
+    // Remaining 癖/クセ default habit; remaining くせ default concessive.
+    heki_like
 }
 
-fn unit22_kuse_same_clause_after(after: &str) -> bool {
-    let after = after.trim_start_matches(|c: char| c.is_whitespace());
-    !after.starts_with('、') && !after.starts_with('。') && !after.starts_with(',')
-}
-
-fn unit22_kuse_habit_follow(after: &str) -> bool {
-    let after = after.trim_start_matches(|c: char| c.is_whitespace());
-    unit22_kuse_habit_follow_stem(after)
-}
-
-fn unit22_kuse_habit_follow_across(after: &str) -> bool {
+/// Following clause is about the habit: 気づ/気がつ/気をつけ/悩/困/active 注意する.
+fn unit22_kuse_about_habit_follow(after: &str) -> bool {
     let after =
         after.trim_start_matches(|c: char| c.is_whitespace() || c == '、' || c == ',' || c == '。');
-    unit22_kuse_habit_follow_stem(after)
-}
-
-/// Passive 注意された / 注意を受けた / 気がつかない are concessive, not habit verbs.
-fn unit22_kuse_passive_or_neg_awareness(after: &str) -> bool {
-    after.starts_with("注意され")
-        || after.starts_with("ちゅういされ")
-        || after.starts_with("注意を受け")
-        || after.starts_with("注意をうけ")
-        || after.starts_with("ちゅういを受け")
-        || after.starts_with("ちゅういをうけ")
-        || after.starts_with("注意ばかり")
-        || after.starts_with("ちゅういばかり")
-        || after.starts_with("気がつかない")
-        || after.starts_with("きがつかない")
-        || after.starts_with("気づかない")
-        || after.starts_with("きづかない")
-}
-
-fn unit22_kuse_habit_follow_stem(after: &str) -> bool {
-    if unit22_kuse_passive_or_neg_awareness(after) {
+    if after.is_empty() {
         return false;
+    }
+    // 注意: only active する/した/している/しよう — not しろ/しなさい/しない/され.
+    if after.starts_with("注意") || after.starts_with("ちゅうい") {
+        return unit22_kuse_active_note_follow(after);
     }
     [
         "気づ",
@@ -14554,8 +14515,6 @@ fn unit22_kuse_habit_follow_stem(after: &str) -> bool {
         "なや",
         "困",
         "こま",
-        "注意",
-        "ちゅうい",
         "気がつ",
         "きがつ",
         "気をつけ",
@@ -14564,40 +14523,64 @@ fn unit22_kuse_habit_follow_stem(after: &str) -> bool {
     .any(|v| after.starts_with(v))
 }
 
-/// Active 気づく / 注意する (not passive 注意され) after person + の + くせに.
-fn unit22_kuse_awareness_follow(after: &str) -> bool {
-    let after = after.trim_start_matches(|c: char| c.is_whitespace());
-    if unit22_kuse_passive_or_neg_awareness(after) {
+/// くせ + person の: habit via awareness any clause, or 悩/困 only across 、.
+fn unit22_kuse_kuse_person_habit_follow(after: &str) -> bool {
+    let trimmed = after.trim_start_matches(|c: char| c.is_whitespace());
+    let across = trimmed.starts_with('、') || trimmed.starts_with(',') || trimmed.starts_with('。');
+    let stem = trimmed
+        .trim_start_matches(|c: char| c.is_whitespace() || c == '、' || c == ',' || c == '。');
+    if stem.is_empty() {
         return false;
     }
-    [
-        "気づ",
-        "きづ",
-        "注意",
-        "ちゅうい",
-        "気がつ",
-        "きがつ",
-        "気をつけ",
-    ]
-    .iter()
-    .any(|v| after.starts_with(v))
+    if stem.starts_with("注意") || stem.starts_with("ちゅうい") {
+        return unit22_kuse_active_note_follow(stem);
+    }
+    if ["気づ", "きづ", "気がつ", "きがつ", "気をつけ"]
+        .iter()
+        .any(|v| stem.starts_with(v))
+    {
+        return true;
+    }
+    across
+        && ["悩", "なや", "困", "こま"]
+            .iter()
+            .any(|v| stem.starts_with(v))
 }
 
-/// Person + の + 癖 + 、 + 気づく / 悩む (not 困…).
-fn unit22_kuse_heki_awareness_across(after: &str) -> bool {
+/// Active 注意する / した / している / しよう — not passive, imperative, or negative.
+fn unit22_kuse_active_note_follow(after: &str) -> bool {
+    let Some(rest) = after
+        .strip_prefix("注意")
+        .or_else(|| after.strip_prefix("ちゅうい"))
+    else {
+        return false;
+    };
+    // Imperative / negative / passive / "was told to warn".
+    if rest.starts_with("され")
+        || rest.starts_with("を受け")
+        || rest.starts_with("をうけ")
+        || rest.starts_with("ばかり")
+        || rest.starts_with("しろ")
+        || rest.starts_with("しなさい")
+        || rest.starts_with("しない")
+        || rest.starts_with("せよ")
+    {
+        return false;
+    }
+    rest.starts_with("する")
+        || rest.starts_with("した")
+        || rest.starts_with("して")
+        || rest.starts_with("しよう")
+        || rest.starts_with("します")
+        || rest.is_empty()
+        || rest.starts_with('。')
+        || rest.starts_with('、')
+}
+
+/// Concessive continuation: 困るなんて / 困った顔 / … — not "worried about the habit".
+fn unit22_kuse_concessive_follow_hint(after: &str) -> bool {
     let after =
         after.trim_start_matches(|c: char| c.is_whitespace() || c == '、' || c == ',' || c == '。');
-    if unit22_kuse_passive_or_neg_awareness(after) {
-        return false;
-    }
-    ["気づ", "きづ", "悩", "なや", "気がつ", "きがつ", "気をつけ"]
-        .iter()
-        .any(|v| after.starts_with(v))
-}
-
-/// Concessive continuation after 困: 困るなんて / 困るような / 困った顔…
-fn unit22_kuse_concessive_follow_hint(after: &str) -> bool {
-    let after = after.trim_start_matches(|c: char| c.is_whitespace());
     const HINTS: &[&str] = &[
         "困るなんて",
         "こまらないなんて",
@@ -14613,22 +14596,41 @@ fn unit22_kuse_concessive_follow_hint(after: &str) -> bool {
         "困った客",
         "困っている人",
         "こまっている人",
+        "困っている友達",
+        "困っている外国人",
+        "困っている母",
+        "困った部下",
         "悩むなんて",
         "なやむなんて",
+        "そんなことを言う",
+        "偉そう",
+        "生意気",
     ];
     HINTS.iter().any(|h| after.starts_with(h))
 }
 
 fn unit22_kuse_demonstrative_no(host: &str) -> bool {
-    ["その", "この", "あの", "どの"]
+    ["その", "この", "あの", "どの", "どこの", "そこの"]
         .iter()
-        .any(|d| host.ends_with(d))
+        .any(|d| host == *d || host.ends_with(d))
 }
 
-/// Thing / time noun before の — whole time words only (not bare 年/間/時/前…).
+/// Time / thing Nの habit modifiers — morphological time endings, not bare 年/間/時.
 fn unit22_kuse_thing_time_no(stem: &str) -> bool {
-    const TIME_WORDS: &[&str] = &[
-        "いつも",
+    if stem.ends_with("いつも") {
+        return true;
+    }
+    // General time phrases: 〜頃 / 〜ころ / 〜時代 / 〜とき.
+    if stem.ends_with('頃')
+        || stem.ends_with("ころ")
+        || stem.ends_with("時代")
+        || stem.ends_with("とき")
+        || stem.ends_with('時')
+    {
+        return true;
+    }
+    // Named periods / points (whole words — not 少年/人間 via bare 年).
+    const TIMES: &[&str] = &[
         "長年",
         "ながねん",
         "昔",
@@ -14644,31 +14646,108 @@ fn unit22_kuse_thing_time_no(stem: &str) -> bool {
         "しょくぜん",
         "当時",
         "とうじ",
-        "幼い頃",
-        "幼いころ",
-        "おさないころ",
-        "おさない頃",
+        "毎朝",
+        "まいあさ",
+        "夜",
+        "よる",
     ];
-    if TIME_WORDS.iter().any(|t| stem.ends_with(t)) {
+    if TIMES.iter().any(|t| stem.ends_with(t)) {
         return true;
     }
-    // Substance object before の (たばこの癖).
     stem.ends_with("たばこ") || stem.ends_with("タバコ") || stem.ends_with("煙草")
 }
 
-/// Evaluative な-adj that modify the habit noun (not person-quality 下手な / 暇な).
-fn unit22_kuse_evaluative_na(host: &str) -> bool {
+fn unit22_kuse_person_no_host(host: &str) -> bool {
+    let Some(stem) = host.strip_suffix('の') else {
+        return false;
+    };
+    if unit22_kuse_demonstrative_no(host) || unit22_kuse_thing_time_no(stem) {
+        return false;
+    }
+    // Any remaining Nの is treated as a person/role / animate host for 癖 defaults.
+    true
+}
+
+/// Evaluative adj that judge a habit's quality (not person-skill/state 下手な / 若い).
+fn unit22_kuse_evaluative_adj(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    host_end: usize,
+    host: &str,
+) -> bool {
+    if host.ends_with('な') {
+        if unit22_kuse_person_quality_na(host) {
+            return false;
+        }
+        return unit22_kuse_na_attrib_host(tokens, plain_text, host_end, host)
+            || unit22_kuse_evaluative_na_shape(host);
+    }
+    unit22_kuse_evaluative_iadj(host)
+}
+
+fn unit22_kuse_evaluative_na_shape(host: &str) -> bool {
+    let Some(stem) = host.strip_suffix('な') else {
+        return false;
+    };
+    let run = unit22_trailing_jp_run(stem, 6);
+    // Quality-judging な-adj morphology (異常 / 危険 / 変 / 妙 / …).
     [
-        "変な",
-        "へんな",
-        "妙な",
-        "みょうな",
-        "嫌な",
-        "いやな",
-        "おかしな",
+        "変",
+        "へん",
+        "妙",
+        "みょう",
+        "嫌",
+        "いや",
+        "おかし",
+        "異常",
+        "いじょう",
+        "危険",
+        "きけん",
+        "特別",
+        "とくべつ",
+        "奇妙",
+        "きみょう",
     ]
     .iter()
-    .any(|a| host.ends_with(a))
+    .any(|s| run.ends_with(s))
+        || is_na_adjective_dict(run)
+}
+
+fn unit22_kuse_person_quality_na(host: &str) -> bool {
+    let Some(stem) = host.strip_suffix('な') else {
+        return false;
+    };
+    const STEMS: &[&str] = &[
+        "下手",
+        "へた",
+        "上手",
+        "じょうず",
+        "暇",
+        "ひま",
+        "便利",
+        "べんり",
+        "不便",
+        "ふべん",
+        "元気",
+        "げんき",
+        "有名",
+        "ゆうめい",
+        "好き",
+        "すき",
+        "静か",
+        "しずか",
+        "簡単",
+        "かんたん",
+        "大変",
+        "たいへん",
+        "きれい",
+        "綺麗",
+        "苦手",
+        "にがて",
+        "得意",
+        "とくい",
+    ];
+    STEMS.iter().any(|s| stem.ends_with(s))
 }
 
 fn unit22_kuse_na_attrib_host(
@@ -14686,22 +14765,74 @@ fn unit22_kuse_na_attrib_host(
     let Some(stem) = host.strip_suffix('な') else {
         return false;
     };
-    let run = unit22_trailing_jp_run(stem, 6);
-    is_na_adjective_dict(run)
+    is_na_adjective_dict(unit22_trailing_jp_run(stem, 6))
 }
 
-fn unit22_kuse_habit_quality_iadj(host: &str) -> bool {
-    ["悪い", "わるい", "いい", "良い", "よい", "古い", "ふるい"]
-        .iter()
-        .any(|a| host.ends_with(a))
+fn unit22_kuse_evaluative_iadj(host: &str) -> bool {
+    if host.ends_with("よくない")
+        || host.ends_with("良くない")
+        || host.ends_with("よろしくない")
+        || host.ends_with("っぽい")
+    {
+        return true;
+    }
+    if unit22_kuse_person_property_iadj(host) {
+        return false;
+    }
+    // Habit-quality い-adj / negative judges (悪い / 古い / ひどい / 汚い / いい).
+    if [
+        "悪い",
+        "わるい",
+        "いい",
+        "良い",
+        "よい",
+        "古い",
+        "ふるい",
+        "ひどい",
+        "汚い",
+        "きたない",
+    ]
+    .iter()
+    .any(|a| host.ends_with(a))
+    {
+        return true;
+    }
+    // Other い-adj that are not person properties count as evaluative modifiers of 癖.
+    unit22_kuse_looks_iadj_host(host)
+}
+
+fn unit22_kuse_person_property_iadj(host: &str) -> bool {
+    [
+        "若い",
+        "わかい",
+        "小さい",
+        "ちいさい",
+        "大きい",
+        "おおきい",
+        "貧しい",
+        "びんぼうしい",
+        "寒い",
+        "さむい",
+        "暑い",
+        "あつい",
+        "楽しい",
+        "たのしい",
+    ]
+    .iter()
+    .any(|a| host.ends_with(a))
 }
 
 fn unit22_kuse_looks_iadj_host(host: &str) -> bool {
     if host.ends_with('の') || host.ends_with('な') || host.ends_with('だ') {
         return false;
     }
-    if unit22_kuse_habit_quality_iadj(host) {
-        return true;
+    if host.ends_with("ている") || host.ends_with("でいる") || host.ends_with("たい") {
+        return false;
+    }
+    // よくない etc. kept as evaluative above; bare 〜ない verbs are not い-adj here.
+    if host.ends_with("ない") && !host.ends_with("よくない") && !host.ends_with("良くない")
+    {
+        return false;
     }
     let Some(stem) = host.strip_suffix('い') else {
         return false;
@@ -14709,25 +14840,38 @@ fn unit22_kuse_looks_iadj_host(host: &str) -> bool {
     if stem.is_empty() {
         return false;
     }
-    if host.ends_with("ている")
-        || host.ends_with("でいる")
-        || host.ends_with("ない")
-        || host.ends_with("たい")
-    {
-        return false;
-    }
     let run = unit22_trailing_jp_run(host, 6);
-    is_i_adjective_dict_form(run)
+    is_i_adjective_dict_form(run) || host.ends_with("っぽい")
 }
 
-/// 爪を/指を + 噛む — habit modifier with either くせ or 癖 spelling.
+/// Any object + を + 噛む/かむ, or bare 噛む/かむ, modifies the habit noun.
 fn unit22_kuse_chewing_habit_host(host: &str) -> bool {
-    let bites = host.ends_with("噛む") || host.ends_with("かむ");
-    bites
-        && (host.contains("爪を")
-            || host.contains("つめを")
-            || host.contains("指を")
-            || host.contains("ゆびを"))
+    host.ends_with("噛む") || host.ends_with("かむ")
+}
+
+/// Person-describing concessive host: person-quality な-adj, person-property い-adj,
+/// or a plain predicate (知っている / 行く / 来なかった).
+fn unit22_kuse_person_describing_host(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    host_end: usize,
+    host: &str,
+) -> bool {
+    if unit22_kuse_person_quality_na(host) || unit22_kuse_person_property_iadj(host) {
+        return true;
+    }
+    if unit22_kuse_na_attrib_host(tokens, plain_text, host_end, host) {
+        // Non-evaluative な-adj → person/situation quality.
+        return !unit22_kuse_evaluative_na_shape(host);
+    }
+    // Plain predicates (not evaluative い-adj, not chewing).
+    if unit22_kuse_evaluative_iadj(host) || unit22_kuse_chewing_habit_host(host) {
+        return false;
+    }
+    matches!(
+        unit22_host_kind(tokens, plain_text, host_end),
+        Some(Unit22Host::Predicate)
+    ) || unit22_kuse_dict_verb_host(tokens, plain_text, host_end, host)
 }
 
 fn unit22_kuse_dict_verb_host(
@@ -40249,7 +40393,6 @@ mod tests {
                 "学生のくせに注意された。",
                 "学生のくせに注意される。",
                 "学生のくせに注意を受けた。",
-                "学生のくせに気がつかない。",
                 "子供のくせに注意された。",
                 "子供のくせに注意ばかりされている。",
                 "男のくせに注意された。",
@@ -40261,6 +40404,24 @@ mod tests {
                 "この人のくせに、何も知らない。",
                 "あの人のくせに生意気だ。",
                 "どの人のくせに、そんなことを言うのか。",
+                // P1-2: imperative / negative 注意 are concessive, not habit verbs.
+                "学生のくせに注意しろと言われた。",
+                "学生のくせに注意しなさいと言われた。",
+                "子供のくせに注意しろと言われた。",
+                "学生のくせに注意しろ。",
+                "学生のくせに注意しない。",
+                "子供のくせに注意しろ。",
+                "学生のくせに注意しなさい。",
+                // Keep person + の concessive across 、 when not about the habit.
+                "彼のくせに、偉そうに言うな。",
+                "彼の癖に、そんなことを言うのか。",
+                "彼の癖に、偉そうだ。",
+                "母のくせに、偉そうだ。",
+                "父のくせに、生意気だ。",
+                "弟のくせに、生意気だ。",
+                "学生のくせに、生意気だ。",
+                "定年のくせに",
+                "定年のくせに、慌てるな。",
             ],
         );
         all_miss(
@@ -40318,6 +40479,66 @@ mod tests {
                 "変な癖に",
                 "変な癖に。",
                 "その変な癖に、",
+                // Re-review 4: evaluative class (not a closed 変/妙/嫌 list).
+                "異常な癖に悩む。",
+                "異常なくせに悩む。",
+                "異常なクセに悩む。",
+                "危険な癖に悩む。",
+                "危険なくせに悩む。",
+                "危険なクセに悩む。",
+                "特別な癖に気づいた。",
+                "特別なくせに気づいた。",
+                "奇妙な癖に気づいた。",
+                "奇妙なくせに気づいた。",
+                "よくない癖に気づいた。",
+                "よくないくせに気づいた。",
+                "ひどい癖に悩む。",
+                "汚い癖に悩む。",
+                "子供っぽい癖に悩む。",
+                // Any object + を + 噛む/かむ.
+                "唇を噛むくせに悩む。",
+                "唇を噛むくせに、悩んでいる。",
+                "唇をかむくせに悩む。",
+                "唇を噛む癖に悩む。",
+                "髪をかむくせに悩む。",
+                "髪を噛むくせに悩む。",
+                "爪楊枝を噛むくせに悩む。",
+                "爪楊枝をかむくせに悩む。",
+                "鉛筆を噛むくせに悩む。",
+                "鉛筆をかむくせに悩む。",
+                "噛む癖に悩む。",
+                "爪を噛むくせに",
+                "爪を噛むくせに。",
+                // Time habit with くせ spelling / 〜頃の / 〜時代の.
+                "子供の頃のくせに悩む。",
+                "子供の頃の癖に悩む。",
+                "若い頃の癖に気づいた。",
+                "学生時代の癖に気づいた。",
+                "子どものときの癖に悩む。",
+                "寝るときの癖に注意する。",
+                "夜の癖に気づいた。",
+                "毎朝の癖に気づいた。",
+                "食後の癖に悩む。",
+                "その後の癖に気づいた。",
+                // Person + の across 、 for all three spellings.
+                "彼のくせに、気づいた。",
+                "彼のくせに、気づいた先生。",
+                "彼のくせに、悩んでいた。",
+                "彼のクセに、悩んでいた。",
+                "彼のクセに、気づかなかった。",
+                "彼のくせに、注意した。",
+                "彼のくせに、気をつけた。",
+                "彼の癖に、困っていた。",
+                "彼の癖に、注意した。",
+                "母のくせに、気づいた。",
+                "母の癖に、気づいた。",
+                "父のくせに、悩んでいた。",
+                "弟のクセに、気づかなかった。",
+                "学生のくせに、注意した。",
+                "学生の癖に、気づいた先生。",
+                // Awareness about the habit (including ない forms).
+                "学生のくせに気がつかない。",
+                "彼のくせに気づかない。",
             ],
         );
 
