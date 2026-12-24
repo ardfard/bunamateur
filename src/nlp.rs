@@ -507,6 +507,11 @@ pub fn match_pattern_against_analysis(
     let pat_norm = normalize_grammar_form(cleaned);
     let tokens = &analysis.tokens;
 
+    // Simultaneous ながら never tags concessive ながらも (Unit 22 part 2).
+    if cleaned == "ながら" {
+        return match_nagara_while(tokens, plain_text);
+    }
+
     // Casual contracted 〜てる / 〜でる must NOT match via reading/lemma of 出る (でる) or 照る (てる).
     // Only tag real te-iru contractions: verb て/で-form + る (食べてる / 読んでる / 出てる).
     if cleaned == "てる" || cleaned == "でる" {
@@ -933,6 +938,18 @@ pub fn match_pattern_against_analysis(
         return match_ni_shite_wa(tokens, plain_text);
     }
 
+    // Unit 22 part 2: くせに / ながらも / かわりに. ながら (while) must not tag
+    // ながらも; the bare ながら seed pattern is excluded below.
+    if KUSE_NI_PATTERNS.contains(&cleaned) {
+        return match_kuse_ni(tokens, plain_text);
+    }
+    if NAGARA_MO_PATTERNS.contains(&cleaned) {
+        return match_nagara_mo(tokens, plain_text);
+    }
+    if KAWARI_NI_PATTERNS.contains(&cleaned) {
+        return match_kawari_ni(tokens, plain_text);
+    }
+
     // Unit 17 part 2: host-anchored readers.
     if MADE_NI_PATTERNS.contains(&cleaned) {
         return match_made_ni(tokens, plain_text);
@@ -1189,6 +1206,10 @@ pub fn match_pattern_against_analysis(
         }
         if tok.surface == cleaned || (tok.lemma == cleaned && !tok.surface.contains("ありません"))
         {
+            // Intentional: simultaneous ながら must not tag inside concessive ながらも.
+            if cleaned == "ながら" && nagara_token_is_nagara_mo(plain_text, tok) {
+                continue;
+            }
             return Some(tok.surface.clone());
         }
         if !no_reading_match && pat_chars >= 2 && !tok.reading.is_empty() && tok.reading == cleaned
@@ -2878,6 +2899,15 @@ const TO_SHITE_MO_PATTERNS: &[&str] = &["〈to-shite-mo〉"];
 
 /// Seed `match_patterns` for Unit 22 part 1 〜にしては (for a…, considering that).
 const NI_SHITE_WA_PATTERNS: &[&str] = &["〈ni-shite-wa〉"];
+
+/// Seed `match_patterns` for Unit 22 part 2 〜くせに (even though, critical).
+const KUSE_NI_PATTERNS: &[&str] = &["〈kuse-ni〉"];
+
+/// Seed `match_patterns` for Unit 22 part 2 〜ながらも (although, written).
+const NAGARA_MO_PATTERNS: &[&str] = &["〈nagara-mo〉"];
+
+/// Seed `match_patterns` for Unit 22 part 2 〜かわりに / 代わりに (instead / in exchange).
+const KAWARI_NI_PATTERNS: &[&str] = &["〈kawari-ni〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -14281,6 +14311,233 @@ fn unit22_bare_host_after_wo(_tokens: &[AnalyzedToken], plain_text: &str, host_e
 }
 
 /// Host-anchored 〜にしては. See the Unit 22 part 1 banner.
+/// Simultaneous 〜ながら, never concessive ながらも / 残念ながら.
+fn match_nagara_while(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let Some(after) = plain_text[i..].strip_prefix("ながら") else {
+            continue;
+        };
+        if after.starts_with('も') {
+            continue;
+        }
+        if unit20_topic_quoted(plain_text, i, "ながら".len(), after) {
+            continue;
+        }
+        let Some((host_end, _)) = unit20_host_end_before_phrase(&plain_text[..i]) else {
+            continue;
+        };
+        let host = unit21_strip_leading_decorative(&plain_text[..host_end]);
+        if host.is_empty() {
+            continue;
+        }
+        // 残念ながら is the fixed "unfortunately", not simultaneous ながら.
+        if host.ends_with("残念") || host.ends_with("ざんねん") {
+            continue;
+        }
+        // Action ます-stem (聞き / 歩き / 食べ) — not い-adj / noun concessive.
+        if unit22_iadj_host(tokens, plain_text, host_end)
+            || unit22_bare_nominal_host(tokens, plain_text, host_end)
+        {
+            continue;
+        }
+        return Some("ながら".into());
+    }
+    None
+}
+
+/// True when this ながら token is the start of concessive ながらも.
+fn nagara_token_is_nagara_mo(plain_text: &str, tok: &AnalyzedToken) -> bool {
+    let Some(at) = plain_text.find(&tok.surface) else {
+        return false;
+    };
+    plain_text[at..].starts_with("ながらも")
+}
+
+/// Host-anchored 〜くせに / 〜癖に. Rejects the noun くせ "habit" and quoted mentions.
+fn match_kuse_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let (phrase, after) = if let Some(a) = plain_text[i..].strip_prefix("くせに") {
+            ("くせに", a)
+        } else if let Some(a) = plain_text[i..].strip_prefix("クセに") {
+            ("クセに", a)
+        } else if let Some(a) = plain_text[i..].strip_prefix("癖に") {
+            ("癖に", a)
+        } else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, phrase.len(), after) {
+            continue;
+        }
+        // Meta / contrast mentions: くせに vs のに, くせにと書いた.
+        let after_trim = after.trim_start_matches(|c: char| c.is_whitespace());
+        if after_trim.starts_with("vs")
+            || after_trim.starts_with("VS")
+            || after_trim.starts_with('と') && after_trim.chars().nth(1) == Some('書')
+        {
+            continue;
+        }
+        let Some((host_end, _)) = unit20_host_end_before_phrase(&plain_text[..i]) else {
+            continue;
+        };
+        let host = unit21_strip_leading_decorative(&plain_text[..host_end]);
+        if host.is_empty() || unit22_placeholder_host(host) {
+            continue;
+        }
+        // Noun くせ "habit": くせがある / 癖になる / 悪い癖に.
+        if unit22_kuse_habit_use(host, after) {
+            continue;
+        }
+        // Kanji 癖に without の / な is the noun 癖 "habit", not the concessive.
+        if phrase == "癖に" {
+            let host = &plain_text[..host_end];
+            if !(host.ends_with('の') || host.ends_with('な')) {
+                continue;
+            }
+        }
+        if unit22_kuse_host_ok(tokens, plain_text, host_end) {
+            return Some("〈kuse-ni〉".into());
+        }
+    }
+    None
+}
+
+fn unit22_kuse_habit_use(host: &str, after: &str) -> bool {
+    let after = after.trim_start_matches(|c: char| c.is_whitespace() || c == '、');
+    if after.starts_with("なる")
+        || after.starts_with("なっ")
+        || after.starts_with("なり")
+        || after.starts_with("ある")
+    {
+        return true;
+    }
+    ["悪い", "わるい", "悪いくせ", "癖", "くせ"]
+        .iter()
+        .any(|w| host.ends_with(w) && !host.ends_with("の") && !host.ends_with("な"))
+        && (after.starts_with('が') || after.starts_with('は') || after.starts_with('を'))
+}
+
+fn unit22_kuse_host_ok(tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
+    let host = &plain_text[..host_end];
+    if host.ends_with('の') {
+        let stem = host.strip_suffix('の').unwrap_or("");
+        return unit22_stem_has_host(stem)
+            || unit22_bare_nominal_host(tokens, plain_text, stem.len());
+    }
+    if unit22_na_attributive(tokens, plain_text, host_end) {
+        return true;
+    }
+    matches!(
+        unit22_host_kind(tokens, plain_text, host_end),
+        Some(Unit22Host::Predicate)
+    )
+}
+
+/// Host-anchored 〜ながらも. Does not tag simultaneous ながら or 残念ながら.
+fn match_nagara_mo(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let Some(after) = plain_text[i..].strip_prefix("ながらも") else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, "ながらも".len(), after) {
+            continue;
+        }
+        let Some((host_end, _)) = unit20_host_end_before_phrase(&plain_text[..i]) else {
+            continue;
+        };
+        let host = unit21_strip_leading_decorative(&plain_text[..host_end]);
+        if host.is_empty() || unit22_placeholder_host(host) {
+            continue;
+        }
+        // Decision: 残念ながら (no も) is a fixed phrase; 残念ながらも is not tagged.
+        if host.ends_with("残念") || host.ends_with("ざんねん") {
+            continue;
+        }
+        if unit22_nagara_mo_host_ok(tokens, plain_text, host_end) {
+            return Some("〈nagara-mo〉".into());
+        }
+    }
+    None
+}
+
+fn unit22_nagara_mo_host_ok(tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
+    let host = &plain_text[..host_end];
+    if host.ends_with('の') || host.ends_with('な') || host.ends_with('だ') {
+        return false;
+    }
+    if unit22_iadj_host(tokens, plain_text, host_end) {
+        return true;
+    }
+    if unit22_bare_nominal_host(tokens, plain_text, host_end) {
+        return true;
+    }
+    // ます-stem: てい / 思い / 知り. Reject dictionary る / past た / polite ます.
+    if host.ends_with("ます")
+        || host.ends_with("ました")
+        || host.ends_with('た')
+        || host.ends_with('る')
+    {
+        return false;
+    }
+    last_char_nlp(host).is_some_and(|c| "いきぎしちにびみりえけせてねべめれ".contains(c))
+}
+
+fn last_char_nlp(s: &str) -> Option<char> {
+    s.chars().next_back()
+}
+
+/// Host-anchored 〜かわりに / 〜代わりに. Compare by reading.
+fn match_kawari_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let (phrase, after) = if let Some(a) = plain_text[i..].strip_prefix("かわりに") {
+            ("かわりに", a)
+        } else if let Some(a) = plain_text[i..].strip_prefix("代わりに") {
+            ("代わりに", a)
+        } else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, phrase.len(), after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        let stripped = unit21_strip_leading_decorative(before);
+        // Sentence-initial そのかわりに.
+        if stripped.ends_with("その") || stripped.ends_with("そのか") {
+            return Some("〈kawari-ni〉".into());
+        }
+        let Some((host_end, _)) = unit20_host_end_before_phrase(before) else {
+            continue;
+        };
+        let host = unit21_strip_leading_decorative(&plain_text[..host_end]);
+        if host.is_empty() || unit22_placeholder_host(host) {
+            continue;
+        }
+        // Unrelated 代わる compounds that are not 代わりに.
+        if host.ends_with("身代") || host.ends_with("代替") {
+            continue;
+        }
+        if unit22_kawari_host_ok(tokens, plain_text, host_end) {
+            return Some("〈kawari-ni〉".into());
+        }
+    }
+    None
+}
+
+fn unit22_kawari_host_ok(tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
+    let host = &plain_text[..host_end];
+    if host.ends_with('の') {
+        let stem = &host[..host.len() - 'の'.len_utf8()];
+        return unit22_stem_has_host(stem)
+            || unit22_bare_nominal_host(tokens, plain_text, stem.len());
+    }
+    if unit22_na_attributive(tokens, plain_text, host_end) {
+        return true;
+    }
+    matches!(
+        unit22_host_kind(tokens, plain_text, host_end),
+        Some(Unit22Host::Predicate)
+    )
+}
+
 fn match_ni_shite_wa(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, c) in plain_text.char_indices() {
         if c != 'に' {
@@ -39497,6 +39754,170 @@ mod tests {
                         );
                         for v in variants(&text) {
                             gate_hit(pat, &v);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unit22_part2_reader_matchers_and_traps() {
+        let wk = WkSubjectLookup::default();
+        let gate = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            match_pattern_against_analysis(pat, text, &analysis)
+        };
+        let variants =
+            |s: &str| -> [String; 3] { [s.to_string(), format!("🌸{s}"), format!("😀{s}")] };
+        let all_hit = |pat: &str, texts: &[&str]| {
+            for text in texts {
+                for v in variants(text) {
+                    assert!(gate(pat, &v).is_some(), "expected `{pat}` to match `{v}`");
+                }
+            }
+        };
+        let all_miss = |pat: &str, texts: &[&str]| {
+            for text in texts {
+                for v in variants(text) {
+                    assert!(
+                        gate(pat, &v).is_none(),
+                        "expected `{pat}` NOT to match `{v}`"
+                    );
+                }
+            }
+        };
+
+        assert_eq!(KUSE_NI_PATTERNS, &["〈kuse-ni〉"]);
+        assert_eq!(NAGARA_MO_PATTERNS, &["〈nagara-mo〉"]);
+        assert_eq!(KAWARI_NI_PATTERNS, &["〈kawari-ni〉"]);
+
+        all_hit(
+            "〈kuse-ni〉",
+            &[
+                "学生のくせに、勉強しない。",
+                "がくせいのくせに、べんきょうしない。",
+                "知っているくせに、教えてくれない。",
+                "分かったくせに、黙っている。",
+                "下手なくせに、偉そうだ。",
+                "へたなくせに、えらそうだ。",
+                "子供のくせに、生意気だ。",
+                "若いくせに、すぐ疲れたと言う。",
+                "来なかったくせに、文句ばかり言う。",
+                "「本当」のくせに、認めない。",
+            ],
+        );
+        all_miss(
+            "〈kuse-ni〉",
+            &[
+                "くせに vs のに",
+                "「くせに」という言葉。",
+                "Use くせに after a noun.",
+                "学生 くせに勉強しない。",
+                "くせがある。",
+                "悪い癖に弱い。",
+                "癖になる。",
+                "学生くせに勉強しない。",
+                "下手くせに偉そうだ。",
+                "くせに、勉強しない。",
+            ],
+        );
+
+        all_hit(
+            "〈nagara-mo〉",
+            &[
+                "小さいながらも、よく働く。",
+                "ちいさいながらも、よくはたらく。",
+                "貧しいながらも、幸せだ。",
+                "狭いながらも楽しいわが家。",
+                "子供ながらも、立派に挨拶をした。",
+                "不便ながらも、静かな町だ。",
+                "知っていながらも、何も言わなかった。",
+                "悪いと思いながらも、読んでしまった。",
+            ],
+        );
+        all_miss(
+            "〈nagara-mo〉",
+            &[
+                "歩きながら話した。",
+                "音楽を聞きながら散歩する。",
+                "残念ながら、行けません。",
+                "残念ながらも、行けません。",
+                "ながらも vs ながら",
+                "「ながらも」という言葉。",
+                "小さい ながらも働く。",
+                "小さいのながらも働く。",
+                "不便なながらも静かだ。",
+                "知っているながらも黙った。",
+                "ながらも、よく働く。",
+            ],
+        );
+        // ながら must not steal ながらも, and ながらも must not tag ながら.
+        all_miss(
+            "ながら",
+            &["狭いながらも住みやすい部屋だ。", "残念ながら、行けません。"],
+        );
+        all_hit(
+            "ながら",
+            &["歩きながら話した。", "音楽を聞きながら散歩する。"],
+        );
+        all_miss("〈nagara-mo〉", &["歩きながら話した。"]);
+
+        all_hit(
+            "〈kawari-ni〉",
+            &[
+                "肉のかわりに、魚を食べた。",
+                "肉の代わりに、魚を食べた。",
+                "行くかわりに、弟が行った。",
+                "行ったかわりに、弟が来た。",
+                "日本語を教えるかわりに、英語を教えてもらう。",
+                "安いかわりに、駅から遠い。",
+                "便利なかわりに、家賃が高い。",
+                "そのかわりに、土曜日に来てね。",
+                "コーヒーのかわりに、お茶を飲みました。",
+            ],
+        );
+        all_miss(
+            "〈kawari-ni〉",
+            &[
+                "肉かわりに魚を食べた。",
+                "便利かわりに家賃が高い。",
+                "かわりに vs ないで",
+                "「かわりに」という言葉。",
+                "Use かわりに after a noun.",
+                "肉の かわりに魚を食べた。",
+                "かわりに、魚を食べた。",
+                "代わる。",
+            ],
+        );
+
+        let noise = "歩きながら残念ながら学生くせに。".repeat(200);
+        all_miss("〈kuse-ni〉", &[&noise]);
+        all_miss("〈nagara-mo〉", &[&noise]);
+        all_miss("〈kawari-ni〉", &[&noise]);
+        assert!(gate("〈kuse-ni〉", &format!("{noise}学生のくせに勉強しない。")).is_some());
+        assert!(gate("〈nagara-mo〉", &format!("{noise}小さいながらも強い。")).is_some());
+        assert!(gate("〈kawari-ni〉", &format!("{noise}肉のかわりに魚を食べた。")).is_some());
+
+        for (slug, pat) in [
+            ("kuse-ni", "〈kuse-ni〉"),
+            ("nagara-mo", "〈nagara-mo〉"),
+            ("kawari-ni", "〈kawari-ni〉"),
+        ] {
+            for g in crate::seed_data_extra::all_seed_grammar() {
+                if g.slug != slug {
+                    continue;
+                }
+                for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                    for answer in std::iter::once(s.answer).chain(s.alt_answers.iter().copied()) {
+                        let text = format!(
+                            "{}{}{}",
+                            strip_ruby_text(s.jp_before),
+                            answer,
+                            strip_ruby_text(s.jp_after)
+                        );
+                        for v in variants(&text) {
+                            assert!(gate(pat, &v).is_some(), "seed `{slug}` `{v}` should tag");
                         }
                     }
                 }

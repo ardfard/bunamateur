@@ -5198,6 +5198,31 @@
         { "wrong": "だにしては", "correct": "にしては" },
         { "wrong": "なにしては", "correct": "にしては" }
       ]
+    },
+    {
+      "label": "Unit 22 part 2: くせに / ながらも / かわりに formation",
+      "pairs": [
+        { "wrong": "くせに", "correct": "のくせに" },
+        { "wrong": "なくせに", "correct": "のくせに" },
+        { "wrong": "だくせに", "correct": "のくせに" },
+        { "wrong": "のくせに", "correct": "なくせに" },
+        { "wrong": "くせに", "correct": "なくせに" },
+        { "wrong": "だくせに", "correct": "なくせに" },
+        { "wrong": "暇のくせに", "correct": "暇なくせに" },
+        { "wrong": "暇くせに", "correct": "暇なくせに" },
+        { "wrong": "暇だくせに", "correct": "暇なくせに" },
+        { "wrong": "のながらも", "correct": "ながらも" },
+        { "wrong": "なながらも", "correct": "ながらも" },
+        { "wrong": "だながらも", "correct": "ながらも" },
+        { "wrong": "狭くながらも", "correct": "狭いながらも" },
+        { "wrong": "狭いのながらも", "correct": "狭いながらも" },
+        { "wrong": "狭いなながらも", "correct": "狭いながらも" },
+        { "wrong": "知っているながらも", "correct": "知っていながらも" },
+        { "wrong": "知るながらも", "correct": "知っていながらも" },
+        { "wrong": "なかわりに", "correct": "かわりに" },
+        { "wrong": "だかわりに", "correct": "かわりに" },
+        { "wrong": "のかわりに", "correct": "かわりに" }
+      ]
     }
   ]
 }

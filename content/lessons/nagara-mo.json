@@ -1,0 +1,257 @@
+{
+  "meaning": "〜ながらも · although (concessive ながら, written)",
+  "gist": "**〜ながらも** means **\"although X, (still) Y\"**: X is a fact, and Y is something you would not expect from it ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ながら; DIJG ながら). It belongs to writing and formal speech, and it accepts the contrast calmly rather than complaining. [小|ちい]さいながらも、よく[働|はたら]く / [貧|まず]しいながらも、[幸|しあわ]せだ / [狭|せま]いながらも[楽|たの]しいわが[家|や]. Hosts: verb ます-stem, い-adjective, な-adjective stem, or noun + ながらも. This is a different job from the simultaneous ながら (\"while doing\").",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb",
+        "Vます-stem + ながらも",
+        "[知|し]っていながらも / [悪|わる]いと[思|おも]いながらも",
+        "Usually a state (ている → ていながらも) or a thought verb. Not the dictionary form: ×[知|し]っているながらも."
+      ],
+      [
+        "い-adjective",
+        "い-adj + ながらも",
+        "[小|ちい]さいながらも / [狭|せま]いながらも",
+        "Keep the い: not ×[狭|せま]くながらも."
+      ],
+      [
+        "な-adjective",
+        "な-adj stem + ながらも",
+        "[不便|ふべん]ながらも / [簡単|かんたん]ながらも",
+        "Stem only — not ×[不便|ふべん]なながらも."
+      ],
+      [
+        "Noun",
+        "N + ながらも",
+        "[子供|こども]ながらも / [初心者|しょしんしゃ]ながらも",
+        "Attach directly — not ×[子供|こども]のながらも."
+      ]
+    ],
+    "note": "**[残念|ざんねん]ながら** (\"unfortunately\") is a fixed phrase that grew out of concessive ながら. Learn it as one expression: it opens a sentence with bad news ([残念|ざんねん]ながら、[試合|しあい]は[中止|ちゅうし]です), it does not take も in normal use, and it is not practiced here as an example of ながらも. Concessive ながら without も also exists ([狭|せま]いながら), but も makes the \"although\" reading unmistakable, so ながらも is the form to learn first. With an action verb ([聞|き]きながら, [歩|ある]きながら) bare ながら means \"while doing\" — see the ながら lesson."
+  },
+  "explanation": "**〜ながらも** is a written \"although\" ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ながら; DIJG ながら). The first part states a fact — small, poor, a child, knowing something is wrong — and the main clause gives a result that does not follow from it: [狭|せま]いながらも、[住|す]みやすい[部屋|へや]です (small, and yet easy to live in). The same subject runs through both clauses.\n\n**Tone.** ながらも accepts the contrast calmly. The main clause is often positive ([貧|まず]しいながらも、[幸|しあわ]せだ), but it can also report a regret ([悪|わる]いと[思|おも]いながらも、[読|よ]んでしまった). It does not blame anyone — that is **くせに** — and it sounds less emotional than **のに**. In casual talk people usually say けど or のに instead.\n\n**Formation.** Verbs use the ます-stem, and the verb is usually a state: [知|し]っていながらも, [思|おも]いながらも. い-adjectives keep い ([小|ちい]さいながらも), な-adjectives drop な ([不便|ふべん]ながらも), and nouns attach directly ([子供|こども]ながらも). ×[狭|せま]くながらも, ×[不便|ふべん]なながらも, ×[子供|こども]のながらも, and ×[知|し]っているながらも are ungrammatical.\n\n**Set phrase.** [残念|ざんねん]ながら means \"unfortunately\" and is learned as a whole: [残念|ざんねん]ながら、[明日|あした]のイベントは[中止|ちゅうし]になりました.",
+  "senses": [
+    {
+      "label": "Although (adjective host)",
+      "body": "A limiting fact, then a result that is better than you would expect.",
+      "example_ruby": "[狭|せま]いながらも、[住|す]みやすい[部屋|へや]です。",
+      "example_en": "Although it is small, it is an easy room to live in."
+    },
+    {
+      "label": "Although I knew / thought (verb host)",
+      "body": "A state or thought verb in the ます-stem: the person knew or felt X and still did Y.",
+      "example_ruby": "[悪|わる]いと[思|おも]いながらも、[友達|ともだち]の[手紙|てがみ]を[読|よ]んでしまった。",
+      "example_en": "Although I knew it was wrong, I ended up reading my friend's letter."
+    },
+    {
+      "label": "Although (noun host)",
+      "body": "A noun attaches directly, with no の or だ.",
+      "example_ruby": "[彼|かれ]は[子供|こども]ながらも、[立派|りっぱ]に[挨拶|あいさつ]をした。",
+      "example_en": "Although he is a child, he gave a splendid greeting. (立派 = splendid)"
+    },
+    {
+      "label": "Set phrase: 残念ながら (unfortunately)",
+      "body": "A fixed expression at the start of a sentence, used without も.",
+      "example_ruby": "[残念|ざんねん]ながら、[明日|あした]のイベントは[中止|ちゅうし]になりました。",
+      "example_en": "Unfortunately, tomorrow's event has been cancelled."
+    }
+  ],
+  "register_context": "ながらも is written or formal: essays, reviews, news, letters, and speeches. In everyday conversation it can sound bookish, and people usually say けど or のに instead. Its tone is calm and accepting, unlike the blaming くせに. [残念|ざんねん]ながら is common in both speech and writing as a polite way to give bad news.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[狭|せま]くながらも、[住|す]みやすい[部屋|へや]です。",
+      "right_ruby": "[狭|せま]いながらも、[住|す]みやすい[部屋|へや]です。",
+      "why": "An い-adjective keeps its dictionary form before ながらも: 狭いながらも."
+    },
+    {
+      "wrong_ruby": "[不便|ふべん]なながらも、[静|しず]かでいい[所|ところ]だ。",
+      "right_ruby": "[不便|ふべん]ながらも、[静|しず]かでいい[所|ところ]だ。",
+      "why": "A な-adjective uses the bare stem before ながらも: 不便ながらも, with no な."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[子供|こども]のながらも、[立派|りっぱ]に[挨拶|あいさつ]をした。",
+      "right_ruby": "[彼|かれ]は[子供|こども]ながらも、[立派|りっぱ]に[挨拶|あいさつ]をした。",
+      "why": "A noun attaches directly to ながらも: 子供ながらも, with no の."
+    },
+    {
+      "wrong_ruby": "[答|こた]えを[知|し]っているながらも、[何|なに]も[言|い]わなかった。",
+      "right_ruby": "[答|こた]えを[知|し]っていながらも、[何|なに]も[言|い]わなかった。",
+      "why": "A verb uses the ます-stem before ながらも: 知っていながらも, not the dictionary form."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "nagara",
+      "label": "ながらも (although) vs ながら (while doing)",
+      "summary": "Simultaneous ながら joins two actions done at the same time by one person. ながらも joins a fact and an unexpected result. も, a state-type host, and an adjective or noun host all point to although.",
+      "ex_a_ruby": "[音楽|おんがく]を[聞|き]きながら[歩|ある]いた。",
+      "ex_a_en": "I walked while listening to music. (at the same time)",
+      "ex_b_ruby": "[狭|せま]いながらも、[住|す]みやすい[部屋|へや]です。",
+      "ex_b_en": "Although it is small, it is an easy room to live in. (although)"
+    },
+    {
+      "other_slug": "kuse-ni",
+      "label": "ながらも (calm, written) vs くせに (critical, spoken)",
+      "summary": "ながらも accepts the contrast calmly and often praises. くせに is spoken and blames a person for not living up to X.",
+      "ex_a_ruby": "[彼|かれ]は[若|わか]いながらも、しっかりしている。",
+      "ex_a_en": "Although he is young, he is very responsible. (written, accepting)",
+      "ex_b_ruby": "[彼|かれ]は[若|わか]いくせに、[偉|えら]そうだ。",
+      "ex_b_en": "He's young, yet he acts so superior. (critical)"
+    },
+    {
+      "other_slug": null,
+      "label": "ながらも (calm) vs のに (surprise / regret)",
+      "summary": "Both mean although with a real fact. のに is everyday and emotional — surprise, regret, frustration. ながらも is written and calm.",
+      "ex_a_ruby": "[狭|せま]いながらも、[明|あか]るい[部屋|へや]だ。",
+      "ex_a_en": "Although it is small, it is a bright room. (written, calm)",
+      "ex_b_ruby": "[高|たか]いのに、[狭|せま]い[部屋|へや]だ。",
+      "ex_b_en": "Even though it's expensive, it's a small room. (complaint)"
+    },
+    {
+      "other_slug": "contrast-concession",
+      "label": "ながらも among the even-though patterns",
+      "summary": "Choose ながらも when the cue is although, written. For blame use くせに, for unexpected or regretful results use のに, and for for X, surprisingly use にしては.",
+      "ex_a_ruby": "[小|ちい]さいながらも、[強|つよ]いチームです。",
+      "ex_a_en": "Although it is small, it is a strong team. (written)",
+      "ex_b_ruby": "[勉強|べんきょう]したのに、[忘|わす]れました。",
+      "ex_b_en": "Even though I studied, I forgot. (regret)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[弟|おとうと]は[体|からだ]が[小|ちい]さいながらも、よく[働|はたら]く。",
+      "english": "Although my little brother is small, he works hard.",
+      "note": "い-adj + ながらも"
+    },
+    {
+      "ruby": "[貧|まず]しいながらも、[家族|かぞく]で[幸|しあわ]せに[暮|く]らしている。",
+      "english": "Although we are poor, we live happily as a family.",
+      "note": "い-adj + ながらも · 貧しい = poor"
+    },
+    {
+      "ruby": "[狭|せま]いながらも[楽|たの]しいわが[家|や]。",
+      "english": "Our home — small, but full of fun.",
+      "note": "set saying · わが家 = our home"
+    },
+    {
+      "ruby": "[悪|わる]いと[思|おも]いながらも、[友達|ともだち]の[手紙|てがみ]を[読|よ]んでしまった。",
+      "english": "Although I knew it was wrong, I ended up reading my friend's letter.",
+      "note": "thought verb stem + ながらも"
+    },
+    {
+      "ruby": "[答|こた]えを[知|し]っていながらも、[彼|かれ]は[何|なに]も[言|い]わなかった。",
+      "english": "Although he knew the answer, he said nothing.",
+      "note": "ている → ていながらも"
+    },
+    {
+      "ruby": "この[町|まち]は[不便|ふべん]ながらも、[静|しず]かでいい[所|ところ]だ。",
+      "english": "Although this town is inconvenient, it is a quiet, nice place.",
+      "note": "な-adj stem + ながらも"
+    },
+    {
+      "ruby": "[彼|かれ]は[子供|こども]ながらも、[立派|りっぱ]に[挨拶|あいさつ]をした。",
+      "english": "Although he is a child, he gave a splendid greeting.",
+      "note": "N + ながらも · 立派 = splendid"
+    },
+    {
+      "ruby": "[残念|ざんねん]ながら、[明日|あした]のイベントは[中止|ちゅうし]になりました。",
+      "english": "Unfortunately, tomorrow's event has been cancelled.",
+      "note": "set phrase · no も"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[新|あたら]しいアパートはどうですか。",
+      "english": "How is your new apartment?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[駅|えき]から[遠|とお]いです。でも、[狭|せま]いながらも、[住|す]みやすい[部屋|へや]ですよ。",
+      "english": "It's far from the station. But although it is small, it's an easy room to live in."
+    },
+    {
+      "speaker": "A",
+      "ruby": "それはよかったですね。[一人|ひとり]で[引|ひ]っ[越|こ]ししたんですか。",
+      "english": "That's good. Did you move by yourself?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[大変|たいへん]だと[思|おも]いながらも、[全部|ぜんぶ][自分|じぶん]でやりました。",
+      "english": "Yes. Although I knew it would be hard, I did it all myself."
+    },
+    {
+      "speaker": "A",
+      "ruby": "すごいですね。[手伝|てつだ]いたかったんですが、[残念|ざんねん]ながら、その[日|ひ]は[仕事|しごと]でした。",
+      "english": "Impressive. I wanted to help, but unfortunately I had work that day."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[部屋|へや]は（　）、[住|す]みやすいです。 (although it's small · い-adjective host)",
+      "options": [
+        "狭いながらも",
+        "狭くながらも",
+        "狭いなながらも"
+      ],
+      "answer_idx": 0,
+      "why": "An い-adjective keeps its dictionary form before ながらも: 狭いながらも. ×狭くながらも and ×狭いなながらも are ungrammatical."
+    },
+    {
+      "prompt": "[彼|かれ]は（　）、[立派|りっぱ]に[挨拶|あいさつ]をした。 (although he's a child · noun host · [立派|りっぱ] = splendid)",
+      "options": [
+        "子供のながらも",
+        "子供だながらも",
+        "子供ながらも"
+      ],
+      "answer_idx": 2,
+      "why": "A noun attaches directly to ながらも: 子供ながらも. Adding の or だ is ungrammatical."
+    },
+    {
+      "prompt": "[悪|わる]いと[思|おも]い（　）、[友達|ともだち]の[手紙|てがみ]を[読|よ]んでしまった。 (although I knew it was wrong · written)",
+      "options": [
+        "ても",
+        "ながらも",
+        "かわりに"
+      ],
+      "answer_idx": 1,
+      "why": "The ます-stem 思い takes ながらも for although. ても needs the て-form (思っても), and かわりに means instead of or in exchange for."
+    },
+    {
+      "prompt": "[音楽|おんがく]を[聞|き]き（　）、[歩|ある]いた。 (while listening — at the same time)",
+      "options": [
+        "ながらも",
+        "かわりに",
+        "ながら"
+      ],
+      "answer_idx": 2,
+      "why": "Two actions at the same time take simultaneous ながら. ながらも means although, and かわりに means instead of."
+    },
+    {
+      "prompt": "（　）、[明日|あした]のイベントは[中止|ちゅうし]になりました。 (unfortunately · fixed phrase at the start of the sentence)",
+      "options": [
+        "残念ながらも",
+        "残念ながら",
+        "残念なのに"
+      ],
+      "answer_idx": 1,
+      "why": "Unfortunately is the fixed phrase 残念ながら, used without も. 残念なのに means even though it is a pity, not unfortunately."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "nagara"
+    ],
+    "next": [
+      "contrast-concession"
+    ]
+  },
+  "lesson_version": 1
+}

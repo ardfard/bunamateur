@@ -2841,10 +2841,10 @@
           "prerequisites": [
             "noni"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 192
         },
         {
@@ -2854,10 +2854,10 @@
           "prerequisites": [
             "nagara"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 193
         },
         {
@@ -2883,10 +2883,10 @@
             "nagara-mo",
             "ni-shite-wa"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 195
         }
       ]
@@ -3263,7 +3263,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 203,
+    "seed_slug_count": 206,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3284,6 +3284,7 @@
       "causative-passive",
       "contrast-certainty",
       "contrast-change",
+      "contrast-concession",
       "contrast-conditionals",
       "contrast-evidential",
       "contrast-giving",
@@ -3344,6 +3345,7 @@
       "koto-ni-naru",
       "koto-ni-suru",
       "koto-wa-nai",
+      "kuse-ni",
       "made-ni",
       "mae-ni",
       "mama",
@@ -3356,6 +3358,7 @@
       "n-desu",
       "na-adjective",
       "nagara",
+      "nagara-mo",
       "naide-kudasai",
       "naide-without",
       "nakereba-naranai",

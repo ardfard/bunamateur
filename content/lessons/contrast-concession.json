@@ -1,0 +1,281 @@
+{
+  "meaning": "のに vs くせに vs ながらも vs にしては · even though (unexpected) vs even though (critical) vs although (written) vs for / considering",
+  "gist": "Four patterns English often renders as \"even though\" or \"although\" ([日本語|にほんご][文型|ぶんけい][辞典|じてん]; DBJG のに／くせに; DIJG ながら／にしては). **のに** = **even though**, with surprise, regret, or frustration ([勉強|べんきょう]したのに[忘|わす]れました). **くせに** = **even though**, blaming a person ([学生|がくせい]のくせに[生意気|なまいき]です). **ながらも** = a calm, written **although** ([小|ちい]さいながらも[強|つよ]いです). **にしては** = **for X / considering X**, the result is not what you'd expect ([初心者|しょしんしゃ]にしては[上手|じょうず]です). English cues pick exactly one pattern.",
+  "formation": {
+    "columns": [
+      "Feature",
+      "のに",
+      "くせに",
+      "ながらも",
+      "にしては"
+    ],
+    "rows": [
+      [
+        "Job",
+        "Even though — result goes against expectation",
+        "Even though — blaming a person",
+        "Although — fact plus unexpected result",
+        "For X — result does not match the usual standard"
+      ],
+      [
+        "Tone",
+        "Surprise, regret, frustration",
+        "Critical, contemptuous",
+        "Calm, accepting",
+        "Evaluation: praise or mild criticism"
+      ],
+      [
+        "Host",
+        "Plain + のに; N / な-adj + な",
+        "Plain + くせに; N + の; な-adj + な",
+        "Vます-stem / い-adj / な-adj stem / N",
+        "N or plain V + にしては (no だ, no な)"
+      ],
+      [
+        "Register",
+        "Everyday speech and writing",
+        "Casual speech",
+        "Writing, formal speech",
+        "Speech and writing"
+      ],
+      [
+        "Cue that fits",
+        "even though — unexpected / regret",
+        "even though — critical, blaming",
+        "although, written",
+        "for a beginner, surprisingly / considering"
+      ],
+      [
+        "Example",
+        "[勉強|べんきょう]したのに、[忘|わす]れました",
+        "[学生|がくせい]のくせに、[生意気|なまいき]です",
+        "[小|ちい]さいながらも、[強|つよ]いです",
+        "[初心者|しょしんしゃ]にしては、[上手|じょうず]です"
+      ]
+    ],
+    "note": "Ask: (1) Is the speaker blaming a person for not living up to who they are? → くせに. (2) Is it a surprising or disappointing result, about anyone or anything? → のに. (3) Is it a calm, written although? → ながらも. (4) Is the result measured against what is normal for X, as in for a beginner? → にしては. のに and くせに overlap: when a person is the target, のに is also natural, just without the critical edge. Broken forms such as ×[学生|がくせい]くせに, ×[学生|がくせい]だにしては, ×[日曜日|にちようび]だのに, and ×[狭|せま]くながらも are formation errors, not tone choices."
+  },
+  "explanation": "English \"even though / although / for\" covers several Japanese patterns ([日本語|にほんご][文型|ぶんけい][辞典|じてん]; DBJG のに／くせに; DIJG ながら／にしては).\n\n**のに** links a real fact to a result that goes against expectation, with surprise, regret, or frustration: たくさん[勉強|べんきょう]したのに、[試験|しけん]の[日|ひ]に[忘|わす]れてしまった. It works for anyone or anything — yourself, the weather, a shop.\n\n**くせに** is also \"even though,\" but the speaker blames a person: [弟|おとうと]は[学生|がくせい]のくせに、[全然|ぜんぜん][勉強|べんきょう]しない. The same person is the subject of both clauses. のに would be natural here too; くせに adds the critical, looking-down tone.\n\n**ながらも** is a calm, written \"although\": [小|ちい]さいながらも、[強|つよ]いチームです. It accepts the contrast rather than complaining, and the main clause is often positive.\n\n**にしては** is \"for X / considering X\": it measures a result against the usual standard for X. [初心者|しょしんしゃ]にしては、[上手|じょうず]です means the skill is better than beginners usually manage.\n\nChoice checks use English cues so only one pattern fits: (even though — unexpected / regret), (even though — critical, blaming), (although, written), (for a beginner, surprisingly).",
+  "senses": [
+    {
+      "label": "のに — even though (unexpected / regret)",
+      "body": "A real fact, then a result that disappoints or surprises.",
+      "example_ruby": "たくさん[勉強|べんきょう]したのに、[忘|わす]れてしまった。",
+      "example_en": "Even though I studied a lot, I forgot it."
+    },
+    {
+      "label": "くせに — even though (critical, blaming)",
+      "body": "The speaker criticizes a person for not acting like X.",
+      "example_ruby": "[弟|おとうと]は[学生|がくせい]のくせに、[全然|ぜんぜん][勉強|べんきょう]しない。",
+      "example_en": "My little brother is a student, yet he doesn't study at all."
+    },
+    {
+      "label": "ながらも — although (written)",
+      "body": "A calm, accepting contrast, often with a positive result.",
+      "example_ruby": "[小|ちい]さいながらも、[強|つよ]いチームです。",
+      "example_en": "Although it is small, it is a strong team."
+    },
+    {
+      "label": "にしては — for X / considering X",
+      "body": "The result does not fit the usual standard for X.",
+      "example_ruby": "[初心者|しょしんしゃ]にしては、[上手|じょうず]ですね。",
+      "example_en": "For a beginner, you're good. (初心者 = beginner)"
+    }
+  ],
+  "register_context": "のに and にしては are everyday patterns in both speech and writing. くせに is casual and sounds rude when aimed at the listener, so it mostly appears in complaints about someone else. ながらも is written or formal and can sound bookish in casual talk. Choice drills here use English cues so the job is clear.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[弟|おとうと]は[学生|がくせい]くせに、[全然|ぜんぜん][勉強|べんきょう]しない。",
+      "right_ruby": "[弟|おとうと]は[学生|がくせい]のくせに、[全然|ぜんぜん][勉強|べんきょう]しない。",
+      "why": "A noun takes の before くせに: 学生のくせに."
+    },
+    {
+      "wrong_ruby": "[日曜日|にちようび]だのに、[仕事|しごと]がある。",
+      "right_ruby": "[日曜日|にちようび]なのに、[仕事|しごと]がある。",
+      "why": "A noun takes な before のに: 日曜日なのに, not ×だのに."
+    },
+    {
+      "wrong_ruby": "[狭|せま]くながらも、[明|あか]るい[部屋|へや]だ。",
+      "right_ruby": "[狭|せま]いながらも、[明|あか]るい[部屋|へや]だ。",
+      "why": "An い-adjective keeps its dictionary form before ながらも: 狭いながらも."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[初心者|しょしんしゃ]だにしては、[上手|じょうず]だ。",
+      "right_ruby": "[彼|かれ]は[初心者|しょしんしゃ]にしては、[上手|じょうず]だ。",
+      "why": "A noun attaches directly to にしては, with no だ: 初心者にしては."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "noni",
+      "label": "のに — even though (unexpected / regret)",
+      "summary": "Choose のに for a surprising or disappointing result about anyone or anything, including yourself.",
+      "ex_a_ruby": "たくさん[勉強|べんきょう]したのに、[忘|わす]れてしまった。",
+      "ex_a_en": "Even though I studied a lot, I forgot it. (regret)",
+      "ex_b_ruby": "[弟|おとうと]は[学生|がくせい]のくせに、[全然|ぜんぜん][勉強|べんきょう]しない。",
+      "ex_b_en": "My little brother is a student, yet he doesn't study at all. (critical)"
+    },
+    {
+      "other_slug": "kuse-ni",
+      "label": "くせに — even though (critical, blaming)",
+      "summary": "Choose くせに when the speaker blames a person for not living up to who they are. のに is also natural there but lacks the critical tone.",
+      "ex_a_ruby": "[彼|かれ]は[知|し]っているくせに、[教|おし]えてくれない。",
+      "ex_a_en": "He knows full well, yet he won't tell me. (critical)",
+      "ex_b_ruby": "[彼|かれ]は[知|し]っているのに、[教|おし]えてくれない。",
+      "ex_b_en": "Even though he knows, he won't tell me. (disappointed)"
+    },
+    {
+      "other_slug": "nagara-mo",
+      "label": "ながらも — although (written)",
+      "summary": "Choose ながらも for a calm, written although that accepts the contrast.",
+      "ex_a_ruby": "[狭|せま]いながらも、[明|あか]るい[部屋|へや]だ。",
+      "ex_a_en": "Although it is small, it is a bright room. (written)",
+      "ex_b_ruby": "[高|たか]いのに、[狭|せま]い[部屋|へや]だ。",
+      "ex_b_en": "Even though it's expensive, it's a small room. (complaint)"
+    },
+    {
+      "other_slug": "ni-shite-wa",
+      "label": "にしては — for X / considering X",
+      "summary": "Choose にしては when the result is measured against what is normal for X, as in for a beginner.",
+      "ex_a_ruby": "[初心者|しょしんしゃ]にしては、[上手|じょうず]ですね。",
+      "ex_a_en": "For a beginner, you're good. (measured against beginners)",
+      "ex_b_ruby": "[初心者|しょしんしゃ]なのに、[上手|じょうず]ですね。",
+      "ex_b_en": "Even though you're a beginner, you're good. (simple surprise)"
+    },
+    {
+      "other_slug": "kawari-ni",
+      "label": "Trade-off かわりに vs complaint のに",
+      "summary": "Adjective + かわりに weighs a good point against a bad one as a fair trade-off. のに complains that the result goes against expectation.",
+      "ex_a_ruby": "この[店|みせ]は[安|やす]いかわりに、[駅|えき]から[遠|とお]い。",
+      "ex_a_en": "This shop is cheap, but in return it's far from the station. (trade-off)",
+      "ex_b_ruby": "この[店|みせ]は[高|たか]いのに、おいしくない。",
+      "ex_b_en": "Even though this shop is expensive, the food isn't good. (complaint)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "たくさん[勉強|べんきょう]したのに、[試験|しけん]の[日|ひ]に[忘|わす]れてしまった。",
+      "english": "Even though I studied a lot, I forgot it on the day of the exam.",
+      "note": "のに · regret"
+    },
+    {
+      "ruby": "[弟|おとうと]は[学生|がくせい]のくせに、[全然|ぜんぜん][勉強|べんきょう]しない。",
+      "english": "My little brother is a student, yet he doesn't study at all.",
+      "note": "くせに · critical"
+    },
+    {
+      "ruby": "[小|ちい]さいながらも、[強|つよ]いチームです。",
+      "english": "Although it is small, it is a strong team.",
+      "note": "ながらも · written"
+    },
+    {
+      "ruby": "[初心者|しょしんしゃ]にしては、[上手|じょうず]ですね。",
+      "english": "For a beginner, you're good.",
+      "note": "にしては · measured against beginners"
+    },
+    {
+      "ruby": "[雨|あめ]なのに、[試合|しあい]は[中止|ちゅうし]にならなかった。",
+      "english": "Even though it was raining, the game wasn't cancelled.",
+      "note": "のに · no person to blame"
+    },
+    {
+      "ruby": "[自分|じぶん]は[来|こ]なかったくせに、[文句|もんく]ばかり[言|い]う。",
+      "english": "He didn't even come himself, yet all he does is complain.",
+      "note": "くせに · 文句 = complaint"
+    },
+    {
+      "ruby": "[三月|さんがつ]にしては、[寒|さむ]い[日|ひ]ですね。",
+      "english": "It's a cold day for March.",
+      "note": "にしては · not about a person"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[昨日|きのう]の[試合|しあい]、どうだった？",
+      "english": "How was yesterday's game?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[負|ま]けた。[毎日|まいにち][練習|れんしゅう]したのに。",
+      "english": "We lost. Even though we practiced every day."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[残念|ざんねん]だったね。でも、[初|はじ]めての[試合|しあい]にしては、よく[頑張|がんば]ったよ。",
+      "english": "That's too bad. But for your first game, you did really well."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ありがとう。でも[山田|やまだ]さんは、[自分|じぶん]は[練習|れんしゅう]に[来|こ]ないくせに、[文句|もんく]ばかり[言|い]うんだ。",
+      "english": "Thanks. But Yamada-san never comes to practice himself, yet all he does is complain."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうか。でも、[小|ちい]さいながらも、いいチームだと[思|おも]うよ。",
+      "english": "I see. Still, I think that although it's small, it's a good team."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[初心者|しょしんしゃ]（　）、[上手|じょうず]ですね。 (for a beginner, surprisingly · measured against what beginners usually do)",
+      "options": [
+        "のくせに",
+        "ながらも",
+        "にしては"
+      ],
+      "answer_idx": 2,
+      "why": "A result measured against the usual standard for X takes にしては. のくせに would blame the person, and ながらも is a written although."
+    },
+    {
+      "prompt": "[弟|おとうと]は[学生|がくせい]（　）、[全然|ぜんぜん][勉強|べんきょう]しない。 (even though — critical, blaming him)",
+      "options": [
+        "のくせに",
+        "なのに",
+        "にしては"
+      ],
+      "answer_idx": 0,
+      "why": "Blaming a person for not acting like a student takes のくせに. なのに is also natural but does not carry the blame, and にしては measures a result against what students usually do."
+    },
+    {
+      "prompt": "たくさん[勉強|べんきょう]した（　）、[試験|しけん]の[日|ひ]に[忘|わす]れてしまった。 (even though — unexpected / regret, about myself)",
+      "options": [
+        "くせに",
+        "のに",
+        "ながらも"
+      ],
+      "answer_idx": 1,
+      "why": "Regret about your own unexpected result takes のに. くせに blames someone else, and ながらも attaches to the ます-stem (勉強しながらも), not to した."
+    },
+    {
+      "prompt": "この[部屋|へや]は（　）、[明|あか]るくて[住|す]みやすい。 (although, written · calm, not a complaint)",
+      "options": [
+        "狭いくせに",
+        "狭いながらも",
+        "狭いにしては"
+      ],
+      "answer_idx": 1,
+      "why": "A calm, written although takes ながらも. くせに needs a person to blame, and にしては measures against a usual standard rather than conceding."
+    },
+    {
+      "prompt": "[彼|かれ]は[答|こた]えを[知|し]っている（　）、[教|おし]えてくれない。 (even though — critical, blaming him)",
+      "options": [
+        "くせに",
+        "のに",
+        "にしては"
+      ],
+      "answer_idx": 0,
+      "why": "Blaming him for holding back takes くせに. のに is also natural but does not carry the blame, and にしては measures a result against a usual standard."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "noni",
+      "kuse-ni",
+      "nagara-mo",
+      "ni-shite-wa"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}
