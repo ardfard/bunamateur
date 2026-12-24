@@ -14387,12 +14387,9 @@ fn match_kuse_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         if unit22_kuse_habit_use(host, after) {
             continue;
         }
-        // Kanji 癖に without の / な is the noun 癖 "habit", not the concessive.
-        if phrase == "癖に" {
-            let host = &plain_text[..host_end];
-            if !(host.ends_with('の') || host.ends_with('な')) {
-                continue;
-            }
+        // 悪い癖に / わるい癖に is the noun 癖 "habit", not concessive くせに.
+        if phrase == "癖に" && (host.ends_with("悪い") || host.ends_with("わるい")) {
+            continue;
         }
         if unit22_kuse_host_ok(tokens, plain_text, host_end) {
             return Some("〈kuse-ni〉".into());
@@ -39798,6 +39795,9 @@ mod tests {
                 "学生のくせに、勉強しない。",
                 "がくせいのくせに、べんきょうしない。",
                 "知っているくせに、教えてくれない。",
+                "知っている癖に、教えてくれない。",
+                "学生の癖に、勉強しない。",
+                "下手な癖に、偉そうだ。",
                 "分かったくせに、黙っている。",
                 "下手なくせに、偉そうだ。",
                 "へたなくせに、えらそうだ。",

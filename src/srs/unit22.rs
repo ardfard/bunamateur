@@ -2648,4 +2648,29 @@ mod tests {
             ("nagara-mo", town, "なくせに"),
         ]);
     }
+
+    #[test]
+    fn unit22_kuse_ni_accepts_kanji_癖に() {
+        let student = card("kuse-ni", "のくせに", "学生");
+        let know = card("kuse-ni", "くせに", "っている");
+        let heta = card("kuse-ni", "なくせに", "下手");
+        for prefix in PREFIXES {
+            assert!(matches!(
+                grade_on("kuse-ni", student, &format!("{prefix}の癖に")),
+                GradeOutcome::Correct { .. }
+            ));
+            assert!(matches!(
+                grade_on("kuse-ni", know, &format!("{prefix}癖に")),
+                GradeOutcome::Correct { .. }
+            ));
+            assert!(matches!(
+                grade_on("kuse-ni", heta, &format!("{prefix}な癖に")),
+                GradeOutcome::Correct { .. }
+            ));
+            assert_eq!(
+                grade_on("kuse-ni", student, &format!("{prefix}な癖に")),
+                GradeOutcome::Incorrect
+            );
+        }
+    }
 }
