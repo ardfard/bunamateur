@@ -886,7 +886,14 @@ fn tail_category(card: &Card<'_>, user_host: &str, ending: &Ending) -> Option<&'
     let same: Vec<&Entry<'_>> = card
         .entries
         .iter()
-        .filter(|e| host_equiv(card.fam, e.host, user_host))
+        .filter(|e| {
+            host_equiv(card.fam, e.host, user_host)
+                || (card.short
+                    && e.host.is_empty()
+                    && !user_host.is_empty()
+                    && (readings_equal(&card.shown_host, user_host)
+                        || host_equiv(card.fam, &card.shown_host, user_host)))
+        })
         .collect();
     if same.iter().any(|e| e.ending.text == ending.text) {
         return None;
@@ -1061,6 +1068,7 @@ pub(super) fn try_unit23_exact_correct(
     norm_in: &str,
     targets: &[String],
     grammar_slug: &str,
+    jp_before: &str,
 ) -> Option<String> {
     if !is_unit23_slug(grammar_slug) {
         return None;
@@ -1076,11 +1084,26 @@ pub(super) fn try_unit23_exact_correct(
     if ending.tail.bare || matches!(ending.fam, Fam::Unrelated | Fam::NakuteMoIi) {
         return None;
     }
+    let shown = shown_host(jp_before);
+    let short = targets
+        .iter()
+        .all(|t| split_ending(t).is_some_and(|(h, _)| h.is_empty()));
     targets
         .iter()
         .find(|t| {
             split_ending(t).is_some_and(|(h, e)| {
-                e.text == ending.text && (h != user_host) && host_equiv(e.fam, h, user_host)
+                if e.text != ending.text {
+                    return false;
+                }
+                if h != user_host && host_equiv(e.fam, h, user_host) {
+                    return true;
+                }
+                // Short blank: retyping the shown host plus the listed ending is the
+                // card sentence (守るべきです), not a polarity miss.
+                short
+                    && h.is_empty()
+                    && !user_host.is_empty()
+                    && (readings_equal(&shown, user_host) || host_equiv(e.fam, &shown, user_host))
             })
         })
         .cloned()
@@ -1226,7 +1249,9 @@ mod tests {
         for slug in ["hou-ga-ii", "ta-koto-ga-aru", "shika-negative", "kuse-ni"] {
             assert!(!is_unit23_slug(slug));
             assert_eq!(unit23_grade_input("🌸べきです".into(), slug), "🌸べきです");
-            assert!(try_unit23_exact_correct("べきだ", &["べきです".into()], slug).is_none());
+            assert!(
+                try_unit23_exact_correct("べきだ", &["べきです".into()], slug, "守る").is_none()
+            );
         }
         assert_eq!(
             unit23_grade_input("🌸べきです".into(), "beki-da"),
@@ -1236,6 +1261,34 @@ mod tests {
             unit23_grade_input("😀ことはない".into(), "koto-wa-nai"),
             "ことはない"
         );
+    }
+
+    #[test]
+    fn unit23_retyped_shown_host_is_correct() {
+        for prefix in PREFIXES {
+            assert_correct(
+                grade(
+                    &format!("{prefix}守るべきです"),
+                    "べきです",
+                    &["べきだ"],
+                    "beki-da",
+                    "。",
+                    "約束は必ず守る",
+                ),
+                "retyped 守るべきです",
+            );
+            assert_correct(
+                grade(
+                    &format!("{prefix}心配することはない"),
+                    "ことはない",
+                    &["ことはありません"],
+                    "koto-wa-nai",
+                    "よ。",
+                    "そんなに心配する",
+                ),
+                "retyped 心配することはない",
+            );
+        }
     }
 
     #[test]

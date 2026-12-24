@@ -4299,7 +4299,7 @@ pub fn grade_answer(
     ) {
         return GradeOutcome::Incorrect;
     }
-    if let Some(matched) = try_unit23_exact_correct(&norm_in, &targets, grammar_slug) {
+    if let Some(matched) = try_unit23_exact_correct(&norm_in, &targets, grammar_slug, jp_before) {
         return GradeOutcome::Correct { matched };
     }
     if is_unit23_structural_error(
