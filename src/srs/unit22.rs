@@ -126,6 +126,8 @@ enum Family {
 }
 
 const FAMILY_ENDINGS: &[(&str, Family)] = &[
+    // Longer first: とするならば is a grammatical とすれば variant.
+    ("とするならば", Family::ToShitara),
     ("としたら", Family::ToShitara),
     ("とすれば", Family::ToShitara),
     ("とすると", Family::ToShitara),
@@ -297,11 +299,11 @@ fn predicate_kind(pred: &str) -> HostKind {
         return HostKind::Past;
     }
     if let Some(stem) = p.strip_suffix('だ') {
-        // Verb past 〜んだ / 〜いだ vs noun/な-adj + だ (学生だ) vs bare だ.
+        // Verb past 〜んだ / 〜いだ vs noun/な-adj + だ (学生だ / きれいだ) vs bare だ.
         if stem.is_empty() {
             return HostKind::Copula;
         }
-        if voiced_stem_ok(stem) {
+        if is_verb_past_da_stem(stem) {
             return HostKind::Past;
         }
         return HostKind::Copula;
@@ -340,9 +342,17 @@ fn is_bare_nara_fill(s: &str) -> bool {
     matches!(s, "なら" | "ならば" | "のなら" | "んなら")
 }
 
-/// Stem before a past だ (読ん / 呼ん) — used to tell verb past 〜んだ from N+だ.
-fn voiced_stem_ok(y: &str) -> bool {
-    matches!(last_char(y), Some('ん' | 'い'))
+/// Verb-past stem before だ (呼ん / 読ん / 泳い), not a kana noun/な-adj (ほん / きれい).
+fn is_verb_past_da_stem(stem: &str) -> bool {
+    if stem.is_empty() {
+        return false;
+    }
+    // 〜んだ / 〜いだ past stems almost always include kanji (呼んだ / 泳いだ).
+    // All-kana stems like ほん / にほん / きれい are noun/な-adj + だ.
+    if !stem.chars().any(is_cjk_char) {
+        return false;
+    }
+    matches!(last_char(stem), Some('ん' | 'い'))
 }
 
 fn hosts_equal_norm(a: &str, b: &str) -> bool {
@@ -742,17 +752,15 @@ fn ba_short_tail_fits_host(host: &str, short: &str) -> bool {
         // い-adj only (正しければ).
         return h.ends_with('い') && !h.ends_with("ない");
     }
-    // Irregular する → すれば (also accept e-row れば via the る final below).
-    if h.ends_with("する") && short == "すれば" {
-        return true;
-    }
+    // Short blank after する: only れば (す→せ is inside すれば; ×するすれば).
+    // Full すれば belongs on full-host cards via ba_fill_fits_dict_host.
     let Some(u_row) = last_char(&h) else {
         return false;
     };
     ba_tail_for_dict_final(u_row) == Some(short)
 }
 
-/// ば form that fits a dictionary-shaped host: short fill (けば) or full (行けば).
+/// Full-host ば form that replaces the shown verb (行けば / すれば when host is する).
 /// ない hosts accept no ば fill (×来ないければ).
 fn ba_fill_fits_dict_host(host: &str, s: &str) -> bool {
     if s == "ば" || s.ends_with("ならば") || !s.ends_with('ば') {
@@ -762,11 +770,11 @@ fn ba_fill_fits_dict_host(host: &str, s: &str) -> bool {
     if h.is_empty() || h.ends_with("ない") {
         return false;
     }
-    // Irregular する → すれば / …すれば.
+    // Irregular する → すれば / 失敗すれば (blank replaces the whole verb).
     if h.ends_with("する") {
         let stem = h.strip_suffix("する").unwrap_or(&h);
         let expected = format!("{stem}すれば");
-        if readings_equal(s, &expected) || hosts_equal_norm(s, &expected) || s == "すれば" {
+        if readings_equal(s, &expected) || hosts_equal_norm(s, &expected) {
             return true;
         }
     }
@@ -788,10 +796,9 @@ fn ba_fill_fits_dict_host(host: &str, s: &str) -> bool {
     jp_reading(s) == jp_reading(&expected) || hosts_equal_norm(s, &expected)
 }
 
-/// Short-blank ば fill that fits the shown host (れば / めば / すれば / 正しければ).
-/// Bare ば, ない hosts, and misfits (住むれば / 来ないければ) return false.
+/// Short-blank ば fill: only the e-row tail (れば / めば / ければ), never a full form.
 fn ba_fill_fits_before(before: &str, s: &str) -> bool {
-    ba_short_tail_fits_host(before, s) || ba_fill_fits_dict_host(before, s)
+    ba_short_tail_fits_host(before, s)
 }
 
 /// ば near-miss that fits this card's shown host (short `before` or full-host targets).
@@ -1440,19 +1447,26 @@ mod tests {
         let konai = card("to-shitara", "としたら", "来|こ");
         let ikou = card("to-shitara", "行くとしたら", "東京");
         let honmono = card("to-shitara", "だとすると", "本物");
+        let fail = card("to-shite-mo", "としても", "失敗");
         assert_synonym_all_prefixes(&[
             ("to-shitara", lottery, "ら"),
             ("to-shitara", lottery, "なら"),
+            ("to-shitara", lottery, "とするならば"),
             ("to-shitara", live, "なら"),
             ("to-shitara", live, "のなら"),
             ("to-shitara", live, "めば"),
+            ("to-shitara", live, "とするならば"),
             ("to-shitara", student, "学生なら"),
             ("to-shitara", student, "学生だったら"),
             ("to-shitara", student, "学生でも"),
             ("to-shitara", live, "にしても"),
             ("to-shitara", depart, "れば"),
+            ("to-shitara", depart, "とするならば"),
             ("to-shitara", aru, "れば"),
+            ("to-shitara", aru, "とするならば"),
             ("to-shitara", tadashii, "ければ"),
+            ("to-shitara", tadashii, "とするならば"),
+            ("to-shitara", konai, "とするならば"),
             ("to-shitara", ikou, "けば"),
             ("to-shitara", ikou, "行けば"),
             ("to-shite-mo", rain, "なら"),
@@ -1463,6 +1477,7 @@ mod tests {
             ("to-shite-mo", quiet, "静かでも"),
             ("to-shite-mo", quiet, "静かなら"),
             ("to-shite-mo", hurry, "ら"),
+            ("to-shite-mo", fail, "れば"),
         ]);
         // Past / dict / い-adj / ない: reject unrelated hosts and wrong endings.
         assert_incorrect_all_prefixes(&[
@@ -1496,6 +1511,7 @@ mod tests {
             ("to-shitara", live, "そうなら"),
             ("to-shitara", live, "がくせいなら"),
             ("to-shitara", depart, "ば"),
+            ("to-shitara", depart, "すれば"),
             ("to-shitara", depart, "したら"),
             ("to-shitara", depart, "でしたら"),
             ("to-shitara", depart, "しても"),
@@ -1506,11 +1522,16 @@ mod tests {
             ("to-shitara", depart, "なかったら"),
             ("to-shitara", depart, "だったら"),
             ("to-shitara", depart, "れても"),
+            ("to-shitara", aru, "あれば"),
             ("to-shitara", aru, "かったら"),
             ("to-shitara", aru, "くても"),
             ("to-shitara", aru, "なかったら"),
             ("to-shitara", aru, "だったら"),
             ("to-shitara", aru, "れても"),
+            ("to-shitara", live, "住めば"),
+            ("to-shitara", lottery, "ようなら"),
+            ("to-shite-mo", fail, "すれば"),
+            ("to-shite-mo", fail, "住めば"),
             ("to-shitara", student, "学生たら"),
             ("to-shitara", student, "学生だなら"),
             ("to-shitara", student, "学生だにしても"),
@@ -1739,6 +1760,38 @@ mod tests {
                         matches!(o, GradeOutcome::Incorrect),
                         "{input}: past 呼んだ must reject noun/i-adj ending {inp}: {o:?}"
                     );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unit22_kana_noun_da_host_is_copula_not_past() {
+        // ほんだ / きれいだ look like 〜んだ / 〜いだ but are N/な-adj+だ, not verb past.
+        for (answer, base) in [("ほんだとしたら", "ほん"), ("きれいだとしたら", "きれい")]
+        {
+            let alts = vec![n(&answer.replace("としたら", "とすれば"))];
+            for prefix in PREFIXES {
+                for (inp, want_near) in [
+                    (format!("{base}なら"), true),
+                    (format!("{base}だったら"), true),
+                    (format!("{base}でも"), true),
+                    ("ら".into(), false),
+                    ("なら".into(), false),
+                ] {
+                    let input = format!("{prefix}{inp}");
+                    let o = grade_answer(&input, answer, &alts, "h", "to-shitara", "。", "もし");
+                    if want_near {
+                        assert!(
+                            matches!(o, GradeOutcome::AlmostRight { .. }),
+                            "{input} on {answer}: kana noun+だ is copula: {o:?}"
+                        );
+                    } else {
+                        assert!(
+                            matches!(o, GradeOutcome::Incorrect),
+                            "{input} on {answer}: not a past short fill: {o:?}"
+                        );
+                    }
                 }
             }
         }
