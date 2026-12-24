@@ -40,15 +40,19 @@
 //!    i-adj/copula-shaped shorts (×するかったら / ×するだったら / ×あるくても).
 //!    Ungrammatical attachments (×住むたら / ×当たったても / ×学生だなら / ×便利ても) and
 //!    bare / misfit ば (×ば / ×住むれば) are hard Incorrect on short and full-host cards.
-//!    Past / explanatory host variants (学生だったとしたら, 行ったとしたら, のだとしたら,
-//!    だったとすると) are **AlmostRight[`synonym`]**, never Correct. にしても (concessive
-//!    "even if") is the same near-miss on these cards after the bare host.
+//!    On N+だ / short だ cards, only noun-type conditionals are AlmostRight (なら /
+//!    だったら / でも / であれば / Nであれば); い-adj/verb/negative endings (×かったら /
+//!    ×くても / ×なかったら / ×れても) are hard Incorrect. Past / explanatory host
+//!    variants (学生だったとしたら, 行ったとしたら, のだとしたら, だったとすると) are
+//!    **AlmostRight[`synonym`]**, never Correct. にしても (concessive "even if") is the
+//!    same near-miss on these cards after the bare host.
 //!
 //! 5b. **わりに(は) / 割に(は)** on a にしては card after the shown host (子供のわりには /
-//!     駅前のわりには / えきまえのわりには, 有名なわりには, 初めて作ったわりには) →
-//!     **AlmostRight[`synonym`]** naming にしては. Nouns need の (×学生わりには /
-//!     ×学生なわりには); な-adj need な (×有名わりには / ×有名のわりには). Host match is
-//!     reading-aware so kana spellings grade with the kanji host.
+//!     駅前のわりには / えきまえのわりには / さんがつのわりには, 有名なわりには,
+//!     初めて作ったわりには) → **AlmostRight[`synonym`]** naming にしては. Nouns need の
+//!     (×学生わりには / ×学生なわりには); な-adj need な (×有名わりには / ×有名のわりには).
+//!     Host match is reading-aware (analyzer + card furigana) so kana spellings grade
+//!     with the kanji host.
 //! 6. **としても vs としたら**: on each other's cards, the other ending on the same host
 //!    is **AlmostRight[`synonym`]** naming the card target.
 //! 7. **Cross-slug mix-ups** that change the function are hard Incorrect: にしては on a
@@ -198,7 +202,10 @@ fn is_role_noun(host: &str) -> bool {
 struct Card<'a> {
     fam: Family,
     hosts: Vec<&'a str>,
+    /// Ruby-stripped + normalized `jp_before`.
     before: &'a str,
+    /// Raw `jp_before` (may still contain `[漢字|かんじ]`), for reading-aware matches.
+    raw_before: &'a str,
 }
 
 impl Card<'_> {
@@ -233,6 +240,15 @@ impl Card<'_> {
         self.hosts
             .iter()
             .any(|th| last_char(&self.full(th)).is_some_and(is_cjk_char))
+    }
+
+    /// Every target host is N+だ / short だ (no verb / empty short-blank hosts).
+    fn is_copula_only(&self) -> bool {
+        !self.hosts.is_empty()
+            && self
+                .hosts
+                .iter()
+                .all(|th| *th == "だ" || (th.ends_with('だ') && th.len() > 'だ'.len_utf8()))
     }
 }
 
@@ -487,12 +503,52 @@ fn jp_reading(s: &str) -> String {
     }
 }
 
-fn before_ends_with_host_reading(before: &str, noun: &str) -> bool {
+/// Trailing `[surface|reading]` pairs from raw ruby markup (last pair = shown host).
+fn trailing_ruby_reading(raw: &str) -> Option<String> {
+    let mut last = None;
+    let bytes = raw.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'[' {
+            let rest = &raw[i + 1..];
+            if let Some(bar) = rest.find('|') {
+                let surface = &rest[..bar];
+                let after = &rest[bar + 1..];
+                if !surface.contains(['[', ']', '\n'])
+                    && let Some(close) = after.find(']')
+                {
+                    let reading = &after[..close];
+                    if !reading.contains(['[', '\n']) {
+                        last = Some(super::normalize_jp(reading));
+                        i += 1 + bar + 1 + close + 1;
+                        continue;
+                    }
+                }
+            }
+        }
+        i += raw[i..].chars().next().map_or(1, char::len_utf8);
+    }
+    last.filter(|r| !r.is_empty())
+}
+
+fn readings_equal(a: &str, b: &str) -> bool {
+    let na = super::normalize_jp(a);
+    let nb = super::normalize_jp(b);
+    !na.is_empty()
+        && !nb.is_empty()
+        && (na == nb || jp_reading(&na) == jp_reading(&nb) || hosts_equal_norm(&na, &nb))
+}
+
+fn before_ends_with_host_reading(before: &str, noun: &str, raw_before: &str) -> bool {
     let n = super::normalize_jp(noun);
     if n.is_empty() {
         return false;
     }
     if before.ends_with(&n) {
+        return true;
+    }
+    // Prefer the card's own furigana when the tokenizer disagrees (三月 → さんがつ, not さんつき).
+    if trailing_ruby_reading(raw_before).is_some_and(|r| r == n || readings_equal(&r, &n)) {
         return true;
     }
     let want = jp_reading(&n);
@@ -506,11 +562,54 @@ fn before_ends_with_host_reading(before: &str, noun: &str) -> bool {
         if suf.chars().count() > 12 {
             continue;
         }
-        if jp_reading(suf) == want {
+        if jp_reading(suf) == want || readings_equal(suf, &n) {
             return true;
         }
     }
     false
+}
+
+/// Noun / な-adj + だ near-misses: なら / だったら / でも / であれば (not かったら etc.).
+fn noun_conditional_near_miss(card: &Card<'_>, s: &str) -> Option<CondKind> {
+    // であれば / Nであれば — formal copula conditional.
+    if let Some(stem) = s.strip_suffix("であれば") {
+        let ok = card.hosts.iter().any(|&th| {
+            if th == "だ" {
+                stem.is_empty() || before_ends_with_host_reading(card.before, stem, card.raw_before)
+            } else if let Some(base) = th.strip_suffix('だ').filter(|b| !b.is_empty()) {
+                readings_equal(stem, base)
+            } else {
+                false
+            }
+        });
+        return ok.then_some(CondKind::Nara);
+    }
+
+    const ALLOWED: &[(&str, CondKind)] = &[
+        ("ならば", CondKind::Nara),
+        ("なら", CondKind::Nara),
+        ("だったら", CondKind::Tara),
+        ("でも", CondKind::Temo),
+    ];
+    for &(suf, kind) in ALLOWED {
+        let Some(stem) = s.strip_suffix(suf) else {
+            continue;
+        };
+        let ok = card.hosts.iter().any(|&th| {
+            if th == "だ" {
+                // Short だ blank: only bare noun-type fills (なら / だったら / でも).
+                stem.is_empty()
+            } else if let Some(base) = th.strip_suffix('だ').filter(|b| !b.is_empty()) {
+                readings_equal(stem, base)
+            } else {
+                false
+            }
+        });
+        if ok {
+            return Some(kind);
+        }
+    }
+    None
 }
 
 /// E-row + ば tail that conjugates a dictionary-final mora (く→けば, る→れば, い→ければ).
@@ -640,8 +739,8 @@ fn warini_after_shown_host(card: &Card<'_>, s: &str) -> bool {
                 if noun.is_empty() {
                     return true;
                 }
-                // 駅前のわりには / えきまえのわりには / 子供のわりには — reading match.
-                return before_ends_with_host_reading(card.before, noun);
+                // 駅前のわりには / えきまえのわりには / さんがつのわりには — reading match.
+                return before_ends_with_host_reading(card.before, noun, card.raw_before);
             }
             if stem.is_empty() {
                 return short_warini_verbish(card.before);
@@ -649,9 +748,15 @@ fn warini_after_shown_host(card: &Card<'_>, s: &str) -> bool {
             false
         } else if is_na_adj_host_surface(th) {
             hosts_equal_norm(stem, &format!("{th}な"))
+                || stem
+                    .strip_suffix('な')
+                    .is_some_and(|n| readings_equal(n, th))
         } else {
-            // Noun (or other bare) host: only N+の+わりに(は).
+            // Noun host: only N+の+わりに(は), kanji or kana reading.
             hosts_equal_norm(stem, &format!("{th}の"))
+                || stem
+                    .strip_suffix('の')
+                    .is_some_and(|n| readings_equal(n, th))
         }
     })
 }
@@ -689,6 +794,7 @@ fn classify(
     targets: &[String],
     grammar_slug: &str,
     before: &str,
+    raw_before: &str,
 ) -> Verdict {
     let Some(card_fam) = slug_family(grammar_slug) else {
         return Verdict::Pass;
@@ -706,6 +812,7 @@ fn classify(
         fam: card_fam,
         hosts,
         before,
+        raw_before,
     };
     let wanted = wanted_display(primary, targets);
 
@@ -758,6 +865,17 @@ fn classify(
             _ => return Verdict::Incorrect,
         };
         return Verdict::Near(msg);
+    }
+
+    // Noun / だ hosts: only なら / だったら / でも / であれば (and N+ those).
+    // ×かったら / ×くても / ×なかったら / ×れても never attach to a noun.
+    if is_supposition(card.fam) && card.is_copula_only() {
+        if let Some(kind) = noun_conditional_near_miss(&card, s) {
+            return Verdict::Near(cond_message(kind, card.fam, &wanted));
+        }
+        if plain_conditional(s).is_some() || (s.ends_with('ば') && !s.ends_with("ならば")) {
+            return Verdict::Incorrect;
+        }
     }
 
     // ば near-miss: host-fit (すれば / 正しければ / けば / 行けば) → AlmostRight
@@ -831,7 +949,7 @@ pub(super) fn is_unit22_structural_error(
     }
     let before = plain_jp_context(jp_before);
     matches!(
-        classify(s, primary, targets, grammar_slug, &before),
+        classify(s, primary, targets, grammar_slug, &before, jp_before),
         Verdict::Incorrect
     )
 }
@@ -854,7 +972,7 @@ pub(super) fn try_unit22_near_miss(
         return None;
     }
     let before = plain_jp_context(jp_before);
-    match classify(s, primary, targets, grammar_slug, &before) {
+    match classify(s, primary, targets, grammar_slug, &before, jp_before) {
         Verdict::Near(msg) => Some((msg, "synonym")),
         Verdict::Incorrect | Verdict::Pass => None,
     }
@@ -1273,11 +1391,16 @@ mod tests {
             ("to-shitara", student, "ば"),
             ("to-shitara", student, "れば"),
             ("to-shitara", student, "ければ"),
+            ("to-shitara", student, "学生かったら"),
+            ("to-shitara", student, "学生くても"),
+            ("to-shitara", student, "学生なかったら"),
+            ("to-shitara", student, "学生れても"),
             ("to-shitara", live, "学生なら"),
             ("to-shitara", tadashii, "たら"),
             ("to-shitara", tadashii, "ても"),
             ("to-shitara", tadashii, "でも"),
             ("to-shitara", tadashii, "ば"),
+            ("to-shitara", tadashii, "であれば"),
             ("to-shitara", konai, "たら"),
             ("to-shitara", konai, "ても"),
             ("to-shitara", konai, "でも"),
@@ -1285,20 +1408,54 @@ mod tests {
             ("to-shitara", konai, "ければ"),
             ("to-shitara", konai, "なければ"),
             ("to-shitara", konai, "れば"),
+            ("to-shitara", konai, "であれば"),
             ("to-shitara", ikou, "ば"),
             ("to-shitara", ikou, "れば"),
             ("to-shitara", ikou, "ければ"),
             ("to-shitara", ikou, "いくば"),
+            ("to-shitara", ikou, "であれば"),
+            ("to-shitara", ikou, "だったら"),
+            ("to-shitara", ikou, "かったら"),
             ("to-shitara", honmono, "ば"),
             ("to-shitara", honmono, "れば"),
             ("to-shitara", honmono, "ければ"),
             ("to-shitara", honmono, "だば"),
+            ("to-shitara", honmono, "かったら"),
+            ("to-shitara", honmono, "くても"),
+            ("to-shitara", honmono, "なかったら"),
+            ("to-shitara", honmono, "れても"),
             ("to-shite-mo", rain, "ても"),
             ("to-shite-mo", rain, "たら"),
             ("to-shite-mo", quiet, "静かても"),
             ("to-shite-mo", quiet, "静かだなら"),
             ("to-shite-mo", quiet, "静かなにしても"),
+            ("to-shite-mo", quiet, "静かかったら"),
+            ("to-shite-mo", quiet, "静かくても"),
             ("to-shite-mo", hurry, "ても"),
+        ]);
+        // Noun/だ hosts: only noun-type conditionals (+ であれば).
+        let truth = card("to-shite-mo", "本当だとしても", "話");
+        let child = card("to-shite-mo", "子供だとしても", "やった");
+        assert_synonym_all_prefixes(&[
+            ("to-shitara", student, "学生であれば"),
+            ("to-shitara", honmono, "であれば"),
+            ("to-shitara", honmono, "本物であれば"),
+            ("to-shitara", honmono, "だったら"),
+            ("to-shitara", honmono, "でも"),
+            ("to-shitara", honmono, "なら"),
+            ("to-shite-mo", truth, "本当であれば"),
+            ("to-shite-mo", quiet, "静かであれば"),
+            ("to-shite-mo", child, "子供であれば"),
+        ]);
+        assert_incorrect_all_prefixes(&[
+            ("to-shite-mo", truth, "本当かったら"),
+            ("to-shite-mo", truth, "本当くても"),
+            ("to-shite-mo", truth, "本当なかったら"),
+            ("to-shite-mo", truth, "本当れても"),
+            ("to-shite-mo", child, "子供かったら"),
+            ("to-shite-mo", child, "子供くても"),
+            ("to-shite-mo", child, "子供なかったら"),
+            ("to-shite-mo", child, "子供れても"),
         ]);
         for prefix in PREFIXES {
             let input = format!("{prefix}けば");
@@ -1313,6 +1470,15 @@ mod tests {
             assert!(
                 !hint.contains("Close conditional"),
                 "{input}: hint must not be the generic confusable: {hint}"
+            );
+            let input = format!("{prefix}学生であれば");
+            let o = grade_on("to-shitara", student, &input);
+            let GradeOutcome::AlmostRight { hint, .. } = o else {
+                panic!("{input}: expected AlmostRight");
+            };
+            assert!(
+                hint.contains("学生だとしたら"),
+                "{input}: hint must name card target: {hint}"
             );
         }
     }
@@ -1397,6 +1563,21 @@ mod tests {
             ("ni-shite-wa", first, "わりには"),
             ("ni-shite-wa", first, "わりに"),
             ("ni-shite-wa", gakusei, "学生のわりには"),
+            (
+                "ni-shite-wa",
+                card("ni-shite-wa", "にしては", "三月"),
+                "のわりには",
+            ),
+            (
+                "ni-shite-wa",
+                card("ni-shite-wa", "にしては", "三月"),
+                "三月のわりには",
+            ),
+            (
+                "ni-shite-wa",
+                card("ni-shite-wa", "にしては", "三月"),
+                "さんがつのわりには",
+            ),
         ];
         for prefix in PREFIXES {
             for &(slug, s, near) in cases {
@@ -1414,6 +1595,11 @@ mod tests {
             ("ni-shite-wa", gakusei, "学生なわりには"),
             ("ni-shite-wa", famous, "有名わりには"),
             ("ni-shite-wa", famous, "有名のわりには"),
+            (
+                "ni-shite-wa",
+                card("ni-shite-wa", "にしては", "三月"),
+                "わりには",
+            ),
         ]);
     }
 
