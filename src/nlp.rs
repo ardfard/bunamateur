@@ -15335,10 +15335,38 @@ fn unit23_verb_host(
 /// Godan く stems the embedded lexicon omits (解く / 巻く / 跪く …). Same role as
 /// `EXTRA_GODAN_UTSURU_STEMS` for う/つ/る — known verb stems, not a morphology guess.
 const UNIT23_EXTRA_GODAN_KU_STEMS: &[&str] = &[
-    "解", "巻", "描", "築", "導", "招", "省", "裁", "嘆", "覗", "退", "炊", "妬", "瞬", "傾", "轟",
-    "響", "空", "渇", "磨", "跪", "頷", "呟", "赴", "輝", "湧", "片付",
+    "解",
+    "巻",
+    "描",
+    "築",
+    "導",
+    "招",
+    "省",
+    "裁",
+    "嘆",
+    "覗",
+    "退",
+    "炊",
+    "妬",
+    "瞬",
+    "傾",
+    "轟",
+    "響",
+    "空",
+    "渇",
+    "磨",
+    "跪",
+    "頷",
+    "呟",
+    "赴",
+    "輝",
+    "湧",
+    "片付",
+    "羽ばた",
+    "囁",
     "近づ", // also in lexicon; harmless
-    "働", "届", // also in lexicon; harmless
+    "働",
+    "届", // also in lexicon; harmless
 ];
 
 /// Classical / fixed adverbial く (如し→如く, 曰く, とにかく, …) — not godan verbs.
@@ -15386,24 +15414,29 @@ fn unit23_adverbial_ku(cand: &str) -> bool {
 }
 
 /// `〜く` form of an い-adjective (はやく / 大きく): stem+い is IAdj by surface or reading.
+/// Bare `なく` is exempt: it is the kana reading of 泣く / 鳴く, not ない→く.
+/// `〜しく` ← `〜しい` is also treated as i-adj even when the kana reading is
+/// missing from the 847-entry lexicon (くわしく / たのしく / やさしく).
 fn unit23_iadj_ku_form(cand: &str) -> bool {
+    if cand == "なく" {
+        return false;
+    }
     let Some(stem) = cand.strip_suffix('く') else {
         return false;
     };
-    !stem.is_empty() && is_i_adjective_dict_form(&format!("{stem}い"))
+    if stem.is_empty() {
+        return false;
+    }
+    if is_i_adjective_dict_form(&format!("{stem}い")) {
+        return true;
+    }
+    // 〜しい adjectives → 〜しく; require a stem before し so bare しく (敷く) stays a verb.
+    stem.ends_with('し') && stem.chars().count() >= 2
 }
 
 /// Non-verb host ending in く: adverbial く or i-adj く adverbial.
 fn unit23_ku_non_verb_host(cand: &str) -> bool {
     cand.ends_with('く') && (unit23_adverbial_ku(cand) || unit23_iadj_ku_form(cand))
-}
-
-/// Known godan く verb: JMdict Godan (surface or reading) or extra stem/reading.
-fn unit23_godan_ku_verb(cand: &str) -> bool {
-    if !cand.ends_with('く') || unit23_ku_non_verb_host(cand) {
-        return false;
-    }
-    is_godan_verb_dict(cand) || unit23_extra_godan_ku(cand)
 }
 
 fn unit23_extra_godan_ku(cand: &str) -> bool {
@@ -15421,6 +15454,35 @@ fn unit23_extra_godan_ku(cand: &str) -> bool {
             | "つぶやく"
             | "おもむく"
             | "かたづく"
+            | "うごく"
+            | "やく"
+            | "まく"
+            | "たく"
+            | "きずく"
+            | "みちびく"
+            | "はぶく"
+            | "さばく"
+            | "なげく"
+            | "のぞく"
+            | "しりぞく"
+            | "ねたく"
+            | "またたく"
+            | "かたむく"
+            | "とどろく"
+            | "ひびく"
+            | "すく"
+            | "かわく"
+            | "かがやく"
+            | "ささやく"
+            | "たたく"
+            | "はく"
+            | "だく"
+            | "いだく"
+            | "しく"
+            | "わく"
+            | "うく"
+            | "むく"
+            | "はばたく"
     )
 }
 
@@ -15498,8 +15560,9 @@ fn unit23_rebuilt_verb_before(before: &str) -> bool {
         }
         let stem: String = chars[kanji_start..=k_idx].iter().collect();
         if last == 'く' {
-            // Unknown kanji+く: require JMdict / extra verb stem (not shape alone).
-            return unit23_godan_ku_verb(&cand);
+            // Kanji+く by class once non-verb く (大きく / 全く / …) is rejected above.
+            // The 847-entry embedded lexicon is not full JMdict — no stem whitelist.
+            return true;
         }
         if matches!(last, 'う' | 'つ' | 'る') {
             return is_godan_utsuru_stem(&stem)
@@ -15549,23 +15612,28 @@ fn unit23_ichidan_pre_ru(c: Option<char>) -> bool {
 }
 
 /// Kana dictionary verb by lexicon / known class (あわてる / みがく / かく).
-/// Kana く never uses a morphology fallback — only JMdict Godan or extra readings.
+/// Kana く never uses a morphology fallback — only embedded Godan or extra readings.
 fn unit23_morphological_kana_verb(cand: &str) -> bool {
     if !cand.chars().all(is_hiragana) || cand.chars().count() < 2 {
         return false;
     }
-    if is_non_i_adj_word(cand) || is_na_adjective_dict(cand) || is_i_adjective_dict_form(cand) {
+    let Some(last) = cand.chars().next_back() else {
         return false;
+    };
+    // Kana く: reject non-verb く, then accept known verbs before noun homographs
+    // (ふく=吹く/服). No unknown-kana-く morphology (はやく / うまく / まさしく).
+    if last == 'く' {
+        if unit23_ku_non_verb_host(cand) {
+            return false;
+        }
+        return is_godan_verb_dict(cand) || unit23_extra_godan_ku(cand);
     }
-    if unit23_ku_non_verb_host(cand) {
+    if is_non_i_adj_word(cand) || is_na_adjective_dict(cand) || is_i_adjective_dict_form(cand) {
         return false;
     }
     if is_godan_verb_dict(cand) || is_ichidan_verb_dict(cand) || unit23_extra_godan_ku(cand) {
         return true;
     }
-    let Some(last) = cand.chars().next_back() else {
-        return false;
-    };
     // Polite ます / ません stems are not dictionary hosts.
     if cand.ends_with("ます") || cand.ends_with("ません") || cand == "ます" || cand == "ません"
     {
@@ -15577,10 +15645,6 @@ fn unit23_morphological_kana_verb(cand: &str) -> bool {
             return true;
         }
         return cand.chars().count() >= 3 && unit23_ichidan_pre_ru(cand.chars().nth_back(1));
-    }
-    if last == 'く' {
-        // No unknown-kana-く guess (はやく / うまく / まさしく).
-        return false;
     }
     matches!(last, 'う' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む')
 }
@@ -15682,11 +15746,14 @@ fn unit23_kana_verb_host(
         if !cand.chars().all(is_hiragana) {
             continue;
         }
-        if is_non_i_adj_word(&cand) || is_na_adjective_dict(&cand) {
+        // Known verbs before noun/adj homograph skips (ふく=吹く/服, やく=焼く/役).
+        let known_verb = is_godan_verb_dict(&cand)
+            || is_ichidan_verb_dict(&cand)
+            || unit23_extra_godan_ku(&cand);
+        if !known_verb && (is_non_i_adj_word(&cand) || is_na_adjective_dict(&cand)) {
             continue;
         }
-        let verb = is_godan_verb_dict(&cand)
-            || is_ichidan_verb_dict(&cand)
+        let verb = known_verb
             || unit23_morphological_kana_verb(&cand)
             || matches!(cand.as_str(), "する" | "くる" | "ある" | "いる");
         if !verb {
@@ -15701,7 +15768,24 @@ fn unit23_kana_verb_host(
             return false;
         }
         let head: String = chars[..start].iter().collect();
-        if unit23_kana_left_boundary(tokens, &head) {
+        // Short extra-only く verbs (まく / しく / やく) are peel-prone inside
+        // longer く-words via shattered tokens (う|まく, くわ|しく). Require a
+        // clean particle/kanji edge or adverbial-く boundary (とにかく|まく).
+        // Lexicon く verbs (きく / かく / ふく) keep the normal left boundary
+        // so まずきく / よくかく still match.
+        let extra_only_short_ku = cand.ends_with('く')
+            && cand.chars().count() <= 2
+            && unit23_extra_godan_ku(&cand)
+            && !is_godan_verb_dict(&cand);
+        let boundary_ok = if extra_only_short_ku {
+            let hchars: Vec<char> = head.chars().collect();
+            is_unit16_clean_kana_boundary(&hchars, hchars.len())
+                || unit23_iadj_ku_adverbial_boundary(&head)
+                || unit23_ku_adverb_boundary(&head)
+        } else {
+            unit23_kana_left_boundary(tokens, &head)
+        };
+        if boundary_ok {
             return true;
         }
     }
@@ -42042,6 +42126,13 @@ mod tests {
                 "響くべきだ。",
                 "空くべきだ。",
                 "渇くべきだ。",
+                "動くべきだ。",
+                "向くべきだ。",
+                "履くべきだ。",
+                "敷くべきだ。",
+                "突くべきだ。",
+                "うごくべきだ。",
+                "なくべきだ。",
                 "かくべきだ。",
                 "かくべきです。",
                 "とにかくすべきだ。",
@@ -42145,6 +42236,11 @@ mod tests {
                 "響くことはない。",
                 "空くことはない。",
                 "渇くことはない。",
+                "なくことはない。",
+                "鳴くことはない。",
+                "沸くことはない。",
+                "ひびくことはない。",
+                "すくことはない。",
                 "かくことはない。",
             ],
         );
@@ -42221,6 +42317,7 @@ mod tests {
                 "聞くしかない。",
                 "とにかくあるくしかない。",
                 "とにかく行くしかない。",
+                "はやくあるくしかない。",
                 "かくしかない。",
             ],
         );
@@ -42325,6 +42422,43 @@ mod tests {
                 "かくことだ。",
                 "てがみをかくことだ。",
                 "よくかくことだ。",
+                "はやくかくことだ。",
+                "よくきくことだ。",
+                // Restored common godan く (kanji + kana / homographs).
+                "動くことだ。",
+                "鳴くことだ。",
+                "付くことだ。",
+                "向くことだ。",
+                "履くことだ。",
+                "掃くことだ。",
+                "吐くことだ。",
+                "抱くことだ。",
+                "焼くことだ。",
+                "沸くことだ。",
+                "浮くことだ。",
+                "効くことだ。",
+                "利くことだ。",
+                "好くことだ。",
+                "囁くことだ。",
+                "羽ばたくことだ。",
+                "撒くことだ。",
+                "蒔くことだ。",
+                "裂くことだ。",
+                "割くことだ。",
+                "挽くことだ。",
+                "轢くことだ。",
+                "透くことだ。",
+                "うごくことだ。",
+                "よくうごくことだ。",
+                "からだをうごくことだ。",
+                "とにかくうごくことだ。",
+                "とにかくまくことだ。",
+                "なくことだ。",
+                "やくことだ。",
+                "ふくことだ。",
+                "まくことだ。",
+                "たたくことだ。",
+                "かがやくことだ。",
             ],
         );
         unit23_all_miss(
