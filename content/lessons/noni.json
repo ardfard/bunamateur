@@ -131,6 +131,24 @@
       "ex_a_en": "Even though it's quiet, I can't sleep well. (のに · unexpected result)",
       "ex_b_ruby": "[兄|あに]は[静|しず]かなのに[対|たい]して、[弟|おとうと]はにぎやかだ。",
       "ex_b_en": "My older brother is quiet, whereas my younger brother is lively. (のに対して · contrast)"
+    },
+    {
+      "other_slug": "kuse-ni",
+      "label": "のに vs くせに",
+      "summary": "Both mean even though. のに reports a surprising or disappointing result about anyone or anything, including yourself. くせに adds blame: the speaker criticizes a person for not living up to who they are.",
+      "ex_a_ruby": "[彼|かれ]は[知|し]っているのに、[教|おし]えてくれない。",
+      "ex_a_en": "Even though he knows, he won't tell me. (disappointed)",
+      "ex_b_ruby": "[彼|かれ]は[知|し]っているくせに、[教|おし]えてくれない。",
+      "ex_b_en": "He knows full well, yet he won't tell me. (critical, blaming)"
+    },
+    {
+      "other_slug": "contrast-concession",
+      "label": "のに among the even-though patterns",
+      "summary": "のに is the everyday even though with surprise or regret. くせに blames a person, ながらも is a calm written although, and にしては means for X, surprisingly.",
+      "ex_a_ruby": "たくさん[勉強|べんきょう]したのに、[忘|わす]れてしまった。",
+      "ex_a_en": "Even though I studied a lot, I forgot it. (regret)",
+      "ex_b_ruby": "[初心者|しょしんしゃ]にしては、[上手|じょうず]ですね。",
+      "ex_b_en": "For a beginner, you're good. (初心者 = beginner)"
     }
   ],
   "examples": [

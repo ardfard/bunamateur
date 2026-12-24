@@ -1,5 +1,5 @@
-//! Unit 22 grading, part 1: assumption and concession (〜としたら / 〜としても /
-//! 〜にしては).
+//! Unit 22 grading: assumption / concession (part 1: 〜としたら / 〜としても /
+//! 〜にしては; part 2: 〜くせに / 〜ながらも / 〜かわりに).
 //!
 //! Strictly gated on `is_unit22_slug(grammar_slug)` so Units 1–21 stay untouched.
 //! All string surgery uses `strip_prefix` / `strip_suffix` / `char_indices` / `ends_with`
@@ -66,8 +66,15 @@
 /// Unit 22 part 1 grammar slugs.
 const UNIT22_PART1_SLUGS: &[&str] = &["to-shitara", "to-shite-mo", "ni-shite-wa"];
 
+/// Unit 22 part 2 grammar slugs, including the contrast so 🌸/😀 strip like the other cards.
+const UNIT22_PART2_SLUGS: &[&str] = &["kuse-ni", "nagara-mo", "kawari-ni", "contrast-concession"];
+
 fn is_unit22_slug(slug: &str) -> bool {
-    UNIT22_PART1_SLUGS.contains(&slug)
+    UNIT22_PART1_SLUGS.contains(&slug) || UNIT22_PART2_SLUGS.contains(&slug)
+}
+
+fn is_unit22_part2_slug(slug: &str) -> bool {
+    UNIT22_PART2_SLUGS.contains(&slug)
 }
 
 fn is_kana_char(c: char) -> bool {
@@ -911,6 +918,9 @@ fn classify(
     before: &str,
     raw_before: &str,
 ) -> Verdict {
+    if is_unit22_part2_slug(grammar_slug) {
+        return classify_part2(s, primary, targets, grammar_slug, before, raw_before);
+    }
     let Some(card_fam) = slug_family(grammar_slug) else {
         return Verdict::Pass;
     };
@@ -1023,6 +1033,556 @@ fn classify(
 }
 
 // ---------------------------------------------------------------------------
+// Unit 22 part 2: くせに / ながらも / かわりに
+// ---------------------------------------------------------------------------
+//
+// Decisions
+// 1. Formation (wrong linker の/な/だ, missing linker, く-form before ながらも,
+//    dictionary verb before ながらも) is hard Incorrect.
+// 2. Grammatical near-synonyms on the same host are AlmostRight naming the card
+//    target: のに on a くせに card (no critical tone); くせに / のに / bare ながら
+//    on a ながらも card; のに on a trade-off かわりに card.
+// 3. Host variants that stay grammatical (past of the shown verb, kana spelling)
+//    are AlmostRight naming the target, never hard Incorrect (PR #53).
+// 4. Bare ながら concessive without も after an い-adj / な-adj stem / noun is
+//    AlmostRight naming ながらも. Simultaneous ながら after an action ます-stem
+//    on a ながらも card is Incorrect.
+// 5. 残念ながら is a fixed phrase, not ながらも; on a ながらも card it is
+//    AlmostRight[synonym] naming the target only if the shown host is 残念.
+// 6. そのかわり(に) on a かわりに card is AlmostRight naming かわりに.
+// 7. Kanji 代わりに and kana かわりに compare equal after normalize_jp (代→か).
+
+fn split_part2_ending(s: &str) -> Option<(&str, &'static str)> {
+    const ENDINGS: &[&str] = &[
+        "ながらも",
+        "のかわりに",
+        "なかわりに",
+        "かわりに",
+        "のくせに",
+        "なくせに",
+        "くせに",
+        "なのに",
+        "のに",
+        "ながら",
+        "ても",
+        "でも",
+    ];
+    ENDINGS
+        .iter()
+        .find_map(|end| s.strip_suffix(end).map(|h| (h, *end)))
+}
+
+#[allow(dead_code)]
+fn host_matches_card(user_host: &str, targets: &[String], ending: &str) -> bool {
+    targets.iter().any(|t| {
+        t.strip_suffix(ending)
+            .is_some_and(|h| h == user_host || readings_fold_eq(h, user_host))
+    }) || (user_host.is_empty() && targets.iter().any(|t| t == ending || t.ends_with(ending)))
+}
+
+#[allow(dead_code)]
+fn readings_fold_eq(a: &str, b: &str) -> bool {
+    super::normalize_jp(a) == super::normalize_jp(b)
+}
+
+#[allow(dead_code)]
+fn card_ending(targets: &[String], slug: &str) -> &'static str {
+    match slug {
+        "kuse-ni" => {
+            if targets.iter().any(|t| t.ends_with("のくせに")) {
+                "のくせに"
+            } else if targets.iter().any(|t| t.ends_with("なくせに")) {
+                "なくせに"
+            } else {
+                "くせに"
+            }
+        }
+        "nagara-mo" => "ながらも",
+        "kawari-ni" => "かわりに",
+        _ => "",
+    }
+}
+
+fn shown_host<'a>(targets: &'a [String], ending: &str) -> &'a str {
+    targets
+        .iter()
+        .find_map(|t| t.strip_suffix(ending))
+        .unwrap_or("")
+}
+
+#[allow(dead_code)]
+fn kuse_host_ok(host: &str, before: &str) -> bool {
+    let full = if host.is_empty() { before } else { host };
+    if full.is_empty() {
+        return false;
+    }
+    // Noun + の, な-adj + な, or a plain predicate (verb / い-adj / ない / た).
+    if full.ends_with('の') || full.ends_with('な') {
+        return full.chars().count() >= 2;
+    }
+    last_char(full).is_some_and(|c| is_kana_char(c) || is_cjk_char(c)) && !full.ends_with('だ')
+}
+
+fn joined_host<'a>(user_host: &'a str, before: &'a str) -> &'a str {
+    if user_host.is_empty() {
+        before
+    } else {
+        user_host
+    }
+}
+
+/// Host shape after `normalize_jp`. な-adjective stems are checked before a final た,
+/// because 下手 folds to へた and is not a past verb.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum HostShape {
+    Verb,
+    IAdj,
+    Noun,
+    NaStem,
+    MasuStem,
+    Linked,
+    Unknown,
+}
+
+fn host_shape(raw: &str) -> HostShape {
+    let s = super::normalize_jp(raw);
+    if s.is_empty() {
+        return HostShape::Unknown;
+    }
+    if ends_with_na_stem(&s) {
+        return HostShape::NaStem;
+    }
+    if s.ends_with('の') || s.ends_with('な') || s.ends_with('だ') {
+        return HostShape::Linked;
+    }
+    if is_masu_stem_host(&s) {
+        return HostShape::MasuStem;
+    }
+    if s.ends_with("ない")
+        || s.ends_with('た')
+        || s.ends_with('る')
+        || s.ends_with('う')
+        || s.ends_with('く')
+        || s.ends_with('ぐ')
+        || s.ends_with('す')
+        || s.ends_with('つ')
+        || s.ends_with('ぬ')
+        || s.ends_with('む')
+        || s.ends_with('ぶ')
+    {
+        return HostShape::Verb;
+    }
+    if s.ends_with('い') {
+        return HostShape::IAdj;
+    }
+    HostShape::Noun
+}
+
+fn is_masu_stem_host(s: &str) -> bool {
+    const STEMS: &[&str] = &[
+        "思い",
+        "おもい",
+        "知ってい",
+        "しってい",
+        "見てい",
+        "みてい",
+        "してい",
+    ];
+    STEMS.iter().any(|stem| s.ends_with(stem))
+}
+
+fn noni_ending_for(shape: HostShape) -> Option<&'static str> {
+    match shape {
+        HostShape::Verb | HostShape::IAdj => Some("のに"),
+        HostShape::Noun | HostShape::NaStem => Some("なのに"),
+        _ => None,
+    }
+}
+
+fn nagara_fits(shape: HostShape) -> bool {
+    matches!(
+        shape,
+        HostShape::IAdj | HostShape::Noun | HostShape::NaStem | HostShape::MasuStem
+    )
+}
+
+fn kuse_ending_for(shape: HostShape) -> Option<&'static str> {
+    match shape {
+        HostShape::Verb | HostShape::IAdj => Some("くせに"),
+        HostShape::Noun => Some("のくせに"),
+        HostShape::NaStem => Some("なくせに"),
+        _ => None,
+    }
+}
+
+#[allow(dead_code)]
+fn looks_plain_predicate(full: &str) -> bool {
+    full.ends_with('い')
+        || full.ends_with('る')
+        || full.ends_with('た')
+        || full.ends_with('う')
+        || full.ends_with('く')
+        || full.ends_with('す')
+        || full.ends_with('つ')
+        || full.ends_with('ぬ')
+        || full.ends_with('む')
+        || full.ends_with('ぐ')
+        || full.ends_with('ぶ')
+        || full.ends_with("ない")
+}
+
+#[allow(dead_code)]
+fn looks_nominal_stem(full: &str) -> bool {
+    if full.is_empty() || looks_plain_predicate(full) {
+        return false;
+    }
+    !full.ends_with('の') && !full.ends_with('な') && !full.ends_with('だ')
+}
+
+/// のに / なのに attaches grammatically to the shown host.
+#[allow(dead_code)]
+fn noni_fill_ok(user_end: &str, user_host: &str, before: &str) -> bool {
+    let full = joined_host(user_host, before);
+    match user_end {
+        "のに" => {
+            // Verb / い-adj + のに, or the shown host already ends in な (下手なのに).
+            looks_plain_predicate(full) || before.ends_with('な') && user_host.is_empty()
+        }
+        "なのに" => {
+            // Noun / な-adj stem + なのに. Not after a plain predicate or a doubled な.
+            looks_nominal_stem(full) && user_host != "な" && !full.ends_with("なな")
+        }
+        _ => false,
+    }
+}
+
+#[allow(dead_code)]
+fn nagara_mo_host_ok(host: &str, before: &str) -> bool {
+    nagara_mo_fill_ok(host, before)
+}
+
+#[allow(dead_code)]
+fn nagara_mo_fill_ok(user_host: &str, before: &str) -> bool {
+    let full = joined_host(user_host, before);
+    if full.is_empty() {
+        return false;
+    }
+    if full.ends_with('の') || full.ends_with('な') || full.ends_with('だ') {
+        return false;
+    }
+    // い-adj, noun / な-adj stem, or ます-stem (てい / 思い). Not dictionary る / past た.
+    if full.ends_with('い') || full.ends_with("てい") {
+        return true;
+    }
+    if looks_nominal_stem(full) {
+        return true;
+    }
+    last_char(full).is_some_and(|c| "きぎしちにびみりえけせてねべめれ".contains(c))
+}
+
+const NA_ADJ_STEMS: &[&str] = &[
+    "下手",
+    "へた",
+    "暇",
+    "ひま",
+    "不便",
+    "ふべん",
+    "静か",
+    "しずか",
+    "有名",
+    "ゆうめい",
+    "便利",
+    "べんり",
+    "元気",
+    "げんき",
+    "上手",
+    "じょうず",
+    "きれい",
+    "綺麗",
+    "簡単",
+    "かんたん",
+    "好き",
+    "すき",
+    "下手くそ",
+    "へたくそ",
+];
+
+fn ends_with_na_stem(full: &str) -> bool {
+    NA_ADJ_STEMS.iter().any(|s| full.ends_with(s))
+}
+
+#[allow(dead_code)]
+fn kuse_fill_ok(user_end: &str, user_host: &str, before: &str) -> bool {
+    let full = joined_host(user_host, before);
+    match user_end {
+        "くせに" => {
+            looks_plain_predicate(full) || before.ends_with('の') || before.ends_with('な')
+        }
+        "のくせに" => {
+            user_host.is_empty() && looks_nominal_stem(before) && !ends_with_na_stem(before)
+        }
+        "なくせに" => user_host.is_empty() && ends_with_na_stem(before),
+        _ => false,
+    }
+}
+
+/// Full-answer cards (暇なくせに / 狭いながらも) need the host in the fill.
+#[allow(dead_code)]
+fn fill_covers_full_card(primary: &str, ending: &str, user_host: &str) -> bool {
+    if primary == ending || !primary.ends_with(ending) {
+        return true;
+    }
+    !user_host.is_empty()
+}
+
+#[allow(dead_code)]
+fn kawari_host_ok(host: &str, before: &str) -> bool {
+    let full = if host.is_empty() { before } else { host };
+    if full.is_empty() {
+        return false;
+    }
+    if full.ends_with('の') || full.ends_with('な') {
+        return full.chars().count() >= 2;
+    }
+    !full.ends_with('だ')
+}
+
+#[allow(dead_code)]
+fn past_variant_of(shown: &str, user: &str) -> bool {
+    if shown.is_empty() || user.is_empty() || shown == user {
+        return false;
+    }
+    // 知っている → 知っていた; 来る → 来た — same stem family, still grammatical.
+    let s = super::normalize_jp(shown);
+    let u = super::normalize_jp(user);
+    if s == u {
+        return true;
+    }
+    if let Some(stem) = s.strip_suffix("ている") {
+        return u == format!("{stem}ていた") || u == format!("{stem}てた");
+    }
+    if let Some(stem) = s.strip_suffix('る') {
+        return u == format!("{stem}た") || u.ends_with('た') && u.starts_with(stem);
+    }
+    false
+}
+
+fn near(msg: String) -> Verdict {
+    Verdict::Near(msg)
+}
+
+fn answer_ending(answer: &str) -> &'static str {
+    const ENDS: &[&str] = &[
+        "ながらも",
+        "のかわりに",
+        "なかわりに",
+        "かわりに",
+        "のくせに",
+        "なくせに",
+        "くせに",
+        "にしては",
+        "なのに",
+        "のに",
+    ];
+    ENDS.iter()
+        .copied()
+        .find(|end| answer.ends_with(end))
+        .unwrap_or("")
+}
+
+fn full_blank(answer: &str) -> bool {
+    let end = answer_ending(answer);
+    !end.is_empty() && answer != end
+}
+
+/// Short blanks accept only a bare ending. Full blanks accept only the card host plus an ending.
+fn near_miss_host<'a>(
+    user_host: &'a str,
+    before: &'a str,
+    answer: &str,
+    shown: &str,
+) -> Option<&'a str> {
+    if full_blank(answer) {
+        if user_host.is_empty() {
+            return None;
+        }
+        let shown_n = super::normalize_jp(shown);
+        let user_n = super::normalize_jp(user_host);
+        if user_n == shown_n
+            || shown_n
+                .strip_suffix('な')
+                .is_some_and(|stem| stem == user_n)
+            // 知っていながらも card: accept dictionary ている of the same verb
+            // (知っているのに / 知っているくせに) as a grammatical synonym host.
+            || (shown_n.ends_with("てい") && user_n == format!("{shown_n}る"))
+            || (shown_n.ends_with("でい") && user_n == format!("{shown_n}る"))
+        {
+            return Some(user_host);
+        }
+        return None;
+    }
+    if user_host.is_empty() {
+        Some(before)
+    } else {
+        None
+    }
+}
+
+fn watched_ending(s: &str) -> bool {
+    [
+        "ながらも",
+        "ながら",
+        "くせに",
+        "のくせに",
+        "なくせに",
+        "かわりに",
+        "のかわりに",
+        "なかわりに",
+        "にしては",
+        "のに",
+        "なのに",
+        "ても",
+        "でも",
+        "くても",
+    ]
+    .iter()
+    .any(|end| s.ends_with(end))
+}
+
+fn classify_part2(
+    s: &str,
+    primary: &str,
+    targets: &[String],
+    grammar_slug: &str,
+    before: &str,
+    _raw_before: &str,
+) -> Verdict {
+    let wanted = wanted_display(primary, targets);
+    let named = super::normalize_jp(&wanted);
+    let answer_n = super::normalize_jp(primary);
+    let ending = answer_ending(&answer_n);
+    let shown = shown_host(
+        targets,
+        if ending.is_empty() {
+            "くせに"
+        } else {
+            ending
+        },
+    );
+
+    // くても after a shown い-adjective rebuilds ×若いくても. The grammatical
+    // 若くても needs the adjective rewritten, which these blanks do not do.
+    if s.ends_with("くても") && (grammar_slug == "kuse-ni" || grammar_slug == "contrast-concession")
+    {
+        return Verdict::Incorrect;
+    }
+
+    let Some((user_host, user_end)) = split_part2_ending(s) else {
+        if watched_ending(s) {
+            return Verdict::Incorrect;
+        }
+        return Verdict::Pass;
+    };
+
+    if targets.iter().any(|t| t == s) {
+        return Verdict::Pass;
+    }
+
+    let host = near_miss_host(user_host, before, primary, shown);
+    let shape = host.map(host_shape);
+
+    if matches!(user_end, "くせに" | "のくせに" | "なくせに")
+        && (grammar_slug == "kuse-ni"
+            || (grammar_slug == "contrast-concession" && ending.ends_with("くせに")))
+    {
+        if let (Some(_), Some(shape)) = (host, shape)
+            && (kuse_ending_for(shape) == Some(user_end)
+                || (user_end == "くせに" && shape == HostShape::Linked))
+        {
+            return Verdict::Pass;
+        }
+        return Verdict::Incorrect;
+    }
+
+    if user_end == "ながらも"
+        && (grammar_slug == "nagara-mo"
+            || (grammar_slug == "contrast-concession" && ending == "ながらも"))
+    {
+        if host.is_some_and(|h| nagara_fits(host_shape(h))) {
+            return Verdict::Pass;
+        }
+        return Verdict::Incorrect;
+    }
+
+    if matches!(user_end, "かわりに" | "のかわりに" | "なかわりに") && grammar_slug == "kawari-ni"
+    {
+        if user_end == "かわりに" && user_host.is_empty() && host.is_some() {
+            return Verdict::Pass;
+        }
+        return Verdict::Incorrect;
+    }
+
+    if user_end == "にしては" && grammar_slug == "contrast-concession" {
+        if user_host.is_empty() && ending == "にしては" {
+            return Verdict::Pass;
+        }
+        return Verdict::Incorrect;
+    }
+
+    if matches!(user_end, "のに" | "なのに") {
+        if shape.and_then(noni_ending_for) == Some(user_end) {
+            if ending == "のに" || ending == "なのに" {
+                return Verdict::Pass;
+            }
+            return near(format!(
+                "Almost! のに is even though without this card's nuance; this card wants → {named}"
+            ));
+        }
+        return Verdict::Incorrect;
+    }
+
+    if user_end == "ながらも" || user_end == "ながら" {
+        if shape.is_some_and(nagara_fits) {
+            if grammar_slug == "kawari-ni" || ending == "にしては" {
+                return Verdict::Incorrect;
+            }
+            return near(format!(
+                "Almost! ながらも is a written although; this card wants → {named}"
+            ));
+        }
+        return Verdict::Incorrect;
+    }
+
+    if matches!(user_end, "くせに" | "のくせに" | "なくせに") {
+        if shape.and_then(kuse_ending_for) == Some(user_end) {
+            if grammar_slug == "kawari-ni" || ending == "にしては" || ending == "のに" {
+                return Verdict::Incorrect;
+            }
+            return near(format!(
+                "Almost! くせに is critical although; this card wants → {named}"
+            ));
+        }
+        return Verdict::Incorrect;
+    }
+
+    if user_end == "でも" {
+        if matches!(shape, Some(HostShape::Noun | HostShape::NaStem))
+            && (grammar_slug == "kuse-ni" || grammar_slug == "contrast-concession")
+        {
+            return near(format!(
+                "Almost! でも is even if; this card wants → {named}"
+            ));
+        }
+        return Verdict::Incorrect;
+    }
+
+    if user_end == "ても" || watched_ending(s) {
+        return Verdict::Incorrect;
+    }
+    Verdict::Pass
+}
+
+// ---------------------------------------------------------------------------
 // Public hooks called from `src/srs.rs`
 // ---------------------------------------------------------------------------
 
@@ -1097,11 +1657,8 @@ pub(super) fn unit22_grade_input(norm_in: String, grammar_slug: &str) -> String 
         return norm_in;
     }
     let stripped = strip_decorative_prefix(&norm_in);
-    if stripped.is_empty() || stripped == norm_in.as_str() {
-        norm_in
-    } else {
-        stripped.to_string()
-    }
+    let folded = stripped.replace('癖', "くせ");
+    if folded.is_empty() { norm_in } else { folded }
 }
 
 #[cfg(test)]
@@ -1187,13 +1744,16 @@ mod tests {
         for slug in UNIT22_PART1_SLUGS {
             assert!(is_unit22_slug(slug));
         }
+        for slug in UNIT22_PART2_SLUGS {
+            assert!(is_unit22_slug(slug));
+        }
         for slug in [
             "tara-conditional",
             "te-mo-even-if",
             "to-shite",
             "uchi-ni",
-            "contrast-concession",
-            "kuse-ni",
+            "noni",
+            "nagara",
         ] {
             assert!(!is_unit22_slug(slug));
             assert!(!is_unit22_structural_error(
@@ -1240,6 +1800,9 @@ mod tests {
             ("to-shitara", "〈to-shitara〉"),
             ("to-shite-mo", "〈to-shite-mo〉"),
             ("ni-shite-wa", "〈ni-shite-wa〉"),
+            ("kuse-ni", "〈kuse-ni〉"),
+            ("nagara-mo", "〈nagara-mo〉"),
+            ("kawari-ni", "〈kawari-ni〉"),
         ] {
             let g = crate::seed_data_extra::all_seed_grammar()
                 .into_iter()
@@ -1251,7 +1814,7 @@ mod tests {
 
     #[test]
     fn unit22_every_seed_answer_and_alt_correct_bare_and_emoji() {
-        for slug in UNIT22_PART1_SLUGS {
+        for slug in UNIT22_PART1_SLUGS.iter().chain(UNIT22_PART2_SLUGS.iter()) {
             let g = crate::seed_data_extra::all_seed_grammar()
                 .into_iter()
                 .find(|g| g.slug == *slug)
@@ -2001,9 +2564,9 @@ mod tests {
             }
         }
         let pairs = super::super::known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1275);
+        assert_eq!(pairs.len(), 1295);
         // Unit 21 part 2 is [1190..1245]; Unit 22 part 1 is [1245..1275].
-        for (wrong, correct) in &pairs[1245..] {
+        for (wrong, correct) in &pairs[1245..1275] {
             let matching: Vec<_> = cards
                 .iter()
                 .filter(|(_, s)| {
@@ -2025,6 +2588,189 @@ mod tests {
                     );
                 }
             }
+        }
+    }
+
+    #[test]
+    fn unit22_part2_known_incorrect_pairs_hard_fail_on_seed_cards() {
+        let all_grammar = crate::seed_data_extra::all_seed_grammar();
+        let mut cards = Vec::new();
+        for slug in UNIT22_PART2_SLUGS {
+            let g = all_grammar
+                .iter()
+                .find(|g| g.slug == *slug)
+                .unwrap_or_else(|| panic!("missing seed grammar {slug}"));
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                cards.push((*slug, s));
+            }
+        }
+        let pairs = super::super::known_incorrect_pairs();
+        assert_eq!(pairs.len(), 1295);
+        for (wrong, correct) in &pairs[1275..] {
+            let matching: Vec<_> = cards
+                .iter()
+                .filter(|(_, s)| {
+                    n(s.answer) == *correct || s.alt_answers.iter().any(|a| n(a) == *correct)
+                })
+                .collect();
+            assert!(
+                !matching.is_empty(),
+                "no Unit 22 part 2 seed card matches correct={correct:?} (wrong={wrong:?})"
+            );
+            for (slug, s) in matching {
+                for prefix in PREFIXES {
+                    let input = format!("{prefix}{wrong}");
+                    assert_eq!(
+                        grade_on(slug, s, &input),
+                        GradeOutcome::Incorrect,
+                        "{slug}/{correct} on {}: {input} must grade Incorrect",
+                        s.jp_before
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unit22_part2_formation_and_near_misses() {
+        let student = card("kuse-ni", "のくせに", "学生");
+        let know = card("kuse-ni", "くせに", "っている");
+        let heta = card("kuse-ni", "なくせに", "下手");
+        let small = card("nagara-mo", "ながらも", "さい");
+        let child = card("nagara-mo", "ながらも", "供");
+        let room = card("nagara-mo", "狭いながらも", "屋");
+        let coffee = card("kawari-ni", "かわりに", "コーヒー");
+        let meat_alt = card("kawari-ni", "代わりに", "える");
+
+        assert_incorrect_all_prefixes(&[
+            ("kuse-ni", student, "くせに"),
+            ("kuse-ni", student, "なくせに"),
+            ("kuse-ni", heta, "のくせに"),
+            ("kuse-ni", heta, "くせに"),
+            ("nagara-mo", small, "のながらも"),
+            ("nagara-mo", small, "くながらも"),
+            ("nagara-mo", child, "のながらも"),
+            ("nagara-mo", room, "狭くながらも"),
+            ("kawari-ni", coffee, "なかわりに"),
+            ("kawari-ni", coffee, "のかわりに"),
+        ]);
+
+        assert_synonym_all_prefixes(&[
+            ("kuse-ni", know, "のに"),
+            ("nagara-mo", small, "のに"),
+            ("nagara-mo", small, "ながら"),
+            ("kawari-ni", meat_alt, "のに"),
+        ]);
+
+        // Full 知っていながらも blank: ている form + のに/くせに is grammatical AlmostRight.
+        let knew = card("nagara-mo", "知っていながらも", "答");
+        assert_synonym_all_prefixes(&[
+            ("nagara-mo", knew, "知っているのに"),
+            ("nagara-mo", knew, "知っているくせに"),
+        ]);
+
+        for prefix in PREFIXES {
+            assert!(matches!(
+                grade_on("kuse-ni", know, &format!("{prefix}くせに")),
+                GradeOutcome::Correct { .. }
+            ));
+            assert!(matches!(
+                grade_on("kawari-ni", coffee, &format!("{prefix}代わりに")),
+                GradeOutcome::Correct { .. }
+            ));
+            assert!(matches!(
+                grade_on("nagara-mo", small, &format!("{prefix}ながらも")),
+                GradeOutcome::Correct { .. }
+            ));
+        }
+    }
+
+    #[test]
+    fn unit22_part2_ungrammatical_near_miss_fills_stay_incorrect() {
+        let student = card("kuse-ni", "のくせに", "学生");
+        let heta = card("kuse-ni", "なくせに", "下手");
+        let child = card("nagara-mo", "ながらも", "供");
+        let town = card("nagara-mo", "ながらも", "便");
+        let full = card("kuse-ni", "暇なくせに", "彼");
+        let coffee = card("kawari-ni", "かわりに", "コーヒー");
+        let know_placeholder = card("kuse-ni", "くせに", "っている");
+        assert_incorrect_all_prefixes(&[
+            ("kuse-ni", student, "のに"),
+            ("kuse-ni", student, "ななのに"),
+            ("kuse-ni", student, "暇なのに"),
+            ("kuse-ni", heta, "のに"),
+            ("kuse-ni", heta, "ても"),
+            ("kuse-ni", know_placeholder, "ても"),
+            ("nagara-mo", child, "なくせに"),
+            ("nagara-mo", town, "のくせに"),
+            ("kuse-ni", full, "なのに"),
+            ("kuse-ni", full, "のに"),
+            ("kuse-ni", full, "学生なのに"),
+            ("kawari-ni", coffee, "そのかわりに"),
+            ("kawari-ni", coffee, "のに"),
+            ("kawari-ni", coffee, "学生なのに"),
+        ]);
+        assert_synonym_all_prefixes(&[
+            ("kuse-ni", student, "なのに"),
+            ("kuse-ni", student, "でも"),
+            ("kuse-ni", heta, "なのに"),
+            ("kuse-ni", heta, "ながらも"),
+            ("kuse-ni", heta, "でも"),
+            ("nagara-mo", child, "のくせに"),
+            ("nagara-mo", town, "なくせに"),
+        ]);
+        let _ = know_placeholder;
+    }
+
+    #[test]
+    fn unit22_contrast_concession_emoji_parity_and_noni_near_miss() {
+        let student = card("contrast-concession", "のくせに", "学生");
+        let know = card("contrast-concession", "くせに", "っている");
+        let studied = card("contrast-concession", "のに", "勉強");
+        for prefix in PREFIXES {
+            assert!(matches!(
+                grade_on("contrast-concession", studied, &format!("{prefix}のに")),
+                GradeOutcome::Correct { .. }
+            ));
+            assert!(matches!(
+                grade_on("contrast-concession", student, &format!("{prefix}のくせに")),
+                GradeOutcome::Correct { .. }
+            ));
+        }
+        assert_synonym_all_prefixes(&[
+            ("contrast-concession", student, "なのに"),
+            ("contrast-concession", know, "のに"),
+        ]);
+        assert_incorrect_all_prefixes(&[
+            ("contrast-concession", student, "暇のくせに"),
+            ("contrast-concession", student, "暇の癖に"),
+            ("contrast-concession", know, "くくせに"),
+            ("contrast-concession", know, "ても"),
+        ]);
+    }
+
+    #[test]
+    fn unit22_kuse_ni_accepts_kanji_癖に() {
+        let student = card("kuse-ni", "のくせに", "学生");
+        let know = card("kuse-ni", "くせに", "っている");
+        let heta = card("kuse-ni", "なくせに", "下手");
+        for prefix in PREFIXES {
+            assert!(matches!(
+                grade_on("kuse-ni", student, &format!("{prefix}の癖に")),
+                GradeOutcome::Correct { .. }
+            ));
+            assert!(matches!(
+                grade_on("kuse-ni", know, &format!("{prefix}癖に")),
+                GradeOutcome::Correct { .. }
+            ));
+            assert!(matches!(
+                grade_on("kuse-ni", heta, &format!("{prefix}な癖に")),
+                GradeOutcome::Correct { .. }
+            ));
+            assert_eq!(
+                grade_on("kuse-ni", student, &format!("{prefix}な癖に")),
+                GradeOutcome::Incorrect
+            );
         }
     }
 }

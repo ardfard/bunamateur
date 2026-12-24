@@ -507,6 +507,11 @@ pub fn match_pattern_against_analysis(
     let pat_norm = normalize_grammar_form(cleaned);
     let tokens = &analysis.tokens;
 
+    // Simultaneous ながら never tags concessive ながらも (Unit 22 part 2).
+    if cleaned == "ながら" {
+        return match_nagara_while(tokens, plain_text);
+    }
+
     // Casual contracted 〜てる / 〜でる must NOT match via reading/lemma of 出る (でる) or 照る (てる).
     // Only tag real te-iru contractions: verb て/で-form + る (食べてる / 読んでる / 出てる).
     if cleaned == "てる" || cleaned == "でる" {
@@ -933,6 +938,18 @@ pub fn match_pattern_against_analysis(
         return match_ni_shite_wa(tokens, plain_text);
     }
 
+    // Unit 22 part 2: くせに / ながらも / かわりに. ながら (while) must not tag
+    // ながらも; the bare ながら seed pattern is excluded below.
+    if KUSE_NI_PATTERNS.contains(&cleaned) {
+        return match_kuse_ni(tokens, plain_text);
+    }
+    if NAGARA_MO_PATTERNS.contains(&cleaned) {
+        return match_nagara_mo(tokens, plain_text);
+    }
+    if KAWARI_NI_PATTERNS.contains(&cleaned) {
+        return match_kawari_ni(tokens, plain_text);
+    }
+
     // Unit 17 part 2: host-anchored readers.
     if MADE_NI_PATTERNS.contains(&cleaned) {
         return match_made_ni(tokens, plain_text);
@@ -1189,6 +1206,10 @@ pub fn match_pattern_against_analysis(
         }
         if tok.surface == cleaned || (tok.lemma == cleaned && !tok.surface.contains("ありません"))
         {
+            // Intentional: simultaneous ながら must not tag inside concessive ながらも.
+            if cleaned == "ながら" && nagara_token_is_nagara_mo(plain_text, tok) {
+                continue;
+            }
             return Some(tok.surface.clone());
         }
         if !no_reading_match && pat_chars >= 2 && !tok.reading.is_empty() && tok.reading == cleaned
@@ -2878,6 +2899,15 @@ const TO_SHITE_MO_PATTERNS: &[&str] = &["〈to-shite-mo〉"];
 
 /// Seed `match_patterns` for Unit 22 part 1 〜にしては (for a…, considering that).
 const NI_SHITE_WA_PATTERNS: &[&str] = &["〈ni-shite-wa〉"];
+
+/// Seed `match_patterns` for Unit 22 part 2 〜くせに (even though, critical).
+const KUSE_NI_PATTERNS: &[&str] = &["〈kuse-ni〉"];
+
+/// Seed `match_patterns` for Unit 22 part 2 〜ながらも (although, written).
+const NAGARA_MO_PATTERNS: &[&str] = &["〈nagara-mo〉"];
+
+/// Seed `match_patterns` for Unit 22 part 2 〜かわりに / 代わりに (instead / in exchange).
+const KAWARI_NI_PATTERNS: &[&str] = &["〈kawari-ni〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -13941,7 +13971,9 @@ fn unit22_na_attributive(tokens: &[AnalyzedToken], plain_text: &str, host_end: u
     if !unit22_stem_has_host(stem) {
         return false;
     }
-    if let Some((idx, _)) = token_index_at_byte(tokens, stem.len())
+    // Offset into plain_text (not stem.len() after decorative strip).
+    let na_at = host_end - 'な'.len_utf8();
+    if let Some((idx, _)) = token_index_at_byte(tokens, na_at)
         && tokens[idx].surface == "な"
     {
         return true;
@@ -14281,6 +14313,783 @@ fn unit22_bare_host_after_wo(_tokens: &[AnalyzedToken], plain_text: &str, host_e
 }
 
 /// Host-anchored 〜にしては. See the Unit 22 part 1 banner.
+/// Simultaneous 〜ながら, never concessive ながらも / 残念ながら.
+fn match_nagara_while(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let Some(after) = plain_text[i..].strip_prefix("ながら") else {
+            continue;
+        };
+        if after.starts_with('も') {
+            continue;
+        }
+        if unit20_topic_quoted(plain_text, i, "ながら".len(), after) {
+            continue;
+        }
+        let Some((host_end, _)) = unit20_host_end_before_phrase(&plain_text[..i]) else {
+            continue;
+        };
+        let host = unit21_strip_leading_decorative(&plain_text[..host_end]);
+        if host.is_empty() {
+            continue;
+        }
+        // 残念ながら is the fixed "unfortunately", not simultaneous ながら.
+        if host.ends_with("残念") || host.ends_with("ざんねん") {
+            continue;
+        }
+        // Verb ます-stems first: 見 / 歌い / 着 / 使い end in kanji or い and would
+        // otherwise be rejected as nominal or adjective hosts.
+        if unit22_masu_stem_before_nagara(tokens, plain_text, host_end) {
+            return Some("ながら".into());
+        }
+        // Action ます-stem (聞き / 歩き / 食べ) — not い-adj / noun concessive.
+        if unit22_iadj_host(tokens, plain_text, host_end)
+            || unit22_bare_nominal_host(tokens, plain_text, host_end)
+        {
+            continue;
+        }
+        return Some("ながら".into());
+    }
+    None
+}
+
+/// ます-stem immediately before simultaneous ながら (見ながら / 歌いながら / 着ながら).
+fn unit22_masu_stem_before_nagara(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    host_end: usize,
+) -> bool {
+    let host = unit21_strip_leading_decorative(&plain_text[..host_end]);
+    let Some(last) = host.chars().next_back() else {
+        return false;
+    };
+    if unit22_iadj_host(tokens, plain_text, host_end) {
+        return false;
+    }
+    const STEM_KANA: &str = "いきぎしちにひびみりえけげせてでねへべめれ";
+    if STEM_KANA.contains(last) {
+        return true;
+    }
+    if !is_kanji(last) {
+        return false;
+    }
+    token_index_at_byte(tokens, host_end - last.len_utf8()).is_some_and(|(idx, _)| {
+        tokens[idx].pos == "verb" || tokens[idx].surface.chars().all(is_kanji)
+    })
+}
+
+/// True when this ながら token is the start of concessive ながらも.
+fn nagara_token_is_nagara_mo(plain_text: &str, tok: &AnalyzedToken) -> bool {
+    let Some(at) = plain_text.find(&tok.surface) else {
+        return false;
+    };
+    plain_text[at..].starts_with("ながらも")
+}
+
+/// Host-anchored 〜くせに / 〜癖に. Rejects the noun くせ "habit" and quoted mentions.
+fn match_kuse_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let (phrase, after) = if let Some(a) = plain_text[i..].strip_prefix("くせに") {
+            ("くせに", a)
+        } else if let Some(a) = plain_text[i..].strip_prefix("クセに") {
+            ("クセに", a)
+        } else if let Some(a) = plain_text[i..].strip_prefix("癖に") {
+            ("癖に", a)
+        } else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, phrase.len(), after) {
+            continue;
+        }
+        // Meta / contrast mentions: くせに vs のに, くせにと書いた.
+        let after_trim = after.trim_start_matches(|c: char| c.is_whitespace());
+        if after_trim.starts_with("vs")
+            || after_trim.starts_with("VS")
+            || after_trim.starts_with('と') && after_trim.chars().nth(1) == Some('書')
+        {
+            continue;
+        }
+        let Some((host_end, _)) = unit20_host_end_before_phrase(&plain_text[..i]) else {
+            continue;
+        };
+        let host = unit21_strip_leading_decorative(&plain_text[..host_end]);
+        if host.is_empty() || unit22_placeholder_host(host) {
+            continue;
+        }
+        // Noun くせ "habit": くせがある / 癖になる / 悪い癖に.
+        if unit22_kuse_habit_use(host, after) {
+            continue;
+        }
+        // Spelling + modifier class: 癖/クセ default habit; くせ default concessive.
+        if unit22_kuse_habit_reading(tokens, plain_text, host_end, host, phrase, after) {
+            continue;
+        }
+        if unit22_kuse_host_ok(tokens, plain_text, host_end) {
+            return Some("〈kuse-ni〉".into());
+        }
+    }
+    None
+}
+
+/// True when くせに/癖に/クセに is the noun "habit", not concessive くせに.
+///
+/// Decision (spelling × modifier class):
+/// - 癖 / クセ default to the habit noun; tag concessive only for a person/role or
+///   person-describing / ordinary adjective host whose follow is not about the habit.
+/// - くせ defaults to concessive; habit only for habit-like modifiers
+///   (demonstrative, time/thing の, habit-quality adj, Xを噛む, or person の + about-habit).
+fn unit22_kuse_habit_reading(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    host_end: usize,
+    host: &str,
+    phrase: &str,
+    after: &str,
+) -> bool {
+    if phrase != "癖に" && phrase != "くせに" && phrase != "クセに" {
+        return false;
+    }
+    let heki_like = phrase == "癖に" || phrase == "クセに";
+    let situ_hint = unit22_kuse_concessive_follow_hint(after);
+
+    // Habit-like modifiers — habit for every spelling (including bare fragments).
+    if unit22_kuse_demonstrative_no(host) {
+        return true;
+    }
+    if let Some(stem) = host.strip_suffix('の')
+        && unit22_kuse_thing_time_no(stem)
+    {
+        return true;
+    }
+    // Adjective hosts default concessive; only habit-quality judges are modifiers.
+    if unit22_kuse_habit_quality_adj(host, after) {
+        return true;
+    }
+    if unit22_kuse_chewing_habit_host(host) {
+        return true;
+    }
+
+    // Person / Nの + about-habit.
+    if host.ends_with('の') {
+        if !situ_hint && unit22_kuse_person_about_habit(host, phrase, after) {
+            return true;
+        }
+        if heki_like {
+            // 癖/クセ: person Nの without about-habit is concessive (学生の癖に、勉強しない).
+            return !unit22_kuse_person_no_host(host);
+        }
+        return false;
+    }
+
+    // Ordinary adjectives and person-describing predicates stay concessive.
+    if unit22_kuse_person_describing_host(tokens, plain_text, host_end, host) {
+        return false;
+    }
+
+    // Remaining 癖/クセ default habit; remaining くせ default concessive.
+    heki_like
+}
+
+/// Person/Nの follow is about the habit (spelling-sensitive).
+fn unit22_kuse_person_about_habit(host: &str, phrase: &str, after: &str) -> bool {
+    let heki_like = phrase == "癖に" || phrase == "クセに";
+    let trimmed = after.trim_start_matches(|c: char| c.is_whitespace());
+    let across = trimmed.starts_with('、') || trimmed.starts_with(',') || trimmed.starts_with('。');
+    let stem = trimmed
+        .trim_start_matches(|c: char| c.is_whitespace() || c == '、' || c == ',' || c == '。');
+    if stem.is_empty() {
+        return false;
+    }
+
+    // Across 、: 悩んでいる/困っている + noun is a relative clause about someone else.
+    if across && unit22_kuse_other_person_relative(stem) {
+        return false;
+    }
+
+    // Active 注意… — role hosts across 、 stay concessive (学生のくせに、注意した).
+    // 彼のくせに、注意した remains habit.
+    // Polite 注意しました after a role host is concessive even same-clause.
+    if stem.starts_with("注意") || stem.starts_with("ちゅうい") {
+        if !unit22_kuse_active_note_follow(stem) {
+            return false;
+        }
+        if across && !unit22_kuse_personal_deictic_no(host) {
+            return false;
+        }
+        if !unit22_kuse_personal_deictic_no(host)
+            && (stem.starts_with("注意しました") || stem.starts_with("ちゅういしました"))
+        {
+            return false;
+        }
+        return true;
+    }
+
+    if ["気づ", "きづ", "気がつ", "きがつ", "気をつけ"]
+        .iter()
+        .any(|v| stem.starts_with(v))
+    {
+        return true;
+    }
+
+    let worry = ["悩", "なや", "困", "こま"]
+        .iter()
+        .any(|v| stem.starts_with(v));
+    if !worry {
+        return false;
+    }
+
+    // 癖/クセ: 悩/困 same clause or across 、.
+    if heki_like {
+        return true;
+    }
+    // くせ: 悩/困 across 、; same clause only for animal hosts or when 親/家族 follows.
+    if across {
+        return true;
+    }
+    unit22_kuse_animal_no(host) || stem.contains("親") || stem.contains("家族")
+}
+
+fn unit22_kuse_personal_deictic_no(host: &str) -> bool {
+    let Some(stem) = host.strip_suffix('の') else {
+        return false;
+    };
+    [
+        "彼",
+        "かれ",
+        "彼女",
+        "かのじょ",
+        "私",
+        "わたし",
+        "僕",
+        "ぼく",
+        "俺",
+        "おれ",
+        "あなた",
+        "君",
+        "きみ",
+        "母",
+        "父",
+        "兄",
+        "弟",
+        "姉",
+        "妹",
+    ]
+    .iter()
+    .any(|p| stem == *p || stem.ends_with(p))
+}
+
+fn unit22_kuse_animal_no(host: &str) -> bool {
+    let Some(stem) = host.strip_suffix('の') else {
+        return false;
+    };
+    ["犬", "いぬ", "猫", "ねこ", "鳥", "とり", "馬", "うま"]
+        .iter()
+        .any(|a| stem == *a || stem.ends_with(a))
+}
+
+/// 悩んでいる友達 / 困っている人 — relative clause about someone else, not the habit.
+fn unit22_kuse_other_person_relative(stem: &str) -> bool {
+    const REL: &[&str] = &["悩んでいる", "なやんでいる", "困っている", "こまっている"];
+    for p in REL {
+        if let Some(rest) = stem.strip_prefix(p) {
+            let rest = rest.trim_start_matches(|c: char| c.is_whitespace());
+            if rest.is_empty() || rest.starts_with('。') || rest.starts_with('、') {
+                return false;
+            }
+            // 悩んでいる。 is not relative; 悩んでいる友達… is.
+            return true;
+        }
+    }
+    false
+}
+
+/// Following clause is about the habit: 気づ/気がつ/気をつけ/悩/困/active 注意する.
+fn unit22_kuse_about_habit_follow(after: &str) -> bool {
+    let after =
+        after.trim_start_matches(|c: char| c.is_whitespace() || c == '、' || c == ',' || c == '。');
+    if after.is_empty() {
+        return false;
+    }
+    if after.starts_with("注意") || after.starts_with("ちゅうい") {
+        return unit22_kuse_active_note_follow(after);
+    }
+    [
+        "気づ",
+        "きづ",
+        "悩",
+        "なや",
+        "困",
+        "こま",
+        "気がつ",
+        "きがつ",
+        "気をつけ",
+    ]
+    .iter()
+    .any(|v| after.starts_with(v))
+}
+
+/// Active 注意する / した / している / しよう — not passive, imperative, negative, or しようとしない.
+fn unit22_kuse_active_note_follow(after: &str) -> bool {
+    let Some(rest) = after
+        .strip_prefix("注意")
+        .or_else(|| after.strip_prefix("ちゅうい"))
+    else {
+        return false;
+    };
+    if rest.starts_with("され")
+        || rest.starts_with("を受け")
+        || rest.starts_with("をうけ")
+        || rest.starts_with("ばかり")
+        || rest.starts_with("しろ")
+        || rest.starts_with("しなさい")
+        || rest.starts_with("しない")
+        || rest.starts_with("せよ")
+        || rest.starts_with("しようとしない")
+        || rest.starts_with("しようとせず")
+    {
+        return false;
+    }
+    // 注意を払った — paying attention to the habit.
+    // 注意を払わない — "doesn't pay attention" (concessive), like 注意しない.
+    if rest.starts_with("を払わな")
+        || rest.starts_with("をはらわな")
+        || rest.starts_with("を払わない")
+        || rest.starts_with("をはらわない")
+    {
+        return false;
+    }
+    if rest.starts_with("を払") || rest.starts_with("をはら") {
+        return true;
+    }
+    rest.starts_with("する")
+        || rest.starts_with("しました")
+        || rest.starts_with("します")
+        || rest.starts_with("した")
+        || rest.starts_with("して")
+        || rest.starts_with("しよう")
+        || rest.is_empty()
+        || rest.starts_with('。')
+        || rest.starts_with('、')
+}
+
+/// Concessive continuation: 困るなんて / 困った顔 / 悩んでいる友達…
+fn unit22_kuse_concessive_follow_hint(after: &str) -> bool {
+    let after =
+        after.trim_start_matches(|c: char| c.is_whitespace() || c == '、' || c == ',' || c == '。');
+    if unit22_kuse_other_person_relative(after) {
+        return true;
+    }
+    const HINTS: &[&str] = &[
+        "困るなんて",
+        "こまらないなんて",
+        "困るような",
+        "こまるような",
+        "困った顔",
+        "こまった顔",
+        "困ったふり",
+        "こまったふり",
+        "困ったとき",
+        "こまったとき",
+        "困った時",
+        "困った客",
+        "困っている人",
+        "こまっている人",
+        "困っている友達",
+        "困っている外国人",
+        "困っている母",
+        "困った部下",
+        "悩むなんて",
+        "なやむなんて",
+        "そんなことを言う",
+        "偉そう",
+        "生意気",
+    ];
+    HINTS.iter().any(|h| after.starts_with(h))
+}
+
+fn unit22_kuse_demonstrative_no(host: &str) -> bool {
+    ["その", "この", "あの", "どの", "どこの", "そこの"]
+        .iter()
+        .any(|d| host == *d || host.ends_with(d))
+}
+
+/// Time / thing Nの habit modifiers — morphological time endings, not bare 年/間/時.
+fn unit22_kuse_thing_time_no(stem: &str) -> bool {
+    if stem.ends_with("いつも") {
+        return true;
+    }
+    // General time phrases: 〜頃 / 〜ころ / 〜時代 / 〜とき / 〜時.
+    if stem.ends_with('頃')
+        || stem.ends_with("ころ")
+        || stem.ends_with("時代")
+        || stem.ends_with("とき")
+        || stem.ends_with('時')
+    {
+        return true;
+    }
+    // Named periods / points (whole words — not 少年/人間 via bare 年).
+    const TIMES: &[&str] = &[
+        "長年",
+        "ながねん",
+        "昔",
+        "むかし",
+        "寝る前",
+        "ねるまえ",
+        "その後",
+        "この後",
+        "あの後",
+        "食後",
+        "しょくご",
+        "食前",
+        "しょくぜん",
+        "当時",
+        "とうじ",
+        "毎朝",
+        "まいあさ",
+        "夜",
+        "よる",
+        "夕方",
+        "ゆうがた",
+        "深夜",
+        "しんや",
+        "夜中",
+        "よなか",
+    ];
+    if TIMES.iter().any(|t| stem.ends_with(t)) {
+        return true;
+    }
+    stem.ends_with("たばこ") || stem.ends_with("タバコ") || stem.ends_with("煙草")
+}
+
+fn unit22_kuse_person_no_host(host: &str) -> bool {
+    let Some(stem) = host.strip_suffix('の') else {
+        return false;
+    };
+    !(unit22_kuse_demonstrative_no(host) || unit22_kuse_thing_time_no(stem))
+}
+
+/// Habit-quality adjectives only (judge the habit's quality/normality). All other adj → concessive.
+fn unit22_kuse_habit_quality_adj(host: &str, after: &str) -> bool {
+    if host.ends_with('な') {
+        return unit22_kuse_habit_quality_na(host, after);
+    }
+    unit22_kuse_habit_quality_iadj(host, after)
+}
+
+fn unit22_kuse_habit_quality_na(host: &str, after: &str) -> bool {
+    let Some(stem) = host.strip_suffix('な') else {
+        return false;
+    };
+    let run = unit22_trailing_jp_run(stem, 8);
+    // Always habit-quality (including bare 変な癖に。 / その変な癖に。).
+    // Short stems need a clean boundary so 大変な ≠ 変な.
+    const EXACT: &[&str] = &["変", "へん", "妙", "みょう", "嫌", "いや"];
+    const SUFFIX: &[&str] = &["おかし", "異常", "いじょう", "奇妙", "きみょう"];
+    if EXACT
+        .iter()
+        .any(|s| unit22_kuse_quality_stem_at_end(run, s))
+        || SUFFIX.iter().any(|s| run.ends_with(s))
+    {
+        return true;
+    }
+    // 危険な / 特別な: habit only when the follow is about the habit
+    // (危険な癖に悩む / 特別な癖に気づいた), not concessive uses
+    // (危険な癖に、近づくな / 特別なくせに、使わない).
+    if run.ends_with("危険")
+        || run.ends_with("きけん")
+        || run.ends_with("特別")
+        || run.ends_with("とくべつ")
+    {
+        return unit22_kuse_about_habit_follow(after);
+    }
+    false
+}
+
+/// True when `run` is exactly `stem`, or demonstrative/の + `stem` (その変 / この妙).
+fn unit22_kuse_quality_stem_at_end(run: &str, stem: &str) -> bool {
+    if run == stem {
+        return true;
+    }
+    let Some(prefix) = run.strip_suffix(stem) else {
+        return false;
+    };
+    prefix.is_empty()
+        || prefix == "その"
+        || prefix == "この"
+        || prefix == "あの"
+        || prefix == "どの"
+        || prefix.ends_with('の')
+}
+
+fn unit22_kuse_habit_quality_iadj(host: &str, after: &str) -> bool {
+    if host.ends_with("よくない")
+        || host.ends_with("良くない")
+        || host.ends_with("よろしくない")
+        || host.ends_with("っぽい")
+    {
+        return true;
+    }
+    if [
+        "悪い",
+        "わるい",
+        "いい",
+        "良い",
+        "よい",
+        "ひどい",
+        "汚い",
+        "きたない",
+    ]
+    .iter()
+    .any(|a| host.ends_with(a))
+    {
+        return true;
+    }
+    // 古い / 新しい / つまらない / くだらない / 面白い: habit only with a
+    // habit-verb follow (新しい癖に気づいた); 新しいくせに、壊れた is concessive.
+    if host.ends_with("古い")
+        || host.ends_with("ふるい")
+        || host.ends_with("新しい")
+        || host.ends_with("あたらしい")
+        || host.ends_with("つまらない")
+        || host.ends_with("くだらない")
+        || host.ends_with("面白い")
+        || host.ends_with("おもしろい")
+    {
+        return unit22_kuse_about_habit_follow(after);
+    }
+    false
+}
+
+fn unit22_kuse_looks_iadj_host(host: &str) -> bool {
+    if host.ends_with('の') || host.ends_with('な') || host.ends_with('だ') {
+        return false;
+    }
+    if host.ends_with("ている") || host.ends_with("でいる") || host.ends_with("たい") {
+        return false;
+    }
+    if host.ends_with("ない") && !host.ends_with("よくない") && !host.ends_with("良くない")
+    {
+        return false;
+    }
+    let Some(stem) = host.strip_suffix('い') else {
+        return false;
+    };
+    if stem.is_empty() {
+        return false;
+    }
+    let run = unit22_trailing_jp_run(host, 6);
+    is_i_adjective_dict_form(run) || host.ends_with("っぽい")
+}
+
+/// Object + を + 噛む/かむ only (よく噛む / bare 噛む are not biting-habit modifiers).
+fn unit22_kuse_chewing_habit_host(host: &str) -> bool {
+    (host.ends_with("噛む") || host.ends_with("かむ")) && host.contains('を')
+}
+
+/// Ordinary adj / person-describing predicates: concessive hosts for 癖 defaults.
+fn unit22_kuse_person_describing_host(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    host_end: usize,
+    host: &str,
+) -> bool {
+    // Habit-quality adj are handled earlier; chewing-with-を too.
+    if unit22_kuse_chewing_habit_host(host) {
+        return false;
+    }
+    // Bare 噛む/かむ: not a person-describing host (癖 default still applies).
+    if host.ends_with("噛む") || host.ends_with("かむ") {
+        return false;
+    }
+    // Any remaining 〜な host is an ordinary な-adj (habit-quality already returned).
+    // Do not require dictionary membership — 正直な / 真面目な / 親切な …
+    if host.ends_with('な') && host.chars().count() >= 2 {
+        return true;
+    }
+    // Ordinary い-adj hosts (狭い / 高い / 新しい …).
+    if unit22_kuse_looks_iadj_host(host) {
+        return true;
+    }
+    matches!(
+        unit22_host_kind(tokens, plain_text, host_end),
+        Some(Unit22Host::Predicate)
+    ) || unit22_kuse_dict_verb_host(tokens, plain_text, host_end, host)
+}
+
+fn unit22_kuse_dict_verb_host(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    host_end: usize,
+    host: &str,
+) -> bool {
+    if host.ends_with('の') || host.ends_with('な') {
+        return false;
+    }
+    if host.ends_with("ている")
+        || host.ends_with("でいる")
+        || host.ends_with("ていた")
+        || host.ends_with("でいた")
+        || host.ends_with("なかった")
+        || host.ends_with("ない")
+        || host.ends_with("かった")
+    {
+        return false;
+    }
+    if host.ends_with('た') || host.ends_with('だ') {
+        return false;
+    }
+    unit21_verb_dict_host(tokens, plain_text, host_end) || {
+        let run = unit22_trailing_jp_run(host, 6);
+        is_godan_verb_dict(run) || is_ichidan_verb_dict(run)
+    }
+}
+
+fn unit22_kuse_habit_use(host: &str, after: &str) -> bool {
+    let after = after.trim_start_matches(|c: char| c.is_whitespace() || c == '、');
+    if after.starts_with("なる")
+        || after.starts_with("なっ")
+        || after.starts_with("なり")
+        || after.starts_with("ある")
+    {
+        return true;
+    }
+    ["悪い", "わるい", "悪いくせ", "癖", "くせ"]
+        .iter()
+        .any(|w| host.ends_with(w) && !host.ends_with("の") && !host.ends_with("な"))
+        && (after.starts_with('が') || after.starts_with('は') || after.starts_with('を'))
+}
+
+fn unit22_kuse_host_ok(tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
+    let host = unit21_strip_leading_decorative(&plain_text[..host_end]);
+    if host.ends_with('の') {
+        let stem = host.strip_suffix('の').unwrap_or("");
+        // `host_end` is into plain_text; do not use stem.len() after decorative strip.
+        let stem_end = host_end - 'の'.len_utf8();
+        return unit22_stem_has_host(stem)
+            || unit22_bare_nominal_host(tokens, plain_text, stem_end);
+    }
+    // Ordinary な-/い-adj hosts (正直な / 狭いくせに), including after emoji prefixes.
+    if host.ends_with('な') && host.chars().count() >= 2 {
+        return true;
+    }
+    if unit22_kuse_looks_iadj_host(host) {
+        return true;
+    }
+    if unit22_na_attributive(tokens, plain_text, host_end) {
+        return true;
+    }
+    matches!(
+        unit22_host_kind(tokens, plain_text, host_end),
+        Some(Unit22Host::Predicate)
+    )
+}
+
+/// Host-anchored 〜ながらも. Does not tag simultaneous ながら or 残念ながら.
+fn match_nagara_mo(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let Some(after) = plain_text[i..].strip_prefix("ながらも") else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, "ながらも".len(), after) {
+            continue;
+        }
+        let Some((host_end, _)) = unit20_host_end_before_phrase(&plain_text[..i]) else {
+            continue;
+        };
+        let host = unit21_strip_leading_decorative(&plain_text[..host_end]);
+        if host.is_empty() || unit22_placeholder_host(host) {
+            continue;
+        }
+        // Decision: 残念ながら (no も) is a fixed phrase; 残念ながらも is not tagged.
+        if host.ends_with("残念") || host.ends_with("ざんねん") {
+            continue;
+        }
+        if unit22_nagara_mo_host_ok(tokens, plain_text, host_end) {
+            return Some("〈nagara-mo〉".into());
+        }
+    }
+    None
+}
+
+fn unit22_nagara_mo_host_ok(tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
+    let host = &plain_text[..host_end];
+    if host.ends_with('の') || host.ends_with('な') || host.ends_with('だ') {
+        return false;
+    }
+    if unit22_iadj_host(tokens, plain_text, host_end) {
+        return true;
+    }
+    if unit22_bare_nominal_host(tokens, plain_text, host_end) {
+        return true;
+    }
+    // ます-stem: てい / 思い / 知り. Reject dictionary る / past た / polite ます.
+    if host.ends_with("ます")
+        || host.ends_with("ました")
+        || host.ends_with('た')
+        || host.ends_with('る')
+    {
+        return false;
+    }
+    last_char_nlp(host).is_some_and(|c| "いきぎしちにびみりえけせてねべめれ".contains(c))
+}
+
+fn last_char_nlp(s: &str) -> Option<char> {
+    s.chars().next_back()
+}
+
+/// Host-anchored 〜かわりに / 〜代わりに. Compare by reading.
+fn match_kawari_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let (phrase, after) = if let Some(a) = plain_text[i..].strip_prefix("かわりに") {
+            ("かわりに", a)
+        } else if let Some(a) = plain_text[i..].strip_prefix("代わりに") {
+            ("代わりに", a)
+        } else {
+            continue;
+        };
+        if unit20_topic_quoted(plain_text, i, phrase.len(), after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        let stripped = unit21_strip_leading_decorative(before);
+        // Sentence-initial そのかわりに.
+        if stripped.ends_with("その") || stripped.ends_with("そのか") {
+            return Some("〈kawari-ni〉".into());
+        }
+        let Some((host_end, _)) = unit20_host_end_before_phrase(before) else {
+            continue;
+        };
+        let host = unit21_strip_leading_decorative(&plain_text[..host_end]);
+        if host.is_empty() || unit22_placeholder_host(host) {
+            continue;
+        }
+        // Unrelated 代わる compounds that are not 代わりに.
+        if host.ends_with("身代") || host.ends_with("代替") {
+            continue;
+        }
+        if unit22_kawari_host_ok(tokens, plain_text, host_end) {
+            return Some("〈kawari-ni〉".into());
+        }
+    }
+    None
+}
+
+fn unit22_kawari_host_ok(tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
+    let host = unit21_strip_leading_decorative(&plain_text[..host_end]);
+    if host.ends_with('の') {
+        let stem = host.strip_suffix('の').unwrap_or("");
+        let stem_end = host_end - 'の'.len_utf8();
+        return unit22_stem_has_host(stem)
+            || unit22_bare_nominal_host(tokens, plain_text, stem_end);
+    }
+    if unit22_na_attributive(tokens, plain_text, host_end) {
+        return true;
+    }
+    matches!(
+        unit22_host_kind(tokens, plain_text, host_end),
+        Some(Unit22Host::Predicate)
+    )
+}
+
 fn match_ni_shite_wa(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, c) in plain_text.char_indices() {
         if c != 'に' {
@@ -39498,6 +40307,599 @@ mod tests {
                         for v in variants(&text) {
                             gate_hit(pat, &v);
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unit22_part2_reader_matchers_and_traps() {
+        let wk = WkSubjectLookup::default();
+        let gate = |pat: &str, text: &str| {
+            let analysis = analyze_japanese_text(text, &wk);
+            match_pattern_against_analysis(pat, text, &analysis)
+        };
+        let variants =
+            |s: &str| -> [String; 3] { [s.to_string(), format!("🌸{s}"), format!("😀{s}")] };
+        let all_hit = |pat: &str, texts: &[&str]| {
+            for text in texts {
+                for v in variants(text) {
+                    assert!(gate(pat, &v).is_some(), "expected `{pat}` to match `{v}`");
+                }
+            }
+        };
+        let all_miss = |pat: &str, texts: &[&str]| {
+            for text in texts {
+                for v in variants(text) {
+                    assert!(
+                        gate(pat, &v).is_none(),
+                        "expected `{pat}` NOT to match `{v}`"
+                    );
+                }
+            }
+        };
+
+        assert_eq!(KUSE_NI_PATTERNS, &["〈kuse-ni〉"]);
+        assert_eq!(NAGARA_MO_PATTERNS, &["〈nagara-mo〉"]);
+        assert_eq!(KAWARI_NI_PATTERNS, &["〈kawari-ni〉"]);
+
+        all_hit(
+            "〈kuse-ni〉",
+            &[
+                "学生のくせに、勉強しない。",
+                "がくせいのくせに、べんきょうしない。",
+                "知っているくせに、教えてくれない。",
+                "知っている癖に、教えてくれない。",
+                "学生の癖に、勉強しない。",
+                "下手な癖に、偉そうだ。",
+                "分かったくせに、黙っている。",
+                "下手なくせに、偉そうだ。",
+                "へたなくせに、えらそうだ。",
+                "子供のくせに、生意気だ。",
+                "若いくせに、すぐ疲れたと言う。",
+                "来なかったくせに、文句ばかり言う。",
+                "「本当」のくせに、認めない。",
+                // Concessive hosts stay tagged even when the next clause starts with 困/悩/注意.
+                "知っているくせに、困った顔をしている。",
+                "知っているくせに困ったふりをする。",
+                "知っている癖に、困ったふりをする。",
+                "学生のくせに、困ったときに先生に聞かない。",
+                "金持ちのくせに、困っている人を助けない。",
+                "兄は料理が下手なくせに、困った客に文句を言う。",
+                "若いくせに、悩んでいる友達を笑った。",
+                "大人のくせに、注意されたことを覚えていない。",
+                "学生のくせに、注意を聞かない。",
+                "学生のくせに困るような質問ばかりする。",
+                // P1-a: 彼の is not a habit host by itself.
+                "彼のくせに、偉そうに言うな。",
+                "彼のくせに偉そうだ。",
+                "彼のくせに、生意気だ。",
+                "彼のくせに生意気だ。",
+                "彼のくせに、何もできない。",
+                "彼の癖に、そんなことを言うのか。",
+                "彼女のくせに、何も言わない。",
+                "私のくせに偉そうだ。",
+                "弟のくせに生意気だ。",
+                "兄のくせに、何もできない。",
+                // P2: any Nの / dictionary verb is concessive by default with same-clause 困.
+                "男のくせに困るなんて。",
+                "男のくせに困った顔をする。",
+                "医者のくせに困る。",
+                "医者のくせに困る患者を見捨てた。",
+                "プロのくせに困るなんて情けない。",
+                "日本人のくせに困るようなことを言う。",
+                "女のくせに悩むなんて。",
+                "社長のくせに困る。",
+                "部長のくせに困る。",
+                "新人のくせに困る。",
+                "行くくせに困る。",
+                "食べるくせに困る。",
+                "男のくせに、困っている人を笑った。",
+                "するくせに、困った。",
+                // P1-A: person nouns ending in 年 are not time words.
+                "少年のくせに、生意気だ。",
+                "少年のくせに生意気だ。",
+                "少年のくせに、偉そうに言うな。",
+                "あの少年のくせに、大人に口答えする。",
+                "美少年のくせに、何も知らない。",
+                "少年の癖に、生意気だ。",
+                "青年のくせに、礼儀を知らない。",
+                "青年のくせに、親に頼っている。",
+                "中年のくせに、そんなこともできない。",
+                "未成年のくせに、酒を飲んでいる。",
+                "未成年のくせに、たばこを吸う。",
+                "熟年のくせに、慌てるな。",
+                "人間のくせに、冷たい。",
+                "人間のくせに、動物をいじめるな。",
+                "人間の癖に、情けない。",
+                "その人間のくせに、偉そうだ。",
+                // P1-B: ordinary adj + 癖 stay concessive with 困/悩/注意.
+                "下手な癖に、困った客に文句を言う。",
+                "下手な癖に、注意された。",
+                "下手な癖に、注意を聞かない。",
+                "下手な癖に困る。",
+                "下手な癖に悩む。",
+                "暇な癖に、困った顔をする。",
+                "便利な癖に、困る。",
+                "上手な癖に、注意された。",
+                "元気な癖に、困っている。",
+                "若い癖に、困った顔をする。",
+                "若い癖に、悩んでいる。",
+                "若い癖に、注意された。",
+                "若い癖に悩むなんて。",
+                "若い癖に困る。",
+                "小さい癖に、困る。",
+                "暇なくせに困る。",
+                "暇なくせに悩む。",
+                "下手なくせに困る。",
+                "暇な癖に、手伝わない。",
+                "若い癖に、すぐ疲れたと言う。",
+                "下手なくせに、困った客に文句を言う。",
+                // P1-C keep concessive across 、 with person + 癖.
+                "彼の癖に、偉そうだ。",
+                "学生の癖に、困った顔をする。",
+                "子供の癖に、生意気だ。",
+                // P2: passive 注意され / 気がつかない are concessive.
+                "学生のくせに注意された。",
+                "学生のくせに注意される。",
+                "学生のくせに注意を受けた。",
+                "子供のくせに注意された。",
+                "子供のくせに注意ばかりされている。",
+                "男のくせに注意された。",
+                "医者のくせに注意された。",
+                "彼のくせに注意された。",
+                // Must-keep person hosts.
+                "妹のくせに生意気だ。",
+                "その人のくせに偉そうだ。",
+                "この人のくせに、何も知らない。",
+                "あの人のくせに生意気だ。",
+                "どの人のくせに、そんなことを言うのか。",
+                // P1-2: imperative / negative 注意 are concessive, not habit verbs.
+                "学生のくせに注意しろと言われた。",
+                "学生のくせに注意しなさいと言われた。",
+                "子供のくせに注意しろと言われた。",
+                "学生のくせに注意しろ。",
+                "学生のくせに注意しない。",
+                "子供のくせに注意しろ。",
+                "学生のくせに注意しなさい。",
+                // Keep person + の concessive across 、 when not about the habit.
+                "彼のくせに、偉そうに言うな。",
+                "彼の癖に、そんなことを言うのか。",
+                "彼の癖に、偉そうだ。",
+                "母のくせに、偉そうだ。",
+                "父のくせに、生意気だ。",
+                "弟のくせに、生意気だ。",
+                "学生のくせに、生意気だ。",
+                "定年のくせに",
+                "定年のくせに、慌てるな。",
+                // Re-review 5 P1-A: ordinary adj hosts stay concessive.
+                "真面目な癖に、遅刻する。",
+                "真面目なくせに、遅刻する。",
+                "正直な癖に、嘘をつく。",
+                "正直なくせに、嘘をつく。",
+                "親切な癖に、助けない。",
+                "親切なくせに、助けない。",
+                "失礼な癖に、謝らない。",
+                "熱心な癖に、休む。",
+                "丁寧な癖に、乱暴だ。",
+                "退屈な癖に、やめない。",
+                "貧乏な癖に、高い物を買う。",
+                "健康な癖に、薬を飲む。",
+                "自由な癖に、文句を言う。",
+                "素敵な癖に、隠す。",
+                "勝手な癖に、怒る。",
+                "優秀な癖に、勉強しない。",
+                "乱暴な癖に、泣いた。",
+                "立派な癖に、使わない。",
+                "大事な癖に、忘れた。",
+                "複雑な癖に、説明しない。",
+                "幸せな癖に、不満を言う。",
+                "馬鹿な癖に、偉そうだ。",
+                "下手くそな癖に、偉そうだ。",
+                "下手くそな癖に、文句を言う。",
+                "危険な癖に、近づくな。",
+                "狭いくせに",
+                "狭いくせに、住みやすい。",
+                "狭い癖に、駅から遠い。",
+                "高いくせに、まずい。",
+                "高い癖に、まずい。",
+                "安いくせに、おいしい。",
+                "古いくせに、きれいだ。",
+                "新しいくせに、壊れた。",
+                "難しいくせに、面白い。",
+                "易しいくせに、できない。",
+                "近いくせに、遅れた。",
+                "遠いくせに、歩いて行った。",
+                "広いくせに、使いにくい。",
+                "おいしいくせに、安い。",
+                "優しい癖に、怒らない。",
+                "強い癖に、負ける。",
+                "弱い癖に、強がる。",
+                "忙しい癖に、遊んでいる。",
+                "楽しいくせに、早く終わった。",
+                "寒いくせに、窓を開けた。",
+                "暑いくせに、コートを着ている。",
+                "便利な癖に、使いにくい。",
+                "有名な癖に、誰も知らない。",
+                "好きな癖に、食べない。",
+                "静かな癖に、文句を言う。",
+                "簡単な癖に、できない。",
+                "大変な癖に、やめない。",
+                "きれいな癖に、掃除しない。",
+                "苦手な癖に、やりたがる。",
+                "得意な癖に、失敗した。",
+                "不便な癖に、引っ越さない。",
+                // P1-C / P2: relative 悩んでいる友達; role + 、注意した; よく噛む; 注意しようとしない.
+                "彼のくせに、悩んでいる友達を笑った。",
+                "男のくせに、困っている人を笑った。",
+                "学生のくせに、注意した。",
+                "子供のくせに、注意した。",
+                "学生のくせに注意しようとしない。",
+                "学生のくせに注意を払わない。",
+                "よく噛むくせに、太る。",
+                "学生のくせに困る。",
+                // Re-review 6 P1-A: 特別な is concessive when the follow is not about the habit.
+                "特別なくせに、使わない。",
+                "特別な癖に、誰にも見せない。",
+                // Re-review 6 P2: polite 注意しました after a role host is concessive.
+                "医者のくせに注意しました。",
+                "大人のくせに注意しました。",
+                "学生のくせに注意しました。",
+            ],
+        );
+        all_miss(
+            "〈kuse-ni〉",
+            &[
+                "くせに vs のに",
+                "「くせに」という言葉。",
+                "Use くせに after a noun.",
+                "学生 くせに勉強しない。",
+                "くせがある。",
+                "悪い癖に弱い。",
+                "癖になる。",
+                "彼の癖に気づいた。",
+                "彼のくせに気づいた。",
+                "いつもの癖に気づいた。",
+                "爪を噛む癖に悩む。",
+                "その癖に。",
+                "変な癖に悩む。",
+                "変なくせに悩む。",
+                "たばこの癖に困っている。",
+                "寝る前の癖に注意する。",
+                "悪い癖に気がつく。",
+                "癖に気がつく。",
+                "学生くせに勉強しない。",
+                "下手くせに偉そうだ。",
+                "くせに、勉強しない。",
+                // Evaluative / person+癖 habit nouns.
+                "妙な癖に困る。",
+                "妙な癖に、困っている。",
+                "妙な癖に悩む。",
+                "妙なくせに困る。",
+                "おかしな癖に困る。",
+                "いやな癖に悩む。",
+                "嫌な癖に気づいた。",
+                "古い癖に気づいた。",
+                "古い癖に、気づいた。",
+                "子供の癖に悩む親。",
+                "子供の癖に気づいた。",
+                "学生の癖に悩む。",
+                "犬の癖に悩む。",
+                "長年の癖に気づいた。",
+                "息子の癖に悩む親。",
+                "昔の癖に気づいた。",
+                "父の癖に悩む。",
+                "母の癖に気づいた。",
+                // P1-C: chewing habit with くせ; 癖 + 気づ across 、; bare evaluative.
+                "爪をかむくせに困る。",
+                "爪を噛むくせに悩む。",
+                "爪を噛むくせに、悩んでいる。",
+                "爪をかむくせに、困る。",
+                "指を噛むくせに悩む。",
+                "彼の癖に、気づかなかった。",
+                "彼の癖に、悩んでいた。",
+                "変な癖に、",
+                "変な癖に",
+                "変な癖に。",
+                "その変な癖に、",
+                // Re-review 4: evaluative class (not a closed 変/妙/嫌 list).
+                "異常な癖に悩む。",
+                "異常なくせに悩む。",
+                "異常なクセに悩む。",
+                "危険な癖に悩む。",
+                "危険なくせに悩む。",
+                "危険なクセに悩む。",
+                "特別な癖に気づいた。",
+                "特別なくせに気づいた。",
+                "奇妙な癖に気づいた。",
+                "奇妙なくせに気づいた。",
+                "よくない癖に気づいた。",
+                "よくないくせに気づいた。",
+                "ひどい癖に悩む。",
+                "汚い癖に悩む。",
+                "子供っぽい癖に悩む。",
+                // Any object + を + 噛む/かむ.
+                "唇を噛むくせに悩む。",
+                "唇を噛むくせに、悩んでいる。",
+                "唇をかむくせに悩む。",
+                "唇を噛む癖に悩む。",
+                "髪をかむくせに悩む。",
+                "髪を噛むくせに悩む。",
+                "爪楊枝を噛むくせに悩む。",
+                "爪楊枝をかむくせに悩む。",
+                "鉛筆を噛むくせに悩む。",
+                "鉛筆をかむくせに悩む。",
+                "噛む癖に悩む。",
+                "爪を噛むくせに",
+                "爪を噛むくせに。",
+                // Time habit with くせ spelling / 〜頃の / 〜時代の.
+                "子供の頃のくせに悩む。",
+                "子供の頃の癖に悩む。",
+                "若い頃の癖に気づいた。",
+                "学生時代の癖に気づいた。",
+                "子どものときの癖に悩む。",
+                "寝るときの癖に注意する。",
+                "夜の癖に気づいた。",
+                "毎朝の癖に気づいた。",
+                "食後の癖に悩む。",
+                "その後の癖に気づいた。",
+                // Person + の across 、 for all three spellings.
+                "彼のくせに、気づいた。",
+                "彼のくせに、気づいた先生。",
+                "彼のくせに、悩んでいた。",
+                "彼のクセに、悩んでいた。",
+                "彼のクセに、気づかなかった。",
+                "彼のくせに、注意した。",
+                "彼のくせに、気をつけた。",
+                "彼の癖に、困っていた。",
+                "彼の癖に、注意した。",
+                "母のくせに、気づいた。",
+                "母の癖に、気づいた。",
+                "父のくせに、悩んでいた。",
+                "弟のクセに、気づかなかった。",
+                "学生の癖に、気づいた先生。",
+                // Awareness about the habit (including ない forms).
+                "学生のくせに気がつかない。",
+                "彼のくせに気づかない。",
+                // Re-review 5 P1-B: animal / 親 same-clause くせ + 悩.
+                "犬のくせに悩む。",
+                "息子のくせに悩む親。",
+                "子供のくせに悩む親。",
+                "猫のくせに、困っていた。",
+                "犬のくせに、悩んでいる。",
+                "息子のくせに、悩んでいた。",
+                // Keep habit-quality / chewing / personal 注意.
+                "古いくせに気づいた。",
+                "彼の癖に、注意を払った。",
+                "ガムを噛むくせに。",
+                "肉を噛むくせに悩む。",
+                "ペンをかむくせに悩む。",
+                // Re-review 6 P1-A: 特別な stays habit with a habit-verb follow.
+                "特別な癖に気づいた。",
+                "特別なくせに気づいた。",
+                // Re-review 6 P1-B: 新しい/つまらない/くだらない/面白い + habit verb.
+                "新しい癖に気づいた。",
+                "新しいくせに気づいた。",
+                "新しい癖に、困っている。",
+                "つまらない癖に悩む。",
+                "つまらない癖に、困っている。",
+                "くだらない癖に悩む。",
+                "くだらないくせに悩む。",
+                "面白い癖に気づいた。",
+            ],
+        );
+
+        // Re-review 6 P0: lesson English with embedded のくせに must not panic under emoji.
+        let lesson_why = "A result measured against the usual standard for X takes にしては. のくせに would blame the person, and ながらも is a written although.";
+        for v in variants(lesson_why) {
+            let analysis = analyze_japanese_text(&v, &wk);
+            let _ = match_pattern_against_analysis("〈kuse-ni〉", &v, &analysis);
+            let _ = match_pattern_against_analysis("〈nagara-mo〉", &v, &analysis);
+            let _ = match_pattern_against_analysis("にしては", &v, &analysis);
+        }
+
+        all_hit(
+            "〈nagara-mo〉",
+            &[
+                "小さいながらも、よく働く。",
+                "ちいさいながらも、よくはたらく。",
+                "貧しいながらも、幸せだ。",
+                "狭いながらも楽しいわが家。",
+                "子供ながらも、立派に挨拶をした。",
+                "不便ながらも、静かな町だ。",
+                "知っていながらも、何も言わなかった。",
+                "悪いと思いながらも、読んでしまった。",
+            ],
+        );
+        all_miss(
+            "〈nagara-mo〉",
+            &[
+                "歩きながら話した。",
+                "音楽を聞きながら散歩する。",
+                "残念ながら、行けません。",
+                "残念ながらも、行けません。",
+                "ながらも vs ながら",
+                "「ながらも」という言葉。",
+                "小さい ながらも働く。",
+                "小さいのながらも働く。",
+                "不便なながらも静かだ。",
+                "知っているながらも黙った。",
+                "ながらも、よく働く。",
+            ],
+        );
+        // ながら must not steal ながらも, and ながらも must not tag ながら.
+        all_miss(
+            "ながら",
+            &["狭いながらも住みやすい部屋だ。", "残念ながら、行けません。"],
+        );
+        all_hit(
+            "ながら",
+            &[
+                "歩きながら話した。",
+                "音楽を聞きながら散歩する。",
+                "テレビを見ながらごはんを食べます。",
+                "テレビを見ながら、ご飯を食べた。",
+                "テレビを見ながらごはんを食べる。",
+                "歌いながら、歩いた。",
+                "歌いながら歩いた。",
+                "歌を歌いながら踊る。",
+                "笑いながら話した。",
+                "笑いながら話す。",
+                "寝ながらテレビを見る。",
+                "着ながら出かける。",
+                "本を使いながら勉強する。",
+                "言いながら笑った。",
+                "休みながら歩く。",
+                "いいえ、先月引っ越してきたばかりなので、まだ地図を見ながら乗っています。",
+            ],
+        );
+        for g in crate::seed_data_extra::all_seed_grammar() {
+            if g.slug != "nagara" {
+                continue;
+            }
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                let text = format!(
+                    "{}{}{}",
+                    strip_ruby_text(s.jp_before),
+                    s.answer,
+                    strip_ruby_text(s.jp_after)
+                );
+                for v in variants(&text) {
+                    assert!(gate("ながら", &v).is_some(), "nagara seed should tag {v}");
+                }
+            }
+        }
+        all_miss("〈nagara-mo〉", &["歩きながら話した。"]);
+
+        all_hit(
+            "〈kawari-ni〉",
+            &[
+                "肉のかわりに、魚を食べた。",
+                "肉の代わりに、魚を食べた。",
+                "行くかわりに、弟が行った。",
+                "行ったかわりに、弟が来た。",
+                "日本語を教えるかわりに、英語を教えてもらう。",
+                "安いかわりに、駅から遠い。",
+                "便利なかわりに、家賃が高い。",
+                "そのかわりに、土曜日に来てね。",
+                "コーヒーのかわりに、お茶を飲みました。",
+            ],
+        );
+        all_miss(
+            "〈kawari-ni〉",
+            &[
+                "肉かわりに魚を食べた。",
+                "便利かわりに家賃が高い。",
+                "かわりに vs ないで",
+                "「かわりに」という言葉。",
+                "Use かわりに after a noun.",
+                "肉の かわりに魚を食べた。",
+                "かわりに、魚を食べた。",
+                "代わる。",
+            ],
+        );
+
+        let noise = "歩きながら残念ながら学生くせに。".repeat(200);
+        all_miss("〈kuse-ni〉", &[&noise]);
+        all_miss("〈nagara-mo〉", &[&noise]);
+        all_miss("〈kawari-ni〉", &[&noise]);
+        assert!(gate("〈kuse-ni〉", &format!("{noise}学生のくせに勉強しない。")).is_some());
+        assert!(gate("〈nagara-mo〉", &format!("{noise}小さいながらも強い。")).is_some());
+        assert!(gate("〈kawari-ni〉", &format!("{noise}肉のかわりに魚を食べた。")).is_some());
+
+        for (slug, pat) in [
+            ("kuse-ni", "〈kuse-ni〉"),
+            ("nagara-mo", "〈nagara-mo〉"),
+            ("kawari-ni", "〈kawari-ni〉"),
+        ] {
+            for g in crate::seed_data_extra::all_seed_grammar() {
+                if g.slug != slug {
+                    continue;
+                }
+                for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                    for answer in std::iter::once(s.answer).chain(s.alt_answers.iter().copied()) {
+                        let text = format!(
+                            "{}{}{}",
+                            strip_ruby_text(s.jp_before),
+                            answer,
+                            strip_ruby_text(s.jp_after)
+                        );
+                        for v in variants(&text) {
+                            assert!(gate(pat, &v).is_some(), "seed `{slug}` `{v}` should tag");
+                        }
+                    }
+                }
+            }
+        }
+
+        // Re-review 6 P0: full lesson corpus must not panic under bare / 🌸 / 😀.
+        let lessons = crate::lesson::load_embedded_lessons().expect("embedded lessons");
+        let patterns = [
+            "〈kuse-ni〉",
+            "〈nagara-mo〉",
+            "〈kawari-ni〉",
+            "にしては",
+            "ながら",
+        ];
+        for lesson in lessons.values() {
+            let mut fields: Vec<&str> = vec![
+                &lesson.meaning,
+                &lesson.gist,
+                &lesson.explanation,
+                &lesson.register_context,
+                &lesson.formation.note,
+            ];
+            for row in &lesson.formation.rows {
+                for cell in row {
+                    fields.push(cell);
+                }
+            }
+            for s in &lesson.senses {
+                fields.push(&s.label);
+                fields.push(&s.body);
+                fields.push(&s.example_ruby);
+                fields.push(&s.example_en);
+            }
+            for m in &lesson.mistakes {
+                fields.push(&m.wrong_ruby);
+                fields.push(&m.right_ruby);
+                fields.push(&m.why);
+            }
+            for c in &lesson.contrasts {
+                fields.push(&c.label);
+                fields.push(&c.summary);
+                fields.push(&c.ex_a_ruby);
+                fields.push(&c.ex_a_en);
+                fields.push(&c.ex_b_ruby);
+                fields.push(&c.ex_b_en);
+            }
+            for e in &lesson.examples {
+                fields.push(&e.ruby);
+                fields.push(&e.english);
+                fields.push(&e.note);
+            }
+            for d in &lesson.dialogue {
+                fields.push(&d.speaker);
+                fields.push(&d.ruby);
+                fields.push(&d.english);
+            }
+            for ch in &lesson.checks {
+                fields.push(&ch.prompt);
+                fields.push(&ch.why);
+                for opt in &ch.options {
+                    fields.push(opt);
+                }
+            }
+            for field in fields {
+                let plain = strip_ruby_text(field);
+                if plain.trim().is_empty() {
+                    continue;
+                }
+                for v in variants(&plain) {
+                    let analysis = analyze_japanese_text(&v, &wk);
+                    for pat in patterns {
+                        let _ = match_pattern_against_analysis(pat, &v, &analysis);
                     }
                 }
             }

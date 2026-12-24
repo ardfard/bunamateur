@@ -223,8 +223,8 @@ UNITS: list[dict] = [
     ["to-shitara", "〜としたら", "Assuming that", "tara-conditional", "keep:N2→N3"],
     ["to-shite-mo", "〜としても", "Even supposing", "te-mo-even-if,to-shitara", "keep"],
     ["ni-shite-wa", "〜にしては", "For (considering that)", "plain-past", "keep"],
-    ["kuse-ni", "〜くせに", "Even though (critical)", "noni", "new"],
-    ["nagara-mo", "〜ながらも", "Although (concessive ながら)", "nagara", "new"],
+    ["kuse-ni", "〜くせに", "Even though (critical)", "noni", "keep"],
+    ["nagara-mo", "〜ながらも", "Although (concessive ながら)", "nagara", "keep"],
     ["kawari-ni", "〜かわりに", "Instead of; in exchange for", "noun-modifier", "keep"],
   ], "contrasts": ["contrast-concession: のに vs くせに vs ながらも vs にしては"], "dojo": "", "reading": "A product review" },
   { "n": 23, "level": "N3", "title": "Judgment and necessity", "goal": "Should, must, can't, no need.", "points": [
@@ -279,6 +279,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-okage-sei": "keep",
     "contrast-topic-phrases": "keep",
     "contrast-change": "keep",
+    "contrast-concession": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

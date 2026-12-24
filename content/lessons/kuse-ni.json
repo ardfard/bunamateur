@@ -1,0 +1,246 @@
+{
+  "meaning": "〜くせに · even though (critical, blaming)",
+  "gist": "**〜くせに** means **\"even though X — and I don't like it\"**: the speaker blames or looks down on a person whose behavior does not fit X ([日本語|にほんご][文型|ぶんけい][辞典|じてん] くせに; DBJG くせに; DIJG). [学生|がくせい]のくせに、[勉強|べんきょう]しない / [知|し]っているくせに、[教|おし]えてくれない / [下手|へた]なくせに、[偉|えら]そうだ. The same person is the subject of both clauses, and the main clause is a negative judgment. Attach it like a noun modifier: plain verb or い-adjective + くせに, な-adjective + な, noun + の. ×[学生|がくせい]くせに and ×[下手|へた]くせに are ungrammatical.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Noun",
+        "N + の + くせに",
+        "[学生|がくせい]のくせに / [子供|こども]のくせに",
+        "Needs の — not ×[学生|がくせい]くせに, not ×[学生|がくせい]なくせに."
+      ],
+      [
+        "Verb",
+        "V plain + くせに",
+        "[知|し]っているくせに / [来|こ]なかったくせに",
+        "Present, past, and negative plain forms all attach directly."
+      ],
+      [
+        "い-adjective",
+        "い-adj + くせに",
+        "[若|わか]いくせに / お[金|かね]がないくせに",
+        "Attach directly, with no な."
+      ],
+      [
+        "な-adjective",
+        "な-adj + な + くせに",
+        "[下手|へた]なくせに / [暇|ひま]なくせに",
+        "Needs な — not ×[下手|へた]のくせに, not ×[下手|へた]くせに."
+      ]
+    ],
+    "note": "くせに attaches the same way as a noun modifier (くせ is a noun): [学生|がくせい]の, [下手|へた]な, [知|し]っている. Both clauses share one subject — the person being criticized — and that person is usually someone else, not the speaker. The main clause is a negative evaluation, not a request or a plan."
+  },
+  "explanation": "**〜くせに** is a critical \"even though\" ([日本語|にほんご][文型|ぶんけい][辞典|じてん] くせに; DBJG くせに; DIJG). The first clause states who someone is or what they know or can do; the main clause says they act in a way that does not fit, and the speaker is annoyed, contemptuous, or blaming: [弟|おとうと]は[学生|がくせい]のくせに、[全然|ぜんぜん][勉強|べんきょう]しない (he's a student, so he should study — and he doesn't). [彼|かれ]は[答|こた]えを[知|し]っているくせに、[教|おし]えてくれない blames him for keeping the answer to himself.\n\n**Same subject, negative judgment.** The person in the くせに clause is also the subject of the main clause, and the speaker is criticizing that person. くせに does not describe weather, things, or a neutral surprise; for those, use **のに** ([雨|あめ]なのに、[試合|しあい]があった). When a person is the target, のに is also natural — it simply lacks the critical edge of くせに.\n\n**Formation.** くせ is a noun, so くせに attaches like a noun modifier: [学生|がくせい]のくせに, [下手|へた]なくせに, [若|わか]いくせに, [知|し]っているくせに. ×[学生|がくせい]くせに, ×[学生|がくせい]なくせに, ×[下手|へた]のくせに, and ×[下手|へた]くせに are ungrammatical.",
+  "senses": [
+    {
+      "label": "Not living up to who they are (noun host)",
+      "body": "X names a role or group; the speaker says the person does not act like one.",
+      "example_ruby": "[弟|おとうと]は[学生|がくせい]のくせに、[全然|ぜんぜん][勉強|べんきょう]しない。",
+      "example_en": "My little brother is a student, yet he doesn't study at all."
+    },
+    {
+      "label": "Knows or can, but doesn't (verb host)",
+      "body": "Blame for holding back: the person [知|し]っている or できる, yet does nothing.",
+      "example_ruby": "[彼|かれ]は[答|こた]えを[知|し]っているくせに、[教|おし]えてくれない。",
+      "example_en": "He knows the answer, yet he won't tell me."
+    },
+    {
+      "label": "Contempt for an attitude (adjective host)",
+      "body": "A weakness in X, followed by behavior the speaker finds arrogant or unfair.",
+      "example_ruby": "[兄|あに]は[料理|りょうり]が[下手|へた]なくせに、いつも[偉|えら]そうだ。",
+      "example_en": "My older brother is bad at cooking, yet he always acts so superior. (偉そう = acting important)"
+    }
+  ],
+  "register_context": "くせに is casual spoken Japanese and carries a clear negative feeling. Said to someone's face it sounds rude, so it mostly appears in complaints about a third person, in arguments, or in teasing between close friends. Avoid it in polite speech and in formal writing. It can also end a sentence as a trailing complaint: [知|し]っているくせに。 (\"You know perfectly well.\").",
+  "mistakes": [
+    {
+      "wrong_ruby": "[弟|おとうと]は[学生|がくせい]くせに、[全然|ぜんぜん][勉強|べんきょう]しない。",
+      "right_ruby": "[弟|おとうと]は[学生|がくせい]のくせに、[全然|ぜんぜん][勉強|べんきょう]しない。",
+      "why": "A noun needs の before くせに: 学生のくせに."
+    },
+    {
+      "wrong_ruby": "[弟|おとうと]は[学生|がくせい]なくせに、[全然|ぜんぜん][勉強|べんきょう]しない。",
+      "right_ruby": "[弟|おとうと]は[学生|がくせい]のくせに、[全然|ぜんぜん][勉強|べんきょう]しない。",
+      "why": "A noun takes の, not な, before くせに: 学生のくせに."
+    },
+    {
+      "wrong_ruby": "[兄|あに]は[料理|りょうり]が[下手|へた]のくせに、いつも[偉|えら]そうだ。",
+      "right_ruby": "[兄|あに]は[料理|りょうり]が[下手|へた]なくせに、いつも[偉|えら]そうだ。",
+      "why": "下手 is a な-adjective, so it takes な before くせに: 下手なくせに."
+    },
+    {
+      "wrong_ruby": "[兄|あに]は[料理|りょうり]が[下手|へた]くせに、いつも[偉|えら]そうだ。",
+      "right_ruby": "[兄|あに]は[料理|りょうり]が[下手|へた]なくせに、いつも[偉|えら]そうだ。",
+      "why": "A な-adjective cannot attach to くせに as a bare stem. Add な: 下手なくせに."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "noni",
+      "label": "くせに (critical) vs のに (unexpected / regret)",
+      "summary": "Both mean even though. のに reports a surprising or disappointing result about anyone or anything, including yourself. くせに adds blame: the speaker criticizes a person for not living up to who they are. With a person as the target, のに is natural too, just without the critical tone.",
+      "ex_a_ruby": "[彼|かれ]は[知|し]っているくせに、[教|おし]えてくれない。",
+      "ex_a_en": "He knows full well, yet he won't tell me. (critical, blaming)",
+      "ex_b_ruby": "[彼|かれ]は[知|し]っているのに、[教|おし]えてくれない。",
+      "ex_b_en": "Even though he knows, he won't tell me. (disappointed)"
+    },
+    {
+      "other_slug": "nagara-mo",
+      "label": "くせに (critical, spoken) vs ながらも (calm, written)",
+      "summary": "ながらも is a written although that accepts the contrast calmly, often with a positive main clause. くせに is spoken and attacks the person.",
+      "ex_a_ruby": "[彼|かれ]は[若|わか]いくせに、[偉|えら]そうだ。",
+      "ex_a_en": "He's young, yet he acts so superior. (critical)",
+      "ex_b_ruby": "[彼|かれ]は[若|わか]いながらも、しっかりしている。",
+      "ex_b_en": "Although he is young, he is very responsible. (written, accepting)"
+    },
+    {
+      "other_slug": null,
+      "label": "くせに (fact) vs ても (even if)",
+      "summary": "くせに starts from a real fact about a person and criticizes them. ても sets up even if — the result holds whether or not X is true — and has no critical tone.",
+      "ex_a_ruby": "[彼|かれ]は[暇|ひま]なくせに、[手伝|てつだ]ってくれない。",
+      "ex_a_en": "He has free time, yet he won't help me. (critical)",
+      "ex_b_ruby": "[暇|ひま]でも、[手伝|てつだ]ってくれないと[思|おも]う。",
+      "ex_b_en": "Even if he has free time, I don't think he'll help."
+    },
+    {
+      "other_slug": "contrast-concession",
+      "label": "くせに among the even-though patterns",
+      "summary": "Choose くせに when the cue is even though — critical, blaming a person. For unexpected or regretful results use のに, for a calm written although use ながらも, and for for X, surprisingly use にしては.",
+      "ex_a_ruby": "[弟|おとうと]は[学生|がくせい]のくせに、[全然|ぜんぜん][勉強|べんきょう]しない。",
+      "ex_a_en": "My little brother is a student, yet he doesn't study at all. (critical)",
+      "ex_b_ruby": "[初心者|しょしんしゃ]にしては、[上手|じょうず]ですね。",
+      "ex_b_en": "For a beginner, you're good. (初心者 = beginner)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[弟|おとうと]は[学生|がくせい]のくせに、[全然|ぜんぜん][勉強|べんきょう]しない。",
+      "english": "My little brother is a student, yet he doesn't study at all.",
+      "note": "N + のくせに"
+    },
+    {
+      "ruby": "[彼|かれ]は[答|こた]えを[知|し]っているくせに、[教|おし]えてくれない。",
+      "english": "He knows the answer, yet he won't tell me.",
+      "note": "V plain + くせに · blame"
+    },
+    {
+      "ruby": "[兄|あに]は[料理|りょうり]が[下手|へた]なくせに、いつも[偉|えら]そうだ。",
+      "english": "My older brother is bad at cooking, yet he always acts so superior.",
+      "note": "な-adj + なくせに · 偉そう = acting important"
+    },
+    {
+      "ruby": "あの[子|こ]は[子供|こども]のくせに、[生意気|なまいき]なことを[言|い]う。",
+      "english": "That kid is just a child, yet he says such cheeky things.",
+      "note": "N + のくせに · 生意気 = cheeky"
+    },
+    {
+      "ruby": "[自分|じぶん]は[来|こ]なかったくせに、[文句|もんく]ばかり[言|い]う。",
+      "english": "He didn't even come himself, yet all he does is complain.",
+      "note": "V past + くせに · 文句 = complaint"
+    },
+    {
+      "ruby": "[若|わか]いくせに、すぐ「[疲|つか]れた」と[言|い]う。",
+      "english": "He's young, yet he says \"I'm tired\" right away.",
+      "note": "い-adj + くせに"
+    },
+    {
+      "ruby": "[彼|かれ]は[暇|ひま]なくせに、[全然|ぜんぜん][手伝|てつだ]ってくれない。",
+      "english": "He has free time, yet he doesn't help at all.",
+      "note": "な-adj + なくせに"
+    },
+    {
+      "ruby": "お[金|かね]がないくせに、[高|たか]い[服|ふく]ばかり[買|か]っている。",
+      "english": "She has no money, yet she keeps buying expensive clothes.",
+      "note": "ない-form + くせに"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[田中|たなか]くん、また[会議|かいぎ]に[遅|おく]れてきたね。",
+      "english": "Tanaka came late to the meeting again, didn't he?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。[自分|じぶん]はいつも[遅|おく]れるくせに、[人|ひと]が[遅|おく]れると[怒|おこ]るんだよ。",
+      "english": "Yeah. He's always late himself, yet he gets angry when other people are late."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[新人|しんじん]のくせに、ちょっと[偉|えら]そうだよね。",
+      "english": "He's new here, yet he acts a bit superior, doesn't he? (新人 = newcomer)"
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。でも、[仕事|しごと]は[丁寧|ていねい]なんだけどね。",
+      "english": "Yeah. His work is careful, though."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[弟|おとうと]は[学生|がくせい]（　）、[全然|ぜんぜん][勉強|べんきょう]しない。 (even though he's a student — critical · noun host)",
+      "options": [
+        "くせに",
+        "のくせに",
+        "なくせに"
+      ],
+      "answer_idx": 1,
+      "why": "A noun takes の before くせに: 学生のくせに. ×学生くせに and ×学生なくせに are ungrammatical."
+    },
+    {
+      "prompt": "[兄|あに]は[料理|りょうり]が[下手|へた]（　）、いつも[偉|えら]そうだ。 (even though he's bad at it — critical · な-adjective host)",
+      "options": [
+        "なくせに",
+        "のくせに",
+        "くせに"
+      ],
+      "answer_idx": 0,
+      "why": "下手 is a な-adjective, so it takes な: 下手なくせに. ×下手のくせに and ×下手くせに are ungrammatical."
+    },
+    {
+      "prompt": "[彼|かれ]は[答|こた]えを[知|し]っている（　）、[教|おし]えてくれない。 (he really does know — blaming him for not telling)",
+      "options": [
+        "ても",
+        "かわりに",
+        "くせに"
+      ],
+      "answer_idx": 2,
+      "why": "A real fact about him plus blame takes くせに. ても sets up even if, and かわりに means instead of or in exchange for."
+    },
+    {
+      "prompt": "[若|わか]い（　）、すぐ「[疲|つか]れた」と[言|い]う。 (even though he's young — critical · い-adjective host)",
+      "options": [
+        "くせに",
+        "なくせに",
+        "のくせに"
+      ],
+      "answer_idx": 0,
+      "why": "An い-adjective attaches directly: 若いくせに. Adding な or の is ungrammatical."
+    },
+    {
+      "prompt": "[雨|あめ]が[降|ふ]っている（　）、[試合|しあい]は[中止|ちゅうし]にならなかった。 (even though it's raining — surprise, nobody to blame · [中止|ちゅうし] = cancelled)",
+      "options": [
+        "くせに",
+        "のに",
+        "かわりに"
+      ],
+      "answer_idx": 1,
+      "why": "The rain and the game are not a person being criticized, so のに fits the surprise. くせに needs one person as the subject of both clauses, and かわりに means instead of."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "noni"
+    ],
+    "next": [
+      "contrast-concession"
+    ]
+  },
+  "lesson_version": 1
+}

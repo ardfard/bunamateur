@@ -128,6 +128,15 @@
       "ex_a_en": "We talked about children's education. (topic)",
       "ex_b_ruby": "[子供|こども]にしては、[話|はな]し[方|かた]がしっかりしている。",
       "ex_b_en": "For a child, she speaks very maturely. (しっかり = steady, mature)"
+    },
+    {
+      "other_slug": "contrast-concession",
+      "label": "にしては among the even-though patterns",
+      "summary": "にしては measures a result against what is normal for X. のに is a plain even though with surprise or regret, くせに blames a person, and ながらも is a calm written although.",
+      "ex_a_ruby": "[初心者|しょしんしゃ]にしては、[上手|じょうず]ですね。",
+      "ex_a_en": "For a beginner, you're good. (measured against beginners)",
+      "ex_b_ruby": "[初心者|しょしんしゃ]なのに、[上手|じょうず]ですね。",
+      "ex_b_en": "Even though you're a beginner, you're good. (simple surprise)"
     }
   ],
   "examples": [

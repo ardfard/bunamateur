@@ -799,7 +799,8 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
         caution: "Written 代わりに (or kana かわりに). Covers three senses: instead of X, in exchange for X, and on behalf of X. Avoid rare 替わりに.",
         confusable_with: "〜ないで (simply without doing) vs 〜かわりに (explicit substitute or trade-off).",
         pitch_note: "かわり (Heiban).",
-        match_patterns: &["かわりに", "代わりに"],
+        // Gated reader key (not bare かわりに / 代わりに) — see nlp.rs 〈kawari-ni〉.
+        match_patterns: &["〈kawari-ni〉"],
         initial_srs: 0,
         initial_due_offset_hours: None,
         initial_ghost: 0,
@@ -808,7 +809,7 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
             jp_after: "、[緑茶|りょくちゃ]を[飲|の]みました。",
             answer: "かわりに",
             alt_answers: &["代わりに"],
-            hint: "instead of",
+            hint: "(instead of) coffee • noun host",
             english: "Instead of coffee, I drank green tea.",
             nuance_note: "Noun + の + かわりに expresses a clean substitution.",
         }],
@@ -1128,6 +1129,13 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         topic: "Change / Town",
         content_ruby: "[私|わたし]の[町|まち]は、この[十年|じゅうねん]でずいぶん[変|か]わりました。[駅|えき]の[近|ちか]くに[新|あたら]しい[店|みせ]が[増|ふ]えるにつれて、この[町|まち]に[住|す]む[人|ひと]も[増|ふ]えてきました。[町|まち]が[便利|べんり]になるにつれて、[車|くるま]は[増|ふ]える[一方|いっぽう]です。[道|みち]が[混|こ]むにつれて、[静|しず]かな[道|みち]をゆっくり[歩|ある]く[時間|じかん]は[減|へ]ってきました。[子供|こども]のころは[自転車|じてんしゃ]に[乗|の]れませんでしたが、[公園|こうえん]で[練習|れんしゅう]しているうちに、[一人|ひとり]で[乗|の]れるようになりました。[駅前|えきまえ]の[古|ふる]いパン[屋|や]が[閉|し]まったとたん、その[場所|ばしょ]に[大|おお]きなスーパーができました。この[町|まち]に[住|す]めば[住|す]むほど、[変|か]わっていく[様子|ようす]がよく[分|わ]かります。それでも、[私|わたし]はこの[町|まち]が[好|す]きです。",
         english: "My town has changed a lot (ずいぶん = quite a lot) in these ten years. As new shops increased (増える = increase) near the station, the number of people living in this town also increased (につれて = as X changes, Y changes). As the town became more convenient, the number of cars just keeps increasing (一方だ = keeps getting more and more). As the roads became crowded (混む = to get crowded), the time I spend walking slowly on quiet streets has decreased. When I was a child I could not ride a bicycle, but while I was practicing in the park (うちに = while / before things change), I became able to ride by myself (ようになる = come to be able). The moment the old bakery in front of the station closed (たとたん = the moment that), a large supermarket appeared in that place. The longer I live in this town (ば〜ほど = the more…, the more…), the more clearly I can see how it keeps changing. Even so, I like this town.",
+    },
+    SeedPassage {
+        title: "商品レビュー (A product review)",
+        jlpt_level: "N3",
+        topic: "Product review",
+        content_ruby: "[先月|せんげつ]、ネットで[小|ちい]さなコーヒーメーカーを[買|か]いました。[値段|ねだん]は[三千円|さんぜんえん]でした。[三千円|さんぜんえん]の[商品|しょうひん]にしては、コーヒーの[味|あじ]がとてもいいです。[小|ちい]さいながらも、[一度|いちど]に[四杯|よんはい]も[作|つく]ることができます。[音|おと]も[静|しず]かなので、[朝|あさ][早|はや]く[使|つか]っても[家族|かぞく]が[起|お]きません。ただ、[不満|ふまん]もあります。[安|やす]いかわりに、プラスチックの[部分|ぶぶん]が[少|すこ]し[弱|よわ]そうです。それに、[説明書|せつめいしょ]には[英語|えいご]の[説明|せつめい]しかありませんでした。[店|みせ]に[電話|でんわ]で[聞|き]いてみましたが、[店|みせ]の[人|ひと]は[毎日|まいにち]この[商品|しょうひん]を[売|う]っているくせに、[使|つか]い[方|かた]をよく[知|し]りませんでした。[三十分|さんじゅっぷん]も[待|ま]ったのに、[答|こた]えは「わかりません」でした。[結局|けっきょく]、[自分|じぶん]でインターネットで[調|しら]べて、やっと[使|つか]えるようになりました。それでも、[毎朝|まいあさ]カフェでコーヒーを[買|か]うかわりに、[家|いえ]で[作|つく]るようになったので、お[金|かね]もずいぶん[節約|せつやく]できています。[店|みせ]の[対応|たいおう]は[星|ほし][一|ひと]つですが、[商品|しょうひん]は[星|ほし][四|よっ]つです。",
+        english: "Last month I bought a small coffee maker online. The price was 3,000 yen. For a 3,000-yen product (にしては = for / considering), the coffee tastes very good. Although it is small (ながらも = although, written), it can make as many as four cups at once. It is quiet too, so even when I use it early in the morning, my family doesn't wake up. However, I also have some complaints (不満 = dissatisfaction). In exchange for being cheap (かわりに = in exchange / in return), the plastic parts (部分 = part) look a little weak. On top of that, the manual (説明書 = instruction manual) only had explanations in English. I tried asking the shop by phone, but even though the shop clerk sells this product every day (くせに = even though — critical), they didn't really know how to use it. Even though I waited as long as thirty minutes (のに = even though — unexpected / regret), the answer was \"I don't know.\" In the end (結局 = in the end), I looked it up on the internet myself and finally became able to use it (ようになる = come to be able). Even so, I've started making coffee at home instead of buying it at a café every morning (かわりに = instead of), so I'm saving (節約 = saving) quite a lot of money. The shop's service (対応 = response / service) gets one star, but the product gets four stars.",
     },
 ];
 

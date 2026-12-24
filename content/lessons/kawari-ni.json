@@ -1,0 +1,243 @@
+{
+  "meaning": "〜かわりに · instead of; in exchange for (in return)",
+  "gist": "**〜かわりに** ([代|か]わりに) has two jobs ([日本語|にほんご][文型|ぶんけい][辞典|じてん] かわりに; DBJG かわりに). (1) **Instead of X**: X is replaced by something else — [肉|にく]のかわりに[魚|さかな]を[食|た]べる / [電話|でんわ]するかわりに、メールを[送|おく]った. With a person it means **on behalf of**: [部長|ぶちょう]のかわりに[会議|かいぎ]に[出|で]る. (2) **In exchange for X / in return**: one thing balances another — [英語|えいご]を[教|おし]えてもらうかわりに、[日本語|にほんご]を[教|おし]える / この[店|みせ]は[安|やす]いかわりに、[駅|えき]から[遠|とお]い. Nouns need の: ×[肉|にく]かわりに is ungrammatical.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Noun",
+        "N + の + かわりに",
+        "[肉|にく]のかわりに / [部長|ぶちょう]のかわりに",
+        "Needs の — not ×[肉|にく]かわりに. Mostly instead of / on behalf of."
+      ],
+      [
+        "Verb",
+        "V dictionary / past + かわりに",
+        "[電話|でんわ]するかわりに / [手伝|てつだ]ってもらったかわりに",
+        "Dictionary form for instead of; dictionary or past for in exchange."
+      ],
+      [
+        "い-adjective",
+        "い-adj + かわりに",
+        "[安|やす]いかわりに",
+        "In exchange sense: a good point balanced by a bad one."
+      ],
+      [
+        "な-adjective",
+        "な-adj + な + かわりに",
+        "[便利|べんり]なかわりに",
+        "Needs な — not ×[便利|べんり]かわりに. In exchange sense."
+      ]
+    ],
+    "note": "かわりに attaches like a noun modifier: [肉|にく]の, [便利|べんり]な, [安|やす]い, [電話|でんわ]する. Kanji [代|か]わりに and kana かわりに are the same word. At the start of a sentence, **そのかわり(に)** means \"instead\" or \"in return\": [今日|きょう]は[休|やす]んでいいよ。そのかわり、[明日|あした]は[早|はや]く[来|き]てね."
+  },
+  "explanation": "**〜かわりに** comes from [代|か]わる (\"to take the place of\") and has two senses ([日本語|にほんご][文型|ぶんけい][辞典|じてん] かわりに; DBJG かわりに).\n\n**(1) Instead of.** X is not done or not used; something else takes its place: [肉|にく]のかわりに[魚|さかな]を[食|た]べる, [電話|でんわ]するかわりに、メールを[送|おく]った. When X is a person, the meaning is **on behalf of** — someone fills that person's role: [部長|ぶちょう]のかわりに、[私|わたし]が[会議|かいぎ]に[出|で]ます.\n\n**(2) In exchange / in return.** Both X and the main clause happen, and one pays for the other: [英語|えいご]を[教|おし]えてもらうかわりに、[日本語|にほんご]を[教|おし]えています. With adjectives, it weighs a good point against a bad one — a fair trade-off, not a complaint: この[店|みせ]は[安|やす]いかわりに、[駅|えき]から[遠|とお]い. Compare **のに**, which complains that a result is unexpected: この[店|みせ]は[高|たか]いのに、おいしくない.\n\n**Formation.** Nouns take の ([肉|にく]のかわりに), な-adjectives take な ([便利|べんり]なかわりに), and verbs and い-adjectives attach directly. ×[肉|にく]かわりに and ×[便利|べんり]かわりに are ungrammatical.",
+  "senses": [
+    {
+      "label": "Instead of (replacement)",
+      "body": "X is not used; the main clause gives what is used or done in its place.",
+      "example_ruby": "[肉|にく]のかわりに、[魚|さかな]を[食|た]べます。",
+      "example_en": "I eat fish instead of meat."
+    },
+    {
+      "label": "On behalf of (person)",
+      "body": "A person noun + のかわりに: someone fills that person's role.",
+      "example_ruby": "[部長|ぶちょう]のかわりに、[私|わたし]が[会議|かいぎ]に[出|で]ます。",
+      "example_en": "I will attend the meeting on behalf of the department head. (部長 = department head)"
+    },
+    {
+      "label": "In exchange / in return",
+      "body": "Both things happen; one is given back for the other.",
+      "example_ruby": "[英語|えいご]を[教|おし]えてもらうかわりに、[日本語|にほんご]を[教|おし]えています。",
+      "example_en": "In exchange for being taught English, I teach Japanese."
+    },
+    {
+      "label": "Trade-off (good point, bad point)",
+      "body": "An adjective host: a merit balanced by a cost.",
+      "example_ruby": "この[店|みせ]は[安|やす]いかわりに、[駅|えき]から[遠|とお]い。",
+      "example_en": "This shop is cheap, but in return it's far from the station."
+    }
+  ],
+  "register_context": "かわりに is neutral and common in both conversation and writing. In the trade-off sense it sounds fair and balanced, so it suits reviews and explanations. Sentence-initial そのかわり is especially common in conversation when making a deal: [休|やす]んでいいよ。そのかわり…. Textbooks often write かわりに in kana; [代|か]わりに is the same word.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[肉|にく]かわりに、[魚|さかな]を[食|た]べます。",
+      "right_ruby": "[肉|にく]のかわりに、[魚|さかな]を[食|た]べます。",
+      "why": "A noun needs の before かわりに: 肉のかわりに."
+    },
+    {
+      "wrong_ruby": "この[町|まち]は[便利|べんり]かわりに、[家賃|やちん]が[高|たか]い。",
+      "right_ruby": "この[町|まち]は[便利|べんり]なかわりに、[家賃|やちん]が[高|たか]い。",
+      "why": "A な-adjective needs な before かわりに: 便利なかわりに."
+    },
+    {
+      "wrong_ruby": "この[店|みせ]は[安|やす]いなかわりに、[駅|えき]から[遠|とお]い。",
+      "right_ruby": "この[店|みせ]は[安|やす]いかわりに、[駅|えき]から[遠|とお]い。",
+      "why": "An い-adjective attaches directly to かわりに, with no な: 安いかわりに."
+    },
+    {
+      "wrong_ruby": "[電話|でんわ]するのかわりに、メールを[送|おく]った。",
+      "right_ruby": "[電話|でんわ]するかわりに、メールを[送|おく]った。",
+      "why": "A verb attaches directly to かわりに. Use 電話するかわりに, or the noun 電話のかわりに."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "contrast-concession",
+      "label": "かわりに (fair trade-off) vs のに (complaint)",
+      "summary": "Adjective + かわりに weighs a good point against a bad one calmly. のに complains that the result goes against expectation. For the full set of even-though patterns, compare のに, くせに, ながらも, and にしては.",
+      "ex_a_ruby": "この[店|みせ]は[安|やす]いかわりに、[駅|えき]から[遠|とお]い。",
+      "ex_a_en": "This shop is cheap, but in return it's far from the station. (trade-off)",
+      "ex_b_ruby": "この[店|みせ]は[高|たか]いのに、おいしくない。",
+      "ex_b_en": "Even though this shop is expensive, the food isn't good. (complaint)"
+    },
+    {
+      "other_slug": null,
+      "label": "Nのかわりに vs sentence-initial そのかわり",
+      "summary": "Nのかわりに and Vかわりに sit inside one sentence. そのかわり starts a new sentence and points back to what was just said: instead, or in return.",
+      "ex_a_ruby": "[月曜日|げつようび]に[休|やす]むかわりに、[土曜日|どようび]に[働|はたら]きます。",
+      "ex_a_en": "In exchange for taking Monday off, I'll work on Saturday.",
+      "ex_b_ruby": "[月曜日|げつようび]は[休|やす]んでいいよ。そのかわり、[土曜日|どようび]に[来|き]てね。",
+      "ex_b_en": "You can take Monday off. In return, come in on Saturday."
+    },
+    {
+      "other_slug": null,
+      "label": "かわりに (do B in place of A) vs ないで (without doing A)",
+      "summary": "ないで only says A is not done. かわりに says A is not done and B is done in its place.",
+      "ex_a_ruby": "[朝|あさ]ご[飯|はん]を[食|た]べないで、[出|で]かけた。",
+      "ex_a_en": "I went out without eating breakfast.",
+      "ex_b_ruby": "[朝|あさ]ご[飯|はん]を[食|た]べるかわりに、コーヒーを[飲|の]んだ。",
+      "ex_b_en": "Instead of eating breakfast, I drank coffee."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[肉|にく]のかわりに、[魚|さかな]を[食|た]べます。",
+      "english": "I eat fish instead of meat.",
+      "note": "N + のかわりに · instead of"
+    },
+    {
+      "ruby": "[電話|でんわ]するかわりに、メールを[送|おく]った。",
+      "english": "Instead of calling, I sent an email.",
+      "note": "V dictionary + かわりに · instead of"
+    },
+    {
+      "ruby": "[部長|ぶちょう]のかわりに、[私|わたし]が[会議|かいぎ]に[出|で]ます。",
+      "english": "I will attend the meeting on behalf of the department head.",
+      "note": "person + のかわりに · on behalf of"
+    },
+    {
+      "ruby": "[英語|えいご]を[教|おし]えてもらうかわりに、[日本語|にほんご]を[教|おし]えています。",
+      "english": "In exchange for being taught English, I teach Japanese.",
+      "note": "in exchange"
+    },
+    {
+      "ruby": "[引|ひ]っ[越|こ]しを[手伝|てつだ]ってもらったかわりに、[晩|ばん]ご[飯|はん]をごちそうした。",
+      "english": "In return for help with my move, I treated them to dinner.",
+      "note": "V past + かわりに · in return · ごちそうする = treat someone to a meal"
+    },
+    {
+      "ruby": "この[店|みせ]は[安|やす]いかわりに、[駅|えき]から[遠|とお]い。",
+      "english": "This shop is cheap, but in return it's far from the station.",
+      "note": "い-adj + かわりに · trade-off"
+    },
+    {
+      "ruby": "この[町|まち]は[便利|べんり]なかわりに、[家賃|やちん]が[高|たか]い。",
+      "english": "This town is convenient, but in return the rent is high.",
+      "note": "な-adj + なかわりに · 家賃 = rent"
+    },
+    {
+      "ruby": "[今日|きょう]はバスのかわりに、[自転車|じてんしゃ]で[来|き]ました。",
+      "english": "Today I came by bicycle instead of by bus.",
+      "note": "N + のかわりに"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[来週|らいしゅう]の[月曜日|げつようび]、[仕事|しごと]を[休|やす]んでもいいですか。",
+      "english": "May I take next Monday off work?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "いいですよ。そのかわり、[土曜日|どようび]に[来|き]てもらえますか。",
+      "english": "Sure. In return, could you come in on Saturday?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "はい。[月曜日|げつようび]に[休|やす]むかわりに、[土曜日|どようび]に[働|はたら]きます。",
+      "english": "Yes. In exchange for taking Monday off, I'll work on Saturday."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ありがとう。[月曜日|げつようび]の[会議|かいぎ]は、[田中|たなか]さんがあなたのかわりに[出|で]てくれますから、[大丈夫|だいじょうぶ]ですよ。",
+      "english": "Thanks. Tanaka-san will attend Monday's meeting on your behalf, so it's fine."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[肉|にく]（　）、[魚|さかな]を[食|た]べます。 (instead of meat · noun host)",
+      "options": [
+        "かわりに",
+        "なかわりに",
+        "のかわりに"
+      ],
+      "answer_idx": 2,
+      "why": "A noun takes の before かわりに: 肉のかわりに. ×肉かわりに and ×肉なかわりに are ungrammatical."
+    },
+    {
+      "prompt": "[英語|えいご]を[教|おし]えてもらう（　）、[日本語|にほんご]を[教|おし]えています。 (in exchange — I teach back)",
+      "options": [
+        "かわりに",
+        "のに",
+        "くせに"
+      ],
+      "answer_idx": 0,
+      "why": "Giving something back in exchange takes かわりに. のに reports an unexpected result, and くせに criticizes a person."
+    },
+    {
+      "prompt": "この[店|みせ]は（　）、[駅|えき]から[遠|とお]いです。 (it's cheap, but in return it's far · い-adjective host)",
+      "options": [
+        "安いのかわりに",
+        "安いかわりに",
+        "安いなかわりに"
+      ],
+      "answer_idx": 1,
+      "why": "An い-adjective attaches directly: 安いかわりに. Adding の or な is ungrammatical."
+    },
+    {
+      "prompt": "[部長|ぶちょう]（　）、[私|わたし]が[会議|かいぎ]に[出|で]ます。 (on behalf of the department head · [部長|ぶちょう] = department head)",
+      "options": [
+        "のかわりに",
+        "にしては",
+        "のくせに"
+      ],
+      "answer_idx": 0,
+      "why": "Filling someone's role takes のかわりに. にしては means for X, surprisingly, and のくせに criticizes a person."
+    },
+    {
+      "prompt": "この[町|まち]は（　）、[家賃|やちん]が[高|たか]い。 (it's convenient, but in return the rent is high · な-adjective host · [家賃|やちん] = rent)",
+      "options": [
+        "便利かわりに",
+        "便利のかわりに",
+        "便利なかわりに"
+      ],
+      "answer_idx": 2,
+      "why": "A な-adjective takes な before かわりに: 便利なかわりに. ×便利かわりに and ×便利のかわりに are ungrammatical."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "noun-modifier"
+    ],
+    "next": [
+      "contrast-concession"
+    ]
+  },
+  "lesson_version": 1
+}

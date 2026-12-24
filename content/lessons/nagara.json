@@ -100,9 +100,9 @@
       "ex_b_en": "Watch TV while eating (watching is main)"
     },
     {
-      "other_slug": null,
-      "label": "ながら (simultaneous) vs concessive ながら",
-      "summary": "N5 simultaneous \"while\" vs a separate N2 \"although\" sense — same word, different grammar.",
+      "other_slug": "nagara-mo",
+      "label": "ながら (simultaneous) vs concessive ながらも",
+      "summary": "N5 simultaneous \"while\" vs a separate \"although\" sense, usually written ながらも — same word, different grammar.",
       "ex_a_ruby": "[笑|わら]いながら[話|はな]した。",
       "ex_a_en": "Spoke while smiling (simultaneous)",
       "ex_b_ruby": "[狭|せま]いながらも[住|す]みやすい[部屋|へや]だ。",
