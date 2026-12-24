@@ -13931,7 +13931,10 @@ fn unit22_iadj_host(tokens: &[AnalyzedToken], plain_text: &str, host_end: usize)
 
 /// な-adj stem + attributive な (静かな), not a noun ending in な (みんな / おとな).
 fn unit22_na_attributive(tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
-    let core = &plain_text[..host_end];
+    let core = unit21_strip_leading_decorative(&plain_text[..host_end]);
+    if lexicon_has_kind(core, WordKind::Noun) || lexicon_has_kind(core, WordKind::Pronoun) {
+        return false;
+    }
     let Some(stem) = core.strip_suffix('な') else {
         return false;
     };
@@ -13948,10 +13951,65 @@ fn unit22_na_attributive(tokens: &[AnalyzedToken], plain_text: &str, host_end: u
         .any(|(b, _)| is_na_adjective_dict(&run[b..]))
 }
 
+/// Trailing kana window matches lexicon N / pronoun / な-adj (not arbitrary hiragana).
+fn unit22_kana_verb_shatter_tail(s: &str) -> bool {
+    unit21_kana_polite_mashita(s)
+        || [
+            "ました",
+            "ません",
+            "しょう",
+            "した",
+            "して",
+            "ます",
+            "たい",
+            "ない",
+        ]
+        .iter()
+        .any(|t| s.ends_with(t))
+        || (s.ends_with('た') && s.chars().count() >= 2)
+}
+
+/// Lexicon N / な-adj on the trailing run; shattered kana may use a shorter lexicon stem.
+fn unit22_trailing_nominal_lexicon(run: &str) -> bool {
+    if run.chars().count() < 2 {
+        return false;
+    }
+    if UNIT17_KARA_MADENI_PURE_TIME_ATOMS.contains(&run) {
+        return true;
+    }
+    if lexicon_has_kind(run, WordKind::Noun)
+        || lexicon_has_kind(run, WordKind::Pronoun)
+        || is_na_adjective_dict(run)
+    {
+        return true;
+    }
+    if !run.chars().all(is_hiragana) {
+        return false;
+    }
+    let chars: Vec<char> = run.chars().collect();
+    for end in (2..=chars.len()).rev() {
+        let w: String = chars[..end].iter().collect();
+        if !(lexicon_has_kind(&w, WordKind::Noun)
+            || lexicon_has_kind(&w, WordKind::Pronoun)
+            || is_na_adjective_dict(&w))
+        {
+            continue;
+        }
+        let suffix: String = chars[end..].iter().collect();
+        if suffix.is_empty()
+            || (suffix.chars().count() <= 2 && !unit22_kana_verb_shatter_tail(&suffix))
+        {
+            return true;
+        }
+    }
+    false
+}
+
 /// N / な-adj host with no copula: kanji / katakana / Latin-final, or a kana
 /// word the tokenizer or lexicon treats as nominal (がくせい / みんな).
 fn unit22_bare_nominal_host(tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
-    let core = &plain_text[..host_end];
+    let raw = &plain_text[..host_end];
+    let core = unit21_strip_leading_decorative(raw);
     let Some(last) = core.chars().next_back() else {
         return false;
     };
@@ -13961,6 +14019,25 @@ fn unit22_bare_nominal_host(tokens: &[AnalyzedToken], plain_text: &str, host_end
     if !is_hiragana(last) {
         return false;
     }
+    if (core.ends_with("初めて") || core.ends_with("はじめて")) && unit22_stem_has_host(core)
+    {
+        return true;
+    }
+    if unit21_kana_polite_mashita(core) {
+        return false;
+    }
+    let run = unit22_trailing_jp_run(core, 8);
+    if unit22_trailing_nominal_lexicon(run) {
+        return true;
+    }
+    if core.ends_with('い')
+        && core.chars().any(is_kanji)
+        && !is_i_adjective_dict_form(core)
+        && !unit22_iadj_host(tokens, plain_text, host_end)
+        && unit22_stem_has_host(core)
+    {
+        return true;
+    }
     if let Some((idx, _)) = token_index_at_byte(tokens, host_end - last.len_utf8()) {
         match tokens[idx].pos.as_str() {
             "noun" | "pronoun" | "na-adj" | "suffix" | "number" => return true,
@@ -13969,14 +14046,16 @@ fn unit22_bare_nominal_host(tokens: &[AnalyzedToken], plain_text: &str, host_end
             _ => {}
         }
     }
+    false
+}
+
+/// Lexicon N / pronoun whose surface ends in た (あなた), after Vた is ruled out.
+fn unit22_bare_host_ta_nominal(core: &str) -> bool {
+    if !core.ends_with('た') || !unit22_stem_has_host(core) {
+        return false;
+    }
     let run = unit22_trailing_jp_run(core, 8);
-    run.char_indices().any(|(b, _)| {
-        let w = &run[b..];
-        w.chars().count() >= 2
-            && (lexicon_has_kind(w, WordKind::Noun)
-                || lexicon_has_kind(w, WordKind::Pronoun)
-                || is_na_adjective_dict(w))
-    })
+    lexicon_has_kind(run, WordKind::Pronoun) || lexicon_has_kind(run, WordKind::Noun)
 }
 
 /// Classify the host touching byte `at` (the start of と… / に…).
@@ -13996,8 +14075,9 @@ fn unit22_host_kind(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> Op
         if unit21_copula_da_host(stem) {
             return unit22_stem_has_host(stem).then_some(Unit22Host::CopulaDa);
         }
-        return unit21_verb_past_host(tokens, plain_text, host_end)
-            .then_some(Unit22Host::Predicate);
+        if unit21_verb_past_host(tokens, plain_text, host_end) {
+            return Some(Unit22Host::Predicate);
+        }
     }
     if ["ません", "ませんでした", "です", "でした"]
         .iter()
@@ -14011,9 +14091,20 @@ fn unit22_host_kind(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> Op
     if let Some(stem) = core.strip_suffix("かった") {
         return unit21_ends_with_word_char(stem).then_some(Unit22Host::Predicate);
     }
+    if (core.ends_with("初めて") || core.ends_with("はじめて")) && unit22_stem_has_host(core)
+    {
+        return Some(Unit22Host::Bare);
+    }
+    if core.ends_with("さん") && unit22_stem_has_host(core) {
+        return Some(Unit22Host::Bare);
+    }
     if core.ends_with('た') {
-        return unit21_verb_past_host(tokens, plain_text, host_end)
-            .then_some(Unit22Host::Predicate);
+        if unit21_verb_past_host(tokens, plain_text, host_end) {
+            return Some(Unit22Host::Predicate);
+        }
+        if unit22_bare_host_ta_nominal(core) {
+            return Some(Unit22Host::Bare);
+        }
     }
     if unit22_iadj_host(tokens, plain_text, host_end) {
         return Some(Unit22Host::Predicate);
@@ -14137,15 +14228,42 @@ fn unit22_ni_shite_wa_after_rejects(after: &str) -> bool {
     SURU_TEWA.iter().any(|t| clause.starts_with(t))
 }
 
+/// Clause-local text before the host (for spotting XをYにしては causatives).
+fn unit22_clause_before_host(before_host: &str) -> &str {
+    let mut cut = 0;
+    for (i, ch) in before_host.char_indices() {
+        if matches!(
+            ch,
+            '。' | '！' | '？' | '!' | '?' | '、' | ',' | 'は' | 'が'
+        ) {
+            cut = i + ch.len_utf8();
+        }
+    }
+    &before_host[cut..]
+}
+
+/// Set-にする idiom hosts (気にする / 口にする / …), not comparison 〜にしては.
+fn unit22_suru_ni_set_host(before: &str) -> bool {
+    [
+        "気",
+        "き",
+        "口",
+        "くち",
+        "一緒",
+        "いっしょ",
+        "無駄",
+        "むだ",
+        "口調",
+        "くちょう",
+    ]
+    .iter()
+    .any(|w| unit20_whole_host_word(before, w))
+}
+
 /// XをYにしては: the bare host is the result of causative にする, not a standard.
-fn unit22_bare_host_after_wo(tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
-    let Some(last) = plain_text[..host_end].chars().next_back() else {
-        return false;
-    };
-    let Some((_, start)) = token_index_at_byte(tokens, host_end - last.len_utf8()) else {
-        return false;
-    };
-    plain_text[..start].ends_with('を')
+fn unit22_bare_host_after_wo(_tokens: &[AnalyzedToken], plain_text: &str, host_end: usize) -> bool {
+    let before_host = &plain_text[..host_end];
+    unit22_clause_before_host(before_host).contains('を')
 }
 
 /// Host-anchored 〜にしては. See the Unit 22 part 1 banner.
@@ -14163,9 +14281,13 @@ fn match_ni_shite_wa(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Strin
         if unit22_ni_shite_wa_after_rejects(after) {
             continue;
         }
+        let before = &plain_text[..i];
         let ok = match unit22_host_kind(tokens, plain_text, i) {
             Some(Unit22Host::Predicate | Unit22Host::CopulaDaPast) => true,
-            Some(Unit22Host::Bare) => !unit22_bare_host_after_wo(tokens, plain_text, i),
+            Some(Unit22Host::Bare) => {
+                !unit22_bare_host_after_wo(tokens, plain_text, i)
+                    && !unit22_suru_ni_set_host(before)
+            }
             // Decision: ×学生だにしては / ×静かなにしては are formation errors.
             Some(Unit22Host::CopulaDa | Unit22Host::NaAttributive) | None => false,
         };
@@ -39078,6 +39200,9 @@ mod tests {
                 Some(Unit22Host::Bare),
             ),
             ("みんなにしては珍しい。", "にしては", Some(Unit22Host::Bare)),
+            ("こどもにしては上手だ。", "にしては", Some(Unit22Host::Bare)),
+            ("あなたにしては早い。", "にしては", Some(Unit22Host::Bare)),
+            ("田中さんにしては遅い。", "にしては", Some(Unit22Host::Bare)),
             ("親としても心配だ。", "としても", Some(Unit22Host::Bare)),
             ("行きましたとしたら困る。", "としたら", None),
             ("見ますとしたら困る。", "としたら", None),
@@ -39227,9 +39352,19 @@ mod tests {
             &[
                 "子供にしては、よく知っている。",
                 "子供にしてはよく知っている。",
+                "こどもにしては、字が上手ですね。",
+                "初めてにしては、すごくおいしいよ。",
+                "はじめてにしては、すごくおいしいよ。",
                 "初めて作ったにしては、上手にできた。",
                 "学生にしては日本語が上手だ。",
                 "静かにしては、人が多い。",
+                "しずかにしては人が多い。",
+                "にほんじんにしては背が高い。",
+                "さんがつにしては寒い。",
+                "おんなにしては力が強い。",
+                "田中さんにしては遅い。",
+                "間違いにしてはひどい。",
+                "あなたにしては早い。",
                 "この町は都会にしては静かだ。",
                 "十年住んでいるにしては、日本語が下手だ。",
                 "日本に十年住んだにしては下手だ。",
@@ -39257,6 +39392,14 @@ mod tests {
                 "静かにしてはいけない。",
                 "部屋をきれいにしてはいけない。",
                 "部屋をきれいにしては、また汚す。",
+                "ここを会議室にしては、狭いでしょう。",
+                "この部屋を会議室にしては、狭すぎる。",
+                "ここを会議室にしてはいけない。",
+                "一緒にしては失礼だ。",
+                "気にしては負けだ。",
+                "無駄にしては損だ。",
+                "何度も口にしては黙った。",
+                "あいうえてにしては。",
                 "明日にしてはどうですか。",
                 "勝手にしては困る。",
                 // No main clause after にしては.

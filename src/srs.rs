@@ -4283,7 +4283,15 @@ pub fn grade_answer(
     if let Some(matched) = try_unit22_emoji_exact_correct(&norm_in, &targets, grammar_slug) {
         return GradeOutcome::Correct { matched };
     }
-    if is_unit22_structural_error(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before) {
+    if is_unit22_structural_error(
+        &norm_in,
+        &targets,
+        _hint,
+        grammar_slug,
+        jp_after,
+        jp_before,
+        primary,
+    ) {
         return GradeOutcome::Incorrect;
     }
 
@@ -4364,9 +4372,15 @@ pub fn grade_answer(
     }
 
     // 0a12. Unit 22 part 1 (としたら family / としても role reading / にしても on にしては).
-    if let Some((hint, category)) =
-        try_unit22_near_miss(&norm_in, &targets, _hint, grammar_slug, jp_after, jp_before)
-    {
+    if let Some((hint, category)) = try_unit22_near_miss(
+        &norm_in,
+        &targets,
+        _hint,
+        grammar_slug,
+        jp_after,
+        jp_before,
+        primary,
+    ) {
         return GradeOutcome::AlmostRight { hint, category };
     }
 

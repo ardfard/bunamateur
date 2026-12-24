@@ -34,7 +34,7 @@
         "Keep だ — not ×[本当|ほんとう]としても. [子供|こども]としても without だ is a different pattern: the role marker として + も (\"as a child, too\")."
       ]
     ],
-    "note": "たとえ (\"even if\") often comes first and makes the concession clear: たとえ[失敗|しっぱい]するとしても. The past form is common even for a future supposition: たとえ[雨|あめ]が[降|ふ]ったとしても、[明日|あした]の[試合|しあい]はあります."
+    "note": "たとえ (\"even if\") often comes first and makes the concession clear: たとえ[失敗|しっぱい]するとしても. The past form is common even for a future supposition: たとえ[雨|あめ]が[降|ふ]ったとしても、[明日|あした]の[試合|しあい]はあります. For nouns and な-adjectives, keep だ; past だった also works ([本当|ほんとう]だったとしても / [子供|こども]だったとしても)."
   },
   "explanation": "**〜としても** says: even if we grant that X is the case, the main clause does not change ([日本語|にほんご][文型|ぶんけい][辞典|じてん] としても; DIJG としても; DBJG ても). It combines the quoting と with しても, the ても form of する, so it is the concessive partner of としたら: としたら asks what would follow from a supposition, while としても says the outcome stays the same anyway. **たとえ** often comes first: たとえ[雨|あめ]が[降|ふ]ったとしても、[試合|しあい]はあります.\n\nCompared with plain **ても** ([雨|あめ]が[降|ふ]っても、[行|い]きます), としても puts more weight on X being **only a supposition** — something the speaker grants for the sake of argument and often thinks unlikely: お[金|かね]があったとしても、あの[車|くるま]は[買|か]いたくない. It is also common when the speaker accepts a claim but still disagrees: その[話|はなし]が[本当|ほんとう]だとしても、[信|しん]じられない.\n\n**Formation.** Use the plain form before と. Verbs and い-adjectives attach directly ([降|ふ]ったとしても, [高|たか]いとしても). Nouns and な-adjectives need **だ** ([本当|ほんとう]だとしても, [静|しず]かだとしても); ×[本当|ほんとう]としても drops it. Note that without だ, [子供|こども]としても is grammatical but means something else: it is the role marker として + も, \"as a child, too\" (see 〜として). For \"even if he is a child,\" say [子供|こども]だとしても.",
   "senses": [
@@ -122,7 +122,7 @@
     {
       "other_slug": "ni-shite-wa",
       "label": "だとしても (result unchanged) vs にしては (result unexpected)",
-      "summary": "だとしても grants X and says the judgment stays the same. にしては starts from a real X and says the result is surprising for it. にしては takes no だ.",
+      "summary": "だとしても grants X and says the judgment stays the same. にしては starts from X as a fact (presented or assumed true) and says the result is surprising for it. にしては takes no だ.",
       "ex_a_ruby": "[子供|こども]だとしても、[許|ゆる]されないことです。",
       "ex_a_en": "Even if he's a child, it can't be excused.",
       "ex_b_ruby": "[子供|こども]にしては、よく[頑張|がんば]りましたね。",

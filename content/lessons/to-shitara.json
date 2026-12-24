@@ -127,12 +127,12 @@
     },
     {
       "other_slug": "ni-shite-wa",
-      "label": "としたら (supposed) vs にしては (real, but surprising)",
-      "summary": "としたら imagines a situation that may not be true. にしては starts from a real fact and says the result is not what you would expect from it.",
+      "label": "としたら (supposed) vs にしては (fact, but surprising)",
+      "summary": "としたら imagines a situation that may not be true. にしては starts from a fact or something presented as true and says the result is not what you would expect from it.",
       "ex_a_ruby": "これを[子供|こども]が[書|か]いたとしたら、すごいですね。",
       "ex_a_en": "If a child wrote this, that's amazing. (supposition)",
       "ex_b_ruby": "[子供|こども]にしては、[字|じ]が[上手|じょうず]ですね。",
-      "ex_b_en": "For a child, the handwriting is really good. (real fact)"
+      "ex_b_en": "For a child, the handwriting is really good. (treating X as given)"
     },
     {
       "other_slug": null,

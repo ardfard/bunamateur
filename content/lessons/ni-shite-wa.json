@@ -1,6 +1,6 @@
 {
   "meaning": "〜にしては · for (considering that); for a …, surprisingly",
-  "gist": "**〜にしては** means **\"for X / considering X, the result is not what you'd expect\"** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] にしては; DBJG にしては; DIJG). Start from a real fact X, then say something that departs from the usual standard for X — better or worse: [子供|こども]にしては、[字|じ]が[上手|じょうず]ですね / [日本人|にほんじん]にしては、[背|せ]が[高|たか]い / [初|はじ]めて[作|つく]ったにしては、おいしい. Nouns attach **directly** — no だ and no な. ×[学生|がくせい]だにしては and ×[静|しず]かなにしては are ungrammatical.",
+  "gist": "**〜にしては** means **\"for X / considering X, the result is not what you'd expect\"** ([日本語|にほんご][文型|ぶんけい][辞典|じてん] にしては; DBJG にしては; DIJG). Start from X as a fact — something presented or assumed as true — then say something that departs from the usual standard for X — better or worse: [子供|こども]にしては、[字|じ]が[上手|じょうず]ですね / [日本人|にほんじん]にしては、[背|せ]が[高|たか]い / [初|はじ]めて[作|つく]ったにしては、おいしい. Nouns attach **directly** — no だ and no な. ×[学生|がくせい]だにしては and ×[静|しず]かなにしては are ungrammatical.",
   "formation": {
     "columns": [
       "Host",
@@ -28,9 +28,9 @@
         "Stem only — not ×[有名|ゆうめい]なにしては, not ×[静|しず]かなにしては. A noun phrase is often more natural: [有名|ゆうめい]な[店|みせ]にしては."
       ]
     ],
-    "note": "にしては starts from a **fact** that is actually true, unlike としたら and としても, which set up a supposition. The main clause is the speaker's evaluation — often surprise, praise, or mild criticism — not a request or a plan."
+    "note": "にしては starts from a **fact** — X presented or assumed as true — unlike としたら and としても, which set up a supposition. The main clause is the speaker's evaluation — often surprise, praise, or mild criticism — not a request or a plan."
   },
-  "explanation": "**〜にしては** compares a result against what is normally expected of X ([日本語|にほんご][文型|ぶんけい][辞典|じてん] にしては; DBJG にしては; DIJG). X is a real fact — the person really is a child, it really is March, you really made it for the first time — and the main clause says the result **does not match the usual standard** for X: [子供|こども]にしては、[字|じ]が[上手|じょうず]ですね (better than you'd expect of a child), [三月|さんがつ]にしては[寒|さむ]い (colder than March usually is).\n\nThe evaluation can be positive or negative. [初|はじ]めて[作|つく]ったにしては、おいしい is praise; [駅前|えきまえ]にしては、[値段|ねだん]が[安|やす]い notes a pleasant surprise; [有名|ゆうめい]にしては、あまり[混|こ]んでいない notes an unexpected gap. Because it is a judgment, the main clause describes a state or an evaluation, not a request or a plan.\n\n**Formation.** Nouns attach directly: [子供|こども]にしては, [学生|がくせい]にしては. Do not add だ or な: ×[学生|がくせい]だにしては, ×[静|しず]かなにしては. Verbs use the plain form ([作|つく]ったにしては). Keep it apart from look-alikes: **にしても** means \"even if / even granting\" ([冗談|じょうだん]にしても、[言|い]いすぎだ), **としては** judges from a position or category, **にとって** gives someone's point of view, and **について** names a topic.",
+  "explanation": "**〜にしては** compares a result against what is normally expected of X ([日本語|にほんご][文型|ぶんけい][辞典|じてん] にしては; DBJG にしては; DIJG). X is a fact, or something the speaker treats as true — a child, March, a first attempt, even a joke taken at face value — and the main clause says the result **does not match the usual standard** for X: [子供|こども]にしては、[字|じ]が[上手|じょうず]ですね (better than you'd expect of a child), [三月|さんがつ]にしては[寒|さむ]い (colder than March usually is).\n\nThe evaluation can be positive or negative. [初|はじ]めて[作|つく]ったにしては、おいしい is praise; [駅前|えきまえ]にしては、[値段|ねだん]が[安|やす]い notes a pleasant surprise; [有名|ゆうめい]にしては、あまり[混|こ]んでいない notes an unexpected gap. Because it is a judgment, the main clause describes a state or an evaluation, not a request or a plan.\n\n**Formation.** Nouns attach directly: [子供|こども]にしては, [学生|がくせい]にしては. Do not add だ or な: ×[学生|がくせい]だにしては, ×[静|しず]かなにしては. Verbs use the plain form ([作|つく]ったにしては). Keep it apart from look-alikes: **にしても** means \"even if / even granting\" ([冗談|じょうだん]にしても、[言|い]いすぎだ), **としては** judges from a position or category, **にとって** gives someone's point of view, and **について** names a topic.",
   "senses": [
     {
       "label": "Better than expected for X",
@@ -87,7 +87,7 @@
     {
       "other_slug": "to-shite-mo",
       "label": "にしては (result unexpected) vs だとしても (result unchanged)",
-      "summary": "にしては starts from a real X and says the result is surprising for it, with no だ. だとしても grants X and says the judgment stays the same.",
+      "summary": "にしては starts from X as a fact (presented or assumed true) and says the result is surprising for it, with no だ. だとしても grants X and says the judgment stays the same.",
       "ex_a_ruby": "[子供|こども]にしては、よく[頑張|がんば]りましたね。",
       "ex_a_en": "For a child, he did really well.",
       "ex_b_ruby": "[子供|こども]だとしても、[許|ゆる]されないことです。",
@@ -95,10 +95,10 @@
     },
     {
       "other_slug": "to-shitara",
-      "label": "にしては (real fact) vs としたら (supposition)",
-      "summary": "にしては starts from something that is actually true. としたら imagines a situation that may not be true and asks or judges what would follow.",
+      "label": "にしては (fact / assumed true) vs としたら (supposition)",
+      "summary": "にしては starts from a fact or something presented as true. としたら imagines a situation that may not be true and asks or judges what would follow.",
       "ex_a_ruby": "[子供|こども]にしては、[字|じ]が[上手|じょうず]ですね。",
-      "ex_a_en": "For a child, the handwriting is really good. (real fact)",
+      "ex_a_en": "For a child, the handwriting is really good. (treating X as given)",
       "ex_b_ruby": "これを[子供|こども]が[書|か]いたとしたら、すごいですね。",
       "ex_b_en": "If a child wrote this, that's amazing. (supposition)"
     },
