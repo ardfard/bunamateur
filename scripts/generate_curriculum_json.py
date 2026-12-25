@@ -237,10 +237,10 @@ UNITS: list[dict] = [
     ["mono-da", "〜ものだ", "That's how things are; used to; should", "plain-past", "keep"],
   ], "contrasts": ["contrast-should: べきだ vs ほうがいい vs ことだ", "contrast-wake: わけだ / わけではない / わけがない / わけにはいかない"], "dojo": "", "reading": "An advice-column reply" },
   { "n": 24, "level": "N3", "title": "Quoting, naming and explaining", "goal": "Define, report and pass on requests.", "points": [
-    ["to-iu-noun", "〜という N", "Called; the fact that", "to-itte-ita", "new"],
+    ["to-iu-noun", "〜という N", "Called; the fact that", "to-itte-ita", "keep"],
     ["to-iu-koto-da", "〜ということだ", "It means that; I heard that", "to-iu-noun", "keep"],
-    ["to-iu-no-wa", "〜というのは", "Defining a word or idea", "to-iu-noun", "new"],
-    ["you-ni-iu", "〜ように言う / 頼む", "Reported requests and orders", "you-ni-purpose", "new"],
+    ["to-iu-no-wa", "〜というのは", "Defining a word or idea", "to-iu-noun", "keep"],
+    ["you-ni-iu", "〜ように言う / 頼む", "Reported requests and orders", "you-ni-purpose", "keep"],
   ], "contrasts": [], "dojo": "", "reading": "A blog post explaining a custom" },
   { "n": 25, "level": "N3", "title": "Degree, extent and emphasis", "goal": "How much, how often, and even.", "points": [
     ["bakari", "〜ばかり (nothing but)", "Only / nothing but; たばかり moved to its own point", "dake", "keep"],

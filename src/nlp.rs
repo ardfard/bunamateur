@@ -977,6 +977,22 @@ pub fn match_pattern_against_analysis(
         return match_mono_da(tokens, plain_text);
     }
 
+    // Unit 24: quoting / naming / reported requests (after Unit 23, before
+    // Unit 17 part 2). 〈to-iu-koto-da〉 and 〈to-iu-no-wa〉 are gated separately
+    // from 〈to-iu-noun〉 so ということだ / というのは never tag as という N.
+    if TO_IU_KOTO_DA_PATTERNS.contains(&cleaned) {
+        return match_to_iu_koto_da(tokens, plain_text);
+    }
+    if TO_IU_NO_WA_PATTERNS.contains(&cleaned) {
+        return match_to_iu_no_wa(tokens, plain_text);
+    }
+    if TO_IU_NOUN_PATTERNS.contains(&cleaned) {
+        return match_to_iu_noun(tokens, plain_text);
+    }
+    if YOU_NI_IU_PATTERNS.contains(&cleaned) {
+        return match_you_ni_iu(tokens, plain_text);
+    }
+
     // Unit 17 part 2: host-anchored readers.
     if MADE_NI_PATTERNS.contains(&cleaned) {
         return match_made_ni(tokens, plain_text);
@@ -2956,6 +2972,18 @@ const NI_CHIGAINAI_PATTERNS: &[&str] = &["〈ni-chigainai〉"];
 
 /// Seed `match_patterns` for Unit 23 part 2 〜ものだ (norm / used to / admiration).
 const MONO_DA_PATTERNS: &[&str] = &["〈mono-da〉"];
+
+/// Seed `match_patterns` for Unit 24 〜という N (called / named).
+const TO_IU_NOUN_PATTERNS: &[&str] = &["〈to-iu-noun〉"];
+
+/// Seed `match_patterns` for Unit 24 〜ということだ (it means that / I heard that).
+const TO_IU_KOTO_DA_PATTERNS: &[&str] = &["〈to-iu-koto-da〉"];
+
+/// Seed `match_patterns` for Unit 24 〜というのは (defining a word or idea).
+const TO_IU_NO_WA_PATTERNS: &[&str] = &["〈to-iu-no-wa〉"];
+
+/// Seed `match_patterns` for Unit 24 〜ように言う / 頼む (reported requests and orders).
+const YOU_NI_IU_PATTERNS: &[&str] = &["〈you-ni-iu〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -16763,6 +16791,483 @@ fn unit23_koto_da_descriptive_host(before: &str) -> bool {
         }
     }
     false
+}
+
+// =============================================================================
+// Unit 24: 〈to-iu-noun〉, 〈to-iu-koto-da〉, 〈to-iu-no-wa〉, 〈you-ni-iu〉
+//
+// Every reader is host-anchored. Offsets are byte offsets into `plain_text`
+// (never into a decorative-stripped copy), so a 🌸 / 😀 prefix grades exactly
+// like the bare text. Quoted 「という」 and meta mentions (vs / という言葉) never tag.
+//
+// Decisions:
+// - 〈to-iu-noun〉: host + という / っていう + noun. Rejects ということだ,
+//   というのは, というより, というわけ, というのに, というように, bare reporting
+//   with no following noun, and te-form って + いう.
+// - 〈to-iu-koto-da〉: plain clause + ということだ / です / だった / でした / である /
+//   ではない / ってことだ / です. Bare そういうことだ / どういうことだ / こういうことだ
+//   miss (no と). Advice ことだ stays 〈koto-da〉.
+// - 〈to-iu-no-wa〉: host + というのは / っていうのは. Sentence-initial conjunctional
+//   というのは、 with no host misses.
+// - 〈you-ni-iu〉: V-dict / V-ない + ように + 言う / 頼む / 注意する / 伝える
+//   (and kana / passive). Rejects ようになる / ようにする / purpose ように,
+//   simile Noun+のように言う, and purpose ように注意して + action verb.
+// =============================================================================
+
+/// Host immediately before a Unit 24 phrase (emoji-safe; whitespace never skipped).
+fn unit24_host_touches(plain_text: &str, at: usize) -> bool {
+    let Some((host_end, _)) = unit20_host_end_before_phrase(&plain_text[..at]) else {
+        return false;
+    };
+    let core = unit23_host_core(&plain_text[..host_end]);
+    unit23_has_jp(core) && !unit22_placeholder_host(core)
+}
+
+/// って of っていう / ってこと is a verb て-form (待ってことだ / 言っていう), not quotative.
+fn unit24_tte_is_te_form(tokens: &[AnalyzedToken], plain_text: &str, tte_byte: usize) -> bool {
+    is_godan_tsu_verb_before(tokens, &plain_text[..tte_byte], tte_byte)
+}
+
+/// Quoted pattern name as host: 「という」という言葉 / 「という」ということだ.
+fn unit24_quoted_grammar_host(plain_text: &str, at: usize) -> bool {
+    let Some((host_end, skipped_closer)) = unit20_host_end_before_phrase(&plain_text[..at]) else {
+        return false;
+    };
+    if !skipped_closer {
+        return false;
+    }
+    let inner = &plain_text[..host_end];
+    let quoted = inner
+        .char_indices()
+        .rev()
+        .find(|&(_, c)| matches!(c, '「' | '『'))
+        .map(|(p, c)| &inner[p + c.len_utf8()..])
+        .unwrap_or(inner)
+        .trim();
+    matches!(
+        quoted,
+        "という"
+            | "っていう"
+            | "と言う"
+            | "ということ"
+            | "ということだ"
+            | "ということです"
+            | "というのは"
+            | "っていうのは"
+            | "ように"
+            | "ように言う"
+            | "ようにいう"
+    )
+}
+
+/// After という / っていう: grammaticalized tails that are not 〈to-iu-noun〉.
+fn unit24_to_iu_noun_after_blocked(after: &str) -> bool {
+    let t = after.trim_start_matches(char::is_whitespace);
+    if t.is_empty() || unit17_after_is_sentence_end(t) {
+        return true;
+    }
+    if t.starts_with('の')
+        || t.starts_with("より")
+        || t.starts_with("わけ")
+        || t.starts_with("訳")
+        || t.starts_with("よう")
+        || t.starts_with("様")
+        || t.starts_with("ふう")
+        || t.starts_with("風に")
+        || t.starts_with('も')
+    {
+        return true;
+    }
+    for koto in ["こと", "事"] {
+        if let Some(rest) = t.strip_prefix(koto)
+            && [
+                "ではありませんでした",
+                "じゃありませんでした",
+                "ではありません",
+                "じゃありません",
+                "ではない",
+                "じゃない",
+                "でした",
+                "だった",
+                "である",
+                "です",
+                "だ",
+                "になります",
+                "になりました",
+                "になる",
+                "になった",
+            ]
+            .iter()
+            .any(|c| rest.starts_with(c))
+        {
+            return true;
+        }
+    }
+    false
+}
+
+/// Noun / な-adj / kanji-katakana content immediately after という / っていう.
+fn unit24_following_noun_ok(tokens: &[AnalyzedToken], plain_text: &str, after_byte: usize) -> bool {
+    let after = &plain_text[after_byte..];
+    let ws = after.len() - after.trim_start_matches(char::is_whitespace).len();
+    let start = after_byte + ws;
+    let trimmed = &plain_text[start..];
+    if trimmed.is_empty() {
+        return false;
+    }
+    if let Some((idx, _)) = token_index_at_byte(tokens, start) {
+        let pos = tokens[idx].pos.as_str();
+        if matches!(pos, "noun" | "pronoun" | "number" | "suffix" | "na-adj") {
+            return true;
+        }
+        if matches!(
+            pos,
+            "verb" | "i-adj" | "particle" | "auxiliary" | "conjunction" | "punctuation"
+        ) {
+            return trimmed.chars().next().is_some_and(is_kanji);
+        }
+    }
+    let Some(first) = trimmed.chars().next() else {
+        return false;
+    };
+    if is_kanji(first) || is_katakana(first) {
+        return true;
+    }
+    if !is_hiragana(first) {
+        return false;
+    }
+    let run: String = trimmed
+        .chars()
+        .take_while(|c| is_hiragana(*c))
+        .take(8)
+        .collect();
+    (2..=run.chars().count()).any(|n| {
+        let w: String = run.chars().take(n).collect();
+        lexicon_has_kind(&w, WordKind::Noun) || lexicon_has_kind(&w, WordKind::Pronoun)
+    })
+}
+
+/// Host-anchored 〜という N / っていう N. See the Unit 24 banner.
+fn match_to_iu_noun(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (marker, after) = if let Some(a) = rest.strip_prefix("っていう") {
+            ("っていう", a)
+        } else if let Some(a) = rest.strip_prefix("という") {
+            ("という", a)
+        } else {
+            continue;
+        };
+        if marker == "っていう" && unit24_tte_is_te_form(tokens, plain_text, i) {
+            continue;
+        }
+        if unit23_phrase_is_meta(plain_text, i, marker.len(), after) {
+            continue;
+        }
+        if !unit24_host_touches(plain_text, i) || unit24_quoted_grammar_host(plain_text, i) {
+            continue;
+        }
+        if unit24_to_iu_noun_after_blocked(after) {
+            continue;
+        }
+        if unit24_following_noun_ok(tokens, plain_text, i + marker.len()) {
+            return Some("〈to-iu-noun〉".into());
+        }
+    }
+    None
+}
+
+/// Longest-first ということ / っていうこと / ってこと + copula tails.
+const UNIT24_TO_IU_KOTO_MARKERS: &[&str] = &[
+    "ということではありませんでした",
+    "ということじゃありませんでした",
+    "ということではありません",
+    "ということじゃありません",
+    "ということではない",
+    "ということじゃない",
+    "ということである",
+    "ということでした",
+    "ということだった",
+    "ということです",
+    "ということだ",
+    "っていうことではありません",
+    "っていうことではない",
+    "っていうことでした",
+    "っていうことだった",
+    "っていうことです",
+    "っていうことだ",
+    "ってことではありません",
+    "ってことではない",
+    "ってことでした",
+    "ってことだった",
+    "ってことです",
+    "ってことだ",
+];
+
+/// Plain-clause host before ということだ / ってことだ.
+fn unit24_plain_clause_host(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> bool {
+    let Some((host_end, skipped_closer)) = unit20_host_end_before_phrase(&plain_text[..at]) else {
+        return false;
+    };
+    let core = unit23_host_core(&plain_text[..host_end]);
+    if core.is_empty() || unit22_placeholder_host(core) || !unit23_has_jp(core) {
+        return false;
+    }
+    if ["です", "でした", "ます", "ました", "ません", "ませんでした"]
+        .iter()
+        .any(|t| core.ends_with(t))
+        && !unit22_su_verb_masu(tokens, core)
+    {
+        return false;
+    }
+    if core.ends_with("である") {
+        let stem = core.strip_suffix("である").unwrap_or("");
+        return unit23_has_jp(stem);
+    }
+    let classify_at = if skipped_closer { host_end } else { at };
+    matches!(
+        unit22_host_kind(tokens, plain_text, classify_at),
+        Some(Unit22Host::Predicate | Unit22Host::CopulaDa | Unit22Host::CopulaDaPast)
+    )
+}
+
+/// Host-anchored 〜ということだ. See the Unit 24 banner.
+fn match_to_iu_koto_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let Some(marker) = UNIT24_TO_IU_KOTO_MARKERS
+            .iter()
+            .copied()
+            .find(|m| rest.starts_with(m))
+        else {
+            continue;
+        };
+        let after = &rest[marker.len()..];
+        if (marker.starts_with("ってこと") || marker.starts_with("っていうこと"))
+            && unit24_tte_is_te_form(tokens, plain_text, i)
+        {
+            continue;
+        }
+        if unit23_phrase_is_meta(plain_text, i, marker.len(), after) {
+            continue;
+        }
+        if !unit24_quoted_grammar_host(plain_text, i)
+            && unit24_plain_clause_host(tokens, plain_text, i)
+        {
+            return Some("〈to-iu-koto-da〉".into());
+        }
+    }
+    None
+}
+
+/// Host-anchored 〜というのは / っていうのは. See the Unit 24 banner.
+fn match_to_iu_no_wa(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (marker, after) = if let Some(a) = rest.strip_prefix("っていうのは") {
+            ("っていうのは", a)
+        } else if let Some(a) = rest.strip_prefix("というのは") {
+            ("というのは", a)
+        } else {
+            continue;
+        };
+        if marker.starts_with('っ') && unit24_tte_is_te_form(tokens, plain_text, i) {
+            continue;
+        }
+        if unit23_phrase_is_meta(plain_text, i, marker.len(), after) {
+            continue;
+        }
+        if unit24_host_touches(plain_text, i) && !unit24_quoted_grammar_host(plain_text, i) {
+            return Some("〈to-iu-no-wa〉".into());
+        }
+    }
+    None
+}
+
+/// Reporting-verb tails after ように (longest first).
+const UNIT24_YOU_NI_REPORT_TAILS: &[&str] = &[
+    "言われていました",
+    "言われました",
+    "言われています",
+    "言われている",
+    "言われていた",
+    "言いませんでした",
+    "言いました",
+    "言います",
+    "言いません",
+    "言われた",
+    "言われる",
+    "言われて",
+    "言わなかった",
+    "言わない",
+    "言って",
+    "言った",
+    "言う",
+    "言え",
+    "言おう",
+    "言い",
+    "いわれていました",
+    "いわれました",
+    "いわれています",
+    "いわれている",
+    "いわれていた",
+    "いいませんでした",
+    "いいました",
+    "いいます",
+    "いいません",
+    "いわれた",
+    "いわれる",
+    "いわれて",
+    "いわなかった",
+    "いわない",
+    "いって",
+    "いった",
+    "いう",
+    "いえ",
+    "いおう",
+    "いい",
+    "頼まれました",
+    "頼まれた",
+    "頼まれる",
+    "頼みませんでした",
+    "頼みました",
+    "頼みます",
+    "頼まなかった",
+    "頼まない",
+    "頼んだ",
+    "頼んで",
+    "頼む",
+    "頼み",
+    "たのまれました",
+    "たのまれた",
+    "たのまれる",
+    "たのみませんでした",
+    "たのみました",
+    "たのみます",
+    "たのまなかった",
+    "たのまない",
+    "たのんだ",
+    "たのんで",
+    "たのむ",
+    "たのみ",
+    "伝えられました",
+    "伝えられた",
+    "伝えられる",
+    "伝えませんでした",
+    "伝えました",
+    "伝えます",
+    "伝えなかった",
+    "伝えない",
+    "伝えた",
+    "伝えて",
+    "伝える",
+    "伝え",
+    "つたえられました",
+    "つたえられた",
+    "つたえられる",
+    "つたえませんでした",
+    "つたえました",
+    "つたえます",
+    "つたえなかった",
+    "つたえない",
+    "つたえた",
+    "つたえて",
+    "つたえる",
+    "つたえ",
+    "注意されました",
+    "注意されます",
+    "注意された",
+    "注意される",
+    "注意しませんでした",
+    "注意しました",
+    "注意します",
+    "注意しなかった",
+    "注意しない",
+    "注意した",
+    "注意して",
+    "注意する",
+    "注意しろ",
+    "注意し",
+    "ちゅういされました",
+    "ちゅういされます",
+    "ちゅういされた",
+    "ちゅういされる",
+    "ちゅういしませんでした",
+    "ちゅういしました",
+    "ちゅういします",
+    "ちゅういしなかった",
+    "ちゅういしない",
+    "ちゅういした",
+    "ちゅういして",
+    "ちゅういする",
+    "ちゅういしろ",
+    "ちゅういし",
+];
+
+/// Byte length of a reporting verb after ように, including optional と / って.
+fn unit24_you_ni_report_after(after_youni: &str) -> Option<usize> {
+    let mut skipped = after_youni.len() - after_youni.trim_start_matches(char::is_whitespace).len();
+    let mut rest = &after_youni[skipped..];
+    if let Some(r) = rest.strip_prefix('と') {
+        skipped += 'と'.len_utf8();
+        rest = r;
+    } else if let Some(r) = rest.strip_prefix("って") {
+        skipped += "って".len();
+        rest = r;
+    }
+    let tail = UNIT24_YOU_NI_REPORT_TAILS
+        .iter()
+        .copied()
+        .find(|t| rest.starts_with(t))?;
+    let after_tail = &rest[tail.len()..];
+    // ように注意して書いた = purpose "carefully", not a reported order.
+    if (tail == "注意して" || tail == "ちゅういして") && unit24_chuui_shite_is_purpose(after_tail)
+    {
+        return None;
+    }
+    Some(skipped + tail.len())
+}
+
+/// 注意して immediately followed by an action verb (no clause break) is purpose.
+fn unit24_chuui_shite_is_purpose(after_shite: &str) -> bool {
+    let t = after_shite.trim_start_matches(char::is_whitespace);
+    if t.is_empty()
+        || t.starts_with(|c: char| is_jp_punctuation(c) || matches!(c, 'と' | 'か' | 'よ' | 'ね'))
+        || t.starts_with("から")
+        || t.starts_with("ので")
+        || t.starts_with("けど")
+        || t.starts_with("ください")
+        || t.starts_with("下さい")
+        || t.starts_with("いる")
+        || t.starts_with("いた")
+        || t.starts_with("います")
+        || t.starts_with("いました")
+    {
+        return false;
+    }
+    t.chars().next().is_some_and(|c| is_kanji(c) || is_kana(c))
+}
+
+/// Host-anchored 〜ように言う / 頼む. See the Unit 24 banner.
+fn match_you_ni_iu(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let Some(after) = plain_text[i..].strip_prefix("ように") else {
+            continue;
+        };
+        let Some(report_len) = unit24_you_ni_report_after(after) else {
+            continue;
+        };
+        let phrase_len = "ように".len() + report_len;
+        if unit23_phrase_is_meta(plain_text, i, phrase_len, &plain_text[i + phrase_len..]) {
+            continue;
+        }
+        if !unit24_quoted_grammar_host(plain_text, i)
+            && unit23_verb_host(tokens, plain_text, i, true, true)
+        {
+            return Some("〈you-ni-iu〉".into());
+        }
+    }
+    None
 }
 
 // ---------------------------------------------------------------------------
@@ -43408,6 +43913,264 @@ mod tests {
                     for pat in UNIT23_PART1_GATES {
                         let _ = match_pattern_against_analysis(pat, &v, &analysis);
                     }
+                }
+            }
+        }
+    }
+
+    fn unit24_gate(pat: &str, text: &str) -> Option<String> {
+        let wk = WkSubjectLookup::default();
+        let analysis = analyze_japanese_text(text, &wk);
+        match_pattern_against_analysis(pat, text, &analysis)
+    }
+
+    fn unit24_variants(s: &str) -> [String; 3] {
+        [s.to_string(), format!("🌸{s}"), format!("😀{s}")]
+    }
+
+    fn unit24_all_hit(pat: &str, texts: &[&str]) {
+        for text in texts {
+            for v in unit24_variants(text) {
+                assert_eq!(
+                    unit24_gate(pat, &v).as_deref(),
+                    Some(pat),
+                    "expected `{pat}` to match `{v}`"
+                );
+            }
+        }
+    }
+
+    fn unit24_all_miss(pat: &str, texts: &[&str]) {
+        for text in texts {
+            for v in unit24_variants(text) {
+                assert!(
+                    unit24_gate(pat, &v).is_none(),
+                    "expected `{pat}` NOT to match `{v}`"
+                );
+            }
+        }
+    }
+
+    const UNIT24_GATES: &[&str] = &[
+        "〈to-iu-noun〉",
+        "〈to-iu-koto-da〉",
+        "〈to-iu-no-wa〉",
+        "〈you-ni-iu〉",
+    ];
+
+    #[test]
+    fn unit24_pattern_consts_are_gate_keys() {
+        assert_eq!(TO_IU_NOUN_PATTERNS, &["〈to-iu-noun〉"]);
+        assert_eq!(TO_IU_KOTO_DA_PATTERNS, &["〈to-iu-koto-da〉"]);
+        assert_eq!(TO_IU_NO_WA_PATTERNS, &["〈to-iu-no-wa〉"]);
+        assert_eq!(YOU_NI_IU_PATTERNS, &["〈you-ni-iu〉"]);
+    }
+
+    #[test]
+    fn unit24_to_iu_noun_reader() {
+        unit24_all_hit(
+            "〈to-iu-noun〉",
+            &[
+                "日本という国に行った。",
+                "寿司という食べ物が好きだ。",
+                "「ありがとう」という言葉を覚えた。",
+                "田中さんという人が来た。",
+                "合格したという知らせが来た。",
+                "富士山という山に登った。",
+                "すしっていう食べ物が好きだ。",
+                "東京っていう町に住んでいる。",
+            ],
+        );
+        unit24_all_miss(
+            "〈to-iu-noun〉",
+            &[
+                "彼は来月結婚するということだ。",
+                "明日は休みだということです。",
+                "行くってことだ。",
+                "寿司というのは日本の食べ物です。",
+                "高いというより安い。",
+                "行かないというわけではない。",
+                "というわけだ。",
+                "雨なのに、出かけた。というのに、彼は来なかった。",
+                "本に書いてあるというように、毎日続けた。",
+                "「明日行く」と言う。",
+                "明日行くと言う。",
+                "「という」という言葉。",
+                "という vs っていう",
+                "Use という before a noun.",
+                "という国。",
+                "日本 という国。",
+            ],
+        );
+    }
+
+    #[test]
+    fn unit24_to_iu_koto_da_reader() {
+        unit24_all_hit(
+            "〈to-iu-koto-da〉",
+            &[
+                "彼は来月結婚するということだ。",
+                "明日は休みだということです。",
+                "つまり、行かないということだ。",
+                "行くってことだ。",
+                "つまり、明日の会議は中止だってことだ。",
+                "彼はすでに退職したということです。",
+                "時間がないから出発できないということだね。",
+                "連絡がないのは、来ないということですか。",
+                "雨が降るということだった。",
+                "試験は来週だということである。",
+                "簡単だということではない。",
+                "合格したのなら、努力が実ったということですね。",
+                "ニュースによると、来月から運賃が上がるということです。",
+                "行くっていうことだ。",
+            ],
+        );
+        unit24_all_miss(
+            "〈to-iu-koto-da〉",
+            &[
+                "そういうことだ。",
+                "どういうことだ。",
+                "こういうことだ。",
+                "毎日練習することだ。",
+                "無理をしないことだ。",
+                "ということだ。",
+                "「ということだ」という表現。",
+                "ということだ vs そうだ",
+                "Use ということだ after a clause.",
+                "学生ですということだ。",
+                "日本という国。",
+                "待ってことだ。",
+                "言ってことだ。",
+            ],
+        );
+        // Unit 23 advice reader still owns ことだ and still excludes ということだ.
+        unit24_all_hit("〈koto-da〉", &["毎日練習することだ。"]);
+        unit24_all_miss("〈koto-da〉", &["彼は来月結婚するということだ。"]);
+    }
+
+    #[test]
+    fn unit24_to_iu_no_wa_reader() {
+        unit24_all_hit(
+            "〈to-iu-no-wa〉",
+            &[
+                "寿司というのは日本の食べ物です。",
+                "努力するというのは大切なことだ。",
+                "「一期一会」というのは一度きりの出会いという意味だ。",
+                "すしっていうのは日本の食べ物です。",
+                "漢字というのは意味を持つ文字だ。",
+            ],
+        );
+        unit24_all_miss(
+            "〈to-iu-no-wa〉",
+            &[
+                "というのは、昨日遅くまで働いたからだ。",
+                "疲れた。というのは、昨日遅くまで働いたからだ。",
+                "「というのは」という表現。",
+                "というのは vs とは",
+                "Use というのは to define a word.",
+                "というのは。",
+                "日本という国。",
+            ],
+        );
+    }
+
+    #[test]
+    fn unit24_you_ni_iu_reader() {
+        unit24_all_hit(
+            "〈you-ni-iu〉",
+            &[
+                "早く来るように言われた。",
+                "忘れ物をしないように頼む。",
+                "すぐ連絡するように伝える。",
+                "遅刻しないように注意された。",
+                "もっと勉強するように言った。",
+                "毎日復習するように言います。",
+                "静かに歩くようにいわれた。",
+                "遅れないようにたのんだ。",
+                "先生は宿題をするように伝えた。",
+                "忘れないように言ってください。",
+                "来るようにと言われた。",
+                "もっと勉強するように注意した。",
+            ],
+        );
+        unit24_all_miss(
+            "〈you-ni-iu〉",
+            &[
+                "日本語が話せるようになりました。",
+                "毎日野菜を食べるようにしています。",
+                "忘れないようにします。",
+                "見えるように前に座った。",
+                "先生の声がよく聞こえるように、前の席に座りました。",
+                "忘れないように、メモします。",
+                "子供のように言う。",
+                "子どものように言う。",
+                "そのように言った。",
+                "そのように言いました。",
+                "間違えないように注意して書いた。",
+                "「ように言う」という表現。",
+                "ように言う vs ようにする",
+                "Use ように言う for reported orders.",
+                "ように言われた。",
+                "来る ように言われた。",
+            ],
+        );
+        // Unit 17 purpose still owns purpose ように and still rejects reported orders.
+        unit24_all_hit(
+            "〈you-ni-purpose〉",
+            &[
+                "見えるように前に座った。",
+                "間違えないように注意して書いた。",
+            ],
+        );
+        unit24_all_miss(
+            "〈you-ni-purpose〉",
+            &[
+                "早く来るように言われた。",
+                "遅刻しないように注意された。",
+                "忘れ物をしないように頼む。",
+                "すぐ連絡するように伝える。",
+            ],
+        );
+    }
+
+    #[test]
+    fn unit24_reader_matchers_and_traps() {
+        let own = [
+            ("〈to-iu-noun〉", "日本という国に行った。"),
+            ("〈to-iu-koto-da〉", "彼は来月結婚するということだ。"),
+            ("〈to-iu-no-wa〉", "寿司というのは日本の食べ物です。"),
+            ("〈you-ni-iu〉", "早く来るように言われた。"),
+        ];
+        for (pat, text) in own {
+            for v in unit24_variants(text) {
+                for gate in UNIT24_GATES {
+                    let hit = unit24_gate(gate, &v).is_some();
+                    assert_eq!(hit, *gate == pat, "`{gate}` on `{v}`");
+                }
+            }
+        }
+
+        unit24_all_miss("〈to-iu-noun〉", &["寿司というのは日本の食べ物です。"]);
+        unit24_all_hit("〈to-iu-no-wa〉", &["寿司というのは日本の食べ物です。"]);
+        unit24_all_miss("〈to-iu-noun〉", &["つまり、行かないということだ。"]);
+        unit24_all_hit("〈to-iu-koto-da〉", &["つまり、行かないということだ。"]);
+
+        let noise = "「という」ということだ。というのは、ように言う。🌸😀".repeat(80);
+        for gate in UNIT24_GATES {
+            unit24_all_miss(gate, &[&noise]);
+        }
+        for (pat, text) in own {
+            assert_eq!(
+                unit24_gate(pat, &format!("{noise}{text}")).as_deref(),
+                Some(pat),
+                "noise + `{text}`"
+            );
+        }
+        for prefix in ["🌸🌸", "😀🌸", "★", "〜", "✨ ", "🌸「", "😀（"] {
+            for gate in UNIT24_GATES {
+                for text in ["という", "ということだ", "というのは", "ように言う"]
+                {
+                    let _ = unit24_gate(gate, &format!("{prefix}{text}"));
                 }
             }
         }

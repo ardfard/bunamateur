@@ -3044,10 +3044,10 @@
           "prerequisites": [
             "to-itte-ita"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 205
         },
         {
@@ -3070,10 +3070,10 @@
           "prerequisites": [
             "to-iu-noun"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 207
         },
         {
@@ -3083,10 +3083,10 @@
           "prerequisites": [
             "you-ni-purpose"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 208
         }
       ]
@@ -3263,7 +3263,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 211,
+    "seed_slug_count": 214,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3441,6 +3441,8 @@
       "to-ii",
       "to-itte-ita",
       "to-iu-koto-da",
+      "to-iu-no-wa",
+      "to-iu-noun",
       "to-omou",
       "to-shitara",
       "to-shite",
@@ -3468,6 +3470,7 @@
       "yori-hou-ga",
       "yotei",
       "you-da",
+      "you-ni-iu",
       "you-ni-naru",
       "you-ni-purpose",
       "you-ni-suru",

@@ -1,0 +1,285 @@
+{
+  "meaning": "〜ということだ · I hear that…; that means… / in other words…",
+  "gist": "**Plain clause + ということだ / ということです** has two jobs ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ということだ; DIJG ということだ). **Hearsay:** a formal, objective \"I hear that…\", often after 〜によると: ニュースによると、[来月|らいげつ]から[運賃|うんちん]が[上|あ]がるということです. This is stiffer than everyday **そうだ**. **Conclusion / paraphrase:** つまり…ということだ = \"in other words, that means…\": [入口|いりぐち]が[閉|し]まっている。つまり、[中|なか]に[入|はい]れないということだ. Nouns and な-adjectives in the quoted sentence need だ: [学生|がくせい]だということだ / [静|しず]かだということだ. Spoken: ってことだ. Written: ということである. Keep the clause plain: ×[行|い]きますということだ, ×[行|い]ってということだ.",
+  "formation": {
+    "columns": [
+      "Job",
+      "Host (書く・かく)",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb / い-adj",
+        "plain verb / い-adj",
+        "plain + ということだ / ということです",
+        "[行|い]くということだ / [高|たか]いということです",
+        "No だ after a verb or い-adjective. Not ×[行|い]きますということだ."
+      ],
+      [
+        "Noun / な-adj",
+        "N / な-adj",
+        "N / な-adj + だ + ということだ",
+        "[学生|がくせい]だということだ / [静|しず]かだということです",
+        "Keep だ. Not ×[学生|がくせい]ということだ, not ×[静|しず]かなということだ, not ×[学生|がくせい]のということだ."
+      ],
+      [
+        "Hearsay",
+        "source + plain clause",
+        "〜によると … ということだ",
+        "[新聞|しんぶん]によると、その[店|みせ]は[来月|らいげつ][閉|し]まるということだ",
+        "Formal / objective report. Past: ということだった."
+      ],
+      [
+        "Conclusion",
+        "facts, then paraphrase",
+        "つまり … ということだ",
+        "つまり、[明日|あした]の[会議|かいぎ]は[中止|ちゅうし]だということだ",
+        "In other words / that means. Often ということですね to check."
+      ],
+      [
+        "Spoken / written",
+        "plain clause",
+        "ってことだ / ということである",
+        "[行|い]かないってことだ / [行|い]くということである",
+        "ってことだ is casual speech; ということである is written."
+      ]
+    ],
+    "note": "ということだ follows a **sentence**, so the host stays plain. Verbs and い-adjectives attach bare ([来|く]るということだ, [安|やす]いということだ). Nouns and な-adjectives keep だ ([学生|がくせい]だということだ, [静|しず]かだということだ). ×[行|い]きますということだ, ×[行|い]ってということだ, ×[学生|がくせい]ということだ, ×[静|しず]かなということだ, and ×[学生|がくせい]のということだ are ungrammatical. A source marker (によると) points to hearsay; つまり points to a conclusion."
+  },
+  "explanation": "**〜ということだ** packages a whole sentence as \"the fact / report / meaning that…\" ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ということだ; DIJG ということだ).\n\n**Hearsay.** Plain clause + ということだ reports information from outside the speaker, often with 〜によると or 〜の[話|はなし]では: [新聞|しんぶん]によると、その[店|みせ]は[来月|らいげつ][閉|し]まるということです. Compared with hearsay **そうだ**, ということだ sounds more formal and objective — news, announcements, written reports. とのことです is even more formal and common in letters. Do not use this hearsay for something you saw yourself.\n\n**Conclusion / paraphrase.** After facts are on the table, ということだ restates what they mean, often with つまり: [社長|しゃちょう]は[急|きゅう]に[出張|しゅっちょう]したので、[今日|きょう]は[来|こ]られません。つまり、[会議|かいぎ]はできないということです. You can also check the other person's meaning: つまり、[来|こ]ないということですね.\n\n**Formation.** The quoted content is a plain sentence. ×[行|い]きますということだ and ×[行|い]ってということだ are ungrammatical. A noun or な-adjective predicate keeps だ: [彼|かれ]は[学生|がくせい]だということだ, この[部屋|へや]は[静|しず]かだということだ. ×[学生|がくせい]ということだ, ×[静|しず]かなということだ, and ×[学生|がくせい]のということだ drop or replace that だ.\n\n**わけだ vs ということだ.** **わけだ** draws \"so that means / no wonder\" from a reason just given: [毎日|まいにち][練習|れんしゅう]しているから、[上手|じょうず]なわけだ. Conclusion **ということだ** paraphrases with つまり and does not need どうりで. Hearsay ということだ is a report, not a personal \"no wonder.\"",
+  "senses": [
+    {
+      "label": "Formal hearsay",
+      "body": "I hear that… from a source. More objective than そうだ.",
+      "example_ruby": "ニュースによると、[来月|らいげつ]から[運賃|うんちん]が[上|あ]がるということです。",
+      "example_en": "According to the news, I hear fares will go up next month."
+    },
+    {
+      "label": "Conclusion with つまり",
+      "body": "In other words / that means… after the facts.",
+      "example_ruby": "[入口|いりぐち]が[閉|し]まっている。つまり、[中|なか]に[入|はい]れないということだ。",
+      "example_en": "The entrance is closed. In other words, that means we cannot go in."
+    },
+    {
+      "label": "Checking what someone meant",
+      "body": "つまり…ということですね restates the other person's point.",
+      "example_ruby": "つまり、[明日|あした]は[来|こ]ないということですね。",
+      "example_en": "In other words, that means you are not coming tomorrow, right?"
+    },
+    {
+      "label": "Noun / な-adjective predicate",
+      "body": "Keep だ before ということだ.",
+      "example_ruby": "[彼|かれ]はもう[学生|がくせい]ではないということだ。",
+      "example_en": "I hear that he is no longer a student. / That means he is no longer a student."
+    },
+    {
+      "label": "Casual ってことだ / written ということである",
+      "body": "Same two jobs, different register.",
+      "example_ruby": "つまり、[時間|じかん]がないから[出発|しゅっぱつ]できないってことだ。",
+      "example_en": "In other words, that means we cannot leave because there is no time."
+    }
+  ],
+  "register_context": "ということです is the polite spoken and written form. ということだ is plain. ということである is stiff written style. Casual speech often uses ってことだ / ってことです. Hearsay ということだ fits news summaries, class announcements, and messages; everyday chat more often uses そうだ or って. とのことです is a formal message-passing variant, especially in letters. Conclusion つまり…ということだ is common in both speech and writing.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[明日|あした][行|い]きますということだ。",
+      "right_ruby": "[明日|あした][行|い]くということだ。",
+      "why": "ということだ follows a plain clause. ×行きますということだ is ungrammatical; use 行くということだ."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]ということだ。",
+      "right_ruby": "[彼|かれ]は[学生|がくせい]だということだ。",
+      "why": "A noun predicate needs だ before ということだ: 学生だということだ."
+    },
+    {
+      "wrong_ruby": "この[部屋|へや]は[静|しず]かなということだ。",
+      "right_ruby": "この[部屋|へや]は[静|しず]かだということだ。",
+      "why": "A な-adjective sentence before ということだ takes だ, not な: 静かだということだ. ×静かなということだ is ungrammatical."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]のということだ。",
+      "right_ruby": "[彼|かれ]は[学生|がくせい]だということだ。",
+      "why": "Do not insert の before ということだ. The noun predicate is 学生だということだ."
+    },
+    {
+      "wrong_ruby": "[明日|あした][行|い]ってということだ。",
+      "right_ruby": "[明日|あした][行|い]くということだ。",
+      "why": "The host is a plain clause, not the て-form. ×行ってということだ is ungrammatical."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "ということだ (formal hearsay) vs そうだ (everyday hearsay)",
+      "summary": "Both can mean I hear that…. そうだ is the everyday spoken report. ということだ is more formal and objective, common with によると in news and announcements. そうだ has no つまり conclusion job.",
+      "ex_a_ruby": "[新聞|しんぶん]によると、その[店|みせ]は[来月|らいげつ][閉|し]まるということです。",
+      "ex_a_en": "According to the newspaper, I hear that shop will close next month. (formal report)",
+      "ex_b_ruby": "[新聞|しんぶん]によると、その[店|みせ]は[来月|らいげつ][閉|し]まるそうです。",
+      "ex_b_en": "According to the newspaper, I heard that shop will close next month. (everyday hearsay)"
+    },
+    {
+      "other_slug": null,
+      "label": "ということだ (つまり paraphrase) vs わけだ (so that means / no wonder)",
+      "summary": "Conclusion ということだ restates meaning, often after つまり. わけだ draws a logical \"so that means / no wonder\" from a reason just given, often with どうりで.",
+      "ex_a_ruby": "[連絡|れんらく]がない。つまり、[来|こ]ないということだ。",
+      "ex_a_en": "There has been no contact. In other words, that means they are not coming. (paraphrase)",
+      "ex_b_ruby": "[毎日|まいにち][練習|れんしゅう]しているから、[上手|じょうず]なわけだ。",
+      "ex_b_en": "You practice every day, so of course you are good. (logical conclusion)"
+    },
+    {
+      "other_slug": "to-iu-noun",
+      "label": "ということだ (sentence-final) vs という N (content noun)",
+      "summary": "Sentence-final ということだ reports or concludes. という + a noun such as 話 or 知らせ builds a noun phrase that still needs a main verb.",
+      "ex_a_ruby": "[明日|あした][行|い]くということです。",
+      "ex_a_en": "I hear that (someone) will go tomorrow. (sentence-final)",
+      "ex_b_ruby": "[明日|あした][行|い]くという[話|はなし]を[聞|き]きました。",
+      "ex_b_en": "I heard the story that (someone) will go tomorrow. (content noun)"
+    },
+    {
+      "other_slug": "to-iu-no-wa",
+      "label": "ということだ vs というのは … ということだ",
+      "summary": "というのは raises a word or idea and then defines it. Sentence-final ということだ reports hearsay or paraphrases a situation; it does not by itself open a definition.",
+      "ex_a_ruby": "つまり、[会議|かいぎ]はできないということだ。",
+      "ex_a_en": "In other words, that means the meeting cannot be held. (conclusion)",
+      "ex_b_ruby": "[過労死|かろうし]というのは[働|はたら]きすぎがもとで[死|し]ぬということだ。",
+      "ex_b_en": "Karoshi means dying from overwork. (definition)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "ニュースによると、[来月|らいげつ]から[運賃|うんちん]が[上|あ]がるということです。",
+      "english": "According to the news, I hear fares will go up next month.",
+      "note": "hearsay · によると"
+    },
+    {
+      "ruby": "[新聞|しんぶん]によると、その[店|みせ]は[来月|らいげつ][閉|し]まるということだ。",
+      "english": "According to the newspaper, I hear that shop will close next month.",
+      "note": "hearsay · written-plain"
+    },
+    {
+      "ruby": "[彼|かれ]は[既|すで]に[退職|たいしょく]したということです。",
+      "english": "I hear that he has already resigned.",
+      "note": "hearsay · past"
+    },
+    {
+      "ruby": "[入口|いりぐち]が[閉|し]まっている。つまり、[中|なか]に[入|はい]れないということだ。",
+      "english": "The entrance is closed. In other words, that means we cannot go in.",
+      "note": "conclusion · つまり"
+    },
+    {
+      "ruby": "[合格|ごうかく]したのなら、[努力|どりょく]が[実|みの]ったということですね。",
+      "english": "If you passed, that means your effort paid off, right?",
+      "note": "conclusion · checking"
+    },
+    {
+      "ruby": "[連絡|れんらく]がないのは、[来|こ]ないということですか。",
+      "english": "Does no reply mean they are not coming?",
+      "note": "conclusion · question"
+    },
+    {
+      "ruby": "[彼|かれ]は[学生|がくせい]だということです。",
+      "english": "I hear that he is a student.",
+      "note": "noun + だ"
+    },
+    {
+      "ruby": "この[町|まち]は[静|しず]かだということである。",
+      "english": "I hear that this town is quiet. / That means this town is quiet.",
+      "note": "written · な-adj + だ"
+    },
+    {
+      "ruby": "つまり、[時間|じかん]がないから[出発|しゅっぱつ]できないってことだ。",
+      "english": "In other words, that means we cannot leave because there is no time.",
+      "note": "casual · ってことだ"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[来月|らいげつ]の[運賃|うんちん]、どうなるの？",
+      "english": "What is happening with next month's fares?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ニュースによると、[来月|らいげつ]から[上|あ]がるということです。",
+      "english": "According to the news, I hear they will go up from next month."
+    },
+    {
+      "speaker": "A",
+      "ruby": "じゃあ、[定期券|ていきけん]は[今月|こんげつ]のうちに[買|か]ったほうがいい？",
+      "english": "Then should I buy a commuter pass sometime this month?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。つまり、[今月|こんげつ][買|か]えば、しばらく[今|いま]の[値段|ねだん]のままということだね。",
+      "english": "Yeah. In other words, if you buy it this month, that means the current price holds for a while."
+    },
+    {
+      "speaker": "A",
+      "ruby": "わかった。[今日|きょう][駅|えき]で[買|か]っておく。",
+      "english": "Got it. I'll buy one at the station today."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "ニュースによると、[来月|らいげつ]から[運賃|うんちん]が[上|あ]がる（　）。 (formal hearsay: I hear that… · polite)",
+      "options": [
+        "ということです",
+        "わけです",
+        "という意味です"
+      ],
+      "answer_idx": 0,
+      "why": "Formal hearsay after によると takes ということです. わけです is a logical \"so that means,\" and という意味です defines a word."
+    },
+    {
+      "prompt": "[入口|いりぐち]が[閉|し]まっている。つまり、[中|なか]に[入|はい]れない（　）。 (in other words, that means… · conclusion)",
+      "options": [
+        "そうです",
+        "ということだ",
+        "という話だ"
+      ],
+      "answer_idx": 1,
+      "why": "つまり marks a paraphrase/conclusion: 入れないということだ. そうです would be hearsay, and という話だ names a story rather than closing the conclusion."
+    },
+    {
+      "prompt": "[彼|かれ]は（　）。 (I hear that he is a student · noun predicate)",
+      "options": [
+        "学生ということだ",
+        "学生のということだ",
+        "学生だということだ"
+      ],
+      "answer_idx": 2,
+      "why": "A noun predicate keeps だ: 学生だということだ. ×学生ということだ and ×学生のということだ are ungrammatical."
+    },
+    {
+      "prompt": "この[部屋|へや]は（　）。 (I hear that this room is quiet · な-adjective)",
+      "options": [
+        "静かだということだ",
+        "静かなということだ",
+        "静かということだ"
+      ],
+      "answer_idx": 0,
+      "why": "な-adjective sentence + ということだ keeps だ: 静かだということだ. ×静かなということだ and ×静かということだ are ungrammatical."
+    },
+    {
+      "prompt": "[明日|あした]（　）。 (I hear that someone will go tomorrow · plain verb)",
+      "options": [
+        "行きますということだ",
+        "行くということだ",
+        "行ってということだ"
+      ],
+      "answer_idx": 1,
+      "why": "The host is plain 行くということだ. ×行きますということだ and ×行ってということだ are ungrammatical."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "to-iu-noun"
+    ],
+    "next": [
+      "to-iu-no-wa"
+    ]
+  },
+  "lesson_version": 1
+}
