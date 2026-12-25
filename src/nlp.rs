@@ -16802,8 +16802,9 @@ fn unit23_koto_da_descriptive_host(before: &str) -> bool {
 //
 // Decisions:
 // - 〈to-iu-noun〉: host + という / っていう + noun. Rejects ということだ,
-//   というのは, というより, というわけ, というのに, というように, bare reporting
-//   with no following noun, and te-form って + いう.
+//   ということは / という事は, というのは, というより, というわけ, というのに,
+//   というように, a following verb / i-adj, bare reporting with no following
+//   noun, and te-form って + いう.
 // - 〈to-iu-koto-da〉: plain clause + ということだ / です / だった / でした / である /
 //   ではない / ってことだ / です. Bare そういうことだ / どういうことだ / こういうことだ
 //   miss (no と). Advice ことだ stays 〈koto-da〉.
@@ -16875,6 +16876,8 @@ fn unit24_to_iu_noun_after_blocked(after: &str) -> bool {
         || t.starts_with("ふう")
         || t.starts_with("風に")
         || t.starts_with('も')
+        || t.starts_with("ことは")
+        || t.starts_with("事は")
     {
         return true;
     }
@@ -16924,7 +16927,9 @@ fn unit24_following_noun_ok(tokens: &[AnalyzedToken], plain_text: &str, after_by
             pos,
             "verb" | "i-adj" | "particle" | "auxiliary" | "conjunction" | "punctuation"
         ) {
-            return trimmed.chars().next().is_some_and(is_kanji);
+            // Trust the tokenizer: a tagged verb / i-adj is never a following noun,
+            // even when the surface starts with kanji (聞いた / 見た / 高い).
+            return false;
         }
     }
     let Some(first) = trimmed.chars().next() else {
@@ -17123,9 +17128,7 @@ const UNIT24_YOU_NI_REPORT_TAILS: &[&str] = &[
     "いって",
     "いった",
     "いう",
-    "いえ",
     "いおう",
-    "いい",
     "頼まれました",
     "頼まれた",
     "頼まれる",
@@ -43975,6 +43978,7 @@ mod tests {
                 "寿司という食べ物が好きだ。",
                 "「ありがとう」という言葉を覚えた。",
                 "田中さんという人が来た。",
+                "田中という人",
                 "合格したという知らせが来た。",
                 "富士山という山に登った。",
                 "すしっていう食べ物が好きだ。",
@@ -44000,7 +44004,20 @@ mod tests {
                 "Use という before a noun.",
                 "という国。",
                 "日本 という国。",
+                "田中という聞いた。",
+                "彼は行くという見た。",
+                "返事がないということは、来ないということだ。",
+                "返事がないという事は、来ないということだ。",
             ],
+        );
+        // ということは is hearsay / koto-da territory, not という N.
+        unit24_all_hit(
+            "〈to-iu-koto-da〉",
+            &["返事がないということは、来ないということだ。"],
+        );
+        unit24_all_miss(
+            "〈koto-da〉",
+            &["返事がないということは、来ないということだ。"],
         );
     }
 
@@ -44112,6 +44129,8 @@ mod tests {
                 "Use ように言う for reported orders.",
                 "ように言われた。",
                 "来る ように言われた。",
+                "見えるようにいい席を取った。",
+                "間に合うようにいえを出た。",
             ],
         );
         // Unit 17 purpose still owns purpose ように and still rejects reported orders.
@@ -44120,6 +44139,7 @@ mod tests {
             &[
                 "見えるように前に座った。",
                 "間違えないように注意して書いた。",
+                "見えるようにいい席を取った。",
             ],
         );
         unit24_all_miss(

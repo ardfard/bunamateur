@@ -275,7 +275,9 @@
   ],
   "related": {
     "prerequisites": [
-      "to-iu-noun"
+      "to-iu-noun",
+      "sou-da-hearsay",
+      "wake-da"
     ],
     "next": [
       "to-iu-no-wa"

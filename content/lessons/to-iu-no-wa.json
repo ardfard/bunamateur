@@ -244,7 +244,7 @@
         "かというのは"
       ],
       "answer_idx": 2,
-      "why": "A bare な-adjective uses the stem: 静かというのは. ×静かなというのは and ×静かだというのは are the wrong hosts for defining the word itself."
+      "why": "A bare な-adjective uses the stem: 静かというのは. ×静かなというのは and 静かだというのは are the wrong hosts for defining the word itself."
     },
     {
       "prompt": "[毎日|まいにち][図書館|としょかん]へ（　）、[大変|たいへん]なことです。 (explaining the idea of going every day · plain clause)",

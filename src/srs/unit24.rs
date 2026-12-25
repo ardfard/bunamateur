@@ -31,7 +31,11 @@
 //! 7. **you-ni-iu.** Dictionary / ない + ように + 言う / 頼む / 注意する / 伝える
 //!    (plain, polite, past, passive). Register / tense / voice mismatches are
 //!    AlmostRight. Direct と言う on an indirect blank is AlmostRight[`contrast`].
+//!    Formal / written よう + speech (dropped に) is AlmostRight naming ように.
 //! 8. Bare and emoji answers grade identically. Multibyte-safe throughout.
+//! 9. **After-context.** `jp_after` gates ということ tails before か / ね, keeps
+//!    content-clause だ on という N cards, and treats a following 話 / 知らせ as
+//!    the noun of a short という blank.
 
 use std::sync::OnceLock;
 
@@ -348,9 +352,29 @@ fn trailing_predicate(s: &str) -> &str {
     s
 }
 
+/// Trailing quoted name in `「さくら」` / `「いただきます」`. Quotes themselves
+/// are stripped later by `normalize_jp`, but the shown host should be the name.
+fn trailing_quoted_name(s: &str) -> Option<&str> {
+    let (open, close) = if s.ends_with('」') {
+        ('「', '」')
+    } else if s.ends_with('』') {
+        ('『', '』')
+    } else {
+        return None;
+    };
+    let inner_end = s.len() - close.len_utf8();
+    let before_close = &s[..inner_end];
+    let open_at = before_close.rfind(open)?;
+    let inner = &before_close[open_at + open.len_utf8()..];
+    if inner.is_empty() { None } else { Some(inner) }
+}
+
 fn shown_host(raw_before: &str) -> String {
     let plain = crate::nlp::strip_ruby_text(raw_before);
     let trimmed = plain.trim_end_matches(|c: char| c.is_whitespace() || "、。，,".contains(c));
+    if let Some(quoted) = trailing_quoted_name(trimmed) {
+        return quoted.to_string();
+    }
     let from_plain = trailing_predicate(trimmed).to_string();
     let folded = fold_host(trimmed);
     if folded.is_empty() || folded.as_str() == trimmed {
@@ -476,6 +500,8 @@ struct Tail {
     neg: bool,
     casual: bool,
     written: bool,
+    /// Bare `ということ` / `ってこと` with no copula (used before か).
+    bare: bool,
 }
 
 const fn tl(polite: bool, past: bool, neg: bool, casual: bool, written: bool) -> Tail {
@@ -485,6 +511,7 @@ const fn tl(polite: bool, past: bool, neg: bool, casual: bool, written: bool) ->
         neg,
         casual,
         written,
+        bare: false,
     }
 }
 
@@ -537,6 +564,23 @@ fn koto_endings() -> &'static [Ending] {
         v.push(Ending {
             text: "ということになる".into(),
             tail: tl(false, false, false, false, false),
+        });
+        // Bare copula-less forms: ということか / ってことか. Longer だ/です endings
+        // still win via `split_koto`'s longest-suffix match.
+        v.push(Ending {
+            text: "ということ".into(),
+            tail: Tail {
+                bare: true,
+                ..Tail::default()
+            },
+        });
+        v.push(Ending {
+            text: "ってこと".into(),
+            tail: Tail {
+                casual: true,
+                bare: true,
+                ..Tail::default()
+            },
         });
         v
     })
@@ -1215,6 +1259,21 @@ fn split_you_ni(s: &str) -> Option<(&str, &str)> {
     Some((&s[..i], &s[i + "ように".len()..]))
 }
 
+/// Formal / written `Vよう言う` with に dropped. `ように` is preferred by the
+/// caller; `のように` stays on the simile path.
+fn split_you_dropped_ni(s: &str) -> Option<(&str, SpeechForm)> {
+    if s.contains("ように") {
+        return None;
+    }
+    let (i, _) = s
+        .char_indices()
+        .rev()
+        .find(|(i, _)| s[*i..].starts_with("よう") && !s[*i..].starts_with("ように"))?;
+    let rest = &s[i + "よう".len()..];
+    let speech = match_speech(rest)?;
+    Some((&s[..i], speech))
+}
+
 fn split_direct_quote(s: &str) -> Option<(&str, SpeechForm)> {
     let (i, _) = s
         .char_indices()
@@ -1283,6 +1342,8 @@ struct Parsed<'a> {
     noun: &'a str,
     speech: Option<SpeechForm>,
     missing_wa: bool,
+    /// `よう` + speech with に dropped.
+    dropped_ni: bool,
 }
 
 fn parse(s: &str) -> Option<Parsed<'_>> {
@@ -1296,6 +1357,7 @@ fn parse(s: &str) -> Option<Parsed<'_>> {
             noun: "",
             speech: None,
             missing_wa: false,
+            dropped_ni: false,
         });
     }
     if let Some((host, tail)) = split_nowa(core) {
@@ -1306,6 +1368,7 @@ fn parse(s: &str) -> Option<Parsed<'_>> {
             noun: "",
             speech: None,
             missing_wa: false,
+            dropped_ni: false,
         });
     }
     if let Some(host) = split_nowa_missing_wa(core) {
@@ -1316,6 +1379,7 @@ fn parse(s: &str) -> Option<Parsed<'_>> {
             noun: "",
             speech: None,
             missing_wa: true,
+            dropped_ni: false,
         });
     }
 
@@ -1328,6 +1392,7 @@ fn parse(s: &str) -> Option<Parsed<'_>> {
                 noun: "",
                 speech: None,
                 missing_wa: false,
+                dropped_ni: false,
             });
         }
         if let Some(speech) = match_speech(rest) {
@@ -1343,6 +1408,7 @@ fn parse(s: &str) -> Option<Parsed<'_>> {
                 noun: "",
                 speech: Some(speech),
                 missing_wa: false,
+                dropped_ni: false,
             });
         }
         // ようにする / ようになる and other leftovers on you-ni-iu cards.
@@ -1353,6 +1419,41 @@ fn parse(s: &str) -> Option<Parsed<'_>> {
             noun: rest,
             speech: None,
             missing_wa: false,
+            dropped_ni: false,
+        });
+    }
+
+    if let Some((host, speech)) = split_you_dropped_ni(core) {
+        return Some(Parsed {
+            host,
+            fam: Fam::YouNiIu,
+            tail: Tail {
+                polite: speech.polite,
+                past: speech.past,
+                neg: speech.neg,
+                ..Tail::default()
+            },
+            noun: "",
+            speech: Some(speech),
+            missing_wa: false,
+            dropped_ni: true,
+        });
+    }
+
+    // `という` must beat DirectQuote: dictionary `いう` is a speech form, so
+    // `さくらという` would otherwise parse as `さくら` + `と` + `いう`.
+    if let Some((host, casual, noun)) = split_iu_noun(core) {
+        return Some(Parsed {
+            host,
+            fam: Fam::ToIuNoun,
+            tail: Tail {
+                casual,
+                ..Tail::default()
+            },
+            noun,
+            speech: None,
+            missing_wa: false,
+            dropped_ni: false,
         });
     }
 
@@ -1369,20 +1470,7 @@ fn parse(s: &str) -> Option<Parsed<'_>> {
             noun: "",
             speech: Some(speech),
             missing_wa: false,
-        });
-    }
-
-    if let Some((host, casual, noun)) = split_iu_noun(core) {
-        return Some(Parsed {
-            host,
-            fam: Fam::ToIuNoun,
-            tail: Tail {
-                casual,
-                ..Tail::default()
-            },
-            noun,
-            speech: None,
-            missing_wa: false,
+            dropped_ni: false,
         });
     }
 
@@ -1394,6 +1482,7 @@ fn parse(s: &str) -> Option<Parsed<'_>> {
             noun: "",
             speech: None,
             missing_wa: false,
+            dropped_ni: false,
         });
     }
     if let Some((host, tail)) = strip_wake(core) {
@@ -1404,6 +1493,7 @@ fn parse(s: &str) -> Option<Parsed<'_>> {
             noun: "",
             speech: None,
             missing_wa: false,
+            dropped_ni: false,
         });
     }
     if let Some(host) = core.strip_suffix("とは") {
@@ -1414,6 +1504,7 @@ fn parse(s: &str) -> Option<Parsed<'_>> {
             noun: "",
             speech: None,
             missing_wa: false,
+            dropped_ni: false,
         });
     }
     if let Some(host) = core.strip_suffix('は') {
@@ -1424,6 +1515,7 @@ fn parse(s: &str) -> Option<Parsed<'_>> {
             noun: "",
             speech: None,
             missing_wa: false,
+            dropped_ni: false,
         });
     }
     None
@@ -1619,6 +1711,19 @@ fn nowa_host_ok(h: &str) -> bool {
     !matches!(pred_kind(h), Kind::Masu) && !h.ends_with('て') && !h.ends_with('で')
 }
 
+/// `いただきます` ends in ます but is the shown word, not a polite verb host.
+fn nowa_host_ok_for(card: &Card<'_>, host: &str) -> bool {
+    if host_matches_shown(&card.shown_host, &card.shown_reading, host)
+        || host_equiv(&card.shown_host, host)
+    {
+        if host.ends_with('な') && !host.ends_with("ない") {
+            return false;
+        }
+        return !host.ends_with('て') && !host.ends_with('で');
+    }
+    nowa_host_ok(host)
+}
+
 fn iu_noun_naming(host: &str, noun: &str) -> bool {
     if is_content_noun(noun) {
         return false;
@@ -1628,6 +1733,44 @@ fn iu_noun_naming(host: &str, noun: &str) -> bool {
         .or_else(|| host.strip_suffix("です"))
         .unwrap_or(host);
     matches!(pred_kind(stem), Kind::Nominal | Kind::Other) || pred_kind(host) == Kind::Nominal
+}
+
+fn after_plain(jp_after: &str) -> String {
+    let after = plain_jp_context(jp_after);
+    after
+        .trim_start_matches(['、', '。', '，', ',', '・', '…', '.'])
+        .to_string()
+}
+
+fn after_starts_with_ka(jp_after: &str) -> bool {
+    after_plain(jp_after).starts_with('か')
+}
+
+fn after_starts_with_ne(jp_after: &str) -> bool {
+    after_plain(jp_after).starts_with('ね')
+}
+
+/// Noun that という modifies: typed leftover, otherwise the start of `jp_after`.
+fn iu_following_noun<'a>(p_noun: &'a str, after: &'a str) -> &'a str {
+    if p_noun.is_empty() { after } else { p_noun }
+}
+
+fn listed_all_nonpolite(card: &Card<'_>) -> bool {
+    !card.listed_tails.is_empty() && card.listed_tails.iter().all(|t| !t.polite)
+}
+
+/// Tails that cannot sit in front of after-context か / ね.
+fn koto_tail_blocked_by_after(s: &str, jp_after: &str) -> bool {
+    if after_starts_with_ka(jp_after) {
+        if s.ends_with("ですね") || s.ends_with("である") {
+            return true;
+        }
+        // Plain だ / だった (です is allowed: ということです).
+        if s.ends_with('だ') || s.ends_with("だった") {
+            return true;
+        }
+    }
+    after_starts_with_ne(jp_after) && s.ends_with("である")
 }
 
 fn iu_noun_host_bad(host: &str, noun: &str) -> bool {
@@ -1704,11 +1847,12 @@ fn tail_listed(card: &Card<'_>, tail: Tail) -> bool {
             && t.neg == tail.neg
             && t.casual == tail.casual
             && t.written == tail.written
+            && t.bare == tail.bare
     })
 }
 
 fn da_dearu_equiv(card: &Card<'_>, tail: Tail) -> bool {
-    if tail.casual || tail.neg {
+    if tail.casual || tail.neg || tail.bare {
         return false;
     }
     card.listed_tails.iter().any(|t| {
@@ -1799,7 +1943,9 @@ fn classify(
 
     let Some(parsed) = parse(s) else {
         // Watched fragments that failed a clean split are still formation.
-        if grammar_slug == "you-ni-iu" && (s.contains("ように") || s.contains("のように")) {
+        if grammar_slug == "you-ni-iu"
+            && (s.contains("ように") || s.contains("のように") || s.contains("よう"))
+        {
             return Verdict::Incorrect;
         }
         if grammar_slug == "to-iu-noun" && (s.contains("という") || s.contains("っていう")) {
@@ -1810,7 +1956,11 @@ fn classify(
             return Verdict::Incorrect;
         }
         if grammar_slug == "to-iu-no-wa"
-            && (s.contains("というの") || s.contains("っていうの") || s.contains("っての"))
+            && (s.contains("というの")
+                || s.contains("っていうの")
+                || s.contains("っての")
+                || s.contains("というのは")
+                || s.contains("っていうのは"))
         {
             return Verdict::Incorrect;
         }
@@ -1821,27 +1971,32 @@ fn classify(
         return Verdict::Incorrect;
     }
     let host = effective_host(&card, parsed.host);
+    let after = after_plain(jp_after);
 
     match grammar_slug {
-        "to-iu-noun" => classify_iu_noun(&card, &parsed, host, &wanted),
-        "to-iu-koto-da" => classify_koto(&card, &parsed, host, &wanted),
-        "to-iu-no-wa" => classify_nowa(&card, &parsed, host, &wanted),
+        "to-iu-noun" => classify_iu_noun(&card, &parsed, host, &wanted, &after),
+        "to-iu-koto-da" => classify_koto(&card, &parsed, host, &wanted, s, jp_after),
+        "to-iu-no-wa" => classify_nowa(&card, &parsed, host, &wanted, s),
         "you-ni-iu" => classify_youni(&card, &parsed, host, &wanted),
         _ => Verdict::Pass,
     }
 }
 
-fn classify_iu_noun(card: &Card<'_>, p: &Parsed<'_>, host: &str, wanted: &str) -> Verdict {
+fn classify_iu_noun(
+    card: &Card<'_>,
+    p: &Parsed<'_>,
+    host: &str,
+    wanted: &str,
+    after: &str,
+) -> Verdict {
     if p.fam != Fam::ToIuNoun {
         return Verdict::Incorrect;
     }
-    if iu_noun_host_bad(host, p.noun) || iu_noun_host_bad(p.host, p.noun) {
+    let noun = iu_following_noun(p.noun, after);
+    if iu_noun_host_bad(host, noun) || iu_noun_host_bad(p.host, noun) {
         return Verdict::Incorrect;
     }
-    if !card.card_noun.is_empty() && p.noun.is_empty() {
-        return Verdict::Incorrect;
-    }
-    if !card.card_noun.is_empty() && !nouns_match(&card.card_noun, p.noun) {
+    if !nouns_match(&card.card_noun, p.noun) {
         return Verdict::Incorrect;
     }
     if p.tail.casual && !card.casual_listed {
@@ -1853,7 +2008,17 @@ fn classify_iu_noun(card: &Card<'_>, p: &Parsed<'_>, host: &str, wanted: &str) -
     Verdict::Pass
 }
 
-fn classify_koto(card: &Card<'_>, p: &Parsed<'_>, host: &str, wanted: &str) -> Verdict {
+fn classify_koto(
+    card: &Card<'_>,
+    p: &Parsed<'_>,
+    host: &str,
+    wanted: &str,
+    typed: &str,
+    jp_after: &str,
+) -> Verdict {
+    if koto_tail_blocked_by_after(typed, jp_after) {
+        return Verdict::Incorrect;
+    }
     match p.fam {
         Fam::ToIuKoto => {
             if matches!(pred_kind(host), Kind::Masu) || host.ends_with('の') || host.ends_with('て')
@@ -1872,6 +2037,21 @@ fn classify_koto(card: &Card<'_>, p: &Parsed<'_>, host: &str, wanted: &str) -> V
                     "register",
                 );
             }
+            if p.tail.polite && listed_all_nonpolite(card) {
+                return Verdict::Near(
+                    format!("Almost! Same ということだ pattern; this card wants → {wanted}"),
+                    "register",
+                );
+            }
+            if p.tail.bare {
+                if after_starts_with_ka(jp_after) || tail_listed(card, p.tail) {
+                    return Verdict::Pass;
+                }
+                return Verdict::Near(
+                    format!("Almost! Same ということだ pattern; this card wants → {wanted}"),
+                    "synonym",
+                );
+            }
             if da_dearu_equiv(card, p.tail) && !p.tail.casual {
                 return Verdict::Pass;
             }
@@ -1888,6 +2068,9 @@ fn classify_koto(card: &Card<'_>, p: &Parsed<'_>, host: &str, wanted: &str) -> V
             Verdict::Pass
         }
         Fam::Hearsay => {
+            if after_starts_with_ka(jp_after) {
+                return Verdict::Incorrect;
+            }
             if hearsay_host_ok(host) {
                 return Verdict::Near(
                     format!("Almost! そうだ / らしい report hearsay; this card wants → {wanted}"),
@@ -1897,6 +2080,9 @@ fn classify_koto(card: &Card<'_>, p: &Parsed<'_>, host: &str, wanted: &str) -> V
             Verdict::Incorrect
         }
         Fam::Wake => {
+            if after_starts_with_ka(jp_after) {
+                return Verdict::Incorrect;
+            }
             if wake_host_ok(host) {
                 return Verdict::Near(
                     format!("Almost! わけだ draws a conclusion; this card wants → {wanted}"),
@@ -1916,23 +2102,36 @@ fn classify_koto(card: &Card<'_>, p: &Parsed<'_>, host: &str, wanted: &str) -> V
     }
 }
 
-fn classify_nowa(card: &Card<'_>, p: &Parsed<'_>, host: &str, wanted: &str) -> Verdict {
+fn classify_nowa(
+    card: &Card<'_>,
+    p: &Parsed<'_>,
+    host: &str,
+    wanted: &str,
+    typed: &str,
+) -> Verdict {
+    // Short `というのは` blanks: leftover definition after the ending is formation.
+    if card.short
+        && card.card_noun.is_empty()
+        && (typed.contains("というのは")
+            || typed.contains("っていうのは")
+            || typed.contains("ってのは"))
+        && split_nowa(strip_utt_particle(typed)).is_none()
+        && split_nowa_missing_wa(strip_utt_particle(typed)).is_none()
+    {
+        return Verdict::Incorrect;
+    }
     match p.fam {
         Fam::ToIuNoWa => {
             if p.missing_wa {
                 return Verdict::Incorrect;
             }
-            if host.ends_with('の')
-                || matches!(pred_kind(host), Kind::Masu)
-                || host.ends_with('て')
-                || host.ends_with('で')
-            {
+            if host.ends_with('の') || host.ends_with('て') || host.ends_with('で') {
                 return Verdict::Incorrect;
             }
             if host.ends_with('な') && !host.ends_with("ない") {
                 return Verdict::Incorrect;
             }
-            if !nowa_host_ok(host) {
+            if !nowa_host_ok_for(card, host) {
                 return Verdict::Incorrect;
             }
             if p.tail.casual && !card.casual_listed {
@@ -1946,7 +2145,7 @@ fn classify_nowa(card: &Card<'_>, p: &Parsed<'_>, host: &str, wanted: &str) -> V
             Verdict::Pass
         }
         Fam::BareWa => {
-            if nowa_host_ok(host) {
+            if nowa_host_ok_for(card, host) {
                 return Verdict::Near(
                     format!(
                         "Almost! A topic は / とは is not the definition; this card wants → {wanted}"
@@ -1975,6 +2174,15 @@ fn classify_youni(card: &Card<'_>, p: &Parsed<'_>, host: &str, wanted: &str) -> 
             let Some(sp) = p.speech else {
                 return Verdict::Incorrect;
             };
+            if p.dropped_ni {
+                if p.host.ends_with('の') || host.ends_with('の') {
+                    return Verdict::Incorrect;
+                }
+                return Verdict::Near(
+                    format!("Almost! Formal よう言う drops に; this card wants → {wanted}"),
+                    "register",
+                );
+            }
             if speech_listed(card, sp) {
                 return Verdict::Pass;
             }
@@ -2030,6 +2238,7 @@ pub(super) fn try_unit24_exact_correct(
     targets: &[String],
     grammar_slug: &str,
     jp_before: &str,
+    jp_after: &str,
 ) -> Option<String> {
     if !is_unit24_slug(grammar_slug) {
         return None;
@@ -2047,16 +2256,18 @@ pub(super) fn try_unit24_exact_correct(
         return None;
     }
     let host = effective_host(&card, parsed.host);
+    let after = after_plain(jp_after);
 
     match grammar_slug {
         "to-iu-noun" => {
             if parsed.fam != Fam::ToIuNoun || (parsed.tail.casual && !card.casual_listed) {
                 return None;
             }
-            if iu_noun_host_bad(host, parsed.noun) {
+            let noun = iu_following_noun(parsed.noun, &after);
+            if iu_noun_host_bad(host, noun) {
                 return None;
             }
-            if !card.card_noun.is_empty() && !nouns_match(&card.card_noun, parsed.noun) {
+            if !nouns_match(&card.card_noun, parsed.noun) {
                 return None;
             }
             targets.first().cloned()
@@ -2065,10 +2276,22 @@ pub(super) fn try_unit24_exact_correct(
             if parsed.fam != Fam::ToIuKoto {
                 return None;
             }
+            if koto_tail_blocked_by_after(s, jp_after) {
+                return None;
+            }
             if parsed.tail.casual && !card.casual_listed {
                 return None;
             }
+            if parsed.tail.polite && listed_all_nonpolite(&card) {
+                return None;
+            }
             if !koto_host_ok(host) {
+                return None;
+            }
+            if parsed.tail.bare {
+                if after_starts_with_ka(jp_after) || tail_listed(&card, parsed.tail) {
+                    return targets.first().cloned();
+                }
                 return None;
             }
             if tail_listed(&card, parsed.tail) || da_dearu_equiv(&card, parsed.tail) {
@@ -2083,13 +2306,13 @@ pub(super) fn try_unit24_exact_correct(
             if parsed.tail.casual && !card.casual_listed {
                 return None;
             }
-            if !nowa_host_ok(host) {
+            if !nowa_host_ok_for(&card, host) {
                 return None;
             }
             targets.first().cloned()
         }
         "you-ni-iu" => {
-            if parsed.fam != Fam::YouNiIu {
+            if parsed.fam != Fam::YouNiIu || parsed.dropped_ni {
                 return None;
             }
             let sp = parsed.speech?;
@@ -2246,7 +2469,8 @@ mod tests {
                     "ということだ",
                     &["ということです".into()],
                     slug,
-                    "上がる"
+                    "上がる",
+                    "。"
                 )
                 .is_none()
             );
@@ -2677,6 +2901,33 @@ mod tests {
     }
 
     #[test]
+    fn unit24_all_seed_answers_correct() {
+        for slug in UNIT24_SLUGS {
+            let g = crate::seed_data_extra::all_seed_grammar()
+                .into_iter()
+                .find(|g| g.slug == *slug)
+                .unwrap_or_else(|| panic!("{slug} seeds"));
+            for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                for form in std::iter::once(&s.answer).chain(s.alt_answers.iter()) {
+                    each_prefix(form, |input| {
+                        assert_correct(
+                            grade(
+                                input,
+                                s.answer,
+                                s.alt_answers,
+                                slug,
+                                s.jp_after,
+                                s.jp_before,
+                            ),
+                            &format!("{input} on {} / {}", s.jp_before, slug),
+                        );
+                    });
+                }
+            }
+        }
+    }
+
+    #[test]
     fn unit24_existing_to_iu_koto_da_seed_answers_correct() {
         let g = crate::seed_data_extra::all_seed_grammar()
             .into_iter()
@@ -2795,6 +3046,275 @@ mod tests {
     }
 
     #[test]
+    fn unit24_short_iu_blank_rejects_extra_noun() {
+        for form in [
+            "ということだです",
+            "という夢",
+            "というのは人です",
+            "というのは",
+        ] {
+            each_prefix(form, |input| {
+                assert_incorrect_not_typo(
+                    grade(
+                        input,
+                        "という",
+                        &["っていう"],
+                        "to-iu-noun",
+                        "[店|みせ]があります。",
+                        "[駅|えき]の[前|まえ]に「さくら」",
+                    ),
+                    input,
+                );
+            });
+        }
+    }
+
+    #[test]
+    fn unit24_short_nowa_blank_bare_and_trailing() {
+        each_prefix("というのは", |input| {
+            assert_correct(
+                grade(
+                    input,
+                    "というのは",
+                    &["っていうのは"],
+                    "to-iu-no-wa",
+                    "、[豆|まめ]をまく[行事|ぎょうじ]です。",
+                    "[節分|せつぶん]",
+                ),
+                input,
+            );
+        });
+        each_prefix("というのは豆をまく行事です", |input| {
+            assert_incorrect_not_typo(
+                grade(
+                    input,
+                    "というのは",
+                    &["っていうのは"],
+                    "to-iu-no-wa",
+                    "、[豆|まめ]をまく[行事|ぎょうじ]です。",
+                    "[節分|せつぶん]",
+                ),
+                input,
+            );
+        });
+    }
+
+    #[test]
+    fn unit24_retyped_shown_hosts_and_quoted_nowa() {
+        for (form, after, before) in [
+            (
+                "「さくら」という",
+                "[店|みせ]があります。",
+                "[駅|えき]の[前|まえ]に「さくら」",
+            ),
+            (
+                "さくらという",
+                "[店|みせ]があります。",
+                "[駅|えき]の[前|まえ]に「さくら」",
+            ),
+            (
+                "田中という",
+                "[人|ひと]が、さっきこちらに[来|き]ました。",
+                "[田中|たなか]",
+            ),
+            (
+                "始まるという",
+                "[知|し]らせが[届|とど]きました。",
+                "[来月|らいげつ][試験|しけん]が[始|はじ]まる",
+            ),
+            (
+                "医者だという",
+                "[話|はなし]を、きのう[初|はじ]めて[聞|き]きました。",
+                "[彼女|かのじょ]は[医者|いしゃ]だ",
+            ),
+        ] {
+            each_prefix(form, |input| {
+                assert_correct(
+                    grade(input, "という", &["っていう"], "to-iu-noun", after, before),
+                    input,
+                );
+            });
+        }
+        each_prefix("医者という", |input| {
+            assert_incorrect_not_typo(
+                grade(
+                    input,
+                    "という",
+                    &["っていう"],
+                    "to-iu-noun",
+                    "[話|はなし]を、きのう[初|はじ]めて[聞|き]きました。",
+                    "[彼女|かのじょ]は[医者|いしゃ]だ",
+                ),
+                input,
+            );
+        });
+        each_prefix("というのは", |input| {
+            assert_correct(
+                grade(
+                    input,
+                    "というのは",
+                    &["っていうのは"],
+                    "to-iu-no-wa",
+                    "、[食事|しょくじ]の[前|まえ]のあいさつです。",
+                    "「いただきます」",
+                ),
+                input,
+            );
+        });
+        for form in ["「いただきます」というのは", "いただきますというのは"]
+        {
+            each_prefix(form, |input| {
+                assert_correct(
+                    grade(
+                        input,
+                        "というのは",
+                        &["っていうのは"],
+                        "to-iu-no-wa",
+                        "、[食事|しょくじ]の[前|まえ]のあいさつです。",
+                        "「いただきます」",
+                    ),
+                    input,
+                );
+            });
+        }
+        for form in ["とは", "「いただきます」とは"] {
+            each_prefix(form, |input| {
+                assert_almost_naming(
+                    grade(
+                        input,
+                        "というのは",
+                        &["っていうのは"],
+                        "to-iu-no-wa",
+                        "、[食事|しょくじ]の[前|まえ]のあいさつです。",
+                        "「いただきます」",
+                    ),
+                    "synonym",
+                    "というのは",
+                    input,
+                );
+            });
+        }
+        assert_eq!(shown_host("[駅|えき]の[前|まえ]に「さくら」"), "さくら");
+        assert_eq!(shown_host("「いただきます」"), "いただきます");
+        assert_eq!(shown_host("[彼女|かのじょ]は[医者|いしゃ]だ"), "医者だ");
+    }
+
+    #[test]
+    fn unit24_koto_after_ka_ne_and_casual_register() {
+        for form in ["ということですね", "ということである", "ということだ"] {
+            each_prefix(form, |input| {
+                assert_incorrect_not_typo(
+                    grade(
+                        input,
+                        "ということです",
+                        &["ということ", "ってこと"],
+                        "to-iu-koto-da",
+                        "か。",
+                        "[連絡|れんらく]がないのは、[来|こ]ない",
+                    ),
+                    input,
+                );
+            });
+        }
+        each_prefix("ということです", |input| {
+            assert_correct(
+                grade(
+                    input,
+                    "ということです",
+                    &["ということ", "ってこと"],
+                    "to-iu-koto-da",
+                    "か。",
+                    "[連絡|れんらく]がないのは、[来|こ]ない",
+                ),
+                input,
+            );
+        });
+        for form in ["ということ", "ってこと"] {
+            each_prefix(form, |input| {
+                let o = grade(
+                    input,
+                    "ということです",
+                    &["ということ", "ってこと"],
+                    "to-iu-koto-da",
+                    "か。",
+                    "[連絡|れんらく]がないのは、[来|こ]ない",
+                );
+                assert_correct(o, input);
+            });
+        }
+        for form in ["そうだ", "わけだ"] {
+            each_prefix(form, |input| {
+                assert_incorrect_not_typo(
+                    grade(
+                        input,
+                        "ということです",
+                        &["ということだ"],
+                        "to-iu-koto-da",
+                        "か。",
+                        "[連絡|れんらく]がないのは、[来|こ]ない",
+                    ),
+                    input,
+                );
+            });
+        }
+        each_prefix("ということである", |input| {
+            assert_incorrect_not_typo(
+                grade(
+                    input,
+                    "ということだ",
+                    &["ってことだ"],
+                    "to-iu-koto-da",
+                    "ね。",
+                    "[時間|じかん]がないから[出発|しゅっぱつ]できない",
+                ),
+                input,
+            );
+        });
+        for form in ["ということです", "ということですね"] {
+            each_prefix(form, |input| {
+                assert_almost_naming(
+                    grade(
+                        input,
+                        "ということだ",
+                        &["ってことだ"],
+                        "to-iu-koto-da",
+                        "ね。",
+                        "[時間|じかん]がないから[出発|しゅっぱつ]できない",
+                    ),
+                    "register",
+                    "ということだ",
+                    input,
+                );
+            });
+        }
+    }
+
+    #[test]
+    fn unit24_formal_you_dropped_ni_is_almost_right() {
+        for form in ["よう言った", "よう言う", "練習するよう言った"] {
+            each_prefix(form, |input| {
+                let primary = if form.contains("言う") && !form.contains("言った") {
+                    "ように言う"
+                } else {
+                    "ように言った"
+                };
+                assert_almost_naming(
+                    grade(input, primary, &[], "you-ni-iu", "。", "練習する"),
+                    "register",
+                    "ように",
+                    input,
+                );
+            });
+        }
+        each_prefix("のように言う", |input| {
+            assert_incorrect_not_typo(
+                grade(input, "ように言う", &[], "you-ni-iu", "。", "練習する"),
+                input,
+            );
+        });
+    }
+
+    #[test]
     fn unit24_longest_ending_beats_bare_iu() {
         let p = parse("ということだ").unwrap();
         assert_eq!(p.fam, Fam::ToIuKoto);
@@ -2806,5 +3326,12 @@ mod tests {
         let p = parse("ってことだ").unwrap();
         assert_eq!(p.fam, Fam::ToIuKoto);
         assert!(p.tail.casual);
+        let p = parse("ということ").unwrap();
+        assert_eq!(p.fam, Fam::ToIuKoto);
+        assert!(p.tail.bare);
+        let p = parse("さくらという").unwrap();
+        assert_eq!(p.fam, Fam::ToIuNoun);
+        assert_eq!(p.host, "さくら");
+        assert!(p.noun.is_empty());
     }
 }
