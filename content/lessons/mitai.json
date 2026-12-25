@@ -108,6 +108,15 @@
       "ex_a_en": "It seems it'll rain (casual).",
       "ex_b_ruby": "[雨|あめ]が[降|ふ]るようだ。",
       "ex_b_en": "It seems it'll rain (careful / evidence)."
+    },
+    {
+      "other_slug": "ppoi",
+      "label": "みたい vs っぽい",
+      "summary": "みたいだ is casual \"seems like.\" っぽい builds a lasting -ish quality as an い-adjective.",
+      "ex_a_ruby": "[水|みず]みたいなスープだ。",
+      "ex_a_en": "It's soup that seems like water.",
+      "ex_b_ruby": "[水|みず]っぽいスープだ。",
+      "ex_b_en": "It's watery soup."
     }
   ],
   "examples": [
@@ -242,7 +251,8 @@
       "casual-speech"
     ],
     "next": [
-      "contrast-evidential"
+      "contrast-evidential",
+      "ppoi"
     ]
   },
   "lesson_version": 2

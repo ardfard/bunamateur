@@ -244,9 +244,9 @@ UNITS: list[dict] = [
   ], "contrasts": [], "dojo": "", "reading": "A blog post explaining a custom" },
   { "n": 25, "level": "N3", "title": "Degree, extent and emphasis", "goal": "How much, how often, and even.", "points": [
     ["bakari", "〜ばかり (nothing but)", "Only / nothing but; たばかり moved to its own point", "dake", "keep"],
-    ["gachi", "〜がち", "Tend to (usually bad)", "masu-form", "new"],
-    ["ppoi", "〜っぽい", "-ish; seems like", "casual-speech", "new"],
-    ["dake-de-naku", "〜だけでなく", "Not only … but also", "dake", "new"],
+    ["gachi", "〜がち", "Tend to (usually bad)", "masu-form", "keep"],
+    ["ppoi", "〜っぽい", "-ish; seems like", "casual-speech", "keep"],
+    ["dake-de-naku", "〜だけでなく", "Not only … but also", "dake", "keep"],
     ["sae", "〜さえ", "Even", "mo-also", "new"],
     ["ue-ni", "〜うえに", "On top of that", "noun-modifier", "new"],
     ["ppanashi", "〜っぱなし", "Left on; left undone", "mama", "new"],

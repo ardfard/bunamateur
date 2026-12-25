@@ -6412,6 +6412,320 @@
           "correct": "まいにちへやをかたづけるようにいった"
         }
       ]
+    },
+    {
+      "label": "Unit 25 part 1: ばかり / がち / っぽい / だけでなく formation",
+      "note": "Grammatical near-misses (だけ↔ばかり, やすい↔がち, らしい↔っぽい, bare だけ↔だけでなく, register/tense swaps) are AlmostRight in the grader, not listed here. がちの is valid and is not listed. Correct sides are blank-sized to match seed answers/alts.",
+      "pairs": [
+        {
+          "wrong": "のばかり",
+          "correct": "ばかり"
+        },
+        {
+          "wrong": "のばっかり",
+          "correct": "ばっかり"
+        },
+        {
+          "wrong": "だばかり",
+          "correct": "ばかり"
+        },
+        {
+          "wrong": "遊ぶばかりいる",
+          "correct": "ばかりいる"
+        },
+        {
+          "wrong": "あそぶばかりいる",
+          "correct": "ばかりいる"
+        },
+        {
+          "wrong": "遊びますばかりいる",
+          "correct": "ばかりいる"
+        },
+        {
+          "wrong": "あそびますばかりいる",
+          "correct": "ばかりいる"
+        },
+        {
+          "wrong": "遊ばないばかりいる",
+          "correct": "ばかりいる"
+        },
+        {
+          "wrong": "あそばないばかりいる",
+          "correct": "ばかりいる"
+        },
+        {
+          "wrong": "読むばかりいる",
+          "correct": "ばかりいる"
+        },
+        {
+          "wrong": "よむばかりいる",
+          "correct": "ばかりいる"
+        },
+        {
+          "wrong": "読みますばかりいる",
+          "correct": "ばかりいる"
+        },
+        {
+          "wrong": "よみますばかりいる",
+          "correct": "ばかりいる"
+        },
+        {
+          "wrong": "高いばかりいる",
+          "correct": "ばかり"
+        },
+        {
+          "wrong": "たかいばかりいる",
+          "correct": "ばかり"
+        },
+        {
+          "wrong": "言うばかりいます",
+          "correct": "ばかりいます"
+        },
+        {
+          "wrong": "いうばかりいます",
+          "correct": "ばかりいます"
+        },
+        {
+          "wrong": "言わないばかりいます",
+          "correct": "ばかりいます"
+        },
+        {
+          "wrong": "いわないばかりいます",
+          "correct": "ばかりいます"
+        },
+        {
+          "wrong": "忘れるがち",
+          "correct": "がち"
+        },
+        {
+          "wrong": "わすれるがち",
+          "correct": "がち"
+        },
+        {
+          "wrong": "忘れてがち",
+          "correct": "がち"
+        },
+        {
+          "wrong": "わすれてがち",
+          "correct": "がち"
+        },
+        {
+          "wrong": "忘れたがち",
+          "correct": "がち"
+        },
+        {
+          "wrong": "わすれたがち",
+          "correct": "がち"
+        },
+        {
+          "wrong": "休むがち",
+          "correct": "がち"
+        },
+        {
+          "wrong": "やすむがち",
+          "correct": "がち"
+        },
+        {
+          "wrong": "遅れるがち",
+          "correct": "がちだ"
+        },
+        {
+          "wrong": "おくれるがち",
+          "correct": "がちだ"
+        },
+        {
+          "wrong": "遅れたがち",
+          "correct": "がちだ"
+        },
+        {
+          "wrong": "おくれたがち",
+          "correct": "がちだ"
+        },
+        {
+          "wrong": "病気のがち",
+          "correct": "がち"
+        },
+        {
+          "wrong": "びょうきのがち",
+          "correct": "がち"
+        },
+        {
+          "wrong": "がちい",
+          "correct": "がち"
+        },
+        {
+          "wrong": "遅れがちい",
+          "correct": "がち"
+        },
+        {
+          "wrong": "おくれがちい",
+          "correct": "がち"
+        },
+        {
+          "wrong": "子供のっぽい",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "こどものっぽい",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "怒るっぽい",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "おこるっぽい",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "忘れるっぽい",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "わすれるっぽい",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "忘れてっぽい",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "わすれてっぽい",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "安いっぽい",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "やすいっぽい",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "白いっぽい",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "しろいっぽい",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "っぽいだ",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "子供っぽいだ",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "こどもっぽいだ",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "っぽいな",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "子供っぽいな",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "こどもっぽいな",
+          "correct": "っぽい"
+        },
+        {
+          "wrong": "っぽいでした",
+          "correct": "っぽかった"
+        },
+        {
+          "wrong": "っぽいだった",
+          "correct": "っぽかった"
+        },
+        {
+          "wrong": "白っぽいだです",
+          "correct": "っぽいです"
+        },
+        {
+          "wrong": "しろっぽいだです",
+          "correct": "っぽいです"
+        },
+        {
+          "wrong": "のだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "だだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "英語のだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "えいごのだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "英語だだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "えいごだだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "ますだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "話しますだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "はなしますだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "てだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "話してだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "はなしてだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "静かだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "しずかだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "静かだだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "しずかだだけでなく",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "だけでなくの",
+          "correct": "だけでなく"
+        },
+        {
+          "wrong": "しますだけでなく",
+          "correct": "だけでなくて"
+        },
+        {
+          "wrong": "してだけでなく",
+          "correct": "だけでなくて"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,254 @@
+{
+  "meaning": "〜がち · tend to / prone to (usually undesirable)",
+  "gist": "Attach がち to a verb ます-stem or a noun to say something tends to happen, especially when it is undesirable: [忘|わす]れがち, [遅|おく]れがち, [病気|びょうき]がち. It conjugates like a な-adjective: がちだ / がちです / がちな N / がちの N / がちに.",
+  "formation": {
+    "columns": [
+      "Slot",
+      "Pattern",
+      "Example",
+      "Note"
+    ],
+    "rows": [
+      [
+        "Vます-stem + がち",
+        "ます-stem + がち",
+        "[忘|わす]れがち / [休|やす]みがち / [遅|おく]れがち",
+        "Never dictionary or て-form"
+      ],
+      [
+        "Noun + がち",
+        "N + がち",
+        "[病気|びょうき]がち / [留守|るす]がち / [遠慮|えんりょ]がち",
+        "No の before がち (×病気のがち)"
+      ],
+      [
+        "Predicative",
+        "〜がちだ / 〜がちです",
+        "[彼|かれ]は[遅刻|ちこく]がちです",
+        "な-adjective copula"
+      ],
+      [
+        "Before a noun",
+        "〜がちな N / 〜がちの N",
+        "[曇|くも]りがちな[天気|てんき] / [病気|びょうき]がちの[母|はは]",
+        "Both がちな and がちの are used"
+      ],
+      [
+        "Adverbial",
+        "〜がちに",
+        "[遠慮|えんりょ]がちに[話|はな]す",
+        "Modifies a following verb"
+      ]
+    ],
+    "note": "Build from the ます-stem or a bare noun. Never ×[忘|わす]れるがち, ×[忘|わす]れてがち, ×[忘|わす]れたがち, ×[病気|びょうき]のがち, or ×がちい. がちな N and がちの N are both acceptable."
+  },
+  "explanation": "**〜がち** (DBJG; 日本語文型辞典) marks a **tendency**, especially toward something undesirable or habitual in a negative way: [病気|びょうき]がち (\"prone to getting sick\"), [忘|わす]れがち (\"tends to forget\"), [遅|おく]れがち (\"tends to be late\"), [曇|くも]りがち (\"tends to be cloudy\"), [留守|るす]がち (\"often away from home\").\n\nAttach it to a **verb ます-stem** ([忘|わす]れます → [忘|わす]れがち) or directly to a **noun** ([病気|びょうき]がち). Then conjugate it like a **な-adjective**: [遅刻|ちこく]がちだ / がちです, [曇|くも]りがちな[天気|てんき], [病気|びょうき]がちの[母|はは], [遠慮|えんりょ]がちに[言|い]う. Modern Japanese uses both **がちな** and **がちの** before nouns — neither is a formation error.\n\nDo not attach がち to the dictionary form (×[忘|わす]れるがち), the て-form (×[忘|わす]れてがち), or the た-form (×[忘|わす]れたがち), and do not insert の before がち on a noun host (×[病気|びょうき]のがち). Also avoid treating it as an い-adjective (×がちい). Compared with **〜やすい** (\"easy to / tends to\"), がち more clearly colors the tendency as unwanted or habitual weakness.",
+  "senses": [
+    {
+      "label": "Vます-stem + がち — tends to V",
+      "body": "Marks an undesirable or habitual tendency of an action.",
+      "example_ruby": "[約束|やくそく]を[忘|わす]れがちです。",
+      "example_en": "I tend to forget appointments."
+    },
+    {
+      "label": "Noun + がち — prone to N",
+      "body": "Says a state or situation often occurs.",
+      "example_ruby": "[冬|ふゆ]は[風邪|かぜ]をひいて[病気|びょうき]がちだ。",
+      "example_en": "In winter I catch colds and tend to be sick."
+    },
+    {
+      "label": "がちな / がちの + Noun",
+      "body": "Both linkers are used before nouns in modern Japanese.",
+      "example_ruby": "[曇|くも]りがちな[天気|てんき]が[続|つづ]いている。",
+      "example_en": "The mostly cloudy weather is continuing."
+    },
+    {
+      "label": "がちに — adverbial",
+      "body": "Describes how someone acts, often shyly or reservedly.",
+      "example_ruby": "[遠慮|えんりょ]がちに[意見|いけん]を[言|い]った。",
+      "example_en": "They offered their opinion hesitantly."
+    }
+  ],
+  "register_context": "がちだ is plain; がちです is polite. Past frames use がちだった / がちでした. The pattern is common in everyday speech, advice, and mild complaints about habits. Keep がちの and がちな as normal noun modifiers — both appear in real Japanese.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[約束|やくそく]を[忘|わす]れるがちです。",
+      "right_ruby": "[約束|やくそく]を[忘|わす]れがちです。",
+      "why": "Attach がち to the ます-stem (忘れ), never the dictionary form."
+    },
+    {
+      "wrong_ruby": "[約束|やくそく]を[忘|わす]れてがちです。",
+      "right_ruby": "[約束|やくそく]を[忘|わす]れがちです。",
+      "why": "Do not use the て-form before がち."
+    },
+    {
+      "wrong_ruby": "[母|はは]は[病気|びょうき]のがちです。",
+      "right_ruby": "[母|はは]は[病気|びょうき]がちです。",
+      "why": "Noun + がち takes no の before がち."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[遅刻|ちこく]がちいです。",
+      "right_ruby": "[彼|かれ]は[遅刻|ちこく]がちです。",
+      "why": "がち is a な-adjective pattern, not an い-adjective (×がちい)."
+    },
+    {
+      "wrong_ruby": "[約束|やくそく]を[忘|わす]れたがちです。",
+      "right_ruby": "[約束|やくそく]を[忘|わす]れがちです。",
+      "why": "Do not use the た-form before がち."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "yasui-nikui",
+      "label": "がち vs やすい",
+      "summary": "やすい can mean \"easy to\" or a natural tendency. がち more clearly marks an undesirable or habitual weakness.",
+      "ex_a_ruby": "[名前|なまえ]を[忘|わす]れがちです。",
+      "ex_a_en": "I tend to forget names (undesirable habit).",
+      "ex_b_ruby": "[名前|なまえ]を[忘|わす]れやすいです。",
+      "ex_b_en": "Names are easy / prone to forget (tendency / ease)."
+    },
+    {
+      "other_slug": "ppoi",
+      "label": "がち vs っぽい",
+      "summary": "がち is \"tend to / prone to.\" っぽい is \"-ish / seems like\" as an い-adjective.",
+      "ex_a_ruby": "[彼|かれ]は[病気|びょうき]がちだ。",
+      "ex_a_en": "He tends to get sick.",
+      "ex_b_ruby": "[彼|かれ]は[子供|こども]っぽい。",
+      "ex_b_en": "He is childish / kid-like."
+    },
+    {
+      "other_slug": null,
+      "label": "ます-stem host",
+      "summary": "がち needs the same ます-stem you use for ます itself: 忘れます → 忘れがち.",
+      "ex_a_ruby": "[忘|わす]れます",
+      "ex_a_en": "forget (polite).",
+      "ex_b_ruby": "[忘|わす]れがち",
+      "ex_b_en": "tend to forget."
+    },
+    {
+      "other_slug": null,
+      "label": "がちな N vs がちの N",
+      "summary": "Both noun linkers are used; neither is a hard formation error.",
+      "ex_a_ruby": "[病気|びょうき]がちな[子供|こども]",
+      "ex_a_en": "a child who tends to get sick",
+      "ex_b_ruby": "[病気|びょうき]がちの[子供|こども]",
+      "ex_b_en": "a child who tends to get sick (also fine)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[最近|さいきん]、[朝|あさ][寝坊|ねぼう]しがちです。",
+      "english": "Lately I tend to oversleep in the morning.",
+      "note": "Vます-stem"
+    },
+    {
+      "ruby": "[母|はは]は[昔|むかし]から[病気|びょうき]がちです。",
+      "english": "My mother has always tended to get sick.",
+      "note": "Noun + がち"
+    },
+    {
+      "ruby": "[彼|かれ]は[会議|かいぎ]に[遅|おく]れがちだ。",
+      "english": "He tends to be late for meetings.",
+      "note": "plain がちだ"
+    },
+    {
+      "ruby": "[曇|くも]りがちな[天気|てんき]が[続|つづ]いている。",
+      "english": "Mostly cloudy weather is continuing.",
+      "note": "がちな N"
+    },
+    {
+      "ruby": "[留守|るす]がちの[家|いえ]には[宅配|たくはい]が[届|とど]きにくい。",
+      "english": "Deliveries are hard to complete at a house where people are often out.",
+      "note": "がちの N"
+    },
+    {
+      "ruby": "[遠慮|えんりょ]がちに[笑|わら]った。",
+      "english": "They smiled reservedly.",
+      "note": "がちに"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[最近|さいきん][彼|かれ]、[会議|かいぎ]に[遅|おく]れがちだね。",
+      "english": "Lately he tends to be late for meetings, doesn't he?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。[朝|あさ][寝坊|ねぼう]しがちみたい。",
+      "english": "Yeah. He seems to tend to oversleep."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[病気|びょうき]がちの[人|ひと]は、もっと[休|やす]んだほうがいいよ。",
+      "english": "People who tend to get sick should rest more."
+    },
+    {
+      "speaker": "B",
+      "ruby": "そうだね。[忘|わす]れがちにならないように、カレンダーに[書|か]こう。",
+      "english": "Right. Let's write it on the calendar so we don't tend to forget."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[約束|やくそく]を（　）です。 (tend to forget · ます-stem + がち)",
+      "options": [
+        "忘れるがち",
+        "忘れがち",
+        "忘れてがち"
+      ],
+      "answer_idx": 1,
+      "why": "忘れがち uses the ます-stem. ×忘れるがち and ×忘れてがち are ungrammatical."
+    },
+    {
+      "prompt": "[母|はは]は（　）です。 (tends to get sick · Noun + がち)",
+      "options": [
+        "病気がち",
+        "病気のがち",
+        "病気がちい"
+      ],
+      "answer_idx": 0,
+      "why": "病気がち. ×病気のがち and ×病気がちい are wrong."
+    },
+    {
+      "prompt": "[彼|かれ]は[会議|かいぎ]に（　）。 (tends to be late · plain)",
+      "options": [
+        "遅れるがちだ",
+        "遅れたがちだ",
+        "遅れがちだ"
+      ],
+      "answer_idx": 2,
+      "why": "遅れがちだ. Dictionary and た-form hosts are ungrammatical."
+    },
+    {
+      "prompt": "（　）[天気|てんき]が[続|つづ]いている。 (mostly cloudy weather · がちな N is fine)",
+      "options": [
+        "曇りがちの",
+        "曇りがちな",
+        "曇るがちな"
+      ],
+      "answer_idx": 1,
+      "why": "曇りがちな天気 is the taught な-linker form here. ×曇るがちな uses the dictionary form. (がちの is also real Japanese, but this check asks for がちな.)"
+    },
+    {
+      "prompt": "[遠慮|えんりょ]（　）[話|はな]した。 (spoke reservedly · adverbial)",
+      "options": [
+        "がちで",
+        "がちく",
+        "がちに"
+      ],
+      "answer_idx": 2,
+      "why": "Adverbial がち is がちに. It is not がちく (い-adjective) and がちで is not the standard adverbial taught here."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "masu-form"
+    ],
+    "next": [
+      "ppoi",
+      "dake-de-naku"
+    ]
+  },
+  "lesson_version": 1
+}

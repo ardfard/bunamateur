@@ -113,6 +113,24 @@
       "ex_a_en": "I am only looking. I will not buy.",
       "ex_b_ruby": "[見|み]ます。",
       "ex_b_en": "I will look / I am looking. (no \"only\" limit)"
+    },
+    {
+      "other_slug": "bakari",
+      "label": "だけ vs ばかり (nothing but)",
+      "summary": "だけ is a neutral \"only.\" ばかり often sounds more exclusive or complaining.",
+      "ex_a_ruby": "[水|みず]だけ[飲|の]みます。",
+      "ex_a_en": "I drink only water (neutral).",
+      "ex_b_ruby": "[甘|あま]いものばかり[食|た]べる。",
+      "ex_b_en": "I eat nothing but sweets (exclusive / critical)."
+    },
+    {
+      "other_slug": "dake-de-naku",
+      "label": "だけ vs だけでなく",
+      "summary": "だけ means \"only.\" だけでなく means \"not only … but also.\"",
+      "ex_a_ruby": "[英語|えいご]だけ[話|はな]せます。",
+      "ex_a_en": "I can speak only English.",
+      "ex_b_ruby": "[英語|えいご]だけでなく、[日本語|にほんご]も[話|はな]せます。",
+      "ex_b_en": "I can speak not only English but also Japanese."
     }
   ],
   "examples": [
@@ -258,7 +276,9 @@
     "next": [
       "kai-mo",
       "shika-negative",
-      "contrast-shika-dake"
+      "contrast-shika-dake",
+      "bakari",
+      "dake-de-naku"
     ]
   },
   "lesson_version": 2

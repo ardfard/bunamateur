@@ -106,13 +106,13 @@
       "ex_b_en": "I just got home right this moment."
     },
     {
-      "other_slug": null,
-      "label": "Later (Unit 25): 〜たばかり (just did) vs 〜ばかり (only / nothing but)",
-      "summary": "Vた + ばかり means \"just did.\" Later in Unit 25 you will meet N/Vて + ばかり meaning \"nothing but / always doing.\"",
+      "other_slug": "bakari",
+      "label": "〜たばかり (just did) vs 〜ばかり (nothing but)",
+      "summary": "Vた + ばかり means \"just did.\" N/Vて + ばかり means \"nothing but / always doing.\"",
       "ex_a_ruby": "[日本|にほん]に[来|き]たばかりです。",
       "ex_a_en": "I just came to Japan (recently).",
       "ex_b_ruby": "[弟|おとうと]はゲームばかりしています。",
-      "ex_b_en": "My little brother does nothing but play games (Unit 25 · later)."
+      "ex_b_en": "My little brother does nothing but play games."
     },
     {
       "other_slug": null,
@@ -240,7 +240,8 @@
       "plain-past"
     ],
     "next": [
-      "contrast-just-did"
+      "contrast-just-did",
+      "bakari"
     ]
   },
   "lesson_version": 1
