@@ -552,6 +552,20 @@ fn trailing_predicate(s: &str) -> &str {
         };
     }
 
+    // Trailing な-adjective including な: …親切な / …しずかな.
+    if last == 'な' {
+        let na_i = chars.len() - 1;
+        if na_i > 0 && is_cjk_char(chars[na_i - 1].1) {
+            let start = kanji_run_start(&chars, na_i);
+            return &s[chars[start].0..];
+        }
+        let mut i = na_i;
+        while i > 0 && is_kana_char(chars[i - 1].1) && !is_particle_boundary(chars[i - 1].1) {
+            i -= 1;
+        }
+        return if i < chars.len() { &s[chars[i].0..] } else { s };
+    }
+
     // Dictionary / ます / い-adj: consume trailing kana, then kanji stem.
     if "うくぐすつぬぶむる".contains(last) || s.ends_with("ます") || last == 'い' {
         let mut i = chars.len();
@@ -573,13 +587,20 @@ fn trailing_predicate(s: &str) -> &str {
 fn shown_host(raw_before: &str) -> String {
     let plain = crate::nlp::strip_ruby_text(raw_before);
     let trimmed = plain.trim_end_matches(|c: char| c.is_whitespace() || "、。，,".contains(c));
+    let from_plain = trailing_predicate(trimmed).to_string();
     let folded = fold_host(trimmed);
-    let src = if folded.is_empty() {
-        trimmed.to_string()
-    } else {
-        folded
-    };
-    trailing_predicate(&src).to_string()
+    if folded.is_empty() || folded.as_str() == trimmed {
+        return from_plain;
+    }
+    let from_folded = trailing_predicate(&folded).to_string();
+    // normalize_jp can partially kana-fy a noun (間違い → 間ちがい), collapsing the
+    // shown host to a useless trailing い. Prefer the plain peel when that happens.
+    if from_plain.chars().count() > from_folded.chars().count()
+        && (from_plain.ends_with(&from_folded) || from_folded.chars().count() <= 1)
+    {
+        return from_plain;
+    }
+    from_folded
 }
 
 /// Trailing `[base|reading]okurigana` from `jp_before` → reading+okurigana
@@ -1431,11 +1452,53 @@ fn p2_same_host(card_host: &str, user_host: &str, shown: &str, short: bool) -> b
         return true;
     }
     if short && card_host.is_empty() {
-        return user_host.is_empty()
-            || user_host == shown
-            || fold_host(user_host) == fold_host(shown);
+        return user_host.is_empty() || p2_matches_shown_host(user_host, shown);
     }
     fold_host(user_host) == fold_host(card_host)
+}
+
+/// Short-blank host compatibility: exact shown, な-adj peel, or verb suffix of shown.
+fn p2_matches_shown_host(user_host: &str, shown: &str) -> bool {
+    if user_host.is_empty() {
+        return true;
+    }
+    if user_host == shown || fold_host(user_host) == fold_host(shown) {
+        return true;
+    }
+    // な-adj retype: shown `彼は本当に親切な` / `親切な` ↔ user `親切な`.
+    if user_host.ends_with('な') && shown.ends_with(user_host) {
+        return true;
+    }
+    // Verb suffix of shown: `今帰る` ↔ `帰る` (not unrelated `食べる` / `破る`).
+    if shown.ends_with(user_host)
+        && matches!(pred_kind(user_host), Kind::Dict | Kind::Neg | Kind::Past)
+    {
+        return true;
+    }
+    false
+}
+
+/// Noun + の linker typed with はずだ on a ni-chigainai short blank.
+fn p2_is_noun_no_hazu_linker(user_host: &str, shown: &str) -> bool {
+    if user_host == "の" {
+        // Ending-only のはずだ: shown must look like a noun (not a verb / real い-adj).
+        return !shown.is_empty()
+            && !matches!(
+                pred_kind(shown),
+                Kind::Dict | Kind::Past | Kind::Neg | Kind::Masu
+            )
+            && !(shown.ends_with('い') && crate::nlp::is_i_adjective_dict_form(shown));
+    }
+    let Some(stem) = user_host.strip_suffix('の') else {
+        return false;
+    };
+    if stem.is_empty() {
+        return false;
+    }
+    stem == shown
+        || fold_host(stem) == fold_host(shown)
+        || shown.ends_with(stem)
+        || stem.ends_with(shown)
 }
 
 fn p2_tail_cat(
@@ -1519,13 +1582,20 @@ fn classify_part2(
     }
     // Short blanks: a retyped host must match the shown host (never an unrelated verb/adj).
     // Full blanks: host must match the card's own host.
-    if !user_host.is_empty() && !p2_same_host(card_host, user_host, &shown, short) {
+    // Noun+の + はずだ on ni-chigainai is allowed through for AlmostRight(synonym).
+    let noun_no_hazu = ending.fam == P2Fam::Hazu
+        && card_fam == P2Fam::NiChigai
+        && p2_is_noun_no_hazu_linker(user_host, &shown);
+    if !user_host.is_empty() && !p2_same_host(card_host, user_host, &shown, short) && !noun_no_hazu
+    {
         return Verdict::Incorrect;
     }
     // Cross-pattern host checks use the shown host when the learner typed ending-only.
-    let effective_host = if user_host.is_empty() {
+    // For ending-only のはずだ, treat the linker as attaching to the shown noun.
+    let effective_host = if user_host.is_empty() || (noun_no_hazu && user_host == "の") {
         shown.as_str()
     } else {
+        // Including 間違いのはずだ (user_host ends with の → hazu-ok).
         user_host
     };
 
@@ -1553,9 +1623,7 @@ fn classify_part2(
                 e.text == ending.text
                     && (h == user_host
                         || (h.is_empty()
-                            && (user_host.is_empty()
-                                || user_host == shown
-                                || fold_host(user_host) == fold_host(&shown))))
+                            && (user_host.is_empty() || p2_matches_shown_host(user_host, &shown))))
             })
         }) {
             return Verdict::Pass;
@@ -1582,13 +1650,15 @@ fn classify_part2(
                 "synonym",
             )
         }
-        // ni-chigainai card
-        (P2Fam::NiChigai, P2Fam::Hazu) if p2_hazu_host_ok(effective_host) => Verdict::Near(
-            format!(
-                "Almost! はずだ is logical expectation from facts/schedules; this card wants strong personal conviction → {wanted}"
-            ),
-            "synonym",
-        ),
+        // ni-chigainai card (including noun+の linker: のはずだ / 間違いのはずだ)
+        (P2Fam::NiChigai, P2Fam::Hazu) if p2_hazu_host_ok(effective_host) || noun_no_hazu => {
+            Verdict::Near(
+                format!(
+                    "Almost! はずだ is logical expectation from facts/schedules; this card wants strong personal conviction → {wanted}"
+                ),
+                "synonym",
+            )
+        }
         (P2Fam::NiChigai, P2Fam::NiKimatte) if p2_ni_chigai_host_ok(effective_host) => {
             Verdict::Near(
                 format!(
@@ -1759,12 +1829,12 @@ pub(super) fn try_unit23_exact_correct(
                     if h == user_host {
                         return true;
                     }
-                    // Short blank: retyping the shown host + listed ending (泳いだものだ).
+                    // Short blank: retyping the shown host + listed ending
+                    // (泳いだものだ / 親切なものだ / 帰るわけにはいかない on 今帰る).
                     short
                         && h.is_empty()
                         && !user_host.is_empty()
-                        && (user_host == shown
-                            || fold_host(user_host) == fold_host(&shown)
+                        && (p2_matches_shown_host(user_host, &shown)
                             || (!shown_reading.is_empty() && user_host == shown_reading))
                 })
             })
@@ -3504,7 +3574,6 @@ mod tests {
     }
 
     #[test]
-
     fn unit23_part2_short_blank_host_and_cross_pattern_fixes() {
         // Unrelated hosts on short blanks → hard Incorrect (not AlmostRight).
         for form in [
@@ -3618,5 +3687,120 @@ mod tests {
                 input,
             );
         });
+    }
+
+    #[test]
+    fn unit23_part2_na_adj_noun_no_and_verb_suffix_hosts() {
+        let na_before = "[彼|かれ]は[本当|ほんとう]に[親切|しんせつ]な";
+        assert_eq!(shown_host(na_before), "親切な");
+
+        // P1: な-adj retype on mono-da[5] is Correct (and polite alt / casual).
+        for form in [
+            "親切なものだ",
+            "🌸親切なものだ",
+            "😀親切なものだ",
+            "親切なものです",
+            "🌸親切なものです",
+            "😀親切なもんだ",
+        ] {
+            assert_correct(
+                grade(
+                    form,
+                    "ものだ",
+                    &["ものです", "もんだ"],
+                    "mono-da",
+                    "。",
+                    na_before,
+                ),
+                form,
+            );
+        }
+        // Unrelated な-adj host on mono-da[0] stays Incorrect.
+        for form in ["親切なものだ", "🌸親切なものだ", "😀親切なものだ"] {
+            let o = grade(
+                form,
+                "ものだ",
+                &["ものです", "もんだ"],
+                "mono-da",
+                "。",
+                "約束は守る",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Incorrect),
+                "unrelated な-adj {form} → {o:?}"
+            );
+        }
+
+        // P2: noun+の + はずだ → AlmostRight(synonym); bare はずだ stays Incorrect.
+        let noun_before = "それは[何|なに]かの[間違|まちが]い";
+        assert_eq!(shown_host(noun_before), "間違い");
+        for form in [
+            "のはずだ",
+            "🌸のはずだ",
+            "😀のはずです",
+            "間違いのはずだ",
+            "🌸間違いのはずだ",
+            "😀間違いのはずです",
+        ] {
+            assert_almost_naming(
+                grade(form, "に違いない", &[], "ni-chigainai", "。", noun_before),
+                "synonym",
+                "に違いない",
+                form,
+            );
+        }
+        for form in [
+            "はずだ",
+            "🌸はずだ",
+            "😀はずです",
+            "間違いはずだ",
+            "🌸間違いはずだ",
+        ] {
+            let o = grade(form, "に違いない", &[], "ni-chigainai", "。", noun_before);
+            assert!(
+                matches!(o, GradeOutcome::Incorrect),
+                "missing の {form} → {o:?}"
+            );
+        }
+
+        // P3: verb suffix of shown (今帰る → 帰る…) is Correct / register.
+        let now_before = "[今|いま][帰|かえ]る";
+        assert_eq!(shown_host(now_before), "今帰る");
+        for form in [
+            "帰るわけにはいかない",
+            "🌸帰るわけにはいかない",
+            "😀帰るわけにはいきません",
+            "今帰るわけにはいかない",
+            "🌸今帰るわけにはいきません",
+        ] {
+            let o = grade(
+                form,
+                "わけにはいきません",
+                &["わけにはいかない"],
+                "contrast-wake",
+                "。まだ会議が終わっていません。",
+                now_before,
+            );
+            let ok = matches!(o, GradeOutcome::Correct { .. })
+                || matches!(
+                    o,
+                    GradeOutcome::AlmostRight { category, .. } if category == "register"
+                );
+            assert!(ok, "verb suffix {form} → {o:?}");
+        }
+        for form in ["食べるわけにはいかない", "🌸破るわけにはいかない"] {
+            let o = grade(
+                form,
+                "わけにはいきません",
+                &["わけにはいかない"],
+                "contrast-wake",
+                "。まだ会議が終わっていません。",
+                now_before,
+            );
+            assert!(
+                matches!(o, GradeOutcome::Incorrect),
+                "unrelated verb {form} → {o:?}"
+            );
+        }
     }
 }
