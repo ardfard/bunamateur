@@ -1,0 +1,258 @@
+{
+  "meaning": "〜わけにはいかない · can't very well… (social / moral / practical constraint)",
+  "gist": "**〜わけにはいかない** means **\"can't very well…\"**: you cannot do something because of a social, moral, psychological, or practical constraint — even if it is physically possible ([日本語|にほんご][文型|ぶんけい][辞典|じてん] わけにはいかない; DIJG わけにはいかない). [約束|やくそく]を[破|やぶ]るわけにはいかない / [今|いま][帰|かえ]るわけにはいきません. With a negative verb, **〜ないわけにはいかない** means **\"cannot not do / must do\"**: [行|い]かないわけにはいかない. Attach only a dictionary-form or ない-form verb — never the past, ます-form, or て-form.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Can't very well do",
+        "V dictionary form + わけにはいかない / わけにはいきません",
+        "[約束|やくそく]を[破|やぶ]るわけにはいかない",
+        "Dictionary form only — not ×[破|やぶ]ったわけには, not ×[破|やぶ]りますわけには."
+      ],
+      [
+        "Can't very well not do (= must do)",
+        "Vない-form + わけにはいかない",
+        "[行|い]かないわけにはいかない",
+        "Double negative: cannot avoid doing it (duty / circumstance)."
+      ],
+      [
+        "Polite",
+        "…わけにはいきません",
+        "[今|いま][帰|かえ]るわけにはいきません",
+        "Politeness is on いく, not on the host verb."
+      ],
+      [
+        "Past",
+        "…わけにはいかなかった / わけにはいきませんでした",
+        "[遅|おく]れるわけにはいかなかった",
+        "Past goes on いかない, not on the host: not ×[遅|おく]れたわけにはいかない."
+      ],
+      [
+        "Kanji variant",
+        "訳にはいかない / 訳にはいきません",
+        "[諦|あきら]める[訳|わけ]にはいかない",
+        "Written [訳|わけ] is the same pattern."
+      ]
+    ],
+    "note": "Attach a dictionary-form or ない-form verb only. ×[行|い]ったわけにはいかない, ×[行|い]きますわけにはいかない, ×[行|い]ってわけにはいかない, ×[学生|がくせい]わけにはいかない, ×[静|しず]かなわけにはいかない, and ×わけはいかない (missing に) are ungrammatical. Spoken casual わけにいかない (は dropped) is a register choice, not a different pattern."
+  },
+  "explanation": "**〜わけにはいかない** says you are blocked by duty, manners, a promise, or practical responsibility — not by physical ability ([日本語|にほんご][文型|ぶんけい][辞典|じてん] わけにはいかない; DIJG わけにはいかない). [大切|たいせつ]な[約束|やくそく]なので、[遅|おく]れるわけにはいきません means you cannot very well be late, even if the train would still get you there.\n\n**〜ないわけにはいかない** flips the polarity: you cannot avoid doing it. [招待|しょうたい]されたので、[行|い]かないわけにはいかない = since you were invited, you can't very well not go (you have to go).\n\n**Formation.** Dictionary form or ない-form + わけにはいかない / わけにはいきません. Past is わけにはいかなかった. Written [訳|わけ]には… is the same. ×[行|い]ったわけにはいかない and ×[行|い]きますわけにはいかない are formation errors.\n\n**Not the other わけ patterns.** わけだ draws a conclusion (\"so that means…\"). わけではない softens (\"it doesn't necessarily mean…\"). わけがない denies possibility (\"there's no way…\"). わけにはいかない is about what you can't very well do, given social or moral pressure.",
+  "senses": [
+    {
+      "label": "Social / moral / practical constraint",
+      "body": "You can't very well do it, even if it is possible.",
+      "example_ruby": "[約束|やくそく]を[破|やぶ]るわけにはいかない。",
+      "example_en": "I can't very well break my promise."
+    },
+    {
+      "label": "Workplace / responsibility",
+      "body": "Duty or remaining work blocks the action.",
+      "example_ruby": "[仕事|しごと]がまだ[残|のこ]っているので、[帰|かえ]るわけにはいきません。",
+      "example_en": "Work is still left, so I can't very well go home yet."
+    },
+    {
+      "label": "〜ないわけにはいかない (must do)",
+      "body": "Cannot avoid doing it — compelled by duty or circumstance.",
+      "example_ruby": "[招待|しょうたい]されたので、[行|い]かないわけにはいかない。",
+      "example_en": "Since I was invited, I can't very well not go."
+    },
+    {
+      "label": "Past constraint",
+      "body": "わけにはいかなかった looks back at what you couldn't very well do.",
+      "example_ruby": "[大切|たいせつ]な[会議|かいぎ]だったので、[欠席|けっせき]するわけにはいかなかった。",
+      "example_en": "It was an important meeting, so I couldn't very well be absent."
+    }
+  ],
+  "register_context": "わけにはいかない / わけにはいきません is everyday when explaining why you cannot do something that looks possible. Prefer the polite form with superiors and clients. Casual speech sometimes drops は (わけにいかない); that is register, not a separate meaning. Written [訳|わけ]にはいかない is the same pattern. Soft partial denial is わけではない; strong \"no way\" is わけがない.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[約束|やくそく]を[破|やぶ]ったわけにはいかない。",
+      "right_ruby": "[約束|やくそく]を[破|やぶ]るわけにはいかない。",
+      "why": "わけにはいかない takes the dictionary form. Past goes on いかない: 破るわけにはいかなかった."
+    },
+    {
+      "wrong_ruby": "[今|いま][帰|かえ]りますわけにはいきません。",
+      "right_ruby": "[今|いま][帰|かえ]るわけにはいきません。",
+      "why": "Politeness goes on いく (わけにはいきません), not on the host verb."
+    },
+    {
+      "wrong_ruby": "[諦|あきら]めてわけにはいかない。",
+      "right_ruby": "[諦|あきら]めるわけにはいかない。",
+      "why": "Use the dictionary form, not the て-form."
+    },
+    {
+      "wrong_ruby": "[学生|がくせい]わけにはいかない。",
+      "right_ruby": "[学生|がくせい]を[辞|や]めるわけにはいかない。",
+      "why": "わけにはいかない needs a verb host, not a bare noun."
+    },
+    {
+      "wrong_ruby": "[帰|かえ]るわけはいかない。",
+      "right_ruby": "[帰|かえ]るわけにはいかない。",
+      "why": "The pattern is わけにはいかない — keep に. Do not drop に."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "wake-da",
+      "label": "わけにはいかない vs わけだ",
+      "summary": "わけだ concludes \"so that means / no wonder.\" わけにはいかない says you can't very well do something.",
+      "ex_a_ruby": "[毎日|まいにち][練習|れんしゅう]しているから、[上手|じょうず]なわけだ。",
+      "ex_a_en": "You've practiced every day, so of course you're skilled. (conclusion)",
+      "ex_b_ruby": "[約束|やくそく]を[破|やぶ]るわけにはいかない。",
+      "ex_b_en": "I can't very well break my promise. (constraint)"
+    },
+    {
+      "other_slug": "wake-dewa-nai",
+      "label": "わけにはいかない vs わけではない",
+      "summary": "わけではない softens: it doesn't necessarily mean that. わけにはいかない blocks an action for social or moral reasons.",
+      "ex_a_ruby": "[行|い]きたくないわけではありません。",
+      "ex_a_en": "It's not that I don't want to go. (soft partial negation)",
+      "ex_b_ruby": "[今|いま][帰|かえ]るわけにはいきません。",
+      "ex_b_en": "I can't very well go home now. (constraint)"
+    },
+    {
+      "other_slug": "wake-ga-nai",
+      "label": "わけにはいかない vs わけがない",
+      "summary": "わけがない denies possibility (\"there's no way\"). わけにはいかない is about what you can't very well do, even if it is possible.",
+      "ex_a_ruby": "[彼|かれ]がうそをつくわけがない。",
+      "ex_a_en": "There's no way he would lie. (impossibility)",
+      "ex_b_ruby": "[嘘|うそ]をつくわけにはいかない。",
+      "ex_b_en": "I can't very well lie. (moral constraint)"
+    },
+    {
+      "other_slug": "contrast-wake",
+      "label": "わけにはいかない among the わけ family",
+      "summary": "Cue \"can't very well\" → わけにはいかない. Conclusion → わけだ. Soft denial → わけではない. No way → わけがない.",
+      "ex_a_ruby": "[今|いま][帰|かえ]るわけにはいきません。",
+      "ex_a_en": "I can't very well go home now.",
+      "ex_b_ruby": "[彼|かれ]がうそをつくわけがありません。",
+      "ex_b_en": "There's no way he would lie."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[約束|やくそく]を[破|やぶ]るわけにはいかない。",
+      "english": "I can't very well break my promise.",
+      "note": "moral / social constraint"
+    },
+    {
+      "ruby": "[仕事|しごと]がまだ[残|のこ]っているので、[帰|かえ]るわけにはいきません。",
+      "english": "Work is still left, so I can't very well go home yet.",
+      "note": "polite · workplace"
+    },
+    {
+      "ruby": "[招待|しょうたい]されたので、[行|い]かないわけにはいかない。",
+      "english": "Since I was invited, I can't very well not go.",
+      "note": "ないわけにはいかない"
+    },
+    {
+      "ruby": "みんなが[応援|おうえん]してくれたから、[諦|あきら]めるわけにはいかない。",
+      "english": "Everyone cheered for me, so I can't very well give up.",
+      "note": "psychological resolve"
+    },
+    {
+      "ruby": "[明日|あした]は[大切|たいせつ]な[試験|しけん]があるので、[遅刻|ちこく]するわけにはいきません。",
+      "english": "I have an important exam tomorrow, so I can't afford to be late.",
+      "note": "practical responsibility"
+    },
+    {
+      "ruby": "[大切|たいせつ]な[会議|かいぎ]だったので、[欠席|けっせき]するわけにはいかなかった。",
+      "english": "It was an important meeting, so I couldn't very well be absent.",
+      "note": "past"
+    },
+    {
+      "ruby": "[嘘|うそ]をつく[訳|わけ]にはいかない。",
+      "english": "I can't very well tell a lie.",
+      "note": "kanji 訳"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[今夜|こんや]、[早|はや]く[帰|かえ]らない？[疲|つか]れてるでしょう。",
+      "english": "Why don't you go home early tonight? You must be tired."
+    },
+    {
+      "speaker": "B",
+      "ruby": "うーん、でも[明日|あした]の[発表|はっぴょう]の[資料|しりょう]がまだ[終|お]わってないんだ。",
+      "english": "Well… but the materials for tomorrow's presentation aren't finished yet."
+    },
+    {
+      "speaker": "A",
+      "ruby": "じゃあ、[今日|きょう]は[帰|かえ]るわけにはいかないね。",
+      "english": "Then you can't very well go home today, huh."
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。[同僚|どうりょう]にも[迷惑|めいわく]をかけるわけにはいかないし。",
+      "english": "Yeah. And I can't very well cause trouble for my coworkers either."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[約束|やくそく]を[破|やぶ]る（　）。 (can't very well — moral constraint)",
+      "options": [
+        "わけだ",
+        "わけにはいかない",
+        "わけがない"
+      ],
+      "answer_idx": 1,
+      "why": "A moral constraint on an action takes わけにはいかない. わけだ concludes, and わけがない denies possibility."
+    },
+    {
+      "prompt": "[招待|しょうたい]されたので、[行|い]かない（　）。 (can't very well NOT go = must go)",
+      "options": [
+        "わけではない",
+        "わけがない",
+        "わけにはいかない"
+      ],
+      "answer_idx": 2,
+      "why": "ないわけにはいかない means you can't very well not do it. わけではない softens, and わけがない denies possibility."
+    },
+    {
+      "prompt": "[仕事|しごと]がまだ[残|のこ]っているので、[帰|かえ]る（　）。 (can't very well — polite)",
+      "options": [
+        "わけにはいきません",
+        "わけがありません",
+        "わけではありません"
+      ],
+      "answer_idx": 0,
+      "why": "Polite constraint is わけにはいきません. わけがありません is strong denial, and わけではありません is soft partial negation."
+    },
+    {
+      "prompt": "[大切|たいせつ]な[約束|やくそく]なので、（　）。 (can't very well be late · dictionary host)",
+      "options": [
+        "遅れたわけにはいかない",
+        "遅れるわけにはいかない",
+        "遅れますわけにはいかない"
+      ],
+      "answer_idx": 1,
+      "why": "わけにはいかない takes the dictionary form: 遅れるわけにはいかない. Past and ます-form hosts are ungrammatical."
+    },
+    {
+      "prompt": "[嘘|うそ]をつくわけ（　）。 (can't very well · keep に)",
+      "options": [
+        "はいかない",
+        "にはいかない",
+        "がない"
+      ],
+      "answer_idx": 1,
+      "why": "The pattern is わけにはいかない. ×わけはいかない drops に, and わけがない means there's no way."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "wake-da"
+    ],
+    "next": [
+      "contrast-wake"
+    ]
+  },
+  "lesson_version": 1
+}

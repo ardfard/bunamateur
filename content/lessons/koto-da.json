@@ -125,6 +125,15 @@
       "ex_a_en": "The best thing is to exercise more. (advice)",
       "ex_b_ruby": "もっと[運動|うんどう]するべきです。",
       "ex_b_en": "You ought to exercise more. (duty)"
+    },
+    {
+      "other_slug": "mono-da",
+      "label": "ことだ vs ものだ",
+      "summary": "ことだ is firm advice to a person about a goal. Normative ものだ is more proverbial.",
+      "ex_a_ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]することだ。",
+      "ex_a_en": "If you want to get good, the best thing is to practice every day. (advice)",
+      "ex_b_ruby": "[人|ひと]は[失敗|しっぱい]から[学|まな]ぶものだ。",
+      "ex_b_en": "People learn from failure — that's how it is. (general truth)"
     }
   ],
   "examples": [
@@ -250,6 +259,7 @@
       "beki-da"
     ],
     "next": [
+      "mono-da",
       "contrast-should"
     ]
   },

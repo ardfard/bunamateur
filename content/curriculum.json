@@ -2988,10 +2988,10 @@
           "prerequisites": [
             "plain-past"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 202
         },
         {
@@ -3019,10 +3019,10 @@
             "wake-ga-nai",
             "wake-niwa-ikanai"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 204
         }
       ]
@@ -3263,7 +3263,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 209,
+    "seed_slug_count": 211,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3308,6 +3308,7 @@
       "contrast-voice",
       "contrast-wa-ga-1",
       "contrast-wa-ga-2",
+      "contrast-wake",
       "dake",
       "de-means",
       "de-place",
@@ -3356,6 +3357,7 @@
       "meireikei",
       "mitai",
       "mo-also",
+      "mono-da",
       "mou-mada",
       "n-desu",
       "na-adjective",

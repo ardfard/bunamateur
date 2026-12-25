@@ -1,0 +1,247 @@
+{
+  "meaning": "〜に違いない · must be / I'm sure… (strong personal conviction)",
+  "gist": "**〜に違いない** means **\"must be / I'm sure…\"**: a strong subjective conviction or deduction by the speaker, often with きっと or [絶対|ぜったい] ([日本語|にほんご][文型|ぶんけい][辞典|じてん] に違いない; DIJG に違いない). [鍵|かぎ]は[部屋|へや]の[中|なか]にあるに[違|ちが]いない / [疲|つか]れているに[違|ちが]いない. It is more personal and emotional than **はずだ**, which leans on external facts, schedules, or rules. Attach a plain verb, い-adjective, **な-adjective stem**, or **noun** — never ×だ / ×な / ×の before に違いない.",
+  "formation": {
+    "columns": [
+      "Host",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Verb (plain)",
+        "V[普通形|ふつうけい] + に違いない / に違いありません",
+        "[来|く]るに[違|ちが]いない / [来|き]たに[違|ちが]いない / [来|こ]ないに[違|ちが]いない",
+        "Dictionary, past, and ない forms all attach."
+      ],
+      [
+        "い-adjective",
+        "い-adj plain + に違いない",
+        "[高|たか]いに[違|ちが]いない / [高|たか]かったに[違|ちが]いない",
+        "Attach directly — not ×[高|たか]くてに違いない."
+      ],
+      [
+        "な-adjective",
+        "な-adj stem + に違いない",
+        "[静|しず]かに[違|ちが]いない / [静|しず]かだったに[違|ちが]いない",
+        "Bare stem — not ×[静|しず]かだに, not ×[静|しず]かになに."
+      ],
+      [
+        "Noun",
+        "N + に違いない",
+        "[学生|がくせい]に[違|ちが]いない / [学生|がくせい]だったに[違|ちが]いない",
+        "Direct attach — not ×[学生|がくせい]だに, not ×[学生|がくせい]のに."
+      ],
+      [
+        "Polite / past of the pattern",
+        "…に違いありません / に違いなかった",
+        "[部屋|へや]にいるに[違|ちが]いありません",
+        "Politeness and past go on 違いない, not on a linker だ."
+      ]
+    ],
+    "note": "Nouns and な-adjectives attach without だ / な / の: [学生|がくせい]に[違|ちが]いない, [静|しず]かに[違|ちが]いない. ×[学生|がくせい]だに違いない, ×[静|しず]かだに違いない, ×[静|しず]かなに違いない, ×[学生|がくせい]のに違いない, and ×[行|い]きますに違いない are ungrammatical. Kana にちがいない is the same pattern."
+  },
+  "explanation": "**〜に違いない** states a strong personal conviction: looking at the evidence, the speaker feels sure ([日本語|にほんご][文型|ぶんけい][辞典|じてん] に違いない; DIJG に違いない). [電気|でんき]がついているから、[彼|かれ]は[部屋|へや]にいるに[違|ちが]いない. It often pairs with きっと or [絶対|ぜったい].\n\n**Compared with はずだ.** はずだ (DBJG / DIJG はずだ) is a logical expectation from schedules, rules, or shared facts: [時刻表|じこくひょう]によると、もう[着|つ]いているはずだ. に違いない is more subjective — \"I'm sure…\" from the speaker's reading of the situation. Noun hosts also differ: [学生|がくせい]**の**はずだ vs [学生|がくせい]に[違|ちが]いない (no の).\n\n**Formation.** Plain verb / い-adjective, な-adjective stem, or noun + に違いない / に違いありません. ×だに違いない and ×なに違いない are formation errors.\n\n**Not literal 違い.** [意見|いけん]に[違|ちが]いがない (\"there is no difference of opinion\") is ordinary 違い + が/は + ない, not this pattern.",
+  "senses": [
+    {
+      "label": "Strong personal conviction",
+      "body": "The speaker is sure, often from visible evidence.",
+      "example_ruby": "[電気|でんき]がついているから、[彼|かれ]は[部屋|へや]にいるに[違|ちが]いない。",
+      "example_en": "The light is on, so he must be in his room."
+    },
+    {
+      "label": "Noun / な-adjective hosts",
+      "body": "Noun and な-adj stem attach directly — no だ / な / の.",
+      "example_ruby": "それは[何|なに]かの[間違|まちが]いに[違|ちが]いない。",
+      "example_en": "That must surely be some kind of mistake."
+    },
+    {
+      "label": "Past host or past pattern",
+      "body": "Past on the host ([疲|つか]れたに違いない) or on the pattern (に違いなかった).",
+      "example_ruby": "[長旅|ながたび]で[疲|つか]れたに[違|ちが]いありません。",
+      "example_en": "You must certainly be tired from the long journey."
+    },
+    {
+      "label": "With きっと / 絶対",
+      "body": "Adverbs of certainty often reinforce the conviction.",
+      "example_ruby": "きっと[合格|ごうかく]するに[違|ちが]いない。",
+      "example_en": "I'm sure you'll pass — you must."
+    }
+  ],
+  "register_context": "に違いない is common in conversation and narrative when the speaker commits to a strong guess. に違いありません is the polite close. Kana にちがいない is the same. Soften with と[思|おも]います if you need distance. Prefer はずだ when the basis is a timetable, rule, or shared schedule rather than a personal reading of the scene.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]だに[違|ちが]いない。",
+      "right_ruby": "[彼|かれ]は[学生|がくせい]に[違|ちが]いない。",
+      "why": "Nouns attach directly: 学生に違いない. Do not insert だ."
+    },
+    {
+      "wrong_ruby": "[部屋|へや]は[静|しず]かだに[違|ちが]いない。",
+      "right_ruby": "[部屋|へや]は[静|しず]かに[違|ちが]いない。",
+      "why": "な-adjectives use the bare stem: 静かに違いない. Not ×静かだに."
+    },
+    {
+      "wrong_ruby": "[部屋|へや]は[静|しず]かなに[違|ちが]いない。",
+      "right_ruby": "[部屋|へや]は[静|しず]かに[違|ちが]いない。",
+      "why": "Do not add な before に違いない. Use the stem: 静かに違いない."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]のに[違|ちが]いない。",
+      "right_ruby": "[彼|かれ]は[学生|がくせい]に[違|ちが]いない。",
+      "why": "に違いない needs no の after a noun (unlike はずだ: 学生のはずだ)."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[来|き]ますに[違|ちが]いない。",
+      "right_ruby": "[彼|かれ]は[来|く]るに[違|ちが]いない。",
+      "why": "Use the plain form. Politeness goes on the end: に違いありません."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "hazu-da",
+      "label": "に違いない vs はずだ",
+      "summary": "はずだ leans on external facts or schedules. に違いない is a strong personal conviction (\"I'm sure…\"). Nouns: 学生のはずだ vs 学生に違いない.",
+      "ex_a_ruby": "[時刻表|じこくひょう]によると、もう[着|つ]いているはずだ。",
+      "ex_a_en": "According to the timetable, he should have arrived already.",
+      "ex_b_ruby": "[顔|かお]を[見|み]ると、[疲|つか]れているに[違|ちが]いない。",
+      "ex_b_en": "Looking at his face, he must be tired (strong personal conviction)."
+    },
+    {
+      "other_slug": null,
+      "label": "に違いない vs に決まっている",
+      "summary": "に決まっている is a punchy \"it's bound to be / of course it is\" conviction, often more colloquial. に違いない is the standard strong-guess pattern taught here.",
+      "ex_a_ruby": "これは[彼|かれ]の[仕事|しごと]に[違|ちが]いない。",
+      "ex_a_en": "This must be his work. (strong conviction)",
+      "ex_b_ruby": "[明日|あした]は[雨|あめ]に[決|き]まっているよ。",
+      "ex_b_en": "Of course it'll rain tomorrow. (colloquial conviction)"
+    },
+    {
+      "other_slug": null,
+      "label": "に違いない vs literal 違い",
+      "summary": "Pattern に違いない attaches directly. Literal \"difference\" keeps が or は before ない: 違いがない / 違いはない.",
+      "ex_a_ruby": "[彼|かれ]は[学生|がくせい]に[違|ちが]いない。",
+      "ex_a_en": "He must be a student. (conviction pattern)",
+      "ex_b_ruby": "[二人|ふたり]の[意見|いけん]に[違|ちが]いはない。",
+      "ex_b_en": "There is no difference between their opinions. (literal 違い)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[鍵|かぎ]は[部屋|へや]の[中|なか]にあるに[違|ちが]いない。",
+      "english": "The key must definitely be inside the room.",
+      "note": "plain conviction"
+    },
+    {
+      "ruby": "[電気|でんき]がついているから、[彼|かれ]は[部屋|へや]にいるに[違|ちが]いありません。",
+      "english": "The light is on, so he must be in his room.",
+      "note": "polite"
+    },
+    {
+      "ruby": "それは[何|なに]かの[間違|まちが]いに[違|ちが]いない。",
+      "english": "That must surely be some kind of mistake.",
+      "note": "noun host"
+    },
+    {
+      "ruby": "[部屋|へや]は[静|しず]かに[違|ちが]いない。",
+      "english": "The room must be quiet.",
+      "note": "な-adj stem"
+    },
+    {
+      "ruby": "[長旅|ながたび]で[疲|つか]れたに[違|ちが]いありません。",
+      "english": "You must certainly be tired from the long journey.",
+      "note": "past verb host"
+    },
+    {
+      "ruby": "きっと[合格|ごうかく]するにちがいない。",
+      "english": "I'm sure you'll pass.",
+      "note": "kana にちがいない"
+    },
+    {
+      "ruby": "[顔|かお]を[見|み]ると、[疲|つか]れているに[違|ちが]いない。",
+      "english": "Looking at his face, he must be tired.",
+      "note": "vs はずだ (schedule)"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "ねえ、[田中|たなか]さんのデスクの[電気|でんき]、まだついてるよ。",
+      "english": "Hey, Tanaka-san's desk light is still on."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ええ？もう[八時|はちじ]だよ。[残業|ざんぎょう]しているに[違|ちが]いない。",
+      "english": "What? It's already eight. They must be working overtime."
+    },
+    {
+      "speaker": "A",
+      "ruby": "でも[鞄|かばん]がないね。[一旦|いったん][外|そと]に[出|で]たはずだよ。",
+      "english": "But their bag isn't here. They should have stepped out for a bit (expectation from that fact)."
+    },
+    {
+      "speaker": "B",
+      "ruby": "ああ、じゃあコンビニに[行|い]ったに[違|ちが]いない。[お腹|なか]すいてたし。",
+      "english": "Ah, then they must have gone to the convenience store — they were hungry."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[電気|でんき]がついているから、[彼|かれ]は[部屋|へや]にいる（　）。 (strong personal conviction: must be)",
+      "options": [
+        "はずだ",
+        "に違いない",
+        "べきだ"
+      ],
+      "answer_idx": 1,
+      "why": "A strong personal reading of the scene takes に違いない. はずだ is schedule/logic expectation, and べきだ is duty."
+    },
+    {
+      "prompt": "それは[何|なに]かの[間違|まちが]い（　）。 (must be · noun host)",
+      "options": [
+        "だに違いない",
+        "のに違いない",
+        "に違いない"
+      ],
+      "answer_idx": 2,
+      "why": "Nouns attach directly: 間違いに違いない. ×だに and ×のに are ungrammatical here."
+    },
+    {
+      "prompt": "[部屋|へや]は（　）。 (must be quiet · な-adjective stem)",
+      "options": [
+        "静かに違いない",
+        "静かだに違いない",
+        "静かなに違いない"
+      ],
+      "answer_idx": 0,
+      "why": "な-adjectives use the bare stem: 静かに違いない. ×だに and ×なに are formation errors."
+    },
+    {
+      "prompt": "[時刻表|じこくひょう]によると、もう[着|つ]いている（　）。 (logical expectation from a timetable)",
+      "options": [
+        "に違いない",
+        "はずだ",
+        "べきだ"
+      ],
+      "answer_idx": 1,
+      "why": "A timetable-based expectation takes はずだ. に違いない is personal conviction, and べきだ is duty."
+    },
+    {
+      "prompt": "[長旅|ながたび]で[疲|つか]れた（　）。 (must be · polite)",
+      "options": [
+        "に違いありません",
+        "に違います",
+        "の違いありません"
+      ],
+      "answer_idx": 0,
+      "why": "Polite conviction is に違いありません. ×に違います and ×の違いありません are not this pattern."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "hazu-da"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

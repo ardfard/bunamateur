@@ -148,6 +148,15 @@
       "ex_a_en": "You ought to exercise more. (duty)",
       "ex_b_ruby": "もっと[運動|うんどう]したほうがいいですよ。",
       "ex_b_en": "You'd better exercise more. (friendly suggestion)"
+    },
+    {
+      "other_slug": "mono-da",
+      "label": "べきだ vs ものだ",
+      "summary": "べきだ judges duty. Normative ものだ sounds more like how things are / one should by nature.",
+      "ex_a_ruby": "[約束|やくそく]は[守|まも]るべきだ。",
+      "ex_a_en": "One ought to keep one's promises. (duty)",
+      "ex_b_ruby": "[約束|やくそく]は[守|まも]るものだ。",
+      "ex_b_en": "Promises are meant to be kept. (norm)"
     }
   ],
   "examples": [
@@ -279,6 +288,7 @@
     ],
     "next": [
       "koto-da",
+      "mono-da",
       "contrast-should"
     ]
   },

@@ -1,0 +1,260 @@
+{
+  "meaning": "わけだ vs わけではない vs わけがない vs わけにはいかない · conclusion vs soft denial vs impossibility vs constraint",
+  "gist": "Four わけ patterns English often mixes up ([日本語|にほんご][文型|ぶんけい][辞典|じてん] わけだ／わけではない／わけがない／わけにはいかない; DIJG). **わけだ** = **that's why / no wonder** (logical conclusion). **わけではない** = **it doesn't necessarily mean…** (soft partial negation). **わけがない** = **there's no way…** (impossibility). **わけにはいかない** = **can't very well…** (social / moral / practical constraint). Choice checks use English cues so only one pattern fits.",
+  "formation": {
+    "columns": [
+      "Feature",
+      "わけだ",
+      "わけではない",
+      "わけがない",
+      "わけにはいかない"
+    ],
+    "rows": [
+      [
+        "Job",
+        "Logical conclusion: so that means / no wonder",
+        "Soft partial negation: not necessarily",
+        "Strong denial of possibility: no way",
+        "Social/moral constraint: can't very well"
+      ],
+      [
+        "Typical cue",
+        "so that means; no wonder",
+        "it's not that; not necessarily",
+        "there's no way",
+        "can't very well; can't afford to"
+      ],
+      [
+        "Host sketch",
+        "Plain clause + わけだ",
+        "Plain clause + わけではない",
+        "Plain clause + わけがない",
+        "V dict / ない + わけにはいかない"
+      ],
+      [
+        "Tone",
+        "Connecting reason → result",
+        "Softening an extreme reading",
+        "Emotional impossibility",
+        "Duty, manners, remaining work"
+      ],
+      [
+        "Example",
+        "[三時間|さんじかん]しか[寝|ね]ていないなら、[眠|ねむ]いわけです",
+        "[行|い]きたくないわけではありません",
+        "[彼|かれ]がうそをつくわけがありません",
+        "[今|いま][帰|かえ]るわけにはいきません"
+      ]
+    ],
+    "note": "Ask: (1) Drawing a conclusion from a reason? → わけだ. (2) Softening \"not entirely / not that…\"? → わけではない. (3) Denying any possibility? → わけがない. (4) Blocked by duty or manners even though possible? → わけにはいかない. Formation errors such as ×[帰|かえ]ったわけにはいかない or ×わけはいかない are not tone choices."
+  },
+  "explanation": "English \"so / not / no way / can't\" maps onto several わけ patterns ([日本語|にほんご][文型|ぶんけい][辞典|じてん]; DIJG).\n\n**わけだ** marks a conclusion from what was just said: [三時間|さんじかん]しか[寝|ね]ていないなら、[眠|ねむ]いわけです (if you've only slept three hours, no wonder you're sleepy).\n\n**わけではない** softens or partially denies: [行|い]きたくないわけではありません (it's not that I don't want to go).\n\n**わけがない** strongly denies possibility: [彼|かれ]がうそをつくわけがありません (there's no way he would lie).\n\n**わけにはいかない** blocks an action for social, moral, or practical reasons: [今|いま][帰|かえ]るわけにはいきません (I can't very well go home now).\n\nChoice drills use English cues so only one of the four fits: (so that means / no wonder), (not that / not necessarily), (there's no way), (can't very well).",
+  "senses": [
+    {
+      "label": "わけだ — so that means / no wonder",
+      "body": "Logical conclusion from a reason just given.",
+      "example_ruby": "[三時間|さんじかん]しか[寝|ね]ていないなら、[眠|ねむ]いわけです。",
+      "example_en": "If you've only slept three hours, no wonder you're sleepy."
+    },
+    {
+      "label": "わけではない — not that / not necessarily",
+      "body": "Soft partial negation of an extreme reading.",
+      "example_ruby": "[行|い]きたくないわけではありません。",
+      "example_en": "It's not that I don't want to go."
+    },
+    {
+      "label": "わけがない — there's no way",
+      "body": "Strong denial of possibility.",
+      "example_ruby": "[彼|かれ]がうそをつくわけがありません。",
+      "example_en": "There's no way he would lie."
+    },
+    {
+      "label": "わけにはいかない — can't very well",
+      "body": "Social, moral, or practical constraint on an action.",
+      "example_ruby": "[今|いま][帰|かえ]るわけにはいきません。",
+      "example_en": "I can't very well go home now."
+    }
+  ],
+  "register_context": "わけだ / わけです is everyday when connecting reason to result. わけではない / わけではありません softens disagreement. わけがない / わけがありません is emotional and strong. わけにはいかない / わけにはいきません explains why you cannot do something that looks possible. Choice cards here pin the job with an English cue.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[今|いま][帰|かえ]ったわけにはいきません。",
+      "right_ruby": "[今|いま][帰|かえ]るわけにはいきません。",
+      "why": "わけにはいかない takes the dictionary form: 帰るわけにはいきません."
+    },
+    {
+      "wrong_ruby": "[帰|かえ]るわけはいきません。",
+      "right_ruby": "[帰|かえ]るわけにはいきません。",
+      "why": "Keep に: わけにはいきません. ×わけはいきません drops に."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]がうそをつくわけではありません。(when you mean \"no way\")",
+      "right_ruby": "[彼|かれ]がうそをつくわけがありません。",
+      "why": "\"There's no way\" is わけがない. わけではない only softens (\"it's not that…\")."
+    },
+    {
+      "wrong_ruby": "[眠|ねむ]いわけがありません。(when you mean \"no wonder\")",
+      "right_ruby": "[眠|ねむ]いわけです。",
+      "why": "\"No wonder / so that means\" is わけだ. わけがない denies possibility."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "wake-da",
+      "label": "わけだ — so that means / no wonder",
+      "summary": "Choose わけだ when a reason leads to a natural conclusion.",
+      "ex_a_ruby": "[三時間|さんじかん]しか[寝|ね]ていないなら、[眠|ねむ]いわけです。",
+      "ex_a_en": "If you've only slept three hours, no wonder you're sleepy.",
+      "ex_b_ruby": "どうりで[寒|さむ]いわけだ。[窓|まど]が[開|あ]いている。",
+      "ex_b_en": "No wonder it's cold. The window is open."
+    },
+    {
+      "other_slug": "wake-dewa-nai",
+      "label": "わけではない — not that / not necessarily",
+      "summary": "Choose わけではない to soften or partially deny an extreme reading.",
+      "ex_a_ruby": "[行|い]きたくないわけではありません。",
+      "ex_a_en": "It's not that I don't want to go.",
+      "ex_b_ruby": "[全部|ぜんぶ]わかるわけではない。",
+      "ex_b_en": "It's not that I understand everything."
+    },
+    {
+      "other_slug": "wake-ga-nai",
+      "label": "わけがない — there's no way",
+      "summary": "Choose わけがない for strong impossibility.",
+      "ex_a_ruby": "[彼|かれ]がうそをつくわけがありません。",
+      "ex_a_en": "There's no way he would lie.",
+      "ex_b_ruby": "[夏|なつ]に[雪|ゆき]が[降|ふ]るわけがない。",
+      "ex_b_en": "There's no way it would snow in summer."
+    },
+    {
+      "other_slug": "wake-niwa-ikanai",
+      "label": "わけにはいかない — can't very well",
+      "summary": "Choose わけにはいかない when duty or manners blocks an action that is otherwise possible.",
+      "ex_a_ruby": "[今|いま][帰|かえ]るわけにはいきません。",
+      "ex_a_en": "I can't very well go home now.",
+      "ex_b_ruby": "[約束|やくそく]を[破|やぶ]るわけにはいかない。",
+      "ex_b_en": "I can't very well break my promise."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[三時間|さんじかん]しか[寝|ね]ていないなら、[眠|ねむ]いわけです。",
+      "english": "If you've only slept three hours, no wonder you're sleepy.",
+      "note": "わけだ · conclusion"
+    },
+    {
+      "ruby": "[行|い]きたくないわけではありません。",
+      "english": "It's not that I don't want to go.",
+      "note": "わけではない · soft denial"
+    },
+    {
+      "ruby": "[彼|かれ]がうそをつくわけがありません。",
+      "english": "There's no way he would lie.",
+      "note": "わけがない · impossibility"
+    },
+    {
+      "ruby": "[今|いま][帰|かえ]るわけにはいきません。",
+      "english": "I can't very well go home now.",
+      "note": "わけにはいかない · constraint"
+    },
+    {
+      "ruby": "[毎日|まいにち][練習|れんしゅう]しているから、[上手|じょうず]なわけだ。",
+      "english": "You've practiced every day, so of course you're skilled.",
+      "note": "わけだ"
+    },
+    {
+      "ruby": "[全部|ぜんぶ]わかるわけではない。",
+      "english": "It's not that I understand everything.",
+      "note": "わけではない"
+    },
+    {
+      "ruby": "[約束|やくそく]を[破|やぶ]るわけにはいかない。",
+      "english": "I can't very well break my promise.",
+      "note": "わけにはいかない"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[今日|きょう]はもう[帰|かえ]るの？まだ[仕事|しごと]が[残|のこ]ってるでしょう。",
+      "english": "Are you going home already? There's still work left, right?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[帰|かえ]りたいわけではないけど、[子供|こども]の[熱|ねつ]が[下|さ]がらないんだ。",
+      "english": "It's not that I want to leave, but my child's fever won't go down."
+    },
+    {
+      "speaker": "A",
+      "ruby": "そうか。じゃあ[今夜|こんや][残|のこ]るわけにはいかないね。",
+      "english": "I see. Then you can't very well stay late tonight."
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。[放|ほう]っておけるわけがないし。ありがとう。",
+      "english": "Yeah. There's no way I can just leave them. Thanks."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[三時間|さんじかん]しか[寝|ね]ていないなら、[眠|ねむ]い（　）。 (so that means / no wonder)",
+      "options": [
+        "わけがない",
+        "わけだ",
+        "わけにはいかない"
+      ],
+      "answer_idx": 1,
+      "why": "A natural conclusion from little sleep takes わけだ. わけがない denies possibility, and わけにはいかない is a constraint on an action."
+    },
+    {
+      "prompt": "[行|い]きたくない（　）。[忙|いそが]しいだけです。 (not that I don't want to go)",
+      "options": [
+        "わけではない",
+        "わけがない",
+        "わけにはいかない"
+      ],
+      "answer_idx": 0,
+      "why": "Soft \"it's not that…\" takes わけではない. わけがない is \"no way,\" and わけにはいかない is \"can't very well.\""
+    },
+    {
+      "prompt": "[彼|かれ]がわざと[遅|おく]れる（　）。 (there's no way)",
+      "options": [
+        "わけだ",
+        "わけではない",
+        "わけがない"
+      ],
+      "answer_idx": 2,
+      "why": "Strong impossibility takes わけがない. わけだ concludes, and わけではない softens."
+    },
+    {
+      "prompt": "[今|いま][帰|かえ]る（　）。まだ[会議|かいぎ]が[終|お]わっていない。 (can't very well)",
+      "options": [
+        "わけにはいかない",
+        "わけがない",
+        "わけだ"
+      ],
+      "answer_idx": 0,
+      "why": "A duty/circumstance constraint takes わけにはいかない. わけがない denies possibility, and わけだ concludes."
+    },
+    {
+      "prompt": "[仕事|しごと]が[残|のこ]っているので、[早|はや]く（　）。 (can't very well go home · polite)",
+      "options": [
+        "帰るわけではありません",
+        "帰るわけがありません",
+        "帰るわけにはいきません"
+      ],
+      "answer_idx": 2,
+      "why": "Polite \"can't very well\" is わけにはいきません. わけではありません softens, and わけがありません means there's no way."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "wake-da",
+      "wake-dewa-nai",
+      "wake-ga-nai",
+      "wake-niwa-ikanai"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

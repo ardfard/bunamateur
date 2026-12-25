@@ -965,6 +965,18 @@ pub fn match_pattern_against_analysis(
         return match_koto_da(tokens, plain_text);
     }
 
+    // Unit 23 part 2: わけにはいかない / に違いない / ものだ.
+    // contrast-wake has match_patterns: &[] — no reader.
+    if WAKE_NIWA_IKANAI_PATTERNS.contains(&cleaned) {
+        return match_wake_niwa_ikanai(tokens, plain_text);
+    }
+    if NI_CHIGAINAI_PATTERNS.contains(&cleaned) {
+        return match_ni_chigainai(tokens, plain_text);
+    }
+    if MONO_DA_PATTERNS.contains(&cleaned) {
+        return match_mono_da(tokens, plain_text);
+    }
+
     // Unit 17 part 2: host-anchored readers.
     if MADE_NI_PATTERNS.contains(&cleaned) {
         return match_made_ni(tokens, plain_text);
@@ -2935,6 +2947,15 @@ const SHIKA_NAI_PATTERNS: &[&str] = &["〈shika-nai〉"];
 
 /// Seed `match_patterns` for Unit 23 part 1 〜ことだ (advice: the best thing is to).
 const KOTO_DA_PATTERNS: &[&str] = &["〈koto-da〉"];
+
+/// Seed `match_patterns` for Unit 23 part 2 〜わけにはいかない (can't very well).
+const WAKE_NIWA_IKANAI_PATTERNS: &[&str] = &["〈wake-niwa-ikanai〉"];
+
+/// Seed `match_patterns` for Unit 23 part 2 〜に違いない (must be / strong conviction).
+const NI_CHIGAINAI_PATTERNS: &[&str] = &["〈ni-chigainai〉"];
+
+/// Seed `match_patterns` for Unit 23 part 2 〜ものだ (norm / used to / admiration).
+const MONO_DA_PATTERNS: &[&str] = &["〈mono-da〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -16369,6 +16390,322 @@ fn match_koto_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         }
         if unit23_verb_host(tokens, plain_text, i, true, false) {
             return Some("〈koto-da〉".into());
+        }
+    }
+    None
+}
+
+// ---------------------------------------------------------------------------
+// Unit 23 part 2: 〈wake-niwa-ikanai〉, 〈ni-chigainai〉, 〈mono-da〉
+// ---------------------------------------------------------------------------
+
+fn unit23_wake_niwa_tail_len(after_niwa: &str) -> Option<usize> {
+    const TAILS: &[&str] = &[
+        "いきませんでした",
+        "いかなかった",
+        "いきません",
+        "いかない",
+        "行けませんでした",
+        "行けなかった",
+        "行けません",
+        "行けない",
+    ];
+    for t in TAILS {
+        if after_niwa.starts_with(t) {
+            return Some(t.len());
+        }
+    }
+    None
+}
+
+/// Host-anchored 〜わけにはいかない / 訳には… (+ casual わけにいかない).
+fn match_wake_niwa_ikanai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (stem_len, after_stem) = if let Some(a) = rest.strip_prefix("わけ") {
+            ("わけ".len(), a)
+        } else if let Some(a) = rest.strip_prefix('訳') {
+            ('訳'.len_utf8(), a)
+        } else {
+            continue;
+        };
+        // Prefer には; also accept casual に (は dropped).
+        let (ni_len, after_ni) = if let Some(a) = after_stem.strip_prefix("には") {
+            ("には".len(), a)
+        } else if let Some(a) = after_stem.strip_prefix('に') {
+            // Reject にもいかない (different pattern) and bare に without いか…
+            if a.starts_with('も') {
+                continue;
+            }
+            ('に'.len_utf8(), a)
+        } else {
+            continue;
+        };
+        let Some(tail_len) = unit23_wake_niwa_tail_len(after_ni) else {
+            continue;
+        };
+        let phrase_len = stem_len + ni_len + tail_len;
+        let after = &plain_text[i + phrase_len..];
+        if unit23_phrase_is_meta(plain_text, i, phrase_len, after) {
+            continue;
+        }
+        if unit23_verb_host(tokens, plain_text, i, true, false) {
+            return Some("〈wake-niwa-ikanai〉".into());
+        }
+    }
+    None
+}
+
+fn unit23_ni_chigai_tail_len(after_ni: &str) -> Option<usize> {
+    // Longest first. Reject 違いが/は… (literal difference).
+    const TAILS: &[&str] = &[
+        "違いありませんでした",
+        "違いなかった",
+        "違いありません",
+        "違いない",
+        "ちがいありませんでした",
+        "ちがいなかった",
+        "ちがいありません",
+        "ちがいない",
+    ];
+    for t in TAILS {
+        if after_ni.starts_with(t) {
+            return Some(t.len());
+        }
+    }
+    None
+}
+
+fn unit23_ni_chigai_host_ok(before: &str) -> bool {
+    let core = unit23_host_core(before);
+    if core.is_empty() || unit22_placeholder_host(core) {
+        return false;
+    }
+    // Formation traps: ×だに / ×なに / ×のに / ×ますに / ×てに.
+    if core.ends_with('だ')
+        || core.ends_with('な')
+        || core.ends_with('の')
+        || core.ends_with("ます")
+        || core.ends_with('て')
+        || core.ends_with('で')
+    {
+        return false;
+    }
+    // Need some JP host touching に.
+    unit23_has_jp(core)
+        && before
+            .chars()
+            .next_back()
+            .is_some_and(|c| !c.is_whitespace())
+}
+
+/// Host-anchored 〜に違いない / にちがいない. Skips literal 違いが/はない.
+fn match_ni_chigainai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    let _ = tokens;
+    for (i, _) in plain_text.char_indices() {
+        let Some(after_ni) = plain_text[i..].strip_prefix('に') else {
+            continue;
+        };
+        // Literal difference: に違いが / に違いは / にちがいが / にちがいは.
+        if after_ni.starts_with("違いが")
+            || after_ni.starts_with("違いは")
+            || after_ni.starts_with("ちがいが")
+            || after_ni.starts_with("ちがいは")
+            || after_ni.starts_with("違いの")
+            || after_ni.starts_with("ちがいの")
+        {
+            continue;
+        }
+        let Some(tail_len) = unit23_ni_chigai_tail_len(after_ni) else {
+            continue;
+        };
+        let phrase_len = 'に'.len_utf8() + tail_len;
+        let after = &plain_text[i + phrase_len..];
+        if unit23_phrase_is_meta(plain_text, i, phrase_len, after) {
+            continue;
+        }
+        if unit23_ni_chigai_host_ok(&plain_text[..i]) {
+            return Some("〈ni-chigainai〉".into());
+        }
+    }
+    None
+}
+
+fn unit23_mono_da_tail_len(after_mono: &str) -> Option<usize> {
+    const TAILS: &[&str] = &[
+        "ではありませんでした",
+        "じゃありませんでした",
+        "ではなかった",
+        "じゃなかった",
+        "ではありません",
+        "じゃありません",
+        "ではない",
+        "じゃない",
+        "でした",
+        "だった",
+        "です",
+        "だ",
+        "である",
+    ];
+    for t in TAILS {
+        if after_mono.starts_with(t) {
+            return Some(t.len());
+        }
+    }
+    None
+}
+
+fn unit23_mono_da_reject_concrete(before: &str) -> bool {
+    let core = unit23_host_core(before);
+    // Nのものだ / …のころのものだ possession/concrete.
+    if core.ends_with('の') {
+        return true;
+    }
+    // Identifying これ/それ/あれは …ものだ.
+    let start = before
+        .char_indices()
+        .filter(|&(_, c)| matches!(c, '。' | '！' | '？' | '!' | '?' | '\n'))
+        .map(|(b, c)| b + c.len_utf8())
+        .next_back()
+        .unwrap_or(0);
+    let sentence = &before[start..];
+    if [
+        "これは",
+        "それは",
+        "あれは",
+        "これは",
+        "それが",
+        "あれが",
+        "これが",
+    ]
+    .iter()
+    .any(|t| sentence.contains(t))
+        && (core.ends_with("食べる")
+            || core.ends_with("使う")
+            || core.ends_with("買う")
+            || core.ends_with("飲む")
+            || core.ends_with("見る")
+            || core.ends_with("作る")
+            || core.ends_with("読む")
+            || core.ends_with("もの"))
+    {
+        return true;
+    }
+    if ["これは", "それは", "あれは"]
+        .iter()
+        .any(|t| sentence.contains(t))
+        && (sentence.contains("食べる")
+            || sentence.contains("使う")
+            || sentence.contains("買う")
+            || sentence.contains("飲む"))
+    {
+        return true;
+    }
+    // Causal だって〜もの / んだもん (no だ after もの).
+    false
+}
+
+fn unit23_mono_da_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> bool {
+    let before = &plain_text[..at];
+    if before
+        .chars()
+        .next_back()
+        .is_some_and(|c| c.is_whitespace())
+    {
+        return false;
+    }
+    let core = unit23_host_core(before);
+    if core.is_empty() || unit22_placeholder_host(core) {
+        return false;
+    }
+    if unit23_mono_da_reject_concrete(before) {
+        return false;
+    }
+    if core.ends_with("ます") {
+        return false;
+    }
+    // Verb dictionary / ない / past (nostalgia たものだ) first — past often ends in だ
+    // (泳いだ / 読んだ), which must not be confused with bare copula だものだ.
+    if is_unit17_verb_host_before(tokens, plain_text, at, false, true, true, false)
+        || unit23_verb_host(tokens, plain_text, at, true, false)
+    {
+        return true;
+    }
+    // な-adj + な.
+    if core.ends_with('な') {
+        return unit23_has_jp(core.trim_end_matches('な'));
+    }
+    // Bare copula after noun / な-adj stem: ×学生だものだ / ×静かだものだ.
+    if core.ends_with('だ') && !core.ends_with("ない") {
+        return false;
+    }
+    // い-adj (早いものだ).
+    core.ends_with('い') && !core.ends_with("ない") && unit23_has_jp(core)
+}
+
+/// Host-anchored auxiliary 〜ものだ. Skips concrete もの and excuse もん.
+fn match_mono_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        // Skip casual excuse もん (んだもん / だって…もの without だ).
+        let (stem_len, after_stem) = if let Some(a) = rest.strip_prefix("もの") {
+            ("もの".len(), a)
+        } else if let Some(a) = rest.strip_prefix("もん") {
+            // Only accept もんだ / もんです as spoken ものだ; reject bare もん excuse.
+            ("もん".len(), a)
+        } else if let Some(a) = rest.strip_prefix('物') {
+            ('物'.len_utf8(), a)
+        } else {
+            continue;
+        };
+        let Some(tail_len) = unit23_mono_da_tail_len(after_stem) else {
+            // Bare もの / もん without だ — not the auxiliary.
+            continue;
+        };
+        // Causal excuse often ends …もの。/ …もん。 without だ — already rejected.
+        // Also reject んだもん / だって…ものだ when だって appears in the sentence? Keep simple:
+        // if before ends with ん, it's んだもん style — reject.
+        let before = &plain_text[..i];
+        if before.ends_with('ん') {
+            continue;
+        }
+        if before.contains("だって") && stem_len == "もの".len() {
+            // だって寒いものだ — treat as excuse もの when no clear verb host? Skip when
+            // host is only an い-adj immediately after だって in the same short clause.
+            let start = before
+                .char_indices()
+                .filter(|&(_, c)| matches!(c, '。' | '！' | '？' | '!' | '?' | '\n'))
+                .map(|(b, c)| b + c.len_utf8())
+                .next_back()
+                .unwrap_or(0);
+            if before[start..].contains("だって") {
+                continue;
+            }
+        }
+        let phrase_len = stem_len + tail_len;
+        let after = &plain_text[i + phrase_len..];
+        if unit23_phrase_is_meta(plain_text, i, phrase_len, after) {
+            continue;
+        }
+        if !unit17_after_is_clause_or_sentence_end(after)
+            && ![
+                "よ",
+                "ね",
+                "な",
+                "なあ",
+                "なぁ",
+                "わ",
+                "ぞ",
+                "と思",
+                "とおも",
+            ]
+            .iter()
+            .any(|t| after.starts_with(t))
+        {
+            continue;
+        }
+        if unit23_mono_da_host_ok(tokens, plain_text, i) {
+            return Some("〈mono-da〉".into());
         }
     }
     None
@@ -42179,6 +42516,111 @@ mod tests {
         assert_eq!(KOTO_WA_NAI_PATTERNS, &["〈koto-wa-nai〉"]);
         assert_eq!(SHIKA_NAI_PATTERNS, &["〈shika-nai〉"]);
         assert_eq!(KOTO_DA_PATTERNS, &["〈koto-da〉"]);
+        assert_eq!(WAKE_NIWA_IKANAI_PATTERNS, &["〈wake-niwa-ikanai〉"]);
+        assert_eq!(NI_CHIGAINAI_PATTERNS, &["〈ni-chigainai〉"]);
+        assert_eq!(MONO_DA_PATTERNS, &["〈mono-da〉"]);
+    }
+
+    #[test]
+    fn unit23_part2_wake_niwa_ikanai_reader() {
+        unit23_all_hit(
+            "〈wake-niwa-ikanai〉",
+            &[
+                "約束を破るわけにはいかない。",
+                "今帰るわけにはいきません。",
+                "行かないわけにはいかない。",
+                "諦める訳にはいかない。",
+                "遅れるわけにはいかなかった。",
+                "帰るわけにいかない。",
+            ],
+        );
+        unit23_all_miss(
+            "〈wake-niwa-ikanai〉",
+            &[
+                "上手なわけだ。",
+                "行きたくないわけではない。",
+                "彼がうそをつくわけがない。",
+                "「わけにはいかない」という文型。",
+                "学生わけにはいかない。",
+            ],
+        );
+    }
+
+    #[test]
+    fn unit23_part2_ni_chigainai_reader() {
+        unit23_all_hit(
+            "〈ni-chigainai〉",
+            &[
+                "鍵は部屋の中にあるに違いない。",
+                "彼は部屋にいるに違いありません。",
+                "間違いに違いない。",
+                "静かに違いない。",
+                "疲れたにちがいない。",
+                "合格するに違いなかった。",
+            ],
+        );
+        unit23_all_miss(
+            "〈ni-chigainai〉",
+            &[
+                "意見に違いがない。",
+                "二つの間に違いはない。",
+                "結果に違いがある。",
+                "色にちがいはない。",
+                "学生だに違いない。",
+                "静かなに違いない。",
+                "学生のに違いない。",
+                "「に違いない」という言葉。",
+            ],
+        );
+    }
+
+    #[test]
+    fn unit23_part2_mono_da_reader() {
+        unit23_all_hit(
+            "〈mono-da〉",
+            &[
+                "人は変わるものだ。",
+                "約束は守るものです。",
+                "そんなことは言うものではない。",
+                "子どものころ、よく川で泳いだものだ。",
+                "時間がたつのは早いものだなあ。",
+                "彼は本当に親切なものだ。",
+                "守るもんだ。",
+            ],
+        );
+        unit23_all_miss(
+            "〈mono-da〉",
+            &[
+                "これは私のものだ。",
+                "それは兄のものです。",
+                "子どものころのものだ。",
+                "これは食べるものだ。",
+                "これは使うものです。",
+                "だって寒いもの。",
+                "知らないんだもん。",
+                "「ものだ」という文型。",
+                "学生ものだ。",
+                "静かものだ。",
+            ],
+        );
+    }
+
+    #[test]
+    fn unit23_part2_reader_matchers_and_traps() {
+        // Unit 19 wake gates must not steal わけにはいかない.
+        for s in ["帰るわけにはいかない。", "🌸帰るわけにはいきません。"] {
+            for pat in ["〈wake-da〉", "〈wake-dewa-nai〉", "〈wake-ga-nai〉"] {
+                assert!(unit23_gate(pat, s).is_none(), "{pat} must miss `{s}`");
+            }
+            assert_eq!(
+                unit23_gate("〈wake-niwa-ikanai〉", s).as_deref(),
+                Some("〈wake-niwa-ikanai〉")
+            );
+        }
+        // Cross-gate: part2 gates do not steal each other on unrelated sentences.
+        assert!(unit23_gate("〈mono-da〉", "帰るわけにはいかない。").is_none());
+        assert!(unit23_gate("〈ni-chigainai〉", "人は変わるものだ。").is_none());
+        assert!(unit23_gate("〈wake-niwa-ikanai〉", "静かに違いない。").is_none());
     }
 
     #[test]

@@ -1,0 +1,256 @@
+{
+  "meaning": "〜ものだ · that's how things are; used to; should (admiration / norm)",
+  "gist": "**〜ものだ** has three common N3 jobs ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ものだ; DIJG ものだ). (1) **General truth / social norm / advice**: [人|ひと]は[変|か]わるものだ / [約束|やくそく]は[守|まも]るものだ / そんなことは[言|い]うものではない. (2) **Nostalgia (\"used to\")**: [子|こ]どものころ、よく[川|かわ]で[泳|およ]いだものだ. (3) **Deep emotion / admiration**: [時間|じかん]がたつのは[早|はや]いものだ. It is **not** concrete \"thing\" ([私|わたし]のものだ / これは[食|た]べるものだ) and **not** casual excuse もの / もん ([寒|さむ]いんだもん).",
+  "formation": {
+    "columns": [
+      "Sense",
+      "Host",
+      "Pattern",
+      "Example"
+    ],
+    "rows": [
+      [
+        "General truth / norm / advice",
+        "V dictionary / ない-form; い-adj; な-adj + な",
+        "…ものだ / ものです / ものではない",
+        "[人|ひと]は[変|か]わるものだ / [言|い]うものではない"
+      ],
+      [
+        "Nostalgia (\"used to\")",
+        "V た-form (often with よく / 昔 / ころ)",
+        "…たものだ / たものです",
+        "[子|こ]どものころ、よく[泳|およ]いだものだ"
+      ],
+      [
+        "Admiration / deep emotion",
+        "V / い-adj plain; often たい",
+        "…ものだ / ものです",
+        "[時間|じかん]がたつのは[早|はや]いものだ"
+      ],
+      [
+        "な-adjective",
+        "な-adj + な + ものだ",
+        "…なものだ",
+        "[親切|しんせつ]なものだ"
+      ],
+      [
+        "Polite / spoken",
+        "same hosts",
+        "ものです / ものではありません; spoken もんだ",
+        "[守|まも]るものです / [守|まも]るもんだ"
+      ]
+    ],
+    "note": "Verbs and い-adjectives attach in the plain form; な-adjectives need な ([親切|しんせつ]なものだ). Never bare noun or bare な-adj stem: ×[学生|がくせい]ものだ, ×[静|しず]かものだ, ×[静|しず]かだものだ. Never the ます-form: ×[行|い]きますものだ. Politeness goes on もの (ものです). Spoken もんだ is a casual contraction of ものだ."
+  },
+  "explanation": "**〜ものだ** packages several related uses that English often splits ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ものだ; DIJG ものだ).\n\n**1. General truth / social norm / advice.** Dictionary or ない-form + ものだ states how things are, or how one should behave by nature or custom: [人|ひと]は[変|か]わるものだ / [約束|やくそく]は[守|まも]るものだ / そんなことは[言|い]うものではない.\n\n**2. Nostalgia (\"used to\").** た-form + ものだ, often with よく, [昔|むかし], or 〜のころ, looks back fondly: [子|こ]どものころ、よく[川|かわ]で[泳|およ]いだものだ.\n\n**3. Deep emotion / admiration.** Plain nonpast or たい + ものだ sighs over a feeling: [時間|じかん]がたつのは[早|はや]いものだ / [一度|いちど]は[富士山|ふじさん]に[登|のぼ]ってみたいものだ.\n\n**Not these.** Concrete possession or identification uses ordinary もの: これは[私|わたし]のものだ / これは[食|た]べるものだ. Casual excuse もの / もん ([だって寒|さむ]いんだもん) is a different sentence-final marker.\n\n**Compared with べきだ / ことだ.** For duty, べきだ is clearer; for firm practical advice to a person, ことだ is clearer. Normative ものだ sounds like \"that's just how it is / one should,\" more proverbial than preachy duty or goal-directed advice.",
+  "senses": [
+    {
+      "label": "General truth / social norm",
+      "body": "How people or things typically are; what one should do by custom.",
+      "example_ruby": "[約束|やくそく]は[守|まも]るものだ。",
+      "example_en": "Promises are meant to be kept. / One should keep promises."
+    },
+    {
+      "label": "Negative advice (ものではない)",
+      "body": "You shouldn't (by nature / custom) do that.",
+      "example_ruby": "そんなことは[言|い]うものではない。",
+      "example_en": "You shouldn't say things like that."
+    },
+    {
+      "label": "Nostalgia — \"used to\"",
+      "body": "た-form + ものだ, often with よく / 昔 / ころ.",
+      "example_ruby": "[子|こ]どものころ、よく[川|かわ]で[泳|およ]いだものだ。",
+      "example_en": "When I was a child, I used to swim in the river a lot."
+    },
+    {
+      "label": "Admiration / deep emotion",
+      "body": "A sigh of feeling, often with 本当に or 〜なあ.",
+      "example_ruby": "[時間|じかん]がたつのは[早|はや]いものだ。",
+      "example_en": "How time flies. / Time really does pass quickly."
+    }
+  ],
+  "register_context": "Normative ものだ / ものです appears in advice, essays, and proverb-like remarks. Nostalgic たものだ is common in reminiscence. Admiration ものだ often ends with ね / なあ. Spoken もんだ is casual. Prefer べきだ for clear duty toward a listener, and ことだ for firm \"the best thing to do\" advice. Avoid confusing auxiliary ものだ with concrete もの (possession / \"something to eat\").",
+  "mistakes": [
+    {
+      "wrong_ruby": "[彼|かれ]は[学生|がくせい]ものだ。",
+      "right_ruby": "[学生|がくせい]は[勉強|べんきょう]するものだ。",
+      "why": "ものだ does not attach to a bare noun. Use a verb (or な + な-adj): 勉強するものだ."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[親切|しんせつ]ものだ。",
+      "right_ruby": "[彼|かれ]は[親切|しんせつ]なものだ。",
+      "why": "な-adjectives need な before ものだ: 親切なものだ."
+    },
+    {
+      "wrong_ruby": "[彼|かれ]は[親切|しんせつ]だものだ。",
+      "right_ruby": "[彼|かれ]は[親切|しんせつ]なものだ。",
+      "why": "Use な, not だ, before ものだ."
+    },
+    {
+      "wrong_ruby": "[約束|やくそく]は[守|まも]りますものだ。",
+      "right_ruby": "[約束|やくそく]は[守|まも]るものです。",
+      "why": "Politeness goes on もの (ものです), not on the verb."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "beki-da",
+      "label": "ものだ (norm / how things are) vs べきだ (duty)",
+      "summary": "べきだ judges what anyone ought to do as duty. Normative ものだ sounds more like \"that's how things are / one should by nature.\"",
+      "ex_a_ruby": "[約束|やくそく]は[守|まも]るべきだ。",
+      "ex_a_en": "One ought to keep one's promises. (duty)",
+      "ex_b_ruby": "[約束|やくそく]は[守|まも]るものだ。",
+      "ex_b_en": "Promises are meant to be kept. (norm / how things are)"
+    },
+    {
+      "other_slug": "koto-da",
+      "label": "ものだ (norm) vs ことだ (advice: the best thing is)",
+      "summary": "ことだ is firm advice to a person about reaching a goal. Normative ものだ is more proverbial.",
+      "ex_a_ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]することだ。",
+      "ex_a_en": "If you want to get good, the best thing is to practice every day. (advice)",
+      "ex_b_ruby": "[人|ひと]は[失敗|しっぱい]から[学|まな]ぶものだ。",
+      "ex_b_en": "People learn from failure — that's how it is. (general truth)"
+    },
+    {
+      "other_slug": null,
+      "label": "Auxiliary ものだ vs concrete もの",
+      "summary": "Concrete もの means a thing: possession (私のものだ) or identification (これは食べるものだ). Auxiliary ものだ needs the senses above.",
+      "ex_a_ruby": "[人|ひと]は[変|か]わるものだ。",
+      "ex_a_en": "People change — that's how it is. (auxiliary)",
+      "ex_b_ruby": "これは[私|わたし]のものだ。",
+      "ex_b_en": "This is mine. (concrete possession)"
+    },
+    {
+      "other_slug": null,
+      "label": "ものだ vs casual excuse もの / もん",
+      "summary": "Sentence-final もの / もん (だって寒いんだもん) gives a childish or defensive reason. It is not nostalgia or norm ものだ.",
+      "ex_a_ruby": "[子|こ]どものころ、よく[早|はや]く[寝|ね]たものだ。",
+      "ex_a_en": "When I was a child, I used to go to bed early. (nostalgia)",
+      "ex_b_ruby": "だって[寒|さむ]いんだもん。",
+      "ex_b_en": "But I'm cold! (excuse もん)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[人|ひと]は[変|か]わるものだ。",
+      "english": "People change — that's how it is.",
+      "note": "general truth"
+    },
+    {
+      "ruby": "[約束|やくそく]は[守|まも]るものです。",
+      "english": "Promises are meant to be kept.",
+      "note": "polite norm"
+    },
+    {
+      "ruby": "そんなことは[言|い]うものではない。",
+      "english": "You shouldn't say things like that.",
+      "note": "ものではない"
+    },
+    {
+      "ruby": "[子|こ]どものころ、よく[川|かわ]で[泳|およ]いだものだ。",
+      "english": "When I was a child, I used to swim in the river a lot.",
+      "note": "nostalgia"
+    },
+    {
+      "ruby": "[時間|じかん]がたつのは[早|はや]いものだなあ。",
+      "english": "How time flies!",
+      "note": "admiration"
+    },
+    {
+      "ruby": "[一度|いちど]は[富士山|ふじさん]に[登|のぼ]ってみたいものだ。",
+      "english": "I'd really love to climb Mt. Fuji at least once.",
+      "note": "たい + ものだ"
+    },
+    {
+      "ruby": "[昔|むかし]は、[冬|ふゆ]でもストーブなしで[過|す]ごしたものだ。",
+      "english": "In the old days, we used to get by even in winter without a heater.",
+      "note": "nostalgia · 昔"
+    },
+    {
+      "ruby": "[彼|かれ]は[本当|ほんとう]に[親切|しんせつ]なものだ。",
+      "english": "He really is so kind. / How kind he is.",
+      "note": "admiration · な-adj + な"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[最近|さいきん]、[時間|じかん]が[足|た]りないなあ。",
+      "english": "Lately I never seem to have enough time."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[本当|ほんとう]に。[忙|いそが]しいと、[一日|いちにち]が[早|はや]いものだね。",
+      "english": "Truly. When you're busy, a day just flies by."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[学生|がくせい]のころは、もっとゆっくり[過|す]ごしていたものだよ。",
+      "english": "Back when I was a student, I used to take things more slowly."
+    },
+    {
+      "speaker": "B",
+      "ruby": "でも、[人|ひと]は[忙|いそが]しくても[成長|せいちょう]するものだよ。",
+      "english": "Still, people grow even when they're busy — that's how it is."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[約束|やくそく]は[守|まも]る（　）。 (norm: that's how things are / one should)",
+      "options": [
+        "ものだ",
+        "ことだ",
+        "わけだ"
+      ],
+      "answer_idx": 0,
+      "why": "A proverb-like social norm takes ものだ. ことだ is firm advice to a person about a goal, and わけだ is a logical conclusion."
+    },
+    {
+      "prompt": "[子|こ]どものころ、よく[川|かわ]で[泳|およ]いだ（　）。 (nostalgia: used to)",
+      "options": [
+        "ことだ",
+        "ものだ",
+        "べきだ"
+      ],
+      "answer_idx": 1,
+      "why": "た-form + ものだ is nostalgia (\"used to\"). ことだ and べきだ do not mean \"used to.\""
+    },
+    {
+      "prompt": "[時間|じかん]がたつのは[早|はや]い（　）なあ。 (admiration / deep emotion)",
+      "options": [
+        "はずだ",
+        "わけだ",
+        "ものだ"
+      ],
+      "answer_idx": 2,
+      "why": "A sigh of feeling takes ものだ. はずだ is expectation, and わけだ is a conclusion."
+    },
+    {
+      "prompt": "そんなことは[言|い]う（　）。 (you shouldn't, by custom · negative)",
+      "options": [
+        "ものではない",
+        "ものだではない",
+        "ものですない"
+      ],
+      "answer_idx": 0,
+      "why": "Negative norm is ものではない. The other two forms are ungrammatical."
+    },
+    {
+      "prompt": "[彼|かれ]は（　）。 (how kind · な-adjective host)",
+      "options": [
+        "親切ものだ",
+        "親切だものだ",
+        "親切なものだ"
+      ],
+      "answer_idx": 2,
+      "why": "な-adjectives need な: 親切なものだ. ×親切ものだ and ×親切だものだ are formation errors."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-past"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

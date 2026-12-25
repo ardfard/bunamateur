@@ -881,7 +881,8 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
         caution: "With ない-form (〜ないわけにはいかない), it creates a double negative meaning 'cannot avoid doing / must do'.",
         confusable_with: "〜わけではない (not necessarily) vs 〜わけにはいかない (socially/morally cannot).",
         pitch_note: "わ＼けにはいかない.",
-        match_patterns: &["わけにはいかない", "わけにはいきません", "訳にはいかない"],
+        // Gated reader key — see nlp.rs 〈wake-niwa-ikanai〉.
+        match_patterns: &["〈wake-niwa-ikanai〉"],
         initial_srs: 2,
         initial_due_offset_hours: Some(8),
         initial_ghost: 0,
@@ -934,7 +935,8 @@ pub static SEED_GRAMMAR: &[SeedGrammar] = &[
         caution: "Nouns and な-adjectives attach directly without だ.",
         confusable_with: "〜はずだ (objective schedule/logic) vs 〜に違いない (strong personal conviction).",
         pitch_note: "にちがいな＼い.",
-        match_patterns: &["に違いない", "にちがいない", "に違いありません"],
+        // Gated reader key — see nlp.rs 〈ni-chigainai〉.
+        match_patterns: &["〈ni-chigainai〉"],
         initial_srs: 0,
         initial_due_offset_hours: None,
         initial_ghost: 0,
@@ -1136,6 +1138,13 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         topic: "Product review",
         content_ruby: "[先月|せんげつ]、ネットで[小|ちい]さなコーヒーメーカーを[買|か]いました。[値段|ねだん]は[三千円|さんぜんえん]でした。[三千円|さんぜんえん]の[商品|しょうひん]にしては、コーヒーの[味|あじ]がとてもいいです。[小|ちい]さいながらも、[一度|いちど]に[四杯|よんはい]も[作|つく]ることができます。[音|おと]も[静|しず]かなので、[朝|あさ][早|はや]く[使|つか]っても[家族|かぞく]が[起|お]きません。ただ、[不満|ふまん]もあります。[安|やす]いかわりに、プラスチックの[部分|ぶぶん]が[少|すこ]し[弱|よわ]そうです。それに、[説明書|せつめいしょ]には[英語|えいご]の[説明|せつめい]しかありませんでした。[店|みせ]に[電話|でんわ]で[聞|き]いてみましたが、[店|みせ]の[人|ひと]は[毎日|まいにち]この[商品|しょうひん]を[売|う]っているくせに、[使|つか]い[方|かた]をよく[知|し]りませんでした。[三十分|さんじゅっぷん]も[待|ま]ったのに、[答|こた]えは「わかりません」でした。[結局|けっきょく]、[自分|じぶん]でインターネットで[調|しら]べて、やっと[使|つか]えるようになりました。それでも、[毎朝|まいあさ]カフェでコーヒーを[買|か]うかわりに、[家|いえ]で[作|つく]るようになったので、お[金|かね]もずいぶん[節約|せつやく]できています。[店|みせ]の[対応|たいおう]は[星|ほし][一|ひと]つですが、[商品|しょうひん]は[星|ほし][四|よっ]つです。",
         english: "Last month I bought a small coffee maker online. The price was 3,000 yen. For a 3,000-yen product (にしては = for / considering), the coffee tastes very good. Although it is small (ながらも = although, written), it can make as many as four cups at once. It is quiet too, so even when I use it early in the morning, my family doesn't wake up. However, I also have some complaints (不満 = dissatisfaction). In exchange for being cheap (かわりに = in exchange / in return), the plastic parts (部分 = part) look a little weak. On top of that, the manual (説明書 = instruction manual) only had explanations in English. I tried asking the shop by phone, but even though the shop clerk sells this product every day (くせに = even though — critical), they didn't really know how to use it. Even though I waited as long as thirty minutes (のに = even though — unexpected / regret), the answer was \"I don't know.\" In the end (結局 = in the end), I looked it up on the internet myself and finally became able to use it (ようになる = come to be able). Even so, I've started making coffee at home instead of buying it at a café every morning (かわりに = instead of), so I'm saving (節約 = saving) quite a lot of money. The shop's service (対応 = response / service) gets one star, but the product gets four stars.",
+    },
+    SeedPassage {
+        title: "悩み相談への返事 (An advice-column reply)",
+        jlpt_level: "N3",
+        topic: "Advice / Opinion",
+        content_ruby: "[読者|どくしゃ]のミカさんへ。[毎日|まいにち][残業|ざんぎょう]が[続|つづ]いて、[体|からだ]も[心|こころ]も[限界|げんかい]だというお[手紙|てがみ]、よくわかりました。[今|いま]の[会社|かいしゃ]をすぐ[辞|や]めるべきだ、とまでは[言|い]いません。でも、[一人|ひとり]で[全部|ぜんぶ]を[抱|かか]え[込|こ]むことはないと思います。[上司|じょうし]に[相談|そうだん]できないなら、[信頼|しんらい]できる[同僚|どうりょう]に[話|はな]すしかないでしょう。[疲|つか]れが[強|つよ]いときは、まずゆっくり[休|やす]むことです。[明日|あした]の[会議|かいぎ]があるから[今夜|こんや]も[残|のこ]るわけにはいかない、という[気持|きも]ちもよくわかります。その[疲|つか]れは、[誰|だれ]が見ても[限界|げんかい]に[近|ちか]いに[違|ちが]いません。[人|ひと]は、ときどき[自分|じぶん]を[守|まも]るものだ。[無理|むり]を[続|つづ]けるものではないと、わたしは[思|おも]います。",
+        english: "Dear reader Mika: Your letter saying overtime continues every day and both body and mind are at their limit (限界 = limit) came through clearly. I won't go so far as to say you ought to quit your current company right away (べきだ = ought to). Still, I don't think you need to shoulder everything alone (ことはない = there's no need to). If you can't talk to your boss, you'll probably have no choice but to speak with a coworker you trust (しかない = have no choice but to). When the fatigue is strong, the best thing is to rest well first (ことだ = the best thing is to). I also understand the feeling that you can't very well stay late again tonight because tomorrow's meeting is waiting (わけにはいかない = can't very well). Anyone can see that fatigue must be near the limit (に違いない = must be). People sometimes protect themselves — that's how it is (ものだ). I don't think one should keep pushing beyond one's limits (ものではない).",
     },
 ];
 
