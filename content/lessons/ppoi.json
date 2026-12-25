@@ -19,7 +19,7 @@
         "い-adj stem / color",
         "stem + っぽい",
         "[白|しろ]っぽい / [黒|くろ]っぽい / [安|やす]っぽい",
-        "Drop い (×白いっぽい, ×安いっぽい)"
+        "Drop い (×[白|しろ]いっぽい, ×[安|やす]いっぽい)"
       ],
       [
         "Vます-stem + っぽい",
@@ -36,7 +36,7 @@
     ],
     "note": "っぽい makes an い-adjective. Never ×[子供|こども]のっぽい, ×[怒|おこ]るっぽい, ×[忘|わす]れてっぽい, ×[安|やす]いっぽい, ×っぽいだ, or ×っぽいな. Do not confuse lexical [空|から]っぽ (\"empty\") with the suffix 〜っぽい."
   },
-  "explanation": "**〜っぽい** (DBJG; 日本語文型辞典) is a casual suffix that builds an **い-adjective**. **Noun + っぽい** means \"-ish / like X,\" often slightly critical or impressionistic: [子供|こども]っぽい, [大人|おとな]っぽい, [安|やす]っぽい, [水|みず]っぽい, [男|おとこ]っぽい.\n\nWith **color words and い-adjective stems**, drop the final い: [白|しろ]っぽい, [黒|くろ]っぽい, [安|やす]っぽい (never ×[白|しろ]いっぽい or ×[安|やす]いっぽい). With a **verb ます-stem**, っぽい often means \"easily / prone to\": [怒|おこ]りっぽい, [忘|わす]れっぽい, [飽|あ]きっぽい.\n\nConjugate it exactly like an い-adjective: っぽいです, っぽくない, っぽかった, っぽくて, っぽい + N. Do **not** treat it as a な-adjective (×っぽいだ, ×っぽいな[人|ひと]). Keep lexical **[空|から]っぽ** (\"empty\") separate — it is not the productive suffix 〜っぽい. Compared with **らしい** or **みたいだ**, っぽい is more casual and often more impressionistic or mildly critical.",
+  "explanation": "**〜っぽい** (DBJG; [日本語文型辞典|にほんごぶんけいじてん]) is a casual suffix that builds an **い-adjective**. **Noun + っぽい** means \"-ish / like X,\" often slightly critical or impressionistic: [子供|こども]っぽい, [大人|おとな]っぽい, [安|やす]っぽい, [水|みず]っぽい, [男|おとこ]っぽい.\n\nWith **color words and い-adjective stems**, drop the final い: [白|しろ]っぽい, [黒|くろ]っぽい, [安|やす]っぽい (never ×[白|しろ]いっぽい or ×[安|やす]いっぽい). With a **verb ます-stem**, っぽい often means \"easily / prone to\": [怒|おこ]りっぽい, [忘|わす]れっぽい, [飽|あ]きっぽい.\n\nConjugate it exactly like an い-adjective: っぽいです, っぽくない, っぽかった, っぽくて, っぽい + N. Do **not** treat it as a な-adjective (×っぽいだ, ×っぽいな[人|ひと]). Keep lexical **[空|から]っぽ** (\"empty\") separate — it is not the productive suffix 〜っぽい. Compared with **らしい** or **みたいだ**, っぽい is more casual and often more impressionistic or mildly critical.",
   "senses": [
     {
       "label": "Noun + っぽい — -ish / like X",
@@ -63,7 +63,7 @@
       "example_en": "Yesterday's story felt a bit cheap / tacky."
     }
   ],
-  "register_context": "っぽい is casual-to-neutral and common in conversation, reviews, and informal writing. Add です for polite speech (子供っぽいです). Prefer らしい or のようだ when you need a more careful or written tone. Keep っぽいだ / っぽいな out of your output — those treat it like a な-adjective.",
+  "register_context": "っぽい is casual-to-neutral and common in conversation, reviews, and informal writing. Add です for polite speech ([子供|こども]っぽいです). Prefer らしい or のようだ when you need a more careful or written tone. Keep っぽいだ / っぽいな out of your output — those treat it like a な-adjective.",
   "mistakes": [
     {
       "wrong_ruby": "[子供|こども]のっぽい[態度|たいど]だ。",
@@ -122,7 +122,7 @@
     {
       "other_slug": null,
       "label": "Casual tone",
-      "summary": "っぽい fits casual conversation; pair it with plain forms unless the card asks for です.",
+      "summary": "っぽい fits casual conversation; pair it with plain forms unless the sentence needs です.",
       "ex_a_ruby": "[子供|こども]っぽいね。",
       "ex_a_en": "That's childish, huh?",
       "ex_b_ruby": "[子供|こども]っぽいです。",
@@ -169,12 +169,12 @@
     },
     {
       "speaker": "B",
-      "ruby": "うん。[味|あじ]が[薄|うす]っぽいね。",
-      "english": "Yeah. The flavor feels thin / weak."
+      "ruby": "[安|やす]っぽい[味|あじ]だね。",
+      "english": "That flavor tastes kind of cheap, doesn't it?"
     },
     {
       "speaker": "A",
-      "ruby": "[弟|おとうと]の[態度|たいど]も[子供|こども]っぽいんだよ。",
+      "ruby": "それに[弟|おとうと]の[態度|たいど]も[子供|こども]っぽいんだよ。",
       "english": "My little brother's attitude is childish too."
     },
     {
@@ -198,7 +198,7 @@
       "prompt": "[彼|かれ]は（　）。 (quick to get angry · Vます-stem)",
       "options": [
         "怒るっぽい",
-        "怒れてっぽい",
+        "怒ってっぽい",
         "怒りっぽい"
       ],
       "answer_idx": 2,

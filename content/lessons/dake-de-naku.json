@@ -42,7 +42,7 @@
     ],
     "note": "Never ×Nのだけでなく, ×Nだだけでなく, ×Vますだけでなく, ×Vてだけでなく, ×[静|しず]かだけでなく (missing な), ×[静|しず]かだだけでなく, or ×だけでなくの N. Mentioned cousin: ばかりでなく (similar \"not only\")."
   },
-  "explanation": "**〜だけでなく** (DBJG; 日本語文型辞典) means **\"not only A, but also B.\"** It pairs naturally with **も** in the second clause: [英語|えいご]だけでなく、[日本語|にほんご]も[話|はな]せます.\n\nHosts: **bare noun** ([学生|がくせい]だけでなく — never ×[学生|がくせい]だだけでなく or ×[学生|がくせい]のだけでなく), **plain verb / い-adjective** ([話|はな]せるだけでなく, [安|やす]いだけでなく — never ×[話|はな]しますだけでなく or ×[話|はな]してだけでなく), and **な-adjective + な** ([静|しず]かなだけでなく, [便利|べんり]なだけでなく — keep な; never drop it or use だ).\n\nCommon variants: **だけではなく**, **だけでなくて**, **だけではなくて**. Casual speech often uses **だけじゃなく / だけじゃなくて**. A close cousin is **ばかりでなく** (\"not only\"), which you may see in written or formal Japanese; treat it as a register/contrast cousin rather than the main form of this lesson.",
+  "explanation": "**〜だけでなく** (DBJG; [日本語文型辞典|にほんごぶんけいじてん]) means **\"not only A, but also B.\"** It pairs naturally with **も** in the second clause: [英語|えいご]だけでなく、[日本語|にほんご]も[話|はな]せます.\n\nHosts: **bare noun** ([学生|がくせい]だけでなく — never ×[学生|がくせい]だだけでなく or ×[学生|がくせい]のだけでなく), **plain verb / い-adjective** ([話|はな]せるだけでなく, [安|やす]いだけでなく — never ×[話|はな]しますだけでなく or ×[話|はな]してだけでなく), and **な-adjective + な** ([静|しず]かなだけでなく, [便利|べんり]なだけでなく — keep な; never drop it or use だ).\n\nCommon variants: **だけではなく**, **だけでなくて**, **だけではなくて**. Casual speech often uses **だけじゃなく / だけじゃなくて**. A close cousin is **ばかりでなく** (\"not only\"), which you may see in written or formal Japanese; treat it as a register/contrast cousin rather than the main form of this lesson.",
   "senses": [
     {
       "label": "Noun + だけでなく …も",
@@ -69,7 +69,7 @@
       "example_en": "He's not only smart; he's kind too."
     }
   ],
-  "register_context": "だけでなく and だけではなく are neutral-to-polite and fine in speech or writing. だけでなくて / だけではなくて add a soft て. だけじゃなく / だけじゃなくて belong to casual conversation. ばかりでなく is a more written \"not only\" cousin — recognize it, but answer with だけでなく on these cards unless the card lists it.",
+  "register_context": "だけでなく and だけではなく are neutral-to-polite and fine in speech or writing. だけでなくて / だけではなくて add a soft て. だけじゃなく / だけじゃなくて belong to casual conversation. ばかりでなく is a more written \"not only\" cousin — recognize it, but answer with だけでなく in careful writing.",
   "mistakes": [
     {
       "wrong_ruby": "[英語|えいご]のだけでなく、[日本語|にほんご]も[話|はな]せます。",
@@ -142,7 +142,7 @@
       "note": "N + だけでなく"
     },
     {
-      "ruby": "[この|この][店|みせ]は[安|やす]いだけでなく、[味|あじ]もいいです。",
+      "ruby": "この[店|みせ]は[安|やす]いだけでなく、[味|あじ]もいいです。",
       "english": "This shop is not only cheap; the food is good too.",
       "note": "い-adj"
     },
@@ -180,7 +180,7 @@
     },
     {
       "speaker": "A",
-      "ruby": "この[部屋|へや]は[静|しず]かなだけでなく、[駅|えき]からも[近|ちか]いね。",
+      "ruby": "それにこの[部屋|へや]は[静|しず]かなだけでなく、[駅|えき]からも[近|ちか]いね。",
       "english": "This room is not only quiet; it's also close to the station."
     },
     {

@@ -143,27 +143,61 @@ struct BakariForm {
     te: bool, // ばかりいて
 }
 
+const BAKARI_MARKERS: &[&str] = &[
+    "ばっかりいました",
+    "ばかりいました",
+    "ばっかりいます",
+    "ばかりいます",
+    "ばっかりいた",
+    "ばかりいた",
+    "ばっかりいる",
+    "ばかりいる",
+    "ばっかりいて",
+    "ばかりいて",
+    "ばっかり",
+    "ばかり",
+];
+
+fn bakari_marker_at(s: &str) -> Option<usize> {
+    BAKARI_MARKERS.iter().find_map(|m| s.find(m))
+}
+
 fn strip_bakari_host(s: &str) -> &str {
-    // Prefer longest marker first.
-    for marker in [
-        "ばっかりいました",
-        "ばかりいました",
-        "ばっかりいます",
-        "ばかりいます",
-        "ばっかりいた",
-        "ばかりいた",
-        "ばっかりいる",
-        "ばかりいる",
-        "ばっかりいて",
-        "ばかりいて",
-        "ばっかり",
-        "ばかり",
-    ] {
-        if let Some(i) = s.find(marker) {
-            return &s[i..];
-        }
+    bakari_marker_at(s).map(|i| &s[i..]).unwrap_or(s)
+}
+
+fn bakari_typed_host(s: &str) -> &str {
+    bakari_marker_at(s).map(|i| &s[..i]).unwrap_or("")
+}
+
+/// Typed host is allowed only when empty or a suffix of shown `jp_before`.
+fn host_matches_before(typed_host: &str, jp_before: &str) -> bool {
+    if typed_host.is_empty() {
+        return true;
     }
-    s
+    let before = plain_jp_context(jp_before);
+    !before.is_empty() && (before == typed_host || before.ends_with(typed_host))
+}
+
+fn after_plain_starts_with_desu(jp_after: &str) -> bool {
+    plain_jp_context(jp_after).starts_with("です")
+}
+
+fn after_is_sentence_final(jp_after: &str) -> bool {
+    let raw = crate::nlp::strip_ruby_text(jp_after);
+    let t = raw.trim_start();
+    t.is_empty()
+        || t.starts_with('。')
+        || t.starts_with('！')
+        || t.starts_with('？')
+        || t.starts_with('!')
+        || t.starts_with('?')
+        || t.starts_with('」')
+        || t.starts_with('』')
+        || t.starts_with('ね')
+        || t.starts_with('よ')
+        || t.starts_with('な')
+        || t.starts_with('わ')
 }
 
 fn parse_bakari_form(s: &str) -> Option<BakariForm> {
@@ -198,10 +232,23 @@ fn parse_bakari_form(s: &str) -> Option<BakariForm> {
     })
 }
 
+fn bakari_has_particle_no_before_marker(s: &str) -> bool {
+    // ×Nのばかり — but do not false-hit lexical …ものばかり (の is inside もの).
+    for marker in ["ばっかり", "ばかり"] {
+        if let Some(i) = s.find(marker) {
+            let before = &s[..i];
+            if before.ends_with('の') && !before.ends_with("もの") {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 fn bakari_formation_error(s: &str) -> bool {
     let core = strip_bakari_host(s);
-    // ×Nのばかり
-    if s.contains("のばかり") || s.contains("のばっかり") {
+    // ×Nのばかり (not …ものばかり)
+    if bakari_has_particle_no_before_marker(s) {
         return true;
     }
     // ×だばかり on noun host answers
@@ -251,11 +298,11 @@ fn bakari_formation_error(s: &str) -> bool {
             }
         }
     }
-    // Explicit wrong whole-blank answers
+    // Explicit wrong whole-blank answers.
+    // Do not ends_with-match bare "のばかり" — …ものばかり ends with those chars.
     for bad in [
-        "のばかり",
-        "のばっかり",
         "だばかり",
+        "だばっかり",
         "遊ぶばかりいる",
         "あそぶばかりいる",
         "遊びますばかりいる",
@@ -277,6 +324,9 @@ fn bakari_formation_error(s: &str) -> bool {
             return true;
         }
     }
+    if s == "のばかり" || s == "のばっかり" {
+        return true;
+    }
     // たばかり on a bakari (nothing-but) card when the answer itself is bare たばかり
     if s == "たばかり" || s == "たばっかり" || s.ends_with("たばかり") && !s.contains("てばかり")
     {
@@ -292,25 +342,40 @@ fn bakari_formation_error(s: &str) -> bool {
     false
 }
 
+fn bakari_target_is_te_iru(targets: &[String]) -> bool {
+    targets
+        .iter()
+        .any(|t| parse_bakari_form(t).is_some_and(|f| f.kind == BakariKind::TeIru))
+}
+
 fn classify_bakari(
     s: &str,
     primary: &str,
     targets: &[String],
     jp_before: &str,
-    _jp_after: &str,
+    jp_after: &str,
     hint: &str,
 ) -> Verdict {
     if bakari_formation_error(s) {
         return Verdict::Incorrect;
     }
 
-    let _wanted = wanted_display(primary, targets);
-    let casual_ok = card_is_casual(targets, primary) || hint_marks_casual(hint);
+    // Wrong retyped host → hard Incorrect (P0-1).
+    if parse_bakari_form(s).is_some() && !host_matches_before(bakari_typed_host(s), jp_before) {
+        return Verdict::Incorrect;
+    }
 
-    // Contrast: だけ / しか on a ばかり card
-    if (s == "だけ" || s.ends_with("だけ") && !s.contains("ばかり"))
+    let _wanted = wanted_display(primary, targets);
+    let _casual_ok = card_is_casual(targets, primary) || hint_marks_casual(hint);
+    let te_iru_final = bakari_target_is_te_iru(targets) && after_is_sentence_final(jp_after);
+
+    // Contrast: だけ — never AlmostRight on sentence-final Vて + ばかりいる cards.
+    if (s == "だけ" || (s.ends_with("だけ") && !s.contains("ばかり")))
         && !targets.iter().any(|t| t.contains("だけ"))
     {
+        if te_iru_final {
+            return Verdict::Incorrect;
+        }
         let before = plain_jp_context(jp_before);
         if before.is_empty()
             || before
@@ -321,12 +386,19 @@ fn classify_bakari(
             return Verdict::Near(contrast_msg("ばかり").0, "contrast");
         }
     }
+    // しか: only AlmostRight with a negative; never on Vてばかりいる finals; never affirmative.
     if (s == "しか" || s.ends_with("しか")) && !targets.iter().any(|t| t.contains("しか")) {
+        if te_iru_final {
+            return Verdict::Incorrect;
+        }
+        let has_neg = s.contains("ない") || s.contains("ません") || s.contains("ぬ");
+        if !has_neg {
+            return Verdict::Incorrect;
+        }
         return Verdict::Near(contrast_msg("ばかり").0, "contrast");
     }
 
     let Some(parsed) = parse_bakari_form(s) else {
-        // Unrecognized bakari-ish attempt with ばかり → Incorrect if clearly malformed
         if s.contains("ばかり") || s.contains("ばっかり") {
             return Verdict::Incorrect;
         }
@@ -341,21 +413,17 @@ fn classify_bakari(
         return Verdict::Pass;
     }
 
-    // Host retype: if user typed a longer host+form that parses to a listed form → Correct path
-    // is handled by try_unit25_exact_correct; here only near/incorrect.
-
     if target_forms.iter().all(|t| t.kind != parsed.kind) {
         return Verdict::Incorrect;
     }
 
-    // ばっかり register
+    // ばっかり → formal ばかり card: register near-miss
     if parsed.bakkari && target_forms.iter().all(|t| !t.bakkari) {
-        if casual_ok || targets.iter().any(|t| t.contains("ばっかり")) {
-            // listed or casual card → exact path should accept; if not listed, Correct via
-            // exact_correct when casual_ok. Near only when formal card.
-            return Verdict::Near(register_msg(false).0, "register");
-        }
         return Verdict::Near(register_msg(false).0, "register");
+    }
+    // Neutral ばかり on a ばっかり casual card: register near-miss (P2-4)
+    if !parsed.bakkari && target_forms.iter().all(|t| t.bakkari) {
+        return Verdict::Near(register_msg(true).0, "register");
     }
 
     if parsed.kind == BakariKind::TeIru {
@@ -370,7 +438,6 @@ fn classify_bakari(
         }
     }
 
-    // Exact match already handled; if form matches a target equivalent, Pass for exact hook
     if target_forms.iter().any(|t| {
         t.kind == parsed.kind
             && t.polite == parsed.polite
@@ -390,6 +457,8 @@ fn classify_bakari(
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct GachiForm {
+    /// True for bare だ after がち (`がちだ` / `がちだった`).
+    has_da: bool,
     polite: bool,
     past: bool,
     na: bool, // がちな
@@ -397,18 +466,43 @@ struct GachiForm {
     ni: bool, // がちに
 }
 
+const GACHI_MARKERS: &[&str] = &[
+    "がちでした",
+    "がちだった",
+    "がちです",
+    "がちだ",
+    "がちな",
+    "がちの",
+    "がちに",
+    "がち",
+];
+
+fn gachi_marker_at(s: &str) -> Option<usize> {
+    GACHI_MARKERS.iter().find_map(|m| s.find(m))
+}
+
 fn strip_gachi_host(s: &str) -> &str {
-    if let Some(i) = s.rfind("がち") {
-        return &s[i..];
-    }
-    s
+    gachi_marker_at(s).map(|i| &s[i..]).unwrap_or(s)
+}
+
+fn gachi_typed_host(s: &str) -> &str {
+    gachi_marker_at(s).map(|i| &s[..i]).unwrap_or("")
 }
 
 fn parse_gachi_form(s: &str) -> Option<GachiForm> {
     let core = strip_gachi_host(s);
     let rest = core.strip_prefix("がち")?;
     match rest {
-        "" | "だ" => Some(GachiForm {
+        "" => Some(GachiForm {
+            has_da: false,
+            polite: false,
+            past: false,
+            na: false,
+            no: false,
+            ni: false,
+        }),
+        "だ" => Some(GachiForm {
+            has_da: true,
             polite: false,
             past: false,
             na: false,
@@ -416,6 +510,7 @@ fn parse_gachi_form(s: &str) -> Option<GachiForm> {
             ni: false,
         }),
         "です" => Some(GachiForm {
+            has_da: false,
             polite: true,
             past: false,
             na: false,
@@ -423,6 +518,7 @@ fn parse_gachi_form(s: &str) -> Option<GachiForm> {
             ni: false,
         }),
         "だった" => Some(GachiForm {
+            has_da: true,
             polite: false,
             past: true,
             na: false,
@@ -430,6 +526,7 @@ fn parse_gachi_form(s: &str) -> Option<GachiForm> {
             ni: false,
         }),
         "でした" => Some(GachiForm {
+            has_da: false,
             polite: true,
             past: true,
             na: false,
@@ -437,6 +534,7 @@ fn parse_gachi_form(s: &str) -> Option<GachiForm> {
             ni: false,
         }),
         "な" => Some(GachiForm {
+            has_da: false,
             polite: false,
             past: false,
             na: true,
@@ -444,6 +542,7 @@ fn parse_gachi_form(s: &str) -> Option<GachiForm> {
             ni: false,
         }),
         "の" => Some(GachiForm {
+            has_da: false,
             polite: false,
             past: false,
             na: false,
@@ -451,6 +550,7 @@ fn parse_gachi_form(s: &str) -> Option<GachiForm> {
             ni: false,
         }),
         "に" => Some(GachiForm {
+            has_da: false,
             polite: false,
             past: false,
             na: false,
@@ -483,57 +583,124 @@ fn gachi_formation_error(s: &str) -> bool {
         "おくれるがち",
         "遅れたがち",
         "おくれたがち",
+        "遅れてがち",
+        "おくれてがち",
+        "遅れたがちだ",
+        "おくれたがちだ",
+        "遅れるがちだ",
+        "おくれるがちだ",
+        "寝坊してがち",
+        "ねぼうしてがち",
+        "寝坊したがち",
+        "ねぼうしたがち",
     ] {
         if s == bad || s.ends_with(bad) {
             return true;
         }
     }
-    // Dictionary / て / た host before がち in a typed full form
-    if let Some(host) = s.split_once("がち").map(|(h, _)| h) {
-        if host.ends_with("る")
-            || host.ends_with("く")
-            || host.ends_with("す")
-            || host.ends_with("む")
-            || host.ends_with("う")
-            || host.ends_with("ぐ")
-            || host.ends_with("ぶ")
-            || host.ends_with("つ")
-            || host.ends_with("ぬ")
-        {
-            // masu-stem ends in い/え row — dictionary often ends る etc.
-            // If host ends with て/で (て-form) → error
-            if host.ends_with('て') || host.ends_with('で') {
-                return true;
-            }
-            // た-form before がち
-            if host.ends_with('た') || host.ends_with('だ') {
-                return true;
-            }
-            // Heuristic: common dict-form leftovers ending in る after a kanji stem
-            // are caught via explicit bad list; leave ambiguous hosts alone.
-        }
-        if host.ends_with("の") {
-            return true;
-        }
+    // Dict / て / た checks must be siblings — て/た never nest under る/く/… (P0-2).
+    let Some(host) = s.split_once("がち").map(|(h, _)| h) else {
+        return false;
+    };
+    if host.ends_with("の") {
+        return true;
+    }
+    if host.ends_with('て') || host.ends_with('で') {
+        return true;
+    }
+    if host.ends_with('た') || host.ends_with('だ') {
+        return true;
+    }
+    if (host.ends_with("る")
+        || host.ends_with("く")
+        || host.ends_with("す")
+        || host.ends_with("む")
+        || host.ends_with("う")
+        || host.ends_with("ぐ")
+        || host.ends_with("ぶ")
+        || host.ends_with("つ")
+        || host.ends_with("ぬ"))
+        && host.chars().count() >= 2
+    {
+        return true;
     }
     false
+}
+
+/// やすい contrast only for Vます-stem hosts (never nouns like 病気 / 遠慮).
+fn before_is_vmasu_stem(jp_before: &str) -> bool {
+    let b = plain_jp_context(jp_before);
+    let Some(last) = b.chars().next_back() else {
+        return false;
+    };
+    matches!(
+        last,
+        'い' | 'き'
+            | 'ぎ'
+            | 'し'
+            | 'じ'
+            | 'ち'
+            | 'に'
+            | 'び'
+            | 'み'
+            | 'り'
+            | 'え'
+            | 'け'
+            | 'げ'
+            | 'せ'
+            | 'ぜ'
+            | 'て'
+            | 'で'
+            | 'ね'
+            | 'べ'
+            | 'め'
+            | 'れ'
+    ) && b
+        .chars()
+        .nth_back(1)
+        .is_some_and(|p| is_cjk_char(p) || is_kana_char(p))
 }
 
 fn classify_gachi(
     s: &str,
     primary: &str,
     targets: &[String],
-    _jp_before: &str,
-    _jp_after: &str,
+    jp_before: &str,
+    jp_after: &str,
 ) -> Verdict {
     if gachi_formation_error(s) {
         return Verdict::Incorrect;
     }
 
-    // やすい contrast
-    if (s.contains("やす") || s.ends_with("やすい") || s.ends_with("やすいです"))
+    if parse_gachi_form(s).is_some() && !host_matches_before(gachi_typed_host(s), jp_before) {
+        return Verdict::Incorrect;
+    }
+
+    // P0-4: when jp_after starts with です, reject doubled copulas.
+    if after_plain_starts_with_desu(jp_after)
+        && (s.ends_with("がちだ")
+            || s.ends_with("がちです")
+            || s.ends_with("がちだった")
+            || s.ends_with("がちでした")
+            || s == "がちだ"
+            || s == "がちです"
+            || s == "がちだった"
+            || s == "がちでした")
+    {
+        return Verdict::Incorrect;
+    }
+
+    // やすい contrast — Vます-stem hosts only; never やすいです before jp_after=です。
+    if (s == "やすい" || s.ends_with("やすい") || s == "やすいです" || s.ends_with("やすいです"))
         && !targets.iter().any(|t| t.contains("やす"))
     {
+        if s.contains("やすいです") && after_plain_starts_with_desu(jp_after) {
+            return Verdict::Incorrect;
+        }
+        // Reject lexical おやすみ and non-stem hosts.
+        if s.contains("おやすみ") || !before_is_vmasu_stem(jp_before) {
+            return Verdict::Incorrect;
+        }
         return Verdict::Near(contrast_msg("がち").0, "contrast");
     }
 
@@ -546,7 +713,6 @@ fn classify_gachi(
 
     let target_forms: Vec<GachiForm> = targets.iter().filter_map(|t| parse_gachi_form(t)).collect();
     if target_forms.is_empty() {
-        // Target may be bare 忘れがち with empty tail — treat as がちだ family
         let _ = primary;
         return Verdict::Pass;
     }
@@ -554,6 +720,30 @@ fn classify_gachi(
     // がちの is never Incorrect
     if parsed.no {
         return Verdict::Pass;
+    }
+
+    // Bare がち vs がちだ when after is not です: register near-miss either way
+    if !after_plain_starts_with_desu(jp_after)
+        && !parsed.na
+        && !parsed.ni
+        && !parsed.no
+        && !parsed.polite
+        && !parsed.past
+    {
+        let targets_bare = target_forms
+            .iter()
+            .any(|t| !t.has_da && !t.polite && !t.past && !t.na && !t.no && !t.ni);
+        let targets_da = target_forms
+            .iter()
+            .any(|t| t.has_da && !t.polite && !t.past);
+        if parsed.has_da && targets_bare && !targets_da {
+            // がちだ on a bare がち card with 。 after — often OK as Pass for casual cards
+            // Leave Pass; exact_correct handles bare↔だ equivalence carefully.
+        }
+        if !parsed.has_da && targets_da && !targets_bare {
+            // bare がち on がちだ card — Pass via exact or register later
+        }
+        let _ = (targets_bare, targets_da);
     }
 
     if target_forms.iter().all(|t| t.past != parsed.past) && !parsed.na && !parsed.ni && !parsed.no
@@ -564,6 +754,7 @@ fn classify_gachi(
         && !parsed.na
         && !parsed.ni
         && !parsed.no
+        && !after_plain_starts_with_desu(jp_after)
     {
         return Verdict::Near(register_msg(parsed.polite).0, "register");
     }
@@ -585,11 +776,47 @@ struct PpoiForm {
     sa: bool,   // っぽさ
 }
 
+const PPOI_MARKERS: &[&str] = &[
+    "っぽかったです",
+    "っぽくないです",
+    "っぽかった",
+    "っぽくない",
+    "っぽいです",
+    "っぽくて",
+    "っぽい",
+    "っぽく",
+    "っぽさ",
+];
+
+fn ppoi_marker_at(s: &str) -> Option<usize> {
+    PPOI_MARKERS.iter().find_map(|m| s.find(m))
+}
+
 fn strip_ppoi_host(s: &str) -> &str {
-    if let Some(i) = s.rfind("っぽ") {
-        return &s[i..];
+    ppoi_marker_at(s).map(|i| &s[i..]).unwrap_or(s)
+}
+
+fn ppoi_typed_host(s: &str) -> &str {
+    ppoi_marker_at(s).map(|i| &s[..i]).unwrap_or("")
+}
+
+/// Noun hosts only for らしい/みたい contrast (never Vます-stem / い-adj stems).
+fn before_is_ppoi_noun_host(jp_before: &str) -> bool {
+    let b = plain_jp_context(jp_before);
+    if b.is_empty() {
+        return false;
     }
-    s
+    const ADJ_STEMS: &[&str] = &[
+        "安", "白", "黒", "青", "赤", "薄", "厚", "やす", "しろ", "くろ", "あお", "あか", "うす",
+    ];
+    if ADJ_STEMS.iter().any(|stem| b.ends_with(stem)) {
+        return false;
+    }
+    // Vます-stem: okurigana after kanji (怒り, 忘れ, …)
+    if before_is_vmasu_stem(jp_before) {
+        return false;
+    }
+    true
 }
 
 fn parse_ppoi_form(s: &str) -> Option<PpoiForm> {
@@ -673,15 +900,12 @@ fn parse_ppoi_form(s: &str) -> Option<PpoiForm> {
 }
 
 fn ppoi_formation_error(s: &str) -> bool {
-    if s.contains("のっぽい")
-        || s.contains("っぽいだ")
-        || s.contains("っぽいな")
-        || s.contains("いっぽい") && !s.contains("っぽい")
-    {
-        // 白いっぽい / 安いっぽい
-        if s.contains("いっぽい") {
-            return true;
-        }
+    if s.contains("のっぽい") || s.contains("っぽいだ") || s.contains("っぽいな") {
+        return true;
+    }
+    // Full い-adj before っぽい (白いっぽい / 安いっぽい) — not bare っぽい.
+    if s.contains("いっぽい") {
+        return true;
     }
     for bad in [
         "子供のっぽい",
@@ -741,23 +965,33 @@ fn classify_ppoi(
     s: &str,
     primary: &str,
     targets: &[String],
-    _jp_before: &str,
-    _jp_after: &str,
+    jp_before: &str,
+    jp_after: &str,
 ) -> Verdict {
     if ppoi_formation_error(s) {
         return Verdict::Incorrect;
     }
 
-    // らしい / みたい contrast
+    if parse_ppoi_form(s).is_some() && !host_matches_before(ppoi_typed_host(s), jp_before) {
+        return Verdict::Incorrect;
+    }
+
+    // らしい / みたい contrast — noun hosts only (P1-4).
     if (s.contains("らしい") || s.ends_with("らしい"))
         && !targets.iter().any(|t| t.contains("らしい"))
     {
-        return Verdict::Near(contrast_msg("っぽい").0, "contrast");
+        if before_is_ppoi_noun_host(jp_before) {
+            return Verdict::Near(contrast_msg("っぽい").0, "contrast");
+        }
+        return Verdict::Incorrect;
     }
     if (s.contains("みたい") || s.ends_with("みたいだ") || s.ends_with("みたいです"))
         && !targets.iter().any(|t| t.contains("みたい"))
     {
-        return Verdict::Near(contrast_msg("っぽい").0, "contrast");
+        if before_is_ppoi_noun_host(jp_before) {
+            return Verdict::Near(contrast_msg("っぽい").0, "contrast");
+        }
+        return Verdict::Incorrect;
     }
 
     let Some(parsed) = parse_ppoi_form(s) else {
@@ -773,12 +1007,16 @@ fn classify_ppoi(
         return Verdict::Pass;
     }
 
-    if parsed.ku || parsed.kute || parsed.sa {
+    // P2-3: っぽく / っぽさ on sentence-final cards → hard Incorrect.
+    if (parsed.ku || parsed.sa) && after_is_sentence_final(jp_after) {
+        return Verdict::Incorrect;
+    }
+    if parsed.kute {
         return Verdict::Pass;
     }
 
     if target_forms.iter().all(|t| t.neg != parsed.neg) {
-        return Verdict::Pass; // polarity near-miss optional; leave Pass unless needed
+        return Verdict::Pass;
     }
     if target_forms.iter().all(|t| t.past != parsed.past) {
         return Verdict::Near(tense_msg(!parsed.past).0, "tense");
@@ -803,27 +1041,35 @@ struct DakeDeNakuForm {
     dake_only: bool,
 }
 
+const DDN_MARKERS: &[&str] = &[
+    "ばかりでなくて",
+    "ばかりではなくて",
+    "ばかりでなく",
+    "ばかりではなく",
+    "だけじゃなくて",
+    "だけじゃなく",
+    "だけではなくて",
+    "だけではなく",
+    "だけでなくて",
+    "だけでなく",
+];
+
+fn ddn_marker_at(s: &str) -> Option<usize> {
+    DDN_MARKERS.iter().find_map(|m| s.find(m))
+}
+
 fn strip_ddn_host(s: &str) -> &str {
-    for marker in [
-        "ばかりでなくて",
-        "ばかりではなくて",
-        "ばかりでなく",
-        "ばかりではなく",
-        "だけじゃなくて",
-        "だけじゃなく",
-        "だけではなくて",
-        "だけではなく",
-        "だけでなくて",
-        "だけでなく",
-    ] {
-        if let Some(i) = s.find(marker) {
-            return &s[i..];
-        }
+    if let Some(i) = ddn_marker_at(s) {
+        return &s[i..];
     }
     if s == "だけ" || s.ends_with("だけ") {
         return "だけ";
     }
     s
+}
+
+fn ddn_typed_host(s: &str) -> &str {
+    ddn_marker_at(s).map(|i| &s[..i]).unwrap_or("")
 }
 
 fn parse_ddn_form(s: &str) -> Option<DakeDeNakuForm> {
@@ -842,11 +1088,19 @@ fn parse_ddn_form(s: &str) -> Option<DakeDeNakuForm> {
     } else if let Some(r) = core.strip_prefix("ばかりではなく") {
         (true, r)
     } else if let Some(r) = core.strip_prefix("だけじゃなく") {
+        // P0-3: only empty or exact て — reject だけじゃなくか / …猫 etc.
+        let te = if r.is_empty() {
+            false
+        } else if r == "て" {
+            true
+        } else {
+            return None;
+        };
         return Some(DakeDeNakuForm {
             bakari: false,
             ja: true,
             ha: false,
-            te: r.starts_with('て'),
+            te,
             dake_only: false,
         });
     } else {
@@ -855,7 +1109,14 @@ fn parse_ddn_form(s: &str) -> Option<DakeDeNakuForm> {
             .or_else(|| core.strip_prefix("だけでなく"))?;
         (false, r)
     };
-    let te = rest == "て" || rest.starts_with('て');
+    // P0-3: rest must be empty or exact て (not て猫 / か / …).
+    let te = if rest.is_empty() {
+        false
+    } else if rest == "て" {
+        true
+    } else {
+        return None;
+    };
     let ha = core.contains("ではなく") || core.contains("ばかりではなく");
     Some(DakeDeNakuForm {
         bakari,
@@ -908,7 +1169,7 @@ fn classify_dake_de_naku(
     s: &str,
     primary: &str,
     targets: &[String],
-    _jp_before: &str,
+    jp_before: &str,
     _jp_after: &str,
     hint: &str,
 ) -> Verdict {
@@ -916,11 +1177,15 @@ fn classify_dake_de_naku(
         return Verdict::Incorrect;
     }
 
+    if parse_ddn_form(s).is_some() && !host_matches_before(ddn_typed_host(s), jp_before) {
+        return Verdict::Incorrect;
+    }
+
     let casual_ok = card_is_casual(targets, primary) || hint_marks_casual(hint);
+    let targets_ja = targets.iter().any(|t| t.contains("じゃなく"));
 
     let Some(parsed) = parse_ddn_form(s) else {
         if s.contains("だけ") {
-            // bare だけ contrast
             if s == "だけ"
                 || (s.ends_with("だけ") && !s.contains("でなく") && !s.contains("じゃなく"))
             {
@@ -936,10 +1201,16 @@ fn classify_dake_de_naku(
     }
 
     if parsed.ja {
-        if casual_ok || targets.iter().any(|t| t.contains("じゃなく")) {
+        if casual_ok || targets_ja {
             return Verdict::Pass;
         }
         return Verdict::Near(register_msg(false).0, "register");
+    }
+
+    // P2-4: neutral だけでなく on a だけじゃなく casual card → AlmostRight(register).
+    if !parsed.ja && !parsed.bakari && targets_ja && targets.iter().all(|t| t.contains("じゃなく"))
+    {
+        return Verdict::Near(register_msg(true).0, "register");
     }
 
     // ばかりでなく — contrast/register cousin
@@ -949,6 +1220,7 @@ fn classify_dake_de_naku(
 
     let _ = parsed.ha;
     let _ = parsed.te;
+    let _ = casual_ok;
     Verdict::Pass
 }
 
@@ -989,10 +1261,9 @@ pub(super) fn try_unit25_exact_correct(
     }
 
     let before = plain_jp_context(jp_before);
-    let after = plain_jp_context(jp_after);
-    let _ = after;
 
-    // Shown-host retype: user typed before+answer (exact combined form only).
+    // Shown-host retype: only when the typed host matches a suffix of jp_before (P0-1).
+    // Never accept arbitrary prefixes via blind ends_with.
     for t in targets {
         if !before.is_empty() {
             let combined = format!("{before}{t}");
@@ -1000,14 +1271,13 @@ pub(super) fn try_unit25_exact_correct(
                 return Some(t.clone());
             }
         }
-        // Ending-only match for longer typed answers that end with the target
         if s.ends_with(t.as_str()) && s != t.as_str() {
             let host_byte_len = s.len().checked_sub(t.len())?;
             if !s.is_char_boundary(host_byte_len) {
                 continue;
             }
             let host = &s[..host_byte_len];
-            if !host.is_empty()
+            if host_matches_before(host, jp_before)
                 && matches!(
                     classify(s, t, targets, grammar_slug, jp_before, jp_after, ""),
                     Verdict::Pass
@@ -1020,14 +1290,12 @@ pub(super) fn try_unit25_exact_correct(
 
     match grammar_slug {
         "bakari" => {
-            let parsed = parse_bakari_form(s)?;
-            // Accept ばっかり as exact when any target lists ばっかり
-            if parsed.bakkari
-                && let Some(t) = targets.iter().find(|t| t.contains("ばっかり"))
-            {
-                return Some(t.clone());
+            if !host_matches_before(bakari_typed_host(s), jp_before) {
+                return None;
             }
-            // Accept register-equivalent forms matching a listed target shape
+            let parsed = parse_bakari_form(s)?;
+            // P0-3: require exact BakariForm shape match (kind/polite/past/te/bakkari).
+            // Do not accept ばっかりいる as Correct for bare ばっかり.
             for t in targets {
                 if let Some(tf) = parse_bakari_form(t)
                     && tf.kind == parsed.kind
@@ -1042,37 +1310,59 @@ pub(super) fn try_unit25_exact_correct(
             None
         }
         "gachi" => {
+            if !host_matches_before(gachi_typed_host(s), jp_before) {
+                return None;
+            }
+            // P0-4: never Correct when jp_after starts with です and answer has a copula.
+            if after_plain_starts_with_desu(jp_after)
+                && (s.ends_with("がちだ")
+                    || s.ends_with("がちです")
+                    || s.ends_with("がちだった")
+                    || s.ends_with("がちでした")
+                    || s == "がちだ"
+                    || s == "がちです"
+                    || s == "がちだった"
+                    || s == "がちでした")
+            {
+                return None;
+            }
             let parsed = parse_gachi_form(s)?;
             for t in targets {
                 if let Some(tf) = parse_gachi_form(t) {
                     if tf == parsed {
                         return Some(t.clone());
                     }
-                    // がちの accepted as exact equivalent of がちな when target is がちな
+                    // がちの ↔ がちな
                     if parsed.no && tf.na {
                         return Some(t.clone());
                     }
                     if parsed.na && tf.no {
                         return Some(t.clone());
                     }
-                }
-                // Bare がち == がちだ
-                if (t == "がち" || t.ends_with("がち"))
-                    && matches!(
-                        (parsed.polite, parsed.past, parsed.na, parsed.no, parsed.ni),
-                        (false, false, false, false, false)
-                    )
-                    && s.ends_with("がち")
-                    && !s.ends_with("がちだ")
-                    && !s.ends_with("がちです")
-                    && s.ends_with(t.as_str())
-                {
-                    return Some(t.clone());
+                    // Bare がち ↔ がちだ only when after is NOT です (no doubled copula).
+                    if !after_plain_starts_with_desu(jp_after)
+                        && !parsed.polite
+                        && !parsed.past
+                        && !parsed.na
+                        && !parsed.no
+                        && !parsed.ni
+                        && !tf.polite
+                        && !tf.past
+                        && !tf.na
+                        && !tf.no
+                        && !tf.ni
+                        && parsed.has_da != tf.has_da
+                    {
+                        return Some(t.clone());
+                    }
                 }
             }
             None
         }
         "ppoi" => {
+            if !host_matches_before(ppoi_typed_host(s), jp_before) {
+                return None;
+            }
             let parsed = parse_ppoi_form(s)?;
             for t in targets {
                 if let Some(tf) = parse_ppoi_form(t)
@@ -1084,8 +1374,16 @@ pub(super) fn try_unit25_exact_correct(
             None
         }
         "dake-de-naku" => {
+            if !host_matches_before(ddn_typed_host(s), jp_before) {
+                return None;
+            }
             let parsed = parse_ddn_form(s)?;
             if parsed.dake_only {
+                return None;
+            }
+            // Neutral forms are not Correct on a ja-only casual card (P2-4 → near-miss).
+            let targets_all_ja = targets.iter().all(|t| t.contains("じゃなく"));
+            if !parsed.ja && targets_all_ja {
                 return None;
             }
             for t in targets {
@@ -1102,7 +1400,6 @@ pub(super) fn try_unit25_exact_correct(
                     }
                 }
             }
-            // Always accept だけでなく ↔ だけではなく as Correct equivalents
             if !parsed.ja
                 && !parsed.bakari
                 && !parsed.dake_only
@@ -1564,5 +1861,231 @@ mod tests {
             let o = grade(input, "ばかり", &[], "ta-bakari", "です。", "日本に来た");
             assert_correct(o, input);
         });
+    }
+
+    // --- Review probes (P0–P2) ------------------------------------------------
+
+    #[test]
+    fn p0_1_arbitrary_hosts_incorrect() {
+        // bakari[0] / bakari[1]
+        for form in ["でたらめばかり", "ゲームばかり", "家でばかり"] {
+            assert_incorrect_not_typo(
+                grade(form, "ばかり", &[], "bakari", "食べている。", "甘いもの"),
+                form,
+            );
+        }
+        for form in ["犬ばかりいる", "遊んでばかりいる"] {
+            assert_incorrect_not_typo(
+                grade(form, "ばかりいる", &[], "bakari", "。", "読んで"),
+                form,
+            );
+        }
+        // gachi[0]
+        for form in ["犬がち", "でたらめがちだ", "病気がち"] {
+            assert_incorrect_not_typo(grade(form, "がち", &[], "gachi", "です。", "忘れ"), form);
+        }
+        // ppoi[0]
+        for form in ["猫っぽい", "怒りっぽい", "安っぽい", "水っぽい"] {
+            assert_incorrect_not_typo(grade(form, "っぽい", &[], "ppoi", "。", "子供"), form);
+        }
+        // dake-de-naku[0]
+        for form in ["火星だけでなく", "でたらめだけでなくて", "静かなだけでなく"]
+        {
+            assert_incorrect_not_typo(
+                grade(
+                    form,
+                    "だけでなく",
+                    &[],
+                    "dake-de-naku",
+                    "、日本語も話せます。",
+                    "英語",
+                ),
+                form,
+            );
+        }
+        // Valid host retype still Correct
+        assert_correct(
+            grade(
+                "甘いものばかり",
+                "ばかり",
+                &[],
+                "bakari",
+                "食べている。",
+                "甘いもの",
+            ),
+            "甘いものばかり",
+        );
+        assert_correct(
+            grade("忘れがち", "がち", &[], "gachi", "です。", "忘れ"),
+            "忘れがち",
+        );
+    }
+
+    #[test]
+    fn p0_2_gachi_te_ta_dict_hosts_incorrect() {
+        for form in [
+            "遅れるがちだ",
+            "遅れてがち",
+            "遅れたがちだ",
+            "寝坊してがち",
+            "寝坊したがち",
+        ] {
+            assert_incorrect_not_typo(grade(form, "がち", &[], "gachi", "です。", "遅れ"), form);
+        }
+    }
+
+    #[test]
+    fn p0_3_trailing_garbage_and_bakkari_shape() {
+        for form in ["だけでなくか", "だけでなく猫", "だけでなくて猫"] {
+            assert_incorrect_not_typo(
+                grade(
+                    form,
+                    "だけでなく",
+                    &[],
+                    "dake-de-naku",
+                    "、日本語も。",
+                    "英語",
+                ),
+                form,
+            );
+        }
+        // bakari[5]: bare ばっかり — TeIru shapes must not be Correct
+        for form in ["ばっかりいる", "ばっかりいます", "ばっかりいた"] {
+            assert_incorrect_not_typo(
+                grade_hint(
+                    form,
+                    "ばっかり",
+                    &[],
+                    "bakari",
+                    "だよ。",
+                    "週末は寝て",
+                    "casual",
+                ),
+                form,
+            );
+        }
+        assert_correct(
+            grade_hint(
+                "ばっかり",
+                "ばっかり",
+                &[],
+                "bakari",
+                "だよ。",
+                "週末は寝て",
+                "casual",
+            ),
+            "ばっかり",
+        );
+    }
+
+    #[test]
+    fn p0_4_gachi_jp_after_desu_rejects_copula() {
+        // gachi[0,1,4]: answer がち, after です。
+        for form in ["がちだ", "がちです", "がちだった", "がちでした"] {
+            assert_incorrect_not_typo(grade(form, "がち", &[], "gachi", "です。", "忘れ"), form);
+        }
+        assert_correct(
+            grade("がち", "がち", &[], "gachi", "です。", "忘れ"),
+            "がち",
+        );
+    }
+
+    #[test]
+    fn p1_4_near_miss_host_gates() {
+        // やすい on noun host → Incorrect (not contrast)
+        assert_incorrect_not_typo(
+            grade("やすい", "がち", &[], "gachi", "です。", "病気"),
+            "やすい/病気",
+        );
+        assert_incorrect_not_typo(
+            grade("おやすみ", "がち", &[], "gachi", "です。", "忘れ"),
+            "おやすみ",
+        );
+        assert_incorrect_not_typo(
+            grade("やすいです", "がち", &[], "gachi", "です。", "忘れ"),
+            "やすいです+です",
+        );
+        // やすい on Vます-stem still contrast
+        assert_almost(
+            grade("やすい", "がち", &[], "gachi", "です。", "忘れ"),
+            "contrast",
+            "やすい/忘れ",
+        );
+        // らしい/みたい on non-noun hosts → Incorrect
+        assert_incorrect_not_typo(
+            grade("らしい", "っぽい", &[], "ppoi", "。", "怒り"),
+            "らしい/怒り",
+        );
+        assert_incorrect_not_typo(
+            grade("らしい", "っぽい", &[], "ppoi", "。", "安"),
+            "らしい/安",
+        );
+        assert_almost(
+            grade("らしい", "っぽい", &[], "ppoi", "。", "子供"),
+            "contrast",
+            "らしい/子供",
+        );
+        // Affirmative しか → Incorrect; だけ on Vてばかりいる final → Incorrect
+        assert_incorrect_not_typo(
+            grade("しか", "ばかり", &[], "bakari", "している。", "ゲーム"),
+            "しか affirmative",
+        );
+        assert_incorrect_not_typo(
+            grade("だけ", "ばかりいる", &[], "bakari", "。", "読んで"),
+            "だけ on te-iru final",
+        );
+    }
+
+    #[test]
+    fn p2_3_ppoi_ku_sa_sentence_final_incorrect() {
+        for form in ["っぽく", "っぽさ"] {
+            assert_incorrect_not_typo(grade(form, "っぽい", &[], "ppoi", "。", "子供"), form);
+            assert_incorrect_not_typo(grade(form, "っぽい", &[], "ppoi", "ね。", "子供"), form);
+        }
+    }
+
+    #[test]
+    fn p2_4_casual_card_register_near() {
+        // Neutral ばかり on bakari[5] ばっかり card
+        assert_almost(
+            grade_hint(
+                "ばかり",
+                "ばっかり",
+                &[],
+                "bakari",
+                "だよ。",
+                "週末は寝て",
+                "casual",
+            ),
+            "register",
+            "ばかり on ばっかり card",
+        );
+        // Neutral だけでなく on だけじゃなく card
+        assert_almost(
+            grade_hint(
+                "だけでなく",
+                "だけじゃなく",
+                &[],
+                "dake-de-naku",
+                "、優しいよ。",
+                "頭がいい",
+                "casual",
+            ),
+            "register",
+            "だけでなく on だけじゃなく",
+        );
+        assert_almost(
+            grade_hint(
+                "だけではなく",
+                "だけじゃなく",
+                &[],
+                "dake-de-naku",
+                "、優しいよ。",
+                "頭がいい",
+                "casual",
+            ),
+            "register",
+            "だけではなく on だけじゃなく",
+        );
     }
 }
