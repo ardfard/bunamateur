@@ -17100,6 +17100,7 @@ const UNIT24_YOU_NI_REPORT_TAILS: &[&str] = &[
     "言いました",
     "言います",
     "言いません",
+    "言われます",
     "言われた",
     "言われる",
     "言われて",
@@ -17120,6 +17121,7 @@ const UNIT24_YOU_NI_REPORT_TAILS: &[&str] = &[
     "いいました",
     "いいます",
     "いいません",
+    "いわれます",
     "いわれた",
     "いわれる",
     "いわれて",
@@ -17130,8 +17132,10 @@ const UNIT24_YOU_NI_REPORT_TAILS: &[&str] = &[
     "いう",
     "いおう",
     "頼まれました",
+    "頼まれます",
     "頼まれた",
     "頼まれる",
+    "頼まれて",
     "頼みませんでした",
     "頼みました",
     "頼みます",
@@ -17142,8 +17146,10 @@ const UNIT24_YOU_NI_REPORT_TAILS: &[&str] = &[
     "頼む",
     "頼み",
     "たのまれました",
+    "たのまれます",
     "たのまれた",
     "たのまれる",
+    "たのまれて",
     "たのみませんでした",
     "たのみました",
     "たのみます",
@@ -17180,6 +17186,7 @@ const UNIT24_YOU_NI_REPORT_TAILS: &[&str] = &[
     "注意されました",
     "注意されます",
     "注意された",
+    "注意されて",
     "注意される",
     "注意しませんでした",
     "注意しました",
@@ -17194,6 +17201,7 @@ const UNIT24_YOU_NI_REPORT_TAILS: &[&str] = &[
     "ちゅういされました",
     "ちゅういされます",
     "ちゅういされた",
+    "ちゅういされて",
     "ちゅういされる",
     "ちゅういしませんでした",
     "ちゅういしました",
@@ -17265,7 +17273,7 @@ fn match_you_ni_iu(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String>
             continue;
         }
         if !unit24_quoted_grammar_host(plain_text, i)
-            && unit23_verb_host(tokens, plain_text, i, true, true)
+            && unit23_verb_host(tokens, plain_text, i, true, false)
         {
             return Some("〈you-ni-iu〉".into());
         }
@@ -44108,6 +44116,11 @@ mod tests {
                 "忘れないように言ってください。",
                 "来るようにと言われた。",
                 "もっと勉強するように注意した。",
+                "早く寝るように言われます。",
+                "早く寝るようにいわれます。",
+                "レポートを出すように頼まれます。",
+                "駅で待つように頼まれて、行きました。",
+                "遅れないように注意されて、気をつけた。",
             ],
         );
         unit24_all_miss(
@@ -44131,6 +44144,8 @@ mod tests {
                 "来る ように言われた。",
                 "見えるようにいい席を取った。",
                 "間に合うようにいえを出た。",
+                "みんなに聞こえるように言った。",
+                "聞こえるようにはっきり言った。",
             ],
         );
         // Unit 17 purpose still owns purpose ように and still rejects reported orders.

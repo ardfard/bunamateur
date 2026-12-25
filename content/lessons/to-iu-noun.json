@@ -212,8 +212,8 @@
     },
     {
       "speaker": "B",
-      "ruby": "そうですか。[中止|ちゅうし]だという[理由|りゆう]は[聞|き]きましたか。",
-      "english": "I see. Did you hear the reason that it is canceled?"
+      "ruby": "そうですか。[中止|ちゅうし]の[理由|りゆう]は[聞|き]きましたか。",
+      "english": "I see. Did you hear why it was canceled?"
     },
     {
       "speaker": "A",

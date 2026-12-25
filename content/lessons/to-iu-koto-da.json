@@ -70,9 +70,9 @@
     },
     {
       "label": "Noun / な-adjective predicate",
-      "body": "Keep だ before ということだ.",
-      "example_ruby": "[彼|かれ]はもう[学生|がくせい]ではないということだ。",
-      "example_en": "I hear that he is no longer a student. / That means he is no longer a student."
+      "body": "Keep だ before ということだ. ではない already carries the copula, so it does not take an extra だ.",
+      "example_ruby": "[彼|かれ]は[学生|がくせい]だということだ。",
+      "example_en": "I hear that he is a student. / That means he is a student."
     },
     {
       "label": "Casual ってことだ / written ということである",
@@ -212,7 +212,7 @@
     },
     {
       "speaker": "B",
-      "ruby": "うん。つまり、[今月|こんげつ][買|か]えば、しばらく[今|いま]の[値段|ねだん]のままということだね。",
+      "ruby": "うん。つまり、[今月|こんげつ][買|か]えば、しばらく[今|いま]の[値段|ねだん]のままだということだね。",
       "english": "Yeah. In other words, if you buy it this month, that means the current price holds for a while."
     },
     {

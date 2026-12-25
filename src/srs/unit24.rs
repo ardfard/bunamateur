@@ -77,10 +77,11 @@ fn strip_last_char(s: &str) -> &str {
     }
 }
 
-/// Drop a sentence-final ね / よ / か so ということですね still splits as ということだ.
+/// Drop a sentence-final ね / よ so ということですね still splits as ということだ.
+/// Keep か: というか and ということですか are different patterns, not particle variants.
 fn strip_utt_particle(s: &str) -> &str {
     match last_char(s) {
-        Some('ね' | 'よ' | 'か') => strip_last_char(s),
+        Some('ね' | 'よ') => strip_last_char(s),
         _ => s,
     }
 }
@@ -502,6 +503,8 @@ struct Tail {
     written: bool,
     /// Bare `ということ` / `ってこと` with no copula (used before か).
     bare: bool,
+    /// `ということになる` / `ということになります` (it follows / it turns out).
+    naru: bool,
 }
 
 const fn tl(polite: bool, past: bool, neg: bool, casual: bool, written: bool) -> Tail {
@@ -512,6 +515,7 @@ const fn tl(polite: bool, past: bool, neg: bool, casual: bool, written: bool) ->
         casual,
         written,
         bare: false,
+        naru: false,
     }
 }
 
@@ -556,17 +560,31 @@ fn koto_endings() -> &'static [Ending] {
                     ..tail
                 },
             });
+            v.push(Ending {
+                text: format!("っていうこと{t}"),
+                tail: Tail {
+                    casual: true,
+                    ..tail
+                },
+            });
         }
         v.push(Ending {
             text: "ということになります".into(),
-            tail: tl(true, false, false, false, false),
+            tail: Tail {
+                polite: true,
+                naru: true,
+                ..Tail::default()
+            },
         });
         v.push(Ending {
             text: "ということになる".into(),
-            tail: tl(false, false, false, false, false),
+            tail: Tail {
+                naru: true,
+                ..Tail::default()
+            },
         });
-        // Bare copula-less forms: ということか / ってことか. Longer だ/です endings
-        // still win via `split_koto`'s longest-suffix match.
+        // Bare copula-less forms: ということ / ってこと / っていうこと. Longer
+        // だ/です endings still win via `split_koto`'s longest-suffix match.
         v.push(Ending {
             text: "ということ".into(),
             tail: Tail {
@@ -576,6 +594,14 @@ fn koto_endings() -> &'static [Ending] {
         });
         v.push(Ending {
             text: "ってこと".into(),
+            tail: Tail {
+                casual: true,
+                bare: true,
+                ..Tail::default()
+            },
+        });
+        v.push(Ending {
+            text: "っていうこと".into(),
             tail: Tail {
                 casual: true,
                 bare: true,
@@ -705,6 +731,8 @@ enum Speech {
     Tanomu,
     Chuui,
     Tsutaeru,
+    Onegai,
+    Meijiru,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1235,6 +1263,419 @@ const SPEECH_FORMS: &[(&str, SpeechForm)] = &[
         "伝えられました",
         SpeechForm {
             verb: Speech::Tsutaeru,
+            polite: true,
+            past: true,
+            passive: true,
+            neg: false,
+        },
+    ),
+    (
+        "つたえました",
+        SpeechForm {
+            verb: Speech::Tsutaeru,
+            polite: true,
+            past: true,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "つたえられない",
+        SpeechForm {
+            verb: Speech::Tsutaeru,
+            polite: false,
+            past: false,
+            passive: true,
+            neg: true,
+        },
+    ),
+    (
+        "つたえられなかった",
+        SpeechForm {
+            verb: Speech::Tsutaeru,
+            polite: false,
+            past: true,
+            passive: true,
+            neg: true,
+        },
+    ),
+    (
+        "つたえられません",
+        SpeechForm {
+            verb: Speech::Tsutaeru,
+            polite: true,
+            past: false,
+            passive: true,
+            neg: true,
+        },
+    ),
+    (
+        "つたえられませんでした",
+        SpeechForm {
+            verb: Speech::Tsutaeru,
+            polite: true,
+            past: true,
+            passive: true,
+            neg: true,
+        },
+    ),
+    (
+        "つたえられる",
+        SpeechForm {
+            verb: Speech::Tsutaeru,
+            polite: false,
+            past: false,
+            passive: true,
+            neg: false,
+        },
+    ),
+    (
+        "つたえられます",
+        SpeechForm {
+            verb: Speech::Tsutaeru,
+            polite: true,
+            past: false,
+            passive: true,
+            neg: false,
+        },
+    ),
+    (
+        "つたえられた",
+        SpeechForm {
+            verb: Speech::Tsutaeru,
+            polite: false,
+            past: true,
+            passive: true,
+            neg: false,
+        },
+    ),
+    (
+        "つたえられました",
+        SpeechForm {
+            verb: Speech::Tsutaeru,
+            polite: true,
+            past: true,
+            passive: true,
+            neg: false,
+        },
+    ),
+    // 頼む kana passives
+    (
+        "たのまれる",
+        SpeechForm {
+            verb: Speech::Tanomu,
+            polite: false,
+            past: false,
+            passive: true,
+            neg: false,
+        },
+    ),
+    (
+        "たのまれます",
+        SpeechForm {
+            verb: Speech::Tanomu,
+            polite: true,
+            past: false,
+            passive: true,
+            neg: false,
+        },
+    ),
+    (
+        "たのまれた",
+        SpeechForm {
+            verb: Speech::Tanomu,
+            polite: false,
+            past: true,
+            passive: true,
+            neg: false,
+        },
+    ),
+    (
+        "たのまれました",
+        SpeechForm {
+            verb: Speech::Tanomu,
+            polite: true,
+            past: true,
+            passive: true,
+            neg: false,
+        },
+    ),
+    // お願いする
+    (
+        "お願いする",
+        SpeechForm {
+            verb: Speech::Onegai,
+            polite: false,
+            past: false,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "おねがいする",
+        SpeechForm {
+            verb: Speech::Onegai,
+            polite: false,
+            past: false,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "お願いします",
+        SpeechForm {
+            verb: Speech::Onegai,
+            polite: true,
+            past: false,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "おねがいします",
+        SpeechForm {
+            verb: Speech::Onegai,
+            polite: true,
+            past: false,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "お願いした",
+        SpeechForm {
+            verb: Speech::Onegai,
+            polite: false,
+            past: true,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "おねがいした",
+        SpeechForm {
+            verb: Speech::Onegai,
+            polite: false,
+            past: true,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "お願いしました",
+        SpeechForm {
+            verb: Speech::Onegai,
+            polite: true,
+            past: true,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "おねがいしました",
+        SpeechForm {
+            verb: Speech::Onegai,
+            polite: true,
+            past: true,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "お願いしない",
+        SpeechForm {
+            verb: Speech::Onegai,
+            polite: false,
+            past: false,
+            passive: false,
+            neg: true,
+        },
+    ),
+    (
+        "お願いしません",
+        SpeechForm {
+            verb: Speech::Onegai,
+            polite: true,
+            past: false,
+            passive: false,
+            neg: true,
+        },
+    ),
+    (
+        "お願いされる",
+        SpeechForm {
+            verb: Speech::Onegai,
+            polite: false,
+            past: false,
+            passive: true,
+            neg: false,
+        },
+    ),
+    (
+        "お願いされます",
+        SpeechForm {
+            verb: Speech::Onegai,
+            polite: true,
+            past: false,
+            passive: true,
+            neg: false,
+        },
+    ),
+    (
+        "お願いされた",
+        SpeechForm {
+            verb: Speech::Onegai,
+            polite: false,
+            past: true,
+            passive: true,
+            neg: false,
+        },
+    ),
+    (
+        "お願いされました",
+        SpeechForm {
+            verb: Speech::Onegai,
+            polite: true,
+            past: true,
+            passive: true,
+            neg: false,
+        },
+    ),
+    // 命じる
+    (
+        "命じる",
+        SpeechForm {
+            verb: Speech::Meijiru,
+            polite: false,
+            past: false,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "めいじる",
+        SpeechForm {
+            verb: Speech::Meijiru,
+            polite: false,
+            past: false,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "命じます",
+        SpeechForm {
+            verb: Speech::Meijiru,
+            polite: true,
+            past: false,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "めいじます",
+        SpeechForm {
+            verb: Speech::Meijiru,
+            polite: true,
+            past: false,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "命じた",
+        SpeechForm {
+            verb: Speech::Meijiru,
+            polite: false,
+            past: true,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "めいじた",
+        SpeechForm {
+            verb: Speech::Meijiru,
+            polite: false,
+            past: true,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "命じました",
+        SpeechForm {
+            verb: Speech::Meijiru,
+            polite: true,
+            past: true,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "めいじました",
+        SpeechForm {
+            verb: Speech::Meijiru,
+            polite: true,
+            past: true,
+            passive: false,
+            neg: false,
+        },
+    ),
+    (
+        "命じない",
+        SpeechForm {
+            verb: Speech::Meijiru,
+            polite: false,
+            past: false,
+            passive: false,
+            neg: true,
+        },
+    ),
+    (
+        "命じません",
+        SpeechForm {
+            verb: Speech::Meijiru,
+            polite: true,
+            past: false,
+            passive: false,
+            neg: true,
+        },
+    ),
+    (
+        "命じられる",
+        SpeechForm {
+            verb: Speech::Meijiru,
+            polite: false,
+            past: false,
+            passive: true,
+            neg: false,
+        },
+    ),
+    (
+        "命じられます",
+        SpeechForm {
+            verb: Speech::Meijiru,
+            polite: true,
+            past: false,
+            passive: true,
+            neg: false,
+        },
+    ),
+    (
+        "命じられた",
+        SpeechForm {
+            verb: Speech::Meijiru,
+            polite: false,
+            past: true,
+            passive: true,
+            neg: false,
+        },
+    ),
+    (
+        "命じられました",
+        SpeechForm {
+            verb: Speech::Meijiru,
             polite: true,
             past: true,
             passive: true,
@@ -1848,15 +2289,17 @@ fn tail_listed(card: &Card<'_>, tail: Tail) -> bool {
             && t.casual == tail.casual
             && t.written == tail.written
             && t.bare == tail.bare
+            && t.naru == tail.naru
     })
 }
 
 fn da_dearu_equiv(card: &Card<'_>, tail: Tail) -> bool {
-    if tail.casual || tail.neg || tail.bare {
+    if tail.casual || tail.neg || tail.bare || tail.naru {
         return false;
     }
     card.listed_tails.iter().any(|t| {
         !t.casual
+            && !t.naru
             && t.neg == tail.neg
             && t.past == tail.past
             && t.polite == tail.polite
@@ -1899,6 +2342,9 @@ fn koto_tail_category(card: Tail, user: Tail) -> &'static str {
     }
     if card.polite != user.polite {
         return "register";
+    }
+    if user.naru != card.naru {
+        return "synonym";
     }
     "synonym"
 }
@@ -1951,7 +2397,8 @@ fn classify(
         if grammar_slug == "to-iu-noun" && (s.contains("という") || s.contains("っていう")) {
             return Verdict::Incorrect;
         }
-        if grammar_slug == "to-iu-koto-da" && (s.contains("ということ") || s.contains("ってこと"))
+        if grammar_slug == "to-iu-koto-da"
+            && (s.contains("ということ") || s.contains("っていうこと") || s.contains("ってこと"))
         {
             return Verdict::Incorrect;
         }
@@ -2030,6 +2477,14 @@ fn classify_koto(
             }
             if host_needs_da_for_koto(host) || !koto_host_ok(host) {
                 return Verdict::Incorrect;
+            }
+            if p.tail.naru && !tail_listed(card, p.tail) {
+                return Verdict::Near(
+                    format!(
+                        "Almost! ということになる means it follows / it turns out; this card wants → {wanted}"
+                    ),
+                    "synonym",
+                );
             }
             if p.tail.casual && !card.casual_listed && !tail_listed(card, p.tail) {
                 return Verdict::Near(
@@ -2205,7 +2660,7 @@ fn classify_youni(card: &Card<'_>, p: &Parsed<'_>, host: &str, wanted: &str) -> 
                 }
                 return Verdict::Near(
                     format!(
-                        "Almost! 頼む / 注意する / 伝える also report a request; this card wants → {wanted}"
+                        "Almost! 頼む / お願いする / 注意する / 伝える / 命じる also report a request; this card wants → {wanted}"
                     ),
                     "synonym",
                 );
@@ -3333,5 +3788,156 @@ mod tests {
         assert_eq!(p.fam, Fam::ToIuNoun);
         assert_eq!(p.host, "さくら");
         assert!(p.noun.is_empty());
+        let p = parse("っていうことだ").unwrap();
+        assert_eq!(p.fam, Fam::ToIuKoto);
+        assert!(p.tail.casual);
+    }
+
+    #[test]
+    fn unit24_review_ka_tteiu_koto_naru_and_speech() {
+        each_prefix("というか", |input| {
+            assert_incorrect_not_typo(
+                grade(
+                    input,
+                    "という",
+                    &["っていう"],
+                    "to-iu-noun",
+                    "[店|みせ]があります。",
+                    "[駅|えき]の[前|まえ]に「さくら」",
+                ),
+                input,
+            );
+        });
+        each_prefix("ということですか", |input| {
+            assert_incorrect_not_typo(
+                grade(
+                    input,
+                    "ということです",
+                    &["ということだ"],
+                    "to-iu-koto-da",
+                    "。",
+                    "ニュースによると、運賃が上がる",
+                ),
+                input,
+            );
+        });
+        each_prefix("っていうことだ", |input| {
+            assert_correct(
+                grade(
+                    input,
+                    "ということだ",
+                    &["ってことだ"],
+                    "to-iu-koto-da",
+                    "。",
+                    "つまり、会議は中止だ",
+                ),
+                input,
+            );
+        });
+        each_prefix("っていうことだ", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ということです",
+                    &["ということだ"],
+                    "to-iu-koto-da",
+                    "。",
+                    "ニュースによると、運賃が上がる",
+                ),
+                "register",
+                "ということです",
+                input,
+            );
+        });
+        each_prefix("ということになります", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ということです",
+                    &["ということだ"],
+                    "to-iu-koto-da",
+                    "。",
+                    "ニュースによると、運賃が上がる",
+                ),
+                "synonym",
+                "ということです",
+                input,
+            );
+        });
+        each_prefix("ようにお願いしました", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ように頼みました",
+                    &["ようにたのみました"],
+                    "you-ni-iu",
+                    "。",
+                    "レポートを出す",
+                ),
+                "synonym",
+                "ように頼みました",
+                input,
+            );
+        });
+        each_prefix("ように命じました", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ように言いました",
+                    &["ようにいいました"],
+                    "you-ni-iu",
+                    "。",
+                    "宿題をする",
+                ),
+                "synonym",
+                "ように言いました",
+                input,
+            );
+        });
+        each_prefix("ようにつたえました", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ように言いました",
+                    &["ようにいいました"],
+                    "you-ni-iu",
+                    "。",
+                    "宿題をする",
+                ),
+                "synonym",
+                "ように言いました",
+                input,
+            );
+        });
+        each_prefix("ようにたのまれました", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ように言われました",
+                    &["ようにいわれました"],
+                    "you-ni-iu",
+                    "。",
+                    "遅れない",
+                ),
+                "synonym",
+                "ように言われました",
+                input,
+            );
+        });
+        each_prefix("ということですね", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ということだ",
+                    &["ってことだ"],
+                    "to-iu-koto-da",
+                    "。",
+                    "つまり、会議は中止だ",
+                ),
+                "register",
+                "ということだ",
+                input,
+            );
+        });
     }
 }
