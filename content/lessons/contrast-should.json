@@ -1,0 +1,259 @@
+{
+  "meaning": "べきだ vs ほうがいい vs ことだ · ought to (duty) vs you'd better (suggestion) vs the best thing is (advice)",
+  "gist": "Three patterns English often renders as \"should\" ([日本語|にほんご][文型|ぶんけい][辞典|じてん] べきだ／ことだ; DBJG ほうがいい; DIJG べき／ことだ). **べきだ** = **ought to**: duty, a principle about what is right (もっと[運動|うんどう]するべきです). **たほうがいい** = **you'd better**: a friendly practical suggestion (もっと[運動|うんどう]したほうがいいですよ). **ことだ** = **the best thing is to**: firm advice from experience, often toward a goal (もっと[運動|うんどう]することです). Watch the host: たほうがいい takes the past; べきだ and ことだ take the dictionary form.",
+  "formation": {
+    "columns": [
+      "Feature",
+      "べきだ",
+      "ほうがいい",
+      "ことだ"
+    ],
+    "rows": [
+      [
+        "Job",
+        "Duty or principle: what is right",
+        "Practical suggestion for this situation",
+        "The best way to get a result"
+      ],
+      [
+        "Host (do)",
+        "V dictionary form; する → すべき / するべき",
+        "V た-form: [寝|ね]たほうがいい",
+        "V dictionary form: [寝|ね]ることだ"
+      ],
+      [
+        "Host (don't)",
+        "V dictionary form + べきではない",
+        "V ない-form + ほうがいい",
+        "V ない-form + ことだ"
+      ],
+      [
+        "Tone",
+        "Firm, principled; can sound preachy",
+        "Friendly, everyday",
+        "Firm, like advice from experience"
+      ],
+      [
+        "Typical listener",
+        "General statements, equals, yourself",
+        "Friends, coworkers, anyone in polite form",
+        "Juniors, someone who asked for advice"
+      ],
+      [
+        "Cue that fits",
+        "duty: you ought to",
+        "friendly suggestion",
+        "advice: the best thing to do"
+      ],
+      [
+        "Example",
+        "もっと[運動|うんどう]するべきです",
+        "もっと[運動|うんどう]したほうがいいです",
+        "もっと[運動|うんどう]することです"
+      ]
+    ],
+    "note": "Ask: (1) Is it a principle about what anyone ought to do? → べきだ. (2) Is it a friendly suggestion for this situation? → たほうがいい. (3) Is it firm advice on the best way to get a result, often after 〜たければ or 〜なら? → ことだ. The negatives differ: べきではない negates べき, while ほうがいい and ことだ take the ない-form. Broken forms such as ×[運動|うんどう]したべきだ, ×[運動|うんどう]しないべきだ, ×[運動|うんどう]しなかったほうがいい, and ×[運動|うんどう]しますことだ are formation errors, not tone choices."
+  },
+  "explanation": "English \"should\" covers several Japanese patterns ([日本語|にほんご][文型|ぶんけい][辞典|じてん] べきだ／ことだ; DBJG ほうがいい; DIJG べき／ことだ).\n\n**べきだ** is the speaker's judgment of what is right, by duty or logic: [約束|やくそく]は[必|かなら]ず[守|まも]るべきだ. It works well for general principles and for regret about yourself (もっと[早|はや]く[相談|そうだん]すべきだった). Aimed directly at a listener, especially a superior, it can sound preachy.\n\n**たほうがいい** is the everyday suggestion: [熱|ねつ]があるなら、[病院|びょういん]へ[行|い]ったほうがいいよ. It is friendly and practical, and it is the safest choice in most conversations. Affirmative advice takes the た-form; negative advice takes the ない-form.\n\n**ことだ** is firm advice on the best way to get a result, usually to the listener and often after a goal: [上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]することだ. It sounds like a teacher, a senior, or an advice column.\n\n**Formation.** たほうがいい takes the past (した), while べきだ and ことだ take the dictionary form (する). For \"don't,\" べきだ negates べき (するべきではない), while ほうがいい and ことだ take the ない-form (しないほうがいい, しないことだ).\n\nChoice checks use English cues so only one pattern fits: (duty: you ought to), (friendly suggestion), (advice: the best thing to do).",
+  "senses": [
+    {
+      "label": "べきだ — duty: you ought to",
+      "body": "A principle about what is right.",
+      "example_ruby": "[約束|やくそく]は[必|かなら]ず[守|まも]るべきだ。",
+      "example_en": "One ought to always keep one's promises."
+    },
+    {
+      "label": "たほうがいい — friendly suggestion",
+      "body": "Practical advice for this situation.",
+      "example_ruby": "[熱|ねつ]があるなら、[病院|びょういん]へ[行|い]ったほうがいいよ。",
+      "example_en": "If you have a fever, you'd better go to the hospital."
+    },
+    {
+      "label": "ことだ — advice: the best thing to do",
+      "body": "Firm advice on how to reach a goal.",
+      "example_ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]することだ。",
+      "example_en": "If you want to get good, the best thing is to practice every day."
+    }
+  ],
+  "register_context": "たほうがいい is the everyday choice and works with almost anyone; with a superior, soften it as たほうがいいと[思|おも]います. べきだ is principled and can sound preachy when aimed at the listener, so it is common in opinions, essays, and regret about yourself. ことだ is firm advice from someone in a position to give it, so it suits teachers, seniors, parents, and advice columns. Choice drills here use English cues so the job is clear.",
+  "mistakes": [
+    {
+      "wrong_ruby": "もっと[運動|うんどう]したべきです。",
+      "right_ruby": "もっと[運動|うんどう]するべきです。",
+      "why": "べき takes the dictionary form: 運動するべきです (or すべきです)."
+    },
+    {
+      "wrong_ruby": "[人|ひと]の[悪口|わるぐち]は[言|い]わないべきだ。",
+      "right_ruby": "[人|ひと]の[悪口|わるぐち]は[言|い]うべきではない。",
+      "why": "For should not, negate べき: 言うべきではない."
+    },
+    {
+      "wrong_ruby": "[夜|よる][遅|おそ]くにコーヒーを[飲|の]まなかったほうがいいです。",
+      "right_ruby": "[夜|よる][遅|おそ]くにコーヒーを[飲|の]まないほうがいいです。",
+      "why": "Negative advice with ほうがいい uses the ない-form, not the past negative."
+    },
+    {
+      "wrong_ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]しますことです。",
+      "right_ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]することです。",
+      "why": "ことだ takes the dictionary form; politeness goes on the end: することです."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "beki-da",
+      "label": "べきだ — duty: you ought to",
+      "summary": "Choose べきだ for a principle about what anyone ought to do, or for regret about what you should have done.",
+      "ex_a_ruby": "[約束|やくそく]は[必|かなら]ず[守|まも]るべきだ。",
+      "ex_a_en": "One ought to always keep one's promises. (duty)",
+      "ex_b_ruby": "もっと[早|はや]く[相談|そうだん]すべきだった。",
+      "ex_b_en": "I should have consulted you sooner. (regret)"
+    },
+    {
+      "other_slug": "hou-ga-ii",
+      "label": "たほうがいい — friendly suggestion",
+      "summary": "Choose たほうがいい for practical, friendly advice about this situation. Remember the past host: 行ったほうがいい.",
+      "ex_a_ruby": "[熱|ねつ]があるなら、[病院|びょういん]へ[行|い]ったほうがいいよ。",
+      "ex_a_en": "If you have a fever, you'd better go to the hospital. (suggestion)",
+      "ex_b_ruby": "あまり[無理|むり]をしないほうがいいよ。",
+      "ex_b_en": "You'd better not push yourself too hard. (negative suggestion)"
+    },
+    {
+      "other_slug": "koto-da",
+      "label": "ことだ — advice: the best thing to do",
+      "summary": "Choose ことだ for firm advice on the best way to get a result, often after 〜たければ or 〜なら.",
+      "ex_a_ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]することだ。",
+      "ex_a_en": "If you want to get good, the best thing is to practice every day. (advice)",
+      "ex_b_ruby": "[痩|や]せたいなら、[夜|よる][遅|おそ]く[食|た]べないことだ。",
+      "ex_b_en": "If you want to lose weight, the best thing is not to eat late at night. (negative advice)"
+    },
+    {
+      "other_slug": null,
+      "label": "Should vs must: なければならない",
+      "summary": "None of the three states a rule. For a requirement from rules or circumstances, use なければならない.",
+      "ex_a_ruby": "もっと[運動|うんどう]したほうがいいですよ。",
+      "ex_a_en": "You'd better exercise more. (suggestion)",
+      "ex_b_ruby": "[図書館|としょかん]では[学生証|がくせいしょう]を[見|み]せなければなりません。",
+      "ex_b_en": "At the library you have to show your student ID. (rule · 学生証 = student ID)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[約束|やくそく]は[必|かなら]ず[守|まも]るべきだ。",
+      "english": "One ought to always keep one's promises.",
+      "note": "べきだ · duty"
+    },
+    {
+      "ruby": "[熱|ねつ]があるなら、[病院|びょういん]へ[行|い]ったほうがいいよ。",
+      "english": "If you have a fever, you'd better go to the hospital.",
+      "note": "たほうがいい · suggestion"
+    },
+    {
+      "ruby": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]することだ。",
+      "english": "If you want to get good, the best thing is to practice every day.",
+      "note": "ことだ · advice"
+    },
+    {
+      "ruby": "[人|ひと]の[悪口|わるぐち]は[言|い]うべきではない。",
+      "english": "You ought not to speak ill of others.",
+      "note": "べきではない · 悪口 = speaking ill of others"
+    },
+    {
+      "ruby": "あまり[無理|むり]をしないほうがいいよ。",
+      "english": "You'd better not push yourself too hard.",
+      "note": "ないほうがいい"
+    },
+    {
+      "ruby": "[痩|や]せたいなら、[夜|よる][遅|おそ]く[食|た]べないことだ。",
+      "english": "If you want to lose weight, the best thing is not to eat late at night.",
+      "note": "ないことだ · 痩せる = lose weight"
+    },
+    {
+      "ruby": "もっと[早|はや]く[相談|そうだん]すべきだった。",
+      "english": "I should have consulted you sooner.",
+      "note": "べきだった · regret"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[最近|さいきん]、ちょっと[太|ふと]っちゃって…。",
+      "english": "I've put on a bit of weight lately..."
+    },
+    {
+      "speaker": "B",
+      "ruby": "じゃあ、もっと[運動|うんどう]したほうがいいよ。[駅|えき]まで[歩|ある]くとか。",
+      "english": "Then you'd better exercise more. Like walking to the station."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[医者|いしゃ]にも「[毎日|まいにち][三十分|さんじゅっぷん][歩|ある]くことです」って[言|い]われた。",
+      "english": "My doctor also told me, \"The best thing is to walk thirty minutes every day.\""
+    },
+    {
+      "speaker": "B",
+      "ruby": "やっぱり、[自分|じぶん]の[体|からだ]は[自分|じぶん]で[守|まも]るべきだね。",
+      "english": "Right — you ought to look after your own body yourself."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[約束|やくそく]は[必|かなら]ず[守|まも]る（　）。 (duty: you ought to — a principle for everyone)",
+      "options": [
+        "ことだ",
+        "ことはない",
+        "べきだ"
+      ],
+      "answer_idx": 2,
+      "why": "A principle about what anyone ought to do takes べきだ. ことだ is advice to a person about reaching a goal, and ことはない means there's no need."
+    },
+    {
+      "prompt": "[熱|ねつ]があるなら、[病院|びょういん]へ[行|い]った（　）よ。 (friendly suggestion · past host)",
+      "options": [
+        "ほうがいい",
+        "べきだ",
+        "ことだ"
+      ],
+      "answer_idx": 0,
+      "why": "After the past 行った, only ほうがいい fits: 行ったほうがいい. べきだ and ことだ take the dictionary form (行くべきだ, 行くことだ)."
+    },
+    {
+      "prompt": "[上手|じょうず]になりたければ、[毎日|まいにち][練習|れんしゅう]する（　）。 (advice: the best thing to do to reach the goal)",
+      "options": [
+        "べきではない",
+        "ことだ",
+        "ことはない"
+      ],
+      "answer_idx": 1,
+      "why": "The best way to reach a goal takes ことだ. べきではない says you ought not to practice, and ことはない says there's no need to."
+    },
+    {
+      "prompt": "[人|ひと]の[悪口|わるぐち]は（　）。 (duty: you ought NOT to · [悪口|わるぐち] = speaking ill of others)",
+      "options": [
+        "言うべきではない",
+        "言わないべきだ",
+        "言わなかったほうがいい"
+      ],
+      "answer_idx": 0,
+      "why": "Should not with べき negates べき: 言うべきではない. ×言わないべきだ and ×言わなかったほうがいい are ungrammatical."
+    },
+    {
+      "prompt": "[痩|や]せたいなら、[夜|よる][遅|おそ]く（　）ことだ。 (advice: the best thing is NOT to eat late · [痩|や]せる = lose weight)",
+      "options": [
+        "食べなかった",
+        "食べます",
+        "食べない"
+      ],
+      "answer_idx": 2,
+      "why": "Advice not to do something takes the ない-form: 食べないことだ. Past and ます-forms do not attach to advice ことだ."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "beki-da",
+      "hou-ga-ii",
+      "koto-da"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

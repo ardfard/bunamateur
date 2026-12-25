@@ -2960,10 +2960,10 @@
           "prerequisites": [
             "shika-negative"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 200
         },
         {
@@ -2975,10 +2975,10 @@
             "hou-ga-ii",
             "beki-da"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 201
         },
         {
@@ -3003,10 +3003,10 @@
             "hou-ga-ii",
             "koto-da"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 203
         },
         {
@@ -3263,7 +3263,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 206,
+    "seed_slug_count": 209,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3300,6 +3300,7 @@
       "contrast-permission-obligation",
       "contrast-rareru",
       "contrast-shika-dake",
+      "contrast-should",
       "contrast-tame-youni",
       "contrast-te-iru-te-aru",
       "contrast-to-ya",
@@ -3340,6 +3341,7 @@
       "kenjougo",
       "kono-sono-ano",
       "kore-sore-are",
+      "koto-da",
       "koto-ga-aru-sometimes",
       "koto-ga-dekiru",
       "koto-ni-naru",
@@ -3399,6 +3401,7 @@
       "sasete-kudasai",
       "sei-de",
       "shi-listing",
+      "shika-nai",
       "shika-negative",
       "sonkeigo",
       "soshite-sorekara",

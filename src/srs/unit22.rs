@@ -2564,7 +2564,7 @@ mod tests {
             }
         }
         let pairs = super::super::known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1295);
+        assert_eq!(pairs.len(), 1389);
         // Unit 21 part 2 is [1190..1245]; Unit 22 part 1 is [1245..1275].
         for (wrong, correct) in &pairs[1245..1275] {
             let matching: Vec<_> = cards
@@ -2605,8 +2605,8 @@ mod tests {
             }
         }
         let pairs = super::super::known_incorrect_pairs();
-        assert_eq!(pairs.len(), 1295);
-        for (wrong, correct) in &pairs[1275..] {
+        assert_eq!(pairs.len(), 1389);
+        for (wrong, correct) in &pairs[1275..1295] {
             let matching: Vec<_> = cards
                 .iter()
                 .filter(|(_, s)| {

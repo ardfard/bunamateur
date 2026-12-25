@@ -1,0 +1,242 @@
+{
+  "meaning": "〜ことはない · there's no need to",
+  "gist": "**〜ことはない** means **\"there's no need to\"**: the speaker reassures someone that a worry or an effort is unnecessary ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ことはない; DBJG; DIJG ことはない). そんなに[心配|しんぱい]することはないよ / あなたが[謝|あやま]ることはありません / わざわざ[来|く]ることはなかったのに. The verb is always in the dictionary form — even when the whole sentence is about the past. Do not confuse it with **たことがない** (\"have never done\"): [心配|しんぱい]したことはない means \"I have never worried,\" not \"no need to worry.\"",
+  "formation": {
+    "columns": [
+      "Use",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "No need (plain)",
+        "V dictionary form + ことはない",
+        "[心配|しんぱい]することはない",
+        "Dictionary form only — not ×[心配|しんぱい]しますことはない."
+      ],
+      [
+        "No need (polite)",
+        "V dictionary form + ことはありません",
+        "[謝|あやま]ることはありません",
+        "Polite form goes on ある: ありません."
+      ],
+      [
+        "There was no need",
+        "V dictionary form + ことはなかった",
+        "わざわざ[来|く]ることはなかったのに",
+        "Only ない changes to past; the verb stays [来|く]る. Often followed by のに."
+      ],
+      [
+        "Softened",
+        "〜ことはないよ / 〜ことはないと[思|おも]う",
+        "[急|いそ]ぐことはないよ",
+        "Casual speech often drops は: [急|いそ]ぐことないよ."
+      ]
+    ],
+    "note": "Verbs connect directly to こと, with no の: ×[急|いそ]ぐのことはない. A noun like [心配|しんぱい] needs する first: [心配|しんぱい]することはない, not ×[心配|しんぱい]ことはない. Past before こと changes the grammar: [心配|しんぱい]したことはない is the experience pattern (\"I have never worried\")."
+  },
+  "explanation": "**〜ことはない** tells someone that an action is unnecessary ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ことはない; DBJG; DIJG ことはない). It is usually warm and reassuring: [小|ちい]さいミスだから、そんなに[気|き]にすることはないよ (it was a small mistake, so there's no need to worry about it so much). With そんなに or [何|なに]も, it can also be a gentle reproach — \"there's no need to go that far\": [何|なに]も[泣|な]くことはないでしょう.\n\n**Past.** To say \"there was no need,\" put only ない in the past: わざわざ[迎|むか]えに[来|く]ることはなかったのに (you didn't have to come all the way to pick me up). The verb stays in the dictionary form.\n\n**Not the experience pattern.** たことがない / たことはない is \"have never done\" (DBJG ことがある): [私|わたし]は[一度|いちど]も[入院|にゅういん]したことがない (I have never been in hospital). The only difference on the surface is the verb form before こと, so check it every time: dictionary form = no need; た-form = experience.\n\n**Compared with なくてもいい.** なくてもいい is a neutral \"you don't have to,\" like giving permission not to. ことはない is stronger and more personal: \"there's really no need — don't worry about it.\"\n\n**A second reading.** With events nobody controls, the same chunk can be the negative of ことがある (\"sometimes\"): この[町|まち]では[雪|ゆき]が[降|ふ]ることはない (it never snows in this town). Context makes the difference clear; this lesson practices the \"no need\" use.",
+  "senses": [
+    {
+      "label": "Reassurance: no need to worry",
+      "body": "Calms someone who is anxious or apologizing.",
+      "example_ruby": "そんなに[心配|しんぱい]することはないよ。",
+      "example_en": "There's no need to worry so much."
+    },
+    {
+      "label": "No need for the effort",
+      "body": "The trouble someone is about to take is not necessary.",
+      "example_ruby": "わざわざ[駅|えき]まで[迎|むか]えに[来|く]ることはありませんよ。",
+      "example_en": "There's no need to come all the way to the station to pick me up."
+    },
+    {
+      "label": "Gentle reproach",
+      "body": "With そんなに or [何|なに]も: there's no need to go that far.",
+      "example_ruby": "[何|なに]も[泣|な]くことはないでしょう。",
+      "example_en": "There's no need to cry, is there?"
+    },
+    {
+      "label": "There was no need (past)",
+      "body": "ことはなかった looks back at an effort that turned out unnecessary.",
+      "example_ruby": "わざわざ[来|く]ることはなかったのに。",
+      "example_en": "You didn't have to come all this way."
+    }
+  ],
+  "register_context": "ことはない is everyday Japanese in both speech and writing. Polite: ことはありません; casual: ことはないよ, often shortened to ことないよ. Because it judges what the listener needs to do, use it with equals and juniors, or when reassuring someone who is apologizing to you. With a superior, a softer line such as [大丈夫|だいじょうぶ]ですよ is safer.",
+  "mistakes": [
+    {
+      "wrong_ruby": "そんなに[心配|しんぱい]しますことはないよ。",
+      "right_ruby": "そんなに[心配|しんぱい]することはないよ。",
+      "why": "Use the dictionary form before こと: 心配することはない. ×しますことはない is ungrammatical."
+    },
+    {
+      "wrong_ruby": "そんなに[心配|しんぱい]ことはないよ。",
+      "right_ruby": "そんなに[心配|しんぱい]することはないよ。",
+      "why": "心配 is a noun. Add する to make a verb before こと: 心配することはない."
+    },
+    {
+      "wrong_ruby": "まだ[時間|じかん]があるから、[急|いそ]ぐのことはない。",
+      "right_ruby": "まだ[時間|じかん]があるから、[急|いそ]ぐことはない。",
+      "why": "Verbs connect directly to こと. Do not insert の."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "ta-koto-ga-aru",
+      "label": "Dictionary + ことはない (no need) vs た + ことがない (have never)",
+      "summary": "Same words, different verb form. Dictionary form + ことはない says an action is unnecessary. た-form + ことがない / ことはない reports that something has never happened in your life.",
+      "ex_a_ruby": "そんなに[心配|しんぱい]することはないよ。",
+      "ex_a_en": "There's no need to worry so much. (no need)",
+      "ex_b_ruby": "[私|わたし]は[一度|いちど]も[入院|にゅういん]したことがない。",
+      "ex_b_en": "I have never been in hospital. (experience · 入院 = hospital stay)"
+    },
+    {
+      "other_slug": null,
+      "label": "ことはない (no need at all) vs なくてもいい (don't have to)",
+      "summary": "なくてもいい is a neutral you don't have to, like permission not to. ことはない is warmer and stronger: there's really no need, so don't worry about it.",
+      "ex_a_ruby": "[明日|あした]は[来|こ]なくてもいいですよ。",
+      "ex_a_en": "You don't have to come tomorrow. (neutral)",
+      "ex_b_ruby": "[明日|あした]はわざわざ[来|く]ることはないよ。",
+      "ex_b_en": "There's no need to go to the trouble of coming tomorrow. (reassuring)"
+    },
+    {
+      "other_slug": null,
+      "label": "No need vs it never happens",
+      "summary": "With a person's action, ことはない means no need. With events nobody controls, the same chunk is the negative of ことがある: it never happens.",
+      "ex_a_ruby": "まだ[時間|じかん]があるから、[急|いそ]ぐことはない。",
+      "ex_a_en": "We still have time, so there's no need to rush. (no need)",
+      "ex_b_ruby": "この[町|まち]では[雪|ゆき]が[降|ふ]ることはない。",
+      "ex_b_en": "It never snows in this town. (never happens)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "そんなに[心配|しんぱい]することはないよ。",
+      "english": "There's no need to worry so much.",
+      "note": "casual reassurance"
+    },
+    {
+      "ruby": "あなたが[謝|あやま]ることはありません。",
+      "english": "There's no need for you to apologize.",
+      "note": "polite"
+    },
+    {
+      "ruby": "まだ[時間|じかん]があるから、[急|いそ]ぐことはない。",
+      "english": "We still have time, so there's no need to rush.",
+      "note": "V dict + ことはない"
+    },
+    {
+      "ruby": "わざわざ[駅|えき]まで[迎|むか]えに[来|く]ることはありませんよ。",
+      "english": "There's no need to come all the way to the station to pick me up.",
+      "note": "わざわざ = going out of one's way"
+    },
+    {
+      "ruby": "[小|ちい]さいミスだから、そんなに[気|き]にすることはないよ。",
+      "english": "It was a small mistake, so there's no need to worry about it so much.",
+      "note": "気にする = worry about"
+    },
+    {
+      "ruby": "[簡単|かんたん]な[検査|けんさ]だから、[怖|こわ]がることはありません。",
+      "english": "It's a simple test, so there's no need to be afraid.",
+      "note": "検査 = medical test"
+    },
+    {
+      "ruby": "[電話|でんわ]で[聞|き]けばいいから、わざわざ[行|い]くことはない。",
+      "english": "You can just ask by phone, so there's no need to go all the way there.",
+      "note": "ばいい + ことはない"
+    },
+    {
+      "ruby": "[何|なに]も[泣|な]くことはないでしょう。",
+      "english": "There's no need to cry, is there?",
+      "note": "gentle reproach"
+    },
+    {
+      "ruby": "わざわざ[来|く]ることはなかったのに。",
+      "english": "You didn't have to come all this way.",
+      "note": "ことはなかった · past"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[明日|あした]の[面接|めんせつ]、すごく[緊張|きんちょう]してる。",
+      "english": "I'm really nervous about tomorrow's interview. (面接 = interview · 緊張 = nervousness)"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[大丈夫|だいじょうぶ]だよ。たくさん[練習|れんしゅう]したんだから、そんなに[心配|しんぱい]することはないよ。",
+      "english": "You'll be fine. You practiced a lot, so there's no need to worry so much."
+    },
+    {
+      "speaker": "A",
+      "ruby": "でも、スーツを[新|あたら]しく[買|か]ったほうがいいかな。",
+      "english": "But maybe I should buy a new suit?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[今|いま]のスーツできれいだから、[買|か]うことはないと[思|おも]うよ。",
+      "english": "The suit you have looks nice, so I don't think there's any need to buy one."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "そんなに（　）ことはないよ。 (there's no need to worry so much · reassuring)",
+      "options": [
+        "心配した",
+        "心配します",
+        "心配する"
+      ],
+      "answer_idx": 2,
+      "why": "No need takes the dictionary form: 心配することはない. 心配したことはない means I have never worried, and ×心配しますことはない is ungrammatical."
+    },
+    {
+      "prompt": "あなたが[謝|あやま]る（　）。 (there's no need for you to apologize · polite)",
+      "options": [
+        "ことはありません",
+        "ことがありました",
+        "ことにします"
+      ],
+      "answer_idx": 0,
+      "why": "Polite no need is ことはありません. ことがありました means there were times when, and ことにします means I'll decide to."
+    },
+    {
+      "prompt": "[私|わたし]は[一度|いちど]も（　）。 (I have never been in hospital — life experience · [入院|にゅういん] = hospital stay)",
+      "options": [
+        "入院することはない",
+        "入院したことがない",
+        "入院してもいい"
+      ],
+      "answer_idx": 1,
+      "why": "Life experience takes the た-form: 入院したことがない. 入院することはない would say there's no need to go into hospital, and てもいい gives permission."
+    },
+    {
+      "prompt": "わざわざ[迎|むか]えに（　）ことはなかったのに。 (you didn't have to come all the way to pick me up · it already happened)",
+      "options": [
+        "来る",
+        "来た",
+        "来て"
+      ],
+      "answer_idx": 0,
+      "why": "Even for the past, the verb stays in the dictionary form and only ない changes: 来ることはなかった. 来たことはなかった would be about experience, and ×来てことは is ungrammatical."
+    },
+    {
+      "prompt": "[新|あたら]しいのを（　）よ。[家|いえ]にまだあるから。 (there's no need to buy a new one)",
+      "options": [
+        "買ったことはない",
+        "買うことがある",
+        "買うことはない"
+      ],
+      "answer_idx": 2,
+      "why": "No need takes the dictionary form + ことはない: 買うことはない. 買ったことはない means I have never bought one, and 買うことがある means I sometimes buy one."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "plain-nonpast",
+      "ta-koto-ga-aru"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

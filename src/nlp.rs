@@ -950,6 +950,21 @@ pub fn match_pattern_against_analysis(
         return match_kawari_ni(tokens, plain_text);
     }
 
+    // Unit 23 part 1: judgment / advice readers (after Unit 22 part 2, before
+    // Unit 17 part 2). contrast-should has match_patterns: &[] — no reader.
+    if BEKI_DA_PATTERNS.contains(&cleaned) {
+        return match_beki_da(tokens, plain_text);
+    }
+    if KOTO_WA_NAI_PATTERNS.contains(&cleaned) {
+        return match_koto_wa_nai(tokens, plain_text);
+    }
+    if SHIKA_NAI_PATTERNS.contains(&cleaned) {
+        return match_shika_nai(tokens, plain_text);
+    }
+    if KOTO_DA_PATTERNS.contains(&cleaned) {
+        return match_koto_da(tokens, plain_text);
+    }
+
     // Unit 17 part 2: host-anchored readers.
     if MADE_NI_PATTERNS.contains(&cleaned) {
         return match_made_ni(tokens, plain_text);
@@ -2908,6 +2923,18 @@ const NAGARA_MO_PATTERNS: &[&str] = &["〈nagara-mo〉"];
 
 /// Seed `match_patterns` for Unit 22 part 2 〜かわりに / 代わりに (instead / in exchange).
 const KAWARI_NI_PATTERNS: &[&str] = &["〈kawari-ni〉"];
+
+/// Seed `match_patterns` for Unit 23 part 1 〜べきだ (should — duty or logic).
+const BEKI_DA_PATTERNS: &[&str] = &["〈beki-da〉"];
+
+/// Seed `match_patterns` for Unit 23 part 1 〜ことはない (there's no need to).
+const KOTO_WA_NAI_PATTERNS: &[&str] = &["〈koto-wa-nai〉"];
+
+/// Seed `match_patterns` for Unit 23 part 1 〜しかない (have no choice but to).
+const SHIKA_NAI_PATTERNS: &[&str] = &["〈shika-nai〉"];
+
+/// Seed `match_patterns` for Unit 23 part 1 〜ことだ (advice: the best thing is to).
+const KOTO_DA_PATTERNS: &[&str] = &["〈koto-da〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -15177,6 +15204,1206 @@ fn match_you_ni_suru(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Strin
         }
     }
     None
+}
+
+// =============================================================================
+// Unit 23 part 1: 〈beki-da〉, 〈koto-wa-nai〉, 〈shika-nai〉, 〈koto-da〉
+//
+// Every reader needs a verb host touching the phrase. Host offsets are byte
+// offsets into `plain_text` (never into a decorative-stripped copy), so a
+// 🌸 / 😀 prefix grades exactly like the bare text.
+//
+// Decisions:
+// - 〈beki-da〉: dictionary verb (or classical す in すべき) + べき.
+//   Predicate べきだ / です / ではない / じゃない / だった / か / sentence-final べき,
+//   and attributive べき + noun (読むべき本 / あるべき姿 / するべきこと).
+//   ×行かないべき / ×行ったべき / ×行きますべき / ×学生べき / ×静かなべき are
+//   formation errors. Bare するべきだ / すべきだ (and すべきです / するべきだった)
+//   tag as "one should do so"; quoted / meta mentions and hostless べきです do not.
+//   Attributive べき rejects negation tails (×読むべきない / ×行くべきません).
+// - 〈koto-wa-nai〉: volitional dictionary verb + ことはない / ことはありません
+//   (and past). Experience たことはない / たことがない, そんなことはない,
+//   大したことはない, できることはない ("nothing one can do"), ないことはない,
+//   ということはない, and casual ことない / ことがない are not tagged.
+// - 〈shika-nai〉: dictionary verb + しかない / しかありません (and past).
+//   N + しかない / しかいない ("only"), し-final adjectives and しかたない are not.
+// - 〈koto-da〉: dictionary / ない verb + ことだ / ことです (+ よ / ね / と思う).
+//   ということだ (hearsay), たことだ, Nのことだ, ことだった / ことだろう /
+//   ことだけ, stative よくあることだ, and identifying sentences
+//   (趣味は本を読むことだ / 大切なのは続けることだ) are not tagged.
+// - こと may be written 事. Quoted 「べきだ」 and meta text (vs / という言葉) are not tagged.
+// =============================================================================
+
+/// Quoted 「…」 mention or metalinguistic follow (vs / と書く / という言葉).
+fn unit23_phrase_is_meta(plain_text: &str, start: usize, phrase_len: usize, after: &str) -> bool {
+    if unit20_topic_quoted(plain_text, start, phrase_len, after) {
+        return true;
+    }
+    let t = after.trim_start_matches(char::is_whitespace);
+    // An English word right after the phrase (べきだ is / すべきだ and) is a mention.
+    t.starts_with(|c: char| c.is_ascii_alphabetic())
+        || t.starts_with("と書")
+        || ["という言葉", "という表現", "という文型", "という形"]
+            .iter()
+            .any(|m| t.starts_with(m))
+}
+
+/// Text before the host with leading emoji and a pattern-name 〜 dropped.
+fn unit23_host_core(before: &str) -> &str {
+    unit21_strip_leading_decorative(before).trim_start_matches(['〜', '～', '~', '／', '/'])
+}
+
+/// Pattern-name placeholder immediately before bare す / する (〜すべきだ / ／するべきだ).
+/// Checked on the raw host span so stripping 〜 for other hosts does not also
+/// reject real bare すべきだ. `／` is skipped by `unit21_strip_leading_decorative`
+/// (not JP punctuation), so the raw span is consulted when deco is bare す/する.
+fn unit23_pattern_name_su_prefix(before: &str) -> bool {
+    const PH: &[char] = &['〜', '～', '~', '／', '/'];
+    let deco = unit21_strip_leading_decorative(before).trim_end();
+    for &p in PH {
+        if let Some(rest) = deco.strip_prefix(p) {
+            let rest = rest.trim_start();
+            return rest == "す" || rest == "する";
+        }
+    }
+    if deco == "す" || deco == "する" {
+        return before.chars().any(|c| PH.contains(&c));
+    }
+    false
+}
+
+fn unit23_has_jp(s: &str) -> bool {
+    s.chars().any(|c| is_kanji(c) || is_kana(c))
+}
+
+/// Verb host touching byte `at` of `plain_text`: dictionary form, plus ない-form
+/// when `allow_nai`. `allow_stative` admits potentials / できる / わかる.
+fn unit23_verb_host(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    at: usize,
+    allow_nai: bool,
+    allow_stative: bool,
+) -> bool {
+    let before = &plain_text[..at];
+    // Host must touch the phrase (×守る べきだ / ×歩く しかない).
+    if before
+        .chars()
+        .next_back()
+        .is_some_and(|c| c.is_whitespace())
+    {
+        return false;
+    }
+    let core = unit23_host_core(before);
+    if core.is_empty() || unit22_placeholder_host(core) {
+        return false;
+    }
+    // Non-verb く hosts (とにかく / はやく / 如く / 大きく) are never verb hosts.
+    if unit23_ku_non_verb_host(core) {
+        return false;
+    }
+    // 一つ / ひとつ counters are not godan つ verbs (席が一つしかない).
+    if unit23_tsu_counter_host(core)
+        || core.ends_with("一つ")
+        || core.ends_with("二つ")
+        || core.ends_with("三つ")
+        || core.ends_with("四つ")
+        || core.ends_with("五つ")
+        || core.ends_with("六つ")
+        || core.ends_with("七つ")
+        || core.ends_with("八つ")
+        || core.ends_with("九つ")
+        || core.ends_with("幾つ")
+        || core.ends_with("ひとつ")
+        || core.ends_with("ふたつ")
+        || core.ends_with("みっつ")
+        || core.ends_with("よっつ")
+        || core.ends_with("いつつ")
+        || core.ends_with("むっつ")
+        || core.ends_with("ななつ")
+        || core.ends_with("やっつ")
+        || core.ends_with("ここのつ")
+        || core.ends_with("いくつ")
+    {
+        return false;
+    }
+    // する with no Japanese before it is the pattern name (〜するべきだ), not a host.
+    // Bare する / す for 〈beki-da〉 is handled in `unit23_beki_host_ok` instead.
+    if core
+        .strip_suffix("する")
+        .is_some_and(|lead| !unit23_has_jp(lead))
+    {
+        return false;
+    }
+    if is_unit17_verb_host_before(
+        tokens,
+        plain_text,
+        at,
+        allow_stative,
+        allow_nai,
+        false,
+        false,
+    ) || unit23_garu_host(core, allow_nai)
+    {
+        return true;
+    }
+    // Rebuilt / kana class hosts must still respect stative / potential bans.
+    if !allow_stative
+        && is_unit17_potential_or_non_volitional_verb_before(tokens, &plain_text[..at], at)
+    {
+        return false;
+    }
+    unit23_rebuilt_verb_before(core)
+        || unit23_kana_verb_host(tokens, plain_text, at, allow_nai, allow_stative)
+}
+
+/// Godan く stems the embedded lexicon omits (解く / 巻く / 跪く …). Same role as
+/// `EXTRA_GODAN_UTSURU_STEMS` for う/つ/る — known verb stems, not a morphology guess.
+const UNIT23_EXTRA_GODAN_KU_STEMS: &[&str] = &[
+    "解",
+    "巻",
+    "描",
+    "築",
+    "導",
+    "招",
+    "省",
+    "裁",
+    "嘆",
+    "覗",
+    "退",
+    "炊",
+    "妬",
+    "瞬",
+    "傾",
+    "轟",
+    "響",
+    "空",
+    "渇",
+    "磨",
+    "跪",
+    "頷",
+    "呟",
+    "赴",
+    "輝",
+    "湧",
+    "片付",
+    "羽ばた",
+    "囁",
+    "近づ", // also in lexicon; harmless
+    "働",
+    "届", // also in lexicon; harmless
+];
+
+/// Classical / fixed adverbial く (如し→如く, 曰く, とにかく, …) — not godan verbs.
+/// Do not list `かく` here: that is the kana spelling of 書く.
+fn unit23_adverbial_ku(cand: &str) -> bool {
+    if matches!(
+        cand,
+        "如く"
+            | "ごとく"
+            | "曰く"
+            | "斯く"
+            | "漸く"
+            | "ようやく"
+            | "兎に角"
+            | "兎に角く"
+            | "とにかく"
+            | "とにかくく"
+            | "おそらく"
+            | "しばらく"
+            | "さっそく"
+            | "せっかく"
+            | "まったく"
+            | "全く"
+            | "ことごとく"
+            | "悉く"
+            | "まさしく"
+            | "あいにく"
+            | "おおく"
+            | "しまく"
+    ) || cand.ends_with("ごとく")
+        || cand.ends_with("如く")
+        || cand.ends_with("曰く")
+        || cand.ends_with("斯く")
+        || cand.ends_with("漸く")
+        || cand.ends_with("とにかく")
+        || cand.ends_with("とにかくく")
+    {
+        return true;
+    }
+    // Lexicon adverb ending in く that is not also a verb (JMdict POS).
+    cand.ends_with('く')
+        && lexicon_has_kind(cand, WordKind::Adverb)
+        && !is_godan_verb_dict(cand)
+        && !is_ichidan_verb_dict(cand)
+}
+
+/// `〜く` form of an い-adjective (はやく / 大きく): stem+い is IAdj by surface or reading.
+/// Bare `なく` is exempt: it is the kana reading of 泣く / 鳴く, not ない→く.
+/// `〜しく` ← `〜しい` is also treated as i-adj even when the kana reading is
+/// missing from the 847-entry lexicon (くわしく / たのしく / やさしく).
+fn unit23_iadj_ku_form(cand: &str) -> bool {
+    if cand == "なく" {
+        return false;
+    }
+    let Some(stem) = cand.strip_suffix('く') else {
+        return false;
+    };
+    if stem.is_empty() {
+        return false;
+    }
+    if is_i_adjective_dict_form(&format!("{stem}い")) {
+        return true;
+    }
+    // 〜しい adjectives → 〜しく; require a stem before し so bare しく (敷く) stays a verb.
+    stem.ends_with('し') && stem.chars().count() >= 2
+}
+
+/// Non-verb host ending in く: adverbial く or i-adj く adverbial.
+fn unit23_ku_non_verb_host(cand: &str) -> bool {
+    cand.ends_with('く') && (unit23_adverbial_ku(cand) || unit23_iadj_ku_form(cand))
+}
+
+fn unit23_extra_godan_ku(cand: &str) -> bool {
+    UNIT23_EXTRA_GODAN_KU_STEMS.iter().any(|stem| {
+        let dict = format!("{stem}く");
+        cand == dict.as_str() || cand.strip_prefix(stem).is_some_and(|rest| rest == "く")
+    }) || matches!(
+        cand,
+        "とく"
+            | "みがく"
+            | "えがく"
+            | "まねく"
+            | "ひざまずく"
+            | "うなずく"
+            | "つぶやく"
+            | "おもむく"
+            | "かたづく"
+            | "うごく"
+            | "やく"
+            | "まく"
+            | "たく"
+            | "きずく"
+            | "みちびく"
+            | "はぶく"
+            | "さばく"
+            | "なげく"
+            | "のぞく"
+            | "しりぞく"
+            | "ねたく"
+            | "またたく"
+            | "かたむく"
+            | "とどろく"
+            | "ひびく"
+            | "すく"
+            | "かわく"
+            | "かがやく"
+            | "ささやく"
+            | "たたく"
+            | "はく"
+            | "だく"
+            | "いだく"
+            | "しく"
+            | "わく"
+            | "うく"
+            | "むく"
+            | "はばたく"
+    )
+}
+
+/// Verb-phrase signal before an unknown host (を解く / に近づく / 、跪く).
+fn unit23_verb_phrase_signal(head: &str) -> bool {
+    let head = head.trim_end_matches(|c: char| c.is_whitespace() || "、。，,！!？?".contains(c));
+    let Some(last) = head.chars().next_back() else {
+        return false;
+    };
+    matches!(
+        last,
+        'を' | 'に' | 'が' | 'で' | 'と' | 'も' | 'は' | 'へ' | '、' | '。' | '，' | ','
+    ) || (is_hiragana(last) && {
+        // Adverbial / quantifier kana after a particle (たくさん解く).
+        let chars: Vec<char> = head.chars().collect();
+        chars.iter().rev().skip(1).any(|c| {
+            matches!(*c, 'を' | 'に' | 'が' | 'で' | 'と' | 'も' | 'は' | 'へ')
+                || is_kanji(*c)
+                || is_jp_punctuation(*c)
+        })
+    })
+}
+
+/// Kanji + okurigana dictionary verb the lexicon misses (解く / 磨く / 慌てる).
+/// Class-based: lexicon / extra く stems / ichidan-shaped 〜(i/e)る; rejects
+/// i-adjective adverbials and classical adverbial く (如く / 曰く).
+fn unit23_rebuilt_verb_before(before: &str) -> bool {
+    // Trim clause punctuation only — spaces mean the host does not touch the gate.
+    let before = before.trim_end_matches(|c: char| "、。，,！!？?".contains(c));
+    if before
+        .chars()
+        .next_back()
+        .is_some_and(|c| c.is_whitespace())
+    {
+        return false;
+    }
+    if unit23_ku_non_verb_host(before) {
+        return false;
+    }
+    let chars: Vec<char> = before.chars().collect();
+    let Some(k_idx) = chars.iter().rposition(|&c| is_kanji(c)) else {
+        return false;
+    };
+    if k_idx + 1 >= chars.len() || !chars[k_idx + 1..].iter().all(|&c| is_hiragana(c)) {
+        return false;
+    }
+    // Prefer the full kanji run + okurigana (片付く), not only the last kanji.
+    let kanji_start = chars[..k_idx + 1]
+        .iter()
+        .rposition(|&c| !is_kanji(c))
+        .map_or(0, |p| p + 1);
+    let cand: String = chars[kanji_start..].iter().collect();
+    if cand.chars().count() < 2 {
+        return false;
+    }
+    if unit23_ku_non_verb_host(&cand) || unit23_tsu_counter_host(&cand) {
+        return false;
+    }
+    if is_godan_verb_dict(&cand) || is_ichidan_verb_dict(&cand) || unit23_extra_godan_ku(&cand) {
+        return true;
+    }
+    if matches!(cand.as_str(), "する" | "くる") {
+        return true;
+    }
+    let okuri: String = chars[k_idx + 1..].iter().collect();
+    let Some(last) = okuri.chars().next_back() else {
+        return false;
+    };
+    if okuri.chars().count() == 1 {
+        if !matches!(
+            last,
+            'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'る'
+        ) {
+            return false;
+        }
+        let stem: String = chars[kanji_start..=k_idx].iter().collect();
+        if last == 'つ' && unit23_tsu_counter_host(&cand) {
+            return false;
+        }
+        if last == 'く' {
+            // Kanji+く by class once non-verb く (大きく / 全く / …) is rejected above.
+            // The 847-entry embedded lexicon is not full JMdict — no stem whitelist.
+            return true;
+        }
+        if matches!(last, 'う' | 'つ' | 'る') {
+            return is_godan_utsuru_stem(&stem)
+                || unit23_verb_phrase_signal(&{
+                    let head: String = chars[..kanji_start].iter().collect();
+                    head
+                });
+        }
+        return unit23_verb_phrase_signal(&{
+            let head: String = chars[..kanji_start].iter().collect();
+            head
+        });
+    }
+    // Multi-kana okurigana: ichidan-shaped 慌てる / 認める.
+    last == 'る' && unit23_ichidan_pre_ru(okuri.chars().nth_back(1))
+}
+
+/// Kana before る that marks ichidan dictionary form (見・食べ・慌て).
+fn unit23_ichidan_pre_ru(c: Option<char>) -> bool {
+    matches!(
+        c,
+        Some(
+            'い' | 'き'
+                | 'ぎ'
+                | 'し'
+                | 'じ'
+                | 'ち'
+                | 'に'
+                | 'ひ'
+                | 'び'
+                | 'み'
+                | 'り'
+                | 'え'
+                | 'け'
+                | 'げ'
+                | 'せ'
+                | 'ぜ'
+                | 'て'
+                | 'で'
+                | 'ね'
+                | 'へ'
+                | 'べ'
+                | 'め'
+                | 'れ'
+        )
+    )
+}
+
+/// Numeral + つ counters (一つ / ひとつ / 幾つ) are not godan つ verbs.
+fn unit23_tsu_counter_host(cand: &str) -> bool {
+    matches!(
+        cand,
+        "一つ"
+            | "二つ"
+            | "三つ"
+            | "四つ"
+            | "五つ"
+            | "六つ"
+            | "七つ"
+            | "八つ"
+            | "九つ"
+            | "幾つ"
+            | "ひとつ"
+            | "ふたつ"
+            | "みっつ"
+            | "よっつ"
+            | "いつつ"
+            | "むっつ"
+            | "ななつ"
+            | "やっつ"
+            | "ここのつ"
+            | "いくつ"
+    )
+}
+
+/// お-row or う-row kana (including voiced / を). う after these is noun-like
+/// (ぶどう / べんとう) unless the word is a known godan verb.
+fn unit23_o_or_u_row_kana(c: char) -> bool {
+    matches!(
+        c,
+        'お' | 'こ'
+            | 'ご'
+            | 'そ'
+            | 'ぞ'
+            | 'と'
+            | 'ど'
+            | 'の'
+            | 'ほ'
+            | 'ぼ'
+            | 'ぽ'
+            | 'も'
+            | 'よ'
+            | 'ろ'
+            | 'を'
+            | 'う'
+            | 'く'
+            | 'ぐ'
+            | 'す'
+            | 'ず'
+            | 'つ'
+            | 'づ'
+            | 'ぬ'
+            | 'ふ'
+            | 'ぶ'
+            | 'ぷ'
+            | 'む'
+            | 'ゆ'
+            | 'る'
+    )
+}
+
+/// Real お-row / う-row + う godan verbs the 847-entry lexicon may omit.
+fn unit23_extra_ou_godan(cand: &str) -> bool {
+    matches!(
+        cand,
+        "おもう"
+            | "おう"
+            | "おおう"
+            | "そう"
+            | "とう"
+            | "こう"
+            | "よう"
+            | "よそおう"
+            | "せおう"
+            | "すう"
+            | "くう"
+            | "ぬう"
+            | "すくう"
+            | "くるう"
+            | "ふるう"
+            | "うるおう"
+    )
+}
+
+/// Kana dictionary verb by lexicon / known class (あわてる / みがく / かく).
+/// Kana く never uses a morphology fallback — only embedded Godan or extra readings.
+fn unit23_morphological_kana_verb(cand: &str) -> bool {
+    if !cand.chars().all(is_hiragana) || cand.chars().count() < 2 {
+        return false;
+    }
+    if unit23_tsu_counter_host(cand) {
+        return false;
+    }
+    let Some(last) = cand.chars().next_back() else {
+        return false;
+    };
+    // Kana く: reject non-verb く, then accept known verbs before noun homographs
+    // (ふく=吹く/服). No unknown-kana-く morphology (はやく / うまく / まさしく).
+    if last == 'く' {
+        if unit23_ku_non_verb_host(cand) {
+            return false;
+        }
+        return is_godan_verb_dict(cand) || unit23_extra_godan_ku(cand);
+    }
+    if is_non_i_adj_word(cand) || is_na_adjective_dict(cand) || is_i_adjective_dict_form(cand) {
+        return false;
+    }
+    if is_godan_verb_dict(cand)
+        || is_ichidan_verb_dict(cand)
+        || unit23_extra_godan_ku(cand)
+        || unit23_extra_ou_godan(cand)
+    {
+        return true;
+    }
+    // Polite ます / ません stems are not dictionary hosts.
+    if cand.ends_with("ます") || cand.ends_with("ません") || cand == "ます" || cand == "ません"
+    {
+        return false;
+    }
+    if last == 'る' {
+        // Prefer lexicon godan (帰る / 切る) over the ichidan shape heuristic.
+        if is_godan_verb_dict(cand) {
+            return true;
+        }
+        return cand.chars().count() >= 3 && unit23_ichidan_pre_ru(cand.chars().nth_back(1));
+    }
+    if last == 'う' {
+        // う after お-row / う-row is usually a noun (ぶどう / べんとう / さとう).
+        // Known verbs already returned above; keep あう / かう / わらう (あ-row / い-row).
+        let prev = match cand.chars().nth_back(1) {
+            Some('ゃ') => Some('や'),
+            Some('ゅ') => Some('ゆ'),
+            Some('ょ') => Some('よ'),
+            other => other,
+        };
+        if prev.is_some_and(unit23_o_or_u_row_kana) {
+            return false;
+        }
+    }
+    matches!(last, 'う' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む')
+}
+
+/// Left boundary before a kana verb: particle / word token, i-adj く adverbial
+/// (はやくねる / よくきく), or fixed く-adverb (とにかくあるく).
+fn unit23_kana_left_boundary(tokens: &[AnalyzedToken], head: &str) -> bool {
+    if unit17_kana_boundary_or_word_before(tokens, head) {
+        return true;
+    }
+    unit23_iadj_ku_adverbial_boundary(head) || unit23_ku_adverb_boundary(head)
+}
+
+/// Fixed / lexicon く-adverb immediately before a kana verb (とにかくあるく).
+fn unit23_ku_adverb_boundary(head: &str) -> bool {
+    let head = head.trim_end_matches(|c: char| c.is_whitespace() || "、。，,".contains(c));
+    if head.is_empty() {
+        return false;
+    }
+    let chars: Vec<char> = head.chars().collect();
+    for len in 2..=chars.len().min(8) {
+        let start = chars.len() - len;
+        let suf: String = chars[start..].iter().collect();
+        if !unit23_adverbial_ku(&suf) {
+            continue;
+        }
+        if start == 0 {
+            return true;
+        }
+        let prev = chars[start - 1];
+        if !is_hiragana(prev)
+            || matches!(
+                prev,
+                'は' | 'が' | 'を' | 'に' | 'へ' | 'で' | 'と' | 'も' | 'の'
+            )
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn unit23_iadj_ku_adverbial_boundary(head: &str) -> bool {
+    let head = head.trim_end_matches(|c: char| c.is_whitespace() || "、。，,".contains(c));
+    if head.is_empty() {
+        return false;
+    }
+    let chars: Vec<char> = head.chars().collect();
+    for len in 2..=chars.len().min(8) {
+        let start = chars.len() - len;
+        let suf: String = chars[start..].iter().collect();
+        if !suf.ends_with('く') || !suf.chars().all(|c| is_hiragana(c) || is_kanji(c)) {
+            continue;
+        }
+        let stem = &suf[..suf.len() - 'く'.len_utf8()];
+        if stem.is_empty() {
+            continue;
+        }
+        let is_adv =
+            matches!(stem, "よ" | "良" | "好") || is_i_adjective_dict_form(&format!("{stem}い"));
+        if !is_adv {
+            continue;
+        }
+        if start == 0 {
+            return true;
+        }
+        let prev = chars[start - 1];
+        if !is_hiragana(prev)
+            || matches!(
+                prev,
+                'は' | 'が' | 'を' | 'に' | 'へ' | 'で' | 'と' | 'も' | 'の'
+            )
+        {
+            return true;
+        }
+    }
+    false
+}
+
+/// Lexicon dictionary / ない-form whose analyzer tokens shattered into `other`
+/// kana, with a real word boundary before the verb (よくきく, まずきく, あるかない).
+/// `is_shattered_verb_dict_before` only treats particles as a kana boundary, so
+/// an adverb immediately before the verb is otherwise missed.
+fn unit23_kana_verb_host(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    at: usize,
+    allow_nai: bool,
+    allow_stative: bool,
+) -> bool {
+    let before = &plain_text[..at];
+    if allow_nai && let Some(stem) = before.strip_suffix("ない") {
+        return unit23_kana_nai_stem(tokens, stem);
+    }
+    let chars: Vec<char> = before.chars().collect();
+    for len in (2..=8.min(chars.len())).rev() {
+        let start = chars.len() - len;
+        let cand: String = chars[start..].iter().collect();
+        if !cand.chars().all(is_hiragana) {
+            continue;
+        }
+        if unit23_tsu_counter_host(&cand) {
+            continue;
+        }
+        // Known verbs before noun/adj homograph skips (ふく=吹く/服, やく=焼く/役).
+        let known_verb = is_godan_verb_dict(&cand)
+            || is_ichidan_verb_dict(&cand)
+            || unit23_extra_godan_ku(&cand)
+            || unit23_extra_ou_godan(&cand);
+        if !known_verb && (is_non_i_adj_word(&cand) || is_na_adjective_dict(&cand)) {
+            continue;
+        }
+        let verb = known_verb
+            || unit23_morphological_kana_verb(&cand)
+            || matches!(cand.as_str(), "する" | "くる" | "ある" | "いる");
+        if !verb {
+            continue;
+        }
+        // Stative hosts: do not fall through to a shorter tail (できる → きる).
+        if !allow_stative && matches!(cand.as_str(), "できる" | "わかる" | "いる" | "ある")
+        {
+            return false;
+        }
+        if !allow_stative && is_unit17_potential_or_non_volitional_verb_before(tokens, before, at) {
+            return false;
+        }
+        let head: String = chars[..start].iter().collect();
+        // Short extra-only く verbs (まく / しく / やく) are peel-prone inside
+        // longer く-words via shattered tokens (う|まく, くわ|しく). Require a
+        // clean particle/kanji edge or adverbial-く boundary (とにかく|まく).
+        // Lexicon く verbs (きく / かく / ふく) keep the normal left boundary
+        // so まずきく / よくかく still match.
+        let extra_only_short_ku = cand.ends_with('く')
+            && cand.chars().count() <= 2
+            && unit23_extra_godan_ku(&cand)
+            && !is_godan_verb_dict(&cand);
+        let boundary_ok = if extra_only_short_ku {
+            let hchars: Vec<char> = head.chars().collect();
+            is_unit16_clean_kana_boundary(&hchars, hchars.len())
+                || unit23_iadj_ku_adverbial_boundary(&head)
+                || unit23_ku_adverb_boundary(&head)
+        } else {
+            unit23_kana_left_boundary(tokens, &head)
+        };
+        if boundary_ok {
+            return true;
+        }
+    }
+    false
+}
+
+/// ない-form of a lexicon verb: きかない / あるかない / しない / こない.
+fn unit23_kana_nai_stem(tokens: &[AnalyzedToken], stem: &str) -> bool {
+    let chars: Vec<char> = stem.chars().collect();
+    for len in (1..=8.min(chars.len())).rev() {
+        let start = chars.len() - len;
+        let piece: String = chars[start..].iter().collect();
+        if !piece.chars().all(|c| is_hiragana(c) || is_kanji(c)) {
+            continue;
+        }
+        let dicts = unit23_nai_stem_dicts(&piece);
+        if dicts.is_empty() {
+            continue;
+        }
+        let head: String = chars[..start].iter().collect();
+        if unit17_kana_boundary_or_word_before(tokens, &head)
+            || head.chars().last().is_some_and(is_kanji)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn unit23_nai_stem_dicts(stem: &str) -> Vec<String> {
+    if stem == "し" {
+        return vec!["する".into()];
+    }
+    if stem.ends_with('し') {
+        let head = &stem[..stem.len() - 'し'.len_utf8()];
+        return vec![format!("{head}する")];
+    }
+    if stem == "こ" {
+        return vec!["くる".into(), "来る".into()];
+    }
+    let Some(last) = stem.chars().next_back() else {
+        return Vec::new();
+    };
+    let head = &stem[..stem.len() - last.len_utf8()];
+    let dict_end = match last {
+        'わ' => 'う',
+        'か' => 'く',
+        'が' => 'ぐ',
+        'さ' => 'す',
+        'た' => 'つ',
+        'な' => 'ぬ',
+        'ば' => 'ぶ',
+        'ま' => 'む',
+        'ら' => 'る',
+        _ => {
+            // Ichidan: 食べない / 見ない — stem is the dictionary minus る.
+            let dict = format!("{stem}る");
+            if is_ichidan_verb_dict(&dict) {
+                return vec![dict];
+            }
+            return Vec::new();
+        }
+    };
+    let dict = format!("{head}{dict_end}");
+    if is_godan_verb_dict(&dict) || is_ichidan_verb_dict(&dict) {
+        vec![dict]
+    } else {
+        Vec::new()
+    }
+}
+
+/// 〜がる / 〜たがる hosts the analyzer often shatters (怖がらない → 怖 + が + ら + ない).
+fn unit23_garu_host(core: &str, allow_nai: bool) -> bool {
+    if allow_nai {
+        for suf in ["たがらない", "がらない"] {
+            if let Some(stem) = core.strip_suffix(suf) {
+                return unit23_garu_stem_ok(stem);
+            }
+        }
+    }
+    for suf in ["たがる", "がる"] {
+        if let Some(stem) = core.strip_suffix(suf) {
+            return unit23_garu_stem_ok(stem);
+        }
+    }
+    false
+}
+
+fn unit23_garu_stem_ok(stem: &str) -> bool {
+    let stem = stem.trim_end();
+    !stem.is_empty() && unit23_has_jp(stem) && !unit22_placeholder_host(stem)
+}
+
+/// Quotative いう host: ということ / っていうこと / そういうこと / どういうこと.
+fn unit23_quotative_iu_host(before: &str) -> bool {
+    let Some(head) = ["いう", "言う", "ゆう"]
+        .iter()
+        .find_map(|v| before.strip_suffix(v))
+    else {
+        return false;
+    };
+    ["と", "って", "そう", "こう", "ああ", "どう"]
+        .iter()
+        .any(|q| head.ends_with(q))
+}
+
+/// Classical す host for すべき (相談すべき / 何をすべきか / 話すべき / 冷ますべき).
+/// `at` is the byte offset of べき in `plain_text`, and `before` ends in す.
+fn unit23_beki_su_host(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> bool {
+    let before = &plain_text[..at];
+    let Some(head) = before.strip_suffix('す') else {
+        return false;
+    };
+    let head_core = unit23_host_core(head);
+    if !unit23_has_jp(head_core) || unit22_placeholder_host(head_core) {
+        return false;
+    }
+    if head_core.ends_with('ま') {
+        // ×行きますべき is polite ます; 冷ます / 励ます are real す-verbs.
+        return unit22_su_verb_masu(tokens, before);
+    }
+    let Some(last) = head_core.chars().next_back() else {
+        return false;
+    };
+    if is_kanji(last) || is_katakana(last) {
+        return true;
+    }
+    if matches!(last, 'を' | 'も' | 'は')
+        || ["どう", "こう", "そう", "ああ"]
+            .iter()
+            .any(|d| head_core.ends_with(d))
+    {
+        return true;
+    }
+    is_unit17_verb_host_before(tokens, plain_text, at, true, false, false, false)
+}
+
+/// Predicate べき: copula / negation / question / sentence end.
+fn unit23_beki_tail_ok(after: &str) -> bool {
+    if unit17_after_is_clause_or_sentence_end(after) {
+        return true;
+    }
+    [
+        "だ",
+        "で",
+        "じゃ",
+        "か",
+        "なの",
+        "なん",
+        "よ",
+        "ね",
+        "と思",
+        "とおも",
+        "と考",
+        "と言",
+        "という",
+        "とは",
+    ]
+    .iter()
+    .any(|t| after.starts_with(t))
+}
+
+/// Negation / polite-negative tails that are not noun-like after attributive べき.
+fn unit23_beki_negation_tail(after: &str) -> bool {
+    let t = after.trim_start_matches(char::is_whitespace);
+    [
+        "ありませんでした",
+        "ありません",
+        "なかった",
+        "くなかった",
+        "くない",
+        "ませんでした",
+        "ません",
+        "ないです",
+        "ない",
+    ]
+    .iter()
+    .any(|n| t.starts_with(n))
+}
+
+/// Attributive べき + noun: 読むべき本 / あるべき姿 / するべきこと.
+/// Rejects ungrammatical ×読むべきない / ×行くべきません (those are not nouns).
+fn unit23_beki_attributive_noun(after: &str) -> bool {
+    if unit23_beki_tail_ok(after) || unit23_beki_negation_tail(after) {
+        return false;
+    }
+    after
+        .trim_start_matches(char::is_whitespace)
+        .chars()
+        .next()
+        .is_some_and(|c| is_kanji(c) || is_kana(c))
+}
+
+/// Dictionary-verb / す host for べき. Bare する / す tags for both predicate and
+/// attributive べき (すべきだ / するべきだ / すべきこと). Pattern-name 〜すべきだ
+/// stays untagged. Adverb + す (とにかくすべきだ) matches bare すべきだ.
+fn unit23_beki_host_ok(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    at: usize,
+    _attributive: bool,
+) -> bool {
+    let before = &plain_text[..at];
+    if unit23_pattern_name_su_prefix(before) {
+        return false;
+    }
+    let core = unit23_host_core(before);
+    if before.ends_with('す') {
+        if unit23_beki_su_host(tokens, plain_text, at) {
+            return true;
+        }
+        if core == "す" {
+            return true;
+        }
+        // とにかくすべきだ: same adverb boundary as とにかくするべきだ.
+        if let Some(head) = core.strip_suffix('す') {
+            return head.trim_end() == "とにかく";
+        }
+        return false;
+    }
+    if unit23_verb_host(tokens, plain_text, at, false, true) {
+        return true;
+    }
+    core == "する"
+}
+
+/// Longest-first predicate tails after べき (for quoted / meta checks on the whole phrase).
+const UNIT23_BEKI_TAILS: &[&str] = &[
+    "ではありませんでした",
+    "じゃありませんでした",
+    "ではありません",
+    "じゃありません",
+    "ではなかった",
+    "じゃなかった",
+    "ではない",
+    "じゃない",
+    "であった",
+    "である",
+    "でした",
+    "です",
+    "だった",
+    "だ",
+];
+
+/// Lexicalized attributive べき (驚くべき / 恐るべき), not the duty pattern.
+fn unit23_lexical_attributive_beki(before: &str) -> bool {
+    let core = unit23_host_core(before);
+    ["驚く", "おどろく", "恐る", "おそる", "怖る"]
+        .iter()
+        .any(|h| core == *h || core.ends_with(h))
+}
+
+/// Host-anchored 〜べきだ. See the Unit 23 part 1 banner.
+fn match_beki_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let Some(after) = plain_text[i..].strip_prefix("べき") else {
+            continue;
+        };
+        let attributive = unit23_beki_attributive_noun(after);
+        if !unit23_beki_tail_ok(after) && !attributive {
+            continue;
+        }
+        // 驚くべきことに / 恐るべき才能: fixed adjectives, not "should".
+        if attributive && unit23_lexical_attributive_beki(&plain_text[..i]) {
+            continue;
+        }
+        let tail_len = UNIT23_BEKI_TAILS
+            .iter()
+            .find(|t| after.starts_with(**t))
+            .map_or(0, |t| t.len());
+        let phrase_len = "べき".len() + tail_len;
+        if unit23_phrase_is_meta(plain_text, i, phrase_len, &plain_text[i + phrase_len..]) {
+            continue;
+        }
+        if unit23_beki_host_ok(tokens, plain_text, i, attributive) {
+            return Some("〈beki-da〉".into());
+        }
+    }
+    None
+}
+
+/// `(phrase_len, after)` when `rest` starts with こと / 事 + one of `tails`.
+fn unit23_koto_tail<'a>(rest: &'a str, tails: &[&str]) -> Option<(usize, &'a str)> {
+    let koto = ["こと", "事"].into_iter().find(|k| rest.starts_with(k))?;
+    let after_koto = &rest[koto.len()..];
+    let tail = tails.iter().find(|t| after_koto.starts_with(**t))?;
+    let len = koto.len() + tail.len();
+    Some((len, &rest[len..]))
+}
+
+/// Host-anchored 〜ことはない. See the Unit 23 part 1 banner.
+fn match_koto_wa_nai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    const TAILS: &[&str] = &["はありませんでした", "はありません", "はなかった", "はない"];
+    for (i, _) in plain_text.char_indices() {
+        let Some((phrase_len, after)) = unit23_koto_tail(&plain_text[i..], TAILS) else {
+            continue;
+        };
+        if unit23_phrase_is_meta(plain_text, i, phrase_len, after) {
+            continue;
+        }
+        if unit23_quotative_iu_host(&plain_text[..i]) {
+            continue;
+        }
+        if unit23_verb_host(tokens, plain_text, i, false, false) {
+            return Some("〈koto-wa-nai〉".into());
+        }
+    }
+    None
+}
+
+/// Host-anchored 〜しかない. See the Unit 23 part 1 banner.
+fn match_shika_nai(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    const TAILS: &[&str] = &["ありませんでした", "ありません", "なかった", "ない"];
+    for (i, _) in plain_text.char_indices() {
+        let Some(after_shika) = plain_text[i..].strip_prefix("しか") else {
+            continue;
+        };
+        let Some(tail) = TAILS.iter().find(|t| after_shika.starts_with(**t)) else {
+            continue;
+        };
+        let phrase_len = "しか".len() + tail.len();
+        if unit23_phrase_is_meta(plain_text, i, phrase_len, &plain_text[i + phrase_len..]) {
+            continue;
+        }
+        if unit23_verb_host(tokens, plain_text, i, false, true) {
+            return Some("〈shika-nai〉".into());
+        }
+    }
+    None
+}
+
+/// ことだ / ことです followed by a sentence end or a soft particle / と思う.
+fn unit23_koto_da_tail_ok(after: &str) -> bool {
+    unit17_after_is_clause_or_sentence_end(after)
+        || [
+            "よ",
+            "ね",
+            "な",
+            "ぞ",
+            "わ",
+            "と思",
+            "とおも",
+            "と考",
+            "と言",
+        ]
+        .iter()
+        .any(|t| after.starts_with(t))
+}
+
+/// Topic in the same sentence makes ことだ identifying (趣味は読むことだ), not advice.
+fn unit23_koto_da_identifying_topic(before_host: &str) -> bool {
+    let start = before_host
+        .char_indices()
+        .filter(|&(_, c)| matches!(c, '。' | '！' | '？' | '!' | '?' | '\n'))
+        .map(|(b, c)| b + c.len_utf8())
+        .next_back()
+        .unwrap_or(0);
+    let sentence = &before_host[start..];
+    if ["のは", "ことは", "事は", "とは"]
+        .iter()
+        .any(|t| sentence.contains(t))
+    {
+        return true;
+    }
+    const TOPICS: &[&str] = &[
+        "趣味",
+        "しゅみ",
+        "夢",
+        "ゆめ",
+        "目標",
+        "目的",
+        "仕事",
+        "問題",
+        "習慣",
+        "特技",
+        "楽しみ",
+        "役目",
+        "役割",
+        "願い",
+        "希望",
+        "計画",
+        "予定",
+        "方法",
+        "理由",
+        "条件",
+        "秘訣",
+        "コツ",
+        "こつ",
+        "大切",
+        "大事",
+        "必要",
+        "意味",
+        "日課",
+        "生きがい",
+        "生き甲斐",
+    ];
+    TOPICS.iter().any(|t| {
+        ["は", "も"]
+            .iter()
+            .any(|p| sentence.contains(&format!("{t}{p}")))
+    })
+}
+
+/// Host-anchored advice 〜ことだ. See the Unit 23 part 1 banner.
+fn match_koto_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let Some((phrase_len, after)) = unit23_koto_tail(&plain_text[i..], &["です", "だ"])
+        else {
+            continue;
+        };
+        if !unit23_koto_da_tail_ok(after) {
+            continue;
+        }
+        if unit23_phrase_is_meta(plain_text, i, phrase_len, after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if unit23_quotative_iu_host(before) {
+            continue;
+        }
+        // Stative / happening hosts describe a fact (よくあることだ), not advice.
+        if [
+            "ある",
+            "あり得る",
+            "ありうる",
+            "起こる",
+            "おこる",
+            "違う",
+            "ちがう",
+        ]
+        .iter()
+        .any(|v| before.ends_with(v))
+        {
+            continue;
+        }
+        // Passive / potential evaluative hosts (許されないことです) are descriptive,
+        // not advisory ことだ. Plain volitional ない (しないことだ) stays.
+        if unit23_koto_da_descriptive_host(before) {
+            continue;
+        }
+        if unit23_koto_da_identifying_topic(before) {
+            continue;
+        }
+        if unit23_verb_host(tokens, plain_text, i, true, false) {
+            return Some("〈koto-da〉".into());
+        }
+    }
+    None
+}
+
+/// Descriptive / evaluative predicate before ことだ: passive / potential
+/// られる・られない / される・されない, and godan passive あ-row+れる/れた
+/// (言われることだ). Plain volitional ない (しないことだ / 忘れないことだ) stays.
+fn unit23_koto_da_descriptive_host(before: &str) -> bool {
+    let b = before.trim_end_matches(|c: char| c.is_whitespace() || "、。，,！!？?".contains(c));
+    if b.ends_with("られない")
+        || b.ends_with("られる")
+        || b.ends_with("されない")
+        || b.ends_with("される")
+    {
+        return true;
+    }
+    // Godan passive: 書かれる / 言われる / 読まれる — a-row + れる / れた.
+    // Not 忘れない (れ + ない with no a-row passive). Lexical ichidan 生まれる
+    // overlaps まれ+る and stays advisory.
+    if b.ends_with("生まれる")
+        || b.ends_with("生まれた")
+        || b.ends_with("うまれる")
+        || b.ends_with("うまれた")
+    {
+        return false;
+    }
+    for stem in [
+        "かれ", "がれ", "され", "たれ", "なれ", "ばれ", "まれ", "われ",
+    ] {
+        if b.ends_with(&format!("{stem}る")) || b.ends_with(&format!("{stem}た")) {
+            return true;
+        }
+    }
+    false
 }
 
 // ---------------------------------------------------------------------------
@@ -40899,6 +42126,774 @@ mod tests {
                 for v in variants(&plain) {
                     let analysis = analyze_japanese_text(&v, &wk);
                     for pat in patterns {
+                        let _ = match_pattern_against_analysis(pat, &v, &analysis);
+                    }
+                }
+            }
+        }
+    }
+
+    fn unit23_gate(pat: &str, text: &str) -> Option<String> {
+        let wk = WkSubjectLookup::default();
+        let analysis = analyze_japanese_text(text, &wk);
+        match_pattern_against_analysis(pat, text, &analysis)
+    }
+
+    fn unit23_variants(s: &str) -> [String; 3] {
+        [s.to_string(), format!("🌸{s}"), format!("😀{s}")]
+    }
+
+    fn unit23_all_hit(pat: &str, texts: &[&str]) {
+        for text in texts {
+            for v in unit23_variants(text) {
+                assert_eq!(
+                    unit23_gate(pat, &v).as_deref(),
+                    Some(pat),
+                    "expected `{pat}` to match `{v}`"
+                );
+            }
+        }
+    }
+
+    fn unit23_all_miss(pat: &str, texts: &[&str]) {
+        for text in texts {
+            for v in unit23_variants(text) {
+                assert!(
+                    unit23_gate(pat, &v).is_none(),
+                    "expected `{pat}` NOT to match `{v}`"
+                );
+            }
+        }
+    }
+
+    const UNIT23_PART1_GATES: &[&str] = &[
+        "〈beki-da〉",
+        "〈koto-wa-nai〉",
+        "〈shika-nai〉",
+        "〈koto-da〉",
+    ];
+
+    #[test]
+    fn unit23_part1_pattern_consts_are_gate_keys() {
+        assert_eq!(BEKI_DA_PATTERNS, &["〈beki-da〉"]);
+        assert_eq!(KOTO_WA_NAI_PATTERNS, &["〈koto-wa-nai〉"]);
+        assert_eq!(SHIKA_NAI_PATTERNS, &["〈shika-nai〉"]);
+        assert_eq!(KOTO_DA_PATTERNS, &["〈koto-da〉"]);
+    }
+
+    #[test]
+    fn unit23_part1_beki_da_reader() {
+        unit23_all_hit(
+            "〈beki-da〉",
+            &[
+                "約束は必ず守るべきです。",
+                "約束は守るべきだ。",
+                "人の悪口を言うべきではありません。",
+                "人の悪口を言うべきではない。",
+                "人の悪口を言うべきじゃない。",
+                "もっと早く相談すべきだった。",
+                "もっと早く相談するべきだった。",
+                "もっと早く相談すべきでした。",
+                "自分の健康は自分で管理すべきだ。",
+                "確認せずに決めるべきではない。",
+                "まず事実を調べるべきだと思います。",
+                "何をすべきか分からない。",
+                "どうすべきか考えた。",
+                "そんなことは話すべきではない。",
+                "学生は勉強するべきだ。",
+                "約束はまもるべきだ。",
+                "先生であるべきだ。",
+                "君は行くべき。",
+                "メールをチェックすべきだ。",
+                "行くべきか。",
+                "そうすべきだ。",
+                "それをすべきだ。",
+                "すべきだ。",
+                "するべきだ。",
+                "すべきです。",
+                "するべきです。",
+                "すべきだった。",
+                "するべきではない。",
+                "すべきじゃない。",
+                "冷ますべきだ。",
+                "勉強をすべきだ。",
+                "食べるべきでしょう。",
+                "行くべきなのか。",
+                "〜行くべきだ",
+                "あんなことは言うべきではなかった。",
+                "行くべきじゃない。",
+                "行くべきではない。",
+                "行くべきではなかった。",
+                "行くべきじゃなかった。",
+                "行くべきじゃありません。",
+                "行くべきではありませんでした。",
+                // Attributive べき + noun (lesson formation).
+                "読むべき本がたくさんある。",
+                "これは誰でも一度は読むべき本だ。",
+                "するべきことが多い。",
+                "するべきこと",
+                "すべきこと",
+                "守るべきこと",
+                "考えるべき問題",
+                "行くべき理由",
+                "あるべき姿",
+                "あるべき姿だ。",
+                // Godan く / kana hosts (lexicon + extra stems).
+                "もっと早くねるべきだ。",
+                "もっとはやくねるべきだった。",
+                "よくみるべきだ。",
+                "はやめにねるべきだ。",
+                "ちゃんとたべるべきだ。",
+                "みがくべきだ。",
+                "働くべきだ。",
+                "解くべきだ。",
+                "磨くべきだ。",
+                "跪くべきだ。",
+                "頷くべきだ。",
+                "呟くべきだ。",
+                "赴くべきだ。",
+                "片付くべきだ。",
+                "近づくべきだ。",
+                "届くべきだ。",
+                "高くなるべきだ。",
+                "とにかく歩くべきだ。",
+                // Real godan く without a preceding particle.
+                "巻くべきだ。",
+                "描くべきだ。",
+                "築くべきだ。",
+                "導くべきだ。",
+                "招くべきだ。",
+                "省くべきだ。",
+                "裁くべきだ。",
+                "嘆くべきだ。",
+                "覗くべきだ。",
+                "退くべきだ。",
+                "炊くべきだ。",
+                "妬くべきだ。",
+                "瞬くべきだ。",
+                "傾くべきだ。",
+                "轟くべきだ。",
+                "えがくべきだ。",
+                "まねくべきだ。",
+                "響くべきだ。",
+                "空くべきだ。",
+                "渇くべきだ。",
+                "動くべきだ。",
+                "向くべきだ。",
+                "履くべきだ。",
+                "敷くべきだ。",
+                "突くべきだ。",
+                "うごくべきだ。",
+                "あるくべきだ。",
+                "なくべきだ。",
+                "かくべきだ。",
+                "かくべきです。",
+                "とにかくすべきだ。",
+                "おもうべきだ。",
+                "約束は守るべきである。",
+                "読むべき本がたくさんある。",
+                "あるべき姿だ。",
+                "守るべきルールがある。",
+            ],
+        );
+        unit23_all_miss(
+            "〈beki-da〉",
+            &[
+                // Quoted / meta / hostless / pattern-name 〜す.
+                "「べきだ」という表現。",
+                "「べきだ」は強い。",
+                "「すべきだ」は義務。",
+                "べきだ vs ほうがいい",
+                "Use べきだ after a dictionary verb.",
+                "すべきだ and するべきだ are both fine.",
+                "Lesson: するべきだ",
+                "Vるべきだ",
+                "〜べきだ",
+                "〜すべきだ",
+                "〜するべきだ",
+                "～すべきだ",
+                "~すべきだ",
+                "／すべきだ",
+                "Nすべきだ",
+                "べきだ。",
+                "べきです。",
+                "守る べきだ。",
+                "行くべきだ vs 行ったほうがいい",
+                // Formation errors / ungrammatical べき negation.
+                "行かないべきだ。",
+                "行ったべきだ。",
+                "行きますべきだ。",
+                "学生べきだ。",
+                "静かなべきだ。",
+                "行くのべきだ。",
+                "高いべきだ。",
+                "行かないべき本。",
+                "行ったべき本。",
+                "行きますべき本。",
+                "学生べき本。",
+                "読むべきない。",
+                "行くべきない。",
+                "行くべきません。",
+                "行くべきなかった。",
+                "行くべきませんでした。",
+                "すべきなかった。",
+                "相談すべきなかった。",
+                "行くべきくない。",
+                "行くべきないです。",
+                "行くべきくなかった。",
+                // Non-verb adverbial く hosts.
+                "ごとくべきだ。",
+                "如くべきだ。",
+                "曰くべきだ。",
+                "斯くべきだ。",
+                "漸くべきだ。",
+                "兎に角くべきだ。",
+                "とにかくべきだ。",
+                "とにかくくべきだ。",
+                "おそらくべきだ。",
+                "しばらくべきだ。",
+                "せっかくべきだ。",
+                "高くべきだ。",
+                "はやくべきだ。",
+                "うまくべきだ。",
+                "大きくべきだ。",
+                "少なくべきだ。",
+                "とおくべきだ。",
+                "わかくべきだ。",
+                "まさしくべきだ。",
+                "悉くべきだ。",
+                "全くべきだ。",
+                "しまくべきだ。",
+                // Lexicalized attributive べき (not "should").
+                "驚くべきことに。",
+                "驚くべき結果だ。",
+                "彼は恐るべき才能の持ち主だ。",
+                "おどろくべきことに。",
+                "おそるべき才能。",
+                // Look-alikes.
+                "壁に絵をかけた。",
+                "かべきれいだね。",
+            ],
+        );
+    }
+
+    #[test]
+    fn unit23_part1_koto_wa_nai_reader() {
+        unit23_all_hit(
+            "〈koto-wa-nai〉",
+            &[
+                "そんなに心配することはないよ。",
+                "あなたが謝ることはありません。",
+                "あやまることはありません。",
+                "まだ時間があるから、急ぐことはない。",
+                "わざわざ駅まで迎えに来ることはありません。",
+                "失敗しても諦めることはない。",
+                "そんなに高いものを買うことはなかった。",
+                "そんなに高いものを買うことはありませんでした。",
+                "心配する事はない。",
+                "泣くことはないよ。",
+                "あわてることはないよ。",
+                "慌てることはないよ。",
+                "あきらめることはない。",
+                "かんがえることはない。",
+                "届くことはない。",
+                "響くことはない。",
+                "空くことはない。",
+                "渇くことはない。",
+                "なくことはない。",
+                "鳴くことはない。",
+                "沸くことはない。",
+                "ひびくことはない。",
+                "すくことはない。",
+                "かくことはない。",
+                "なくことはない。",
+                "すうことはない。",
+                "あわてることはないよ。",
+            ],
+        );
+        unit23_all_miss(
+            "〈koto-wa-nai〉",
+            &[
+                // Experience (Vた + こと).
+                "富士山に登ったことはない。",
+                "富士山に登ったことがない。",
+                "心配したことはない。",
+                "一度も行ったことはありません。",
+                // Noun / adjective / demonstrative hosts.
+                "そんなことはない。",
+                "大したことはない。",
+                "難しいことはない。",
+                "彼のことはない。",
+                "仕事はない。",
+                // Not "no need".
+                "行かないことはない。",
+                "私にできることはない。",
+                "わかることはない。",
+                "行けることはない。",
+                "行くということはない。",
+                "心配することがない。",
+                "心配することない。",
+                // Quoted / meta / hostless.
+                "「ことはない」という表現。",
+                "ことはない vs なくてもいい",
+                "Use ことはない after a verb.",
+                "Vることはない",
+                "ことはない。",
+                "心配する ことはない。",
+                "ごとくことはない。",
+                "とにかくことはない。",
+                "とにかくくことはない。",
+                "はやくことはない。",
+                "うまくことはない。",
+                "大きくことはない。",
+                "少なくことはない。",
+                "まさしくことはない。",
+                "悉くことはない。",
+                "全くことはない。",
+                "しまくことはない。",
+            ],
+        );
+    }
+
+    #[test]
+    fn unit23_part1_shika_nai_reader() {
+        unit23_all_hit(
+            "〈shika-nai〉",
+            &[
+                "電車がないので、歩くしかない。",
+                "電車がないので、歩くしかありません。",
+                "締切が近いから、今夜やるしかない。",
+                "ここにいるしかありません。",
+                "諦めるしかない。",
+                "バスが来ないので、タクシーを呼ぶしかない。",
+                "待つしかないよ。",
+                "あの時は謝るしかなかった。",
+                "頑張るしかないです。",
+                "道が分からないから、人にきくしかない。",
+                "やるしかない！",
+                "勉強するしかない。",
+                "すごいというしかない。",
+                "終電がないから、歩いて帰るしかない。",
+                "バスが来ないので、タクシーで行くしかありません。",
+                "誰も手伝ってくれないなら、自分でやるしかない。",
+                "事故で電車が止まったので、待つしかなかった。",
+                "試験まであと三日だ。今から勉強するしかない。",
+                "道が分からないから、人に聞くしかありません。",
+                "ちゃんとあるくしかない。",
+                "続くしかない。",
+                "聞くしかない。",
+                "とにかくあるくしかない。",
+                "とにかく行くしかない。",
+                "はやくあるくしかない。",
+                "かくしかない。",
+                "待つしかない。",
+                "立つしかない。",
+                "勝つしかない。",
+                "持つしかない。",
+                "まつしかない。",
+                "たつしかない。",
+                "のむしかない。",
+                "ぬうしかない。",
+            ],
+        );
+        unit23_all_miss(
+            "〈shika-nai〉",
+            &[
+                // N + しか + negative ("only").
+                "お金しかない。",
+                "学生しかいない。",
+                "100円しかない。",
+                "百円しかない。",
+                "少ししかない。",
+                "りんごしかない。",
+                "水しかありません。",
+                "パンしかなかった。",
+                "一人しかいない。",
+                "靴しかない。",
+                "くつしかない。",
+                "夜しかない。",
+                "これしかない。",
+                "それしかない。",
+                "日本語しか話せない。",
+                // Look-alikes.
+                "しかたない。",
+                "仕方ない。",
+                "しかし、行かない。",
+                "おかしかった。",
+                "うれしかった。",
+                // Formation errors.
+                "歩いたしかない。",
+                "歩きますしかない。",
+                "歩くのしかない。",
+                // Quoted / meta / hostless.
+                "「しかない」という表現。",
+                "しかない vs だけ",
+                "Use しかない after a verb.",
+                "Vるしかない",
+                "しかない。",
+                "歩く しかない。",
+                "ごとくしかない。",
+                "とにかくしかない。",
+                "とにかくくしかない。",
+                "はやくしかない。",
+                "うまくしかない。",
+                "大きくしかない。",
+                "少なくしかない。",
+                "まさしくしかない。",
+                "悉くしかない。",
+                "全くしかない。",
+                "しまくしかない。",
+                // Numeral + つ counters and noun + しか (not "no choice but to").
+                "席が一つしかない。",
+                "方法は一つしかない。",
+                "二つしかない。",
+                "三つしかない。",
+                "九つしかない。",
+                "幾つしかない。",
+                "ひとつしかない。",
+                "ふたつしかない。",
+                "いくつしかない。",
+                "冷蔵庫にぶどうしかない。",
+                "べんとうしかない。",
+                "さとうしかない。",
+                "きのうしかない。",
+                "きょうしかない。",
+                "りょうしかない。",
+            ],
+        );
+    }
+
+    #[test]
+    fn unit23_part1_koto_da_reader() {
+        unit23_all_hit(
+            "〈koto-da〉",
+            &[
+                "上手になりたければ、毎日練習することだ。",
+                "上手になりたければ、毎日練習することです。",
+                "風邪の時は、よく寝ることだ。",
+                "無理をしないことだ。",
+                "無理をしないことです。",
+                "健康のためには、野菜を食べることです。",
+                "迷ったら、先生に聞くことだ。",
+                "早く寝ることだよ。",
+                "人の悪口を言わないことですね。",
+                "毎日練習することだと思う。",
+                "よく休む事だ。",
+                "まず相手の話をよくきくことです。",
+                "まずきくことだ。",
+                "知らないことだ。",
+                "人に頼らないことだ。",
+                "まず寝ることだ。",
+                "風邪を早く治したいなら、ゆっくり休むことです。",
+                "合格したければ、毎日少しずつ勉強することだ。",
+                "上手になりたいなら、失敗を怖がらないことです。",
+                "人に好かれたいなら、まず相手の話をよく聞くことです。",
+                "疲れているときは、無理をしないことです。",
+                "友達と仲直りしたいなら、自分から先に謝ることだよ。",
+                "失敗を怖がらないことだ。",
+                "間違いを怖がらないことだね。",
+                "試験に合格したければ、過去の問題をたくさん解くことだ。",
+                "解くことだ。",
+                "書くことだ。",
+                "聞くことだ。",
+                "歩くことだ。",
+                "磨くことだ。",
+                "はやくねることだ。",
+                "おそくねることだ。",
+                "夜遅く食べないことだ。",
+                "あやまることだ。",
+                "とにかく休むことだ。",
+                "とにかくきくことだ。",
+                "とにかくみがくことだ。",
+                "傾くことだ。",
+                "轟くことだ。",
+                "えがくことだ。",
+                "まねくことだ。",
+                "生まれることだ。",
+                "かくことだ。",
+                "てがみをかくことだ。",
+                "よくかくことだ。",
+                "はやくかくことだ。",
+                "よくきくことだ。",
+                // Restored common godan く (kanji + kana / homographs).
+                "動くことだ。",
+                "鳴くことだ。",
+                "付くことだ。",
+                "向くことだ。",
+                "履くことだ。",
+                "掃くことだ。",
+                "吐くことだ。",
+                "抱くことだ。",
+                "焼くことだ。",
+                "沸くことだ。",
+                "浮くことだ。",
+                "効くことだ。",
+                "利くことだ。",
+                "好くことだ。",
+                "囁くことだ。",
+                "羽ばたくことだ。",
+                "撒くことだ。",
+                "蒔くことだ。",
+                "裂くことだ。",
+                "割くことだ。",
+                "挽くことだ。",
+                "轢くことだ。",
+                "透くことだ。",
+                "うごくことだ。",
+                "よくうごくことだ。",
+                "からだをうごくことだ。",
+                "とにかくうごくことだ。",
+                "とにかくまくことだ。",
+                "なくことだ。",
+                "やくことだ。",
+                "ふくことだ。",
+                "まくことだ。",
+                "たたくことだ。",
+                "かがやくことだ。",
+            ],
+        );
+        unit23_all_miss(
+            "〈koto-da〉",
+            &[
+                // Hearsay / meaning ということだ.
+                "彼は来月結婚するということだ。",
+                "明日は休みだということです。",
+                "つまり、行かないということだ。",
+                "そういうことだ。",
+                "行くってことだ。",
+                // Past / noun / adjective hosts.
+                "それは昨日起きたことだ。",
+                "行ったことだ。",
+                "怖がったことだ。",
+                "彼のことだ。",
+                "大変なことだ。",
+                "いいことだ。",
+                "仕方ないことだ。",
+                "よくないことだ。",
+                "少ないことだ。",
+                "できることだ。",
+                "分かることだ。",
+                "それは仕事だ。",
+                // Descriptive passive / potential before ことだ.
+                "やったのが子供だとしても、許されないことです。",
+                "子供だとしても、許されないことです。",
+                "子どもだとしても、許されないことです。",
+                "こどもだとしても、許されないことです。",
+                "考えられないことだ。",
+                "信じられないことだ。",
+                "忘れられないことだ。",
+                "言われることだ。",
+                "書かれることだ。",
+                "聞かれることだ。",
+                "呼ばれることだ。",
+                "読まれることだ。",
+                "使われることだ。",
+                "思われることだ。",
+                "されることだ。",
+                "怒られることだ。",
+                "見られることだ。",
+                "言われたことだ。",
+                // Non-verb adverbial く hosts.
+                "曰くことだ。",
+                "とにかくことだ。",
+                "とにかくくことだ。",
+                // Kana / kanji i-adj く adverbials (not verbs).
+                "はやくことだ。",
+                "うまくことだ。",
+                "まずくことだ。",
+                "ながくことだ。",
+                "やすくことだ。",
+                "よわくことだ。",
+                "ふかくことだ。",
+                "あさくことだ。",
+                "あかるくことだ。",
+                "たのしくことだ。",
+                "かなしくことだ。",
+                "いそがしくことだ。",
+                "くわしくことだ。",
+                "やさしくことだ。",
+                "はげしくことだ。",
+                "めずらしくことだ。",
+                "したしくことだ。",
+                "とおくことだ。",
+                "わかくことだ。",
+                "大きくことだ。",
+                "少なくことだ。",
+                "まさしくことだ。",
+                "悉くことだ。",
+                "全くことだ。",
+                "しまくことだ。",
+                // Stative facts and identifying sentences.
+                "よくあることだ。",
+                "それは誰にでも起こることだ。",
+                "趣味は本を読むことだ。",
+                "私の夢は世界を旅することです。",
+                "大切なのは、毎日続けることだ。",
+                "大事なことは、諦めないことだ。",
+                // Other tails.
+                "練習することだった。",
+                "練習することだろう。",
+                "練習することだけ考えた。",
+                "練習することですか。",
+                // Quoted / meta / hostless.
+                "「ことだ」という表現。",
+                "ことだ vs ほうがいい",
+                "Use ことだ after a verb.",
+                "Vることだ",
+                "ことだ。",
+                "練習する ことだ。",
+            ],
+        );
+    }
+
+    #[test]
+
+    fn unit23_part1_reader_matchers_and_traps() {
+        // Cross-gate: each sentence tags exactly its own gate (never double-tags).
+        let own = [
+            ("〈beki-da〉", "約束は守るべきだ。"),
+            ("〈koto-wa-nai〉", "心配することはない。"),
+            ("〈shika-nai〉", "歩くしかない。"),
+            ("〈koto-da〉", "毎日練習することだ。"),
+        ];
+        for (pat, text) in own {
+            for v in unit23_variants(text) {
+                for gate in UNIT23_PART1_GATES {
+                    let hit = unit23_gate(gate, &v).is_some();
+                    assert_eq!(hit, *gate == pat, "`{gate}` on `{v}`");
+                }
+            }
+        }
+
+        // contrast-should cards: ほうがいい never tags a Unit 23 gate.
+        for gate in UNIT23_PART1_GATES {
+            unit23_all_miss(
+                gate,
+                &[
+                    "疲れたら、早く寝たほうがいい。",
+                    "薬を飲んだほうがいいですよ。",
+                ],
+            );
+        }
+        unit23_all_hit("〈beki-da〉", &["そんなことを言うべきではない。"]);
+        unit23_all_miss("〈koto-da〉", &["そんなことを言うべきではない。"]);
+
+        // Unit 22 くせに and Unit 17 ことがある stay with their own readers.
+        unit23_all_miss("〈koto-da〉", &["学生のくせに、勉強しない。"]);
+        unit23_all_hit("〈kuse-ni〉", &["学生のくせに、勉強しない。"]);
+        unit23_all_miss("〈koto-wa-nai〉", &["たまに遅れることがある。"]);
+        unit23_all_miss("〈koto-da〉", &["たまに遅れることがある。"]);
+
+        // Later markers do not change the first tag; a later valid hit still tags.
+        unit23_all_hit(
+            "〈beki-da〉",
+            &["読むべき本がある。でも、今日は休むべきだ。"],
+        );
+        unit23_all_hit(
+            "〈koto-wa-nai〉",
+            &["行ったことはない。でも、心配することはない。"],
+        );
+        unit23_all_hit("〈shika-nai〉", &["お金しかない。だから、働くしかない。"]);
+        unit23_all_hit(
+            "〈koto-da〉",
+            &["趣味は本を読むことだ。疲れたら、休むことだ。"],
+        );
+
+        // Long pastes and emoji / decorative prefixes never panic.
+        let noise = "「べきだ」お金しかない。行ったことはない。ということだ。🌸😀".repeat(150);
+        for gate in UNIT23_PART1_GATES {
+            unit23_all_miss(gate, &[&noise]);
+        }
+        for (pat, text) in own {
+            assert_eq!(
+                unit23_gate(pat, &format!("{noise}{text}")).as_deref(),
+                Some(pat),
+                "noise + `{text}`"
+            );
+        }
+        for prefix in ["🌸🌸", "😀🌸", "★", "〜", "✨ ", "🌸「", "😀（"] {
+            for gate in UNIT23_PART1_GATES {
+                for text in [
+                    "べきだ",
+                    "ことはない",
+                    "しかない",
+                    "ことだ",
+                    "すべきだ",
+                    "事だ",
+                ] {
+                    let _ = unit23_gate(gate, &format!("{prefix}{text}"));
+                }
+            }
+        }
+
+        // Seed cards (current and Unit 23 part 1) tag under every variant.
+        for (slug, pat) in [
+            ("beki-da", "〈beki-da〉"),
+            ("koto-wa-nai", "〈koto-wa-nai〉"),
+            ("shika-nai", "〈shika-nai〉"),
+            ("koto-da", "〈koto-da〉"),
+        ] {
+            for g in crate::seed_data_extra::all_seed_grammar() {
+                if g.slug != slug {
+                    continue;
+                }
+                // Existing beki-da / koto-wa-nai seeds on this branch still use
+                // plain match_patterns. Require a tag only after the gate key lands.
+                if !g.match_patterns.contains(&pat) {
+                    continue;
+                }
+                for s in crate::seed_data_extra::sentences_for_grammar(g) {
+                    for answer in std::iter::once(s.answer).chain(s.alt_answers.iter().copied()) {
+                        let text = format!(
+                            "{}{}{}",
+                            strip_ruby_text(s.jp_before),
+                            answer,
+                            strip_ruby_text(s.jp_after)
+                        );
+                        unit23_all_hit(pat, &[&text]);
+                    }
+                }
+            }
+        }
+
+        // Full lesson corpus must not panic under bare / 🌸 / 😀.
+        let wk = WkSubjectLookup::default();
+        let lessons = crate::lesson::load_embedded_lessons().expect("embedded lessons");
+        for lesson in lessons.values() {
+            let mut fields: Vec<&str> = vec![
+                &lesson.meaning,
+                &lesson.gist,
+                &lesson.explanation,
+                &lesson.register_context,
+                &lesson.formation.note,
+            ];
+            for s in &lesson.senses {
+                fields.extend([s.body.as_str(), &s.example_ruby, &s.example_en]);
+            }
+            for m in &lesson.mistakes {
+                fields.extend([m.wrong_ruby.as_str(), &m.right_ruby, &m.why]);
+            }
+            for c in &lesson.contrasts {
+                fields.extend([c.summary.as_str(), &c.ex_a_ruby, &c.ex_b_ruby]);
+            }
+            for e in &lesson.examples {
+                fields.extend([e.ruby.as_str(), &e.english, &e.note]);
+            }
+            for d in &lesson.dialogue {
+                fields.push(&d.ruby);
+            }
+            for ch in &lesson.checks {
+                fields.extend([ch.prompt.as_str(), &ch.why]);
+                fields.extend(ch.options.iter().map(String::as_str));
+            }
+            for field in fields {
+                let plain = strip_ruby_text(field);
+                if plain.trim().is_empty() {
+                    continue;
+                }
+                for v in unit23_variants(&plain) {
+                    let analysis = analyze_japanese_text(&v, &wk);
+                    for pat in UNIT23_PART1_GATES {
                         let _ = match_pattern_against_analysis(pat, &v, &analysis);
                     }
                 }
