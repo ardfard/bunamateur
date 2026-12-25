@@ -503,6 +503,21 @@ fn trailing_predicate(s: &str) -> &str {
         }
     }
 
+    // 〜たくない / い-adj 〜くない: keep the whole predicate (行きたくない / 高くない).
+    // Must run before the generic ない peel, which would otherwise leave only くない.
+    if s.ends_with("くない") {
+        let mut i = chars.len();
+        while i > 0 && is_kana_char(chars[i - 1].1) && !is_particle_boundary(chars[i - 1].1) {
+            i -= 1;
+        }
+        let start = kanji_run_start(&chars, i);
+        return if start < chars.len() {
+            &s[chars[start].0..]
+        } else {
+            s
+        };
+    }
+
     // ない-form: 歩かない / 心配しない / しない
     if s.ends_with("ない") {
         let nai_start = s.len() - "ない".len();
@@ -1201,10 +1216,14 @@ fn p2_endings() -> &'static [P2Ending] {
             ("わけにはいきませんでした", true, true, false),
             ("わけにはいかなかった", false, true, false),
             ("わけにはいきません", true, false, false),
+            ("わけにはいかないです", true, false, false),
+            ("わけにはいかなかったです", true, true, false),
             ("わけにはいかない", false, false, false),
             ("訳にはいきませんでした", true, true, false),
             ("訳にはいかなかった", false, true, false),
             ("訳にはいきません", true, false, false),
+            ("訳にはいかないです", true, false, false),
+            ("訳にはいかなかったです", true, true, false),
             ("訳にはいかない", false, false, false),
             ("わけにいきませんでした", true, true, false),
             ("わけにいかなかった", false, true, false),
@@ -1230,10 +1249,14 @@ fn p2_endings() -> &'static [P2Ending] {
             ("に違いありませんでした", true, true, false),
             ("に違いなかった", false, true, false),
             ("に違いありません", true, false, false),
+            ("に違いないです", true, false, false),
+            ("に違いなかったです", true, true, false),
             ("に違いない", false, false, false),
             ("にちがいありませんでした", true, true, false),
             ("にちがいなかった", false, true, false),
+            ("にちがいなかったです", true, true, false),
             ("にちがいありません", true, false, false),
+            ("にちがいないです", true, false, false),
             ("にちがいない", false, false, false),
         ] {
             push(&mut v, t, P2Fam::NiChigai, p, past, neg);
@@ -1288,8 +1311,11 @@ fn p2_endings() -> &'static [P2Ending] {
             ("わけがありませんでした", P2Fam::WakeGa, true, true, false),
             ("わけがなかった", P2Fam::WakeGa, false, true, false),
             ("わけがありません", P2Fam::WakeGa, true, false, false),
+            ("わけがないです", P2Fam::WakeGa, true, false, false),
+            ("わけがなかったです", P2Fam::WakeGa, true, true, false),
             ("わけがない", P2Fam::WakeGa, false, false, false),
             ("わけありません", P2Fam::WakeGa, true, false, false),
+            ("わけないです", P2Fam::WakeGa, true, false, false),
             ("わけない", P2Fam::WakeGa, false, false, false),
             ("わけでした", P2Fam::WakeDa, true, true, false),
             ("わけだった", P2Fam::WakeDa, false, true, false),
@@ -1306,12 +1332,22 @@ fn p2_endings() -> &'static [P2Ending] {
             ("ものじゃなかった", false, true, true),
             ("ものではありません", true, false, true),
             ("ものじゃありません", true, false, true),
+            ("ものではないです", true, false, true),
+            ("ものじゃないです", true, false, true),
             ("ものではない", false, false, true),
             ("ものじゃない", false, false, true),
             ("ものでした", true, true, false),
             ("ものだった", false, true, false),
+            ("ものであった", false, true, false),
             ("ものです", true, false, false),
             ("ものだ", false, false, false),
+            ("ものである", false, false, false),
+            ("もんではありません", true, false, true),
+            ("もんじゃありません", true, false, true),
+            ("もんではないです", true, false, true),
+            ("もんじゃないです", true, false, true),
+            ("もんではない", false, false, true),
+            ("もんじゃない", false, false, true),
             ("もんです", true, false, false),
             ("もんだ", false, false, false),
             ("物です", true, false, false),
@@ -3860,5 +3896,221 @@ mod tests {
                 "unrelated verb {form} → {o:?}"
             );
         }
+    }
+
+    #[test]
+    fn unit23_part2_review_6505778330_endings_and_taku_host() {
+        // 5053670943: polite ものではないです / ものじゃないです are register, not Incorrect.
+        for form in [
+            "ものではないです",
+            "ものじゃないです",
+            "もんではないです",
+            "もんじゃないです",
+        ] {
+            each_prefix(form, |input| {
+                assert_almost_naming(
+                    grade(
+                        input,
+                        "ものではない",
+                        &["ものではありません", "ものじゃない", "ものじゃありません"],
+                        "mono-da",
+                        "。",
+                        "そんなことは言う",
+                    ),
+                    "register",
+                    "ものではない",
+                    input,
+                );
+            });
+        }
+
+        // 5053670951: written ものである / spoken もんじゃない on matching cards.
+        each_prefix("ものである", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ものだ",
+                    &["ものです", "もんだ"],
+                    "mono-da",
+                    "。",
+                    "約束は守る",
+                ),
+                "synonym",
+                "ものだ",
+                input,
+            );
+        });
+        each_prefix("ものであった", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ものだ",
+                    &["ものです", "もんだ"],
+                    "mono-da",
+                    "。",
+                    "約束は守る",
+                ),
+                "tense",
+                "ものだ",
+                input,
+            );
+        });
+        for form in ["もんじゃない", "もんではない"] {
+            each_prefix(form, |input| {
+                assert_almost_naming(
+                    grade(
+                        input,
+                        "ものではない",
+                        &["ものではありません", "ものじゃない", "ものじゃありません"],
+                        "mono-da",
+                        "。",
+                        "そんなことは言う",
+                    ),
+                    "synonym",
+                    "ものではない",
+                    input,
+                );
+            });
+        }
+
+        // 5053670948: polite ないです / なかったです.
+        each_prefix("に違いないです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "に違いない",
+                    &["にちがいない"],
+                    "ni-chigainai",
+                    "。",
+                    "この問題は彼女なら解ける",
+                ),
+                "register",
+                "に違いない",
+                input,
+            );
+        });
+        each_prefix("に違いないです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "に違いありません",
+                    &["にちがいありません", "に違いない"],
+                    "ni-chigainai",
+                    "。",
+                    "電気がついているから、彼は部屋にいる",
+                ),
+                "synonym",
+                "に違いありません",
+                input,
+            );
+        });
+        each_prefix("に違いなかったです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "に違いない",
+                    &["にちがいない"],
+                    "ni-chigainai",
+                    "。",
+                    "この問題は彼女なら解ける",
+                ),
+                "tense",
+                "に違いない",
+                input,
+            );
+        });
+        each_prefix("わけにはいかないです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "わけにはいかない",
+                    &["わけにはいきません"],
+                    "wake-niwa-ikanai",
+                    "。",
+                    "約束を破る",
+                ),
+                "register",
+                "わけにはいかない",
+                input,
+            );
+        });
+        each_prefix("わけにはいかないです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "わけにはいきません",
+                    &["わけにはいかない"],
+                    "wake-niwa-ikanai",
+                    "。",
+                    "明日は大切な試験があるので、遅刻する",
+                ),
+                "synonym",
+                "わけにはいきません",
+                input,
+            );
+        });
+        each_prefix("わけがないです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "わけがない",
+                    &[],
+                    "contrast-wake",
+                    "。",
+                    "彼がわざと遅れる",
+                ),
+                "register",
+                "わけがない",
+                input,
+            );
+        });
+        each_prefix("わけがないです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "わけがありません",
+                    &["わけがない", "わけない", "わけありません"],
+                    "contrast-wake",
+                    "。",
+                    "彼がわざと遅れる",
+                ),
+                "synonym",
+                "わけがありません",
+                input,
+            );
+        });
+
+        // 5053670955: retyped 〜たくない host on contrast-wake.
+        assert_eq!(shown_host("[行|い]きたくない"), "行きたくない");
+        for form in [
+            "行きたくないわけではありません",
+            "行きたくないわけではない",
+            "いきたくないわけではありません",
+        ] {
+            each_prefix(form, |input| {
+                assert_correct(
+                    grade(
+                        input,
+                        "わけではありません",
+                        &["わけではない", "わけじゃない", "わけじゃありません"],
+                        "contrast-wake",
+                        "。忙しいだけです。",
+                        "[行|い]きたくない",
+                    ),
+                    input,
+                );
+            });
+        }
+        each_prefix("食べたくないわけではありません", |input| {
+            let o = grade(
+                input,
+                "わけではありません",
+                &["わけではない", "わけじゃない", "わけじゃありません"],
+                "contrast-wake",
+                "。忙しいだけです。",
+                "[行|い]きたくない",
+            );
+            assert_incorrect_not_typo(o, input);
+        });
     }
 }

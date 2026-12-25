@@ -16541,10 +16541,13 @@ fn unit23_mono_da_tail_len(after_mono: &str) -> Option<usize> {
         "じゃなかった",
         "ではありません",
         "じゃありません",
+        "ではないです",
+        "じゃないです",
         "ではない",
         "じゃない",
         "でした",
         "だった",
+        "であった",
         "です",
         "だ",
         "である",
@@ -16582,22 +16585,34 @@ fn unit23_mono_da_reject_concrete(before: &str) -> bool {
     let identifying_topic = ["これは", "それは", "あれは", "これが", "それが", "あれが"]
         .iter()
         .any(|t| sentence.contains(t));
+    // Identifying これ/それ/あれは …もの is concrete "this is a thing", any host.
+    if identifying_topic {
+        return true;
+    }
     let locative_purpose = ["ここで", "あそこで", "そこで", "どこで"]
         .iter()
         .any(|t| sentence.contains(t));
-    if (identifying_topic || locative_purpose) && concrete_verb {
-        return true;
-    }
-    if identifying_topic
-        && (sentence.contains("食べる")
-            || sentence.contains("使う")
-            || sentence.contains("買う")
-            || sentence.contains("飲む"))
-    {
+    if locative_purpose && concrete_verb {
         return true;
     }
     // Causal だって〜もの / んだもん (no だ after もの).
     false
+}
+
+/// Past / ていた / かった host of nostalgic ものだ.
+fn unit23_mono_da_past_host(core: &str) -> bool {
+    core.ends_with("ていた")
+        || core.ends_with("でいた")
+        || core.ends_with("かった")
+        || core.ends_with('た')
+        || (core.ends_with('だ') && !core.ends_with("ない"))
+}
+
+fn unit23_mono_da_nostalgia_cue(before: &str) -> bool {
+    before.contains("よく")
+        || before.contains("昔")
+        || before.contains("むかし")
+        || before.contains("ころ")
 }
 
 fn unit23_mono_da_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at: usize) -> bool {
@@ -16619,12 +16634,25 @@ fn unit23_mono_da_host_ok(tokens: &[AnalyzedToken], plain_text: &str, at: usize)
     if core.ends_with("ます") {
         return false;
     }
+    // Past hosts (た / ていた / かった) need a nostalgia cue: よく / 昔 / ころ.
+    // Concrete past identification (京都で撮ったものです) has no such cue.
+    if unit23_mono_da_past_host(core) && !unit23_mono_da_nostalgia_cue(before) {
+        return false;
+    }
     // Verb dictionary / ない / past (nostalgia たものだ) first — past often ends in だ
     // (泳いだ / 読んだ), which must not be confused with bare copula だものだ.
     if is_unit17_verb_host_before(tokens, plain_text, at, false, true, true, false)
         || unit23_verb_host(tokens, plain_text, at, true, false)
     {
         return true;
+    }
+    // Progressive past ていた / でいた (過ごしていたものだ). Unit16 past rejects ていた.
+    if core.ends_with("ていた") || core.ends_with("でいた") {
+        return unit23_has_jp(core);
+    }
+    // い-adjective past かった (楽しかったものだ).
+    if core.ends_with("かった") {
+        return unit23_has_jp(core);
     }
     // な-adj + な.
     if core.ends_with('な') {
@@ -42585,6 +42613,10 @@ mod tests {
                 "時間がたつのは早いものだなあ。",
                 "彼は本当に親切なものだ。",
                 "守るもんだ。",
+                "学生のころは、もっとゆっくり過ごしていたものだよ。",
+                "昔は楽しかったものだ。",
+                "昔は、冬でもストーブなしで過ごしたものだ。",
+                "子どものころ、よく早く寝たものだ。",
             ],
         );
         unit23_all_miss(
@@ -42596,6 +42628,9 @@ mod tests {
                 "これは食べるものだ。",
                 "これは使うものです。",
                 "ここで買うものです。",
+                "これは母が作ったものです。",
+                "この写真は京都で撮ったものです。",
+                "これは古いものです。",
                 "大事な物だ。",
                 "だって寒いもの。",
                 "知らないんだもん。",
