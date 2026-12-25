@@ -17,7 +17,7 @@
       ],
       [
         "Nostalgia (\"used to\")",
-        "V た-form (often with よく / 昔 / ころ)",
+        "V た-form (often with よく / [昔|むかし] / ころ)",
         "…たものだ / たものです",
         "[子|こ]どものころ、よく[泳|およ]いだものだ"
       ],
@@ -42,7 +42,7 @@
     ],
     "note": "Verbs and い-adjectives attach in the plain form; な-adjectives need な ([親切|しんせつ]なものだ). Never bare noun or bare な-adj stem: ×[学生|がくせい]ものだ, ×[静|しず]かものだ, ×[静|しず]かだものだ. Never the ます-form: ×[行|い]きますものだ. Politeness goes on もの (ものです). Spoken もんだ is a casual contraction of ものだ."
   },
-  "explanation": "**〜ものだ** packages several related uses that English often splits ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ものだ; DIJG ものだ).\n\n**1. General truth / social norm / advice.** Dictionary or ない-form + ものだ states how things are, or how one should behave by nature or custom: [人|ひと]は[変|か]わるものだ / [約束|やくそく]は[守|まも]るものだ / そんなことは[言|い]うものではない.\n\n**2. Nostalgia (\"used to\").** た-form + ものだ, often with よく, [昔|むかし], or 〜のころ, looks back fondly: [子|こ]どものころ、よく[川|かわ]で[泳|およ]いだものだ.\n\n**3. Deep emotion / admiration.** Plain nonpast or たい + ものだ sighs over a feeling: [時間|じかん]がたつのは[早|はや]いものだ / [一度|いちど]は[富士山|ふじさん]に[登|のぼ]ってみたいものだ.\n\n**Not these.** Concrete possession or identification uses ordinary もの: これは[私|わたし]のものだ / これは[食|た]べるものだ. Casual excuse もの / もん ([だって寒|さむ]いんだもん) is a different sentence-final marker.\n\n**Compared with べきだ / ことだ.** For duty, べきだ is clearer; for firm practical advice to a person, ことだ is clearer. Normative ものだ sounds like \"that's just how it is / one should,\" more proverbial than preachy duty or goal-directed advice.",
+  "explanation": "**〜ものだ** packages several related uses that English often splits ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ものだ; DIJG ものだ).\n\n**1. General truth / social norm / advice.** Dictionary or ない-form + ものだ states how things are, or how one should behave by nature or custom: [人|ひと]は[変|か]わるものだ / [約束|やくそく]は[守|まも]るものだ / そんなことは[言|い]うものではない.\n\n**2. Nostalgia (\"used to\").** た-form + ものだ, often with よく, [昔|むかし], or 〜のころ, looks back fondly: [子|こ]どものころ、よく[川|かわ]で[泳|およ]いだものだ.\n\n**3. Deep emotion / admiration.** Plain nonpast or たい + ものだ sighs over a feeling: [時間|じかん]がたつのは[早|はや]いものだ / [一度|いちど]は[富士山|ふじさん]に[登|のぼ]ってみたいものだ.\n\n**Not these.** Concrete possession or identification uses ordinary もの: これは[私|わたし]のものだ / これは[食|た]べるものだ. Casual excuse もの / もん (だって[寒|さむ]いんだもん) is a different sentence-final marker.\n\n**Compared with べきだ / ことだ.** For duty, べきだ is clearer; for firm practical advice to a person, ことだ is clearer. Normative ものだ sounds like \"that's just how it is / one should,\" more proverbial than preachy duty or goal-directed advice.",
   "senses": [
     {
       "label": "General truth / social norm",
@@ -58,13 +58,13 @@
     },
     {
       "label": "Nostalgia — \"used to\"",
-      "body": "た-form + ものだ, often with よく / 昔 / ころ.",
+      "body": "た-form + ものだ, often with よく / [昔|むかし] / ころ.",
       "example_ruby": "[子|こ]どものころ、よく[川|かわ]で[泳|およ]いだものだ。",
       "example_en": "When I was a child, I used to swim in the river a lot."
     },
     {
       "label": "Admiration / deep emotion",
-      "body": "A sigh of feeling, often with 本当に or 〜なあ.",
+      "body": "A sigh of feeling, often with [本当|ほんとう]に or 〜なあ.",
       "example_ruby": "[時間|じかん]がたつのは[早|はや]いものだ。",
       "example_en": "How time flies. / Time really does pass quickly."
     }

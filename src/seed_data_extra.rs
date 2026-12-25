@@ -18363,10 +18363,10 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[時間|じかん]がたつのは[早|はや]い",
                 jp_after: "なあ。",
                 answer: "ものだ",
-                alt_answers: &["ものです", "もんだ"],
+                alt_answers: &["もんだ"],
                 hint: "(admiration) • how time flies",
                 english: "How time flies!",
-                nuance_note: "い-adj + ものだ: deep emotion / admiration.",
+                nuance_note: "い-adj + ものだ: deep emotion / admiration. Casual なあ keeps plain ものだ (not ものです).",
             },
             SeedSentence {
                 jp_before: "[人|ひと]は[変|か]わる",
@@ -18434,7 +18434,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
             },
             SeedSentence {
                 jp_before: "[今|いま][帰|かえ]る",
-                jp_after: "。まだ[会議|かいぎ]が[終|お]わっていない。",
+                jp_after: "。まだ[会議|かいぎ]が[終|お]わっていません。",
                 answer: "わけにはいきません",
                 alt_answers: &["わけにはいかない", "訳にはいきません", "訳にはいかない"],
                 hint: "(can't very well) • go home now",

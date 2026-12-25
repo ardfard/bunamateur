@@ -88,14 +88,14 @@
       "why": "Keep に: わけにはいきません. ×わけはいきません drops に."
     },
     {
-      "wrong_ruby": "[彼|かれ]がうそをつくわけではありません。(when you mean \"no way\")",
-      "right_ruby": "[彼|かれ]がうそをつくわけがありません。",
-      "why": "\"There's no way\" is わけがない. わけではない only softens (\"it's not that…\")."
+      "wrong_ruby": "[上手|じょうず]だわけだ。",
+      "right_ruby": "[上手|じょうず]なわけだ。",
+      "why": "な-adjectives need な before わけだ: 上手なわけだ. ×上手だわけだ is a formation error."
     },
     {
-      "wrong_ruby": "[眠|ねむ]いわけがありません。(when you mean \"no wonder\")",
-      "right_ruby": "[眠|ねむ]いわけです。",
-      "why": "\"No wonder / so that means\" is わけだ. わけがない denies possibility."
+      "wrong_ruby": "[行|い]きますわけではない。",
+      "right_ruby": "[行|い]くわけではない。",
+      "why": "わけではない takes the plain form: 行くわけではない. ×行きますわけではない is ungrammatical."
     }
   ],
   "contrasts": [
@@ -207,7 +207,7 @@
       "why": "A natural conclusion from little sleep takes わけだ. わけがない denies possibility, and わけにはいかない is a constraint on an action."
     },
     {
-      "prompt": "[行|い]きたくない（　）。[忙|いそが]しいだけです。 (not that I don't want to go)",
+      "prompt": "[行|い]きたくない（　）。[忙|いそが]しいだけだ。 (not that I don't want to go)",
       "options": [
         "わけではない",
         "わけがない",

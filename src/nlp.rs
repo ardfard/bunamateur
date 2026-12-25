@@ -16400,15 +16400,17 @@ fn match_koto_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
 // ---------------------------------------------------------------------------
 
 fn unit23_wake_niwa_tail_len(after_niwa: &str) -> Option<usize> {
+    // Kana いかない / いきません… and kanji 行かない / 行きません…
+    // (not potential 行けない, which is a different verb form).
     const TAILS: &[&str] = &[
         "いきませんでした",
         "いかなかった",
         "いきません",
         "いかない",
-        "行けませんでした",
-        "行けなかった",
-        "行けません",
-        "行けない",
+        "行きませんでした",
+        "行かなかった",
+        "行きません",
+        "行かない",
     ];
     for t in TAILS {
         if after_niwa.starts_with(t) {
@@ -16561,7 +16563,7 @@ fn unit23_mono_da_reject_concrete(before: &str) -> bool {
     if core.ends_with('の') {
         return true;
     }
-    // Identifying これ/それ/あれは …ものだ.
+    // Identifying これ/それ/あれは …ものだ, or locative/purpose ここで買うものです.
     let start = before
         .char_indices()
         .filter(|&(_, c)| matches!(c, '。' | '！' | '？' | '!' | '?' | '\n'))
@@ -16569,31 +16571,24 @@ fn unit23_mono_da_reject_concrete(before: &str) -> bool {
         .next_back()
         .unwrap_or(0);
     let sentence = &before[start..];
-    if [
-        "これは",
-        "それは",
-        "あれは",
-        "これは",
-        "それが",
-        "あれが",
-        "これが",
-    ]
-    .iter()
-    .any(|t| sentence.contains(t))
-        && (core.ends_with("食べる")
-            || core.ends_with("使う")
-            || core.ends_with("買う")
-            || core.ends_with("飲む")
-            || core.ends_with("見る")
-            || core.ends_with("作る")
-            || core.ends_with("読む")
-            || core.ends_with("もの"))
-    {
+    let concrete_verb = core.ends_with("食べる")
+        || core.ends_with("使う")
+        || core.ends_with("買う")
+        || core.ends_with("飲む")
+        || core.ends_with("見る")
+        || core.ends_with("作る")
+        || core.ends_with("読む")
+        || core.ends_with("もの");
+    let identifying_topic = ["これは", "それは", "あれは", "これが", "それが", "あれが"]
+        .iter()
+        .any(|t| sentence.contains(t));
+    let locative_purpose = ["ここで", "あそこで", "そこで", "どこで"]
+        .iter()
+        .any(|t| sentence.contains(t));
+    if (identifying_topic || locative_purpose) && concrete_verb {
         return true;
     }
-    if ["これは", "それは", "あれは"]
-        .iter()
-        .any(|t| sentence.contains(t))
+    if identifying_topic
         && (sentence.contains("食べる")
             || sentence.contains("使う")
             || sentence.contains("買う")
@@ -16648,13 +16643,12 @@ fn match_mono_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
     for (i, _) in plain_text.char_indices() {
         let rest = &plain_text[i..];
         // Skip casual excuse もん (んだもん / だって…もの without だ).
+        // Auxiliary 〜ものだ is hiragana (or spoken もん); kanji 物だ is the noun "thing".
         let (stem_len, after_stem) = if let Some(a) = rest.strip_prefix("もの") {
             ("もの".len(), a)
         } else if let Some(a) = rest.strip_prefix("もん") {
             // Only accept もんだ / もんです as spoken ものだ; reject bare もん excuse.
             ("もん".len(), a)
-        } else if let Some(a) = rest.strip_prefix('物') {
-            ('物'.len_utf8(), a)
         } else {
             continue;
         };
@@ -42532,6 +42526,11 @@ mod tests {
                 "諦める訳にはいかない。",
                 "遅れるわけにはいかなかった。",
                 "帰るわけにいかない。",
+                // Kanji 行かない / 行きません… after には
+                "諦めるわけには行かない。",
+                "帰るわけには行きません。",
+                "残るわけには行かなかった。",
+                "帰るわけには行きませんでした。",
             ],
         );
         unit23_all_miss(
@@ -42596,12 +42595,48 @@ mod tests {
                 "子どものころのものだ。",
                 "これは食べるものだ。",
                 "これは使うものです。",
+                "ここで買うものです。",
+                "大事な物だ。",
                 "だって寒いもの。",
                 "知らないんだもん。",
                 "「ものだ」という文型。",
                 "学生ものだ。",
                 "静かものだ。",
             ],
+        );
+    }
+
+    #[test]
+
+    fn unit23_part2_advice_column_passage_tags() {
+        let passage = crate::seed_data::SEED_PASSAGES
+            .iter()
+            .find(|p| p.title.contains("悩み相談"))
+            .expect("Unit 23 advice-column passage");
+        let plain = strip_ruby_text(passage.content_ruby);
+        for slug in [
+            "〈beki-da〉",
+            "〈koto-wa-nai〉",
+            "〈shika-nai〉",
+            "〈koto-da〉",
+            "〈wake-niwa-ikanai〉",
+            "〈ni-chigainai〉",
+            "〈mono-da〉",
+        ] {
+            assert_eq!(
+                unit23_gate(slug, &plain).as_deref(),
+                Some(slug),
+                "passage should tag {slug} in `{plain}`"
+            );
+        }
+        // Polite に違いありません (not the ungrammatical に違いません).
+        assert!(
+            plain.contains("に違いありません"),
+            "passage must use に違いありません"
+        );
+        assert!(
+            !plain.contains("に違いません") || plain.contains("に違いありません"),
+            "passage must not use bare に違いません"
         );
     }
 

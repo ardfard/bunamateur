@@ -35,7 +35,7 @@
       ],
       [
         "Kanji variant",
-        "訳にはいかない / 訳にはいきません",
+        "[訳|わけ]にはいかない / [訳|わけ]にはいきません",
         "[諦|あきら]める[訳|わけ]にはいかない",
         "Written [訳|わけ] is the same pattern."
       ]
@@ -228,11 +228,11 @@
     {
       "prompt": "[大切|たいせつ]な[約束|やくそく]なので、（　）。 (can't very well be late · dictionary host)",
       "options": [
-        "遅れたわけにはいかない",
         "遅れるわけにはいかない",
-        "遅れますわけにはいかない"
+        "遅れますわけにはいかない",
+        "遅れたわけにはいかない"
       ],
-      "answer_idx": 1,
+      "answer_idx": 0,
       "why": "わけにはいかない takes the dictionary form: 遅れるわけにはいかない. Past and ます-form hosts are ungrammatical."
     },
     {
