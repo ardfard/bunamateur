@@ -1,5 +1,6 @@
-//! Unit 23 grading, part 1: judgment and advice (〜べきだ / 〜ことはない / 〜しかない /
-//! 〜ことだ, plus the べきだ・ほうがいい・ことだ contrast).
+//! Unit 23 grading: part 1 judgment/advice (〜べきだ / 〜ことはない / 〜しかない /
+//! 〜ことだ / contrast-should) and part 2 (〜わけにはいかない / 〜に違いない /
+//! 〜ものだ / contrast-wake).
 //!
 //! Strictly gated on `is_unit23_slug(grammar_slug)` so Units 1–22 stay untouched.
 //! All string surgery uses `strip_prefix` / `strip_suffix` / `char_indices` / `ends_with`
@@ -69,8 +70,19 @@ const UNIT23_PART1_SLUGS: &[&str] = &[
     "contrast-should",
 ];
 
+const UNIT23_PART2_SLUGS: &[&str] = &[
+    "wake-niwa-ikanai",
+    "ni-chigainai",
+    "mono-da",
+    "contrast-wake",
+];
+
 fn is_unit23_slug(slug: &str) -> bool {
-    UNIT23_PART1_SLUGS.contains(&slug)
+    UNIT23_PART1_SLUGS.contains(&slug) || UNIT23_PART2_SLUGS.contains(&slug)
+}
+
+fn is_unit23_part2_slug(slug: &str) -> bool {
+    UNIT23_PART2_SLUGS.contains(&slug)
 }
 
 fn is_kana_char(c: char) -> bool {
@@ -491,6 +503,21 @@ fn trailing_predicate(s: &str) -> &str {
         }
     }
 
+    // 〜たくない / い-adj 〜くない: keep the whole predicate (行きたくない / 高くない).
+    // Must run before the generic ない peel, which would otherwise leave only くない.
+    if s.ends_with("くない") {
+        let mut i = chars.len();
+        while i > 0 && is_kana_char(chars[i - 1].1) && !is_particle_boundary(chars[i - 1].1) {
+            i -= 1;
+        }
+        let start = kanji_run_start(&chars, i);
+        return if start < chars.len() {
+            &s[chars[start].0..]
+        } else {
+            s
+        };
+    }
+
     // ない-form: 歩かない / 心配しない / しない
     if s.ends_with("ない") {
         let nai_start = s.len() - "ない".len();
@@ -540,6 +567,20 @@ fn trailing_predicate(s: &str) -> &str {
         };
     }
 
+    // Trailing な-adjective including な: …親切な / …しずかな.
+    if last == 'な' {
+        let na_i = chars.len() - 1;
+        if na_i > 0 && is_cjk_char(chars[na_i - 1].1) {
+            let start = kanji_run_start(&chars, na_i);
+            return &s[chars[start].0..];
+        }
+        let mut i = na_i;
+        while i > 0 && is_kana_char(chars[i - 1].1) && !is_particle_boundary(chars[i - 1].1) {
+            i -= 1;
+        }
+        return if i < chars.len() { &s[chars[i].0..] } else { s };
+    }
+
     // Dictionary / ます / い-adj: consume trailing kana, then kanji stem.
     if "うくぐすつぬぶむる".contains(last) || s.ends_with("ます") || last == 'い' {
         let mut i = chars.len();
@@ -561,13 +602,20 @@ fn trailing_predicate(s: &str) -> &str {
 fn shown_host(raw_before: &str) -> String {
     let plain = crate::nlp::strip_ruby_text(raw_before);
     let trimmed = plain.trim_end_matches(|c: char| c.is_whitespace() || "、。，,".contains(c));
+    let from_plain = trailing_predicate(trimmed).to_string();
     let folded = fold_host(trimmed);
-    let src = if folded.is_empty() {
-        trimmed.to_string()
-    } else {
-        folded
-    };
-    trailing_predicate(&src).to_string()
+    if folded.is_empty() || folded.as_str() == trimmed {
+        return from_plain;
+    }
+    let from_folded = trailing_predicate(&folded).to_string();
+    // normalize_jp can partially kana-fy a noun (間違い → 間ちがい), collapsing the
+    // shown host to a useless trailing い. Prefer the plain peel when that happens.
+    if from_plain.chars().count() > from_folded.chars().count()
+        && (from_plain.ends_with(&from_folded) || from_folded.chars().count() <= 1)
+    {
+        return from_plain;
+    }
+    from_folded
 }
 
 /// Trailing `[base|reading]okurigana` from `jp_before` → reading+okurigana
@@ -1116,6 +1164,616 @@ fn polarity_sensitive(fam: Fam) -> bool {
     )
 }
 
+// ---------------------------------------------------------------------------
+// Part 2 endings / classifier (わけにはいかない / に違いない / ものだ / contrast-wake)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum P2Fam {
+    WakeNiwa,
+    WakeNiwaCasual,
+    WakeDa,
+    WakeDewa,
+    WakeGa,
+    NiChigai,
+    Hazu,
+    NiKimatte,
+    MonoDa,
+    Beki,
+    KotoDa,
+    HouGaIi,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct P2Ending {
+    text: &'static str,
+    fam: P2Fam,
+    polite: bool,
+    past: bool,
+    neg: bool,
+}
+
+fn p2_endings() -> &'static [P2Ending] {
+    static E: OnceLock<Vec<P2Ending>> = OnceLock::new();
+    E.get_or_init(|| {
+        let mut v = Vec::new();
+        let push = |v: &mut Vec<P2Ending>,
+                    text: &'static str,
+                    fam: P2Fam,
+                    polite: bool,
+                    past: bool,
+                    neg: bool| {
+            v.push(P2Ending {
+                text,
+                fam,
+                polite,
+                past,
+                neg,
+            });
+        };
+        // Longest first via max_by_key on text len at split time.
+        for (t, p, past, neg) in [
+            ("わけにはいきませんでした", true, true, false),
+            ("わけにはいかなかった", false, true, false),
+            ("わけにはいきません", true, false, false),
+            ("わけにはいかないです", true, false, false),
+            ("わけにはいかなかったです", true, true, false),
+            ("わけにはいかない", false, false, false),
+            ("訳にはいきませんでした", true, true, false),
+            ("訳にはいかなかった", false, true, false),
+            ("訳にはいきません", true, false, false),
+            ("訳にはいかないです", true, false, false),
+            ("訳にはいかなかったです", true, true, false),
+            ("訳にはいかない", false, false, false),
+            ("わけにいきませんでした", true, true, false),
+            ("わけにいかなかった", false, true, false),
+            ("わけにいきません", true, false, false),
+            ("わけにいかない", false, false, false),
+            ("訳にいきません", true, false, false),
+            ("訳にいかない", false, false, false),
+        ] {
+            push(
+                &mut v,
+                t,
+                if t.contains('は') {
+                    P2Fam::WakeNiwa
+                } else {
+                    P2Fam::WakeNiwaCasual
+                },
+                p,
+                past,
+                neg,
+            );
+        }
+        for (t, p, past, neg) in [
+            ("に違いありませんでした", true, true, false),
+            ("に違いなかった", false, true, false),
+            ("に違いありません", true, false, false),
+            ("に違いないです", true, false, false),
+            ("に違いなかったです", true, true, false),
+            ("に違いない", false, false, false),
+            ("にちがいありませんでした", true, true, false),
+            ("にちがいなかった", false, true, false),
+            ("にちがいなかったです", true, true, false),
+            ("にちがいありません", true, false, false),
+            ("にちがいないです", true, false, false),
+            ("にちがいない", false, false, false),
+        ] {
+            push(&mut v, t, P2Fam::NiChigai, p, past, neg);
+        }
+        for (t, p, past, neg) in [
+            ("はずではありませんでした", true, true, true),
+            ("はずじゃありませんでした", true, true, true),
+            ("はずではなかった", false, true, true),
+            ("はずじゃなかった", false, true, true),
+            ("はずではありません", true, false, true),
+            ("はずじゃありません", true, false, true),
+            ("はずではない", false, false, true),
+            ("はずじゃない", false, false, true),
+            ("はずでした", true, true, false),
+            ("はずだった", false, true, false),
+            ("はずです", true, false, false),
+            ("はずだ", false, false, false),
+            ("はずである", false, false, false),
+        ] {
+            push(&mut v, t, P2Fam::Hazu, p, past, neg);
+        }
+        for (t, p, past) in [
+            ("に決まっています", true, false),
+            ("に決まっている", false, false),
+            ("に決まっていました", true, true),
+            ("に決まっていた", false, true),
+            ("に決まってる", false, false),
+        ] {
+            push(&mut v, t, P2Fam::NiKimatte, p, past, false);
+        }
+        for (t, fam, p, past, neg) in [
+            (
+                "わけではありませんでした",
+                P2Fam::WakeDewa,
+                true,
+                true,
+                true,
+            ),
+            (
+                "わけじゃありませんでした",
+                P2Fam::WakeDewa,
+                true,
+                true,
+                true,
+            ),
+            ("わけではなかった", P2Fam::WakeDewa, false, true, true),
+            ("わけじゃなかった", P2Fam::WakeDewa, false, true, true),
+            ("わけではありません", P2Fam::WakeDewa, true, false, true),
+            ("わけじゃありません", P2Fam::WakeDewa, true, false, true),
+            ("わけではない", P2Fam::WakeDewa, false, false, true),
+            ("わけじゃない", P2Fam::WakeDewa, false, false, true),
+            ("わけがありませんでした", P2Fam::WakeGa, true, true, false),
+            ("わけがなかった", P2Fam::WakeGa, false, true, false),
+            ("わけがありません", P2Fam::WakeGa, true, false, false),
+            ("わけがないです", P2Fam::WakeGa, true, false, false),
+            ("わけがなかったです", P2Fam::WakeGa, true, true, false),
+            ("わけがない", P2Fam::WakeGa, false, false, false),
+            ("わけありません", P2Fam::WakeGa, true, false, false),
+            ("わけないです", P2Fam::WakeGa, true, false, false),
+            ("わけない", P2Fam::WakeGa, false, false, false),
+            ("わけでした", P2Fam::WakeDa, true, true, false),
+            ("わけだった", P2Fam::WakeDa, false, true, false),
+            ("わけです", P2Fam::WakeDa, true, false, false),
+            ("わけだ", P2Fam::WakeDa, false, false, false),
+            ("わけである", P2Fam::WakeDa, false, false, false),
+        ] {
+            push(&mut v, t, fam, p, past, neg);
+        }
+        for (t, p, past, neg) in [
+            ("ものではありませんでした", true, true, true),
+            ("ものじゃありませんでした", true, true, true),
+            ("ものではなかった", false, true, true),
+            ("ものじゃなかった", false, true, true),
+            ("ものではありません", true, false, true),
+            ("ものじゃありません", true, false, true),
+            ("ものではないです", true, false, true),
+            ("ものじゃないです", true, false, true),
+            ("ものではない", false, false, true),
+            ("ものじゃない", false, false, true),
+            ("ものでした", true, true, false),
+            ("ものだった", false, true, false),
+            ("ものであった", false, true, false),
+            ("ものです", true, false, false),
+            ("ものだ", false, false, false),
+            ("ものである", false, false, false),
+            ("もんではありません", true, false, true),
+            ("もんじゃありません", true, false, true),
+            ("もんではないです", true, false, true),
+            ("もんじゃないです", true, false, true),
+            ("もんではない", false, false, true),
+            ("もんじゃない", false, false, true),
+            ("もんです", true, false, false),
+            ("もんだ", false, false, false),
+            ("物です", true, false, false),
+            ("物だ", false, false, false),
+        ] {
+            push(&mut v, t, P2Fam::MonoDa, p, past, neg);
+        }
+        for (t, p, past, neg) in [
+            ("べきではありませんでした", true, true, true),
+            ("べきじゃありませんでした", true, true, true),
+            ("べきではなかった", false, true, true),
+            ("べきじゃなかった", false, true, true),
+            ("べきではありません", true, false, true),
+            ("べきじゃありません", true, false, true),
+            ("べきではない", false, false, true),
+            ("べきじゃない", false, false, true),
+            ("べきでした", true, true, false),
+            ("べきだった", false, true, false),
+            ("べきです", true, false, false),
+            ("べきだ", false, false, false),
+        ] {
+            push(&mut v, t, P2Fam::Beki, p, past, neg);
+        }
+        for (t, p) in [("ことです", true), ("ことだ", false), ("ことである", false)] {
+            push(&mut v, t, P2Fam::KotoDa, p, false, false);
+        }
+        for (t, p) in [
+            ("ほうがいいです", true),
+            ("ほうがいい", false),
+            ("ほうがよいです", true),
+            ("ほうがよい", false),
+        ] {
+            push(&mut v, t, P2Fam::HouGaIi, p, false, false);
+        }
+        // Hard Incorrect fragment endings watched so they never fall through to typo.
+        // Missing に: わけは… / 訳は… (いか / いき / いけ).
+        for (t, p, past) in [
+            ("わけはいきませんでした", true, true),
+            ("わけはいかなかった", false, true),
+            ("わけはいきません", true, false),
+            ("わけはいかない", false, false),
+            ("わけはいけませんでした", true, true),
+            ("わけはいけません", true, false),
+            ("わけはいけない", false, false),
+            ("訳はいきませんでした", true, true),
+            ("訳はいかなかった", false, true),
+            ("訳はいきません", true, false),
+            ("訳はいかない", false, false),
+            ("訳はいけませんでした", true, true),
+            ("訳はいけません", true, false),
+            ("訳はいけない", false, false),
+        ] {
+            push(&mut v, t, P2Fam::WakeNiwa, p, past, false);
+        }
+        v
+    })
+}
+
+fn split_p2(s: &str) -> Option<(&str, &'static P2Ending)> {
+    p2_endings()
+        .iter()
+        .filter_map(|e| s.strip_suffix(e.text).map(|h| (h, e)))
+        .max_by_key(|(_, e)| e.text.len())
+}
+
+fn p2_slug_fam(slug: &str, primary: &str) -> Option<P2Fam> {
+    match slug {
+        "wake-niwa-ikanai" => Some(P2Fam::WakeNiwa),
+        "ni-chigainai" => Some(P2Fam::NiChigai),
+        "mono-da" => Some(P2Fam::MonoDa),
+        "contrast-wake" => split_p2(primary).map(|(_, e)| e.fam).filter(|f| {
+            matches!(
+                f,
+                P2Fam::WakeDa
+                    | P2Fam::WakeDewa
+                    | P2Fam::WakeGa
+                    | P2Fam::WakeNiwa
+                    | P2Fam::WakeNiwaCasual
+            )
+        }),
+        _ => None,
+    }
+}
+
+fn p2_wake_family(f: P2Fam) -> bool {
+    matches!(
+        f,
+        P2Fam::WakeDa | P2Fam::WakeDewa | P2Fam::WakeGa | P2Fam::WakeNiwa | P2Fam::WakeNiwaCasual
+    )
+}
+
+fn p2_is_missing_ni_wake(text: &str) -> bool {
+    text.starts_with("わけはいか")
+        || text.starts_with("わけはいき")
+        || text.starts_with("わけはいけ")
+        || text.starts_with("訳はいか")
+        || text.starts_with("訳はいき")
+        || text.starts_with("訳はいけ")
+}
+
+fn p2_ni_chigai_host_ok(host: &str) -> bool {
+    if host.is_empty() {
+        return true;
+    }
+    if host.ends_with('だ') || host.ends_with('な') || host.ends_with('の') {
+        return false;
+    }
+    if host.ends_with("ます") || host.ends_with('て') || host.ends_with('で') {
+        return false;
+    }
+    true
+}
+
+/// はずだ host: verbs / real い-adj / な+な / N+の. Nouns like 間違い need の
+/// (never treat every …い noun as an い-adjective).
+fn p2_hazu_host_ok(host: &str) -> bool {
+    if host.is_empty() {
+        return true;
+    }
+    if host.ends_with('の') || host.ends_with('な') {
+        return true;
+    }
+    if matches!(pred_kind(host), Kind::Dict | Kind::Past | Kind::Neg) {
+        return true;
+    }
+    host.ends_with('い') && crate::nlp::is_i_adjective_dict_form(host)
+}
+
+fn p2_wake_niwa_host_ok(host: &str) -> bool {
+    if host.is_empty() {
+        return true;
+    }
+    matches!(pred_kind(host), Kind::Dict | Kind::Neg)
+}
+
+fn p2_same_host(card_host: &str, user_host: &str, shown: &str, short: bool) -> bool {
+    if user_host == card_host {
+        return true;
+    }
+    if short && card_host.is_empty() {
+        return user_host.is_empty() || p2_matches_shown_host(user_host, shown);
+    }
+    fold_host(user_host) == fold_host(card_host)
+}
+
+/// Short-blank host compatibility: exact shown, な-adj peel, or verb suffix of shown.
+fn p2_matches_shown_host(user_host: &str, shown: &str) -> bool {
+    if user_host.is_empty() {
+        return true;
+    }
+    if user_host == shown || fold_host(user_host) == fold_host(shown) {
+        return true;
+    }
+    // な-adj retype: shown `彼は本当に親切な` / `親切な` ↔ user `親切な`.
+    if user_host.ends_with('な') && shown.ends_with(user_host) {
+        return true;
+    }
+    // Verb suffix of shown: `今帰る` ↔ `帰る` (not unrelated `食べる` / `破る`).
+    if shown.ends_with(user_host)
+        && matches!(pred_kind(user_host), Kind::Dict | Kind::Neg | Kind::Past)
+    {
+        return true;
+    }
+    false
+}
+
+/// Genuine noun host that can take `の` before はずだ (間違い / 学生).
+/// Rejects verbs, real い-adj, and clause/particle endings like から.
+fn p2_shown_is_noun_for_hazu_no(shown: &str) -> bool {
+    if shown.is_empty() {
+        return false;
+    }
+    // Clause connectives / particles cannot take の before はずだ.
+    if shown.ends_with("から")
+        || shown.ends_with("まで")
+        || shown.ends_with("より")
+        || shown.ends_with("など")
+        || shown.ends_with("ので")
+        || shown.ends_with("のに")
+        || shown.ends_with("ため")
+    {
+        return false;
+    }
+    let Some(last) = last_char(shown) else {
+        return false;
+    };
+    if is_particle_boundary(last) {
+        return false;
+    }
+    match pred_kind(shown) {
+        Kind::Nominal => true,
+        // 間違い looks like IAdj to pred_kind but is a noun (not a real い-adj).
+        Kind::IAdj | Kind::Other
+            if shown.ends_with('い')
+                && !crate::nlp::is_i_adjective_dict_form(shown)
+                && shown.chars().any(is_cjk_char) =>
+        {
+            true
+        }
+        _ => false,
+    }
+}
+
+/// Noun + の linker typed with はずだ on a ni-chigainai short blank.
+fn p2_is_noun_no_hazu_linker(user_host: &str, shown: &str) -> bool {
+    if !p2_shown_is_noun_for_hazu_no(shown) {
+        return false;
+    }
+    if user_host == "の" {
+        return true;
+    }
+    let Some(stem) = user_host.strip_suffix('の') else {
+        return false;
+    };
+    if stem.is_empty() {
+        return false;
+    }
+    stem == shown
+        || fold_host(stem) == fold_host(shown)
+        || shown.ends_with(stem)
+        || stem.ends_with(shown)
+}
+
+fn p2_tail_cat(
+    card_polite: bool,
+    card_past: bool,
+    card_neg: bool,
+    e: &P2Ending,
+) -> Option<&'static str> {
+    if e.neg != card_neg {
+        return Some("polarity");
+    }
+    if e.past != card_past {
+        return Some("tense");
+    }
+    if e.polite != card_polite {
+        return Some("register");
+    }
+    Some("synonym")
+}
+
+fn classify_part2(
+    s: &str,
+    primary: &str,
+    targets: &[String],
+    grammar_slug: &str,
+    raw_before: &str,
+    _jp_after: &str,
+) -> Verdict {
+    let wanted = wanted_display(primary, targets);
+    let Some(card_fam) = p2_slug_fam(grammar_slug, primary) else {
+        return Verdict::Pass;
+    };
+    let Some((user_host, ending)) = split_p2(s) else {
+        return Verdict::Pass;
+    };
+    if p2_is_missing_ni_wake(ending.text) {
+        return Verdict::Incorrect;
+    }
+
+    let shown = shown_host(raw_before);
+    let primary_split = split_p2(primary);
+    let (card_host, card_end) = match primary_split {
+        Some((h, e)) => (h, e),
+        None => return Verdict::Pass,
+    };
+    let short = targets
+        .iter()
+        .all(|t| split_p2(t).is_some_and(|(h, _)| h.is_empty()));
+
+    // Host checks per family.
+    let host_ok = match ending.fam {
+        P2Fam::WakeNiwa | P2Fam::WakeNiwaCasual => p2_wake_niwa_host_ok(user_host),
+        P2Fam::NiChigai => p2_ni_chigai_host_ok(user_host),
+        P2Fam::MonoDa => {
+            user_host.is_empty()
+                || user_host.ends_with('な')
+                || (matches!(
+                    pred_kind(user_host),
+                    Kind::Dict | Kind::Past | Kind::Neg | Kind::IAdj
+                ) && !user_host.ends_with("ます")
+                    // Past godan だ-verbs (泳いだ) are OK; bare copula だ is not.
+                    && !(user_host.ends_with('だ')
+                        && !user_host.ends_with("ない")
+                        && pred_kind(user_host) != Kind::Past))
+        }
+        P2Fam::WakeDa | P2Fam::WakeDewa | P2Fam::WakeGa => {
+            user_host.is_empty() || !matches!(pred_kind(user_host), Kind::Masu)
+        }
+        P2Fam::Hazu => p2_hazu_host_ok(user_host),
+        P2Fam::NiKimatte => p2_ni_chigai_host_ok(user_host),
+        P2Fam::Beki | P2Fam::KotoDa => {
+            user_host.is_empty() || matches!(pred_kind(user_host), Kind::Dict | Kind::Neg)
+        }
+        P2Fam::HouGaIi => {
+            user_host.is_empty()
+                || matches!(pred_kind(user_host), Kind::Past | Kind::Neg | Kind::Dict)
+        }
+    };
+    if !host_ok {
+        return Verdict::Incorrect;
+    }
+    // Short blanks: a retyped host must match the shown host (never an unrelated verb/adj).
+    // Full blanks: host must match the card's own host.
+    // Noun+の + はずだ on ni-chigainai is allowed through for AlmostRight(synonym).
+    let noun_no_hazu = ending.fam == P2Fam::Hazu
+        && card_fam == P2Fam::NiChigai
+        && p2_is_noun_no_hazu_linker(user_host, &shown);
+    if !user_host.is_empty() && !p2_same_host(card_host, user_host, &shown, short) && !noun_no_hazu
+    {
+        return Verdict::Incorrect;
+    }
+    // Cross-pattern host checks use the shown host when the learner typed ending-only.
+    // For ending-only のはずだ, treat the linker as attaching to the shown noun.
+    let effective_host = if user_host.is_empty() || (noun_no_hazu && user_host == "の") {
+        shown.as_str()
+    } else {
+        // Including 間違いのはずだ (user_host ends with の → hazu-ok).
+        user_host
+    };
+
+    // Same family as card.
+    let same_fam = ending.fam == card_fam
+        || (card_fam == P2Fam::WakeNiwa && ending.fam == P2Fam::WakeNiwaCasual)
+        || (card_fam == P2Fam::WakeNiwaCasual && ending.fam == P2Fam::WakeNiwa);
+
+    if same_fam {
+        if ending.fam == P2Fam::WakeNiwaCasual && card_fam == P2Fam::WakeNiwa {
+            return Verdict::Near(
+                format!(
+                    "Almost! Casual speech may drop は (わけにいかない); this card wants → {wanted}"
+                ),
+                "register",
+            );
+        }
+        // Exact ending already handled by try_unit23_exact_correct / targets match.
+        if targets.iter().any(|t| t == s) {
+            return Verdict::Pass;
+        }
+        // Same pattern ending listed on card?
+        if targets.iter().any(|t| {
+            split_p2(t).is_some_and(|(h, e)| {
+                e.text == ending.text
+                    && (h == user_host
+                        || (h.is_empty()
+                            && (user_host.is_empty() || p2_matches_shown_host(user_host, &shown))))
+            })
+        }) {
+            return Verdict::Pass;
+        }
+        if let Some(cat) = p2_tail_cat(card_end.polite, card_end.past, card_end.neg, ending) {
+            return Verdict::Near(tail_message(cat, &wanted), cat);
+        }
+        return Verdict::Pass;
+    }
+
+    // Cross-family near-misses. Use effective_host so ending-only answers still
+    // validate against the shown host on short blanks.
+    match (card_fam, ending.fam) {
+        // wake-niwa-ikanai card
+        (P2Fam::WakeNiwa, P2Fam::WakeGa)
+        | (P2Fam::WakeNiwa, P2Fam::WakeDewa)
+        | (P2Fam::WakeNiwa, P2Fam::WakeDa)
+            if p2_wake_niwa_host_ok(effective_host) =>
+        {
+            Verdict::Near(
+                format!(
+                    "Almost! That わけ pattern has a different job; this card wants constraint (can't very well) → {wanted}"
+                ),
+                "synonym",
+            )
+        }
+        // ni-chigainai card (including noun+の linker: のはずだ / 間違いのはずだ)
+        (P2Fam::NiChigai, P2Fam::Hazu) if p2_hazu_host_ok(effective_host) || noun_no_hazu => {
+            Verdict::Near(
+                format!(
+                    "Almost! はずだ is logical expectation from facts/schedules; this card wants strong personal conviction → {wanted}"
+                ),
+                "synonym",
+            )
+        }
+        (P2Fam::NiChigai, P2Fam::NiKimatte) if p2_ni_chigai_host_ok(effective_host) => {
+            Verdict::Near(
+                format!(
+                    "Almost! に決まっている is a punchy conviction; this card wants → {wanted}"
+                ),
+                "synonym",
+            )
+        }
+        // mono-da card
+        (P2Fam::MonoDa, P2Fam::Beki) | (P2Fam::MonoDa, P2Fam::KotoDa)
+            if effective_host.is_empty()
+                || matches!(pred_kind(effective_host), Kind::Dict | Kind::Neg) =>
+        {
+            Verdict::Near(
+                format!(
+                    "Almost! That pattern is duty or advice; this card wants ものだ → {wanted}"
+                ),
+                "synonym",
+            )
+        }
+        // contrast-wake: other wake-family member (host must fit the chosen pattern)
+        (card, user)
+            if grammar_slug == "contrast-wake"
+                && p2_wake_family(card)
+                && p2_wake_family(user)
+                && match user {
+                    P2Fam::WakeNiwa | P2Fam::WakeNiwaCasual => p2_wake_niwa_host_ok(effective_host),
+                    P2Fam::WakeDa | P2Fam::WakeDewa | P2Fam::WakeGa => {
+                        effective_host.is_empty()
+                            || !matches!(pred_kind(effective_host), Kind::Masu)
+                    }
+                    _ => true,
+                } =>
+        {
+            Verdict::Near(
+                format!(
+                    "Almost! That わけ pattern is a different member of the family; this card wants → {wanted}"
+                ),
+                "synonym",
+            )
+        }
+        _ => Verdict::Incorrect,
+    }
+}
+
 fn classify(
     s: &str,
     primary: &str,
@@ -1124,6 +1782,9 @@ fn classify(
     raw_before: &str,
     jp_after: &str,
 ) -> Verdict {
+    if is_unit23_part2_slug(grammar_slug) {
+        return classify_part2(s, primary, targets, grammar_slug, raw_before, jp_after);
+    }
     let Some(card) = build_card(targets, grammar_slug, raw_before) else {
         return Verdict::Pass;
     };
@@ -1219,12 +1880,41 @@ pub(super) fn try_unit23_exact_correct(
     if let Some(t) = targets.iter().find(|t| t.as_str() == s) {
         return Some(t.clone());
     }
+    let shown = shown_host(jp_before);
+    let shown_reading = shown_host_reading(jp_before);
+
+    // Part 2: host-anchored endings (ものだ / に違いない / わけにはいかない / …).
+    if is_unit23_part2_slug(grammar_slug) {
+        let (user_host, ending) = split_p2(s)?;
+        let short = targets
+            .iter()
+            .all(|t| split_p2(t).is_some_and(|(h, _)| h.is_empty()));
+        return targets
+            .iter()
+            .find(|t| {
+                split_p2(t).is_some_and(|(h, e)| {
+                    if e.text != ending.text {
+                        return false;
+                    }
+                    if h == user_host {
+                        return true;
+                    }
+                    // Short blank: retyping the shown host + listed ending
+                    // (泳いだものだ / 親切なものだ / 帰るわけにはいかない on 今帰る).
+                    short
+                        && h.is_empty()
+                        && !user_host.is_empty()
+                        && (p2_matches_shown_host(user_host, &shown)
+                            || (!shown_reading.is_empty() && user_host == shown_reading))
+                })
+            })
+            .cloned();
+    }
+
     let (user_host, ending) = split_ending(s)?;
     if ending.tail.bare || matches!(ending.fam, Fam::Unrelated | Fam::NakuteMoIi) {
         return None;
     }
-    let shown = shown_host(jp_before);
-    let shown_reading = shown_host_reading(jp_before);
     let short = targets
         .iter()
         .all(|t| split_ending(t).is_some_and(|(h, _)| h.is_empty()));
@@ -1392,7 +2082,7 @@ mod tests {
 
     #[test]
     fn unit23_slug_gate_blocks_other_units() {
-        for slug in UNIT23_PART1_SLUGS {
+        for slug in UNIT23_PART1_SLUGS.iter().chain(UNIT23_PART2_SLUGS.iter()) {
             assert!(is_unit23_slug(slug));
         }
         for slug in ["hou-ga-ii", "ta-koto-ga-aru", "shika-negative", "kuse-ni"] {
@@ -2583,6 +3273,844 @@ mod tests {
                 "すべきだ",
                 input,
             );
+        });
+    }
+
+    #[test]
+    fn unit23_part2_seed_answers_correct_bare_and_emoji() {
+        let cases: &[(&str, &str, &[&str], &str, &str)] = &[
+            (
+                "wake-niwa-ikanai",
+                "わけにはいきません",
+                &["わけにはいかない", "訳にはいきません", "訳にはいかない"],
+                "。",
+                "大切な約束なので、遅れる",
+            ),
+            (
+                "wake-niwa-ikanai",
+                "わけにはいかない",
+                &["わけにはいきません"],
+                "。",
+                "約束を破る",
+            ),
+            (
+                "ni-chigainai",
+                "にちがいない",
+                &["に違いない", "にちがいありません", "に違いありません"],
+                "。",
+                "鍵は部屋の中にある",
+            ),
+            (
+                "ni-chigainai",
+                "に違いありません",
+                &["にちがいありません", "に違いない"],
+                "。",
+                "電気がついているから、彼は部屋にいる",
+            ),
+            (
+                "mono-da",
+                "ものだ",
+                &["ものです", "もんだ"],
+                "。",
+                "約束は守る",
+            ),
+            ("mono-da", "ものです", &["ものだ"], "。", "人は変わる"),
+            (
+                "contrast-wake",
+                "わけにはいきません",
+                &["わけにはいかない"],
+                "。まだ会議が終わっていません。",
+                "今帰る",
+            ),
+            (
+                "contrast-wake",
+                "わけです",
+                &["わけだ"],
+                "。",
+                "三時間しか寝ていないなら、眠い",
+            ),
+        ];
+        for &(slug, primary, alt, after, before) in cases {
+            each_prefix(primary, |input| {
+                assert_correct(grade(input, primary, alt, slug, after, before), input);
+            });
+            for a in alt {
+                each_prefix(a, |input| {
+                    assert_correct(grade(input, primary, alt, slug, after, before), input);
+                });
+            }
+        }
+    }
+
+    #[test]
+    fn unit23_part2_formation_errors_incorrect_never_typo() {
+        type Case = (
+            &'static str,
+            &'static str,
+            &'static [&'static str],
+            &'static str,
+            &'static str,
+            &'static str,
+        );
+        let cases: &[Case] = &[
+            (
+                "wake-niwa-ikanai",
+                "わけにはいかない",
+                &[],
+                "。",
+                "約束を破る",
+                "破ったわけにはいかない",
+            ),
+            (
+                "wake-niwa-ikanai",
+                "わけにはいかない",
+                &[],
+                "。",
+                "帰る",
+                "帰りますわけにはいかない",
+            ),
+            (
+                "wake-niwa-ikanai",
+                "わけにはいかない",
+                &[],
+                "。",
+                "帰る",
+                "帰ってわけにはいかない",
+            ),
+            (
+                "wake-niwa-ikanai",
+                "わけにはいかない",
+                &[],
+                "。",
+                "帰る",
+                "わけはいかない",
+            ),
+            (
+                "wake-niwa-ikanai",
+                "わけにはいきません",
+                &[],
+                "。",
+                "帰る",
+                "わけはいきません",
+            ),
+            (
+                "wake-niwa-ikanai",
+                "わけにはいきませんでした",
+                &[],
+                "。",
+                "帰る",
+                "わけはいきませんでした",
+            ),
+            (
+                "contrast-wake",
+                "わけにはいきません",
+                &["わけにはいかない"],
+                "。まだ会議が終わっていません。",
+                "今帰る",
+                "わけはいきません",
+            ),
+            (
+                "contrast-wake",
+                "わけにはいきません",
+                &["わけにはいかない"],
+                "。まだ会議が終わっていません。",
+                "今帰る",
+                "わけはいきませんでした",
+            ),
+            (
+                "ni-chigainai",
+                "に違いない",
+                &[],
+                "。",
+                "学生",
+                "学生だに違いない",
+            ),
+            (
+                "ni-chigainai",
+                "に違いない",
+                &[],
+                "。",
+                "静か",
+                "静かだに違いない",
+            ),
+            (
+                "ni-chigainai",
+                "に違いない",
+                &[],
+                "。",
+                "静か",
+                "静かなに違いない",
+            ),
+            (
+                "ni-chigainai",
+                "に違いない",
+                &[],
+                "。",
+                "学生",
+                "学生のに違いない",
+            ),
+            (
+                "ni-chigainai",
+                "に違いない",
+                &[],
+                "。",
+                "来る",
+                "来ますに違いない",
+            ),
+            ("mono-da", "ものだ", &[], "。", "約束は守る", "学生ものだ"),
+            ("mono-da", "ものだ", &[], "。", "約束は守る", "静かものだ"),
+            ("mono-da", "ものだ", &[], "。", "約束は守る", "静かだものだ"),
+            (
+                "mono-da",
+                "ものだ",
+                &[],
+                "。",
+                "約束は守る",
+                "守りますものだ",
+            ),
+        ];
+        for &(slug, primary, alt, after, before, form) in cases {
+            each_prefix(form, |input| {
+                let o = grade(input, primary, alt, slug, after, before);
+                assert!(
+                    matches!(o, GradeOutcome::Incorrect),
+                    "{slug} {input} → {o:?}"
+                );
+            });
+        }
+    }
+
+    #[test]
+    fn unit23_part2_near_misses_name_the_target() {
+        each_prefix("わけがない", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "わけにはいかない",
+                    &[],
+                    "wake-niwa-ikanai",
+                    "。",
+                    "帰る",
+                ),
+                "synonym",
+                "わけにはいかない",
+                input,
+            );
+        });
+        each_prefix("わけではない", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "わけにはいかない",
+                    &[],
+                    "wake-niwa-ikanai",
+                    "。",
+                    "帰る",
+                ),
+                "synonym",
+                "わけにはいかない",
+                input,
+            );
+        });
+        each_prefix("わけにいかない", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "わけにはいかない",
+                    &[],
+                    "wake-niwa-ikanai",
+                    "。",
+                    "帰る",
+                ),
+                "register",
+                "わけにはいかない",
+                input,
+            );
+        });
+        each_prefix("はずだ", |input| {
+            assert_almost_naming(
+                grade(input, "に違いない", &[], "ni-chigainai", "。", "来る"),
+                "synonym",
+                "に違いない",
+                input,
+            );
+        });
+        each_prefix("べきだ", |input| {
+            assert_almost_naming(
+                grade(input, "ものだ", &[], "mono-da", "。", "約束は守る"),
+                "synonym",
+                "ものだ",
+                input,
+            );
+        });
+        each_prefix("ことだ", |input| {
+            assert_almost_naming(
+                grade(input, "ものだ", &[], "mono-da", "。", "約束は守る"),
+                "synonym",
+                "ものだ",
+                input,
+            );
+        });
+    }
+
+    #[test]
+    fn unit23_contrast_wake_uses_this_grader() {
+        assert!(is_unit23_slug("contrast-wake"));
+        each_prefix("わけがない", |input| {
+            let o = grade(
+                input,
+                "わけにはいかない",
+                &[],
+                "contrast-wake",
+                "。",
+                "今帰る",
+            );
+            assert_almost_naming(o, "synonym", "わけにはいかない", input);
+        });
+        each_prefix("わけだ", |input| {
+            let o = grade(
+                input,
+                "わけではない",
+                &[],
+                "contrast-wake",
+                "。",
+                "行きたくない",
+            );
+            assert_almost_naming(o, "synonym", "わけではない", input);
+        });
+    }
+
+    #[test]
+    fn unit23_part2_bare_and_emoji_grade_identically() {
+        let probes: &[CardCase] = &[
+            (
+                "wake-niwa-ikanai",
+                "わけにはいかない",
+                &[],
+                "。",
+                "帰る",
+                "わけにはいきません",
+            ),
+            (
+                "wake-niwa-ikanai",
+                "わけにはいかない",
+                &[],
+                "。",
+                "帰る",
+                "わけがない",
+            ),
+            (
+                "wake-niwa-ikanai",
+                "わけにはいかない",
+                &[],
+                "。",
+                "帰る",
+                "わけはいかない",
+            ),
+            (
+                "ni-chigainai",
+                "に違いない",
+                &["にちがいない"],
+                "。",
+                "来る",
+                "はずだ",
+            ),
+            (
+                "ni-chigainai",
+                "に違いない",
+                &[],
+                "。",
+                "学生",
+                "学生だに違いない",
+            ),
+            ("mono-da", "ものだ", &[], "。", "守る", "べきだ"),
+            ("mono-da", "ものだ", &[], "。", "守る", "学生ものだ"),
+            (
+                "contrast-wake",
+                "わけにはいかない",
+                &[],
+                "。",
+                "帰る",
+                "わけがない",
+            ),
+        ];
+        for &(slug, primary, alt, after, before, form) in probes {
+            let bare = grade(form, primary, alt, slug, after, before);
+            for p in ["🌸", "😀"] {
+                let got = grade(&format!("{p}{form}"), primary, alt, slug, after, before);
+                assert_eq!(got, bare, "{slug} {p}{form}");
+            }
+        }
+    }
+
+    #[test]
+    fn unit23_part2_short_blank_host_and_cross_pattern_fixes() {
+        // Unrelated hosts on short blanks → hard Incorrect (not AlmostRight).
+        for form in [
+            "帰るわけにはいかない",
+            "🌸帰るわけにはいかない",
+            "😀帰るわけにはいかない",
+        ] {
+            let o = grade(
+                form,
+                "わけにはいきません",
+                &["わけにはいかない"],
+                "wake-niwa-ikanai",
+                "。",
+                "大切な約束なので、遅れる",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Incorrect),
+                "unrelated host {form} → {o:?}"
+            );
+        }
+        for form in [
+            "食べるものだ",
+            "🌸食べるものだ",
+            "親切なものだ",
+            "😀親切なものだ",
+        ] {
+            let o = grade(
+                form,
+                "ものだ",
+                &["ものです", "もんだ"],
+                "mono-da",
+                "。",
+                "約束は守る",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Incorrect),
+                "unrelated mono host {form} → {o:?}"
+            );
+        }
+
+        // Cross-pattern: ending-only はずだ / べきだ / わけにはいかない must
+        // validate against the shown host (not treat empty host as always OK).
+        for form in ["はずだ", "🌸はずだ", "😀はずだ", "はずです"] {
+            let o = grade(form, "に違いない", &[], "ni-chigainai", "。", "間違い");
+            assert!(
+                matches!(o, GradeOutcome::Incorrect),
+                "間違い + {form} → {o:?}"
+            );
+        }
+        for form in ["はずだ", "🌸はずだ", "😀はずです"] {
+            let o = grade(
+                form,
+                "に違いない",
+                &[],
+                "ni-chigainai",
+                "。",
+                "彼が合格したのは毎日努力したから",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Incorrect),
+                "…から + {form} → {o:?}"
+            );
+        }
+        for (before, form) in [
+            ("子どものころ、よく川で泳いだ", "べきだ"),
+            ("時間がたつのは早い", "べきだ"),
+            ("彼は本当に親切な", "べきだ"),
+            ("子どものころ、よく川で泳いだ", "ことだ"),
+        ] {
+            for p in ["", "🌸", "😀"] {
+                let input = format!("{p}{form}");
+                let o = grade(&input, "ものだ", &[], "mono-da", "。", before);
+                assert!(
+                    matches!(o, GradeOutcome::Incorrect),
+                    "mono {before} + {input} → {o:?}"
+                );
+            }
+        }
+        for (before, form) in [
+            ("三時間しか寝ていないなら、眠い", "わけにはいかない"),
+            ("毎日練習しているから、上手な", "わけにはいかない"),
+        ] {
+            for p in ["", "🌸", "😀"] {
+                let input = format!("{p}{form}");
+                let o = grade(
+                    &input,
+                    "わけです",
+                    &["わけだ"],
+                    "contrast-wake",
+                    "。",
+                    before,
+                );
+                assert!(
+                    matches!(o, GradeOutcome::Incorrect),
+                    "contrast {before} + {input} → {o:?}"
+                );
+            }
+        }
+
+        // Past godan だ-verb retype (泳いだものだ) is Correct on nostalgia cards.
+        each_prefix("泳いだものだ", |input| {
+            assert_correct(
+                grade(
+                    input,
+                    "ものだ",
+                    &["ものです", "もんだ"],
+                    "mono-da",
+                    "。",
+                    "子どものころ、よく川で泳いだ",
+                ),
+                input,
+            );
+        });
+    }
+
+    #[test]
+
+    fn unit23_part2_na_adj_noun_no_and_verb_suffix_hosts() {
+        let na_before = "[彼|かれ]は[本当|ほんとう]に[親切|しんせつ]な";
+        assert_eq!(shown_host(na_before), "親切な");
+
+        // P1: な-adj retype on mono-da[5] is Correct (and polite alt / casual).
+        for form in [
+            "親切なものだ",
+            "🌸親切なものだ",
+            "😀親切なものだ",
+            "親切なものです",
+            "🌸親切なものです",
+            "😀親切なもんだ",
+        ] {
+            assert_correct(
+                grade(
+                    form,
+                    "ものだ",
+                    &["ものです", "もんだ"],
+                    "mono-da",
+                    "。",
+                    na_before,
+                ),
+                form,
+            );
+        }
+        // Unrelated な-adj host on mono-da[0] stays Incorrect.
+        for form in ["親切なものだ", "🌸親切なものだ", "😀親切なものだ"] {
+            let o = grade(
+                form,
+                "ものだ",
+                &["ものです", "もんだ"],
+                "mono-da",
+                "。",
+                "約束は守る",
+            );
+            assert!(
+                matches!(o, GradeOutcome::Incorrect),
+                "unrelated な-adj {form} → {o:?}"
+            );
+        }
+
+        // P2: noun+の + はずだ → AlmostRight(synonym); bare はずだ stays Incorrect.
+        let noun_before = "それは[何|なに]かの[間違|まちが]い";
+        assert_eq!(shown_host(noun_before), "間違い");
+        for form in [
+            "のはずだ",
+            "🌸のはずだ",
+            "😀のはずです",
+            "間違いのはずだ",
+            "🌸間違いのはずだ",
+            "😀間違いのはずです",
+        ] {
+            assert_almost_naming(
+                grade(form, "に違いない", &[], "ni-chigainai", "。", noun_before),
+                "synonym",
+                "に違いない",
+                form,
+            );
+        }
+        for form in [
+            "はずだ",
+            "🌸はずだ",
+            "😀はずです",
+            "間違いはずだ",
+            "🌸間違いはずだ",
+        ] {
+            let o = grade(form, "に違いない", &[], "ni-chigainai", "。", noun_before);
+            assert!(
+                matches!(o, GradeOutcome::Incorrect),
+                "missing の {form} → {o:?}"
+            );
+        }
+        // ni-chigainai[5]: …努力したから — の cannot link after から.
+        let kara_before = "彼が合格したのは毎日努力したから";
+        for form in [
+            "のはずだ",
+            "🌸のはずだ",
+            "😀のはずだ",
+            "のはずです",
+            "🌸のはずです",
+            "😀のはずです",
+        ] {
+            let o = grade(
+                form,
+                "に違いありません",
+                &["に違いない"],
+                "ni-chigainai",
+                "。",
+                kara_before,
+            );
+            assert!(
+                matches!(o, GradeOutcome::Incorrect),
+                "から + {form} → {o:?}"
+            );
+        }
+
+        // P3: verb suffix of shown (今帰る → 帰る…) is Correct / register.
+        let now_before = "[今|いま][帰|かえ]る";
+        assert_eq!(shown_host(now_before), "今帰る");
+        for form in [
+            "帰るわけにはいかない",
+            "🌸帰るわけにはいかない",
+            "😀帰るわけにはいきません",
+            "今帰るわけにはいかない",
+            "🌸今帰るわけにはいきません",
+        ] {
+            let o = grade(
+                form,
+                "わけにはいきません",
+                &["わけにはいかない"],
+                "contrast-wake",
+                "。まだ会議が終わっていません。",
+                now_before,
+            );
+            let ok = matches!(o, GradeOutcome::Correct { .. })
+                || matches!(
+                    o,
+                    GradeOutcome::AlmostRight { category, .. } if category == "register"
+                );
+            assert!(ok, "verb suffix {form} → {o:?}");
+        }
+        for form in ["食べるわけにはいかない", "🌸破るわけにはいかない"] {
+            let o = grade(
+                form,
+                "わけにはいきません",
+                &["わけにはいかない"],
+                "contrast-wake",
+                "。まだ会議が終わっていません。",
+                now_before,
+            );
+            assert!(
+                matches!(o, GradeOutcome::Incorrect),
+                "unrelated verb {form} → {o:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn unit23_part2_review_6505778330_endings_and_taku_host() {
+        // 5053670943: polite ものではないです / ものじゃないです are register, not Incorrect.
+        for form in [
+            "ものではないです",
+            "ものじゃないです",
+            "もんではないです",
+            "もんじゃないです",
+        ] {
+            each_prefix(form, |input| {
+                assert_almost_naming(
+                    grade(
+                        input,
+                        "ものではない",
+                        &["ものではありません", "ものじゃない", "ものじゃありません"],
+                        "mono-da",
+                        "。",
+                        "そんなことは言う",
+                    ),
+                    "register",
+                    "ものではない",
+                    input,
+                );
+            });
+        }
+
+        // 5053670951: written ものである / spoken もんじゃない on matching cards.
+        each_prefix("ものである", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ものだ",
+                    &["ものです", "もんだ"],
+                    "mono-da",
+                    "。",
+                    "約束は守る",
+                ),
+                "synonym",
+                "ものだ",
+                input,
+            );
+        });
+        each_prefix("ものであった", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "ものだ",
+                    &["ものです", "もんだ"],
+                    "mono-da",
+                    "。",
+                    "約束は守る",
+                ),
+                "tense",
+                "ものだ",
+                input,
+            );
+        });
+        for form in ["もんじゃない", "もんではない"] {
+            each_prefix(form, |input| {
+                assert_almost_naming(
+                    grade(
+                        input,
+                        "ものではない",
+                        &["ものではありません", "ものじゃない", "ものじゃありません"],
+                        "mono-da",
+                        "。",
+                        "そんなことは言う",
+                    ),
+                    "synonym",
+                    "ものではない",
+                    input,
+                );
+            });
+        }
+
+        // 5053670948: polite ないです / なかったです.
+        each_prefix("に違いないです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "に違いない",
+                    &["にちがいない"],
+                    "ni-chigainai",
+                    "。",
+                    "この問題は彼女なら解ける",
+                ),
+                "register",
+                "に違いない",
+                input,
+            );
+        });
+        each_prefix("に違いないです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "に違いありません",
+                    &["にちがいありません", "に違いない"],
+                    "ni-chigainai",
+                    "。",
+                    "電気がついているから、彼は部屋にいる",
+                ),
+                "synonym",
+                "に違いありません",
+                input,
+            );
+        });
+        each_prefix("に違いなかったです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "に違いない",
+                    &["にちがいない"],
+                    "ni-chigainai",
+                    "。",
+                    "この問題は彼女なら解ける",
+                ),
+                "tense",
+                "に違いない",
+                input,
+            );
+        });
+        each_prefix("わけにはいかないです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "わけにはいかない",
+                    &["わけにはいきません"],
+                    "wake-niwa-ikanai",
+                    "。",
+                    "約束を破る",
+                ),
+                "register",
+                "わけにはいかない",
+                input,
+            );
+        });
+        each_prefix("わけにはいかないです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "わけにはいきません",
+                    &["わけにはいかない"],
+                    "wake-niwa-ikanai",
+                    "。",
+                    "明日は大切な試験があるので、遅刻する",
+                ),
+                "synonym",
+                "わけにはいきません",
+                input,
+            );
+        });
+        each_prefix("わけがないです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "わけがない",
+                    &[],
+                    "contrast-wake",
+                    "。",
+                    "彼がわざと遅れる",
+                ),
+                "register",
+                "わけがない",
+                input,
+            );
+        });
+        each_prefix("わけがないです", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "わけがありません",
+                    &["わけがない", "わけない", "わけありません"],
+                    "contrast-wake",
+                    "。",
+                    "彼がわざと遅れる",
+                ),
+                "synonym",
+                "わけがありません",
+                input,
+            );
+        });
+
+        // 5053670955: retyped 〜たくない host on contrast-wake.
+        assert_eq!(shown_host("[行|い]きたくない"), "行きたくない");
+        for form in [
+            "行きたくないわけではありません",
+            "行きたくないわけではない",
+            "いきたくないわけではありません",
+        ] {
+            each_prefix(form, |input| {
+                assert_correct(
+                    grade(
+                        input,
+                        "わけではありません",
+                        &["わけではない", "わけじゃない", "わけじゃありません"],
+                        "contrast-wake",
+                        "。忙しいだけです。",
+                        "[行|い]きたくない",
+                    ),
+                    input,
+                );
+            });
+        }
+        each_prefix("食べたくないわけではありません", |input| {
+            let o = grade(
+                input,
+                "わけではありません",
+                &["わけではない", "わけじゃない", "わけじゃありません"],
+                "contrast-wake",
+                "。忙しいだけです。",
+                "[行|い]きたくない",
+            );
+            assert_incorrect_not_typo(o, input);
         });
     }
 }

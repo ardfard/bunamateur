@@ -124,6 +124,24 @@
       "ex_a_en": "There's no way it would snow in summer.",
       "ex_b_ruby": "[窓|まど]が[開|あ]いているから、[寒|さむ]いわけだ。",
       "ex_b_en": "The window is open, so no wonder it's cold."
+    },
+    {
+      "other_slug": "wake-niwa-ikanai",
+      "label": "わけがない vs わけにはいかない",
+      "summary": "わけにはいかない is a social/moral constraint (can't very well). The other わけ patterns conclude, soften, or deny possibility.",
+      "ex_a_ruby": "[今|いま][帰|かえ]るわけにはいきません。",
+      "ex_a_en": "I can't very well go home now. (constraint)",
+      "ex_b_ruby": "[彼|かれ]がうそをつくわけがありません。",
+      "ex_b_en": "There's no way he would lie."
+    },
+    {
+      "other_slug": "contrast-wake",
+      "label": "わけ family contrast",
+      "summary": "Choose among わけだ (conclusion), わけではない (soft denial), わけがない (no way), and わけにはいかない (can't very well) by English cue.",
+      "ex_a_ruby": "[三時間|さんじかん]しか[寝|ね]ていないなら、[眠|ねむ]いわけです。",
+      "ex_a_en": "If you've only slept three hours, no wonder you're sleepy. (conclusion)",
+      "ex_b_ruby": "[今|いま][帰|かえ]るわけにはいきません。",
+      "ex_b_en": "I can't very well go home now. (constraint)"
     }
   ],
   "examples": [
@@ -247,7 +265,9 @@
       "wake-da"
     ],
     "next": [
-      "kara-koso"
+      "kara-koso",
+      "wake-niwa-ikanai",
+      "contrast-wake"
     ]
   },
   "lesson_version": 1

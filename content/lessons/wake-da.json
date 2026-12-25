@@ -133,6 +133,24 @@
       "ex_a_en": "The train was delayed, so that means that's why I was late.",
       "ex_b_ruby": "[電車|でんしゃ]が[遅|おく]れたんです。",
       "ex_b_en": "The train was delayed (that's the explanation)."
+    },
+    {
+      "other_slug": "wake-niwa-ikanai",
+      "label": "わけだ vs わけにはいかない",
+      "summary": "わけにはいかない is a social/moral constraint (can't very well). The other わけ patterns conclude, soften, or deny possibility.",
+      "ex_a_ruby": "[今|いま][帰|かえ]るわけにはいきません。",
+      "ex_a_en": "I can't very well go home now. (constraint)",
+      "ex_b_ruby": "[毎日|まいにち][練習|れんしゅう]しているから、[上手|じょうず]なわけだ。",
+      "ex_b_en": "You've practiced every day, so of course you're skilled."
+    },
+    {
+      "other_slug": "contrast-wake",
+      "label": "わけ family contrast",
+      "summary": "Choose among わけだ (conclusion), わけではない (soft denial), わけがない (no way), and わけにはいかない (can't very well) by English cue.",
+      "ex_a_ruby": "[三時間|さんじかん]しか[寝|ね]ていないなら、[眠|ねむ]いわけです。",
+      "ex_a_en": "If you've only slept three hours, no wonder you're sleepy. (conclusion)",
+      "ex_b_ruby": "[今|いま][帰|かえ]るわけにはいきません。",
+      "ex_b_en": "I can't very well go home now. (constraint)"
     }
   ],
   "examples": [
@@ -258,7 +276,9 @@
     ],
     "next": [
       "wake-dewa-nai",
-      "wake-ga-nai"
+      "wake-ga-nai",
+      "wake-niwa-ikanai",
+      "contrast-wake"
     ]
   },
   "lesson_version": 1
