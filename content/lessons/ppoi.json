@@ -165,22 +165,22 @@
     {
       "speaker": "A",
       "ruby": "このスープ、ちょっと[水|みず]っぽくない？",
-      "english": "Isn't this soup a bit watery?"
+      "english": "Doesn't this soup taste a bit watery?"
     },
     {
       "speaker": "B",
-      "ruby": "[安|やす]っぽい[味|あじ]だね。",
-      "english": "That flavor tastes kind of cheap, doesn't it?"
+      "ruby": "うん。[味|あじ]が[薄|うす]くて、なんだか[水|みず]っぽいね。",
+      "english": "Yeah — the flavor is thin; it does taste watery."
     },
     {
       "speaker": "A",
-      "ruby": "それに[弟|おとうと]の[態度|たいど]も[子供|こども]っぽいんだよ。",
-      "english": "My little brother's attitude is childish too."
+      "ruby": "[安|やす]っぽい[味|あじ]だし、もう[少|すこ]し[塩|しお]を[入|い]れようか。",
+      "english": "It tastes kind of cheap too — should we add a bit more salt?"
     },
     {
       "speaker": "B",
-      "ruby": "[怒|おこ]りっぽいから、あんまり[言|い]わないほうがいいよ。",
-      "english": "He's quick to get angry, so you'd better not say too much."
+      "ruby": "そうだね。[白|しろ]っぽいスープより、もう[少|すこ]し[濃|こ]いほうがいいよ。",
+      "english": "Yeah. Better a bit richer than this pale watery soup."
     }
   ],
   "checks": [
@@ -202,7 +202,7 @@
         "怒りっぽい"
       ],
       "answer_idx": 2,
-      "why": "怒りっぽい uses the ます-stem. ×怒るっぽい and ×怒れてっぽい are wrong."
+      "why": "怒りっぽい uses the ます-stem. ×怒るっぽい and ×怒ってっぽい are wrong."
     },
     {
       "prompt": "この[服|ふく]は（　）。 (looks cheap · い-adj stem)",

@@ -691,14 +691,39 @@ fn classify_gachi(
     }
 
     // やすい contrast — Vます-stem hosts only; never やすいです before jp_after=です。
+    // When the input includes a host before やすい, that host must match jp_before (P1-R4).
     if (s == "やすい" || s.ends_with("やすい") || s == "やすいです" || s.ends_with("やすいです"))
         && !targets.iter().any(|t| t.contains("やす"))
     {
+        if s.contains("おやすみ") {
+            return Verdict::Incorrect;
+        }
         if s.contains("やすいです") && after_plain_starts_with_desu(jp_after) {
             return Verdict::Incorrect;
         }
-        // Reject lexical おやすみ and non-stem hosts.
-        if s.contains("おやすみ") || !before_is_vmasu_stem(jp_before) {
+        // Extract typed host before やすい / やすいです.
+        let yasui_host = s
+            .strip_suffix("やすいです")
+            .or_else(|| s.strip_suffix("やすい"))
+            .unwrap_or("");
+        if !yasui_host.is_empty() && !host_matches_before(yasui_host, jp_before) {
+            return Verdict::Incorrect;
+        }
+        // Attributive / adverbial cards: predicative やすい doesn't fit jp_after.
+        let after = plain_jp_context(jp_after);
+        if !after.is_empty()
+            && !after.starts_with('。')
+            && !after_plain_starts_with_desu(jp_after)
+            && !after.starts_with("です")
+            && after
+                .chars()
+                .next()
+                .is_some_and(|c| is_cjk_char(c) || is_kana_char(c))
+        {
+            // e.g. jp_after = 天気が続いている / 笑った — swapped やすい doesn't fit.
+            return Verdict::Incorrect;
+        }
+        if !before_is_vmasu_stem(jp_before) {
             return Verdict::Incorrect;
         }
         return Verdict::Near(contrast_msg("がち").0, "contrast");
@@ -715,6 +740,18 @@ fn classify_gachi(
     if target_forms.is_empty() {
         let _ = primary;
         return Verdict::Pass;
+    }
+
+    // P2-R2: on attributive (がちな/がちの) or adverbial (がちに) cards,
+    // predicative がちです / がちだった / がちでした is hard Incorrect.
+    let targets_attr_or_adv = target_forms.iter().any(|t| t.na || t.no || t.ni);
+    if targets_attr_or_adv
+        && (parsed.polite || (parsed.past && !parsed.na && !parsed.no && !parsed.ni))
+        && !parsed.na
+        && !parsed.no
+        && !parsed.ni
+    {
+        return Verdict::Incorrect;
     }
 
     // がちの is never Incorrect
@@ -2041,6 +2078,81 @@ mod tests {
         for form in ["っぽく", "っぽさ"] {
             assert_incorrect_not_typo(grade(form, "っぽい", &[], "ppoi", "。", "子供"), form);
             assert_incorrect_not_typo(grade(form, "っぽい", &[], "ppoi", "ね。", "子供"), form);
+        }
+    }
+
+    #[test]
+    fn p1_r4_yasui_host_must_match_before() {
+        // Wrong host before やすい on gachi[0]
+        assert_incorrect_not_typo(
+            grade("病気やすい", "がち", &[], "gachi", "です。", "忘れ"),
+            "病気やすい on 忘れ",
+        );
+        // Wrong host / after-fit on attributive gachi[3]
+        assert_incorrect_not_typo(
+            grade(
+                "忘れやすい",
+                "がちな",
+                &["がちの"],
+                "gachi",
+                "天気が続いている。",
+                "曇り",
+            ),
+            "忘れやすい on 曇り",
+        );
+        assert_incorrect_not_typo(
+            grade(
+                "病気やすい",
+                "がちな",
+                &["がちの"],
+                "gachi",
+                "天気が続いている。",
+                "曇り",
+            ),
+            "病気やすい on 曇り",
+        );
+        assert_incorrect_not_typo(
+            grade(
+                "やすい",
+                "がちな",
+                &["がちの"],
+                "gachi",
+                "天気が続いている。",
+                "曇り",
+            ),
+            "やすい on attributive card",
+        );
+        // Matching stem host on predicative card still contrast
+        assert_almost(
+            grade("やすい", "がち", &[], "gachi", "です。", "忘れ"),
+            "contrast",
+            "やすい/忘れ",
+        );
+        assert_almost(
+            grade("忘れやすい", "がち", &[], "gachi", "です。", "忘れ"),
+            "contrast",
+            "忘れやすい",
+        );
+    }
+
+    #[test]
+    fn p2_r2_predicative_on_attr_adv_incorrect() {
+        for form in ["がちです", "がちだった", "がちでした"] {
+            assert_incorrect_not_typo(
+                grade(
+                    form,
+                    "がちな",
+                    &["がちの"],
+                    "gachi",
+                    "天気が続いている。",
+                    "曇り",
+                ),
+                form,
+            );
+            assert_incorrect_not_typo(
+                grade(form, "がちに", &[], "gachi", "笑った。", "遠慮"),
+                form,
+            );
         }
     }
 

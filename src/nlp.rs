@@ -17566,6 +17566,10 @@ const UNIT25_GACHI_TAILS: &[&str] = &[
     "は",
     "よ",
     "ね",
+    "みたい",
+    "らしい",
+    "よう",
+    "そう",
     "、",
     "。",
 ];
@@ -17574,7 +17578,7 @@ fn unit25_gachi_after_ok(after: &str) -> bool {
     if after.is_empty() || unit17_after_is_sentence_end(after) {
         return true;
     }
-    // Reject がちい… (がちいさい / がちいです).
+    // Reject がちい… (がちいさい / がちいです) — but allow evidential よう / そう.
     if after.starts_with('い') {
         return false;
     }
@@ -17661,9 +17665,32 @@ fn match_ppoi(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         };
         let marker_len = "っぽ".len() + tail.len();
         let after = &plain_text[i + marker_len..];
-        // Reject っぽいだ / っぽいな (formation leftovers).
-        if after.starts_with('だ') || after.starts_with('な') {
-            continue;
+        // Reject っぽいだ always. Reject っぽいな + noun (attributive), but allow
+        // sentence-final exclamatory っぽいな。 / っぽいなあ。 (P1-R2 / P3-R4).
+        // Do not apply the な check after tail く (っぽくなった).
+        if *tail == "い" {
+            if after.starts_with('だ') {
+                continue;
+            }
+            if after.starts_with("なあ") || after.starts_with("なー") {
+                // Exclamatory — keep
+            } else if after.starts_with('な') {
+                let rest = after.strip_prefix('な').unwrap_or(after);
+                let rest = rest.trim_start_matches(['ー', '〜', '～']);
+                // Sentence-final / particle: な。 / なよ / なあ already handled
+                if !(rest.is_empty()
+                    || unit17_after_is_sentence_end(rest)
+                    || rest.starts_with('。')
+                    || rest.starts_with('！')
+                    || rest.starts_with('？')
+                    || rest.starts_with('よ')
+                    || rest.starts_with('ね')
+                    || rest.starts_with('わ'))
+                {
+                    // っぽいな + noun / attributive material → reject
+                    continue;
+                }
+            }
         }
         if unit23_phrase_is_meta(plain_text, i, marker_len, after) {
             continue;
@@ -17728,12 +17755,15 @@ fn match_dake_de_naku(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Stri
         if !unit25_has_jp_host(before) {
             continue;
         }
-        // Reject ungrammatical hosts.
-        if before.ends_with('の')
-            || before.ends_with('だ')
-            || before.ends_with("ます")
-            || before.ends_with('て')
-            || before.ends_with('で')
+        // Reject ungrammatical hosts — but allow lexical nouns ending in の/て
+        // (もの / すべて / …) while still rejecting particle 英語の and Vて 話して.
+        if before.ends_with('だ') || before.ends_with("ます") {
+            continue;
+        }
+        if before.ends_with('の') && !unit25_ddn_lexical_no_noun(before) {
+            continue;
+        }
+        if (before.ends_with('て') || before.ends_with('で')) && !unit25_ddn_lexical_te_noun(before)
         {
             continue;
         }
@@ -17757,6 +17787,22 @@ fn match_dake_de_naku(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Stri
         return Some("〈dake-de-naku〉".into());
     }
     None
+}
+
+/// Lexical nouns ending in の that are fine before だけでなく (もの, etc.).
+fn unit25_ddn_lexical_no_noun(before: &str) -> bool {
+    before.ends_with("もの")
+        || before.ends_with("こと")
+        || before.ends_with("きの")
+        || before.ends_with("ものの")
+}
+
+/// Lexical nouns ending in て/で (すべて, etc.) — not verb て-form hosts.
+fn unit25_ddn_lexical_te_noun(before: &str) -> bool {
+    before.ends_with("すべて")
+        || before.ends_with("全て")
+        || before.ends_with("両手")
+        || before.ends_with("空手")
 }
 
 // ---------------------------------------------------------------------------
@@ -44799,6 +44845,11 @@ mod tests {
                 "病気がちの母。",
                 "遠慮がちに話した。",
                 "朝寝坊しがちです。",
+                // P1-R1: evidential continuations
+                "うん。朝寝坊しがちみたい。",
+                "体調も崩しがちみたいだし、もっと休んだほうがいいよ。",
+                "忘れがちみたい。",
+                "病気がちらしい。",
             ],
         );
         unit25_all_miss(
@@ -44834,6 +44885,11 @@ mod tests {
                 "安っぽかった。",
                 "白っぽく見える。",
                 "はるっぽい天気だね。",
+                // P1-R2 / P3-R4: っぽくなった + sentence-final な
+                "年を取るにつれて、忘れっぽくなった。",
+                "子供っぽくなった。",
+                "子供っぽいな。",
+                "子供っぽいなあ。",
             ],
         );
         unit25_all_miss(
@@ -44862,6 +44918,9 @@ mod tests {
                 "安いだけでなくて、美味しい。",
                 "頭がいいだけじゃなく、優しいよ。",
                 "勉強だけではなく、運動も大切です。",
+                // P1-R3: lexical nouns ending in の / て
+                "甘いものだけでなく、辛いものも好きだ。",
+                "すべてだけでなく、一部も変わった。",
             ],
         );
         unit25_all_miss(
