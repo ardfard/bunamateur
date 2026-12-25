@@ -1,0 +1,278 @@
+{
+  "meaning": "〜というのは · what … means is; … means that…",
+  "gist": "**〜というのは** picks up a word, phrase, or idea as the topic so you can define or explain it: \"what … means is…\" ([日本語|にほんご][文型|ぶんけい][辞典|じてん] というのは; DIJG というのは〜ことだ). The sentence often closes with **ということだ**, **ことだ**, **ものだ**, or **という[意味|いみ]だ**: パソコンというのはパーソナル・コンピュータのことだ / 「OK」というのは「[大丈夫|だいじょうぶ]」という[意味|いみ]だ. A **noun** or a **quoted / plain** item sits before というのは: [学生|がくせい]というのは / 「[雪国|ゆきぐに]」というのは / [働|はたら]きすぎるというのは. A bare な-adjective uses the stem: [静|しず]かというのは. Spoken: っていうのは / って. Do not add の, ます, て, or な on a bare word: ×[学生|がくせい]のというのは, ×[行|い]きますというのは, ×[行|い]ってというのは, ×[静|しず]かなというのは. Keep は: ×というの.",
+  "formation": {
+    "columns": [
+      "Host (書く・かく)",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Noun / name",
+        "N + というのは",
+        "パソコンというのは … のことだ",
+        "No の and no だ: not ×[学生|がくせい]のというのは."
+      ],
+      [
+        "Quoted word or phrase",
+        "「…」 + というのは",
+        "「[大丈夫|だいじょうぶ]」というのは … という[意味|いみ]だ",
+        "Quotes mark the item being defined."
+      ],
+      [
+        "Plain clause",
+        "plain clause + というのは",
+        "[毎日|まいにち][練習|れんしゅう]するというのは … ということだ",
+        "Plain form. Not ×[行|い]きますというのは, not ×[行|い]ってというのは."
+      ],
+      [
+        "Bare な-adjective",
+        "な-adj stem + というのは",
+        "[静|しず]かというのは … ことだ",
+        "Stem only when defining the word. Not ×[静|しず]かなというのは."
+      ],
+      [
+        "Spoken",
+        "っていうのは / って",
+        "[空梅雨|からつゆ]っていうのは … ことだよ",
+        "Casual shortening of というのは."
+      ]
+    ],
+    "note": "というのは takes a noun, a quoted item, a plain clause, or a な-adjective **stem** ([静|しず]かというのは). After that, the definition often ends in のことだ (noun gloss), ことだ / ということだ (explanation), or という[意味|いみ]だ. Keep は: ×というの alone does not mark the topic. Casual speech uses っていうのは or って. Written definitions often use とは instead."
+  },
+  "explanation": "**〜というのは** raises the item you want to explain and then gives the meaning ([日本語|にほんご][文型|ぶんけい][辞典|じてん] というのは; DIJG というのは〜ことだ). It is the usual spoken definition frame, a little more conversational than written **とは**.\n\n**What you can put in front.** A noun or name: [教育|きょういく]ママというのは[自分|じぶん]の[子|こ]どもの[教育|きょういく]に[熱心|ねっしん]な[母親|ははおや]のことです. A quoted word or saying: 「[猿|さる]も[木|き]から[落|お]ちる」というのは、[上手|じょうず]な[人|ひと]でも[時|とき]には[失敗|しっぱい]することがあるということです. A plain clause: [留学|りゅうがく]するというのは、[簡単|かんたん]なことではない. A bare な-adjective uses the stem, as DIJG shows with [独創的|どくそうてき]というのは: [静|しず]かというのは、[音|おと]がほとんどしないことだ.\n\n**How the sentence closes.** Noun glosses often end in のことだ: マイカーというのは[個人|こじん]が[持|も]っている[車|くるま]のことだ. Explanations of an action or situation often end in ことだ / ということだ or という[意味|いみ]だ: 「OK」というのは「[大丈夫|だいじょうぶ]」という[意味|いみ]です.\n\n**Formation traps.** ×[学生|がくせい]のというのは, ×[行|い]きますというのは, ×[行|い]ってというのは, and ×[静|しず]かなというのは (defining the bare word) are ungrammatical. ×というの without は does not make this topic frame.\n\n**というのは vs ということは.** というのは defines the item. **ということは** takes a fact and draws \"that means…\": [返事|へんじ]がないということは、[彼|かれ]はもう[来|こ]ないということだ.",
+  "senses": [
+    {
+      "label": "Defining a noun",
+      "body": "Nというのは … のことだ / という[意味|いみ]だ.",
+      "example_ruby": "パソコンというのはパーソナル・コンピュータのことだ。",
+      "example_en": "Pasokon means personal computer."
+    },
+    {
+      "label": "Defining a quoted word or saying",
+      "body": "「…」というのは … ということだ / という[意味|いみ]だ.",
+      "example_ruby": "「[猿|さる]も[木|き]から[落|お]ちる」というのは、[上手|じょうず]な[人|ひと]でも[時|とき]には[失敗|しっぱい]することがあるということだ。",
+      "example_en": "The saying \"even monkeys fall from trees\" means that even a skilled person sometimes makes a mistake."
+    },
+    {
+      "label": "Explaining an action or situation",
+      "body": "Plain clause + というのは … ということだ.",
+      "example_ruby": "[過労死|かろうし]というのは[働|はたら]きすぎがもとで[死|し]ぬということだ。",
+      "example_en": "Karoshi means dying from overwork."
+    },
+    {
+      "label": "Asking what a word means",
+      "body": "Xというのはどういう[意味|いみ]ですか is the classroom question.",
+      "example_ruby": "「いたしかたがない」というのはどういう[意味|いみ]ですか。",
+      "example_en": "What does \"itashikata ga nai\" mean?"
+    },
+    {
+      "label": "Casual っていうのは",
+      "body": "Spoken shortening; って alone also works.",
+      "example_ruby": "[空梅雨|からつゆ]っていうのは、ほとんど[雨|あめ]が[降|ふ]らない[梅雨|つゆ]のことだよ。",
+      "example_en": "Karatsuyu means a rainy season with almost no rain."
+    }
+  ],
+  "register_context": "というのは is the everyday way to define a word in speech and in learner explanations. とは is the written, dictionary-style counterpart: [水蒸気|すいじょうき]とは…. Casual talk shortens というのは to っていうのは or って: [空梅雨|からつゆ]って[何|なに]？ Keep full というのは in class, essays, and polite explanations. Close the definition with のことだ, ということだ, or という[意味|いみ]だ so the sentence does not stop after というのは.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[学生|がくせい]のというのは、[学校|がっこう]で[勉強|べんきょう]する[人|ひと]のことだ。",
+      "right_ruby": "[学生|がくせい]というのは、[学校|がっこう]で[勉強|べんきょう]する[人|ひと]のことだ。",
+      "why": "A noun before というのは stays bare. ×学生のというのは inserts の; use 学生というのは."
+    },
+    {
+      "wrong_ruby": "[毎日|まいにち][行|い]きますというのは、[大変|たいへん]なことです。",
+      "right_ruby": "[毎日|まいにち][行|い]くというのは、[大変|たいへん]なことです。",
+      "why": "A clause before というのは is plain. ×行きますというのは is ungrammatical."
+    },
+    {
+      "wrong_ruby": "[明日|あした][行|い]ってというのは、どういうことですか。",
+      "right_ruby": "[明日|あした][行|い]くというのは、どういうことですか。",
+      "why": "Use a plain clause, not the て-form. ×行ってというのは is ungrammatical."
+    },
+    {
+      "wrong_ruby": "[静|しず]かなというのは、どういう[意味|いみ]ですか。",
+      "right_ruby": "[静|しず]かというのは、どういう[意味|いみ]ですか。",
+      "why": "When defining the bare word, use the な-adjective stem: 静かというのは. ×静かなというのは is the wrong host for that job."
+    },
+    {
+      "wrong_ruby": "パソコンというのパーソナル・コンピュータのことだ。",
+      "right_ruby": "パソコンというのはパーソナル・コンピュータのことだ。",
+      "why": "This topic frame needs は: というのは. ×というの is missing は."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "to-iu-noun",
+      "label": "というのは (define the word) vs という N (name a thing)",
+      "summary": "というのは sets up a definition. という N introduces something by name and then continues with a comment about that thing.",
+      "ex_a_ruby": "パソコンというのはパーソナル・コンピュータのことです。",
+      "ex_a_en": "Pasokon means personal computer. (definition)",
+      "ex_b_ruby": "パソコンという[機械|きかい]を[買|か]いました。",
+      "ex_b_en": "I bought a machine called a pasokon. (naming)"
+    },
+    {
+      "other_slug": "to-iu-koto-da",
+      "label": "というのは … ということだ (definition) vs sentence-final ということだ (hearsay / つまり)",
+      "summary": "A definition often opens with というのは and closes with ということだ. Sentence-final ということだ without というのは reports hearsay or paraphrases a situation.",
+      "ex_a_ruby": "[過労死|かろうし]というのは[働|はたら]きすぎがもとで[死|し]ぬということだ。",
+      "ex_a_en": "Karoshi means dying from overwork. (definition)",
+      "ex_b_ruby": "つまり、[会議|かいぎ]はできないということだ。",
+      "ex_b_en": "In other words, that means the meeting cannot be held. (conclusion)"
+    },
+    {
+      "other_slug": null,
+      "label": "というのは (define) vs ということは (that fact means)",
+      "summary": "というのは explains what a word or idea is. ということは takes a fact already known and draws a conclusion from it.",
+      "ex_a_ruby": "「OK」というのは「[大丈夫|だいじょうぶ]」という[意味|いみ]だ。",
+      "ex_a_en": "\"OK\" means \"daijoubu.\" (definition)",
+      "ex_b_ruby": "[返事|へんじ]がないということは、[彼|かれ]はもう[来|こ]ないということだ。",
+      "ex_b_en": "The fact that there is no reply means he is not coming anymore. (inference from a fact)"
+    },
+    {
+      "other_slug": null,
+      "label": "というのは vs とは",
+      "summary": "Both define. というのは is the usual spoken form. とは is more written and dictionary-like.",
+      "ex_a_ruby": "[教育|きょういく]ママというのは[自分|じぶん]の[子|こ]どもの[教育|きょういく]に[熱心|ねっしん]な[母親|ははおや]のことです。",
+      "ex_a_en": "Kyouiku-mama means a mother who is eager about her child's education. (spoken definition)",
+      "ex_b_ruby": "[赤字|あかじ]とは[収入|しゅうにゅう]より[支出|ししゅつ]が[多|おお]いことです。",
+      "ex_b_en": "Akaji (being in the red) means expenses exceeding income. (written definition)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "パソコンというのはパーソナル・コンピュータのことだ。",
+      "english": "Pasokon means personal computer.",
+      "note": "noun · のことだ"
+    },
+    {
+      "ruby": "[教育|きょういく]ママというのは[自分|じぶん]の[子|こ]どもの[教育|きょういく]に[熱心|ねっしん]な[母親|ははおや]のことです。",
+      "english": "Kyouiku-mama means a mother who is eager about her child's education.",
+      "note": "noun · polite"
+    },
+    {
+      "ruby": "「OK」というのは「[大丈夫|だいじょうぶ]」という[意味|いみ]だ。",
+      "english": "\"OK\" means \"daijoubu.\"",
+      "note": "quoted word · という意味だ"
+    },
+    {
+      "ruby": "「[猿|さる]も[木|き]から[落|お]ちる」というのは、[上手|じょうず]な[人|ひと]でも[時|とき]には[失敗|しっぱい]することがあるということだ。",
+      "english": "The saying \"even monkeys fall from trees\" means that even a skilled person sometimes makes a mistake.",
+      "note": "proverb · ということだ"
+    },
+    {
+      "ruby": "[過労死|かろうし]というのは[働|はたら]きすぎがもとで[死|し]ぬということだ。",
+      "english": "Karoshi means dying from overwork.",
+      "note": "explanation · ということだ"
+    },
+    {
+      "ruby": "「いたしかたがない」というのはどういう[意味|いみ]ですか。",
+      "english": "What does \"itashikata ga nai\" mean?",
+      "note": "asking for a meaning"
+    },
+    {
+      "ruby": "[静|しず]かというのは、[音|おと]がほとんどしないことです。",
+      "english": "Shizuka means that there is almost no sound.",
+      "note": "bare な-adj stem"
+    },
+    {
+      "ruby": "[空梅雨|からつゆ]っていうのは、ほとんど[雨|あめ]が[降|ふ]らない[梅雨|つゆ]のことだよ。",
+      "english": "Karatsuyu means a rainy season with almost no rain.",
+      "note": "casual · っていうのは"
+    },
+    {
+      "ruby": "[留学|りゅうがく]するというのは、[簡単|かんたん]なことではない。",
+      "english": "Studying abroad is not a simple thing.",
+      "note": "plain clause · explaining an idea"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "このブログに「[空梅雨|からつゆ]」という[言葉|ことば]が[出|で]てきたけど、どういう[意味|いみ]？",
+      "english": "The word \"karatsuyu\" came up on this blog. What does it mean?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[空梅雨|からつゆ]というのは、ほとんど[雨|あめ]が[降|ふ]らない[梅雨|つゆ]のことだよ。",
+      "english": "Karatsuyu means a rainy season with almost no rain."
+    },
+    {
+      "speaker": "A",
+      "ruby": "なるほど。[梅雨|つゆ]なのに[雨|あめ]が[少|すく]ないってこと？",
+      "english": "I see. So it means little rain even though it is the rainy season?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。「[空|から]」というのは、ここでは[中身|なかみ]がない、つまり[雨|あめ]がほとんどないという[意味|いみ]だよ。",
+      "english": "Yes. \"Kara\" here means empty — in other words, almost no rain."
+    },
+    {
+      "speaker": "A",
+      "ruby": "わかった。[空梅雨|からつゆ]の[年|とし]は[水|みず]が[不足|ふそく]しやすいんだね。",
+      "english": "Got it. In a karatsuyu year, water is likely to run short."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "パソコン（　）パーソナル・コンピュータのことだ。 (what the word means · noun definition)",
+      "options": [
+        "のというのは",
+        "というのは",
+        "だというのは"
+      ],
+      "answer_idx": 1,
+      "why": "A noun definition is パソコンというのは. ×のというのは inserts の, and ×だというのは adds だ that a noun host does not take."
+    },
+    {
+      "prompt": "「OK」（　）「[大丈夫|だいじょうぶ]」という[意味|いみ]だ。 (defining a quoted word)",
+      "options": [
+        "というのは",
+        "というの",
+        "ということは"
+      ],
+      "answer_idx": 0,
+      "why": "Defining a quoted word uses というのは. ×というの is missing は. ということは would take a fact and conclude from it, not open this definition."
+    },
+    {
+      "prompt": "[静|しず]（　）どういう[意味|いみ]ですか。 (asking what the bare word [静|しず]か means)",
+      "options": [
+        "かなというのは",
+        "かだというのは",
+        "かというのは"
+      ],
+      "answer_idx": 2,
+      "why": "A bare な-adjective uses the stem: 静かというのは. ×静かなというのは and 静かだというのは are the wrong hosts for defining the word itself."
+    },
+    {
+      "prompt": "[毎日|まいにち][図書館|としょかん]へ（　）、[大変|たいへん]なことです。 (explaining the idea of going every day · plain clause)",
+      "options": [
+        "行くというのは",
+        "行きますというのは",
+        "行ってというのは"
+      ],
+      "answer_idx": 0,
+      "why": "A clause before というのは is plain: 行くというのは. ×行きますというのは and ×行ってというのは are ungrammatical."
+    },
+    {
+      "prompt": "[返事|へんじ]がない（　）、[彼|かれ]はもう[来|こ]ないということだ。 (the fact that there is no reply means… — not defining a word)",
+      "options": [
+        "というのは",
+        "ということは",
+        "というの"
+      ],
+      "answer_idx": 1,
+      "why": "A known fact that leads to a conclusion takes ということは. というのは would start a definition of the words 返事がない, and ×というの is missing は."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "to-iu-noun",
+      "to-iu-koto-da"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

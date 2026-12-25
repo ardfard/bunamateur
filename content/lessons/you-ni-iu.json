@@ -1,0 +1,294 @@
+{
+  "meaning": "〜ように言う / 頼む · tell / ask / warn someone to… (indirect request)",
+  "gist": "**V dictionary or ない-form + ように + [言|い]う / [頼|たの]む / [注意|ちゅうい]する / [伝|つた]える** reports an instruction or request without quoting the exact words ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ように（[言|い]う）; DBJG ように[言|い]う): [先生|せんせい]は[学生|がくせい]に[宿題|しゅくだい]をするように[言|い]った / [医者|いしゃ]はお[酒|さけ]を[飲|の]まないように[言|い]った. The person told takes **に**. Passive **ように[言|い]われた / [頼|たの]まれた / [注意|ちゅうい]された** is very common. Direct quote keeps the original words: 「[来|き]てください」と[言|い]った vs [来|く]るように[言|い]った. The verb before ように is plain non-past or ない — not の, ます, past, て, てください, imperative, or なく: ×[来|く]るのように, ×[行|い]きますように, ×[行|い]ったように[言|い]った, ×[行|い]ってように, ×[来|き]てくださいように, ×[来|こ]いように, ×[遅|おく]れなくように.",
+  "formation": {
+    "columns": [
+      "Type",
+      "Host (書く・かく)",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Positive request",
+        "V dictionary",
+        "V dict + ように + [言|い]う / [頼|たの]む",
+        "[来|く]るように[言|い]った / [待|ま]つように[頼|たの]んだ",
+        "Controllable verb. Person marked with に."
+      ],
+      [
+        "Negative request",
+        "Vない",
+        "Vない + ように + [言|い]う / [注意|ちゅうい]する",
+        "[飲|の]まないように[言|い]った / [遅|おく]れないように[注意|ちゅうい]した",
+        "Not ×[遅|おく]れなくように, not ×[飲|の]まないでように."
+      ],
+      [
+        "Other speech verbs",
+        "V dict / ない",
+        "ように + [伝|つた]える / [注意|ちゅうい]する / [命|めい]じる",
+        "[来|く]るように[伝|つた]えてください",
+        "[言|い]う is neutral; [頼|たの]む is softer; [注意|ちゅうい]する is a warning."
+      ],
+      [
+        "Passive",
+        "V dict / ない",
+        "ように[言|い]われる / [頼|たの]まれる / [注意|ちゅうい]される",
+        "[早|はや]く[帰|かえ]るように[言|い]われた",
+        "The person who gave the instruction takes に."
+      ],
+      [
+        "Direct quote contrast",
+        "「…」 + と",
+        "「…」と[言|い]う",
+        "「[来|き]てください」と[言|い]った",
+        "Direct quote keeps てください / なさい / [命令形|めいれいけい]. Indirect form drops them."
+      ]
+    ],
+    "note": "Indirect requests take a **controllable** dictionary form or ない-form + ように ([来|く]る, [待|ま]つ, [飲|の]まない). Do not keep てください, なさい, or the imperative before ように. The recipient takes に, not を. Purpose ように ([忘|わす]れないようにメモする) is a different job: it links a goal to an action, not an instruction to a person. DBJG also notes ように[言|い]う can mean \"say in such a way that…\" with a non-controllable verb: [聞|き]こえるようにはっきり[言|い]った."
+  },
+  "explanation": "**〜ように[言|い]う / [頼|たの]む** is indirect speech for commands, requests, and warnings ([日本語|にほんご][文型|ぶんけい][辞典|じてん] ように（[言|い]う）; DBJG ように[言|い]う). Someone said 「[来|き]てください」, 「[早|はや]く[帰|かえ]りなさい」, or 「[飲|の]まないでください」; you report what they wanted done, not the original wording: [来|く]るように[言|い]った, [早|はや]く[帰|かえ]るように[言|い]われた, [飲|の]まないように[注意|ちゅうい]された.\n\n**Formation.** Dictionary form or ない-form + ように + a speech verb. The person who receives the instruction takes に: [田中|たなか]さんに[明日|あした][来|く]るように[伝|つた]えてください. ×[来|く]るのように[言|い]う, ×[行|い]きますように[言|い]った, ×[行|い]ったように[言|い]った, ×[行|い]ってように[言|い]った, ×[来|き]てくださいように[言|い]った, ×[来|こ]いように[言|い]った, and ×[遅|おく]れなくように[言|い]った are ungrammatical.\n\n**Which speech verb.** [言|い]う is the neutral \"tell.\" [頼|たの]む / お[願|ねが]いする is a request. [注意|ちゅうい]する is a warning. [伝|つた]える passes the instruction on. ように[言|い]う originally reports a directive, so toward a superior it is safer to say 〜てくださるようにお[願|ねが]いしました rather than a bare instruction.\n\n**Direct vs indirect.** 「[八時|はちじ]に[来|き]てください」と[言|い]いました keeps the original polite request. [八時|はちじ]に[来|く]るように[言|い]いました reports the same instruction indirectly. A statement, not a request, still uses と: [明日|あした][休|やす]むと[言|い]った = he said he would take the day off; [明日|あした][休|やす]むように[言|い]った = he told someone to take the day off.\n\n**Not purpose ように.** [忘|わす]れないようにカレンダーに[書|か]く is \"so that I don't forget.\" [忘|わす]れないように[言|い]う is \"tell someone not to forget.\" If a person is marked with に and a speech verb follows, it is this reported request.",
+  "senses": [
+    {
+      "label": "Tell someone to do something",
+      "body": "V dict + ように[言|い]う. Neutral report of an instruction.",
+      "example_ruby": "[先生|せんせい]は[学生|がくせい]に[宿題|しゅくだい]をするように[言|い]いました。",
+      "example_en": "The teacher told the students to do the homework."
+    },
+    {
+      "label": "Ask someone to do something",
+      "body": "ように[頼|たの]む is softer than ように[言|い]う.",
+      "example_ruby": "[友達|ともだち]に、[引|ひ]っ[越|こ]しを[手伝|てつだ]うように[頼|たの]みました。",
+      "example_en": "I asked a friend to help with the move."
+    },
+    {
+      "label": "Tell someone not to do something",
+      "body": "Vない + ように[言|い]う / [注意|ちゅうい]する.",
+      "example_ruby": "[医者|いしゃ]は[彼|かれ]にお[酒|さけ]を[飲|の]まないように[言|い]いました。",
+      "example_en": "The doctor told him not to drink alcohol."
+    },
+    {
+      "label": "Pass on a message",
+      "body": "ように[伝|つた]えてください asks the listener to relay the instruction.",
+      "example_ruby": "[田中|たなか]さんに[明日|あした][八時|はちじ]に[来|く]るように[伝|つた]えてください。",
+      "example_en": "Please tell Tanaka-san to come at eight tomorrow."
+    },
+    {
+      "label": "Passive: I was told / asked / warned",
+      "body": "ように[言|い]われた / [頼|たの]まれた / [注意|ちゅうい]された.",
+      "example_ruby": "[母|はは]に[早|はや]く[帰|かえ]るように[言|い]われました。",
+      "example_en": "I was told by my mother to come home early."
+    }
+  ],
+  "register_context": "ように[言|い]う / [頼|たの]む / [伝|つた]える is the usual way to report instructions in speech and writing. ように[言|い]われた is especially common when the original speaker is obvious or unimportant. [頼|たの]む and お[願|ねが]いする sound softer than [言|い]う. Because the pattern reports a directive, a bare [先生|せんせい]にゆっくり[話|はな]すようにお[願|ねが]いしました can sound too commanding toward a teacher; [話|はな]してくださるようにお[願|ねが]いしました is safer. Direct quotes with 「…」と remain available when the exact words matter.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[先生|せんせい]は[学生|がくせい]に[来|く]るのように[言|い]いました。",
+      "right_ruby": "[先生|せんせい]は[学生|がくせい]に[来|く]るように[言|い]いました。",
+      "why": "A verb takes ように, not のように. ×来るのように is ungrammatical."
+    },
+    {
+      "wrong_ruby": "[田中|たなか]さんに[明日|あした][行|い]きますように[言|い]ってください。",
+      "right_ruby": "[田中|たなか]さんに[明日|あした][行|い]くように[言|い]ってください。",
+      "why": "Before ように, use the dictionary form. ×行きますように is ungrammatical."
+    },
+    {
+      "wrong_ruby": "[母|はは]は[私|わたし]に[早|はや]く[帰|かえ]ったように[言|い]いました。",
+      "right_ruby": "[母|はは]は[私|わたし]に[早|はや]く[帰|かえ]るように[言|い]いました。",
+      "why": "Reported requests take the non-past dictionary form, not the past. ×帰ったように言った does not mean \"told me to go home.\""
+    },
+    {
+      "wrong_ruby": "[子供|こども]に[早|はや]く[寝|ね]てように[言|い]いました。",
+      "right_ruby": "[子供|こども]に[早|はや]く[寝|ね]るように[言|い]いました。",
+      "why": "The て-form does not come before ように. ×寝てように is ungrammatical; use 寝るように."
+    },
+    {
+      "wrong_ruby": "[先生|せんせい]は[来|き]てくださいように[言|い]いました。",
+      "right_ruby": "[先生|せんせい]は[来|く]るように[言|い]いました。",
+      "why": "Indirect requests drop てください. Keep 「来てください」 only inside a direct quote."
+    },
+    {
+      "wrong_ruby": "[父|ちち]は[弟|おとうと]に[来|こ]いように[言|い]った。",
+      "right_ruby": "[父|ちち]は[弟|おとうと]に[来|く]るように[言|い]った。",
+      "why": "The imperative does not come before ように. ×来いように is ungrammatical."
+    },
+    {
+      "wrong_ruby": "[友達|ともだち]に[遅|おく]れなくように[頼|たの]みました。",
+      "right_ruby": "[友達|ともだち]に[遅|おく]れないように[頼|たの]みました。",
+      "why": "Negative requests use the ない-form. ×遅れなくように is ungrammatical."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": null,
+      "label": "ように言う (indirect request) vs 「…」と言う (direct quote)",
+      "summary": "Direct quote keeps the original てください / なさい / imperative. Indirect ように言う reports the instruction in dictionary or ない form.",
+      "ex_a_ruby": "[先生|せんせい]は「[来|き]てください」と[言|い]いました。",
+      "ex_a_en": "The teacher said, \"Please come.\" (direct quote)",
+      "ex_b_ruby": "[先生|せんせい]は[来|く]るように[言|い]いました。",
+      "ex_b_en": "The teacher told (someone) to come. (indirect request)"
+    },
+    {
+      "other_slug": null,
+      "label": "ように言う (reported request) vs と言う (reported statement)",
+      "summary": "A statement uses と: 休むと言った = said he would take the day off. An instruction uses ように: 休むように言った = told someone to take the day off.",
+      "ex_a_ruby": "[田中|たなか]さんは[来週|らいしゅう][休|やす]むと[言|い]いました。",
+      "ex_a_en": "Tanaka-san said he will take next week off. (statement)",
+      "ex_b_ruby": "[田中|たなか]さんに[来週|らいしゅう][休|やす]むように[言|い]いました。",
+      "ex_b_en": "I told Tanaka-san to take next week off. (instruction)"
+    },
+    {
+      "other_slug": null,
+      "label": "ように言う (tell someone to) vs purpose ように (so that)",
+      "summary": "Purpose ように links a goal to an action you take. ように言う reports an instruction to a person, usually with に.",
+      "ex_a_ruby": "[忘|わす]れないように、カレンダーに[書|か]きました。",
+      "ex_a_en": "I wrote it on the calendar so that I would not forget. (purpose)",
+      "ex_b_ruby": "[友達|ともだち]に[忘|わす]れないように[言|い]いました。",
+      "ex_b_en": "I told my friend not to forget. (reported request)"
+    },
+    {
+      "other_slug": null,
+      "label": "ように言う vs ようにする",
+      "summary": "ように言う tells another person to do something. ようにする is your own effort to make sure you do it.",
+      "ex_a_ruby": "[毎日|まいにち][漢字|かんじ]を[練習|れんしゅう]するように[言|い]われました。",
+      "ex_a_en": "I was told to practice kanji every day. (instruction from someone)",
+      "ex_b_ruby": "[毎日|まいにち][漢字|かんじ]を[練習|れんしゅう]するようにしています。",
+      "ex_b_en": "I make a point of practicing kanji every day. (own effort)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[先生|せんせい]は[学生|がくせい]に[宿題|しゅくだい]をするように[言|い]いました。",
+      "english": "The teacher told the students to do the homework.",
+      "note": "ように言う · dictionary form"
+    },
+    {
+      "ruby": "[医者|いしゃ]は[彼|かれ]にお[酒|さけ]を[飲|の]まないように[言|い]いました。",
+      "english": "The doctor told him not to drink alcohol.",
+      "note": "ないように言う"
+    },
+    {
+      "ruby": "[友達|ともだち]に、[引|ひ]っ[越|こ]しを[手伝|てつだ]うように[頼|たの]みました。",
+      "english": "I asked a friend to help with the move.",
+      "note": "ように頼む"
+    },
+    {
+      "ruby": "[田中|たなか]さんに[明日|あした][八時|はちじ]に[来|く]るように[伝|つた]えてください。",
+      "english": "Please tell Tanaka-san to come at eight tomorrow.",
+      "note": "ように伝える"
+    },
+    {
+      "ruby": "[先生|せんせい]に、[宿題|しゅくだい]を[忘|わす]れないように[注意|ちゅうい]されました。",
+      "english": "I was warned by the teacher not to forget the homework.",
+      "note": "ように注意される"
+    },
+    {
+      "ruby": "[母|はは]に[早|はや]く[帰|かえ]るように[言|い]われました。",
+      "english": "I was told by my mother to come home early.",
+      "note": "passive · ように言われる"
+    },
+    {
+      "ruby": "[私|わたし]は[隣|となり]の[人|ひと]に、[夜|よる]は[静|しず]かにするように[頼|たの]みました。",
+      "english": "I asked the neighbor to keep quiet at night.",
+      "note": "ように頼む · する"
+    },
+    {
+      "ruby": "すみませんが、[小林|こばやし]さんに[明日|あした][朝|あさ][九時|くじ]にここへ[来|く]るように[言|い]ってくださいませんか。",
+      "english": "Excuse me, could you please tell Kobayashi-san to come here at nine tomorrow morning?",
+      "note": "passing on a request"
+    },
+    {
+      "ruby": "[医者|いしゃ]から、[無理|むり]をしないように[言|い]われました。",
+      "english": "I was told by the doctor not to overdo it.",
+      "note": "から + ように言われる"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[先生|せんせい]に[何|なに]を[言|い]われたんですか。",
+      "english": "What did the teacher tell you?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "[来週|らいしゅう]までにレポートを[出|だ]すように[言|い]われました。",
+      "english": "I was told to hand in the report by next week."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[山田|やまだ]さんにも[伝|つた]えましたか。",
+      "english": "Did you pass that on to Yamada-san too?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "はい。[山田|やまだ]さんにも、[来週|らいしゅう]までに[出|だ]すように[伝|つた]えました。",
+      "english": "Yes. I told Yamada-san too to hand it in by next week."
+    },
+    {
+      "speaker": "A",
+      "ruby": "よかった。[山田|やまだ]さんにも、[期限|きげん]までに[出|だ]すようにもう[一度|いちど][言|い]っておきます。",
+      "english": "Good. I'll tell Yamada-san once more to hand it in by the deadline."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[先生|せんせい]は[学生|がくせい]に[宿題|しゅくだい]を（　）[言|い]いました。 (told them to do the homework · indirect request)",
+      "options": [
+        "するように",
+        "するのように",
+        "しますように"
+      ],
+      "answer_idx": 0,
+      "why": "Indirect requests take dictionary form + ように: するように言いました. ×するのように and ×しますように are ungrammatical."
+    },
+    {
+      "prompt": "[医者|いしゃ]はお[酒|さけ]を（　）[言|い]いました。 (told him not to drink · negative request)",
+      "options": [
+        "飲まなくように",
+        "飲まないように",
+        "飲まないでように"
+      ],
+      "answer_idx": 1,
+      "why": "Negative requests use the ない-form: 飲まないように. ×飲まなくように and ×飲まないでように are ungrammatical."
+    },
+    {
+      "prompt": "[母|はは]に[早|はや]く（　）。 (I was told to come home early · passive report)",
+      "options": [
+        "帰ってように言われた",
+        "帰りなさいように言われた",
+        "帰るように言われた"
+      ],
+      "answer_idx": 2,
+      "why": "Passive report is 帰るように言われた. ×帰ってように and ×帰りなさいように keep the て-form or なさい, which ように does not take."
+    },
+    {
+      "prompt": "[田中|たなか]さんに[明日|あした]（　）ください。 (please tell Tanaka-san to come · pass on a request)",
+      "options": [
+        "来るように伝えて",
+        "来てくださいように伝えて",
+        "来いように伝えて"
+      ],
+      "answer_idx": 0,
+      "why": "Passing on a request is 来るように伝えてください. ×来てくださいように and ×来いように are ungrammatical."
+    },
+    {
+      "prompt": "[先生|せんせい]は「[来|き]てください」（　）。 (direct quote: the teacher said \"Please come\" — keep the original words)",
+      "options": [
+        "ように言いました",
+        "と言いました",
+        "のように言いました"
+      ],
+      "answer_idx": 1,
+      "why": "A direct quote with 「…」 takes と言いました. ように would need the dictionary form 来るように, and ×のように is ungrammatical after a quote."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "you-ni-purpose",
+      "to-itte-ita"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

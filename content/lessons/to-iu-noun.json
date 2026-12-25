@@ -1,0 +1,286 @@
+{
+  "meaning": "〜という N · called; named; the fact / news / story that…",
+  "gist": "**〜という N** has two jobs ([日本語|にほんご][文型|ぶんけい][辞典|じてん] という; DBJG という). **Naming:** N1 + という + N2 presents N2 as \"N2 called N1\": [田中|たなか]という[人|ひと] / 「[雪国|ゆきぐに]」という[小説|しょうせつ]. Put N1 straight before という — no だ and no の (×[田中|たなか]だという[人|ひと], ×[田中|たなか]のという[人|ひと]). **Content:** a **plain** clause + という + an abstract noun such as [話|はなし] / ニュース / [事実|じじつ] / [噂|うわさ] / [意見|いけん] / [意味|いみ] / [理由|りゆう] / [約束|やくそく] / [連絡|れんらく] / [手紙|てがみ] spells out what that noun contains: [明日|あした][行|い]くという[話|はなし]. Nouns and な-adjectives need だ in that clause: [便利|べんり]だという[意見|いけん]. Do not use the ます-form or the て-form: ×[行|い]きますという[話|はなし], ×[行|い]ってという[話|はなし].",
+  "formation": {
+    "columns": [
+      "Job",
+      "Host (書く・かく)",
+      "Pattern",
+      "Example",
+      "Notes"
+    ],
+    "rows": [
+      [
+        "Naming",
+        "N1",
+        "N1 + という + N2",
+        "[田中|たなか]という[人|ひと] / 「[雪国|ゆきぐに]」という[小説|しょうせつ]",
+        "No だ and no の between N1 and という."
+      ],
+      [
+        "Content · verb",
+        "plain clause",
+        "plain V + という + abstract N",
+        "[明日|あした][行|い]くという[話|はなし] / [入院|にゅういん]したという[知|し]らせ",
+        "Plain form only — not ×[行|い]きますという[話|はなし], not ×[行|い]ってという[話|はなし]."
+      ],
+      [
+        "Content · い-adj",
+        "い-adj plain",
+        "い-adj + という + N",
+        "[高|たか]いという[噂|うわさ]",
+        "No だ after an い-adjective."
+      ],
+      [
+        "Content · noun / な-adj",
+        "N / な-adj",
+        "N / な-adj + だ + という + N",
+        "[学生|がくせい]だという[噂|うわさ] / [便利|べんり]だという[意見|いけん]",
+        "Keep だ. Not ×[便利|べんり]という[意見|いけん], not ×[便利|べんり]なという[意見|いけん]."
+      ],
+      [
+        "Casual naming",
+        "N1",
+        "N1 + っていう / って + N2",
+        "[田中|たなか]っていう[人|ひと] / [田中|たなか]さんって[人|ひと]",
+        "Spoken shortcuts for naming という."
+      ]
+    ],
+    "note": "という is と (quote) + [言|い]う. Naming という sits between two nouns and needs no だ or の: [田中|たなか]という[人|ひと]. Content という follows a plain clause. Verbs and い-adjectives attach bare ([行|い]くという[話|はなし], [高|たか]いという[噂|うわさ]). Nouns and な-adjectives keep だ ([学生|がくせい]だという[事実|じじつ], [便利|べんり]だという[意見|いけん]). Typical content nouns: [話|はなし], ニュース, [事実|じじつ], [噂|うわさ], [意見|いけん], [意味|いみ], [理由|りゆう], [約束|やくそく], [連絡|れんらく], [手紙|てがみ], [知|し]らせ."
+  },
+  "explanation": "**〜という N** marks information that identifies or explains the noun after it ([日本語|にほんご][文型|ぶんけい][辞典|じてん] という; DBJG という). Literally it is \"N that says… / N called…\".\n\n**Naming.** N1というN2 introduces a person, place, work, or thing by name, especially when the name may be new to the listener: [田中|たなか]という[人|ひと]から[電話|でんわ]がありました / 「[七人|しちにん]の[侍|さむらい]」という[映画|えいが]を[見|み]たことがありますか. N1 is a bare name. Do not add だ or の: ×[田中|たなか]だという[人|ひと], ×[田中|たなか]のという[人|ひと]. If both speakers already know Tanaka, [田中|たなか]さんから[電話|でんわ]がありました is enough; という is for presenting the name.\n\n**Content clause.** A plain clause + という + an abstract noun reports the content of that noun: [山田|やまだ]さんが[入院|にゅういん]したという[知|し]らせ / [明日|あした][行|い]くという[話|はなし] / [便利|べんり]だという[意見|いけん]. The clause is a quotation of content, so it stays plain. ×[行|い]きますという[話|はなし] and ×[行|い]ってという[話|はなし] are ungrammatical. Nouns and な-adjectives need だ: [学生|がくせい]だという[噂|うわさ], [静|しず]かだという[話|はなし].\n\n**Not a gap relative clause.** [昨日|きのう][読|よ]んだ[本|ほん] is a relative clause: [本|ほん] is the thing that was read. [行|い]くという[話|はなし] is different: [話|はなし] is not an object of [行|い]く; という carries the content of the story. That is why content nouns such as [話|はなし], [事実|じじつ], and [噂|うわさ] take という.",
+  "senses": [
+    {
+      "label": "Naming a person, place, or work",
+      "body": "N1というN2 = N2 called N1. No だ and no の.",
+      "example_ruby": "[田中|たなか]という[人|ひと]から[電話|でんわ]がありました。",
+      "example_en": "There was a call from a person named Tanaka."
+    },
+    {
+      "label": "Introducing a title",
+      "body": "Titles and names of works often sit in 「…」 before という.",
+      "example_ruby": "「[雪国|ゆきぐに]」という[小説|しょうせつ]を[読|よ]みました。",
+      "example_en": "I read a novel called Snow Country."
+    },
+    {
+      "label": "Content of a story, news, or rumor",
+      "body": "Plain clause + という + [話|はなし] / ニュース / [噂|うわさ] / [知|し]らせ / [手紙|てがみ].",
+      "example_ruby": "[山田|やまだ]さんが[入院|にゅういん]したという[知|し]らせを[聞|き]きました。",
+      "example_en": "I heard the news that Yamada-san has been hospitalized."
+    },
+    {
+      "label": "Content with a noun or な-adjective",
+      "body": "The quoted clause keeps だ: [便利|べんり]だという[意見|いけん].",
+      "example_ruby": "この[駅|えき]は[便利|べんり]だという[意見|いけん]が[多|おお]いです。",
+      "example_en": "There are many opinions that this station is convenient."
+    },
+    {
+      "label": "Fact, reason, promise, or contact",
+      "body": "という also fills [事実|じじつ], [理由|りゆう], [約束|やくそく], [連絡|れんらく], [意味|いみ].",
+      "example_ruby": "[友達|ともだち]が[今日|きょう][来|く]るということをすっかり[忘|わす]れていた。",
+      "example_en": "I had completely forgotten the fact that my friend is coming today."
+    }
+  ],
+  "register_context": "という is neutral and works in speech and writing. In casual talk, naming often shortens to っていう or って: [田中|たなか]っていう[人|ひと], [田中|たなか]さんって[人|ひと]. Content clauses in conversation can also use っていう: [行|い]くっていう[話|はなし]. Keep full という in essays, news-style writing, and polite reports. Naming という is especially natural the first time a name appears.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[田中|たなか]だという[人|ひと]から[電話|でんわ]がありました。",
+      "right_ruby": "[田中|たなか]という[人|ひと]から[電話|でんわ]がありました。",
+      "why": "Naming という takes a bare noun. Do not put だ between the name and という: 田中という人."
+    },
+    {
+      "wrong_ruby": "[田中|たなか]のという[人|ひと]を[知|し]っていますか。",
+      "right_ruby": "[田中|たなか]という[人|ひと]を[知|し]っていますか。",
+      "why": "Naming という does not take の. Use 田中という人."
+    },
+    {
+      "wrong_ruby": "[明日|あした][行|い]きますという[話|はなし]を[聞|き]きました。",
+      "right_ruby": "[明日|あした][行|い]くという[話|はなし]を[聞|き]きました。",
+      "why": "A content clause before という is plain. ×行きますという話 is ungrammatical; use 行くという話."
+    },
+    {
+      "wrong_ruby": "[明日|あした][行|い]ってという[話|はなし]は[本当|ほんとう]ですか。",
+      "right_ruby": "[明日|あした][行|い]くという[話|はなし]は[本当|ほんとう]ですか。",
+      "why": "Content という follows a plain clause, not the て-form. ×行ってという話 is ungrammatical."
+    },
+    {
+      "wrong_ruby": "この[駅|えき]は[便利|べんり]という[意見|いけん]が[多|おお]いです。",
+      "right_ruby": "この[駅|えき]は[便利|べんり]だという[意見|いけん]が[多|おお]いです。",
+      "why": "In a content clause, a な-adjective needs だ before という: 便利だという意見."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "to-iu-koto-da",
+      "label": "という N (content inside a noun) vs ということだ (sentence-final report or conclusion)",
+      "summary": "という + a noun builds a noun phrase: the story that…. Sentence-final ということだ reports hearsay or draws a conclusion and ends the sentence.",
+      "ex_a_ruby": "[明日|あした][行|い]くという[話|はなし]を[聞|き]きました。",
+      "ex_a_en": "I heard the story that (someone) will go tomorrow. (content noun)",
+      "ex_b_ruby": "[明日|あした][行|い]くということです。",
+      "ex_b_en": "I hear that (someone) will go tomorrow. / That means (someone) will go. (sentence-final)"
+    },
+    {
+      "other_slug": "to-iu-no-wa",
+      "label": "という N (naming / content noun) vs というのは (defining a word)",
+      "summary": "という N attaches a name or a content clause to a noun. というのは picks up a word or idea as the topic and then defines it.",
+      "ex_a_ruby": "パソコンという[機械|きかい]を[買|か]いました。",
+      "ex_a_en": "I bought a machine called a pasokon. (naming)",
+      "ex_b_ruby": "パソコンというのはパーソナル・コンピュータのことです。",
+      "ex_b_en": "Pasokon means personal computer. (definition)"
+    },
+    {
+      "other_slug": null,
+      "label": "という content clause vs a gap relative clause",
+      "summary": "A relative clause describes what the noun does or undergoes: 読んだ本. という N reports what the noun says or contains: 行くという話. Content nouns such as 話, 事実, and 噂 take という.",
+      "ex_a_ruby": "[昨日|きのう][読|よ]んだ[本|ほん]",
+      "ex_a_en": "the book I read yesterday (relative clause)",
+      "ex_b_ruby": "[明日|あした][行|い]くという[話|はなし]",
+      "ex_b_en": "the story that (someone) will go tomorrow (content + という)"
+    },
+    {
+      "other_slug": null,
+      "label": "という naming vs a known-name mention",
+      "summary": "Use という when you are presenting a name. If both people already know the person, the name alone is enough.",
+      "ex_a_ruby": "[田中|たなか]という[人|ひと]から[電話|でんわ]がありました。",
+      "ex_a_en": "There was a call from someone named Tanaka. (presenting the name)",
+      "ex_b_ruby": "[田中|たなか]さんから[電話|でんわ]がありました。",
+      "ex_b_en": "There was a call from Tanaka-san. (already known)"
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[田中|たなか]という[人|ひと]から[電話|でんわ]がありました。",
+      "english": "There was a call from a person named Tanaka.",
+      "note": "naming · person"
+    },
+    {
+      "ruby": "「[雪国|ゆきぐに]」という[小説|しょうせつ]を[読|よ]みました。",
+      "english": "I read a novel called Snow Country.",
+      "note": "naming · title"
+    },
+    {
+      "ruby": "「[七人|しちにん]の[侍|さむらい]」という[映画|えいが]を[見|み]たことがありますか。",
+      "english": "Have you ever seen the film called Seven Samurai?",
+      "note": "naming · work"
+    },
+    {
+      "ruby": "[山田|やまだ]さんが[入院|にゅういん]したという[知|し]らせを[聞|き]きました。",
+      "english": "I heard the news that Yamada-san has been hospitalized.",
+      "note": "content · 知らせ"
+    },
+    {
+      "ruby": "ジューンが[日本|にほん]へ[行|い]くという[話|はなし]は[本当|ほんとう]ですか。",
+      "english": "Is it true that June is going to Japan?",
+      "note": "content · 話"
+    },
+    {
+      "ruby": "[母|はは]から[来月|らいげつ][日本|にほん]へ[来|く]るという[手紙|てがみ]が[来|き]ました。",
+      "english": "A letter came from my mother saying she will come to Japan next month.",
+      "note": "content · 手紙"
+    },
+    {
+      "ruby": "この[駅|えき]は[便利|べんり]だという[意見|いけん]が[多|おお]いです。",
+      "english": "There are many opinions that this station is convenient.",
+      "note": "content · な-adj + だ"
+    },
+    {
+      "ruby": "[彼|かれ]が[学生|がくせい]だという[噂|うわさ]を[聞|き]きました。",
+      "english": "I heard a rumor that he is a student.",
+      "note": "content · noun + だ"
+    },
+    {
+      "ruby": "[友達|ともだち]が[今日|きょう][来|く]るということをすっかり[忘|わす]れていた。",
+      "english": "I had completely forgotten the fact that my friend is coming today.",
+      "note": "content · ということ"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "さっき、[田中|たなか]という[人|ひと]から[電話|でんわ]がありましたよ。",
+      "english": "A little while ago there was a call from someone named Tanaka."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[田中|たなか]さん？ どんな[話|はなし]でしたか。",
+      "english": "Tanaka-san? What was the call about?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "[来週|らいしゅう]の[会議|かいぎ]は[中止|ちゅうし]だという[連絡|れんらく]でした。",
+      "english": "It was a message that next week's meeting is canceled."
+    },
+    {
+      "speaker": "B",
+      "ruby": "そうですか。[中止|ちゅうし]の[理由|りゆう]は[聞|き]きましたか。",
+      "english": "I see. Did you hear why it was canceled?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "[会場|かいじょう]が[使|つか]えないという[理由|りゆう]だそうです。",
+      "english": "I heard the reason is that the venue cannot be used."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "（　）から[電話|でんわ]がありました。 (a person named Tanaka · naming, no だ / の)",
+      "options": [
+        "田中だという人",
+        "田中という人",
+        "田中のという人"
+      ],
+      "answer_idx": 1,
+      "why": "Naming is 田中という人. ×田中だという人 and ×田中のという人 add だ or の, which naming という does not take."
+    },
+    {
+      "prompt": "[明日|あした]（　）を[聞|き]きました。 (I heard the story that someone will go · plain content clause)",
+      "options": [
+        "行くという話",
+        "行きますという話",
+        "行ってという話"
+      ],
+      "answer_idx": 0,
+      "why": "Content という takes a plain clause: 行くという話. ×行きますという話 and ×行ってという話 are ungrammatical."
+    },
+    {
+      "prompt": "この[駅|えき]は（　）が[多|おお]いです。 (many opinions that it is convenient · な-adjective content)",
+      "options": [
+        "便利という意見",
+        "便利なという意見",
+        "便利だという意見"
+      ],
+      "answer_idx": 2,
+      "why": "A な-adjective in a content clause keeps だ: 便利だという意見. ×便利という意見 and ×便利なという意見 drop or change だ."
+    },
+    {
+      "prompt": "「[雪国|ゆきぐに]」（　）を[読|よ]みました。 (a novel called Snow Country · naming a work)",
+      "options": [
+        "だという小説",
+        "という小説",
+        "のという小説"
+      ],
+      "answer_idx": 1,
+      "why": "A title before という stays bare: 「雪国」という小説. ×だという小説 and ×のという小説 are ungrammatical for naming."
+    },
+    {
+      "prompt": "パソコン（　）パーソナル・コンピュータのことです。 (definition: what the word means — not naming a machine)",
+      "options": [
+        "というのは",
+        "という機械は",
+        "だというのは"
+      ],
+      "answer_idx": 0,
+      "why": "Defining a word uses というのは: パソコンというのは…. という機械は would name a machine, and ×だというのは adds だ that a noun definition does not take."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "to-itte-ita"
+    ],
+    "next": [
+      "to-iu-koto-da",
+      "to-iu-no-wa"
+    ]
+  },
+  "lesson_version": 1
+}
