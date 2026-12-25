@@ -164,8 +164,10 @@ struct Ending {
 
 const COPULA_TAILS: &[(&str, Tail)] = &[
     ("だ", tl(false, false, false)),
+    ("である", tl(false, false, false)),
     ("です", tl(true, false, false)),
     ("だった", tl(false, true, false)),
+    ("であった", tl(false, true, false)),
     ("でした", tl(true, true, false)),
     ("ではない", tl(false, false, true)),
     ("じゃない", tl(false, false, true)),
@@ -323,6 +325,18 @@ fn split_ending(s: &str) -> Option<(&str, &'static Ending)> {
         .iter()
         .filter_map(|e| s.strip_suffix(e.text.as_str()).map(|h| (h, e)))
         .max_by_key(|(_, e)| e.text.len())
+}
+
+/// べきだ ↔ べきである and べきだった ↔ べきであった are the same plain / tense form.
+fn beki_plain_ending_equiv(a: &str, b: &str) -> bool {
+    a == b
+        || matches!(
+            (a, b),
+            ("べきだ", "べきである")
+                | ("べきである", "べきだ")
+                | ("べきだった", "べきであった")
+                | ("べきであった", "べきだった")
+        )
 }
 
 fn slug_fam(slug: &str, primary_fam: Option<Fam>) -> Option<Fam> {
@@ -1015,7 +1029,12 @@ fn tail_category(card: &Card<'_>, user_host: &str, ending: &Ending) -> Option<&'
                         || host_equiv(card.fam, &card.shown_host, user_host)))
         })
         .collect();
-    if same.iter().any(|e| e.ending.text == ending.text) {
+    if same.iter().any(|e| {
+        e.ending.text == ending.text
+            || (card.fam == Fam::Beki
+                && ending.fam == Fam::Beki
+                && beki_plain_ending_equiv(&e.ending.text, &ending.text))
+    }) {
         return None;
     }
     let u = ending.tail;
@@ -1213,13 +1232,17 @@ pub(super) fn try_unit23_exact_correct(
         .iter()
         .find(|t| {
             split_ending(t).is_some_and(|(h, e)| {
-                if e.text != ending.text {
+                let ending_ok = e.text == ending.text
+                    || (e.fam == Fam::Beki
+                        && ending.fam == Fam::Beki
+                        && beki_plain_ending_equiv(&e.text, &ending.text));
+                if !ending_ok {
                     return false;
                 }
-                if h != user_host
-                    && (host_equiv(e.fam, h, user_host)
-                        || (e.fam == Fam::Beki
-                            && beki_shown_suru_noun_host(&shown, &shown_reading, h, user_host)))
+                if h == user_host
+                    || host_equiv(e.fam, h, user_host)
+                    || (e.fam == Fam::Beki
+                        && beki_shown_suru_noun_host(&shown, &shown_reading, h, user_host))
                 {
                     return true;
                 }
@@ -2473,5 +2496,93 @@ mod tests {
                 );
             });
         }
+    }
+
+    #[test]
+    fn unit23_beki_dearu_written_forms() {
+        // Plain present: べきである matches べきだ / べきです cards as Correct.
+        for form in ["べきである", "守るべきである"] {
+            each_prefix(form, |input| {
+                assert_correct(
+                    grade(
+                        input,
+                        "べきだ",
+                        &["べきです"],
+                        "beki-da",
+                        "。",
+                        "約束は守る",
+                    ),
+                    input,
+                );
+                assert_correct(
+                    grade(
+                        input,
+                        "べきです",
+                        &["べきだ"],
+                        "beki-da",
+                        "。",
+                        "約束は守る",
+                    ),
+                    input,
+                );
+            });
+        }
+        // Past written form on the すべきだった card.
+        for form in ["すべきであった", "するべきであった"] {
+            each_prefix(form, |input| {
+                assert_correct(
+                    grade(
+                        input,
+                        "すべきだった",
+                        &["するべきだった", "すべきでした", "するべきでした"],
+                        "beki-da",
+                        "。",
+                        "もっと早く相談",
+                    ),
+                    input,
+                );
+            });
+        }
+        // Register mismatch: written である on a polite です card is still accepted
+        // above when べきだ is an alt; without a plain alt, expect register feedback.
+        each_prefix("べきである", |input| {
+            assert_almost_naming(
+                grade(input, "べきです", &[], "beki-da", "。", "約束は守る"),
+                "register",
+                "べきです",
+                input,
+            );
+        });
+        // Tense mismatch: present である on a past card.
+        each_prefix("すべきである", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "すべきだった",
+                    &["するべきだった"],
+                    "beki-da",
+                    "。",
+                    "もっと早く相談",
+                ),
+                "tense",
+                "すべきだった",
+                input,
+            );
+        });
+        each_prefix("すべきであった", |input| {
+            assert_almost_naming(
+                grade(
+                    input,
+                    "すべきだ",
+                    &["するべきだ"],
+                    "beki-da",
+                    "。",
+                    "自分の健康は自分で管理",
+                ),
+                "tense",
+                "すべきだ",
+                input,
+            );
+        });
     }
 }

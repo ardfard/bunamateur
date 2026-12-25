@@ -15302,6 +15302,31 @@ fn unit23_verb_host(
     if unit23_ku_non_verb_host(core) {
         return false;
     }
+    // 一つ / ひとつ counters are not godan つ verbs (席が一つしかない).
+    if unit23_tsu_counter_host(core)
+        || core.ends_with("一つ")
+        || core.ends_with("二つ")
+        || core.ends_with("三つ")
+        || core.ends_with("四つ")
+        || core.ends_with("五つ")
+        || core.ends_with("六つ")
+        || core.ends_with("七つ")
+        || core.ends_with("八つ")
+        || core.ends_with("九つ")
+        || core.ends_with("幾つ")
+        || core.ends_with("ひとつ")
+        || core.ends_with("ふたつ")
+        || core.ends_with("みっつ")
+        || core.ends_with("よっつ")
+        || core.ends_with("いつつ")
+        || core.ends_with("むっつ")
+        || core.ends_with("ななつ")
+        || core.ends_with("やっつ")
+        || core.ends_with("ここのつ")
+        || core.ends_with("いくつ")
+    {
+        return false;
+    }
     // する with no Japanese before it is the pattern name (〜するべきだ), not a host.
     // Bare する / す for 〈beki-da〉 is handled in `unit23_beki_host_ok` instead.
     if core
@@ -15538,7 +15563,7 @@ fn unit23_rebuilt_verb_before(before: &str) -> bool {
     if cand.chars().count() < 2 {
         return false;
     }
-    if unit23_ku_non_verb_host(&cand) {
+    if unit23_ku_non_verb_host(&cand) || unit23_tsu_counter_host(&cand) {
         return false;
     }
     if is_godan_verb_dict(&cand) || is_ichidan_verb_dict(&cand) || unit23_extra_godan_ku(&cand) {
@@ -15559,6 +15584,9 @@ fn unit23_rebuilt_verb_before(before: &str) -> bool {
             return false;
         }
         let stem: String = chars[kanji_start..=k_idx].iter().collect();
+        if last == 'つ' && unit23_tsu_counter_host(&cand) {
+            return false;
+        }
         if last == 'く' {
             // Kanji+く by class once non-verb く (大きく / 全く / …) is rejected above.
             // The 847-entry embedded lexicon is not full JMdict — no stem whitelist.
@@ -15611,10 +15639,99 @@ fn unit23_ichidan_pre_ru(c: Option<char>) -> bool {
     )
 }
 
+/// Numeral + つ counters (一つ / ひとつ / 幾つ) are not godan つ verbs.
+fn unit23_tsu_counter_host(cand: &str) -> bool {
+    matches!(
+        cand,
+        "一つ"
+            | "二つ"
+            | "三つ"
+            | "四つ"
+            | "五つ"
+            | "六つ"
+            | "七つ"
+            | "八つ"
+            | "九つ"
+            | "幾つ"
+            | "ひとつ"
+            | "ふたつ"
+            | "みっつ"
+            | "よっつ"
+            | "いつつ"
+            | "むっつ"
+            | "ななつ"
+            | "やっつ"
+            | "ここのつ"
+            | "いくつ"
+    )
+}
+
+/// お-row or う-row kana (including voiced / を). う after these is noun-like
+/// (ぶどう / べんとう) unless the word is a known godan verb.
+fn unit23_o_or_u_row_kana(c: char) -> bool {
+    matches!(
+        c,
+        'お' | 'こ'
+            | 'ご'
+            | 'そ'
+            | 'ぞ'
+            | 'と'
+            | 'ど'
+            | 'の'
+            | 'ほ'
+            | 'ぼ'
+            | 'ぽ'
+            | 'も'
+            | 'よ'
+            | 'ろ'
+            | 'を'
+            | 'う'
+            | 'く'
+            | 'ぐ'
+            | 'す'
+            | 'ず'
+            | 'つ'
+            | 'づ'
+            | 'ぬ'
+            | 'ふ'
+            | 'ぶ'
+            | 'ぷ'
+            | 'む'
+            | 'ゆ'
+            | 'る'
+    )
+}
+
+/// Real お-row / う-row + う godan verbs the 847-entry lexicon may omit.
+fn unit23_extra_ou_godan(cand: &str) -> bool {
+    matches!(
+        cand,
+        "おもう"
+            | "おう"
+            | "おおう"
+            | "そう"
+            | "とう"
+            | "こう"
+            | "よう"
+            | "よそおう"
+            | "せおう"
+            | "すう"
+            | "くう"
+            | "ぬう"
+            | "すくう"
+            | "くるう"
+            | "ふるう"
+            | "うるおう"
+    )
+}
+
 /// Kana dictionary verb by lexicon / known class (あわてる / みがく / かく).
 /// Kana く never uses a morphology fallback — only embedded Godan or extra readings.
 fn unit23_morphological_kana_verb(cand: &str) -> bool {
     if !cand.chars().all(is_hiragana) || cand.chars().count() < 2 {
+        return false;
+    }
+    if unit23_tsu_counter_host(cand) {
         return false;
     }
     let Some(last) = cand.chars().next_back() else {
@@ -15631,7 +15748,11 @@ fn unit23_morphological_kana_verb(cand: &str) -> bool {
     if is_non_i_adj_word(cand) || is_na_adjective_dict(cand) || is_i_adjective_dict_form(cand) {
         return false;
     }
-    if is_godan_verb_dict(cand) || is_ichidan_verb_dict(cand) || unit23_extra_godan_ku(cand) {
+    if is_godan_verb_dict(cand)
+        || is_ichidan_verb_dict(cand)
+        || unit23_extra_godan_ku(cand)
+        || unit23_extra_ou_godan(cand)
+    {
         return true;
     }
     // Polite ます / ません stems are not dictionary hosts.
@@ -15645,6 +15766,19 @@ fn unit23_morphological_kana_verb(cand: &str) -> bool {
             return true;
         }
         return cand.chars().count() >= 3 && unit23_ichidan_pre_ru(cand.chars().nth_back(1));
+    }
+    if last == 'う' {
+        // う after お-row / う-row is usually a noun (ぶどう / べんとう / さとう).
+        // Known verbs already returned above; keep あう / かう / わらう (あ-row / い-row).
+        let prev = match cand.chars().nth_back(1) {
+            Some('ゃ') => Some('や'),
+            Some('ゅ') => Some('ゆ'),
+            Some('ょ') => Some('よ'),
+            other => other,
+        };
+        if prev.is_some_and(unit23_o_or_u_row_kana) {
+            return false;
+        }
     }
     matches!(last, 'う' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む')
 }
@@ -15746,10 +15880,14 @@ fn unit23_kana_verb_host(
         if !cand.chars().all(is_hiragana) {
             continue;
         }
+        if unit23_tsu_counter_host(&cand) {
+            continue;
+        }
         // Known verbs before noun/adj homograph skips (ふく=吹く/服, やく=焼く/役).
         let known_verb = is_godan_verb_dict(&cand)
             || is_ichidan_verb_dict(&cand)
-            || unit23_extra_godan_ku(&cand);
+            || unit23_extra_godan_ku(&cand)
+            || unit23_extra_ou_godan(&cand);
         if !known_verb && (is_non_i_adj_word(&cand) || is_na_adjective_dict(&cand)) {
             continue;
         }
@@ -16022,11 +16160,21 @@ const UNIT23_BEKI_TAILS: &[&str] = &[
     "じゃなかった",
     "ではない",
     "じゃない",
+    "であった",
+    "である",
     "でした",
     "です",
     "だった",
     "だ",
 ];
+
+/// Lexicalized attributive べき (驚くべき / 恐るべき), not the duty pattern.
+fn unit23_lexical_attributive_beki(before: &str) -> bool {
+    let core = unit23_host_core(before);
+    ["驚く", "おどろく", "恐る", "おそる", "怖る"]
+        .iter()
+        .any(|h| core == *h || core.ends_with(h))
+}
 
 /// Host-anchored 〜べきだ. See the Unit 23 part 1 banner.
 fn match_beki_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
@@ -16036,6 +16184,10 @@ fn match_beki_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         };
         let attributive = unit23_beki_attributive_noun(after);
         if !unit23_beki_tail_ok(after) && !attributive {
+            continue;
+        }
+        // 驚くべきことに / 恐るべき才能: fixed adjectives, not "should".
+        if attributive && unit23_lexical_attributive_beki(&plain_text[..i]) {
             continue;
         }
         let tail_len = UNIT23_BEKI_TAILS
@@ -42132,10 +42284,16 @@ mod tests {
                 "敷くべきだ。",
                 "突くべきだ。",
                 "うごくべきだ。",
+                "あるくべきだ。",
                 "なくべきだ。",
                 "かくべきだ。",
                 "かくべきです。",
                 "とにかくすべきだ。",
+                "おもうべきだ。",
+                "約束は守るべきである。",
+                "読むべき本がたくさんある。",
+                "あるべき姿だ。",
+                "守るべきルールがある。",
             ],
         );
         unit23_all_miss(
@@ -42206,6 +42364,12 @@ mod tests {
                 "悉くべきだ。",
                 "全くべきだ。",
                 "しまくべきだ。",
+                // Lexicalized attributive べき (not "should").
+                "驚くべきことに。",
+                "驚くべき結果だ。",
+                "彼は恐るべき才能の持ち主だ。",
+                "おどろくべきことに。",
+                "おそるべき才能。",
                 // Look-alikes.
                 "壁に絵をかけた。",
                 "かべきれいだね。",
@@ -42242,6 +42406,9 @@ mod tests {
                 "ひびくことはない。",
                 "すくことはない。",
                 "かくことはない。",
+                "なくことはない。",
+                "すうことはない。",
+                "あわてることはないよ。",
             ],
         );
         unit23_all_miss(
@@ -42319,6 +42486,14 @@ mod tests {
                 "とにかく行くしかない。",
                 "はやくあるくしかない。",
                 "かくしかない。",
+                "待つしかない。",
+                "立つしかない。",
+                "勝つしかない。",
+                "持つしかない。",
+                "まつしかない。",
+                "たつしかない。",
+                "のむしかない。",
+                "ぬうしかない。",
             ],
         );
         unit23_all_miss(
@@ -42368,6 +42543,22 @@ mod tests {
                 "悉くしかない。",
                 "全くしかない。",
                 "しまくしかない。",
+                // Numeral + つ counters and noun + しか (not "no choice but to").
+                "席が一つしかない。",
+                "方法は一つしかない。",
+                "二つしかない。",
+                "三つしかない。",
+                "九つしかない。",
+                "幾つしかない。",
+                "ひとつしかない。",
+                "ふたつしかない。",
+                "いくつしかない。",
+                "冷蔵庫にぶどうしかない。",
+                "べんとうしかない。",
+                "さとうしかない。",
+                "きのうしかない。",
+                "きょうしかない。",
+                "りょうしかない。",
             ],
         );
     }
