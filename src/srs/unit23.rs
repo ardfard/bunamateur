@@ -1478,16 +1478,50 @@ fn p2_matches_shown_host(user_host: &str, shown: &str) -> bool {
     false
 }
 
+/// Genuine noun host that can take `の` before はずだ (間違い / 学生).
+/// Rejects verbs, real い-adj, and clause/particle endings like から.
+fn p2_shown_is_noun_for_hazu_no(shown: &str) -> bool {
+    if shown.is_empty() {
+        return false;
+    }
+    // Clause connectives / particles cannot take の before はずだ.
+    if shown.ends_with("から")
+        || shown.ends_with("まで")
+        || shown.ends_with("より")
+        || shown.ends_with("など")
+        || shown.ends_with("ので")
+        || shown.ends_with("のに")
+        || shown.ends_with("ため")
+    {
+        return false;
+    }
+    let Some(last) = last_char(shown) else {
+        return false;
+    };
+    if is_particle_boundary(last) {
+        return false;
+    }
+    match pred_kind(shown) {
+        Kind::Nominal => true,
+        // 間違い looks like IAdj to pred_kind but is a noun (not a real い-adj).
+        Kind::IAdj | Kind::Other
+            if shown.ends_with('い')
+                && !crate::nlp::is_i_adjective_dict_form(shown)
+                && shown.chars().any(is_cjk_char) =>
+        {
+            true
+        }
+        _ => false,
+    }
+}
+
 /// Noun + の linker typed with はずだ on a ni-chigainai short blank.
 fn p2_is_noun_no_hazu_linker(user_host: &str, shown: &str) -> bool {
+    if !p2_shown_is_noun_for_hazu_no(shown) {
+        return false;
+    }
     if user_host == "の" {
-        // Ending-only のはずだ: shown must look like a noun (not a verb / real い-adj).
-        return !shown.is_empty()
-            && !matches!(
-                pred_kind(shown),
-                Kind::Dict | Kind::Past | Kind::Neg | Kind::Masu
-            )
-            && !(shown.ends_with('い') && crate::nlp::is_i_adjective_dict_form(shown));
+        return true;
     }
     let Some(stem) = user_host.strip_suffix('の') else {
         return false;
@@ -3690,6 +3724,7 @@ mod tests {
     }
 
     #[test]
+
     fn unit23_part2_na_adj_noun_no_and_verb_suffix_hosts() {
         let na_before = "[彼|かれ]は[本当|ほんとう]に[親切|しんせつ]な";
         assert_eq!(shown_host(na_before), "親切な");
@@ -3760,6 +3795,29 @@ mod tests {
             assert!(
                 matches!(o, GradeOutcome::Incorrect),
                 "missing の {form} → {o:?}"
+            );
+        }
+        // ni-chigainai[5]: …努力したから — の cannot link after から.
+        let kara_before = "彼が合格したのは毎日努力したから";
+        for form in [
+            "のはずだ",
+            "🌸のはずだ",
+            "😀のはずだ",
+            "のはずです",
+            "🌸のはずです",
+            "😀のはずです",
+        ] {
+            let o = grade(
+                form,
+                "に違いありません",
+                &["に違いない"],
+                "ni-chigainai",
+                "。",
+                kara_before,
+            );
+            assert!(
+                matches!(o, GradeOutcome::Incorrect),
+                "から + {form} → {o:?}"
             );
         }
 
