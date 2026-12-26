@@ -2552,11 +2552,11 @@ async fn test_leech_definition_is_consistent_across_dashboard_analytics_and_gram
     let user_id = insert_plain_user(&pool, "leech_consistency", true).await;
 
     let grammar_ids: Vec<i64> =
-        sqlx::query_scalar("SELECT id FROM grammar_points ORDER BY id ASC LIMIT 14")
+        sqlx::query_scalar("SELECT id FROM grammar_points ORDER BY id ASC LIMIT 16")
             .fetch_all(&pool)
             .await
             .unwrap();
-    assert_eq!(grammar_ids.len(), 14);
+    assert_eq!(grammar_ids.len(), 16);
 
     async fn seed_progress(
         pool: &PgPool,
@@ -2580,9 +2580,16 @@ async fn test_leech_definition_is_consistent_across_dashboard_analytics_and_gram
         .unwrap();
     }
 
-    // Phase 1: only non-leeches, including active ghosts.
-    for (idx, (correct, incorrect, ghost)) in
-        [(0, 1, 3), (0, 2, 3), (10, 2, 3), (14, 7, 0)].into_iter().enumerate()
+    // Phase 1: only non-leeches, including active ghosts and large correct_count near i32::MAX.
+    for (idx, (correct, incorrect, ghost)) in [
+        (0, 1, 3),
+        (0, 2, 3),
+        (10, 2, 3),
+        (14, 7, 0),
+        (i32::MAX, 2, 0),
+    ]
+    .into_iter()
+    .enumerate()
     {
         seed_progress(&pool, user_id, grammar_ids[idx], correct, incorrect, ghost).await;
     }
@@ -2600,11 +2607,17 @@ async fn test_leech_definition_is_consistent_across_dashboard_analytics_and_gram
     assert_eq!(all_1.iter().filter(|g| g.is_leech).count(), 0);
     assert!(filtered_1.is_empty());
 
-    // Phase 2: add 3 true leeches, including exact 35% boundary (7/20).
-    for (offset, (correct, incorrect, ghost)) in
-        [(1, 2, 3), (13, 7, 0), (2, 3, 2)].into_iter().enumerate()
+    // Phase 2: add 4 true leeches, including exact 35% boundary (7/20) and (i32::MAX, i32::MAX).
+    for (offset, (correct, incorrect, ghost)) in [
+        (1, 2, 3),
+        (13, 7, 0),
+        (2, 3, 2),
+        (i32::MAX, i32::MAX, 0),
+    ]
+    .into_iter()
+    .enumerate()
     {
-        seed_progress(&pool, user_id, grammar_ids[4 + offset], correct, incorrect, ghost).await;
+        seed_progress(&pool, user_id, grammar_ids[5 + offset], correct, incorrect, ghost).await;
     }
 
     let dash_2 = compute_dashboard(&pool, user_id).await.unwrap();
@@ -2615,15 +2628,21 @@ async fn test_leech_definition_is_consistent_across_dashboard_analytics_and_gram
     let filtered_2 = list_grammar_summaries(&pool, user_id, None, None, Some("leech"), None)
         .await
         .unwrap();
-    assert_eq!(dash_2.leech_count, 3);
-    assert_eq!(analytics_2.top_leeches.len(), 3);
-    assert_eq!(all_2.iter().filter(|g| g.is_leech).count(), 3);
+    assert_eq!(dash_2.leech_count, 4);
+    assert_eq!(analytics_2.top_leeches.len(), 4);
+    assert_eq!(all_2.iter().filter(|g| g.is_leech).count(), 4);
     let filtered_ids_2: BTreeSet<i64> = filtered_2.iter().map(|g| g.id).collect();
     let analytics_ids_2: BTreeSet<i64> =
         analytics_2.top_leeches.iter().map(|g| g.grammar_id).collect();
     assert_eq!(filtered_ids_2, analytics_ids_2);
+    let max_leech = analytics_2
+        .top_leeches
+        .iter()
+        .find(|g| g.grammar_id == grammar_ids[8])
+        .expect("(i32::MAX, i32::MAX) leech must appear in top_leeches");
+    assert_eq!(max_leech.accuracy_pct, 50);
 
-    // Phase 3: add 7 more true leeches (10 total); analytics stays capped at TOP_LEECHES_LIMIT.
+    // Phase 3: add 7 more true leeches (11 total); analytics stays capped at TOP_LEECHES_LIMIT.
     for (offset, (correct, incorrect, ghost)) in [
         (1, 3, 0),
         (2, 2, 0),
@@ -2636,7 +2655,7 @@ async fn test_leech_definition_is_consistent_across_dashboard_analytics_and_gram
     .into_iter()
     .enumerate()
     {
-        seed_progress(&pool, user_id, grammar_ids[7 + offset], correct, incorrect, ghost).await;
+        seed_progress(&pool, user_id, grammar_ids[9 + offset], correct, incorrect, ghost).await;
     }
 
     let dash_3 = compute_dashboard(&pool, user_id).await.unwrap();
@@ -2649,8 +2668,8 @@ async fn test_leech_definition_is_consistent_across_dashboard_analytics_and_gram
         .filter(|g| g.is_leech)
         .map(|g| g.id)
         .collect();
-    assert_eq!(dash_3.leech_count, 10);
-    assert_eq!(all_leech_ids_3.len(), 10);
+    assert_eq!(dash_3.leech_count, 11);
+    assert_eq!(all_leech_ids_3.len(), 11);
     assert_eq!(analytics_3.top_leeches.len(), TOP_LEECHES_LIMIT as usize);
     for item in &analytics_3.top_leeches {
         assert!(

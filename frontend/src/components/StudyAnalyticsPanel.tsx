@@ -23,7 +23,7 @@ interface StudyAnalyticsPanelProps {
   onSelectGrammar?: (id: number) => void
   onStartSession: (mode: ReviewMode) => void
   totalLeechCount?: number
-  refreshSignal?: string
+  refreshKey?: number
 }
 
 const JLPT_ORDER = ['N5', 'N4', 'N3', 'N2', 'N1'] as const
@@ -155,7 +155,7 @@ export const StudyAnalyticsPanel: React.FC<StudyAnalyticsPanelProps> = ({
   onSelectGrammar,
   onStartSession,
   totalLeechCount,
-  refreshSignal,
+  refreshKey,
 }) => {
   const [data, setData] = useState<StudyAnalyticsResponse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -181,7 +181,7 @@ export const StudyAnalyticsPanel: React.FC<StudyAnalyticsPanelProps> = ({
     return () => {
       cancelled = true
     }
-  }, [refreshSignal])
+  }, [refreshKey])
 
   const heatmapColumns = useMemo(
     () => buildHeatmapColumns(data?.heatmap ?? []),
