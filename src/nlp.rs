@@ -18023,14 +18023,20 @@ fn match_sae(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         if !unit25_has_jp_host(before) {
             continue;
         }
-        // ×V辞書形さえ / ×さえに・で・が・を
+        // ×V辞書形さえ / ×さえに・で・が・を (particle で only — keep できる / でる).
         if unit25_sae_dict_verb_host(before) {
             continue;
         }
-        if after.starts_with('に')
-            || after.starts_with('で')
-            || after.starts_with('が')
-            || after.starts_with('を')
+        if after.starts_with('に') || after.starts_with('が') || after.starts_with('を') {
+            continue;
+        }
+        if after.starts_with('で')
+            && !(after.starts_with("でき")
+                || after.starts_with("でる")
+                || after.starts_with("でない")
+                || after.starts_with("でた")
+                || after.starts_with("でて")
+                || after.starts_with("でます"))
         {
             continue;
         }
@@ -45534,6 +45540,11 @@ mod tests {
                 "水さえこぼした。",
                 "彼さえこっちを見ない。",
                 "彼さえこない。",
+                "子供さえできる。",
+                "ひらがなさえできない。",
+                "それさえできればいい。",
+                "子供さえできます。",
+                "挨拶さえできない。",
             ],
         );
         unit25_all_miss(

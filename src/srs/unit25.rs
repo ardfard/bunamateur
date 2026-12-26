@@ -1694,6 +1694,13 @@ fn classify_ue_ni(
             return Verdict::Near(contrast_msg("うえに").0, "contrast");
         }
         if s == "し" || s.ends_with('し') {
+            // ×なし / ×のし: bare な/の is the な-adj / Nの linker, not a し host
+            // (親切なし is ungrammatical; listing form is 親切だし).
+            if let Some(host) = s.strip_suffix('し')
+                && (host == "な" || host == "の")
+            {
+                return Verdict::Incorrect;
+            }
             if exact_or_valid_host_marker(s, &["し"], jp_before) {
                 return Verdict::Near(contrast_msg("うえに").0, "contrast");
             }
@@ -3379,6 +3386,13 @@ mod tests {
             assert_almost(
                 grade(input, "うえに", &[], "ue-ni", "、おいしい。", "安い"),
                 "contrast",
+                input,
+            );
+        });
+        // ue-ni[3]: なし must not split as host な + し → contrast.
+        each_prefix("なし", |input| {
+            assert_incorrect_not_typo(
+                grade(input, "うえに", &[], "ue-ni", "、面白い。", "親切な"),
                 input,
             );
         });
