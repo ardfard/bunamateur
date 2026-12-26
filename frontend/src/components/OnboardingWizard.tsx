@@ -21,6 +21,7 @@ import {
   STUDY_PATHS,
   inferPlacementJlpt,
 } from '../utils/onboarding'
+import { plural } from '../utils/plural'
 import { playSfx } from '../utils/sfx'
 import { ConfettiBurst, HankoStamp } from './DelightEffects'
 import { useToast } from './ToastContext'
@@ -967,7 +968,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 }}
               >
                 <SummaryItem label="Study Path" value={studyPath} />
-                <SummaryItem label="Daily Review Goal" value={`${dailyGoal} reviews / day`} mono />
+                <SummaryItem label="Daily Review Goal" value={`${plural(dailyGoal, 'review')} / day`} mono />
                 <SummaryItem
                   label="Starting JLPT Level"
                   value={inferredJlpt}
@@ -978,7 +979,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                   label="Grammar Marked Known"
                   value={
                     knownIds.size > 0
-                      ? `${knownIds.size} points (starts at Guru I)`
+                      ? `${plural(knownIds.size, 'point')} (starts at Guru I)`
                       : '0 points (fresh start)'
                   }
                   mono

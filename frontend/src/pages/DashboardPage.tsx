@@ -14,7 +14,9 @@ import { api } from '../api'
 import { StudyAnalyticsPanel } from '../components/StudyAnalyticsPanel'
 import { useToast } from '../components/ToastContext'
 import type { DashboardStats, PageTab, ReviewMode } from '../types'
+import { getReviewsDueTileMeta, getStudyStreakTileMeta } from '../utils/dashboardTiles'
 import { formatDashboardLeechSub } from '../utils/leech'
+import { plural } from '../utils/plural'
 import { playSfx } from '../utils/sfx'
 
 interface DashboardPageProps {
@@ -58,7 +60,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   const maxForecast = Math.max(1, ...stats.forecast_24h.map((b) => b.count))
   const totalForecast = stats.forecast_24h.reduce((sum, b) => sum + b.count, 0)
-  const goalPct = Math.min(100, Math.round((stats.today_reviews / Math.max(1, stats.daily_goal)) * 100))
+  const reviewsDueTile = getReviewsDueTileMeta(
+    stats.reviews_due,
+    stats.ghost_reviews_due,
+    stats.srs_settings.vacation_mode,
+  )
+  const streakTile = getStudyStreakTileMeta(
+    stats.streak_days,
+    stats.today_reviews,
+    stats.daily_goal,
+    stats.srs_settings.vacation_mode,
+  )
 
   const handleToggleVacation = async () => {
     playSfx('tap')
@@ -133,7 +145,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       const res = await api.importProgress(fmt, text)
       playSfx('save')
       setDataMsgType('success')
-      setDataMsg(`Imported ${res.imported} grammar items (${res.skipped} skipped).`)
+      setDataMsg(`Imported ${plural(res.imported, 'grammar item')} (${res.skipped} skipped).`)
       onRefresh()
     } catch (err) {
       setDataMsgType('error')
@@ -187,12 +199,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             {stats.reviews_due > 0 ? (
               <>
-                <strong>{stats.reviews_due}</strong> grammar reviews due now
+                <strong>{stats.reviews_due}</strong>{' '}
+                {stats.reviews_due === 1 ? 'grammar review' : 'grammar reviews'} due now
                 {stats.ghost_reviews_due > 0 && (
                   <>
                     , including{' '}
                     <span style={{ color: 'var(--accent-vermilion)', fontWeight: 600 }}>
-                      {stats.ghost_reviews_due} Ghost Reviews
+                      {plural(stats.ghost_reviews_due, 'Ghost Review')}
                     </span>
                   </>
                 )}
@@ -274,10 +287,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           label="Reviews Due"
-          badge={stats.ghost_reviews_due > 0 ? `${stats.ghost_reviews_due} Ghosts` : 'Clear'}
-          badgeColor={stats.ghost_reviews_due > 0 ? 'var(--accent-vermilion)' : 'var(--accent-matcha)'}
+          badge={reviewsDueTile.badge}
+          badgeColor={reviewsDueTile.badgeColor}
           value={String(stats.reviews_due)}
-          sub={`Today: ${stats.today_reviews} / ${stats.daily_goal} daily goal (${goalPct}%)`}
+          sub={reviewsDueTile.sub}
           delayMs={0}
         />
         <MetricCard
@@ -290,7 +303,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         />
         <MetricCard
           label="Accuracy (7d)"
-          badge={`${stats.reviews_7d} reviews`}
+          badge={plural(stats.reviews_7d, 'review')}
           badgeColor="var(--accent-matcha)"
           value={`${stats.accuracy_7d}%`}
           sub={formatDashboardLeechSub(stats.leech_count)}
@@ -298,15 +311,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         />
         <MetricCard
           label="Study Streak"
-          badge={stats.today_reviews >= stats.daily_goal ? 'Goal Met' : `${goalPct}% today`}
-          badgeColor={
-            stats.today_reviews >= stats.daily_goal
-              ? 'var(--accent-matcha)'
-              : 'var(--accent-amber)'
-          }
-          badgePop={stats.today_reviews >= stats.daily_goal}
+          badge={streakTile.badge}
+          badgeColor={streakTile.badgeColor}
+          badgePop={streakTile.badgePop}
           value={`${stats.streak_days}d`}
-          sub={`Today: ${stats.today_reviews} / ${stats.daily_goal} daily goal`}
+          sub={streakTile.sub}
           delayMs={150}
         />
       </section>
@@ -387,7 +396,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold">24-Hour Review Forecast</h2>
               <span className="font-mono-code text-xs" style={{ color: 'var(--text-muted)' }}>
-                {totalForecast} reviews scheduled
+                {plural(totalForecast, 'review')} scheduled
               </span>
             </div>
 
@@ -455,7 +464,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     </span>
                   </div>
                   <span className="font-mono-code text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
-                    {tier.count} items
+                    {plural(tier.count, 'item')}
                   </span>
                 </div>
               ))}

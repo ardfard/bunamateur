@@ -34,6 +34,7 @@ import {
   nextLessonStep,
   type LessonStep,
 } from '../utils/lessonSteps'
+import { plural } from '../utils/plural'
 import { applyImeWithCursor, toKanaLive, type ImeMode } from '../utils/romaji'
 import { playSfx } from '../utils/sfx'
 import { dropRemainingForGrammar, extractMissingPrereqs, lockedMessage } from '../utils/gating'
@@ -468,7 +469,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
     const remaining = Math.max(0, cap - index)
     setQueue((prev) => prev.slice(0, cap))
     setWrappingUp(true)
-    toast.info(`Wrap-up activated: ${remaining} item${remaining === 1 ? '' : 's'} remaining.`)
+    toast.info(`Wrap-up activated: ${plural(remaining, 'item')} remaining.`)
   }
 
   const handleUndo = useCallback(async () => {
@@ -791,7 +792,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
             </h2>
             <p className="max-w-md text-sm" style={{ color: 'var(--text-secondary)' }}>
               {sessionStats.total > 0
-                ? `You completed ${sessionStats.total} items with ${sessionAcc}% accuracy.`
+                ? `You completed ${plural(sessionStats.total, 'item')} with ${sessionAcc}% accuracy.`
                 : mode === 'lesson' && effectiveJlpt === 'ALL' && lockedLessons > 0
                   ? lockedLessons === 1
                     ? '1 point is waiting on prerequisites — keep reviewing to unlock it.'

@@ -26,6 +26,7 @@ import type {
   VocabBookmark,
 } from '../types'
 import { RubyText } from '../utils/furigana'
+import { plural } from '../utils/plural'
 import { playSfx } from '../utils/sfx'
 import { speakJapanese, stopJapaneseAudio } from '../utils/speech'
 
@@ -422,8 +423,8 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
       playSfx('save')
       toast.success(
         format === 'anki'
-          ? `Exported ${bookmarks.length} words to Anki TSV (${filename}).`
-          : `Exported ${bookmarks.length} words as JSON (${filename}).`
+          ? `Exported ${plural(bookmarks.length, 'word')} to Anki TSV (${filename}).`
+          : `Exported ${plural(bookmarks.length, 'word')} as JSON (${filename}).`
       )
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to export vocabulary deck.')

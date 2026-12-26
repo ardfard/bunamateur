@@ -1,7 +1,8 @@
+import { plural } from './plural'
+
 export function formatDashboardLeechSub(leechCount: number): string {
   if (leechCount <= 0) return 'Zero leeches — solid retention!'
-  if (leechCount === 1) return '1 leech flagged for extra drill'
-  return `${leechCount} leeches flagged for extra drill`
+  return `${plural(leechCount, 'leech', 'leeches')} flagged for extra drill`
 }
 
 export function formatTopLeechesBadge(shownCount: number, totalLeechCount?: number): string | null {
