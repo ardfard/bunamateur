@@ -14,6 +14,7 @@ import { api } from '../api'
 import { StudyAnalyticsPanel } from '../components/StudyAnalyticsPanel'
 import { useToast } from '../components/ToastContext'
 import type { DashboardStats, PageTab, ReviewMode } from '../types'
+import { formatDashboardLeechSub } from '../utils/leech'
 import { playSfx } from '../utils/sfx'
 
 interface DashboardPageProps {
@@ -290,11 +291,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           badge={`${stats.reviews_7d} reviews`}
           badgeColor="var(--accent-matcha)"
           value={`${stats.accuracy_7d}%`}
-          sub={
-            stats.leech_count > 0
-              ? `${stats.leech_count} leech item(s) flagged for extra drill`
-              : 'Zero leeches — solid retention!'
-          }
+          sub={formatDashboardLeechSub(stats.leech_count)}
           delayMs={100}
         />
         <MetricCard
@@ -466,7 +463,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       </section>
 
       {/* Study Analytics & Retention (90 Days) */}
-      <StudyAnalyticsPanel onSelectGrammar={onSelectGrammar} onStartSession={onStartSession} />
+      <StudyAnalyticsPanel
+        onSelectGrammar={onSelectGrammar}
+        onStartSession={onStartSession}
+        totalLeechCount={stats.leech_count}
+        refreshSignal={`${stats.leech_count}:${stats.total_learned}:${stats.today_reviews}:${stats.reviews_7d}:${stats.ghost_reviews_due}`}
+      />
 
       {/* Lower Two-Column Section: SRS Ergonomics & Backup + Bonus Learning Labs */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
