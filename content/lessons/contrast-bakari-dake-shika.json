@@ -34,9 +34,9 @@
         "[水|みず]ばかり[飲|の]む"
       ]
     ],
-    "note": "Pin the answer with the English cue and the verb's polarity. ×しかあります / ×しか食べる are ungrammatical. だけ + negative is grammatical but means something else, not しか〜ない."
+    "note": "Pin the answer with the English cue and the verb's polarity. ×しかあります / ×しか[食|た]べる are ungrammatical. だけ + negative is grammatical but means something else, not しか〜ない."
   },
-  "explanation": "This contrast lesson (building on DBJG entries for だけ / しか / ばかり and [日本語文型辞典|にほんごぶんけいじてん]) separates three limits that English often collapses into \"only.\"\n\n**だけ** is the **neutral** limit: [朝|あさ]はコーヒーだけ[飲|の]みます, ひらがなだけ[読|よ]めます. It works with affirmative or negative predicates, but with a negative it does **not** mean しか〜ない.\n\n**しか〜ない** is **restrictive / insufficient**: [千円|せんえん]しかありません, [水|みず]しか[飲|の]みません. The negative is required — ×しかあります and ×しか食べる are formation errors.\n\n**ばかり** is **exclusive or complaining** \"nothing but / always\": ゲームばかりしている, [漫画|まんが]を[読|よ]んでばかりいる. It does not need ない, and it often sounds critical.\n\nEach card's English cue plus polarity pins exactly one of these three.",
+  "explanation": "This contrast lesson (building on DIJG entries for だけ / しか / ばかり and [日本語文型辞典|にほんごぶんけいじてん]) separates three limits that English often collapses into \"only.\"\n\n**だけ** is the **neutral** limit: [朝|あさ]はコーヒーだけ[飲|の]みます, ひらがなだけ[読|よ]めます. It works with affirmative or negative predicates, but with a negative it does **not** mean しか〜ない.\n\n**しか〜ない** is **restrictive / insufficient**: [千円|せんえん]しかありません, [水|みず]しか[飲|の]みません. The negative is required — ×しかあります and ×しか[食|た]べる are formation errors.\n\n**ばかり** is **exclusive or complaining** \"nothing but / always\": ゲームばかりしている, [漫画|まんが]を[読|よ]んでばかりいる. It does not need ない, and it often sounds critical.\n\nEach card's English cue plus polarity pins exactly one of these three.",
   "senses": [
     {
       "label": "だけ — neutral only",

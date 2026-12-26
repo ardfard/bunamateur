@@ -36,7 +36,7 @@
     ],
     "note": "さえ replaces が and を. Keep に / で / と / から / まで before さえ (never ×さえに / ×さえで). After a subject, Nでさえ is also common: [子供|こども]でさえ[知|し]っている. Do not attach さえ to a dictionary-form verb alone (×[食|た]べるさえ)."
   },
-  "explanation": "**〜さえ** (DBJG; [日本語文型辞典|にほんごぶんけいじてん]) highlights an **extreme example**: if even that extreme case holds, everything less extreme should too. [子供|こども]さえ[知|し]っている (\"Even children know it\"), [忙|いそが]しくて[水|みず]さえ[飲|の]めなかった (\"I was so busy I couldn't even drink water\"), [漢字|かんじ]どころかひらがなさえ[書|か]けない (\"I can't even write hiragana, let alone kanji\").\n\n**Particle habits:** **が** and **を** are replaced by さえ (×[子供|こども]がさえ, ×[水|みず]をさえ). **に / で / と / から / まで** stay in front: [友達|ともだち]にさえ[言|い]わなかった, [家|いえ]でさえ[休|やす]めない. Never reverse them (×さえに, ×さえで).\n\nA second, clearly scoped pattern is **〜さえ〜ば / 〜さえ〜なら** (\"as long as / if only\"): [時間|じかん]さえあれば[手伝|てつだ]います, [体|からだ]さえ[元気|げんき]なら[大丈夫|だいじょうぶ]です. On each card, the English cue pins whether you need extreme \"even\" or conditional \"as long as.\" Compared with **も** (\"also\"), さえ is stronger and more extreme.",
+  "explanation": "**〜さえ** (DIJG; [日本語文型辞典|にほんごぶんけいじてん]) highlights an **extreme example**: if even that extreme case holds, everything less extreme should too. [子供|こども]さえ[知|し]っている (\"Even children know it\"), [忙|いそが]しくて[水|みず]さえ[飲|の]めなかった (\"I was so busy I couldn't even drink water\"), [漢字|かんじ]どころかひらがなさえ[書|か]けない (\"I can't even write hiragana, let alone kanji\").\n\n**Particle habits:** **が** and **を** are replaced by さえ (×[子供|こども]がさえ, ×[水|みず]をさえ). **に / で / と / から / まで** stay in front: [友達|ともだち]にさえ[言|い]わなかった, [家|いえ]でさえ[休|やす]めない. Never reverse them (×さえに, ×さえで).\n\nA second, clearly scoped pattern is **〜さえ〜ば / 〜さえ〜なら** (\"as long as / if only\"): [時間|じかん]さえあれば[手伝|てつだ]います, [体|からだ]さえ[元気|げんき]なら[大丈夫|だいじょうぶ]です. On each card, the English cue pins whether you need extreme \"even\" or conditional \"as long as.\" Compared with **も** (\"also\"), さえ is stronger and more extreme.",
   "senses": [
     {
       "label": "Noun + さえ — even X",
@@ -104,7 +104,7 @@
     {
       "other_slug": null,
       "label": "でも / まで vs さえ",
-      "summary": "でも and まで can also mean \"even,\" but this card wants さえ when the cue says \"even (extreme).\"",
+      "summary": "でも and まで can also mean \"even,\" but prefer さえ when the cue asks for an extreme example.",
       "ex_a_ruby": "[子供|こども]でも[知|し]っている。",
       "ex_a_en": "Even children know it (でも).",
       "ex_b_ruby": "[子供|こども]さえ[知|し]っている。",
@@ -179,40 +179,40 @@
       "prompt": "[子供|こども]（　）[知|し]っている。 (even children)",
       "options": [
         "がさえ",
-        "さえ",
-        "をさえ"
+        "をさえ",
+        "さえ"
       ],
-      "answer_idx": 1,
+      "answer_idx": 2,
       "why": "さえ replaces が. Say 子供さえ, never ×がさえ or ×をさえ."
     },
     {
       "prompt": "[友達|ともだち]（　）[言|い]わなかった。 (didn't even tell a friend)",
       "options": [
-        "にさえ",
         "さえに",
+        "にさえ",
         "がさえ"
       ],
-      "answer_idx": 0,
+      "answer_idx": 1,
       "why": "に stays before さえ: 友達にさえ. ×さえに reverses the particles."
     },
     {
       "prompt": "[時間|じかん]（　）あれば、[行|い]きます。 (as long as I have time)",
       "options": [
-        "も",
         "さえ",
+        "も",
         "だけ"
       ],
-      "answer_idx": 1,
+      "answer_idx": 0,
       "why": "\"As long as / if only\" uses さえ + ば: 時間さえあれば."
     },
     {
       "prompt": "Fix: [水|みず]をさえ[飲|の]めなかった。",
       "options": [
-        "水さえ飲めなかった。",
         "水がさえ飲めなかった。",
-        "水さえを飲めなかった。"
+        "水さえを飲めなかった。",
+        "水さえ飲めなかった。"
       ],
-      "answer_idx": 0,
+      "answer_idx": 2,
       "why": "を drops before さえ. The grammatical form is 水さえ飲めなかった."
     },
     {

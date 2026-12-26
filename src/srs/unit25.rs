@@ -1486,6 +1486,7 @@ fn sae_before_already_has_particle(jp_before: &str) -> bool {
 }
 
 /// でさえ after a subject noun (子供でさえ) is standard; host is で or Nで.
+/// Never accept when `jp_before` already ends in で (would double: 家ででさえ).
 fn sae_de_sae_ok(s: &str, jp_before: &str) -> bool {
     if sae_before_already_has_particle(jp_before) {
         return false;
@@ -1498,7 +1499,23 @@ fn sae_de_sae_ok(s: &str, jp_before: &str) -> bool {
         return true;
     }
     host.strip_suffix('で')
-        .is_some_and(|stem| host_matches_before(stem, jp_before))
+        .is_some_and(|stem| !stem.is_empty() && host_matches_before(stem, jp_before))
+}
+
+/// Exact marker or `host + marker` with `host_matches_before` and no trailing junk.
+fn exact_or_valid_host_marker(s: &str, markers: &[&str], jp_before: &str) -> bool {
+    for m in markers {
+        if s == *m {
+            return true;
+        }
+        if let Some(host) = s.strip_suffix(m)
+            && !host.is_empty()
+            && host_matches_before(host, jp_before)
+        {
+            return true;
+        }
+    }
+    false
 }
 
 fn sae_formation_error(s: &str) -> bool {
@@ -1534,6 +1551,15 @@ fn sae_formation_error(s: &str) -> bool {
     false
 }
 
+fn sae_host_ok(s: &str, jp_before: &str) -> bool {
+    let host = sae_typed_host(s);
+    // Bare / Nでさえ goes through sae_de_sae_ok only (never via で ⊆ 家で).
+    if host == "で" || host.ends_with('で') {
+        return sae_de_sae_ok(s, jp_before);
+    }
+    host_matches_before(host, jp_before)
+}
+
 fn classify_sae(
     s: &str,
     primary: &str,
@@ -1546,15 +1572,17 @@ fn classify_sae(
     if sae_formation_error(s) {
         return Verdict::Incorrect;
     }
-    if s.contains("さえ")
-        && !host_matches_before(sae_typed_host(s), jp_before)
-        && !sae_de_sae_ok(s, jp_before)
-    {
+    if s.contains("さえ") && !sae_host_ok(s, jp_before) {
         return Verdict::Incorrect;
     }
 
     // Contrast near-misses: も / でも / まで when host-grammatical.
+    // When jp_before already ends in で, bare でも / Nででも would double → Incorrect.
     let wants_sae = targets.iter().any(|t| t.contains("さえ"));
+    let before_has_de = plain_jp_context(jp_before).ends_with('で');
+    if wants_sae && before_has_de && (s == "でも" || s.ends_with("でも")) {
+        return Verdict::Incorrect;
+    }
     let looks_like_mo_demo_made = s == "も"
         || (s.ends_with('も') && !s.contains("でも") && !s.contains("まで"))
         || s == "でも"
@@ -1563,15 +1591,7 @@ fn classify_sae(
         || (s.ends_with("まで") && !s.contains("さえ"));
     if wants_sae
         && looks_like_mo_demo_made
-        && (s == "も"
-            || s == "でも"
-            || s == "まで"
-            || host_matches_before(
-                s.trim_end_matches("でも")
-                    .trim_end_matches("まで")
-                    .trim_end_matches('も'),
-                jp_before,
-            ))
+        && exact_or_valid_host_marker(s, &["も", "でも", "まで"], jp_before)
     {
         return Verdict::Near(contrast_msg("さえ").0, "contrast");
     }
@@ -1645,20 +1665,43 @@ fn classify_ue_ni(
     if ue_ni_formation_error(s) {
         return Verdict::Incorrect;
     }
-    if is_ue_ni_form(s) && !host_matches_before(ue_ni_typed_host(s), jp_before) {
+    // Trailing junk (うえにx) / wrong host / lookalike さえに → Incorrect (never typo).
+    if (s.contains("うえに") || s.contains("上に"))
+        && !exact_or_valid_host_marker(s, &["うえに", "上に"], jp_before)
+    {
+        return Verdict::Incorrect;
+    }
+    if s.contains("さえ") || s.contains("放し") || s.contains("っぱなし") {
         return Verdict::Incorrect;
     }
 
-    // だけでなく / し contrast near-misses.
+    // だけでなく / し contrast near-misses — exact marker or valid host + marker only.
+    // Never accept っ放し / すし / はし / trailing junk / wrong hosts.
     if targets
         .iter()
         .any(|t| t.contains("うえに") || t.contains("上に"))
-        && (s.contains("だけでなく")
-            || s.contains("だけではなく")
-            || s == "し"
-            || (s.ends_with('し') && s.chars().count() <= 3))
     {
-        return Verdict::Near(contrast_msg("うえに").0, "contrast");
+        if exact_or_valid_host_marker(
+            s,
+            &[
+                "だけでなく",
+                "だけではなく",
+                "だけでなくて",
+                "だけではなくて",
+            ],
+            jp_before,
+        ) {
+            return Verdict::Near(contrast_msg("うえに").0, "contrast");
+        }
+        if s == "し" || s.ends_with('し') {
+            if exact_or_valid_host_marker(s, &["し"], jp_before) {
+                return Verdict::Near(contrast_msg("うえに").0, "contrast");
+            }
+            return Verdict::Incorrect;
+        }
+        if s.contains("だけでなく") || s.contains("だけではなく") {
+            return Verdict::Incorrect;
+        }
     }
 
     // うえに ↔ 上に are Correct equivalents (handled in exact_correct); here Pass.
@@ -1827,15 +1870,18 @@ fn classify_ppanashi(
         return Verdict::Incorrect;
     }
 
-    // まま contrast when host-grammatical.
+    // まま contrast — exact まま / たまま or valid host + those (no trailing junk / wrong host).
     if targets
         .iter()
         .any(|t| t.contains("っぱなし") || t.contains("っ放し"))
-        && (s.contains("まま") || s.ends_with("まま"))
         && !s.contains("っぱなし")
         && !s.contains("っ放し")
+        && (s == "まま" || s.ends_with("まま"))
     {
-        return Verdict::Near(contrast_msg("っぱなし").0, "contrast");
+        if exact_or_valid_host_marker(s, &["たまま", "まま"], jp_before) {
+            return Verdict::Near(contrast_msg("っぱなし").0, "contrast");
+        }
+        return Verdict::Incorrect;
     }
 
     let Some(parsed) = parse_ppanashi_form(s) else {
@@ -1901,6 +1947,10 @@ fn contrast_bds_target_kind(targets: &[String], primary: &str) -> &'static str {
     }
 }
 
+fn contrast_bds_is_marker_form(s: &str, markers: &[&str], jp_before: &str) -> bool {
+    exact_or_valid_host_marker(s, markers, jp_before)
+}
+
 fn classify_contrast_bakari_dake_shika(
     s: &str,
     primary: &str,
@@ -1908,7 +1958,6 @@ fn classify_contrast_bakari_dake_shika(
     jp_before: &str,
     jp_after: &str,
 ) -> Verdict {
-    let _ = jp_before;
     let wanted = contrast_bds_target_kind(targets, primary);
     let after = plain_jp_context(jp_after);
     let after_negative = after.contains("ません")
@@ -1924,6 +1973,22 @@ fn classify_contrast_bakari_dake_shika(
             || after.ends_with('く')
             || after.ends_with('む'));
 
+    let bakari_ok = contrast_bds_is_marker_form(s, &["ばかり", "ばっかり"], jp_before);
+    let dake_ok = contrast_bds_is_marker_form(s, &["だけ"], jp_before)
+        && !s.contains("でなく")
+        && !s.contains("じゃなく");
+    let shika_ok = contrast_bds_is_marker_form(s, &["しか"], jp_before);
+
+    // Loose contains without a valid host/exact marker → Incorrect (trailing junk / wrong host).
+    if (s.contains("ばかり") || s.contains("ばっかり") || s.contains("だけ") || s.contains("しか"))
+        && !bakari_ok
+        && !dake_ok
+        && !shika_ok
+        && !s.contains("しかありません")
+    {
+        return Verdict::Incorrect;
+    }
+
     // Unpaired しか with an affirmative predicate (typed or in jp_after).
     if s.contains("しかあります")
         || (s.contains("しかある") && !s.contains("ない"))
@@ -1931,43 +1996,39 @@ fn classify_contrast_bakari_dake_shika(
         || s.contains("しかたべる")
         || s.contains("しか飲みます")
         || s.contains("しかのみます")
-        || (s.contains("しか") && after_affirmative && wanted != "しか")
+        || (shika_ok && after_affirmative && wanted != "しか")
     {
         return Verdict::Incorrect;
     }
 
-    // Register: ばっかり on a ばかり card.
-    if wanted == "ばかり" && s.contains("ばっかり") {
+    // Register: ばっかり on a ばかり card (exact / valid host only).
+    if wanted == "ばかり" && bakari_ok && s.contains("ばっかり") {
         return Verdict::Near(casual_variant_msg("ばっかり", "ばかり").0, "register");
     }
 
     // Grammatical other "only" marker → AlmostRight(contrast).
-    let has_bakari = s.contains("ばかり") || s.contains("ばっかり");
-    let has_dake = s.contains("だけ") && !s.contains("でなく");
-    let has_shika = s.contains("しか");
-
     match wanted {
         "ばかり" => {
-            if has_dake && !has_bakari {
+            if dake_ok {
                 return Verdict::Near(contrast_msg("ばかり").0, "contrast");
             }
-            if has_shika && !has_bakari {
+            if shika_ok {
                 return Verdict::Near(contrast_msg("ばかり").0, "contrast");
             }
         }
         "だけ" => {
-            if has_bakari && !has_dake {
+            if bakari_ok {
                 return Verdict::Near(contrast_msg("だけ").0, "contrast");
             }
-            if has_shika && !has_dake {
+            if shika_ok {
                 return Verdict::Near(contrast_msg("だけ").0, "contrast");
             }
         }
         "しか" => {
-            if has_bakari && !has_shika {
+            if bakari_ok {
                 return Verdict::Near(contrast_msg("しか").0, "contrast");
             }
-            if has_dake && !has_shika {
+            if dake_ok {
                 return Verdict::Near(contrast_msg("しか").0, "contrast");
             }
         }
@@ -2189,11 +2250,10 @@ pub(super) fn try_unit25_exact_correct(
             None
         }
         "sae" => {
-            if !host_matches_before(sae_typed_host(s), jp_before) && !sae_de_sae_ok(s, jp_before) {
+            if !sae_host_ok(s, jp_before) {
                 return None;
             }
-            if s == "さえ" || s.ends_with("さえ") || s == "でさえ" || s.ends_with("でさえ")
-            {
+            if s == "さえ" || s.ends_with("さえ") {
                 return targets.iter().find(|t| t.contains("さえ")).cloned();
             }
             None
@@ -3227,6 +3287,21 @@ mod tests {
                 input,
             );
         });
+        // sae[3]: jp_before already ends in で — bare でさえ / でも must not double.
+        for form in ["でさえ", "でも", "家ででも"] {
+            each_prefix(form, |input| {
+                assert_incorrect_not_typo(
+                    grade(input, "さえ", &[], "sae", "休めない。", "家で"),
+                    input,
+                );
+            });
+        }
+        each_prefix("さえ", |input| {
+            assert_correct(
+                grade(input, "さえ", &[], "sae", "休めない。", "家で"),
+                input,
+            );
+        });
     }
 
     #[test]
@@ -3260,6 +3335,47 @@ mod tests {
             });
         }
         each_prefix("だけでなく", |input| {
+            assert_almost(
+                grade(input, "うえに", &[], "ue-ni", "、おいしい。", "安い"),
+                "contrast",
+                input,
+            );
+        });
+        each_prefix("し", |input| {
+            assert_almost(
+                grade(input, "うえに", &[], "ue-ni", "、おいしい。", "安い"),
+                "contrast",
+                input,
+            );
+        });
+        for form in [
+            "猫だけでなく",
+            "だけでなくxyz",
+            "すし",
+            "はし",
+            "もし",
+            "よし",
+            "なし",
+            "っ放し",
+            "さえに",
+            "うえにx",
+        ] {
+            each_prefix(form, |input| {
+                assert_incorrect_not_typo(
+                    grade(input, "うえに", &[], "ue-ni", "、おいしい。", "安い"),
+                    input,
+                );
+            });
+        }
+        // Wrong-host 安いし on a non-安い card.
+        each_prefix("安いし", |input| {
+            assert_incorrect_not_typo(
+                grade(input, "うえに", &[], "ue-ni", "、忙しい。", "病気の"),
+                input,
+            );
+        });
+        // Matching host + し is still contrast.
+        each_prefix("安いし", |input| {
             assert_almost(
                 grade(input, "うえに", &[], "ue-ni", "、おいしい。", "安い"),
                 "contrast",
@@ -3312,6 +3428,15 @@ mod tests {
                 input,
             );
         });
+        for form in ["猫まま", "犬のまま", "ままxyz", "開けるまま", "つけたまま"]
+        {
+            each_prefix(form, |input| {
+                assert_incorrect_not_typo(
+                    grade(input, "っぱなし", &[], "ppanashi", "にする。", "開け"),
+                    input,
+                );
+            });
+        }
         each_prefix("っ放し", |input| {
             assert_correct(
                 grade(
@@ -3369,6 +3494,31 @@ mod tests {
                 input,
             );
         });
+        for form in [
+            "猫ばかり",
+            "犬だけ",
+            "関係ないばっかり",
+            "ゲームがばかり",
+            "だけではなく",
+            "だけx",
+            "ばっかりxyz",
+            "ばかりx",
+            "水ばかり",
+        ] {
+            each_prefix(form, |input| {
+                assert_incorrect_not_typo(
+                    grade(
+                        input,
+                        "ばかり",
+                        &[],
+                        "contrast-bakari-dake-shika",
+                        "している。",
+                        "弟はゲーム",
+                    ),
+                    input,
+                );
+            });
+        }
         each_prefix("しか", |input| {
             assert_incorrect_not_typo(
                 grade(

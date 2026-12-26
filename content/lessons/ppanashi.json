@@ -63,7 +63,7 @@
       "example_en": "Don't leave the window open (careless)."
     }
   ],
-  "register_context": "っぱなしだ is casual; っぱなしです is polite. っぱなしにする works in both registers. Match the card: if jp_after is です, do not also type っぱなしです.",
+  "register_context": "っぱなしだ is casual; っぱなしです is polite. っぱなしにする works in both registers. Match the card: if the sentence already ends in です, do not also type っぱなしです.",
   "mistakes": [
     {
       "wrong_ruby": "[窓|まど]を[開|あ]けるっぱなしにする。",
@@ -178,21 +178,21 @@
     {
       "prompt": "[窓|まど]を（　）にする。 (leave open · ます-stem + っぱなし)",
       "options": [
-        "開けるっぱなし",
         "開けっぱなし",
+        "開けるっぱなし",
         "開けてっぱなし"
       ],
-      "answer_idx": 1,
+      "answer_idx": 0,
       "why": "ます-stem 開け + っぱなし. ×開ける / ×開けて before っぱなし are wrong."
     },
     {
       "prompt": "[電気|でんき]を（　）にして[寝|ね]た。 (left the lights on)",
       "options": [
         "つけたっぱなし",
-        "つけっぱなし",
-        "つけるっぱなし"
+        "つけるっぱなし",
+        "つけっぱなし"
       ],
-      "answer_idx": 1,
+      "answer_idx": 2,
       "why": "つけっぱなし uses the ます-stem. ×た and ×辞書形 hosts are formation errors."
     },
     {
@@ -219,10 +219,10 @@
       "prompt": "[窓|まど]を[開|あ]けたまま is more neutral. Which form usually complains of carelessness?",
       "options": [
         "開けたまま",
-        "開けっぱなし",
-        "開けているまま"
+        "開けているまま",
+        "開けっぱなし"
       ],
-      "answer_idx": 1,
+      "answer_idx": 2,
       "why": "開けっぱなし carries the careless / complaint nuance. まま is often neutral."
     }
   ],
