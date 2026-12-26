@@ -131,6 +131,15 @@
       "ex_a_en": "He does nothing but play games (しか + negative).",
       "ex_b_ruby": "ゲームばかりしている。",
       "ex_b_en": "He does nothing but play games (ばかり)."
+    },
+    {
+      "other_slug": "contrast-bakari-dake-shika",
+      "label": "しか vs だけ vs ばかり",
+      "summary": "しか〜ない is restrictive; だけ is neutral; ばかり is exclusive/complaint.",
+      "ex_a_ruby": "[水|みず]しか[飲|の]みません。",
+      "ex_a_en": "I drink nothing but water. (しか)",
+      "ex_b_ruby": "[水|みず]だけ[飲|の]みます / [水|みず]ばかり[飲|の]む。",
+      "ex_b_en": "Neutral だけ vs exclusive ばかり."
     }
   ],
   "examples": [
@@ -276,7 +285,8 @@
     "next": [
       "contrast-shika-dake",
       "shika-nai",
-      "bakari"
+      "bakari",
+      "contrast-bakari-dake-shika"
     ]
   },
   "lesson_version": 2

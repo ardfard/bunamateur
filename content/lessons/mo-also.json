@@ -95,6 +95,15 @@
       "ex_a_en": "Tanaka-san is a doctor. (setting the topic)",
       "ex_b_ruby": "[山田|やまだ]さんも[医者|いしゃ]です。",
       "ex_b_en": "Yamada-san is a doctor too. (adding another member)"
+    },
+    {
+      "other_slug": "sae",
+      "label": "も vs さえ",
+      "summary": "も means \"also / too.\" さえ means \"even\" and picks an extreme example.",
+      "ex_a_ruby": "[子供|こども]も[知|し]っている。",
+      "ex_a_en": "Children know it too.",
+      "ex_b_ruby": "[子供|こども]さえ[知|し]っている。",
+      "ex_b_en": "Even children know it."
     }
   ],
   "examples": [
@@ -199,7 +208,7 @@
   ],
   "related": {
     "prerequisites": ["wa-topic"],
-    "next": []
+    "next": ["sae"]
   },
   "lesson_version": 1
 }

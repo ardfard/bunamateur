@@ -1,0 +1,242 @@
+{
+  "meaning": "ばかり vs だけ vs しか · nothing-but / neutral only / restrictive only",
+  "gist": "Three \"only\" tools, three feels. だけ is a neutral limit ([水|みず]だけ[飲|の]みます). しか〜ない is restrictive and needs a negative ([水|みず]しか[飲|の]みません). ばかり is exclusive or complaining \"nothing but\" (ゲームばかりしている / [読|よ]んでばかりいる).",
+  "formation": {
+    "columns": [
+      "Cue",
+      "だけ",
+      "しか",
+      "ばかり"
+    ],
+    "rows": [
+      [
+        "Neutral \"only\"",
+        "N + だけ + any polarity",
+        "—",
+        "—"
+      ],
+      [
+        "Nothing but / not enough",
+        "—",
+        "N + しか + negative",
+        "—"
+      ],
+      [
+        "Nothing but / always (complaint)",
+        "—",
+        "—",
+        "N + ばかり / Vて + ばかりいる"
+      ],
+      [
+        "Drink only water",
+        "[水|みず]だけ[飲|の]みます",
+        "[水|みず]しか[飲|の]みません",
+        "[水|みず]ばかり[飲|の]む"
+      ]
+    ],
+    "note": "Pin the answer with the English cue and the verb's polarity. ×しかあります / ×しか食べる are ungrammatical. だけ + negative is grammatical but means something else, not しか〜ない."
+  },
+  "explanation": "This contrast lesson (building on DBJG entries for だけ / しか / ばかり and [日本語文型辞典|にほんごぶんけいじてん]) separates three limits that English often collapses into \"only.\"\n\n**だけ** is the **neutral** limit: [朝|あさ]はコーヒーだけ[飲|の]みます, ひらがなだけ[読|よ]めます. It works with affirmative or negative predicates, but with a negative it does **not** mean しか〜ない.\n\n**しか〜ない** is **restrictive / insufficient**: [千円|せんえん]しかありません, [水|みず]しか[飲|の]みません. The negative is required — ×しかあります and ×しか食べる are formation errors.\n\n**ばかり** is **exclusive or complaining** \"nothing but / always\": ゲームばかりしている, [漫画|まんが]を[読|よ]んでばかりいる. It does not need ない, and it often sounds critical.\n\nEach card's English cue plus polarity pins exactly one of these three.",
+  "senses": [
+    {
+      "label": "だけ — neutral only",
+      "body": "Plain limit; works with affirmative predicates.",
+      "example_ruby": "[朝|あさ]はコーヒーだけ[飲|の]みます。",
+      "example_en": "In the morning I only drink coffee."
+    },
+    {
+      "label": "しか〜ない — restrictive only",
+      "body": "Nothing but / not enough; must take a negative.",
+      "example_ruby": "[財布|さいふ]に[千円|せんえん]しかありません。",
+      "example_en": "I have nothing but 1,000 yen in my wallet."
+    },
+    {
+      "label": "ばかり — nothing but / always",
+      "body": "Exclusive or complaining repetition.",
+      "example_ruby": "[弟|おとうと]はゲームばかりしている。",
+      "example_en": "My little brother does nothing but play games."
+    },
+    {
+      "label": "Vて + ばかりいる",
+      "body": "Always doing the same action and little else.",
+      "example_ruby": "[彼|かれ]は[漫画|まんが]を[読|よ]んでばかりいる。",
+      "example_en": "He does nothing but read manga."
+    }
+  ],
+  "register_context": "Compare forms in the same register on each card: [水|みず]だけ[飲|の]みます / [水|みず]しか[飲|の]みません / ゲームばかりしています. Casual ばっかり is a register variant of ばかり, not a different meaning.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[水|みず]しか[飲|の]みます。",
+      "right_ruby": "[水|みず]しか[飲|の]みません。",
+      "why": "しか cannot take an affirmative verb. Use 飲みません, or switch to neutral 水だけ飲みます."
+    },
+    {
+      "wrong_ruby": "[千円|せんえん]しかあります。",
+      "right_ruby": "[千円|せんえん]しかありません。",
+      "why": "しか needs a negative existence form: しかありません."
+    },
+    {
+      "wrong_ruby": "[水|みず]をしか[飲|の]みません。",
+      "right_ruby": "[水|みず]しか[飲|の]みません。",
+      "why": "をしか is ungrammatical, just like をだけ."
+    },
+    {
+      "wrong_ruby": "[弟|おとうと]は[遊|あそ]ぶばかりいる。",
+      "right_ruby": "[弟|おとうと]は[遊|あそ]んでばかりいる。",
+      "why": "ばかりいる attaches to the て-form, never the dictionary form."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "dake",
+      "label": "Neutral だけ",
+      "summary": "だけ + affirmative states a plain \"only\" without complaint.",
+      "ex_a_ruby": "コーヒーだけ[飲|の]みます。",
+      "ex_a_en": "I only drink coffee. (neutral)",
+      "ex_b_ruby": "コーヒーばかり[飲|の]む。",
+      "ex_b_en": "I drink nothing but coffee. (exclusive)"
+    },
+    {
+      "other_slug": "shika-negative",
+      "label": "Restrictive しか〜ない",
+      "summary": "しか + negative stresses \"nothing but,\" often less than expected.",
+      "ex_a_ruby": "[千円|せんえん]しかありません。",
+      "ex_a_en": "I have nothing but 1,000 yen.",
+      "ex_b_ruby": "[千円|せんえん]だけあります。",
+      "ex_b_en": "I have only 1,000 yen. (neutral)"
+    },
+    {
+      "other_slug": "bakari",
+      "label": "Exclusive ばかり",
+      "summary": "ばかり often complains of monotony or excess; だけ stays neutral.",
+      "ex_a_ruby": "ゲームばかりしている。",
+      "ex_a_en": "He does nothing but play games.",
+      "ex_b_ruby": "ゲームだけしている。",
+      "ex_b_en": "He is only playing games. (neutral limit)"
+    },
+    {
+      "other_slug": "contrast-shika-dake",
+      "label": "Earlier しか vs だけ pair",
+      "summary": "Unit 11 contrasted しか and だけ. Here ばかり joins as the complaining \"nothing but.\"",
+      "ex_a_ruby": "[水|みず]だけ[飲|の]みます / [水|みず]しか[飲|の]みません。",
+      "ex_a_en": "Neutral だけ vs restrictive しか.",
+      "ex_b_ruby": "[水|みず]ばかり[飲|の]む。",
+      "ex_b_en": "Exclusive / complaining ばかり."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[朝|あさ]はコーヒーだけ[飲|の]みます。",
+      "english": "In the morning I only drink coffee.",
+      "note": "だけ · neutral"
+    },
+    {
+      "ruby": "[水|みず]しか[飲|の]みません。",
+      "english": "I drink nothing but water.",
+      "note": "しか · negative"
+    },
+    {
+      "ruby": "[弟|おとうと]はゲームばかりしている。",
+      "english": "My little brother does nothing but play games.",
+      "note": "ばかり · complaint"
+    },
+    {
+      "ruby": "[彼|かれ]は[漫画|まんが]を[読|よ]んでばかりいる。",
+      "english": "He does nothing but read manga.",
+      "note": "Vてばかりいる"
+    },
+    {
+      "ruby": "[財布|さいふ]に[千円|せんえん]しかありません。",
+      "english": "I have nothing but 1,000 yen in my wallet.",
+      "note": "しか · insufficient"
+    },
+    {
+      "ruby": "ひらがなだけ[読|よ]めます。",
+      "english": "I can only read hiragana.",
+      "note": "だけ · neutral potential"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[弟|おとうと]、またゲームばかりしてるよ。",
+      "english": "My little brother is doing nothing but play games again."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[勉強|べんきょう]は？ ひらがなだけ[読|よ]めるの？",
+      "english": "What about studying? Can he only read hiragana?"
+    },
+    {
+      "speaker": "A",
+      "ruby": "うん。[漢字|かんじ]はまだ[一文字|いちもじ]しか[読|よ]めないみたい。",
+      "english": "Yeah. It seems he can still read nothing but one kanji character."
+    },
+    {
+      "speaker": "B",
+      "ruby": "じゃあ、ゲームだけじゃなくて、[一緒|いっしょ]に[読|よ]もうよ。",
+      "english": "Then let's read together — not just games."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[弟|おとうと]はゲーム（　）している。 (nothing but / always · complaint)",
+      "options": [
+        "だけ",
+        "ばかり",
+        "しか"
+      ],
+      "answer_idx": 1,
+      "why": "Complaint \"nothing but games\" wants ばかり. だけ is neutral; しか needs a negative verb."
+    },
+    {
+      "prompt": "[朝|あさ]はコーヒー（　）[飲|の]みます。 (only, neutral)",
+      "options": [
+        "ばかり",
+        "しか",
+        "だけ"
+      ],
+      "answer_idx": 2,
+      "why": "Neutral affirmative limit → だけ. しか needs ません; ばかり sounds complaining."
+    },
+    {
+      "prompt": "[財布|さいふ]に[千円|せんえん]（　）ありません。 (nothing but / not enough)",
+      "options": [
+        "しか",
+        "だけ",
+        "ばかり"
+      ],
+      "answer_idx": 0,
+      "why": "Insufficiency + negative → しか. ×千円しかあります would be ungrammatical."
+    },
+    {
+      "prompt": "Fix: [水|みず]しか[飲|の]みます。",
+      "options": [
+        "水しか飲みません。",
+        "水ばかり飲みません。",
+        "水をしか飲みます。"
+      ],
+      "answer_idx": 0,
+      "why": "しか must pair with a negative: 飲みません. (Neutral alternative: 水だけ飲みます.)"
+    },
+    {
+      "prompt": "[彼|かれ]は[漫画|まんが]を[読|よ]んで（　）いる。 (always doing · complaint)",
+      "options": [
+        "だけ",
+        "しか",
+        "ばかり"
+      ],
+      "answer_idx": 2,
+      "why": "Vて + ばかりいる is the complaining \"always reading\" pattern."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "bakari",
+      "dake",
+      "shika-negative"
+    ],
+    "next": []
+  },
+  "lesson_version": 1
+}

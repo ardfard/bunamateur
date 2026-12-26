@@ -1,0 +1,238 @@
+{
+  "meaning": "〜っぱなし · left as is / kept doing (usually careless)",
+  "gist": "Vます-stem + っぱなし means something was left open, on, or unfinished — often with a complaint: [窓|まど]を[開|あ]けっぱなしにする, [電気|でんき]をつけっぱなしにして[寝|ね]た. It behaves like a noun: っぱなしだ / です / にする / で / の + N. Prefer dynamic action verbs, not stative いる / ある.",
+  "formation": {
+    "columns": [
+      "Slot",
+      "Pattern",
+      "Example",
+      "Note"
+    ],
+    "rows": [
+      [
+        "Vます-stem + っぱなし",
+        "ます-stem + っぱなし",
+        "[開|あ]けっぱなし / つけっぱなし / [出|だ]しっぱなし",
+        "Never dictionary / て / た / ない"
+      ],
+      [
+        "Predicate",
+        "〜っぱなしだ / です",
+        "[水|みず]が[出|だ]しっぱなしだ",
+        "Copula like a noun"
+      ],
+      [
+        "Cause / manner",
+        "〜っぱなしで / にする",
+        "[立|た]ちっぱなしで[疲|つか]れた / つけっぱなしにする",
+        "で = while left that way; にする = leave it so"
+      ],
+      [
+        "Before a noun",
+        "〜っぱなしの N",
+        "[開|あ]けっぱなしの[窓|まど]",
+        "Use の, not ×な"
+      ]
+    ],
+    "note": "Always the ます-stem. Never ×[開|あ]けるっぱなし, ×[開|あ]けてっぱなし, ×[開|あ]けたっぱなし, ×[開|あ]けないっぱなし, ×[電気|でんき]っぱなし, or ×っぱなしな N."
+  },
+  "explanation": "**〜っぱなし** (DIJG; [日本語文型辞典|にほんごぶんけいじてん]) means something was **left in a resulting state**, usually with a nuance of carelessness, neglect, or complaint: [窓|まど]を[開|あ]けっぱなしにする (\"leave the window open\"), [電気|でんき]をつけっぱなしにして[寝|ね]た (\"fell asleep with the lights left on\"), [水|みず]を[出|だ]しっぱなし (\"left the water running\"), [立|た]ちっぱなしで[足|あし]が[痛|いた]い (\"my feet hurt from standing the whole time\").\n\nAttach it to a **verb ます-stem** ([開|あ]けます → [開|あ]けっぱなし, つけます → つけっぱなし). The result acts like a **noun**: っぱなしだ / っぱなしです, っぱなしにする, っぱなしで, っぱなしの[窓|まど]. Prefer **dynamic / action verbs**; stative いる / ある do not form natural っぱなし compounds.\n\nCompared with **まま** (\"left as is,\" often neutral or accidental), っぱなし usually sounds more critical. [開|あ]けたまま may simply describe a state; [開|あ]けっぱなし complains that it was left open.",
+  "senses": [
+    {
+      "label": "Left open / on / running",
+      "body": "Something that should have been closed or turned off was left that way.",
+      "example_ruby": "[電気|でんき]をつけっぱなしにして[寝|ね]た。",
+      "example_en": "I fell asleep with the lights left on."
+    },
+    {
+      "label": "Kept doing the whole time",
+      "body": "An action continued without a break, often uncomfortably.",
+      "example_ruby": "[立|た]ちっぱなしで[足|あし]が[痛|いた]い。",
+      "example_en": "My feet hurt from standing the whole time."
+    },
+    {
+      "label": "Noun-like endings",
+      "body": "っぱなしだ / です / にする / で / の + N.",
+      "example_ruby": "[開|あ]けっぱなしの[窓|まど]から[風|かぜ]が[入|はい]る。",
+      "example_en": "Wind comes in through the window left open."
+    },
+    {
+      "label": "Careless nuance vs まま",
+      "body": "っぱなし often complains; まま is more neutral \"as is.\"",
+      "example_ruby": "[窓|まど]を[開|あ]けっぱなしにしないで。",
+      "example_en": "Don't leave the window open (careless)."
+    }
+  ],
+  "register_context": "っぱなしだ is casual; っぱなしです is polite. っぱなしにする works in both registers. Match the card: if jp_after is です, do not also type っぱなしです.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[窓|まど]を[開|あ]けるっぱなしにする。",
+      "right_ruby": "[窓|まど]を[開|あ]けっぱなしにする。",
+      "why": "Use the ます-stem (開け), never the dictionary form (×開けるっぱなし)."
+    },
+    {
+      "wrong_ruby": "[窓|まど]を[開|あ]けてっぱなしにする。",
+      "right_ruby": "[窓|まど]を[開|あ]けっぱなしにする。",
+      "why": "Do not use the て-form before っぱなし."
+    },
+    {
+      "wrong_ruby": "[窓|まど]を[開|あ]けたっぱなしにする。",
+      "right_ruby": "[窓|まど]を[開|あ]けっぱなしにする。",
+      "why": "Do not use the た-form before っぱなし. (たまま is a different pattern.)"
+    },
+    {
+      "wrong_ruby": "[電気|でんき]っぱなしだ。",
+      "right_ruby": "[電気|でんき]をつけっぱなしだ。",
+      "why": "っぱなし attaches to a verb stem, not a bare noun."
+    },
+    {
+      "wrong_ruby": "[開|あ]けっぱなしな[窓|まど]。",
+      "right_ruby": "[開|あ]けっぱなしの[窓|まど]。",
+      "why": "Before a noun, use の: 開けっぱなしの窓. ×っぱなしな is not the standard link."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "mama",
+      "label": "っぱなし vs まま",
+      "summary": "まま is often neutral \"left as is.\" っぱなし usually complains of carelessness.",
+      "ex_a_ruby": "[窓|まど]を[開|あ]けたまま[出|で]かけた。",
+      "ex_a_en": "I went out with the window left open (そのまま / state).",
+      "ex_b_ruby": "[窓|まど]を[開|あ]けっぱなしにした。",
+      "ex_b_en": "I left the window open (careless nuance)."
+    },
+    {
+      "other_slug": null,
+      "label": "ます-stem only",
+      "summary": "っぱなし needs the ます-stem. Dictionary, て, た, and ない forms are all wrong.",
+      "ex_a_ruby": "つけっぱなしにする。",
+      "ex_a_en": "Leave it on (correct stem).",
+      "ex_b_ruby": "×つけるっぱなし / ×つけてっぱなし。",
+      "ex_b_en": "Dictionary and て-form hosts are ungrammatical."
+    },
+    {
+      "other_slug": null,
+      "label": "っぱなしの N vs ×っぱなしな N",
+      "summary": "Attributive form uses の, while the predicate uses だ / です.",
+      "ex_a_ruby": "[開|あ]けっぱなしの[窓|まど]。",
+      "ex_a_en": "A window left open.",
+      "ex_b_ruby": "[窓|まど]が[開|あ]けっぱなしだ。",
+      "ex_b_en": "The window has been left open."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[窓|まど]を[開|あ]けっぱなしにする。",
+      "english": "They leave the window open.",
+      "note": "ます-stem + にする"
+    },
+    {
+      "ruby": "[電気|でんき]をつけっぱなしにして[寝|ね]た。",
+      "english": "I fell asleep with the lights left on.",
+      "note": "つけっぱなし"
+    },
+    {
+      "ruby": "[水|みず]を[出|だ]しっぱなしだ。",
+      "english": "The water was left running.",
+      "note": "casual だ"
+    },
+    {
+      "ruby": "[立|た]ちっぱなしで[足|あし]が[痛|いた]い。",
+      "english": "My feet hurt from standing the whole time.",
+      "note": "っぱなしで"
+    },
+    {
+      "ruby": "エアコンをつけっぱなしです。",
+      "english": "The air conditioner has been left on.",
+      "note": "polite です"
+    },
+    {
+      "ruby": "[開|あ]けっぱなしの[窓|まど]から[風|かぜ]が[入|はい]る。",
+      "english": "Wind comes in through the window left open.",
+      "note": "の N"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "また[電気|でんき]をつけっぱなしにして[出|で]かけたの？",
+      "english": "Did you go out with the lights left on again?"
+    },
+    {
+      "speaker": "B",
+      "ruby": "ごめん。[窓|まど]も[開|あ]けっぱなしだったかも。",
+      "english": "Sorry. The window might have been left open too."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[水|みず]まで[出|だ]しっぱなしだったよ。[気|き]をつけて。",
+      "english": "Even the water was left running. Be careful."
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。[次|つぎ]からすぐ[消|け]す。つけっぱなしにしない。",
+      "english": "Okay. From now on I'll turn things off right away. I won't leave them on."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[窓|まど]を（　）にする。 (leave open · ます-stem + っぱなし)",
+      "options": [
+        "開けるっぱなし",
+        "開けっぱなし",
+        "開けてっぱなし"
+      ],
+      "answer_idx": 1,
+      "why": "ます-stem 開け + っぱなし. ×開ける / ×開けて before っぱなし are wrong."
+    },
+    {
+      "prompt": "[電気|でんき]を（　）にして[寝|ね]た。 (left the lights on)",
+      "options": [
+        "つけたっぱなし",
+        "つけっぱなし",
+        "つけるっぱなし"
+      ],
+      "answer_idx": 1,
+      "why": "つけっぱなし uses the ます-stem. ×た and ×辞書形 hosts are formation errors."
+    },
+    {
+      "prompt": "（　）で[足|あし]が[痛|いた]い。 (from standing the whole time)",
+      "options": [
+        "立ちっぱなし",
+        "立つっぱなし",
+        "立ってっぱなし"
+      ],
+      "answer_idx": 0,
+      "why": "立ちっぱなしで. Dictionary and て-form hosts are ungrammatical."
+    },
+    {
+      "prompt": "[開|あ]けっぱなし（　）[窓|まど]から[風|かぜ]が[入|はい]る。",
+      "options": [
+        "な",
+        "の",
+        "だ"
+      ],
+      "answer_idx": 1,
+      "why": "Before a noun, use の: 開けっぱなしの窓. ×な is not standard here."
+    },
+    {
+      "prompt": "[窓|まど]を[開|あ]けたまま is more neutral. Which form usually complains of carelessness?",
+      "options": [
+        "開けたまま",
+        "開けっぱなし",
+        "開けているまま"
+      ],
+      "answer_idx": 1,
+      "why": "開けっぱなし carries the careless / complaint nuance. まま is often neutral."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "mama"
+    ],
+    "next": [
+      "contrast-bakari-dake-shika"
+    ]
+  },
+  "lesson_version": 1
+}

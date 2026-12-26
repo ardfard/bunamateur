@@ -247,9 +247,9 @@ UNITS: list[dict] = [
     ["gachi", "〜がち", "Tend to (usually bad)", "masu-form", "keep"],
     ["ppoi", "〜っぽい", "-ish; seems like", "casual-speech", "keep"],
     ["dake-de-naku", "〜だけでなく", "Not only … but also", "dake", "keep"],
-    ["sae", "〜さえ", "Even", "mo-also", "new"],
-    ["ue-ni", "〜うえに", "On top of that", "noun-modifier", "new"],
-    ["ppanashi", "〜っぱなし", "Left on; left undone", "mama", "new"],
+    ["sae", "〜さえ", "Even", "mo-also", "keep"],
+    ["ue-ni", "〜うえに", "On top of that", "noun-modifier", "keep"],
+    ["ppanashi", "〜っぱなし", "Left on; left undone", "mama", "keep"],
   ], "contrasts": ["contrast-bakari-dake-shika: ばかり vs だけ vs しか"], "dojo": "", "reading": "Complaints about a roommate (casual)" },
 ]
 
@@ -282,6 +282,7 @@ CONTRAST_SOURCES: dict[str, str] = {
     "contrast-concession": "keep",
     "contrast-should": "keep",
     "contrast-wake": "keep",
+    "contrast-bakari-dake-shika": "keep",
 }
 
 # Explicit contrast member overrides when inference from unit points is ambiguous.

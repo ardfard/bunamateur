@@ -136,6 +136,15 @@
       "ex_a_en": "I'm studying nothing but English.",
       "ex_b_ruby": "[英語|えいご]だけでなく、[中国語|ちゅうごくご]も[勉強|べんきょう]している。",
       "ex_b_en": "I'm studying not only English but also Chinese."
+    },
+    {
+      "other_slug": "contrast-bakari-dake-shika",
+      "label": "ばかり vs だけ vs しか",
+      "summary": "ばかり complains \"nothing but\"; だけ is neutral only; しか〜ない is restrictive with a negative.",
+      "ex_a_ruby": "ゲームばかりしている。",
+      "ex_a_en": "He does nothing but play games (ばかり).",
+      "ex_b_ruby": "ゲームだけしている / ゲームしかしていない。",
+      "ex_b_en": "Neutral だけ vs restrictive しか."
     }
   ],
   "examples": [
@@ -250,7 +259,8 @@
     ],
     "next": [
       "gachi",
-      "dake-de-naku"
+      "dake-de-naku",
+      "contrast-bakari-dake-shika"
     ]
   },
   "lesson_version": 1

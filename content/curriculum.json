@@ -3160,10 +3160,10 @@
           "prerequisites": [
             "mo-also"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 213
         },
         {
@@ -3173,10 +3173,10 @@
           "prerequisites": [
             "noun-modifier"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 214
         },
         {
@@ -3186,10 +3186,10 @@
           "prerequisites": [
             "mama"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 215
         },
         {
@@ -3201,10 +3201,10 @@
             "dake",
             "shika-negative"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "contrast",
-          "source": "new",
+          "source": "keep",
           "sort_order": 216
         }
       ]
@@ -3263,7 +3263,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 217,
+    "seed_slug_count": 221,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3282,6 +3282,7 @@
       "casual-speech",
       "causative",
       "causative-passive",
+      "contrast-bakari-dake-shika",
       "contrast-certainty",
       "contrast-change",
       "contrast-concession",
@@ -3401,8 +3402,10 @@
       "plain-past",
       "position-nouns",
       "potential",
+      "ppanashi",
       "ppoi",
       "rashii",
+      "sae",
       "sasete-kudasai",
       "sei-de",
       "shi-listing",
@@ -3459,6 +3462,7 @@
       "tsumori",
       "tte",
       "uchi-ni",
+      "ue-ni",
       "volitional",
       "wa-topic",
       "wake-da",

@@ -133,6 +133,15 @@
       "ex_a_en": "not only English but also Japanese",
       "ex_b_ruby": "[日本語|にほんご]も[話|はな]せます",
       "ex_b_en": "can speak Japanese too"
+    },
+    {
+      "other_slug": "ue-ni",
+      "label": "だけでなく vs うえに",
+      "summary": "だけでなく is \"not only A but also B.\" うえに stacks same-polarity facts as \"on top of that.\"",
+      "ex_a_ruby": "[安|やす]いだけでなく、おいしい。",
+      "ex_a_en": "It's not only cheap; it's delicious too.",
+      "ex_b_ruby": "[安|やす]いうえに、おいしい。",
+      "ex_b_en": "It's cheap, and on top of that it's delicious."
     }
   ],
   "examples": [

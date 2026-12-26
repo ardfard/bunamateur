@@ -993,7 +993,7 @@ pub fn match_pattern_against_analysis(
         return match_you_ni_iu(tokens, plain_text);
     }
 
-    // Unit 25 part 1: degree / extent (after Unit 24; 〈dake-de-naku〉 before bare だけ).
+    // Unit 25: degree / extent (after Unit 24; 〈dake-de-naku〉 before bare だけ).
     if BAKARI_PATTERNS.contains(&cleaned) {
         return match_bakari(tokens, plain_text);
     }
@@ -1005,6 +1005,15 @@ pub fn match_pattern_against_analysis(
     }
     if DAKE_DE_NAKU_PATTERNS.contains(&cleaned) {
         return match_dake_de_naku(tokens, plain_text);
+    }
+    if SAE_PATTERNS.contains(&cleaned) {
+        return match_sae(tokens, plain_text);
+    }
+    if UE_NI_PATTERNS.contains(&cleaned) {
+        return match_ue_ni(tokens, plain_text);
+    }
+    if PPANASHI_PATTERNS.contains(&cleaned) {
+        return match_ppanashi(tokens, plain_text);
     }
 
     // Unit 17 part 2: host-anchored readers.
@@ -3010,6 +3019,12 @@ const PPOI_PATTERNS: &[&str] = &["〈ppoi〉"];
 
 /// Seed `match_patterns` for Unit 25 part 1 〜だけでなく (not only … but also).
 const DAKE_DE_NAKU_PATTERNS: &[&str] = &["〈dake-de-naku〉"];
+/// Seed `match_patterns` for Unit 25 part 2 〜さえ (even).
+const SAE_PATTERNS: &[&str] = &["〈sae〉"];
+/// Seed `match_patterns` for Unit 25 part 2 〜うえに (on top of that).
+const UE_NI_PATTERNS: &[&str] = &["〈ue-ni〉"];
+/// Seed `match_patterns` for Unit 25 part 2 〜っぱなし (left as is).
+const PPANASHI_PATTERNS: &[&str] = &["〈ppanashi〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -17308,13 +17323,16 @@ fn match_you_ni_iu(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String>
 }
 
 // =============================================================================
-// Unit 25 part 1: 〈bakari〉, 〈gachi〉, 〈ppoi〉, 〈dake-de-naku〉
+// Unit 25: 〈bakari〉, 〈gachi〉, 〈ppoi〉, 〈dake-de-naku〉, 〈sae〉, 〈ue-ni〉, 〈ppanashi〉
 //
 // - 〈bakari〉: N + ばかり / Vて + ばかりいる. Never steals 〈ta-bakari〉 (Vた+ばかり),
 //   ばかりか / ばかりでなく, approximate number+ばかり, or quoted/meta mentions.
 // - 〈gachi〉: Vます-stem / N + がち…. Avoids 勝ち, がっちり, ガチ slang, meta.
 // - 〈ppoi〉: N / Vます-stem / い-adj stem + っぽい…. Avoids 空っぽ and meta.
 // - 〈dake-de-naku〉: …だけでなく / じゃなく…. Never steals bare だけ.
+// - 〈sae〉: N(+に/で/と/から/まで)+さえ. Avoids さえぎる/さえる/さえずる/さえない/さえこ.
+// - 〈ue-ni〉: V/い-adj/な-adjな/Nの + うえに/上に. Never steals spatial 机の上に etc.
+// - 〈ppanashi〉: Vます-stem + っぱなし. Avoids bare はなし / meta.
 // =============================================================================
 
 fn unit25_bakari_after_blocked(after: &str) -> bool {
@@ -17912,6 +17930,308 @@ fn unit25_ddn_lexical_te_noun(before: &str) -> bool {
         || before.ends_with("全て")
         || before.ends_with("両手")
         || before.ends_with("空手")
+}
+
+/// True when さえ is the start of an unrelated lexical word (さえぎる, さえる, …).
+fn unit25_sae_lexical_continue(after: &str) -> bool {
+    after.starts_with('ぎ')
+        || after.starts_with('る')
+        || after.starts_with('ず')
+        || after.starts_with('な')
+        || after.starts_with('こ')
+        || after.starts_with("きら")
+        || after.starts_with("わた")
+}
+
+/// Host-anchored 〜さえ (even / as long as).
+fn match_sae(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    let _ = tokens;
+    for (i, _) in plain_text.char_indices() {
+        let Some(after) = plain_text[i..].strip_prefix("さえ") else {
+            continue;
+        };
+        if unit25_sae_lexical_continue(after) {
+            continue;
+        }
+        if unit23_phrase_is_meta(plain_text, i, "さえ".len(), after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if !unit25_has_jp_host(before) {
+            continue;
+        }
+        // Reject reversed particles ×さえに already handled by looking at before.
+        // Reject bare particle hosts without a noun.
+        if before.ends_with('が') || before.ends_with('を') {
+            // ×Nがさえ / ×Nをさえ — still a さえ surface, but ungrammatical;
+            // do not tag as the grammar point for reading highlight.
+            continue;
+        }
+        return Some("〈sae〉".into());
+    }
+    None
+}
+
+/// Concrete place/furniture nouns whose Nの上に is spatial, not conjunctive うえに.
+const UNIT25_UE_NI_SPATIAL_NOUNS: &[&str] = &[
+    "机",
+    "つくえ",
+    "テーブル",
+    "棚",
+    "たな",
+    "ベッド",
+    "山",
+    "やま",
+    "頭",
+    "あたま",
+    "床",
+    "ゆか",
+    "椅子",
+    "いす",
+    "デスク",
+    "ソファ",
+    "ソファー",
+    "地面",
+    "屋根",
+    "やね",
+    "橋",
+    "はし",
+    "木",
+    "き",
+    "箱",
+    "はこ",
+    "台",
+    "だい",
+    "板",
+    "いた",
+    "階",
+    "かい",
+    "丘",
+    "おか",
+    "岩",
+    "いわ",
+    "石",
+    "いし",
+    "車",
+    "くるま",
+    "船",
+    "ふね",
+    "空",
+    "そら",
+    "海",
+    "うみ",
+    "川",
+    "かわ",
+    "道",
+    "みち",
+    "地図",
+    "ちず",
+    "紙",
+    "かみ",
+    "本",
+    "ほん",
+    "雑誌",
+    "ざっし",
+    "ノート",
+    "皿",
+    "さら",
+    "コップ",
+    "グラス",
+    "鍋",
+    "なべ",
+    "冷蔵庫",
+    "れいぞうこ",
+    "テレビ",
+    "パソコン",
+    "スマホ",
+    "携帯",
+    "けいたい",
+    "鞄",
+    "かばん",
+    "バッグ",
+    "ポケット",
+    "壁",
+    "かべ",
+    "天井",
+    "てんじょう",
+    "玄関",
+    "げんかん",
+    "庭",
+    "にわ",
+    "公園",
+    "こうえん",
+    "ビル",
+    "建物",
+    "たてもの",
+    "家",
+    "いえ",
+    "うち",
+    "部屋",
+    "へや",
+    "屋上",
+    "おくじょう",
+];
+
+fn unit25_ue_ni_spatial_no_ue(before: &str) -> bool {
+    let t = before.trim_end();
+    let Some(stem) = t.strip_suffix('の') else {
+        return false;
+    };
+    UNIT25_UE_NI_SPATIAL_NOUNS.iter().any(|n| stem.ends_with(n))
+}
+
+/// Host-anchored 〜うえに / 〜上に (on top of that; moreover).
+fn match_ue_ni(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    let _ = tokens;
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (marker, after) = if let Some(a) = rest.strip_prefix("うえに") {
+            ("うえに", a)
+        } else if let Some(a) = rest.strip_prefix("上に") {
+            ("上に", a)
+        } else {
+            continue;
+        };
+        if unit23_phrase_is_meta(plain_text, i, marker.len(), after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if !unit25_has_jp_host(before) {
+            continue;
+        }
+        // Spatial Nの上に / Nのうえに with furniture/place nouns → miss.
+        if unit25_ue_ni_spatial_no_ue(before) {
+            continue;
+        }
+        // Prefer clause / attributive hosts: …た/る/い/な/の + うえに.
+        // Reject ×Nだうえに (だ) and ×Vます/て hosts.
+        if before.ends_with('だ') || before.ends_with("ます") {
+            continue;
+        }
+        if before.ends_with('て') || before.ends_with('で') {
+            continue;
+        }
+        let ok_host = before.ends_with('の')
+            || before.ends_with('な')
+            || before.ends_with('い')
+            || before.ends_with('た')
+            || before.ends_with('る')
+            || before.ends_with('く')
+            || before.ends_with('す')
+            || before.ends_with('む')
+            || before.ends_with('う')
+            || before.ends_with('ぐ')
+            || before.ends_with('ぶ')
+            || before.ends_with('つ')
+            || before.ends_with('ぬ')
+            || before.ends_with("ない")
+            || before.ends_with("その");
+        if !ok_host {
+            continue;
+        }
+        return Some("〈ue-ni〉".into());
+    }
+    None
+}
+
+const UNIT25_PPANASHI_TAILS: &[&str] = &[
+    "だった",
+    "でした",
+    "です",
+    "だ",
+    "で",
+    "に",
+    "の",
+    "を",
+    "も",
+    "は",
+    "よ",
+    "ね",
+    "、",
+    "。",
+];
+
+fn unit25_ppanashi_after_ok(after: &str) -> bool {
+    if after.is_empty() || unit17_after_is_sentence_end(after) {
+        return true;
+    }
+    UNIT25_PPANASHI_TAILS.iter().any(|t| after.starts_with(t))
+}
+
+fn unit25_ppanashi_masu_stem_host(before: &str) -> bool {
+    let Some(last) = before.chars().next_back() else {
+        return false;
+    };
+    // ます-stem endings: godan い-row / ichidan え-row (開け/つけ/立ち/出し…).
+    matches!(
+        last,
+        'い' | 'き'
+            | 'ぎ'
+            | 'し'
+            | 'じ'
+            | 'ち'
+            | 'に'
+            | 'び'
+            | 'み'
+            | 'り'
+            | 'え'
+            | 'け'
+            | 'げ'
+            | 'せ'
+            | 'ぜ'
+            | 'て'
+            | 'で'
+            | 'ね'
+            | 'べ'
+            | 'め'
+            | 'れ'
+    )
+}
+
+/// Host-anchored 〜っぱなし (left as is).
+fn match_ppanashi(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    let _ = tokens;
+    for (i, _) in plain_text.char_indices() {
+        let Some(after) = plain_text[i..].strip_prefix("っぱなし") else {
+            continue;
+        };
+        if !unit25_ppanashi_after_ok(after) {
+            continue;
+        }
+        if unit23_phrase_is_meta(plain_text, i, "っぱなし".len(), after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if !unit25_has_jp_host(before) {
+            continue;
+        }
+        // Must be Vます-stem host — rejects bare nouns (電気っぱなし) and
+        // dictionary / た / ない hosts (開ける / 開けた / 開けない).
+        if !unit25_ppanashi_masu_stem_host(before) {
+            continue;
+        }
+        // て/で alone are て-form, not masu-stem (開けてっぱなし).
+        // Masu-stem can end in て/で for ichidan (捨て/出て) — allow those when
+        // the preceding char is kanji/kana stem material, but reject …てっぱなし
+        // when the stem looks like a て-form okurigana after another kana verb.
+        if (before.ends_with('て') || before.ends_with('で'))
+            && before
+                .chars()
+                .nth_back(1)
+                .is_some_and(|c| is_hiragana(c) && !matches!(c, 'っ' | 'ん'))
+        {
+            // 開けて / つけて — て after okurigana → て-form, not stem.
+            continue;
+        }
+        if before.ends_with("ない") {
+            continue;
+        }
+        if before.ends_with('の') {
+            continue;
+        }
+        return Some("〈ppanashi〉".into());
+    }
+    None
 }
 
 // ---------------------------------------------------------------------------
@@ -44844,7 +45164,15 @@ mod tests {
         }
     }
 
-    const UNIT25_GATES: &[&str] = &["〈bakari〉", "〈gachi〉", "〈ppoi〉", "〈dake-de-naku〉"];
+    const UNIT25_GATES: &[&str] = &[
+        "〈bakari〉",
+        "〈gachi〉",
+        "〈ppoi〉",
+        "〈dake-de-naku〉",
+        "〈sae〉",
+        "〈ue-ni〉",
+        "〈ppanashi〉",
+    ];
 
     fn unit25_gate(pat: &str, text: &str) -> Option<String> {
         unit24_gate(pat, text)
@@ -44883,6 +45211,9 @@ mod tests {
         assert_eq!(GACHI_PATTERNS, &["〈gachi〉"]);
         assert_eq!(PPOI_PATTERNS, &["〈ppoi〉"]);
         assert_eq!(DAKE_DE_NAKU_PATTERNS, &["〈dake-de-naku〉"]);
+        assert_eq!(SAE_PATTERNS, &["〈sae〉"]);
+        assert_eq!(UE_NI_PATTERNS, &["〈ue-ni〉"]);
+        assert_eq!(PPANASHI_PATTERNS, &["〈ppanashi〉"]);
     }
 
     #[test]
@@ -45099,5 +45430,130 @@ mod tests {
         for gate in UNIT25_GATES {
             let _ = gate;
         }
+    }
+
+    #[test]
+    fn unit25_sae_reader() {
+        unit25_all_hit(
+            "〈sae〉",
+            &[
+                "子供さえ知っている。",
+                "忙しくて水さえ飲めなかった。",
+                "友達にさえ言わなかった。",
+                "家でさえ休めない。",
+                "時間さえあれば手伝います。",
+                "漢字どころかひらがなさえ書けない。",
+                "ゴミさえ出さない。",
+            ],
+        );
+        unit25_all_miss(
+            "〈sae〉",
+            &[
+                "光をさえぎる。",
+                "頭がさえている。",
+                "鳥がさえずる。",
+                "今日はさえない天気だ。",
+                "さえこさんが来た。",
+                "子供がさえ知っている。",
+                "水をさえ飲めない。",
+                "「さえ」という助詞。",
+                "さえ vs も",
+            ],
+        );
+    }
+
+    #[test]
+    fn unit25_ue_ni_reader() {
+        unit25_all_hit(
+            "〈ue-ni〉",
+            &[
+                "安いうえに、おいしい。",
+                "雨が降ったうえに、風も強くなった。",
+                "病気のうえに、仕事も忙しい。",
+                "親切なうえに、面白い。",
+                "忙しいうえに、疲れている。",
+                "遅刻したうえに、宿題も忘れた。",
+                "そのうえに私のお菓子まで食べてしまう。",
+                "安い上に、おいしい。",
+                "病気の上に、仕事も忙しい。",
+            ],
+        );
+        unit25_all_miss(
+            "〈ue-ni〉",
+            &[
+                "机の上に本がある。",
+                "テーブルの上に置いた。",
+                "棚の上に猫がいる。",
+                "ベッドの上に寝た。",
+                "山の上に着いた。",
+                "頭の上に鳥が飛んでいる。",
+                "机のうえに本がある。",
+                "テーブルのうえに置いた。",
+                "病気だうえに、仕事も忙しい。",
+                "病気うえに、仕事も忙しい。",
+                "親切うえに、面白い。",
+                "親切だうえに、面白い。",
+                "降りますうえに、風も強い。",
+                "降ってうえに、風も強い。",
+                "「うえに」という接続。",
+                "うえに vs だけでなく",
+            ],
+        );
+    }
+
+    #[test]
+    fn unit25_ppanashi_reader() {
+        unit25_all_hit(
+            "〈ppanashi〉",
+            &[
+                "窓を開けっぱなしにする。",
+                "電気をつけっぱなしにして寝た。",
+                "水を出しっぱなしだ。",
+                "立ちっぱなしで足が痛い。",
+                "エアコンをつけっぱなしです。",
+                "開けっぱなしの窓から風が入る。",
+            ],
+        );
+        unit25_all_miss(
+            "〈ppanashi〉",
+            &[
+                "面白い話を聞いた。",
+                "彼の話によると、",
+                "開けるっぱなしにする。",
+                "開けてっぱなしにする。",
+                "開けたっぱなしにする。",
+                "開けないっぱなしだ。",
+                "電気っぱなしだ。",
+                "窓のっぱなしだ。",
+                "「っぱなし」という形。",
+                "っぱなし vs まま",
+            ],
+        );
+    }
+
+    #[test]
+    fn unit25_roommate_passage_tags() {
+        let passage = crate::seed_data::SEED_PASSAGES
+            .iter()
+            .find(|p| p.title.contains("ルームメイト") || p.title.contains("Complaints"))
+            .expect("Unit 25 roommate passage");
+        let plain = strip_ruby_text(passage.content_ruby);
+        for gate in [
+            "〈bakari〉",
+            "〈gachi〉",
+            "〈ppoi〉",
+            "〈dake-de-naku〉",
+            "〈sae〉",
+            "〈ue-ni〉",
+            "〈ppanashi〉",
+        ] {
+            assert_eq!(
+                unit25_gate(gate, &plain).as_deref(),
+                Some(gate),
+                "roommate passage should tag {gate} in: {plain}"
+            );
+        }
+        // Spatial の上に must not appear / must not steal ue-ni (already covered above).
+        unit25_all_miss("〈ue-ni〉", &["机の上に本がある。"]);
     }
 }
