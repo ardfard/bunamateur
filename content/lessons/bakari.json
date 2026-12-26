@@ -1,0 +1,257 @@
+{
+  "meaning": "〜ばかり · nothing but / always doing (not \"just did\")",
+  "gist": "Noun + ばかり means \"nothing but X\" (often a mild complaint): [甘|あま]いものばかり[食|た]べる. Verb て-form + ばかりいる means \"does nothing but V / is always V-ing\": [漫画|まんが]を[読|よ]んでばかりいる. This is different from [来|き]たばかり (\"just came\"), which is the separate point 〜たばかり.",
+  "formation": {
+    "columns": [
+      "Slot",
+      "Pattern",
+      "Example",
+      "Note"
+    ],
+    "rows": [
+      [
+        "Noun + ばかり",
+        "N + ばかり (+ V)",
+        "ゲームばかりしている / [甘|あま]いものばかり[食|た]べる",
+        "を / が usually drop before ばかり"
+      ],
+      [
+        "Vて + ばかりいる",
+        "Vて + ばかりいる / ばかりいます",
+        "[文句|もんく]を[言|い]ってばかりいる",
+        "Always て-form, never dictionary or ます"
+      ],
+      [
+        "Casual spoken",
+        "ばっかり (same attachment)",
+        "[遊|あそ]んでばっかりいる",
+        "Same meaning; more casual than ばかり"
+      ],
+      [
+        "Particles",
+        "に / と / で keep particle",
+        "[友達|ともだち]とばかり[話|はな]す / [家|いえ]にばかりいる",
+        "を / が usually omit; ばかりを is also heard"
+      ]
+    ],
+    "note": "Use Noun + ばかり or Vて + ばかりいる for \"nothing but / always.\" Never ×Nのばかり, ×V[辞書形|じしょけい]ばかりいる ([遊|あそ]ぶばかりいる), ×Vますばかりいる, or ×Vないばかりいる. Do not confuse with Vた + ばかり (\"just did\")."
+  },
+  "explanation": "**〜ばかり** at N3 mainly teaches two \"nothing but\" patterns (DBJG; [日本語文型辞典|にほんごぶんけいじてん]). **Noun + ばかり** says the situation is limited to one kind of thing, often with mild criticism: [弟|おとうと]はゲームばかりしている (\"My little brother does nothing but play games\"), [甘|あま]いものばかり[食|た]べる. Before ばかり, **を** and **が** are usually dropped (ゲームばかりする), while **に / と / で** stay with the noun ([家|いえ]にばかりいる, [友達|ともだち]とばかり[話|はな]す).\n\n**Verb て-form + ばかりいる** focuses on repeated or exclusive activity: [漫画|まんが]を[読|よ]んでばかりいる, [文句|もんく]を[言|い]ってばかりいます. Always attach to the **て-form**, never the dictionary form (×[遊|あそ]ぶばかりいる), the ます-form (×[遊|あそ]びますばかりいる), or the ない-form.\n\nIn casual speech you will also hear **ばっかり** with the same attachments ([遊|あそ]んでばっかりいる). Keep **だけ** distinct: だけ is a neutral \"only,\" while ばかり often sounds more exclusive or complaining. Keep **〜たばかり** distinct too: Vた + ばかり means \"just did\" ([来|き]たばかりです), not \"nothing but.\"",
+  "senses": [
+    {
+      "label": "Noun + ばかり — nothing but X",
+      "body": "Limits the situation to one kind of thing, often with mild complaint.",
+      "example_ruby": "[弟|おとうと]はゲームばかりしています。",
+      "example_en": "My little brother does nothing but play games."
+    },
+    {
+      "label": "Vて + ばかりいる — always doing V",
+      "body": "Says someone keeps doing the same action and little else.",
+      "example_ruby": "[彼|かれ]は[文句|もんく]を[言|い]ってばかりいる。",
+      "example_en": "He does nothing but complain."
+    },
+    {
+      "label": "Particle habits before ばかり",
+      "body": "を / が usually drop; に / と / で usually stay.",
+      "example_ruby": "[家|いえ]でばかり[遊|あそ]んでいる。",
+      "example_en": "They do nothing but play at home."
+    },
+    {
+      "label": "ばっかり — casual spoken variant",
+      "body": "Same attachments and meaning as ばかり, but more casual.",
+      "example_ruby": "[毎日|まいにち]ゲームしてばっかりだよ。",
+      "example_en": "You're always playing games every day."
+    }
+  ],
+  "register_context": "ばかりいる / ばかりいます are the neutral/polite pair — match the form the sentence needs. ばっかり is common in casual talk and messages. In careful writing, prefer ばかり. Do not use たばかり here when you mean \"nothing but\" — that pattern belongs to 〜たばかり.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[甘|あま]いもののばかり[食|た]べる。",
+      "right_ruby": "[甘|あま]いものばかり[食|た]べる。",
+      "why": "Do not put の between the noun and ばかり. Say 甘いものばかり."
+    },
+    {
+      "wrong_ruby": "[弟|おとうと]は[遊|あそ]ぶばかりいる。",
+      "right_ruby": "[弟|おとうと]は[遊|あそ]んでばかりいる。",
+      "why": "ばかりいる attaches to the て-form (遊んで), never the dictionary form."
+    },
+    {
+      "wrong_ruby": "[弟|おとうと]は[遊|あそ]びますばかりいる。",
+      "right_ruby": "[弟|おとうと]は[遊|あそ]んでばかりいる。",
+      "why": "Never put the ます-form before ばかりいる."
+    },
+    {
+      "wrong_ruby": "[弟|おとうと]は[遊|あそ]ばないばかりいる。",
+      "right_ruby": "[弟|おとうと]は[遊|あそ]んでばかりいる。",
+      "why": "ばかりいる does not attach to the ない-form."
+    },
+    {
+      "wrong_ruby": "この[店|みせ]は[高|たか]いばかりいる。",
+      "right_ruby": "この[店|みせ]は[高|たか]いものばかり[売|う]っている。",
+      "why": "い-adjectives do not take ばかりいる. Use a noun host (高いものばかり) or another pattern."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "dake",
+      "label": "ばかり vs だけ",
+      "summary": "だけ is a neutral \"only.\" ばかり often sounds more exclusive or complaining (\"nothing but\").",
+      "ex_a_ruby": "[水|みず]だけ[飲|の]みます。",
+      "ex_a_en": "I drink only water (neutral limit).",
+      "ex_b_ruby": "[甘|あま]いものばかり[食|た]べる。",
+      "ex_b_en": "I eat nothing but sweets (exclusive / critical)."
+    },
+    {
+      "other_slug": "ta-bakari",
+      "label": "N/Vて + ばかり vs Vた + ばかり",
+      "summary": "Noun/て + ばかり means \"nothing but / always.\" Vた + ばかり means \"just did.\"",
+      "ex_a_ruby": "[漫画|まんが]を[読|よ]んでばかりいる。",
+      "ex_a_en": "He does nothing but read manga.",
+      "ex_b_ruby": "[日本|にほん]に[来|き]たばかりです。",
+      "ex_b_en": "I just came to Japan."
+    },
+    {
+      "other_slug": "shika-negative",
+      "label": "ばかり vs しか〜ない",
+      "summary": "しか always pairs with a negative predicate. ばかり does not need ない and often sounds complaining.",
+      "ex_a_ruby": "ゲームばかりしている。",
+      "ex_a_en": "He does nothing but play games.",
+      "ex_b_ruby": "ゲームしかしていない。",
+      "ex_b_en": "He does nothing but play games (しか + negative)."
+    },
+    {
+      "other_slug": null,
+      "label": "ばっかり vs ばかり",
+      "summary": "Same meaning and attachments; ばっかり is the casual spoken form.",
+      "ex_a_ruby": "[遊|あそ]んでばかりいる。",
+      "ex_a_en": "They do nothing but play (neutral).",
+      "ex_b_ruby": "[遊|あそ]んでばっかりいる。",
+      "ex_b_en": "They do nothing but play (casual)."
+    },
+    {
+      "other_slug": "dake-de-naku",
+      "label": "ばかり vs だけでなく / ばかりでなく",
+      "summary": "ばかり alone is \"nothing but.\" だけでなく / ばかりでなく means \"not only … but also.\"",
+      "ex_a_ruby": "[英語|えいご]ばかり[勉強|べんきょう]している。",
+      "ex_a_en": "I'm studying nothing but English.",
+      "ex_b_ruby": "[英語|えいご]だけでなく、[中国語|ちゅうごくご]も[勉強|べんきょう]している。",
+      "ex_b_en": "I'm studying not only English but also Chinese."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "[甘|あま]いものばかり[食|た]べてはいけません。",
+      "english": "You must not eat nothing but sweet things.",
+      "note": "N + ばかり"
+    },
+    {
+      "ruby": "[弟|おとうと]は[毎日|まいにち][漫画|まんが]を[読|よ]んでばかりいる。",
+      "english": "My younger brother does nothing but read manga every day.",
+      "note": "Vて + ばかりいる"
+    },
+    {
+      "ruby": "[彼|かれ]は[文句|もんく]を[言|い]ってばかりいます。",
+      "english": "He does nothing but complain.",
+      "note": "polite ばかりいます"
+    },
+    {
+      "ruby": "[子供|こども]たちはゲームばかりしている。",
+      "english": "The children do nothing but play games.",
+      "note": "N + ばかり + している"
+    },
+    {
+      "ruby": "[最近|さいきん][家|いえ]でばかり[過|す]ごしています。",
+      "english": "Lately I've been spending time nowhere but at home.",
+      "note": "で stays before ばかり"
+    },
+    {
+      "ruby": "[週末|しゅうまつ]は[寝|ね]てばっかりだよ。",
+      "english": "On weekends I do nothing but sleep.",
+      "note": "casual ばっかり"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[弟|おとうと]がまたゲームばかりしているよ。",
+      "english": "My little brother is doing nothing but play games again."
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。[勉強|べんきょう]しないで、[遊|あそ]んでばかりいるね。",
+      "english": "Yeah. Instead of studying, he does nothing but play."
+    },
+    {
+      "speaker": "A",
+      "ruby": "[甘|あま]いものばかり[食|た]べるのもやめてほしい。",
+      "english": "I also want him to stop eating nothing but sweets."
+    },
+    {
+      "speaker": "B",
+      "ruby": "[文句|もんく]を[言|い]ってばかりいないで、[一緒|いっしょ]に[運動|うんどう]しようよ。",
+      "english": "Don't just keep complaining — let's exercise together."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "[弟|おとうと]は[漫画|まんが]を（　）。 (does nothing but read · Vて + ばかりいる)",
+      "options": [
+        "読むばかりいる",
+        "読んでばかりいる",
+        "読みますばかりいる"
+      ],
+      "answer_idx": 1,
+      "why": "ばかりいる attaches to the て-form: 読んでばかりいる. ×読むばかりいる and ×読みますばかりいる are ungrammatical."
+    },
+    {
+      "prompt": "[甘|あま]いもの（　）[食|た]べる。 (nothing but sweets · Noun + ばかり)",
+      "options": [
+        "のばかり",
+        "だばかり",
+        "ばかり"
+      ],
+      "answer_idx": 2,
+      "why": "Noun + ばかり is 甘いものばかり. ×のばかり and ×だばかり are ungrammatical."
+    },
+    {
+      "prompt": "[彼|かれ]は[文句|もんく]を（　）。 (does nothing but complain · polite)",
+      "options": [
+        "言ってばかりいます",
+        "言うばかりいます",
+        "言わないばかりいます"
+      ],
+      "answer_idx": 0,
+      "why": "Polite \"always complaining\" is 言ってばかりいます. Dictionary and ない forms before ばかりいる are wrong."
+    },
+    {
+      "prompt": "[子供|こども]たちはゲーム（　）している。 (nothing but games)",
+      "options": [
+        "のばかり",
+        "ばかり",
+        "だばかり"
+      ],
+      "answer_idx": 1,
+      "why": "ゲームばかりしている. Do not insert の or だ before ばかり."
+    },
+    {
+      "prompt": "[来|き]たばかりです means \"I just came.\" Which sentence uses ばかり for \"nothing but\"?",
+      "options": [
+        "日本に来たばかりです。",
+        "買ったばかりの傘です。",
+        "弟は遊んでばかりいる。"
+      ],
+      "answer_idx": 2,
+      "why": "遊んでばかりいる is Vて + ばかりいる (\"nothing but\"). The other two are Vた + ばかり (\"just did\")."
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "dake"
+    ],
+    "next": [
+      "gachi",
+      "dake-de-naku"
+    ]
+  },
+  "lesson_version": 1
+}

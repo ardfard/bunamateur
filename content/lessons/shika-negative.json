@@ -122,6 +122,15 @@
       "ex_a_en": "I have nothing but 1,000 yen in my wallet. (only)",
       "ex_b_ruby": "お[金|かね]がないから、[歩|ある]いて[帰|かえ]るしかない。",
       "ex_b_en": "I have no money, so I have no choice but to walk home. (no choice)"
+    },
+    {
+      "other_slug": "bakari",
+      "label": "しか〜ない vs ばかり",
+      "summary": "しか always pairs with a negative. ばかり does not need ない and often sounds complaining.",
+      "ex_a_ruby": "ゲームしかしていない。",
+      "ex_a_en": "He does nothing but play games (しか + negative).",
+      "ex_b_ruby": "ゲームばかりしている。",
+      "ex_b_en": "He does nothing but play games (ばかり)."
     }
   ],
   "examples": [
@@ -266,7 +275,8 @@
     ],
     "next": [
       "contrast-shika-dake",
-      "shika-nai"
+      "shika-nai",
+      "bakari"
     ]
   },
   "lesson_version": 2

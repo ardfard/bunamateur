@@ -133,6 +133,15 @@
       "ex_a_en": "This app is easy to use (ease of action).",
       "ex_b_ruby": "[冬|ふゆ]は[風邪|かぜ]をひきやすいです。",
       "ex_b_en": "In winter it's easy to catch a cold / people tend to catch colds (tendency)."
+    },
+    {
+      "other_slug": "gachi",
+      "label": "やすい vs がち",
+      "summary": "やすい can mean \"easy to\" or a natural tendency. がち more clearly marks an undesirable or habitual weakness.",
+      "ex_a_ruby": "[名前|なまえ]を[忘|わす]れやすいです。",
+      "ex_a_en": "Names are easy / prone to forget.",
+      "ex_b_ruby": "[名前|なまえ]を[忘|わす]れがちです。",
+      "ex_b_en": "I tend to forget names (undesirable habit)."
     }
   ],
   "examples": [
@@ -257,7 +266,8 @@
       "i-adjective"
     ],
     "next": [
-      "kata"
+      "kata",
+      "gachi"
     ]
   },
   "lesson_version": 1

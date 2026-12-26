@@ -3121,10 +3121,10 @@
           "prerequisites": [
             "masu-form"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 210
         },
         {
@@ -3134,10 +3134,10 @@
           "prerequisites": [
             "casual-speech"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 211
         },
         {
@@ -3147,10 +3147,10 @@
           "prerequisites": [
             "dake"
           ],
-          "status": "planned",
+          "status": "existing",
           "level": "N3",
           "kind": "point",
-          "source": "new",
+          "source": "keep",
           "sort_order": 212
         },
         {
@@ -3263,7 +3263,7 @@
     }
   ],
   "meta": {
-    "seed_slug_count": 214,
+    "seed_slug_count": 217,
     "curriculum_point_count": 216,
     "missing_keep_slugs": [],
     "seeded_in_units": [
@@ -3310,6 +3310,7 @@
       "contrast-wa-ga-2",
       "contrast-wake",
       "dake",
+      "dake-de-naku",
       "de-means",
       "de-place",
       "demo-suggestion",
@@ -3317,6 +3318,7 @@
       "desu-da",
       "fukugou-doushi",
       "ga-subject",
+      "gachi",
       "garu",
       "hazu-da",
       "hazu-ga-nai",
@@ -3399,6 +3401,7 @@
       "plain-past",
       "position-nouns",
       "potential",
+      "ppoi",
       "rashii",
       "sasete-kudasai",
       "sei-de",

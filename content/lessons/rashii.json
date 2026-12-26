@@ -117,6 +117,15 @@
       "ex_a_en": "Apparently it will rain.",
       "ex_b_ruby": "[雨|あめ]が[降|ふ]るそうだ。",
       "ex_b_en": "I heard it will rain."
+    },
+    {
+      "other_slug": "ppoi",
+      "label": "らしい vs っぽい",
+      "summary": "らしい can mean \"typical of\" or evidential \"apparently.\" っぽい is a casual -ish quality, often mildly critical.",
+      "ex_a_ruby": "[子供|こども]らしい[笑顔|えがお]",
+      "ex_a_en": "a childlike smile (typical of a child)",
+      "ex_b_ruby": "[子供|こども]っぽい[態度|たいど]",
+      "ex_b_en": "a childish attitude (critical / -ish)"
     }
   ],
   "examples": [
@@ -251,6 +260,7 @@
       "you-da"
     ],
     "next": [
+      "ppoi",
       "contrast-evidential",
       "ni-yoru-to"
     ]

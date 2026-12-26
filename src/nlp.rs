@@ -993,6 +993,20 @@ pub fn match_pattern_against_analysis(
         return match_you_ni_iu(tokens, plain_text);
     }
 
+    // Unit 25 part 1: degree / extent (after Unit 24; 〈dake-de-naku〉 before bare だけ).
+    if BAKARI_PATTERNS.contains(&cleaned) {
+        return match_bakari(tokens, plain_text);
+    }
+    if GACHI_PATTERNS.contains(&cleaned) {
+        return match_gachi(tokens, plain_text);
+    }
+    if PPOI_PATTERNS.contains(&cleaned) {
+        return match_ppoi(tokens, plain_text);
+    }
+    if DAKE_DE_NAKU_PATTERNS.contains(&cleaned) {
+        return match_dake_de_naku(tokens, plain_text);
+    }
+
     // Unit 17 part 2: host-anchored readers.
     if MADE_NI_PATTERNS.contains(&cleaned) {
         return match_made_ni(tokens, plain_text);
@@ -2984,6 +2998,18 @@ const TO_IU_NO_WA_PATTERNS: &[&str] = &["〈to-iu-no-wa〉"];
 
 /// Seed `match_patterns` for Unit 24 〜ように言う / 頼む (reported requests and orders).
 const YOU_NI_IU_PATTERNS: &[&str] = &["〈you-ni-iu〉"];
+
+/// Seed `match_patterns` for Unit 25 part 1 〜ばかり (nothing but / always).
+const BAKARI_PATTERNS: &[&str] = &["〈bakari〉"];
+
+/// Seed `match_patterns` for Unit 25 part 1 〜がち (tend to).
+const GACHI_PATTERNS: &[&str] = &["〈gachi〉"];
+
+/// Seed `match_patterns` for Unit 25 part 1 〜っぽい (-ish).
+const PPOI_PATTERNS: &[&str] = &["〈ppoi〉"];
+
+/// Seed `match_patterns` for Unit 25 part 1 〜だけでなく (not only … but also).
+const DAKE_DE_NAKU_PATTERNS: &[&str] = &["〈dake-de-naku〉"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SouClass {
@@ -17279,6 +17305,613 @@ fn match_you_ni_iu(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String>
         }
     }
     None
+}
+
+// =============================================================================
+// Unit 25 part 1: 〈bakari〉, 〈gachi〉, 〈ppoi〉, 〈dake-de-naku〉
+//
+// - 〈bakari〉: N + ばかり / Vて + ばかりいる. Never steals 〈ta-bakari〉 (Vた+ばかり),
+//   ばかりか / ばかりでなく, approximate number+ばかり, or quoted/meta mentions.
+// - 〈gachi〉: Vます-stem / N + がち…. Avoids 勝ち, がっちり, ガチ slang, meta.
+// - 〈ppoi〉: N / Vます-stem / い-adj stem + っぽい…. Avoids 空っぽ and meta.
+// - 〈dake-de-naku〉: …だけでなく / じゃなく…. Never steals bare だけ.
+// =============================================================================
+
+fn unit25_bakari_after_blocked(after: &str) -> bool {
+    let t = after.trim_start_matches(char::is_whitespace);
+    t.starts_with('か')
+        || t.starts_with("でなく")
+        || t.starts_with("ではなく")
+        || t.starts_with("じゃなく")
+}
+
+fn unit25_is_kanji_numeral(c: char) -> bool {
+    matches!(
+        c,
+        '一' | '二'
+            | '三'
+            | '四'
+            | '五'
+            | '六'
+            | '七'
+            | '八'
+            | '九'
+            | '十'
+            | '百'
+            | '千'
+            | '万'
+            | '半'
+            | '数'
+            | '何'
+    ) || ('０'..='９').contains(&c)
+}
+
+fn unit25_bakari_number_approx(before: &str) -> bool {
+    let t = before.trim_end();
+    if t.is_empty() {
+        return false;
+    }
+    // 10分ばかり / 三円ばかり / 少しばかり — approx quantity, not "nothing but"
+    if t.chars().next_back().is_some_and(|c| c.is_ascii_digit()) {
+        return true;
+    }
+    if t.ends_with("少し")
+        || t.ends_with("すこし")
+        || t.ends_with("ちょっと")
+        || t.ends_with("少々")
+    {
+        return true;
+    }
+    for unit in [
+        "分",
+        "円",
+        "人",
+        "回",
+        "歳",
+        "才",
+        "kg",
+        "キロ",
+        "メートル",
+        "時間",
+        "日",
+        "年",
+        "週間",
+        "ヶ月",
+        "か月",
+        "個",
+        "枚",
+        "本",
+        "冊",
+        "台",
+        "匹",
+        "頭",
+        "羽",
+        "杯",
+        "着",
+        "足",
+        "つ",
+        "グラム",
+        "センチ",
+    ] {
+        if let Some(pre) = t.strip_suffix(unit)
+            && pre
+                .chars()
+                .next_back()
+                .is_some_and(|c| c.is_ascii_digit() || unit25_is_kanji_numeral(c))
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn unit25_bakari_te_iru_after(after: &str) -> bool {
+    let t = after.trim_start_matches(char::is_whitespace);
+    ["います", "いました", "いる", "いた", "いて", "いまして"]
+        .iter()
+        .any(|p| t.starts_with(p))
+}
+
+fn unit25_is_u_row_okuri(c: char) -> bool {
+    matches!(
+        c,
+        'る' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'う'
+    )
+}
+
+/// Kana dictionary verbs the tokenizer often shatters into 1-mora `other` /
+/// `particle` pieces (し|ぬ, よ|ぶ). Keep this list verb-only — never add
+/// ambiguous noun/verb kana like ふく / いぬ / さる / かえる.
+const UNIT25_BAKARI_SPLIT_KANA_VERBS: &[&str] =
+    &["しぬ", "よぶ", "かむ", "たのむ", "さけぶ", "ころぶ"];
+
+/// True when the host immediately before `ばかり` is a dictionary-form verb
+/// (増えるばかりだ / 死ぬばかりだ / 遊ぶばかりいる), not a noun that ends in
+/// う-row kana (いぬばかり / ふくばかり).
+fn unit25_bakari_dict_verb_host(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    bakari_byte: usize,
+) -> bool {
+    if bakari_byte == 0 {
+        return false;
+    }
+    let before = &plain_text[..bakari_byte];
+    let Some(last) = before.chars().next_back() else {
+        return false;
+    };
+    if matches!(last, 'て' | 'で') {
+        return false;
+    }
+    if !unit25_is_u_row_okuri(last) {
+        return false;
+    }
+    let last_start = bakari_byte - last.len_utf8();
+    if let Some((idx, _)) = token_index_at_byte(tokens, last_start) {
+        let tok = &tokens[idx];
+        if tok.pos == "verb" {
+            return true;
+        }
+        // Split dict form: kanji stem + 1-kana う-row okurigana (死|ぬ, 呼|ぶ,
+        // 噛|む). The stem is often tagged noun and the okurigana `other`, so
+        // neither piece looks like a verb on its own.
+        if tok.pos == "other"
+            && tok.surface.chars().count() == 1
+            && unit25_is_u_row_okuri(last)
+            && idx > 0
+            && tokens[idx - 1].surface.chars().any(is_kanji)
+        {
+            return true;
+        }
+        if matches!(
+            tok.pos.as_str(),
+            "noun" | "pronoun" | "number" | "na-adj" | "adverb" | "particle"
+        ) {
+            return false;
+        }
+    }
+    // Shattered kana verbs (し|ぬ, よ|ぶ, …) — surface lexicon often lacks these.
+    if UNIT25_BAKARI_SPLIT_KANA_VERBS
+        .iter()
+        .any(|v| before.ends_with(v))
+    {
+        return true;
+    }
+    // Lexicon fallback: known dictionary verb that is not also a known noun/adverb.
+    let chars: Vec<char> = before.chars().collect();
+    for n in (1..=chars.len().min(6)).rev() {
+        let candidate: String = chars[chars.len() - n..].iter().collect();
+        if !(is_godan_verb_dict(&candidate) || is_ichidan_verb_dict(&candidate)) {
+            continue;
+        }
+        if is_non_i_adj_word(&candidate) {
+            continue;
+        }
+        return true;
+    }
+    false
+}
+
+fn unit25_has_jp_host(before: &str) -> bool {
+    let core = unit23_host_core(before);
+    !core.is_empty()
+        && core
+            .chars()
+            .any(|c| is_kanji(c) || is_hiragana(c) || is_katakana(c))
+}
+
+/// Host-anchored 〜ばかり (nothing but) / 〜ばっかり. See the Unit 25 banner.
+fn match_bakari(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let (marker_len, after) = if let Some(a) = rest.strip_prefix("ばっかり") {
+            ("ばっかり".len(), a)
+        } else if let Some(a) = rest.strip_prefix("ばかり") {
+            ("ばかり".len(), a)
+        } else {
+            continue;
+        };
+        if unit25_bakari_after_blocked(after) {
+            continue;
+        }
+        if unit23_phrase_is_meta(plain_text, i, marker_len, after) {
+            continue;
+        }
+        if unit24_quoted_grammar_host(plain_text, i) {
+            continue;
+        }
+        // Never steal 〈ta-bakari〉.
+        if is_unit16_verb_past_before(tokens, plain_text, i, true) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if unit25_bakari_number_approx(before) {
+            continue;
+        }
+        if !unit25_has_jp_host(before) {
+            continue;
+        }
+        // Reject ungrammatical before endings (の/だ/ます/ない).
+        // Particle の — but not lexical …もの (甘いものばかり).
+        if (before.ends_with('の') && !before.ends_with("もの"))
+            || before.ends_with('だ')
+            || before.ends_with("ます")
+            || before.ends_with("ない")
+        {
+            continue;
+        }
+        // Dict-form verb hosts (遊ぶばかりいる / 増えるばかりだ) — not this "nothing but"
+        // pattern. Do NOT reject hiragana nouns that happen to end in う-row kana
+        // (いぬばかり / ふくばかり / くつばかり).
+        if unit25_bakari_dict_verb_host(tokens, plain_text, i) {
+            continue;
+        }
+        // Vて + ばかりいる: require a real て-form host (読んで/遊んで), not noun+で.
+        let te_form_host = before.ends_with("して")
+            || before.ends_with("いて")
+            || before.ends_with("って")
+            || before.ends_with("んで")
+            || before.ends_with("いで")
+            || (before.ends_with("て")
+                && before.chars().nth_back(1).is_some_and(|c| {
+                    matches!(
+                        c,
+                        'い' | 'き'
+                            | 'ぎ'
+                            | 'し'
+                            | 'ち'
+                            | 'に'
+                            | 'び'
+                            | 'み'
+                            | 'り'
+                            | 'え'
+                            | 'け'
+                            | 'げ'
+                            | 'せ'
+                            | 'ぜ'
+                            | 'て'
+                            | 'で'
+                            | 'ね'
+                            | 'べ'
+                            | 'め'
+                            | 'れ'
+                            | 'っ'
+                    )
+                }))
+            || (before.ends_with("で")
+                && before
+                    .chars()
+                    .nth_back(1)
+                    .is_some_and(|c| matches!(c, 'ん' | 'い')));
+        if te_form_host {
+            if unit25_bakari_te_iru_after(after)
+                || after.is_empty()
+                || unit17_after_is_sentence_end(after)
+                || after.starts_with('だ')
+                || after.starts_with("です")
+            {
+                return Some("〈bakari〉".into());
+            }
+            if after.chars().next().is_some_and(|c| {
+                is_kanji(c) || is_hiragana(c) || matches!(c, '。' | '、' | 'よ' | 'ね' | 'な')
+            }) {
+                return Some("〈bakari〉".into());
+            }
+            continue;
+        }
+        // Noun + ばかり — broaden after so hiragana predicates still hit
+        // (たべて / やってる / で嫌 / つく / らしい).
+        if after.starts_with("している")
+            || after.starts_with("しています")
+            || after.starts_with("していた")
+            || after.starts_with('し')
+            || after.starts_with('食')
+            || after.starts_with('飲')
+            || after.starts_with('読')
+            || after.starts_with('見')
+            || after.starts_with('遊')
+            || after.starts_with('過')
+            || after.starts_with('す')
+            || after.starts_with('い')
+            || after.starts_with('た')
+            || after.starts_with('や')
+            || after.starts_with('つ')
+            || after.starts_with('ら')
+            || after.starts_with('で')
+            || after.is_empty()
+            || unit17_after_is_sentence_end(after)
+            || after.starts_with('だ')
+            || after.starts_with("です")
+            || after.starts_with('よ')
+            || after.starts_with('ね')
+            || after.starts_with('な')
+            || after.starts_with('を')
+            || after.starts_with('が')
+            || after.starts_with('は')
+            || after.starts_with('も')
+            || after
+                .chars()
+                .next()
+                .is_some_and(|c| is_kanji(c) || is_hiragana(c))
+        {
+            return Some("〈bakari〉".into());
+        }
+    }
+    None
+}
+
+/// Valid continuations after がち (no empty string — that made starts_with("") always true).
+const UNIT25_GACHI_TAILS: &[&str] = &[
+    // Note: bare 「が」 is NOT a がち continuation (would false-hit 意味がちがう = が+ちがう).
+    "でした",
+    "だった",
+    "です",
+    "だ",
+    "な",
+    "の",
+    "に",
+    "で",
+    "じゃ",
+    "では",
+    "と",
+    "も",
+    "は",
+    "よ",
+    "ね",
+    "みたい",
+    "らしい",
+    "よう",
+    "そう",
+    "かも",
+    "かな",
+    "から",
+    "、",
+    "。",
+];
+
+fn unit25_gachi_after_ok(after: &str) -> bool {
+    if after.is_empty() || unit17_after_is_sentence_end(after) {
+        return true;
+    }
+    // Reject がちい… (がちいさい / がちいです) — but allow evidential よう / そう.
+    if after.starts_with('い') {
+        return false;
+    }
+    UNIT25_GACHI_TAILS.iter().any(|t| after.starts_with(t))
+}
+
+/// Host-anchored 〜がち. See the Unit 25 banner.
+fn match_gachi(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    let _ = tokens;
+    for (i, _) in plain_text.char_indices() {
+        let Some(after) = plain_text[i..].strip_prefix("がち") else {
+            continue;
+        };
+        if !unit25_gachi_after_ok(after) {
+            continue;
+        }
+        if unit23_phrase_is_meta(plain_text, i, "がち".len(), after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if before.trim_end().is_empty() {
+            continue;
+        }
+        if !unit25_has_jp_host(before) {
+            continue;
+        }
+        // Slang がちで / reduplicated がちがち — not the suffix.
+        if before.ends_with("がち") {
+            continue;
+        }
+        // Particle が + ち… must never hit (絵がちいさい / 駅がちかい / 意味がちがう).
+        // Also reject bare particle hosts such as は/も (今日はがちで疲れた).
+        if before.ends_with('が')
+            || before.ends_with('は')
+            || before.ends_with('も')
+            || before.ends_with('を')
+            || before.ends_with('へ')
+        {
+            continue;
+        }
+        if before.ends_with('る')
+            || before.ends_with('く')
+            || before.ends_with('す')
+            || before.ends_with('む')
+            || before.ends_with('う')
+            || before.ends_with('ぐ')
+            || before.ends_with('ぶ')
+            || before.ends_with('つ')
+            || before.ends_with('ぬ')
+        {
+            continue;
+        }
+        if before.ends_with('て') || before.ends_with('で') {
+            continue;
+        }
+        if before.ends_with('た') || before.ends_with('だ') {
+            continue;
+        }
+        if before.ends_with("の") {
+            continue;
+        }
+        return Some("〈gachi〉".into());
+    }
+    None
+}
+
+const UNIT25_PPOI_TAILS: &[&str] = &[
+    "かったです",
+    "くないです",
+    "かった",
+    "くない",
+    "くて",
+    "いです",
+    "い",
+    "く",
+    "さ",
+];
+
+/// Host-anchored 〜っぽい. See the Unit 25 banner.
+fn match_ppoi(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    let _ = tokens;
+    for (i, _) in plain_text.char_indices() {
+        let Some(after_po) = plain_text[i..].strip_prefix("っぽ") else {
+            continue;
+        };
+        let Some(tail) = UNIT25_PPOI_TAILS.iter().find(|t| after_po.starts_with(*t)) else {
+            continue;
+        };
+        let marker_len = "っぽ".len() + tail.len();
+        let after = &plain_text[i + marker_len..];
+        // Reject っぽいだ always. Reject っぽいな + noun (attributive), but allow
+        // sentence-final exclamatory っぽいな。 / っぽいなあ。 (P1-R2 / P3-R4).
+        // Do not apply the な check after tail く (っぽくなった).
+        if *tail == "い" {
+            if after.starts_with('だ') {
+                continue;
+            }
+            if after.starts_with("なあ") || after.starts_with("なー") {
+                // Exclamatory — keep
+            } else if after.starts_with('な') {
+                let rest = after.strip_prefix('な').unwrap_or(after);
+                let rest = rest.trim_start_matches(['ー', '〜', '～']);
+                // Sentence-final / particle: な。 / なよ / なあ already handled
+                if !(rest.is_empty()
+                    || unit17_after_is_sentence_end(rest)
+                    || rest.starts_with('。')
+                    || rest.starts_with('！')
+                    || rest.starts_with('？')
+                    || rest.starts_with('よ')
+                    || rest.starts_with('ね')
+                    || rest.starts_with('わ'))
+                {
+                    // っぽいな + noun / attributive material → reject
+                    continue;
+                }
+            }
+        }
+        if unit23_phrase_is_meta(plain_text, i, marker_len, after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        // 空っぽ — lexical "empty", not productive 〜っぽい
+        if before.ends_with('空') || before.ends_with("から") {
+            continue;
+        }
+        if !unit25_has_jp_host(before) {
+            continue;
+        }
+        if before.ends_with("の") {
+            continue;
+        }
+        if before.ends_with('て') || before.ends_with('で') {
+            continue;
+        }
+        // full い-adj: 安いっぽい / 白いっぽい
+        if before.ends_with('い') {
+            continue;
+        }
+        // Dictionary verb leftover: 怒るっぽい / おこるっぽい.
+        // Still allow short kana nouns like はるっぽい.
+        if before.ends_with('る') {
+            let has_kanji = before.chars().any(is_kanji);
+            let hira_len = before.chars().filter(|c| is_hiragana(*c)).count();
+            if has_kanji || hira_len >= 3 {
+                continue;
+            }
+        }
+        return Some("〈ppoi〉".into());
+    }
+    None
+}
+
+const UNIT25_DDN_MARKERS: &[&str] = &[
+    "だけじゃなくて",
+    "だけじゃなく",
+    "だけではなくて",
+    "だけではなく",
+    "だけでなくて",
+    "だけでなく",
+];
+
+/// Host-anchored 〜だけでなく. See the Unit 25 banner.
+fn match_dake_de_naku(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
+    let _ = tokens;
+    for (i, _) in plain_text.char_indices() {
+        let rest = &plain_text[i..];
+        let Some(marker) = UNIT25_DDN_MARKERS.iter().find(|m| rest.starts_with(*m)) else {
+            continue;
+        };
+        let after = &rest[marker.len()..];
+        if after.starts_with('の') {
+            continue;
+        }
+        if unit23_phrase_is_meta(plain_text, i, marker.len(), after) {
+            continue;
+        }
+        let before = &plain_text[..i];
+        if !unit25_has_jp_host(before) {
+            continue;
+        }
+        // Reject ungrammatical hosts — but allow lexical nouns ending in の/て
+        // (もの / すべて / …) while still rejecting particle 英語の and Vて 話して.
+        if before.ends_with('だ') || before.ends_with("ます") {
+            continue;
+        }
+        if before.ends_with('の') && !unit25_ddn_lexical_no_noun(before) {
+            continue;
+        }
+        if before.ends_with('て') && !unit25_ddn_lexical_te_noun(before) {
+            continue;
+        }
+        // Particle で (学校でだけでなく) is grammatical; reject only verb て-form で
+        // (読んで / 泳いで).
+        if before.ends_with('で')
+            && !unit25_ddn_lexical_te_noun(before)
+            && before
+                .chars()
+                .nth_back(1)
+                .is_some_and(|c| matches!(c, 'ん' | 'い'))
+        {
+            continue;
+        }
+        // Bare な-adjectives without な (静かだけでなく).
+        if [
+            "静か",
+            "しずか",
+            "きれい",
+            "有名",
+            "ゆうめい",
+            "便利",
+            "べんり",
+            "大切",
+            "たいせつ",
+        ]
+        .iter()
+        .any(|na| before.ends_with(na))
+        {
+            continue;
+        }
+        return Some("〈dake-de-naku〉".into());
+    }
+    None
+}
+
+/// Lexical nouns ending in の that are fine before だけでなく (もの, etc.).
+fn unit25_ddn_lexical_no_noun(before: &str) -> bool {
+    before.ends_with("もの")
+        || before.ends_with("こと")
+        || before.ends_with("きの")
+        || before.ends_with("ものの")
+}
+
+/// Lexical nouns ending in て/で (すべて, etc.) — not verb て-form hosts.
+fn unit25_ddn_lexical_te_noun(before: &str) -> bool {
+    before.ends_with("すべて")
+        || before.ends_with("全て")
+        || before.ends_with("両手")
+        || before.ends_with("空手")
 }
 
 // ---------------------------------------------------------------------------
@@ -44208,6 +44841,263 @@ mod tests {
                     let _ = unit24_gate(gate, &format!("{prefix}{text}"));
                 }
             }
+        }
+    }
+
+    const UNIT25_GATES: &[&str] = &["〈bakari〉", "〈gachi〉", "〈ppoi〉", "〈dake-de-naku〉"];
+
+    fn unit25_gate(pat: &str, text: &str) -> Option<String> {
+        unit24_gate(pat, text)
+    }
+
+    fn unit25_variants(s: &str) -> [String; 3] {
+        unit24_variants(s)
+    }
+
+    fn unit25_all_hit(pat: &str, texts: &[&str]) {
+        for text in texts {
+            for v in unit25_variants(text) {
+                assert_eq!(
+                    unit25_gate(pat, &v).as_deref(),
+                    Some(pat),
+                    "expected `{pat}` to match `{v}`"
+                );
+            }
+        }
+    }
+
+    fn unit25_all_miss(pat: &str, texts: &[&str]) {
+        for text in texts {
+            for v in unit25_variants(text) {
+                assert!(
+                    unit25_gate(pat, &v).is_none(),
+                    "expected `{pat}` NOT to match `{v}`"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn unit25_pattern_consts_are_gate_keys() {
+        assert_eq!(BAKARI_PATTERNS, &["〈bakari〉"]);
+        assert_eq!(GACHI_PATTERNS, &["〈gachi〉"]);
+        assert_eq!(PPOI_PATTERNS, &["〈ppoi〉"]);
+        assert_eq!(DAKE_DE_NAKU_PATTERNS, &["〈dake-de-naku〉"]);
+    }
+
+    #[test]
+    fn unit25_bakari_reader() {
+        unit25_all_hit(
+            "〈bakari〉",
+            &[
+                "甘いものばかり食べる。",
+                "弟は漫画を読んでばかりいる。",
+                "文句を言ってばかりいます。",
+                "ゲームばかりしている。",
+                "家でばかり過ごしています。",
+                "遊んでばっかりいる。",
+                // P1-2: hiragana predicates / corpus restore
+                "簡単らしいよ。教科書の問題ばかりらしい。",
+                "甘いものばかりたべてはいけません。",
+                "ゲームばかりやってる。",
+                "雨ばかりで嫌になる。",
+                "うそばかりつく。",
+                // Re-review 3 P1-1: hiragana nouns ending in う-row kana
+                "いぬばかり飼っている。",
+                "ふくばかり買っている。",
+                "くつばかり見ている。",
+                "いすばかり壊れる。",
+                "にくばかり食べる。",
+                "さるばかり見ている。",
+                // Re-review 4: more hiragana nouns (not split-kana verbs)
+                "かえるばかり",
+                "ねこばかり",
+                "ぞうばかり",
+            ],
+        );
+        unit25_all_miss(
+            "〈bakari〉",
+            &[
+                "3個ばかり買った。",
+                "少しばかり待って。",
+                "増えるばかりだ。",
+                // Re-review 3 P1-1: dictionary-form verb hosts
+                "食べるばかりだ。",
+                "泣くばかりだ。",
+                "遊ぶばかりいる。",
+                // Re-review 4 P1-b: shattered stem|okurigana / kana verbs
+                "死ぬばかりだ。",
+                "しぬばかりだ。",
+                "呼ぶばかりだ。",
+                "よぶばかりだ。",
+                "噛むばかりだ。",
+                "頼むばかりだ。",
+                "叫ぶばかりだ。",
+                "転ぶばかりだ。",
+                "死ぬばかりいる。",
+                "かむばかりだ。",
+                "たのむばかりだ。",
+                "さけぶばかりだ。",
+                "ころぶばかりだ。",
+            ],
+        );
+        unit25_all_miss(
+            "〈bakari〉",
+            &[
+                "日本に来たばかりです。",
+                "買ったばかりの傘をなくした。",
+                "来たばかりなので、まだ慣れていません。",
+                "食べたばっかりだ。",
+                "失敗したばかりに、怒られた。",
+                "英語ばかりでなく、日本語も話す。",
+                "10分ばかり待った。",
+                "四分ばかり待ってください。",
+                "一時間ばかり休んだ。",
+                "甘いもののばかり食べる。",
+                "ゲームだばかりしている。",
+                "弟は遊ぶばかりいる。",
+                "弟は遊びますばかりいる。",
+                "弟は遊ばないばかりいる。",
+                "「ばかり」という言葉。",
+                "ばかり vs だけ",
+                "Use ばかり after a noun.",
+            ],
+        );
+        // 主人/他人 must still hit (kanji 主/他 are NOT numerals)
+        unit25_all_hit(
+            "〈bakari〉",
+            &[
+                "主人ばかり頼りにしてはいけない。",
+                "他人ばかり責めてはいけない。",
+            ],
+        );
+        // Mutual exclusion with 〈ta-bakari〉
+        unit25_all_hit("〈ta-bakari〉", &["日本に来たばかりです。"]);
+        unit25_all_miss(
+            "〈ta-bakari〉",
+            &["甘いものばかり食べる。", "読んでばかりいる。"],
+        );
+    }
+
+    #[test]
+    fn unit25_gachi_reader() {
+        unit25_all_hit(
+            "〈gachi〉",
+            &[
+                "約束を忘れがちです。",
+                "母は病気がちだ。",
+                "会議に遅れがちだ。",
+                "曇りがちな天気が続いている。",
+                "病気がちの母。",
+                "遠慮がちに話した。",
+                "朝寝坊しがちです。",
+                // P1-R1: evidential continuations
+                "うん。朝寝坊しがちみたい。",
+                "体調も崩しがちみたいだし、もっと休んだほうがいいよ。",
+                "忘れがちみたい。",
+                "病気がちらしい。",
+                "忘れがちかもしれない。",
+                "忘れがちかな。",
+                "忘れがちだから、メモする。",
+            ],
+        );
+        unit25_all_miss(
+            "〈gachi〉",
+            &[
+                "試合に勝ちました。",
+                "がっちり握手した。",
+                "ガチで本気だ。",
+                "忘れるがちです。",
+                "忘れてがちです。",
+                // P1-1 false hits
+                "絵がちいさい。",
+                "駅がちかい。",
+                "意味がちがう。",
+                "雨がちょっと降った。",
+                "彼は遅刻がちいです。",
+                "今日はがちで疲れた。",
+                "緊張でがちがちだ。",
+                "「がち」という接尾語。",
+                "がち vs やすい",
+            ],
+        );
+    }
+
+    #[test]
+    fn unit25_ppoi_reader() {
+        unit25_all_hit(
+            "〈ppoi〉",
+            &[
+                "その態度は子供っぽい。",
+                "彼は怒りっぽい。",
+                "壁が白っぽい。",
+                "この服は安っぽい。",
+                "水っぽいスープだ。",
+                "安っぽかった。",
+                "白っぽく見える。",
+                "はるっぽい天気だね。",
+                // P1-R2 / P3-R4: っぽくなった + sentence-final な
+                "年を取るにつれて、忘れっぽくなった。",
+                "子供っぽくなった。",
+                "子供っぽいな。",
+                "子供っぽいなあ。",
+            ],
+        );
+        unit25_all_miss(
+            "〈ppoi〉",
+            &[
+                "箱が空っぽだ。",
+                "からっぽの瓶。",
+                "子供のっぽい態度。",
+                "怒るっぽい。",
+                "安いっぽい。",
+                "子供っぽいだ。",
+                "子供っぽいな人だ。",
+                "「っぽい」という接尾語。",
+                "っぽい vs らしい",
+            ],
+        );
+    }
+
+    #[test]
+    fn unit25_dake_de_naku_reader() {
+        unit25_all_hit(
+            "〈dake-de-naku〉",
+            &[
+                "英語だけでなく、日本語も話せます。",
+                "静かなだけでなく、明るいです。",
+                "安いだけでなくて、美味しい。",
+                "頭がいいだけじゃなく、優しいよ。",
+                "勉強だけではなく、運動も大切です。",
+                // P1-R3: lexical nouns ending in の / て
+                "甘いものだけでなく、辛いものも好きだ。",
+                "すべてだけでなく、一部も変わった。",
+                "学校でだけでなく、家でも勉強する。",
+            ],
+        );
+        unit25_all_miss(
+            "〈dake-de-naku〉",
+            &[
+                "水だけ飲みます。",
+                "これだけです。",
+                "できるだけ早く来て。",
+                "英語のだけでなく、日本語も。",
+                "英語だだけでなく、日本語も。",
+                "静かだけでなく、明るい。",
+                "静かだだけでなく、明るい。",
+                "話しますだけでなく、書きます。",
+                "話してだけでなく、書く。",
+                "英語だけでなくの授業。",
+                "「だけでなく」という文型。",
+                "だけでなく vs だけ",
+            ],
+        );
+        // Bare だけ must not be stolen when gating 〈dake-de-naku〉
+        for v in unit25_variants("水だけ飲みます。") {
+            assert!(unit25_gate("〈dake-de-naku〉", &v).is_none());
+        }
+        for gate in UNIT25_GATES {
+            let _ = gate;
         }
     }
 }
