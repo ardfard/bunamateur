@@ -43,6 +43,36 @@ use std::time::Duration as StdDuration;
 
 pub const DEFAULT_DATABASE_URL: &str = "postgres://ardfard@127.0.0.1:5432/bunamateur_dev";
 
+pub const LEECH_MIN_INCORRECT: i32 = 2;
+pub const LEECH_MIN_ATTEMPTS: i32 = 3;
+pub const LEECH_MIN_MISS_RATE_NUM: i64 = 35;
+pub const LEECH_MIN_MISS_RATE_DEN: i64 = 100;
+pub const TOP_LEECHES_LIMIT: i64 = 8;
+
+/// Single source of truth for classifying a grammar point as a leech across
+/// `list_grammar_summaries`, `compute_dashboard`, and `compute_study_analytics`.
+///
+/// Uses exact integer cross-multiplication to avoid `f32` vs `DOUBLE PRECISION`
+/// rounding drift at exact 35% miss-rate boundaries (for example, `7/20`).
+pub fn is_leech_progress(correct_count: i32, incorrect_count: i32) -> bool {
+    if incorrect_count < LEECH_MIN_INCORRECT || correct_count < 0 {
+        return false;
+    }
+    let incorrect = i64::from(incorrect_count);
+    let total = i64::from(correct_count) + incorrect;
+    total >= i64::from(LEECH_MIN_ATTEMPTS)
+        && incorrect * LEECH_MIN_MISS_RATE_DEN >= total * LEECH_MIN_MISS_RATE_NUM
+}
+
+/// Builds a SQL predicate matching [`is_leech_progress`] from the same constants.
+fn leech_sql_predicate(table_prefix: &str) -> String {
+    let c = format!("{table_prefix}correct_count");
+    let i = format!("{table_prefix}incorrect_count");
+    format!(
+        "({i} >= {LEECH_MIN_INCORRECT} AND {c} >= 0 AND ({c} + {i}) >= {LEECH_MIN_ATTEMPTS} AND ({i}::BIGINT * {LEECH_MIN_MISS_RATE_DEN}) >= (({c} + {i})::BIGINT * {LEECH_MIN_MISS_RATE_NUM}))"
+    )
+}
+
 pub type WkSyncInflightMap = Arc<tokio::sync::Mutex<HashMap<i64, (u64, Arc<AtomicBool>)>>>;
 
 #[derive(Clone)]
@@ -2392,10 +2422,7 @@ pub async fn list_grammar_summaries(
             continue;
         }
 
-        let total_attempts = row.correct_count + row.incorrect_count;
-        let is_leech = row.incorrect_count >= 2
-            && total_attempts >= 3
-            && (row.incorrect_count as f32 / total_attempts as f32) >= 0.35;
+        let is_leech = is_leech_progress(row.correct_count, row.incorrect_count);
 
         match status.as_str() {
             "learned" if row.srs_stage == 0 => continue,
@@ -4498,16 +4525,16 @@ pub async fn compute_dashboard(pool: &PgPool, user_id: i64) -> Result<DashboardS
         .fetch_one(pool)
         .await?;
 
-    let leech_count: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM user_progress
-         WHERE user_id = $1
-           AND incorrect_count >= 2
-           AND (correct_count + incorrect_count) >= 3
-           AND (incorrect_count::DOUBLE PRECISION / (correct_count + incorrect_count)) >= 0.35",
-    )
-    .bind(user_id)
-    .fetch_one(pool)
-    .await?;
+    let leech_sql = format!(
+        "SELECT COUNT(*) FROM user_progress p
+         WHERE p.user_id = $1
+           AND {}",
+        leech_sql_predicate("p.")
+    );
+    let leech_count: i64 = sqlx::query_scalar(&leech_sql)
+        .bind(user_id)
+        .fetch_one(pool)
+        .await?;
 
     // 7-day accuracy & today count
     let week_ago = now - Duration::days(7);
@@ -5243,21 +5270,25 @@ pub async fn compute_study_analytics(
         ghost_level: i32,
     }
 
-    let leech_rows: Vec<LeechRow> = sqlx::query_as(
+    let leech_sql = format!(
         "SELECT g.id AS grammar_id, g.slug, g.title, g.meaning, g.jlpt_level,
                 p.incorrect_count, p.correct_count, p.ghost_level
          FROM user_progress p
          JOIN grammar_points g ON g.id = p.grammar_id
          WHERE p.user_id = $1
-           AND (p.incorrect_count >= 2 OR p.ghost_level > 0)
+           AND {}
          ORDER BY (p.incorrect_count::double precision / GREATEST(1, p.correct_count + p.incorrect_count)) DESC,
                   p.incorrect_count DESC,
-                  p.ghost_level DESC
-         LIMIT 8",
-    )
-    .bind(user_id)
-    .fetch_all(pool)
-    .await?;
+                  p.ghost_level DESC,
+                  g.id ASC
+         LIMIT $2",
+        leech_sql_predicate("p.")
+    );
+    let leech_rows: Vec<LeechRow> = sqlx::query_as(&leech_sql)
+        .bind(user_id)
+        .bind(TOP_LEECHES_LIMIT)
+        .fetch_all(pool)
+        .await?;
 
     let top_leeches = leech_rows
         .into_iter()
@@ -5589,5 +5620,30 @@ mod tests {
         let (c, _, _) = compute_curriculum_checksum_with(&modified);
         assert_ne!(a, c, "curriculum.json changes must change the checksum");
         assert_eq!(compute_curriculum_checksum().0, a);
+    }
+
+    #[test]
+    fn is_leech_progress_handles_thresholds_and_exact_boundary() {
+        let cases = [
+            (0, 0, false),
+            (0, 1, false),
+            (1, 1, false),
+            (0, 2, false),
+            (1, 2, true),
+            (2, 2, true),
+            (3, 2, true),
+            (4, 2, false),
+            (13, 7, true),  // exact 35% boundary: 7/20
+            (14, 7, false), // 33.3%: 7/21
+            (10, 2, false), // 16.7%: 2/12
+            (-1, 2, false),
+        ];
+        for (correct, incorrect, expected) in cases {
+            assert_eq!(
+                is_leech_progress(correct, incorrect),
+                expected,
+                "is_leech_progress({correct}, {incorrect}) should be {expected}"
+            );
+        }
     }
 }

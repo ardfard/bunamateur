@@ -17,10 +17,13 @@ import type {
   ReviewMode,
   StudyAnalyticsResponse,
 } from '../types'
+import { formatTopLeechesBadge } from '../utils/leech'
 
 interface StudyAnalyticsPanelProps {
   onSelectGrammar?: (id: number) => void
   onStartSession: (mode: ReviewMode) => void
+  totalLeechCount?: number
+  refreshSignal?: string
 }
 
 const JLPT_ORDER = ['N5', 'N4', 'N3', 'N2', 'N1'] as const
@@ -151,6 +154,8 @@ function buildHeatmapColumns(points: DailyActivityPoint[]): HeatmapColumn[] {
 export const StudyAnalyticsPanel: React.FC<StudyAnalyticsPanelProps> = ({
   onSelectGrammar,
   onStartSession,
+  totalLeechCount,
+  refreshSignal,
 }) => {
   const [data, setData] = useState<StudyAnalyticsResponse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -176,7 +181,7 @@ export const StudyAnalyticsPanel: React.FC<StudyAnalyticsPanelProps> = ({
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [refreshSignal])
 
   const heatmapColumns = useMemo(
     () => buildHeatmapColumns(data?.heatmap ?? []),
@@ -200,7 +205,7 @@ export const StudyAnalyticsPanel: React.FC<StudyAnalyticsPanelProps> = ({
     )
   }, [data])
 
-  if (loading) {
+  if (loading && !data) {
     return (
       <section
         className="flex flex-col gap-5 rounded-2xl border p-6"
@@ -253,6 +258,7 @@ export const StudyAnalyticsPanel: React.FC<StudyAnalyticsPanelProps> = ({
   }
 
   const leeches = data.top_leeches.slice(0, 6)
+  const topLeechesBadge = formatTopLeechesBadge(leeches.length, totalLeechCount)
   const hasGhostLeeches = leeches.some((item) => item.ghost_level > 0)
   const windowDays = data.days || 91
 
@@ -542,7 +548,7 @@ export const StudyAnalyticsPanel: React.FC<StudyAnalyticsPanelProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-bold">Top Leeches to Repair</h3>
-                {leeches.length > 0 && (
+                {topLeechesBadge !== null && (
                   <span
                     className="font-mono-code rounded-full px-2 py-0.5 text-[10px] font-bold"
                     style={{
@@ -550,7 +556,7 @@ export const StudyAnalyticsPanel: React.FC<StudyAnalyticsPanelProps> = ({
                       color: 'var(--accent-vermilion)',
                     }}
                   >
-                    {leeches.length} flagged
+                    {topLeechesBadge}
                   </span>
                 )}
               </div>
