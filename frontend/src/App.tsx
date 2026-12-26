@@ -569,6 +569,7 @@ export const App: React.FC = () => {
               onNavigate={handleNavigate}
               onSelectGrammar={handleSelectGrammar}
               onRefresh={handleRefreshAll}
+              refreshKey={refreshKey}
             />
           )}
 

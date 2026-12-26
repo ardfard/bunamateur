@@ -23,6 +23,7 @@ interface DashboardPageProps {
   onNavigate: (tab: PageTab) => void
   onRefresh: () => void
   onSelectGrammar?: (id: number) => void
+  refreshKey?: number
 }
 
 const JLPT_COLORS: Record<string, string> = {
@@ -47,6 +48,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onNavigate,
   onRefresh,
   onSelectGrammar,
+  refreshKey,
 }) => {
   const { toast } = useToast()
   const [updatingSrs, setUpdatingSrs] = useState(false)
@@ -467,7 +469,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         onSelectGrammar={onSelectGrammar}
         onStartSession={onStartSession}
         totalLeechCount={stats.leech_count}
-        refreshSignal={`${stats.leech_count}:${stats.total_learned}:${stats.today_reviews}:${stats.reviews_7d}:${stats.ghost_reviews_due}`}
+        refreshKey={refreshKey}
       />
 
       {/* Lower Two-Column Section: SRS Ergonomics & Backup + Bonus Learning Labs */}

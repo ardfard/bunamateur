@@ -69,7 +69,7 @@ fn leech_sql_predicate(table_prefix: &str) -> String {
     let c = format!("{table_prefix}correct_count");
     let i = format!("{table_prefix}incorrect_count");
     format!(
-        "({i} >= {LEECH_MIN_INCORRECT} AND {c} >= 0 AND ({c} + {i}) >= {LEECH_MIN_ATTEMPTS} AND ({i}::BIGINT * {LEECH_MIN_MISS_RATE_DEN}) >= (({c} + {i})::BIGINT * {LEECH_MIN_MISS_RATE_NUM}))"
+        "({i} >= {LEECH_MIN_INCORRECT} AND {c} >= 0 AND ({c}::BIGINT + {i}::BIGINT) >= {LEECH_MIN_ATTEMPTS} AND ({i}::BIGINT * {LEECH_MIN_MISS_RATE_DEN}) >= (({c}::BIGINT + {i}::BIGINT) * {LEECH_MIN_MISS_RATE_NUM}))"
     )
 }
 
@@ -5277,7 +5277,7 @@ pub async fn compute_study_analytics(
          JOIN grammar_points g ON g.id = p.grammar_id
          WHERE p.user_id = $1
            AND {}
-         ORDER BY (p.incorrect_count::double precision / GREATEST(1, p.correct_count + p.incorrect_count)) DESC,
+         ORDER BY (p.incorrect_count::double precision / GREATEST(1::BIGINT, p.correct_count::BIGINT + p.incorrect_count::BIGINT)) DESC,
                   p.incorrect_count DESC,
                   p.ghost_level DESC,
                   g.id ASC
@@ -5293,7 +5293,7 @@ pub async fn compute_study_analytics(
     let top_leeches = leech_rows
         .into_iter()
         .map(|r| {
-            let total = r.correct_count + r.incorrect_count;
+            let total = i64::from(r.correct_count) + i64::from(r.incorrect_count);
             let accuracy_pct = if total > 0 {
                 ((r.correct_count as f64 / total as f64) * 100.0).round() as u8
             } else {
@@ -5637,6 +5637,8 @@ mod tests {
             (14, 7, false), // 33.3%: 7/21
             (10, 2, false), // 16.7%: 2/12
             (-1, 2, false),
+            (i32::MAX, 2, false),
+            (i32::MAX, i32::MAX, true),
         ];
         for (correct, incorrect, expected) in cases {
             assert_eq!(
