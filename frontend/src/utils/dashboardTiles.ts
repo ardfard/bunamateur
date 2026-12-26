@@ -41,15 +41,18 @@ export function getStudyStreakTileMeta(
 
   let sub: string
   if (vacationMode) {
-    sub = streakDays > 0 ? 'Streak protected by Vacation Mode' : 'Vacation Mode active'
+    sub =
+      streakDays > 0
+        ? 'Streak paused while Vacation Mode is on (resuming can reset it)'
+        : 'Vacation Mode active'
   } else if (streakDays > 0 && todayReviews <= 0) {
-    sub = 'Study today to keep it'
+    sub = 'Study before 00:00 UTC to keep it'
   } else if (streakDays > 0 && goalMet) {
-    sub = 'Daily goal met — streak safe today'
+    sub = 'Daily goal met (resets 00:00 UTC)'
   } else if (streakDays > 0) {
-    sub = 'Studied today — streak is safe'
+    sub = 'Counted for today (resets 00:00 UTC)'
   } else {
-    sub = 'Start a review today to begin a streak'
+    sub = 'Start a review today to begin a streak (resets 00:00 UTC)'
   }
 
   return {

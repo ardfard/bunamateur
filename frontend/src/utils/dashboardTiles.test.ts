@@ -49,7 +49,7 @@ describe('getStudyStreakTileMeta', () => {
       badge: '0 / 20 today',
       badgeColor: 'var(--accent-amber)',
       badgePop: false,
-      sub: 'Study today to keep it',
+      sub: 'Study before 00:00 UTC to keep it',
     })
     expect(meta.badge).not.toContain('%')
   })
@@ -60,7 +60,7 @@ describe('getStudyStreakTileMeta', () => {
       badge: '6 / 20 today',
       badgeColor: 'var(--accent-amber)',
       badgePop: false,
-      sub: 'Studied today — streak is safe',
+      sub: 'Counted for today (resets 00:00 UTC)',
     })
     expect(meta.badge).not.toContain('%')
   })
@@ -70,7 +70,7 @@ describe('getStudyStreakTileMeta', () => {
       badge: '20 / 20 today',
       badgeColor: 'var(--accent-matcha)',
       badgePop: true,
-      sub: 'Daily goal met — streak safe today',
+      sub: 'Daily goal met (resets 00:00 UTC)',
     })
   })
 
@@ -79,7 +79,7 @@ describe('getStudyStreakTileMeta', () => {
       badge: '0 / 20 today',
       badgeColor: 'var(--accent-amber)',
       badgePop: false,
-      sub: 'Start a review today to begin a streak',
+      sub: 'Start a review today to begin a streak (resets 00:00 UTC)',
     })
   })
 
@@ -88,7 +88,7 @@ describe('getStudyStreakTileMeta', () => {
       badge: '0 / 20 today',
       badgeColor: 'var(--accent-amber)',
       badgePop: false,
-      sub: 'Streak protected by Vacation Mode',
+      sub: 'Streak paused while Vacation Mode is on (resuming can reset it)',
     })
     expect(getStudyStreakTileMeta(0, 0, 20, true)).toEqual({
       badge: '0 / 20 today',
@@ -103,7 +103,7 @@ describe('getStudyStreakTileMeta', () => {
       badge: '0 / 1 today',
       badgeColor: 'var(--accent-amber)',
       badgePop: false,
-      sub: 'Start a review today to begin a streak',
+      sub: 'Start a review today to begin a streak (resets 00:00 UTC)',
     })
   })
 })

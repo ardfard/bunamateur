@@ -170,7 +170,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <div className="flex items-center gap-2 font-semibold">
             <Palmtree className="h-4 w-4 shrink-0" />
             <span>
-              Vacation Mode is active — due schedules are paused and your {stats.streak_days}-day streak is protected.
+              Vacation Mode is active — due schedules are paused and your {stats.streak_days}-day streak is paused while Vacation Mode is on (resuming after missed days can reset it).
             </span>
           </div>
           <button
