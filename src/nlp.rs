@@ -16847,7 +16847,7 @@ fn unit23_koto_da_descriptive_host(before: &str) -> bool {
 //   というように, a following verb / i-adj, bare reporting with no following
 //   noun, and te-form って + いう.
 // - 〈to-iu-koto-da〉: plain clause + ということだ / です / だった / でした / である /
-//   ではない / ってことだ / です. Bare そういうことだ / どういうことだ / こういうことだ
+//   ではない / か / ってことだ / です. Bare そういうことだ / どういうことだ / こういうことだ
 //   miss (no と). Advice ことだ stays 〈koto-da〉.
 // - 〈to-iu-no-wa〉: host + というのは / っていうのは. Sentence-initial conjunctional
 //   というのは、 with no host misses.
@@ -16919,6 +16919,8 @@ fn unit24_to_iu_noun_after_blocked(after: &str) -> bool {
         || t.starts_with('も')
         || t.starts_with("ことは")
         || t.starts_with("事は")
+        || t.starts_with("ことか")
+        || t.starts_with("事か")
     {
         return true;
     }
@@ -17036,18 +17038,21 @@ const UNIT24_TO_IU_KOTO_MARKERS: &[&str] = &[
     "ということだった",
     "ということです",
     "ということだ",
+    "ということか",
     "っていうことではありません",
     "っていうことではない",
     "っていうことでした",
     "っていうことだった",
     "っていうことです",
     "っていうことだ",
+    "っていうことか",
     "ってことではありません",
     "ってことではない",
     "ってことでした",
     "ってことだった",
     "ってことです",
     "ってことだ",
+    "ってことか",
 ];
 
 /// Plain-clause host before ということだ / ってことだ.
@@ -17440,8 +17445,40 @@ fn unit25_is_u_row_okuri(c: char) -> bool {
 /// Kana dictionary verbs the tokenizer often shatters into 1-mora `other` /
 /// `particle` pieces (し|ぬ, よ|ぶ). Keep this list verb-only — never add
 /// ambiguous noun/verb kana like ふく / いぬ / さる / かえる.
-const UNIT25_BAKARI_SPLIT_KANA_VERBS: &[&str] =
-    &["しぬ", "よぶ", "かむ", "たのむ", "さけぶ", "ころぶ"];
+const UNIT25_BAKARI_SPLIT_KANA_VERBS: &[&str] = &[
+    "しぬ",
+    "よぶ",
+    "かむ",
+    "たのむ",
+    "さけぶ",
+    "ころぶ",
+    "たのしむ",
+    "かなしむ",
+    "くるしむ",
+    "したしむ",
+    "なやむ",
+];
+
+/// Kanji stem + 2-kana okurigana ending in う-row (楽|し|む / 楽し|む).
+/// Nouns end in み / い / く (楽しみ / 手拭い / 近く), so they do not match.
+fn unit25_bakari_kanji_two_kana_dict_verb(before: &str) -> bool {
+    let chars: Vec<char> = before.chars().collect();
+    if chars.len() < 3 {
+        return false;
+    }
+    let last = chars[chars.len() - 1];
+    let mid = chars[chars.len() - 2];
+    let stem = chars[chars.len() - 3];
+    if !unit25_is_u_row_okuri(last) || !is_hiragana(mid) || !is_kanji(stem) {
+        return false;
+    }
+    let mut k = chars.len() - 3;
+    while k > 0 && is_kanji(chars[k - 1]) {
+        k -= 1;
+    }
+    let cand: String = chars[k..].iter().collect();
+    !is_non_i_adj_word(&cand)
+}
 
 /// True when the host immediately before `ばかり` is a dictionary-form verb
 /// (増えるばかりだ / 死ぬばかりだ / 遊ぶばかりいる), not a noun that ends in
@@ -17481,6 +17518,20 @@ fn unit25_bakari_dict_verb_host(
         {
             return true;
         }
+        // Kanji + 2-kana okurigana (楽|し|む / 楽し|む). The 1-kana rule misses
+        // [kanji, し, む] because the token before む is し, not the kanji stem.
+        if tok.pos == "other"
+            && tok.surface.chars().count() == 1
+            && unit25_is_u_row_okuri(last)
+            && idx > 0
+            && tokens[idx - 1].surface.chars().all(is_hiragana)
+            && tokens[idx - 1].surface.chars().count() == 1
+            && idx > 1
+            && tokens[idx - 2].surface.chars().any(is_kanji)
+            && unit25_bakari_kanji_two_kana_dict_verb(before)
+        {
+            return true;
+        }
         if matches!(
             tok.pos.as_str(),
             "noun" | "pronoun" | "number" | "na-adj" | "adverb" | "particle"
@@ -17488,7 +17539,10 @@ fn unit25_bakari_dict_verb_host(
             return false;
         }
     }
-    // Shattered kana verbs (し|ぬ, よ|ぶ, …) — surface lexicon often lacks these.
+    if unit25_bakari_kanji_two_kana_dict_verb(before) {
+        return true;
+    }
+    // Shattered kana verbs (し|ぬ, よ|ぶ, たの|し|む, …) — surface lexicon often lacks these.
     if UNIT25_BAKARI_SPLIT_KANA_VERBS
         .iter()
         .any(|v| before.ends_with(v))
@@ -45055,6 +45109,7 @@ mod tests {
                 "彼は行くという見た。",
                 "返事がないということは、来ないということだ。",
                 "返事がないという事は、来ないということだ。",
+                "来ないということか。",
             ],
         );
         // ということは is hearsay / koto-da territory, not という N.
@@ -45087,6 +45142,11 @@ mod tests {
                 "合格したのなら、努力が実ったということですね。",
                 "ニュースによると、来月から運賃が上がるということです。",
                 "行くっていうことだ。",
+                "来ないということか。",
+                "中止だということか。",
+                "もう終わったということか。",
+                "行くっていうことか。",
+                "行くってことか。",
             ],
         );
         unit24_all_miss(
@@ -45105,6 +45165,9 @@ mod tests {
                 "日本という国。",
                 "待ってことだ。",
                 "言ってことだ。",
+                "失敗したという理由。",
+                "田中さんという人。",
+                "「ありがとう」ということば。",
             ],
         );
         // Unit 23 advice reader still owns ことだ and still excludes ということだ.
@@ -45330,6 +45393,19 @@ mod tests {
                 "かえるばかり",
                 "ねこばかり",
                 "ぞうばかり",
+                // P3: kanji+okurigana nouns ending in み / い / く (not 〜しむ verbs)
+                "楽しみばかり",
+                "悲しみばかり",
+                "苦しみばかり",
+                "親しみばかり",
+                "悩みばかり",
+                "買い物ばかり",
+                "食べ物ばかり",
+                "落とし物ばかり",
+                "手拭いばかり",
+                "近くばかり",
+                "遠くばかり",
+                "多くばかり",
             ],
         );
         unit25_all_miss(
@@ -45356,6 +45432,16 @@ mod tests {
                 "たのむばかりだ。",
                 "さけぶばかりだ。",
                 "ころぶばかりだ。",
+                // P3: 2-kana 〜しむ / kana verbs
+                "楽しむばかりだ。",
+                "悲しむばかりだ。",
+                "苦しむばかりだ。",
+                "親しむばかりだ。",
+                "たのしむばかりだ。",
+                "かなしむばかりだ。",
+                "なやむばかりだ。",
+                "くるしむばかりだ。",
+                "したしむばかりだ。",
             ],
         );
         unit25_all_miss(
