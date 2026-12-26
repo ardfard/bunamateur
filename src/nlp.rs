@@ -17351,8 +17351,15 @@ fn unit25_bakari_number_approx(before: &str) -> bool {
     if t.is_empty() {
         return false;
     }
-    // 10分ばかり / 三円ばかり — approx quantity, not "nothing but"
+    // 10分ばかり / 三円ばかり / 少しばかり — approx quantity, not "nothing but"
     if t.chars().next_back().is_some_and(|c| c.is_ascii_digit()) {
+        return true;
+    }
+    if t.ends_with("少し")
+        || t.ends_with("すこし")
+        || t.ends_with("ちょっと")
+        || t.ends_with("少々")
+    {
         return true;
     }
     for unit in [
@@ -17371,6 +17378,20 @@ fn unit25_bakari_number_approx(before: &str) -> bool {
         "週間",
         "ヶ月",
         "か月",
+        "個",
+        "枚",
+        "本",
+        "冊",
+        "台",
+        "匹",
+        "頭",
+        "羽",
+        "杯",
+        "着",
+        "足",
+        "つ",
+        "グラム",
+        "センチ",
     ] {
         if let Some(pre) = t.strip_suffix(unit)
             && pre
@@ -17439,17 +17460,16 @@ fn match_bakari(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         {
             continue;
         }
-        // Dict-form verb before ばかりいる (遊ぶばかりいる).
-        if unit25_bakari_te_iru_after(after)
-            && (before.ends_with('る')
-                || before.ends_with('く')
-                || before.ends_with('ぐ')
-                || before.ends_with('す')
-                || before.ends_with('つ')
-                || before.ends_with('ぬ')
-                || before.ends_with('ぶ')
-                || before.ends_with('む')
-                || before.ends_with('う'))
+        // Dict-form verb hosts (遊ぶばかりいる / 増えるばかりだ) — not this "nothing but" pattern.
+        if (before.ends_with('る')
+            || before.ends_with('く')
+            || before.ends_with('ぐ')
+            || before.ends_with('す')
+            || before.ends_with('つ')
+            || before.ends_with('ぬ')
+            || before.ends_with('ぶ')
+            || before.ends_with('む')
+            || before.ends_with('う'))
             && !(before.ends_with('て') || before.ends_with('で'))
         {
             continue;
@@ -17570,6 +17590,9 @@ const UNIT25_GACHI_TAILS: &[&str] = &[
     "らしい",
     "よう",
     "そう",
+    "かも",
+    "かな",
+    "から",
     "、",
     "。",
 ];
@@ -17598,12 +17621,6 @@ fn match_gachi(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         if unit23_phrase_is_meta(plain_text, i, "がち".len(), after) {
             continue;
         }
-        if plain_text[i..].starts_with('勝')
-            || plain_text[i..].starts_with("がっちり")
-            || plain_text[i..].starts_with("ガチ")
-        {
-            continue;
-        }
         let before = &plain_text[..i];
         if before.trim_end().is_empty() {
             continue;
@@ -17611,8 +17628,18 @@ fn match_gachi(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         if !unit25_has_jp_host(before) {
             continue;
         }
+        // Slang がちで / reduplicated がちがち — not the suffix.
+        if before.ends_with("がち") {
+            continue;
+        }
         // Particle が + ち… must never hit (絵がちいさい / 駅がちかい / 意味がちがう).
-        if before.ends_with('が') {
+        // Also reject bare particle hosts such as は/も (今日はがちで疲れた).
+        if before.ends_with('が')
+            || before.ends_with('は')
+            || before.ends_with('も')
+            || before.ends_with('を')
+            || before.ends_with('へ')
+        {
             continue;
         }
         if before.ends_with('る')
@@ -17763,7 +17790,17 @@ fn match_dake_de_naku(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Stri
         if before.ends_with('の') && !unit25_ddn_lexical_no_noun(before) {
             continue;
         }
-        if (before.ends_with('て') || before.ends_with('で')) && !unit25_ddn_lexical_te_noun(before)
+        if before.ends_with('て') && !unit25_ddn_lexical_te_noun(before) {
+            continue;
+        }
+        // Particle で (学校でだけでなく) is grammatical; reject only verb て-form で
+        // (読んで / 泳いで).
+        if before.ends_with('で')
+            && !unit25_ddn_lexical_te_noun(before)
+            && before
+                .chars()
+                .nth_back(1)
+                .is_some_and(|c| matches!(c, 'ん' | 'い'))
         {
             continue;
         }
@@ -44798,6 +44835,14 @@ mod tests {
         unit25_all_miss(
             "〈bakari〉",
             &[
+                "3個ばかり買った。",
+                "少しばかり待って。",
+                "増えるばかりだ。",
+            ],
+        );
+        unit25_all_miss(
+            "〈bakari〉",
+            &[
                 "日本に来たばかりです。",
                 "買ったばかりの傘をなくした。",
                 "来たばかりなので、まだ慣れていません。",
@@ -44850,6 +44895,9 @@ mod tests {
                 "体調も崩しがちみたいだし、もっと休んだほうがいいよ。",
                 "忘れがちみたい。",
                 "病気がちらしい。",
+                "忘れがちかもしれない。",
+                "忘れがちかな。",
+                "忘れがちだから、メモする。",
             ],
         );
         unit25_all_miss(
@@ -44866,6 +44914,8 @@ mod tests {
                 "意味がちがう。",
                 "雨がちょっと降った。",
                 "彼は遅刻がちいです。",
+                "今日はがちで疲れた。",
+                "緊張でがちがちだ。",
                 "「がち」という接尾語。",
                 "がち vs やすい",
             ],
@@ -44921,6 +44971,7 @@ mod tests {
                 // P1-R3: lexical nouns ending in の / て
                 "甘いものだけでなく、辛いものも好きだ。",
                 "すべてだけでなく、一部も変わった。",
+                "学校でだけでなく、家でも勉強する。",
             ],
         );
         unit25_all_miss(

@@ -63,6 +63,20 @@ fn register_msg(user_was_polite: bool) -> (String, &'static str) {
     (msg.into(), "register")
 }
 
+fn casual_variant_msg(casual: &str, wanted: &str) -> (String, &'static str) {
+    (
+        format!("Almost! {casual} is casual — this card wants {wanted}."),
+        "register",
+    )
+}
+
+fn neutral_on_casual_card_msg(neutral: &str, wanted: &str) -> (String, &'static str) {
+    (
+        format!("Almost! {neutral} is the neutral form — this card wants casual {wanted}."),
+        "register",
+    )
+}
+
 fn tense_msg(user_was_present: bool) -> (String, &'static str) {
     let msg = if user_was_present {
         "Almost! Check the tense — this sentence needs the past form."
@@ -130,8 +144,9 @@ fn classify(
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum BakariKind {
-    Bare,  // ばかり / ばっかり
-    TeIru, // ばかりいる family
+    Bare,   // ばかり / ばっかり
+    TeIru,  // ばかりいる family
+    Copula, // ばかりだ / ばかりです
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -170,13 +185,53 @@ fn bakari_typed_host(s: &str) -> &str {
     bakari_marker_at(s).map(|i| &s[..i]).unwrap_or("")
 }
 
-/// Typed host is allowed only when empty or a suffix of shown `jp_before`.
+/// Ruby `[漢字|かな]` → kana reading; other characters kept.
+fn ruby_reading_context(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let bytes = s.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'[' {
+            let rest = &s[i + 1..];
+            if let Some(bar_rel) = rest.find('|') {
+                let base = &rest[..bar_rel];
+                let after_bar = &rest[bar_rel + 1..];
+                if !base.contains('[')
+                    && !base.contains(']')
+                    && !base.contains('\n')
+                    && let Some(close_rel) = after_bar.find(']')
+                {
+                    let reading = &after_bar[..close_rel];
+                    if !reading.contains('[') && !reading.contains('\n') {
+                        out.push_str(reading);
+                        i += 1 + bar_rel + 1 + close_rel + 1;
+                        continue;
+                    }
+                }
+            }
+        }
+        let ch = s[i..].chars().next().unwrap();
+        out.push(ch);
+        i += ch.len_utf8();
+    }
+    super::normalize_jp(&out)
+}
+
+fn host_suffix_match(host: &str, typed_host: &str) -> bool {
+    !host.is_empty() && (host == typed_host || host.ends_with(typed_host))
+}
+
+/// Typed host is allowed only when empty or a suffix of shown `jp_before`
+/// (kanji surface or ruby reading — kana retypes like わすれがち).
 fn host_matches_before(typed_host: &str, jp_before: &str) -> bool {
     if typed_host.is_empty() {
         return true;
     }
     let before = plain_jp_context(jp_before);
-    !before.is_empty() && (before == typed_host || before.ends_with(typed_host))
+    if host_suffix_match(&before, typed_host) {
+        return true;
+    }
+    host_suffix_match(&ruby_reading_context(jp_before), typed_host)
 }
 
 fn after_plain_starts_with_desu(jp_after: &str) -> bool {
@@ -211,6 +266,15 @@ fn parse_bakari_form(s: &str) -> Option<BakariForm> {
             kind: BakariKind::Bare,
             bakkari,
             polite: false,
+            past: false,
+            te: false,
+        });
+    }
+    if rest == "だ" || rest == "です" {
+        return Some(BakariForm {
+            kind: BakariKind::Copula,
+            bakkari,
+            polite: rest == "です",
             past: false,
             te: false,
         });
@@ -413,17 +477,39 @@ fn classify_bakari(
         return Verdict::Pass;
     }
 
+    // ばかりだ / ばかりです: grammatical copula, but not the blank's target.
+    if parsed.kind == BakariKind::Copula {
+        let after = plain_jp_context(jp_after);
+        if after.starts_with("だ") || after.starts_with("です") {
+            return Verdict::Incorrect;
+        }
+        if target_forms.iter().any(|t| t.kind == BakariKind::TeIru) {
+            return Verdict::Near(contrast_msg("ばかりいる").0, "contrast");
+        }
+        return Verdict::Near(contrast_msg("ばかり").0, "contrast");
+    }
+
     if target_forms.iter().all(|t| t.kind != parsed.kind) {
         return Verdict::Incorrect;
     }
 
-    // ばっかり → formal ばかり card: register near-miss
+    // ばっかり → formal ばかり card: register near-miss (not a ます/です hint)
     if parsed.bakkari && target_forms.iter().all(|t| !t.bakkari) {
-        return Verdict::Near(register_msg(false).0, "register");
+        let wanted = if target_forms.iter().any(|t| t.kind == BakariKind::TeIru) {
+            "ばかりいる"
+        } else {
+            "ばかり"
+        };
+        return Verdict::Near(casual_variant_msg("ばっかり", wanted).0, "register");
     }
     // Neutral ばかり on a ばっかり casual card: register near-miss (P2-4)
     if !parsed.bakkari && target_forms.iter().all(|t| t.bakkari) {
-        return Verdict::Near(register_msg(true).0, "register");
+        let wanted = if target_forms.iter().any(|t| t.kind == BakariKind::TeIru) {
+            "ばっかりいる"
+        } else {
+            "ばっかり"
+        };
+        return Verdict::Near(neutral_on_casual_card_msg("ばかり", wanted).0, "register");
     }
 
     if parsed.kind == BakariKind::TeIru {
@@ -1241,13 +1327,19 @@ fn classify_dake_de_naku(
         if casual_ok || targets_ja {
             return Verdict::Pass;
         }
-        return Verdict::Near(register_msg(false).0, "register");
+        return Verdict::Near(
+            casual_variant_msg("だけじゃなく", "だけでなく").0,
+            "register",
+        );
     }
 
     // P2-4: neutral だけでなく on a だけじゃなく casual card → AlmostRight(register).
     if !parsed.ja && !parsed.bakari && targets_ja && targets.iter().all(|t| t.contains("じゃなく"))
     {
-        return Verdict::Near(register_msg(true).0, "register");
+        return Verdict::Near(
+            neutral_on_casual_card_msg("だけでなく", "だけじゃなく").0,
+            "register",
+        );
     }
 
     // ばかりでなく — contrast/register cousin
@@ -1298,12 +1390,19 @@ pub(super) fn try_unit25_exact_correct(
     }
 
     let before = plain_jp_context(jp_before);
+    let before_reading = ruby_reading_context(jp_before);
 
     // Shown-host retype: only when the typed host matches a suffix of jp_before (P0-1).
     // Never accept arbitrary prefixes via blind ends_with.
     for t in targets {
         if !before.is_empty() {
             let combined = format!("{before}{t}");
+            if s == combined {
+                return Some(t.clone());
+            }
+        }
+        if !before_reading.is_empty() && before_reading != before {
+            let combined = format!("{before_reading}{t}");
             if s == combined {
                 return Some(t.clone());
             }
@@ -2132,6 +2231,98 @@ mod tests {
             grade("忘れやすい", "がち", &[], "gachi", "です。", "忘れ"),
             "contrast",
             "忘れやすい",
+        );
+    }
+
+    #[test]
+    fn claude_kana_host_retype_correct() {
+        assert_correct(
+            grade("わすれがち", "がち", &[], "gachi", "です。", "[忘|わす]れ"),
+            "わすれがち",
+        );
+        assert_correct(
+            grade("おこりっぽい", "っぽい", &[], "ppoi", "。", "[怒|おこ]り"),
+            "おこりっぽい",
+        );
+        // Arbitrary hosts still Incorrect
+        assert_incorrect_not_typo(
+            grade(
+                "でたらめがち",
+                "がち",
+                &[],
+                "gachi",
+                "です。",
+                "[忘|わす]れ",
+            ),
+            "でたらめがち",
+        );
+    }
+
+    #[test]
+    fn claude_bakkari_register_hint_not_polite() {
+        let o = grade("ばっかりいる", "ばかりいる", &[], "bakari", "。", "遊んで");
+        match o {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "register");
+                assert!(
+                    hint.contains("ばっかり") && hint.contains("ばかり"),
+                    "hint should name ばっかり vs ばかり, got {hint}"
+                );
+                assert!(
+                    !hint.contains("polite"),
+                    "must not tell the learner to switch to ます/です: {hint}"
+                );
+            }
+            other => panic!("expected AlmostRight register, got {other:?}"),
+        }
+        let o = grade(
+            "だけじゃなく",
+            "だけでなく",
+            &[],
+            "dake-de-naku",
+            "、優しいよ。",
+            "頭がいい",
+        );
+        match o {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "register");
+                assert!(
+                    hint.contains("だけじゃなく") && !hint.contains("polite"),
+                    "ddn casual hint: {hint}"
+                );
+            }
+            other => panic!("expected AlmostRight register, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn claude_bakari_copula_near_miss_on_te_cards() {
+        each_prefix("ばかりだ", |input| {
+            assert_almost(
+                grade(input, "ばかりいる", &[], "bakari", "。", "遊んで"),
+                "contrast",
+                input,
+            );
+        });
+        each_prefix("ばかりです", |input| {
+            assert_almost(
+                grade(input, "ばかりいる", &[], "bakari", "。", "遊んで"),
+                "contrast",
+                input,
+            );
+        });
+        // Blank already followed by だよ — copula would double
+        assert_incorrect_not_typo(
+            grade_hint(
+                "ばっかりだ",
+                "ばっかり",
+                &[],
+                "bakari",
+                "だよ。",
+                "週末は寝て",
+                "casual",
+            ),
+            "ばっかりだ before だよ",
         );
     }
 
