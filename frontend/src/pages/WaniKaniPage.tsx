@@ -3,6 +3,7 @@ import { CheckCircle2, Clock, KeyRound, RefreshCw, Unlink } from 'lucide-react'
 import { api } from '../api'
 import type { WaniKaniStatus, WaniKaniSyncStatus } from '../types'
 import { RubyText } from '../utils/furigana'
+import { plural } from '../utils/plural'
 
 type WaniKaniSettings = Pick<
   WaniKaniStatus,
@@ -329,7 +330,7 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
               <span>{effectiveSyncMessage || 'Syncing WaniKani progress in background...'}</span>
             </div>
             <span className="font-mono-code shrink-0">
-              {effectiveSyncPages} pages • {effectiveSyncItems} items
+              {plural(effectiveSyncPages, 'page')} • {plural(effectiveSyncItems, 'item')}
             </span>
           </div>
         )}
