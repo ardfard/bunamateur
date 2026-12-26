@@ -1,6 +1,6 @@
 {
   "meaning": "〜さえ · even (extreme example); as long as (〜さえ〜ば)",
-  "gist": "さえ marks an extreme example: if even X is true, lesser cases certainly are too — [子供|こども]さえ[知|し]っている. が and を drop before さえ; に / で / と / から / まで stay. A second pattern, N + さえ + Vば, means \"as long as / if only\": [時間|じかん]さえあれば.",
+  "gist": "さえ marks an extreme example: if even X is true, lesser cases certainly are too — [子供|こども]さえ[知|し]っている. After a subject, [子供|こども]でさえ is also common. が and を drop before さえ; に / で / と / から / まで stay. A second pattern, N + さえ + Vば, means \"as long as / if only\": [時間|じかん]さえあれば.",
   "formation": {
     "columns": [
       "Slot",
@@ -34,7 +34,7 @@
         "Never stack が・を or reverse particle order"
       ]
     ],
-    "note": "さえ replaces が and を. Keep に / で / と / から / まで before さえ (never ×さえに / ×さえで). Do not attach さえ to a dictionary-form verb alone (×[食|た]べるさえ)."
+    "note": "さえ replaces が and を. Keep に / で / と / から / まで before さえ (never ×さえに / ×さえで). After a subject, Nでさえ is also common: [子供|こども]でさえ[知|し]っている. Do not attach さえ to a dictionary-form verb alone (×[食|た]べるさえ)."
   },
   "explanation": "**〜さえ** (DBJG; [日本語文型辞典|にほんごぶんけいじてん]) highlights an **extreme example**: if even that extreme case holds, everything less extreme should too. [子供|こども]さえ[知|し]っている (\"Even children know it\"), [忙|いそが]しくて[水|みず]さえ[飲|の]めなかった (\"I was so busy I couldn't even drink water\"), [漢字|かんじ]どころかひらがなさえ[書|か]けない (\"I can't even write hiragana, let alone kanji\").\n\n**Particle habits:** **が** and **を** are replaced by さえ (×[子供|こども]がさえ, ×[水|みず]をさえ). **に / で / と / から / まで** stay in front: [友達|ともだち]にさえ[言|い]わなかった, [家|いえ]でさえ[休|やす]めない. Never reverse them (×さえに, ×さえで).\n\nA second, clearly scoped pattern is **〜さえ〜ば / 〜さえ〜なら** (\"as long as / if only\"): [時間|じかん]さえあれば[手伝|てつだ]います, [体|からだ]さえ[元気|げんき]なら[大丈夫|だいじょうぶ]です. On each card, the English cue pins whether you need extreme \"even\" or conditional \"as long as.\" Compared with **も** (\"also\"), さえ is stronger and more extreme.",
   "senses": [
@@ -165,8 +165,8 @@
     },
     {
       "speaker": "A",
-      "ruby": "うん。[家|いえ]に[帰|かえ]ってからでさえ、すぐ[寝|ね]ちゃった。",
-      "english": "Yeah. Even after I got home, I fell asleep right away."
+      "ruby": "うん。[家|いえ]に[帰|かえ]っても、ご[飯|はん]さえ[食|た]べないで[寝|ね]ちゃった。",
+      "english": "Yeah. Even after I got home, I went to sleep without even eating."
     },
     {
       "speaker": "B",

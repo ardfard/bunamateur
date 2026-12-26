@@ -1,7 +1,7 @@
 use crate::seed_data::{SeedGrammar, SeedSentence};
 
 /// Current idempotent curriculum content schema version.
-pub const CONTENT_SCHEMA_VERSION: i32 = 29;
+pub const CONTENT_SCHEMA_VERSION: i32 = 30;
 
 /// Additional cloze sentences (polite/casual, past/present, affirmative/negative) appended
 /// to each base grammar point in `SEED_GRAMMAR` so every grammar point has 6+ cloze sentences.
@@ -19086,7 +19086,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[窓|まど]を[開|あ]け",
                 jp_after: "にする。",
                 answer: "っぱなし",
-                alt_answers: &[],
+                alt_answers: &["っ放し"],
                 hint: "left open • ます-stem",
                 english: "They leave the window open.",
                 nuance_note: "開けっぱなしにする.",
@@ -19095,7 +19095,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[電気|でんき]をつけ",
                 jp_after: "にして[寝|ね]た。",
                 answer: "っぱなし",
-                alt_answers: &[],
+                alt_answers: &["っ放し"],
                 hint: "left on • lights",
                 english: "I fell asleep with the lights left on.",
                 nuance_note: "つけっぱなし.",
@@ -19104,7 +19104,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[水|みず]を[出|だ]し",
                 jp_after: "だ。",
                 answer: "っぱなし",
-                alt_answers: &[],
+                alt_answers: &["っ放し"],
                 hint: "casual • left running",
                 english: "The water was left running.",
                 nuance_note: "出しっぱなしだ.",
@@ -19113,7 +19113,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[立|た]ち",
                 jp_after: "で[足|あし]が[痛|いた]い。",
                 answer: "っぱなし",
-                alt_answers: &[],
+                alt_answers: &["っ放し"],
                 hint: "standing the whole time",
                 english: "My feet hurt from standing the whole time.",
                 nuance_note: "立ちっぱなしで.",
@@ -19122,7 +19122,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "エアコンをつけ",
                 jp_after: "です。",
                 answer: "っぱなし",
-                alt_answers: &[],
+                alt_answers: &["っ放し"],
                 hint: "polite • left on",
                 english: "The air conditioner has been left on.",
                 nuance_note: "つけっぱなしです.",
@@ -19131,7 +19131,7 @@ pub static EXPANDED_SEED_GRAMMAR: &[SeedGrammar] = &[
                 jp_before: "[開|あ]け",
                 jp_after: "の[窓|まど]から[風|かぜ]が[入|はい]る。",
                 answer: "っぱなし",
-                alt_answers: &[],
+                alt_answers: &["っ放し"],
                 hint: "left-open window • の N",
                 english: "Wind comes in through the window left open.",
                 nuance_note: "っぱなしの N.",

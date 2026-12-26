@@ -1158,8 +1158,8 @@ pub static SEED_PASSAGES: &[SeedPassage] = &[
         title: "ルームメイトへの文句 (Complaints about a roommate)",
         jlpt_level: "N3",
         topic: "Daily life / Roommate",
-        content_ruby: "[最近|さいきん]、[同居|どうきょ]している[友達|ともだち]のことがちょっと[困|こま]っている。[彼|かれ]は[一日中|いちにちじゅう]ゲームばかりしている。[鍵|かぎ]を[閉|し]め[忘|わす]れがちだし、[態度|たいど]もどこか[子供|こども]っぽい。[皿|さら]を[洗|あら]わないだけでなく、[電気|でんき]やエアコンをつけっぱなしにする。ゴミさえ[出|だ]さないし、そのうえに[私|わたし]のお[菓子|かし]まで[食|た]べてしまうんだ。[忙|いそが]しいうえに、こんなことで[気|き]を[使|つか]いたくないよ。",
-        english: "Lately I've been a bit troubled by the friend I live with. He does nothing but play games all day (ばかり = nothing but). He tends to forget to lock the door (がち = tends to), and his attitude is somehow childish (っぽい = -ish). Not only does he not wash the dishes (だけでなく = not only … but also), he also leaves the lights and AC on (っぱなし = left on). He doesn't even take out the trash (さえ = even), and on top of that he eats my snacks too (うえに = on top of that). On top of being busy, I don't want to spend energy on this kind of thing.",
+        content_ruby: "[最近|さいきん]、[同居|どうきょ]している[友達|ともだち]のことでちょっと[困|こま]っている。[彼|かれ]は[一日中|いちにちじゅう]ゲームばかりしている。[鍵|かぎ]を[閉|し]め[忘|わす]れがちだし、[態度|たいど]もどこか[子供|こども]っぽい。[皿|さら]を[洗|あら]わないだけでなく、[電気|でんき]やエアコンをつけっぱなしにする。ゴミさえ[出|だ]さないし、そのうえに[私|わたし]のお[菓子|かし]まで[食|た]べてしまうんだ。[忙|いそが]しいうえに、こんなことで[気|き]を[使|つか]って[疲|つか]れるよ。",
+        english: "Lately I've been a bit troubled because of the friend I live with. He does nothing but play games all day (ばかり = nothing but). He tends to forget to lock the door (がち = tends to), and his attitude is somehow childish (っぽい = -ish). Not only does he not wash the dishes (だけでなく = not only … but also), he also leaves the lights and AC on (っぱなし = left on). He doesn't even take out the trash (さえ = even), and on top of that he eats my snacks too (うえに = on top of that). On top of being busy, I get tired spending energy on this kind of thing.",
     },
 ];
 

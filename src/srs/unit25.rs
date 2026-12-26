@@ -1476,6 +1476,31 @@ fn sae_typed_host(s: &str) -> &str {
     sae_marker_at(s).map(|i| &s[..i]).unwrap_or("")
 }
 
+fn sae_before_already_has_particle(jp_before: &str) -> bool {
+    let b = plain_jp_context(jp_before);
+    b.ends_with('に')
+        || b.ends_with('で')
+        || b.ends_with('と')
+        || b.ends_with("から")
+        || b.ends_with("まで")
+}
+
+/// でさえ after a subject noun (子供でさえ) is standard; host is で or Nで.
+fn sae_de_sae_ok(s: &str, jp_before: &str) -> bool {
+    if sae_before_already_has_particle(jp_before) {
+        return false;
+    }
+    let Some(i) = sae_marker_at(s) else {
+        return false;
+    };
+    let host = &s[..i];
+    if host == "で" {
+        return true;
+    }
+    host.strip_suffix('で')
+        .is_some_and(|stem| host_matches_before(stem, jp_before))
+}
+
 fn sae_formation_error(s: &str) -> bool {
     if s.contains("がさえ")
         || s.contains("をさえ")
@@ -1521,7 +1546,10 @@ fn classify_sae(
     if sae_formation_error(s) {
         return Verdict::Incorrect;
     }
-    if s.contains("さえ") && !host_matches_before(sae_typed_host(s), jp_before) {
+    if s.contains("さえ")
+        && !host_matches_before(sae_typed_host(s), jp_before)
+        && !sae_de_sae_ok(s, jp_before)
+    {
         return Verdict::Incorrect;
     }
 
@@ -1645,7 +1673,12 @@ fn classify_ue_ni(
 // ---------------------------------------------------------------------------
 
 fn ppanashi_marker_at(s: &str) -> Option<usize> {
-    s.find("っぱなし")
+    match (s.find("っぱなし"), s.find("っ放し")) {
+        (Some(a), Some(b)) => Some(a.min(b)),
+        (Some(a), None) => Some(a),
+        (None, Some(b)) => Some(b),
+        (None, None) => None,
+    }
 }
 
 fn ppanashi_typed_host(s: &str) -> &str {
@@ -1664,7 +1697,9 @@ struct PpanashiForm {
 
 fn parse_ppanashi_form(s: &str) -> Option<PpanashiForm> {
     let core = ppanashi_marker_at(s).map(|i| &s[i..]).unwrap_or(s);
-    let rest = core.strip_prefix("っぱなし")?;
+    let rest = core
+        .strip_prefix("っぱなし")
+        .or_else(|| core.strip_prefix("っ放し"))?;
     match rest {
         "" => Some(PpanashiForm {
             polite: false,
@@ -1735,7 +1770,7 @@ fn parse_ppanashi_form(s: &str) -> Option<PpanashiForm> {
 }
 
 fn ppanashi_formation_error(s: &str) -> bool {
-    if s.contains("っぱなしな") {
+    if s.contains("っぱなしな") || s.contains("っ放しな") {
         return true;
     }
     // Dictionary / て / た / ない before っぱなし.
@@ -1786,24 +1821,42 @@ fn classify_ppanashi(
     if ppanashi_formation_error(s) {
         return Verdict::Incorrect;
     }
-    if s.contains("っぱなし") && !host_matches_before(ppanashi_typed_host(s), jp_before) {
+    if (s.contains("っぱなし") || s.contains("っ放し"))
+        && !host_matches_before(ppanashi_typed_host(s), jp_before)
+    {
         return Verdict::Incorrect;
     }
 
     // まま contrast when host-grammatical.
-    if targets.iter().any(|t| t.contains("っぱなし"))
+    if targets
+        .iter()
+        .any(|t| t.contains("っぱなし") || t.contains("っ放し"))
         && (s.contains("まま") || s.ends_with("まま"))
         && !s.contains("っぱなし")
+        && !s.contains("っ放し")
     {
         return Verdict::Near(contrast_msg("っぱなし").0, "contrast");
     }
 
     let Some(parsed) = parse_ppanashi_form(s) else {
-        if s.contains("っぱなし") {
+        if s.contains("っぱなし") || s.contains("っ放し") {
             return Verdict::Incorrect;
         }
         return Verdict::Pass;
     };
+
+    // っぱなしだ / です only when jp_after is sentence-final (not にする / で / の).
+    let after_plain = plain_jp_context(jp_after);
+    if (parsed.has_da || parsed.polite || parsed.past)
+        && !parsed.ni
+        && !parsed.no
+        && !parsed.de
+        && (!after_is_sentence_final(jp_after)
+            || after_plain.starts_with('だ')
+            || after_plain.starts_with("です"))
+    {
+        return Verdict::Incorrect;
+    }
 
     let target_forms: Vec<PpanashiForm> = targets
         .iter()
@@ -1856,16 +1909,29 @@ fn classify_contrast_bakari_dake_shika(
     jp_after: &str,
 ) -> Verdict {
     let _ = jp_before;
-    let _ = jp_after;
     let wanted = contrast_bds_target_kind(targets, primary);
+    let after = plain_jp_context(jp_after);
+    let after_negative = after.contains("ません")
+        || after.contains("ない")
+        || after.contains("ありません")
+        || after.contains("いない");
+    let after_affirmative = !after_negative
+        && (after.contains("ます")
+            || after.contains("ある")
+            || after.contains("いる")
+            || after.ends_with('る')
+            || after.ends_with('う')
+            || after.ends_with('く')
+            || after.ends_with('む'));
 
-    // Unpaired しか with an affirmative predicate baked into the typed form.
+    // Unpaired しか with an affirmative predicate (typed or in jp_after).
     if s.contains("しかあります")
         || (s.contains("しかある") && !s.contains("ない"))
         || s.contains("しか食べる")
         || s.contains("しかたべる")
         || s.contains("しか飲みます")
         || s.contains("しかのみます")
+        || (s.contains("しか") && after_affirmative && wanted != "しか")
     {
         return Verdict::Incorrect;
     }
@@ -2123,10 +2189,11 @@ pub(super) fn try_unit25_exact_correct(
             None
         }
         "sae" => {
-            if !host_matches_before(sae_typed_host(s), jp_before) {
+            if !host_matches_before(sae_typed_host(s), jp_before) && !sae_de_sae_ok(s, jp_before) {
                 return None;
             }
-            if s == "さえ" || s.ends_with("さえ") {
+            if s == "さえ" || s.ends_with("さえ") || s == "でさえ" || s.ends_with("でさえ")
+            {
                 return targets.iter().find(|t| t.contains("さえ")).cloned();
             }
             None
@@ -2156,8 +2223,11 @@ pub(super) fn try_unit25_exact_correct(
                     return Some(t.clone());
                 }
             }
-            // Bare っぱなし ↔ っぱなしだ when after is not です.
-            if !after_plain_starts_with_desu(jp_after)
+            // Bare っぱなし ↔ っぱなしだ / っ放し only on sentence-final cards.
+            let after_plain = plain_jp_context(jp_after);
+            if after_is_sentence_final(jp_after)
+                && !after_plain.starts_with('だ')
+                && !after_plain_starts_with_desu(jp_after)
                 && !parsed.polite
                 && !parsed.past
                 && !parsed.ni
@@ -3151,6 +3221,12 @@ mod tests {
                 input,
             );
         });
+        each_prefix("でさえ", |input| {
+            assert_correct(
+                grade(input, "さえ", &[], "sae", "知っている。", "子供"),
+                input,
+            );
+        });
     }
 
     #[test]
@@ -3236,6 +3312,32 @@ mod tests {
                 input,
             );
         });
+        each_prefix("っ放し", |input| {
+            assert_correct(
+                grade(
+                    input,
+                    "っぱなし",
+                    &["っ放し"],
+                    "ppanashi",
+                    "にする。",
+                    "開け",
+                ),
+                input,
+            );
+        });
+        for (form, after, before) in [
+            ("っぱなしだ", "にする。", "開け"),
+            ("っぱなしだ", "だ。", "出し"),
+            ("っぱなしだ", "で足が痛い。", "立ち"),
+            ("っぱなしだ", "の窓から風が入る。", "開け"),
+        ] {
+            each_prefix(form, |input| {
+                assert_incorrect_not_typo(
+                    grade(input, "っぱなし", &[], "ppanashi", after, before),
+                    input,
+                );
+            });
+        }
     }
 
     #[test]
@@ -3268,7 +3370,7 @@ mod tests {
             );
         });
         each_prefix("しか", |input| {
-            assert_almost(
+            assert_incorrect_not_typo(
                 grade(
                     input,
                     "だけ",
@@ -3276,6 +3378,19 @@ mod tests {
                     "contrast-bakari-dake-shika",
                     "飲みます。",
                     "朝はコーヒー",
+                ),
+                input,
+            );
+        });
+        each_prefix("だけ", |input| {
+            assert_almost(
+                grade(
+                    input,
+                    "しか",
+                    &[],
+                    "contrast-bakari-dake-shika",
+                    "ありません。",
+                    "財布に千円",
                 ),
                 "contrast",
                 input,
