@@ -1,0 +1,243 @@
+{
+  "meaning": "〜うえに · on top of that; moreover (same polarity)",
+  "gist": "うえに stacks two facts with the **same polarity** — two good things or two bad things: [安|やす]いうえに、おいしい / [雨|あめ]が[降|ふ]ったうえに、[風|かぜ]も[強|つよ]い. Build from plain V, い-adj, な-adj + な, or N + の. Kana うえに is the usual classroom form; kanji [上|うえ]に is also fine.",
+  "formation": {
+    "columns": [
+      "Slot",
+      "Pattern",
+      "Example",
+      "Note"
+    ],
+    "rows": [
+      [
+        "Verb plain + うえに",
+        "Vる / Vた + うえに",
+        "[遅刻|ちこく]したうえに / [働|はたら]くうえに",
+        "Never ます or て-form"
+      ],
+      [
+        "い-adj + うえに",
+        "い-adj plain + うえに",
+        "[安|やす]いうえに / [狭|せま]いうえに",
+        "Keep the final い"
+      ],
+      [
+        "な-adj + うえに",
+        "な-adj + な + うえに",
+        "[親切|しんせつ]なうえに / [静|しず]かなうえに",
+        "Keep な (never ×だうえに)"
+      ],
+      [
+        "Noun + うえに",
+        "N + の + うえに",
+        "[病気|びょうき]のうえに / [雨|あめ]のうえに",
+        "Need の (never bare N or Nだ)"
+      ]
+    ],
+    "note": "Same polarity only. Never ×[病気|びょうき]だうえに, ×[病気|びょうき]うえに, ×[親切|しんせつ]うえに, ×[親切|しんせつ]だうえに, ×[降|ふ]りますうえに, or ×[降|ふ]ってうえに. Kanji [上|うえ]に matches kana うえに."
+  },
+  "explanation": "**〜うえに** (DIJG; [日本語文型辞典|にほんごぶんけいじてん]) means **\"on top of that / moreover\"** and stacks two facts of the **same polarity**. Two good things: [安|やす]いうえに、おいしい. Two bad things: [雨|あめ]が[降|ふ]ったうえに、[風|かぜ]も[強|つよ]くなった / [病気|びょうき]のうえに、[仕事|しごと]も[忙|いそが]しい. Do **not** use うえに to join opposite-polarity ideas — that is のに or けれど territory.\n\n**Formation:** plain verb ([遅刻|ちこく]したうえに), い-adjective ([安|やす]いうえに), な-adjective + **な** ([親切|しんせつ]なうえに), noun + **の** ([病気|びょうき]のうえに). Classroom materials usually write kana **うえに**; kanji **[上|うえ]に** is the same connector and is accepted. Do not confuse conjunctive うえに with spatial \"on top of the desk\" ([机|つくえ]の[上|うえ]に[本|ほん]がある) — that is a physical location, not this grammar point.\n\nAvoid ×Nだうえに, ×Nうえに, ×な-adjうえに, ×な-adjだうえに, ×Vますうえに, and ×Vてうえに.",
+  "senses": [
+    {
+      "label": "Two good things",
+      "body": "Stacks positive facts: cheap and delicious, kind and funny.",
+      "example_ruby": "この[店|みせ]は[安|やす]いうえに、おいしい。",
+      "example_en": "This shop is cheap, and on top of that it's delicious."
+    },
+    {
+      "label": "Two bad things",
+      "body": "Stacks negative facts: rain and wind, sick and busy.",
+      "example_ruby": "[雨|あめ]が[降|ふ]ったうえに、[風|かぜ]も[強|つよ]くなった。",
+      "example_en": "It rained, and on top of that the wind got stronger."
+    },
+    {
+      "label": "な-adj / Noun hosts",
+      "body": "な-adj keeps な; nouns need の.",
+      "example_ruby": "[彼|かれ]は[親切|しんせつ]なうえに、[面白|おもしろ]い。",
+      "example_en": "He is kind, and on top of that he is interesting."
+    },
+    {
+      "label": "Kana うえに = kanji 上に",
+      "body": "Both writings are the same conjunctive connector.",
+      "example_ruby": "[忙|いそが]しい[上|うえ]に、[疲|つか]れている。",
+      "example_en": "I'm busy, and on top of that I'm tired."
+    }
+  ],
+  "register_context": "うえに is common in both conversation and writing. Match the surrounding clause's politeness: [安|やす]いうえに、おいしいです / [安|やす]いうえに、おいしい. Prefer kana うえに in classroom answers unless the card shows [上|うえ]に.",
+  "mistakes": [
+    {
+      "wrong_ruby": "[病気|びょうき]だうえに、[仕事|しごと]も[忙|いそが]しい。",
+      "right_ruby": "[病気|びょうき]のうえに、[仕事|しごと]も[忙|いそが]しい。",
+      "why": "Nouns take の before うえに, not だ. Say 病気のうえに."
+    },
+    {
+      "wrong_ruby": "[病気|びょうき]うえに、[仕事|しごと]も[忙|いそが]しい。",
+      "right_ruby": "[病気|びょうき]のうえに、[仕事|しごと]も[忙|いそが]しい。",
+      "why": "Do not attach うえに to a bare noun. Need の: 病気のうえに."
+    },
+    {
+      "wrong_ruby": "[親切|しんせつ]うえに、[面白|おもしろ]い。",
+      "right_ruby": "[親切|しんせつ]なうえに、[面白|おもしろ]い。",
+      "why": "な-adjectives must keep な: 親切なうえに."
+    },
+    {
+      "wrong_ruby": "[親切|しんせつ]だうえに、[面白|おもしろ]い。",
+      "right_ruby": "[親切|しんせつ]なうえに、[面白|おもしろ]い。",
+      "why": "Use な, not だ, before うえに."
+    },
+    {
+      "wrong_ruby": "[雨|あめ]が[降|ふ]りますうえに、[風|かぜ]も[強|つよ]い。",
+      "right_ruby": "[雨|あめ]が[降|ふ]るうえに、[風|かぜ]も[強|つよ]い。",
+      "why": "Use the plain form, never the ます-form, before うえに."
+    },
+    {
+      "wrong_ruby": "[雨|あめ]が[降|ふ]ってうえに、[風|かぜ]も[強|つよ]い。",
+      "right_ruby": "[雨|あめ]が[降|ふ]ったうえに、[風|かぜ]も[強|つよ]い。",
+      "why": "Do not use the て-form before うえに. Use plain 降った / 降る."
+    }
+  ],
+  "contrasts": [
+    {
+      "other_slug": "dake-de-naku",
+      "label": "うえに vs だけでなく",
+      "summary": "だけでなく is \"not only A but also B.\" うえに stacks same-polarity facts as \"on top of that.\"",
+      "ex_a_ruby": "[安|やす]いだけでなく、おいしい。",
+      "ex_a_en": "It's not only cheap; it's delicious too.",
+      "ex_b_ruby": "[安|やす]いうえに、おいしい。",
+      "ex_b_en": "It's cheap, and on top of that it's delicious."
+    },
+    {
+      "other_slug": null,
+      "label": "うえに vs のに (opposite polarity)",
+      "summary": "うえに keeps the same polarity. のに joins an unexpected opposite result.",
+      "ex_a_ruby": "[勉強|べんきょう]したのに、[忘|わす]れた。",
+      "ex_a_en": "Even though I studied, I forgot.",
+      "ex_b_ruby": "[遅刻|ちこく]したうえに、[宿題|しゅくだい]も[忘|わす]れた。",
+      "ex_b_en": "I was late, and on top of that I forgot my homework."
+    },
+    {
+      "other_slug": null,
+      "label": "Conjunctive うえに vs spatial の上に",
+      "summary": "病気のうえに stacks facts. 机の上に is physical location \"on the desk.\"",
+      "ex_a_ruby": "[机|つくえ]の[上|うえ]に[本|ほん]がある。",
+      "ex_a_en": "There is a book on the desk (spatial).",
+      "ex_b_ruby": "[病気|びょうき]のうえに、[仕事|しごと]も[忙|いそが]しい。",
+      "ex_b_en": "On top of being sick, work is busy too."
+    }
+  ],
+  "examples": [
+    {
+      "ruby": "この[店|みせ]は[安|やす]いうえに、おいしい。",
+      "english": "This shop is cheap, and on top of that it's delicious.",
+      "note": "い-adj"
+    },
+    {
+      "ruby": "[雨|あめ]が[降|ふ]ったうえに、[風|かぜ]も[強|つよ]くなった。",
+      "english": "It rained, and on top of that the wind got stronger.",
+      "note": "Vた"
+    },
+    {
+      "ruby": "[病気|びょうき]のうえに、[仕事|しごと]も[忙|いそが]しい。",
+      "english": "On top of being sick, work is busy too.",
+      "note": "Nの"
+    },
+    {
+      "ruby": "[彼|かれ]は[親切|しんせつ]なうえに、[面白|おもしろ]い。",
+      "english": "He is kind, and on top of that he is interesting.",
+      "note": "な-adj"
+    },
+    {
+      "ruby": "[忙|いそが]しいうえに、[疲|つか]れている。",
+      "english": "I'm busy, and on top of that I'm tired.",
+      "note": "same polarity"
+    },
+    {
+      "ruby": "[遅刻|ちこく]したうえに、[宿題|しゅくだい]も[忘|わす]れた。",
+      "english": "I was late, and on top of that I forgot my homework.",
+      "note": "two bad facts"
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "A",
+      "ruby": "[今日|きょう]のテスト、むずかしかったうえに、[時間|じかん]も[足|た]りなかったよ。",
+      "english": "Today's test was hard, and on top of that there wasn't enough time."
+    },
+    {
+      "speaker": "B",
+      "ruby": "わかる。[寝不足|ねぶそく]のうえに、お[腹|なか]もすいてたしね。",
+      "english": "I get it. On top of being sleep-deprived, I was hungry too."
+    },
+    {
+      "speaker": "A",
+      "ruby": "でも、[先生|せんせい]は[優|やさ]しいうえに、ヒントもくれたから、まだよかった。",
+      "english": "Still, the teacher was kind, and on top of that gave hints, so it wasn't all bad."
+    },
+    {
+      "speaker": "B",
+      "ruby": "うん。[難|むずか]しかったのに[合格|ごうかく]できたなら、すごいよ。",
+      "english": "Yeah. If you passed even though it was hard, that's impressive."
+    }
+  ],
+  "checks": [
+    {
+      "prompt": "この[店|みせ]は[安|やす]い（　）、おいしい。 (on top of that)",
+      "options": [
+        "うえに",
+        "てうえに",
+        "ますうえに"
+      ],
+      "answer_idx": 0,
+      "why": "い-adj plain + うえに. ×てうえに and ×ますうえに are ungrammatical."
+    },
+    {
+      "prompt": "[病気|びょうき]（　）、[仕事|しごと]も[忙|いそが]しい。 (on top of being sick)",
+      "options": [
+        "だうえに",
+        "のうえに",
+        "うえに"
+      ],
+      "answer_idx": 1,
+      "why": "Nouns need の: 病気のうえに. ×だうえに and bare ×病気うえに are wrong."
+    },
+    {
+      "prompt": "[彼|かれ]は[親切|しんせつ]（　）、[面白|おもしろ]い。 (kind, and on top of that…)",
+      "options": [
+        "なうえに",
+        "だうえに",
+        "うえに"
+      ],
+      "answer_idx": 0,
+      "why": "な-adj keeps な: 親切なうえに. Never ×だうえに or bare ×親切うえに."
+    },
+    {
+      "prompt": "[雨|あめ]が（　）、[風|かぜ]も[強|つよ]くなった。 (rained, and on top of that…)",
+      "options": [
+        "降ってうえに",
+        "降りますうえに",
+        "降ったうえに"
+      ],
+      "answer_idx": 2,
+      "why": "Plain past 降ったうえに. ×てうえに and ×ますうえに are formation errors."
+    },
+    {
+      "prompt": "Which sentence uses うえに for \"on top of that\" (not a physical location)?",
+      "options": [
+        "机の上に本がある。",
+        "安いうえに、おいしい。",
+        "テーブルの上に置いた。"
+      ],
+      "answer_idx": 1,
+      "why": "安いうえに stacks two qualities. The others are spatial の上に \"on top of the desk/table.\""
+    }
+  ],
+  "related": {
+    "prerequisites": [
+      "noun-modifier"
+    ],
+    "next": [
+      "ppanashi"
+    ]
+  },
+  "lesson_version": 1
+}

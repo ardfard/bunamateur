@@ -93,13 +93,13 @@
   ],
   "contrasts": [
     {
-      "other_slug": null,
-      "label": "Later (Unit 25): 〜まま vs 〜っぱなし",
-      "summary": "〜まま neutrally states that a condition stayed unchanged (good, neutral, or accidental). Later 〜っぱなし carries frustration that something was carelessly left on or undone.",
+      "other_slug": "ppanashi",
+      "label": "〜まま vs 〜っぱなし",
+      "summary": "〜まま neutrally states that a condition stayed unchanged. 〜っぱなし carries frustration that something was carelessly left on or undone.",
       "ex_a_ruby": "コートを[着|き]たまま[話|はな]しました。",
       "ex_a_en": "We talked with our coats still on (neutral).",
       "ex_b_ruby": "ドアを[開|あ]けっぱなしにしないでください。",
-      "ex_b_en": "Please don't leave the door wide open (careless; Unit 25 · later)."
+      "ex_b_en": "Please don't leave the door wide open (careless)."
     },
     {
       "other_slug": null,
@@ -237,7 +237,9 @@
       "plain-past",
       "plain-nonpast"
     ],
-    "next": []
+    "next": [
+      "ppanashi"
+    ]
   },
   "lesson_version": 1
 }

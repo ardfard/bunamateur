@@ -131,6 +131,15 @@
       "ex_a_en": "I can speak only English.",
       "ex_b_ruby": "[英語|えいご]だけでなく、[日本語|にほんご]も[話|はな]せます。",
       "ex_b_en": "I can speak not only English but also Japanese."
+    },
+    {
+      "other_slug": "contrast-bakari-dake-shika",
+      "label": "だけ vs ばかり vs しか",
+      "summary": "だけ is neutral only; ばかり is exclusive/complaint; しか〜ない is restrictive with a negative.",
+      "ex_a_ruby": "コーヒーだけ[飲|の]みます。",
+      "ex_a_en": "I only drink coffee. (neutral)",
+      "ex_b_ruby": "コーヒーばかり[飲|の]む / コーヒーしか[飲|の]みません。",
+      "ex_b_en": "Exclusive ばかり vs restrictive しか."
     }
   ],
   "examples": [
@@ -278,7 +287,8 @@
       "shika-negative",
       "contrast-shika-dake",
       "bakari",
-      "dake-de-naku"
+      "dake-de-naku",
+      "contrast-bakari-dake-shika"
     ]
   },
   "lesson_version": 2
