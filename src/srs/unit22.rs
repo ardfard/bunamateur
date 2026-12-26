@@ -13,7 +13,8 @@
 //! 1. **としたら / とすれば / とすると** are one family. A form listed as answer/alt is
 //!    Correct. A well-formed family member on the same host that the card does not list
 //!    is **AlmostRight[`synonym`]** naming the card target (same rule on short and
-//!    full-host cards).
+//!    full-host cards). On a short copula blank (`だとすると` after 本物), repeating
+//!    the shown noun + だ (`本物だとするならば`) is the same host as `だ`.
 //! 2. **Formation** is hard **Incorrect**, never typo: ×学生としたら / ×学生なとしたら /
 //!    ×行くのとしたら / ×住むだとしたら; ×本当としても / ×便利なとしても (noun and
 //!    な-adj hosts need だ); ×学生だにしては / ×有名なにしては (にしては takes the bare
@@ -511,6 +512,25 @@ fn plain_cond_allowed(card: &Card<'_>, s: &str, kind: CondKind) -> bool {
     }
 }
 
+/// Short copula blank (`だとすると`) answered with the shown noun + だ (`本物だ`).
+/// Card hosts stay `"だ"`; the learner typed the noun already visible in `jp_before`.
+fn short_copula_expanded_host(card: &Card<'_>, user_host: &str) -> bool {
+    if !card.hosts.iter().copied().any(|h| h == "だ") {
+        return false;
+    }
+    let host = super::normalize_jp(user_host);
+    let Some(stem) = host.strip_suffix('だ') else {
+        return false;
+    };
+    if stem.is_empty() {
+        return false;
+    }
+    // Same shown-noun gate as なら / であれば on this card (ruby + readings).
+    noun_stem_fits_copula(card, stem)
+        || hosts_equal_norm(&host, &format!("{}だ", card.before))
+        || readings_equal(stem, card.before)
+}
+
 /// Noun / な-adj + だ host (学生だ / short だ) answered with past copula (学生だった / だった).
 fn copula_past_host_variant(card: &Card<'_>, user_host: &str) -> bool {
     card.hosts.iter().any(|&th| {
@@ -942,7 +962,7 @@ fn classify(
     let wanted = wanted_display(primary, targets);
 
     if let Some((user_host, fam)) = split_family(s) {
-        let same_host = card.has_host(user_host);
+        let same_host = card.has_host(user_host) || short_copula_expanded_host(&card, user_host);
         let msg = match (card.fam, fam) {
             (Family::ToShitara, Family::ToShitara) if same_host => format!(
                 "Almost! Same suppose that family on the same host; this card lists → {wanted}"
@@ -2285,6 +2305,44 @@ mod tests {
         assert_incorrect_all_prefixes(&[
             ("to-shitara", student, "学生としたら"),
             ("to-shite-mo", truth, "本当としても"),
+        ]);
+    }
+
+    #[test]
+    fn unit22_short_copula_full_host_family_is_almost_right() {
+        // Short blank `だとすると` after 本物: repeating 本物だ is the same host as だ.
+        let honmono = card("to-shitara", "だとすると", "本物");
+        let student = card("to-shitara", "学生だとしたら", "まだ");
+        assert_synonym_all_prefixes(&[
+            ("to-shitara", honmono, "だとするならば"),
+            ("to-shitara", honmono, "本物だとするならば"),
+            ("to-shitara", honmono, "ほんものだとするならば"),
+            ("to-shitara", honmono, "本物だとすると"),
+            ("to-shitara", honmono, "本物だとしたら"),
+            ("to-shitara", honmono, "本物だとすれば"),
+            // Full-host student card still treats unlisted same-host family as synonym.
+            ("to-shitara", student, "学生だとするならば"),
+        ]);
+        for prefix in PREFIXES {
+            let input = format!("{prefix}本物だとするならば");
+            let o = grade_on("to-shitara", honmono, &input);
+            let GradeOutcome::AlmostRight { hint, .. } = o else {
+                panic!("{input}: expected AlmostRight");
+            };
+            assert!(
+                hint.contains("だとすると"),
+                "{input}: hint must name card target: {hint}"
+            );
+            assert!(
+                hint.contains("Same suppose that family on the same host"),
+                "{input}: hint should match short-host family wording: {hint}"
+            );
+        }
+        assert_incorrect_all_prefixes(&[
+            ("to-shitara", honmono, "学生だとするならば"),
+            ("to-shitara", honmono, "学生だとすると"),
+            ("to-shitara", honmono, "学生だとしたら"),
+            ("to-shitara", student, "だとするならば"),
         ]);
     }
 
