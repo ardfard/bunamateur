@@ -1860,6 +1860,47 @@ fn ppanashi_formation_error(s: &str) -> bool {
     false
 }
 
+/// Past stem before まま: 開けた / 出した keep the ます-stem; 立った (godan つ) is 立っ.
+fn ppanashi_mama_past_host_ok(past_stem: &str, jp_before: &str) -> bool {
+    if past_stem.is_empty() {
+        return false;
+    }
+    if host_matches_before(past_stem, jp_before) {
+        // Godan つ ます-stem (立ち / たち) cannot take た; only 立った / たった.
+        // Ichidan pasts such as 落ちた keep the ち of the stem, so this gate is
+        // limited to cards whose shown host is the godan つ ます-stem.
+        let before = plain_jp_context(jp_before);
+        let reading = ruby_reading_context(jp_before);
+        if (before.ends_with('ち') || reading.ends_with('ち')) && !past_stem.ends_with('っ') {
+            return false;
+        }
+        return true;
+    }
+    // 立ち → 立ったまま (typed stem 立っ); たち → たったまま.
+    if let Some(head) = past_stem.strip_suffix('っ') {
+        let masu_chi = format!("{head}ち");
+        return host_matches_before(&masu_chi, jp_before);
+    }
+    false
+}
+
+/// Bare まま is contrast; bare たまま has no verb host. Hosted Vた+まま must match the card.
+fn ppanashi_mama_contrast_ok(s: &str, jp_before: &str) -> bool {
+    if s == "まま" {
+        return true;
+    }
+    if s == "たまま" {
+        return false;
+    }
+    let Some(without_mama) = s.strip_suffix("まま") else {
+        return false;
+    };
+    let Some(past_stem) = without_mama.strip_suffix('た') else {
+        return false;
+    };
+    ppanashi_mama_past_host_ok(past_stem, jp_before)
+}
+
 fn classify_ppanashi(
     s: &str,
     primary: &str,
@@ -1877,7 +1918,8 @@ fn classify_ppanashi(
         return Verdict::Incorrect;
     }
 
-    // まま contrast — exact まま / たまま or valid host + those (no trailing junk / wrong host).
+    // まま contrast — bare まま, or past host + まま matching this card.
+    // Bare たまま is ungrammatical (no host; ×立ちたまま on ます-stem blanks).
     if targets
         .iter()
         .any(|t| t.contains("っぱなし") || t.contains("っ放し"))
@@ -1885,7 +1927,7 @@ fn classify_ppanashi(
         && !s.contains("っ放し")
         && (s == "まま" || s.ends_with("まま"))
     {
-        if exact_or_valid_host_marker(s, &["たまま", "まま"], jp_before) {
+        if ppanashi_mama_contrast_ok(s, jp_before) {
             return Verdict::Near(contrast_msg("っぱなし").0, "contrast");
         }
         return Verdict::Incorrect;
@@ -3429,9 +3471,8 @@ mod tests {
             );
         });
         each_prefix("たまま", |input| {
-            assert_almost(
+            assert_incorrect_not_typo(
                 grade(input, "っぱなし", &[], "ppanashi", "にする。", "開け"),
-                "contrast",
                 input,
             );
         });
@@ -3477,6 +3518,81 @@ mod tests {
                 );
             });
         }
+    }
+
+    #[test]
+    fn ppanashi_mama_contrast_requires_past_host() {
+        // Bare たまま has no verb host — Incorrect on every ppanashi ます-stem card.
+        for (after, before) in [
+            ("にする。", "開け"),
+            ("にして寝た。", "つけ"),
+            ("だ。", "出し"),
+            ("で足が痛い。", "立ち"),
+            ("です。", "つけ"),
+            ("の窓から風が入る。", "開け"),
+        ] {
+            each_prefix("たまま", |input| {
+                assert_incorrect_not_typo(
+                    grade(input, "っぱなし", &["っ放し"], "ppanashi", after, before),
+                    input,
+                );
+            });
+            each_prefix("まま", |input| {
+                assert_almost(
+                    grade(input, "っぱなし", &["っ放し"], "ppanashi", after, before),
+                    "contrast",
+                    input,
+                );
+            });
+        }
+        for (form, after, before) in [
+            ("開けたまま", "にする。", "開け"),
+            ("つけたまま", "にして寝た。", "つけ"),
+            ("出したまま", "だ。", "出し"),
+            ("立ったまま", "で足が痛い。", "立ち"),
+            ("つけたまま", "です。", "つけ"),
+            ("開けたまま", "の窓から風が入る。", "開け"),
+        ] {
+            each_prefix(form, |input| {
+                assert_almost(
+                    grade(input, "っぱなし", &["っ放し"], "ppanashi", after, before),
+                    "contrast",
+                    input,
+                );
+            });
+        }
+        each_prefix("つけたまま", |input| {
+            assert_incorrect_not_typo(
+                grade(input, "っぱなし", &[], "ppanashi", "にする。", "開け"),
+                input,
+            );
+        });
+        each_prefix("立ちたまま", |input| {
+            assert_incorrect_not_typo(
+                grade(
+                    input,
+                    "っぱなし",
+                    &["っ放し"],
+                    "ppanashi",
+                    "で足が痛い。",
+                    "立ち",
+                ),
+                input,
+            );
+        });
+        each_prefix("たちたまま", |input| {
+            assert_incorrect_not_typo(
+                grade(
+                    input,
+                    "っぱなし",
+                    &["っ放し"],
+                    "ppanashi",
+                    "で足が痛い。",
+                    "立ち",
+                ),
+                input,
+            );
+        });
     }
 
     #[test]

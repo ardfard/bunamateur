@@ -1,7 +1,7 @@
 use crate::seed_data::{SeedGrammar, SeedSentence};
 
 /// Current idempotent curriculum content schema version.
-pub const CONTENT_SCHEMA_VERSION: i32 = 30;
+pub const CONTENT_SCHEMA_VERSION: i32 = 31;
 
 /// Additional cloze sentences (polite/casual, past/present, affirmative/negative) appended
 /// to each base grammar point in `SEED_GRAMMAR` so every grammar point has 6+ cloze sentences.
