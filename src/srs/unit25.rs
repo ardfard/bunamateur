@@ -2442,7 +2442,14 @@ mod tests {
                     &format!("{input} on bakari[0] noun+predicate"),
                 );
                 assert_incorrect_not_typo(
-                    grade(input, "ばかり", &[], "bakari", "している。", "子供たちはゲーム"),
+                    grade(
+                        input,
+                        "ばかり",
+                        &[],
+                        "bakari",
+                        "している。",
+                        "子供たちはゲーム",
+                    ),
                     &format!("{input} on bakari[3] noun+predicate"),
                 );
                 assert_incorrect_not_typo(

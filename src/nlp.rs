@@ -17412,8 +17412,22 @@ fn unit25_bakari_te_iru_after(after: &str) -> bool {
         .any(|p| t.starts_with(p))
 }
 
+fn unit25_is_u_row_okuri(c: char) -> bool {
+    matches!(
+        c,
+        'る' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'う'
+    )
+}
+
+/// Kana dictionary verbs the tokenizer often shatters into 1-mora `other` /
+/// `particle` pieces (し|ぬ, よ|ぶ). Keep this list verb-only — never add
+/// ambiguous noun/verb kana like ふく / いぬ / さる / かえる.
+const UNIT25_BAKARI_SPLIT_KANA_VERBS: &[&str] =
+    &["しぬ", "よぶ", "かむ", "たのむ", "さけぶ", "ころぶ"];
+
 /// True when the host immediately before `ばかり` is a dictionary-form verb
-/// (増えるばかりだ / 遊ぶばかりいる), not a noun that ends in う-row kana (いぬばかり).
+/// (増えるばかりだ / 死ぬばかりだ / 遊ぶばかりいる), not a noun that ends in
+/// う-row kana (いぬばかり / ふくばかり).
 fn unit25_bakari_dict_verb_host(
     tokens: &[AnalyzedToken],
     plain_text: &str,
@@ -17429,10 +17443,7 @@ fn unit25_bakari_dict_verb_host(
     if matches!(last, 'て' | 'で') {
         return false;
     }
-    if !matches!(
-        last,
-        'る' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'う'
-    ) {
+    if !unit25_is_u_row_okuri(last) {
         return false;
     }
     let last_start = bakari_byte - last.len_utf8();
@@ -17441,12 +17452,30 @@ fn unit25_bakari_dict_verb_host(
         if tok.pos == "verb" {
             return true;
         }
+        // Split dict form: kanji stem + 1-kana う-row okurigana (死|ぬ, 呼|ぶ,
+        // 噛|む). The stem is often tagged noun and the okurigana `other`, so
+        // neither piece looks like a verb on its own.
+        if tok.pos == "other"
+            && tok.surface.chars().count() == 1
+            && unit25_is_u_row_okuri(last)
+            && idx > 0
+            && tokens[idx - 1].surface.chars().any(is_kanji)
+        {
+            return true;
+        }
         if matches!(
             tok.pos.as_str(),
             "noun" | "pronoun" | "number" | "na-adj" | "adverb" | "particle"
         ) {
             return false;
         }
+    }
+    // Shattered kana verbs (し|ぬ, よ|ぶ, …) — surface lexicon often lacks these.
+    if UNIT25_BAKARI_SPLIT_KANA_VERBS
+        .iter()
+        .any(|v| before.ends_with(v))
+    {
+        return true;
     }
     // Lexicon fallback: known dictionary verb that is not also a known noun/adverb.
     let chars: Vec<char> = before.chars().collect();
@@ -44880,6 +44909,10 @@ mod tests {
                 "いすばかり壊れる。",
                 "にくばかり食べる。",
                 "さるばかり見ている。",
+                // Re-review 4: more hiragana nouns (not split-kana verbs)
+                "かえるばかり",
+                "ねこばかり",
+                "ぞうばかり",
             ],
         );
         unit25_all_miss(
@@ -44892,6 +44925,20 @@ mod tests {
                 "食べるばかりだ。",
                 "泣くばかりだ。",
                 "遊ぶばかりいる。",
+                // Re-review 4 P1-b: shattered stem|okurigana / kana verbs
+                "死ぬばかりだ。",
+                "しぬばかりだ。",
+                "呼ぶばかりだ。",
+                "よぶばかりだ。",
+                "噛むばかりだ。",
+                "頼むばかりだ。",
+                "叫ぶばかりだ。",
+                "転ぶばかりだ。",
+                "死ぬばかりいる。",
+                "かむばかりだ。",
+                "たのむばかりだ。",
+                "さけぶばかりだ。",
+                "ころぶばかりだ。",
             ],
         );
         unit25_all_miss(
