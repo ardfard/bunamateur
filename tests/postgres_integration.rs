@@ -2,8 +2,9 @@ use axum::http::{StatusCode, header};
 use bunamateur::{
     crypto::TokenCipher,
     db::{
-        AppState, build_review_queue, compute_dashboard, detect_grammar_in_text,
-        get_grammar_detail, get_wanikani_credentials, list_conjugations, list_grammar_summaries,
+        AppState, TOP_LEECHES_LIMIT, build_review_queue, compute_dashboard,
+        compute_study_analytics, detect_grammar_in_text, get_grammar_detail,
+        get_wanikani_credentials, list_conjugations, list_grammar_summaries,
         list_reading_passages, load_wanikani_status, reset_stale_wk_running_jobs, run_migrations,
         sanitize_database_url, save_wanikani_sync, seed_content, update_grammar_notes,
     },
@@ -2535,5 +2536,127 @@ async fn test_concurrent_same_sub_google_callbacks_resolve_to_one_user() {
                 .await
                 .unwrap();
         assert_eq!(users_with_email, 1, "{name}: no duplicate user created");
+    }
+}
+
+#[tokio::test]
+async fn test_leech_definition_is_consistent_across_dashboard_analytics_and_grammar_list() {
+    use std::collections::BTreeSet;
+
+    let _db_guard = DB_TEST_LOCK.lock().await;
+    let pool = reset_and_connect_test_db().await;
+    run_migrations(&pool)
+        .await
+        .expect("migrations should succeed");
+    seed_content(&pool).await.expect("seed should succeed");
+    let user_id = insert_plain_user(&pool, "leech_consistency", true).await;
+
+    let grammar_ids: Vec<i64> =
+        sqlx::query_scalar("SELECT id FROM grammar_points ORDER BY id ASC LIMIT 14")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(grammar_ids.len(), 14);
+
+    async fn seed_progress(
+        pool: &PgPool,
+        user_id: i64,
+        grammar_id: i64,
+        correct_count: i32,
+        incorrect_count: i32,
+        ghost_level: i32,
+    ) {
+        sqlx::query(
+            "INSERT INTO user_progress (user_id, grammar_id, srs_stage, correct_count, incorrect_count, ghost_level)
+             VALUES ($1, $2, 1, $3, $4, $5)",
+        )
+        .bind(user_id)
+        .bind(grammar_id)
+        .bind(correct_count)
+        .bind(incorrect_count)
+        .bind(ghost_level)
+        .execute(pool)
+        .await
+        .unwrap();
+    }
+
+    // Phase 1: only non-leeches, including active ghosts.
+    for (idx, (correct, incorrect, ghost)) in
+        [(0, 1, 3), (0, 2, 3), (10, 2, 3), (14, 7, 0)].into_iter().enumerate()
+    {
+        seed_progress(&pool, user_id, grammar_ids[idx], correct, incorrect, ghost).await;
+    }
+
+    let dash_1 = compute_dashboard(&pool, user_id).await.unwrap();
+    let analytics_1 = compute_study_analytics(&pool, user_id, 30).await.unwrap();
+    let all_1 = list_grammar_summaries(&pool, user_id, None, None, None, None)
+        .await
+        .unwrap();
+    let filtered_1 = list_grammar_summaries(&pool, user_id, None, None, Some("leech"), None)
+        .await
+        .unwrap();
+    assert_eq!(dash_1.leech_count, 0);
+    assert!(analytics_1.top_leeches.is_empty());
+    assert_eq!(all_1.iter().filter(|g| g.is_leech).count(), 0);
+    assert!(filtered_1.is_empty());
+
+    // Phase 2: add 3 true leeches, including exact 35% boundary (7/20).
+    for (offset, (correct, incorrect, ghost)) in
+        [(1, 2, 3), (13, 7, 0), (2, 3, 2)].into_iter().enumerate()
+    {
+        seed_progress(&pool, user_id, grammar_ids[4 + offset], correct, incorrect, ghost).await;
+    }
+
+    let dash_2 = compute_dashboard(&pool, user_id).await.unwrap();
+    let analytics_2 = compute_study_analytics(&pool, user_id, 30).await.unwrap();
+    let all_2 = list_grammar_summaries(&pool, user_id, None, None, None, None)
+        .await
+        .unwrap();
+    let filtered_2 = list_grammar_summaries(&pool, user_id, None, None, Some("leech"), None)
+        .await
+        .unwrap();
+    assert_eq!(dash_2.leech_count, 3);
+    assert_eq!(analytics_2.top_leeches.len(), 3);
+    assert_eq!(all_2.iter().filter(|g| g.is_leech).count(), 3);
+    let filtered_ids_2: BTreeSet<i64> = filtered_2.iter().map(|g| g.id).collect();
+    let analytics_ids_2: BTreeSet<i64> =
+        analytics_2.top_leeches.iter().map(|g| g.grammar_id).collect();
+    assert_eq!(filtered_ids_2, analytics_ids_2);
+
+    // Phase 3: add 7 more true leeches (10 total); analytics stays capped at TOP_LEECHES_LIMIT.
+    for (offset, (correct, incorrect, ghost)) in [
+        (1, 3, 0),
+        (2, 2, 0),
+        (3, 2, 0),
+        (1, 4, 1),
+        (0, 3, 0),
+        (4, 3, 0),
+        (2, 4, 1),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        seed_progress(&pool, user_id, grammar_ids[7 + offset], correct, incorrect, ghost).await;
+    }
+
+    let dash_3 = compute_dashboard(&pool, user_id).await.unwrap();
+    let analytics_3 = compute_study_analytics(&pool, user_id, 30).await.unwrap();
+    let all_3 = list_grammar_summaries(&pool, user_id, None, None, None, None)
+        .await
+        .unwrap();
+    let all_leech_ids_3: BTreeSet<i64> = all_3
+        .iter()
+        .filter(|g| g.is_leech)
+        .map(|g| g.id)
+        .collect();
+    assert_eq!(dash_3.leech_count, 10);
+    assert_eq!(all_leech_ids_3.len(), 10);
+    assert_eq!(analytics_3.top_leeches.len(), TOP_LEECHES_LIMIT as usize);
+    for item in &analytics_3.top_leeches {
+        assert!(
+            all_leech_ids_3.contains(&item.grammar_id),
+            "analytics leech {} must have is_leech == true in list_grammar_summaries",
+            item.grammar_id
+        );
     }
 }
