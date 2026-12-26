@@ -17412,6 +17412,57 @@ fn unit25_bakari_te_iru_after(after: &str) -> bool {
         .any(|p| t.starts_with(p))
 }
 
+/// True when the host immediately before `ばかり` is a dictionary-form verb
+/// (増えるばかりだ / 遊ぶばかりいる), not a noun that ends in う-row kana (いぬばかり).
+fn unit25_bakari_dict_verb_host(
+    tokens: &[AnalyzedToken],
+    plain_text: &str,
+    bakari_byte: usize,
+) -> bool {
+    if bakari_byte == 0 {
+        return false;
+    }
+    let before = &plain_text[..bakari_byte];
+    let Some(last) = before.chars().next_back() else {
+        return false;
+    };
+    if matches!(last, 'て' | 'で') {
+        return false;
+    }
+    if !matches!(
+        last,
+        'る' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'う'
+    ) {
+        return false;
+    }
+    let last_start = bakari_byte - last.len_utf8();
+    if let Some((idx, _)) = token_index_at_byte(tokens, last_start) {
+        let tok = &tokens[idx];
+        if tok.pos == "verb" {
+            return true;
+        }
+        if matches!(
+            tok.pos.as_str(),
+            "noun" | "pronoun" | "number" | "na-adj" | "adverb" | "particle"
+        ) {
+            return false;
+        }
+    }
+    // Lexicon fallback: known dictionary verb that is not also a known noun/adverb.
+    let chars: Vec<char> = before.chars().collect();
+    for n in (1..=chars.len().min(6)).rev() {
+        let candidate: String = chars[chars.len() - n..].iter().collect();
+        if !(is_godan_verb_dict(&candidate) || is_ichidan_verb_dict(&candidate)) {
+            continue;
+        }
+        if is_non_i_adj_word(&candidate) {
+            continue;
+        }
+        return true;
+    }
+    false
+}
+
 fn unit25_has_jp_host(before: &str) -> bool {
     let core = unit23_host_core(before);
     !core.is_empty()
@@ -17460,18 +17511,10 @@ fn match_bakari(tokens: &[AnalyzedToken], plain_text: &str) -> Option<String> {
         {
             continue;
         }
-        // Dict-form verb hosts (遊ぶばかりいる / 増えるばかりだ) — not this "nothing but" pattern.
-        if (before.ends_with('る')
-            || before.ends_with('く')
-            || before.ends_with('ぐ')
-            || before.ends_with('す')
-            || before.ends_with('つ')
-            || before.ends_with('ぬ')
-            || before.ends_with('ぶ')
-            || before.ends_with('む')
-            || before.ends_with('う'))
-            && !(before.ends_with('て') || before.ends_with('で'))
-        {
+        // Dict-form verb hosts (遊ぶばかりいる / 増えるばかりだ) — not this "nothing but"
+        // pattern. Do NOT reject hiragana nouns that happen to end in う-row kana
+        // (いぬばかり / ふくばかり / くつばかり).
+        if unit25_bakari_dict_verb_host(tokens, plain_text, i) {
             continue;
         }
         // Vて + ばかりいる: require a real て-form host (読んで/遊んで), not noun+で.
@@ -44830,6 +44873,13 @@ mod tests {
                 "ゲームばかりやってる。",
                 "雨ばかりで嫌になる。",
                 "うそばかりつく。",
+                // Re-review 3 P1-1: hiragana nouns ending in う-row kana
+                "いぬばかり飼っている。",
+                "ふくばかり買っている。",
+                "くつばかり見ている。",
+                "いすばかり壊れる。",
+                "にくばかり食べる。",
+                "さるばかり見ている。",
             ],
         );
         unit25_all_miss(
@@ -44838,6 +44888,10 @@ mod tests {
                 "3個ばかり買った。",
                 "少しばかり待って。",
                 "増えるばかりだ。",
+                // Re-review 3 P1-1: dictionary-form verb hosts
+                "食べるばかりだ。",
+                "泣くばかりだ。",
+                "遊ぶばかりいる。",
             ],
         );
         unit25_all_miss(

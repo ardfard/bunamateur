@@ -412,6 +412,105 @@ fn bakari_target_is_te_iru(targets: &[String]) -> bool {
         .any(|t| parse_bakari_form(t).is_some_and(|f| f.kind == BakariKind::TeIru))
 }
 
+/// True when `jp_before` (plain) ends in a verb て-form host (読んで / 遊んで / して).
+fn bakari_before_is_te_form(before: &str) -> bool {
+    before.ends_with("して")
+        || before.ends_with("いて")
+        || before.ends_with("って")
+        || before.ends_with("んで")
+        || before.ends_with("いで")
+        || (before.ends_with('て')
+            && before.chars().nth_back(1).is_some_and(|c| {
+                matches!(
+                    c,
+                    'い' | 'き'
+                        | 'ぎ'
+                        | 'し'
+                        | 'ち'
+                        | 'に'
+                        | 'び'
+                        | 'み'
+                        | 'り'
+                        | 'え'
+                        | 'け'
+                        | 'げ'
+                        | 'せ'
+                        | 'ぜ'
+                        | 'て'
+                        | 'で'
+                        | 'ね'
+                        | 'べ'
+                        | 'め'
+                        | 'れ'
+                        | 'っ'
+                )
+            }))
+        || (before.ends_with('で')
+            && before
+                .chars()
+                .nth_back(1)
+                .is_some_and(|c| matches!(c, 'ん' | 'い')))
+}
+
+/// True when `jp_after` can follow a だ/です copula (sentence end / soft particles).
+/// Rejects when another だ/です already follows, or a predicate begins.
+fn bakari_after_allows_copula(after: &str) -> bool {
+    let t = after.trim_start();
+    if t.is_empty() {
+        return true;
+    }
+    if t.starts_with("だ") || t.starts_with("です") {
+        return false;
+    }
+    t.starts_with('。')
+        || t.starts_with('！')
+        || t.starts_with('？')
+        || t.starts_with('!')
+        || t.starts_with('?')
+        || t.starts_with('」')
+        || t.starts_with('』')
+        || t.starts_with('ね')
+        || t.starts_with('よ')
+        || t.starts_with('な')
+        || t.starts_with('わ')
+}
+
+/// Prefer a listed target form matching kind/polite/past; else a kind-matched
+/// listed form; else a kind-appropriate default (formal or casual).
+fn bakari_wanted_display(targets: &[String], parsed: &BakariForm, casual: bool) -> String {
+    let match_full = |t: &String| {
+        parse_bakari_form(t).is_some_and(|f| {
+            f.bakkari == casual
+                && f.kind == parsed.kind
+                && f.polite == parsed.polite
+                && f.past == parsed.past
+                && f.te == parsed.te
+        })
+    };
+    let match_kind = |t: &String| {
+        parse_bakari_form(t).is_some_and(|f| f.bakkari == casual && f.kind == parsed.kind)
+    };
+    if let Some(t) = targets
+        .iter()
+        .find(|t| match_full(t))
+        .or_else(|| targets.iter().find(|t| match_kind(t)))
+    {
+        return t.clone();
+    }
+    match (casual, parsed.kind, parsed.polite, parsed.past) {
+        (false, BakariKind::TeIru, true, true) => "ばかりいました".into(),
+        (false, BakariKind::TeIru, true, false) => "ばかりいます".into(),
+        (false, BakariKind::TeIru, false, true) => "ばかりいた".into(),
+        (false, BakariKind::TeIru, false, false) => "ばかりいる".into(),
+        (true, BakariKind::TeIru, true, true) => "ばっかりいました".into(),
+        (true, BakariKind::TeIru, true, false) => "ばっかりいます".into(),
+        (true, BakariKind::TeIru, false, true) => "ばっかりいた".into(),
+        (true, BakariKind::TeIru, false, false) => "ばっかりいる".into(),
+        (false, _, _, _) => "ばかり".into(),
+        (true, _, _, _) => "ばっかり".into(),
+    }
+}
+
 fn classify_bakari(
     s: &str,
     primary: &str,
@@ -477,39 +576,38 @@ fn classify_bakari(
         return Verdict::Pass;
     }
 
-    // ばかりだ / ばかりです: grammatical copula, but not the blank's target.
+    // ばかりだ / ばかりです: near-miss only when the shown host is a て-form and
+    // jp_after can follow だ/です (sentence end / ね / よ…). Noun cards followed by
+    // a predicate (甘いもの ____ 食べて…) are hard Incorrect.
     if parsed.kind == BakariKind::Copula {
         let after = plain_jp_context(jp_after);
         if after.starts_with("だ") || after.starts_with("です") {
             return Verdict::Incorrect;
         }
-        if target_forms.iter().any(|t| t.kind == BakariKind::TeIru) {
-            return Verdict::Near(contrast_msg("ばかりいる").0, "contrast");
+        let before = plain_jp_context(jp_before);
+        if bakari_before_is_te_form(&before) && bakari_after_allows_copula(&after) {
+            if target_forms.iter().any(|t| t.kind == BakariKind::TeIru) {
+                return Verdict::Near(contrast_msg("ばかりいる").0, "contrast");
+            }
+            return Verdict::Near(contrast_msg("ばかり").0, "contrast");
         }
-        return Verdict::Near(contrast_msg("ばかり").0, "contrast");
+        return Verdict::Incorrect;
     }
 
     if target_forms.iter().all(|t| t.kind != parsed.kind) {
         return Verdict::Incorrect;
     }
 
-    // ばっかり → formal ばかり card: register near-miss (not a ます/です hint)
+    // ばっかり → formal ばかり card: register near-miss (not a ます/です hint).
+    // Prefer the card's actual listed form (ばかりいます when polite).
     if parsed.bakkari && target_forms.iter().all(|t| !t.bakkari) {
-        let wanted = if target_forms.iter().any(|t| t.kind == BakariKind::TeIru) {
-            "ばかりいる"
-        } else {
-            "ばかり"
-        };
-        return Verdict::Near(casual_variant_msg("ばっかり", wanted).0, "register");
+        let wanted = bakari_wanted_display(targets, &parsed, false);
+        return Verdict::Near(casual_variant_msg("ばっかり", &wanted).0, "register");
     }
     // Neutral ばかり on a ばっかり casual card: register near-miss (P2-4)
     if !parsed.bakkari && target_forms.iter().all(|t| t.bakkari) {
-        let wanted = if target_forms.iter().any(|t| t.kind == BakariKind::TeIru) {
-            "ばっかりいる"
-        } else {
-            "ばっかり"
-        };
-        return Verdict::Near(neutral_on_casual_card_msg("ばかり", wanted).0, "register");
+        let wanted = bakari_wanted_display(targets, &parsed, true);
+        return Verdict::Near(neutral_on_casual_card_msg("ばかり", &wanted).0, "register");
     }
 
     if parsed.kind == BakariKind::TeIru {
@@ -2324,6 +2422,97 @@ mod tests {
             ),
             "ばっかりだ before だよ",
         );
+    }
+
+    /// Re-review 3 P1-2: ばかりだ / です on noun cards followed by a predicate
+    /// is hard Incorrect (×甘いものばかりだ食べてはいけません).
+    #[test]
+    fn r3_p1_2_copula_incorrect_on_noun_predicate_cards() {
+        for form in ["ばかりだ", "ばかりです", "ばっかりだ", "ばっかりです"] {
+            each_prefix(form, |input| {
+                assert_incorrect_not_typo(
+                    grade(
+                        input,
+                        "ばかり",
+                        &[],
+                        "bakari",
+                        "食べてはいけません。",
+                        "甘いもの",
+                    ),
+                    &format!("{input} on bakari[0] noun+predicate"),
+                );
+                assert_incorrect_not_typo(
+                    grade(input, "ばかり", &[], "bakari", "している。", "子供たちはゲーム"),
+                    &format!("{input} on bakari[3] noun+predicate"),
+                );
+                assert_incorrect_not_typo(
+                    grade(
+                        input,
+                        "ばかり",
+                        &[],
+                        "bakari",
+                        "過ごしています。",
+                        "最近家で",
+                    ),
+                    &format!("{input} on bakari[4] noun+predicate"),
+                );
+            });
+        }
+        // Still AlmostRight(contrast) on te-form host + sentence-final after
+        each_prefix("ばかりだ", |input| {
+            assert_almost(
+                grade(input, "ばかりいる", &[], "bakari", "。", "遊んで"),
+                "contrast",
+                input,
+            );
+        });
+        each_prefix("ばっかりだ", |input| {
+            assert_almost(
+                grade(input, "ばかりいる", &[], "bakari", "ね。", "読んで"),
+                "contrast",
+                input,
+            );
+        });
+    }
+
+    /// Re-review 3 P3: ばっかりいます on a polite ばかりいます card names
+    /// the card's actual wanted form, not hardcoded ばかりいる.
+    #[test]
+    fn r3_p3_bakkari_hint_uses_polite_wanted() {
+        let o = grade(
+            "ばっかりいます",
+            "ばかりいます",
+            &[],
+            "bakari",
+            "。",
+            "言って",
+        );
+        match o {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "register");
+                assert!(
+                    hint.contains("ばっかり") && hint.contains("ばかりいます"),
+                    "hint must name polite wanted ばかりいます, got {hint}"
+                );
+                assert!(
+                    !hint.contains("ばかりいる."),
+                    "must not hardcode plain ばかりいる when card wants polite: {hint}"
+                );
+            }
+            other => panic!("expected AlmostRight register, got {other:?}"),
+        }
+        // Plain te-iru card still wants ばかりいる
+        let o = grade("ばっかりいる", "ばかりいる", &[], "bakari", "。", "遊んで");
+        match o {
+            GradeOutcome::AlmostRight { category, hint } => {
+                assert_eq!(category, "register");
+                assert!(
+                    hint.contains("ばかりいる"),
+                    "plain te-iru card wants ばかりいる: {hint}"
+                );
+            }
+            other => panic!("expected AlmostRight register, got {other:?}"),
+        }
     }
 
     #[test]
