@@ -16919,8 +16919,8 @@ fn unit24_to_iu_noun_after_blocked(after: &str) -> bool {
         || t.starts_with('も')
         || t.starts_with("ことは")
         || t.starts_with("事は")
-        || t.starts_with("ことか")
-        || t.starts_with("事か")
+        || (t.starts_with("ことか") && !t["ことか".len()..].starts_with('ら'))
+        || (t.starts_with("事か") && !t["事か".len()..].starts_with('ら'))
     {
         return true;
     }
@@ -17097,6 +17097,10 @@ fn match_to_iu_koto_da(tokens: &[AnalyzedToken], plain_text: &str) -> Option<Str
         if (marker.starts_with("ってこと") || marker.starts_with("っていうこと"))
             && unit24_tte_is_te_form(tokens, plain_text, i)
         {
+            continue;
+        }
+        // ということから / ってことから is こと + から, not the ことか question.
+        if marker.ends_with("ことか") && after.starts_with('ら') {
             continue;
         }
         if unit23_phrase_is_meta(plain_text, i, marker.len(), after) {
@@ -17459,8 +17463,8 @@ const UNIT25_BAKARI_SPLIT_KANA_VERBS: &[&str] = &[
     "なやむ",
 ];
 
-/// Kanji stem + 2-kana okurigana ending in う-row (楽|し|む / 楽し|む).
-/// Nouns end in み / い / く (楽しみ / 手拭い / 近く), so they do not match.
+/// Kanji stem + 2-kana `しむ` okurigana (楽|し|む / 楽し|む).
+/// Broader kanji + hiragana + う-row would steal nouns such as 長ぐつ / 雨ぐつ.
 fn unit25_bakari_kanji_two_kana_dict_verb(before: &str) -> bool {
     let chars: Vec<char> = before.chars().collect();
     if chars.len() < 3 {
@@ -17469,7 +17473,7 @@ fn unit25_bakari_kanji_two_kana_dict_verb(before: &str) -> bool {
     let last = chars[chars.len() - 1];
     let mid = chars[chars.len() - 2];
     let stem = chars[chars.len() - 3];
-    if !unit25_is_u_row_okuri(last) || !is_hiragana(mid) || !is_kanji(stem) {
+    if last != 'む' || mid != 'し' || !is_kanji(stem) {
         return false;
     }
     let mut k = chars.len() - 3;
@@ -45168,11 +45172,17 @@ mod tests {
                 "失敗したという理由。",
                 "田中さんという人。",
                 "「ありがとう」ということば。",
+                "失敗したということから、計画を変えた。",
             ],
         );
         // Unit 23 advice reader still owns ことだ and still excludes ということだ.
         unit24_all_hit("〈koto-da〉", &["毎日練習することだ。"]);
         unit24_all_miss("〈koto-da〉", &["彼は来月結婚するということだ。"]);
+        // ということから remains という N, not the ことか question.
+        unit24_all_hit(
+            "〈to-iu-noun〉",
+            &["失敗したということから、計画を変えた。"],
+        );
     }
 
     #[test]
@@ -45406,6 +45416,9 @@ mod tests {
                 "近くばかり",
                 "遠くばかり",
                 "多くばかり",
+                // P3 review: kanji + 2-kana nouns ending in う-row
+                "長ぐつばかり履いている。",
+                "雨ぐつばかり履いている。",
             ],
         );
         unit25_all_miss(

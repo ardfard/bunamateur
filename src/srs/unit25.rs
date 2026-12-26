@@ -1866,6 +1866,14 @@ fn ppanashi_mama_past_host_ok(past_stem: &str, jp_before: &str) -> bool {
         return false;
     }
     if host_matches_before(past_stem, jp_before) {
+        // Godan つ ます-stem (立ち / たち) cannot take た; only 立った / たった.
+        // Ichidan pasts such as 落ちた keep the ち of the stem, so this gate is
+        // limited to cards whose shown host is the godan つ ます-stem.
+        let before = plain_jp_context(jp_before);
+        let reading = ruby_reading_context(jp_before);
+        if (before.ends_with('ち') || reading.ends_with('ち')) && !past_stem.ends_with('っ') {
+            return false;
+        }
         return true;
     }
     // 立ち → 立ったまま (typed stem 立っ); たち → たったまま.
@@ -3556,6 +3564,32 @@ mod tests {
         each_prefix("つけたまま", |input| {
             assert_incorrect_not_typo(
                 grade(input, "っぱなし", &[], "ppanashi", "にする。", "開け"),
+                input,
+            );
+        });
+        each_prefix("立ちたまま", |input| {
+            assert_incorrect_not_typo(
+                grade(
+                    input,
+                    "っぱなし",
+                    &["っ放し"],
+                    "ppanashi",
+                    "で足が痛い。",
+                    "立ち",
+                ),
+                input,
+            );
+        });
+        each_prefix("たちたまま", |input| {
+            assert_incorrect_not_typo(
+                grade(
+                    input,
+                    "っぱなし",
+                    &["っ放し"],
+                    "ppanashi",
+                    "で足が痛い。",
+                    "立ち",
+                ),
                 input,
             );
         });
