@@ -4,6 +4,14 @@ import { api } from '../api'
 import { ConfettiBurst, FloatingReward, HankoStamp } from '../components/DelightEffects'
 import type { ConjugationItem } from '../types'
 import {
+  createDojoDeck,
+  shouldAdvanceOnGlobalEnter,
+  startNextDojoRound,
+  summarizeDojoRound,
+  type DojoDeckState,
+  type DojoRoundStats,
+} from '../utils/conjugationDeck'
+import {
   isAcceptedConjugationAnswer,
   isRaNukiOfPotentialAnswer,
   raNukiNote,
@@ -40,11 +48,14 @@ function getImeLabel(mode: ImeMode): string {
 
 export const ConjugationPage: React.FC = () => {
   const [formFilter, setFormFilter] = useState('all')
-  const [items, setItems] = useState<ConjugationItem[]>([])
+  const [deck, setDeck] = useState<DojoDeckState<ConjugationItem>>(() =>
+    createDojoDeck<ConjugationItem>([]),
+  )
+  const [roundComplete, setRoundComplete] = useState(false)
+  const [roundStats, setRoundStats] = useState<DojoRoundStats>({ answered: 0, correct: 0, skipped: 0 })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
-  const [idx, setIdx] = useState(0)
   const [input, setInput] = useState('')
   const [imeMode, setImeMode] = useState<ImeMode>('hiragana')
   const [checked, setChecked] = useState<null | { correct: boolean }>(null)
@@ -59,10 +70,19 @@ export const ConjugationPage: React.FC = () => {
     tone: 'matcha' | 'amber' | 'vermilion' | 'indigo' | 'pink'
   }>({ key: 0, label: '', tone: 'matcha' })
   const inputRef = useRef<HTMLInputElement>(null)
+  const nextRoundBtnRef = useRef<HTMLButtonElement>(null)
   const isComposingRef = useRef(false)
   const shakeTimerRef = useRef<number | null>(null)
   const shakeRafRef = useRef<number | null>(null)
   const celebratedBestInRunRef = useRef(false)
+
+  const current = deck.round[deck.index] ?? null
+  const roundTotal = deck.round.length
+  const roundSummary = summarizeDojoRound(roundStats)
+  const roundProgressPct =
+    roundTotal > 0
+      ? Math.min(100, Math.round(((roundComplete ? roundTotal : deck.index) / roundTotal) * 100))
+      : 0
 
   const cancelShakeAnimation = useCallback(() => {
     if (shakeRafRef.current !== null) {
@@ -76,6 +96,7 @@ export const ConjugationPage: React.FC = () => {
   }, [])
 
   const handleNext = useCallback(() => {
+    if (deck.round.length === 0 || roundComplete) return
     stopJapaneseAudio()
     cancelShakeAnimation()
     setChecked(null)
@@ -84,7 +105,43 @@ export const ConjugationPage: React.FC = () => {
     setShaking(false)
     setBurstKey(0)
     setReward({ key: 0, label: '', tone: 'matcha' })
-    setIdx((i) => i + 1)
+    if (deck.index + 1 < deck.round.length) {
+      setDeck((prev) => {
+        if (prev.index + 1 >= prev.round.length) return prev
+        return {
+          ...prev,
+          index: prev.index + 1,
+          lastShown: prev.round[prev.index] ?? prev.lastShown,
+        }
+      })
+    } else {
+      setDeck((prev) => ({
+        ...prev,
+        lastShown: prev.round[prev.index] ?? prev.lastShown,
+      }))
+      setRoundComplete(true)
+      playSfx('complete')
+    }
+  }, [cancelShakeAnimation, deck.index, deck.round.length, roundComplete])
+
+  const handleContinueFromRaNuki = useCallback(() => {
+    if (deck.round.length === 0 || roundComplete) return
+    setRoundStats((prev) => ({ ...prev, skipped: prev.skipped + 1 }))
+    handleNext()
+  }, [deck.round.length, roundComplete, handleNext])
+
+  const handleStartNextRound = useCallback(() => {
+    stopJapaneseAudio()
+    cancelShakeAnimation()
+    setChecked(null)
+    setRaNukiHint(null)
+    setInput('')
+    setShaking(false)
+    setBurstKey(0)
+    setReward({ key: 0, label: '', tone: 'matcha' })
+    setRoundStats({ answered: 0, correct: 0, skipped: 0 })
+    setRoundComplete(false)
+    setDeck((prev) => startNextDojoRound(prev))
   }, [cancelShakeAnimation])
 
   useEffect(() => {
@@ -105,10 +162,9 @@ export const ConjugationPage: React.FC = () => {
       .getConjugations(formFilter)
       .then((list) => {
         if (!active) return
-        // Shuffle lightly for fresh drilling
-        const shuffled = [...list].sort(() => Math.random() - 0.5)
-        setItems(shuffled)
-        setIdx(0)
+        setDeck(createDojoDeck(list))
+        setRoundComplete(false)
+        setRoundStats({ answered: 0, correct: 0, skipped: 0 })
         setInput('')
         setChecked(null)
         setRaNukiHint(null)
@@ -118,7 +174,9 @@ export const ConjugationPage: React.FC = () => {
       })
       .catch((err) => {
         if (!active) return
-        setItems([])
+        setDeck(createDojoDeck([]))
+        setRoundComplete(false)
+        setRoundStats({ answered: 0, correct: 0, skipped: 0 })
         setError(err instanceof Error ? err.message : 'Failed to load conjugation drills.')
       })
       .finally(() => {
@@ -130,35 +188,42 @@ export const ConjugationPage: React.FC = () => {
   }, [formFilter, reloadKey, cancelShakeAnimation])
 
   useEffect(() => {
-    if (!checked) inputRef.current?.focus()
-  }, [idx, checked])
+    if (roundComplete) {
+      nextRoundBtnRef.current?.focus()
+    } else if (!checked && current) {
+      inputRef.current?.focus()
+    }
+  }, [deck.roundNumber, deck.index, checked, roundComplete, current])
 
   useEffect(() => {
-    if (!checked) return
+    if (!checked && !roundComplete) return
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
-      if (e.isComposing || isComposingRef.current) return
-      if (document.querySelector('[aria-modal="true"]')) return
       const activeEl = document.activeElement as HTMLElement | null
-      if (
-        activeEl &&
-        (activeEl.tagName === 'INPUT' ||
-          activeEl.tagName === 'TEXTAREA' ||
-          activeEl.tagName === 'SELECT' ||
-          activeEl.tagName === 'BUTTON' ||
-          activeEl.tagName === 'A' ||
-          activeEl.isContentEditable)
-      ) {
-        return
-      }
+      const shouldAdvance = shouldAdvanceOnGlobalEnter({
+        key: e.key,
+        repeat: e.repeat,
+        metaKey: e.metaKey,
+        ctrlKey: e.ctrlKey,
+        altKey: e.altKey,
+        isComposing: e.isComposing,
+        refComposing: isComposingRef.current,
+        hasOpenModal: Boolean(document.querySelector('[aria-modal="true"]')),
+        activeTagName: activeEl?.tagName ?? null,
+        activeIsDisabledInput:
+          activeEl instanceof HTMLInputElement && activeEl.disabled,
+        activeIsContentEditable: Boolean(activeEl?.isContentEditable),
+      })
+      if (!shouldAdvance) return
       e.preventDefault()
-      handleNext()
+      if (roundComplete) {
+        handleStartNextRound()
+      } else {
+        handleNext()
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [checked, handleNext])
-
-  const current = items[idx % Math.max(1, items.length)]
+  }, [checked, roundComplete, handleNext, handleStartNextRound])
 
   const cycleImeMode = () => {
     playSfx('tap')
@@ -204,7 +269,7 @@ export const ConjugationPage: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!current || isComposingRef.current) return
+    if (!current || roundComplete || isComposingRef.current) return
     if (checked) {
       handleNext()
       return
@@ -221,6 +286,7 @@ export const ConjugationPage: React.FC = () => {
     if (correct) {
       setRaNukiHint(null)
       setChecked({ correct: true })
+      setRoundStats((prev) => ({ ...prev, answered: prev.answered + 1, correct: prev.correct + 1 }))
       const nextStreak = streak + 1
       const isNewBest =
         !celebratedBestInRunRef.current && nextStreak > bestStreak && nextStreak >= 3
@@ -262,6 +328,7 @@ export const ConjugationPage: React.FC = () => {
 
     setRaNukiHint(null)
     setChecked({ correct: false })
+    setRoundStats((prev) => ({ ...prev, answered: prev.answered + 1 }))
     setStreak(0)
     celebratedBestInRunRef.current = false
     playSfx('wrong')
@@ -292,7 +359,19 @@ export const ConjugationPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {!loading && !error && roundTotal > 0 && (
+            <div
+              className="rounded-full border px-3.5 py-1.5 font-mono-code text-xs font-bold"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              Round {deck.roundNumber} · {roundComplete ? roundTotal : deck.index + 1} / {roundTotal}
+            </div>
+          )}
           <div
             key={streak}
             className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono-code text-xs font-bold ${streak > 0 ? 'animate-pop' : ''}`}
@@ -371,6 +450,53 @@ export const ConjugationPage: React.FC = () => {
             Retry
           </button>
         </div>
+      ) : roundComplete && roundTotal > 0 ? (
+        <div
+          key={`round-summary-${deck.roundNumber}`}
+          className="animate-card-enter flex flex-col items-center gap-5 rounded-2xl border px-6 py-12 text-center sm:px-12"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          <HankoStamp
+            kanji={roundSummary.isExcellent ? '優' : '完'}
+            sublabel={roundSummary.isExcellent ? 'EXCELLENT' : 'ROUND DONE'}
+            tone={roundSummary.isExcellent ? 'vermilion' : 'matcha'}
+            size="md"
+          />
+
+          <div className="flex flex-col items-center gap-1.5">
+            <h2 className="font-jp text-2xl font-bold tracking-tight">
+              Round {deck.roundNumber} Complete!
+            </h2>
+            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+              {roundSummary.message}
+            </p>
+            <p
+              className="font-mono-code text-xs font-semibold"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              Best streak: {bestStreak}
+            </p>
+          </div>
+
+          <div className="flex flex-col items-center gap-2">
+            <button
+              ref={nextRoundBtnRef}
+              type="button"
+              onClick={handleStartNextRound}
+              className="btn-tactile inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
+              style={{ backgroundColor: 'var(--accent-vermilion)' }}
+            >
+              Start Round {deck.roundNumber + 1}
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+              Press Enter to continue
+            </span>
+          </div>
+        </div>
       ) : !current ? (
         <div
           className="rounded-2xl border px-6 py-14 text-center text-sm"
@@ -384,13 +510,26 @@ export const ConjugationPage: React.FC = () => {
         </div>
       ) : (
         <div
-          key={`${idx}-${current.id}`}
+          key={`${deck.roundNumber}-${deck.index}-${current.id}`}
           className="relative animate-card-enter flex flex-col items-center gap-6 rounded-2xl border px-6 py-10 text-center sm:px-12"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',
           }}
         >
+          <div
+            className="pointer-events-none absolute top-0 left-0 right-0 h-1 overflow-hidden rounded-t-2xl"
+            style={{ backgroundColor: 'var(--bg-subtle)' }}
+            aria-hidden="true"
+          >
+            <div
+              className="h-full transition-[width] duration-300"
+              style={{
+                width: `${roundProgressPct}%`,
+                backgroundColor: 'var(--accent-vermilion)',
+              }}
+            />
+          </div>
           <ConfettiBurst burstKey={burstKey} variant="sparkle" />
           <FloatingReward rewardKey={reward.key} label={reward.label} tone={reward.tone} />
           {checked?.correct && (
@@ -520,7 +659,7 @@ export const ConjugationPage: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={handleNext}
+                onClick={handleContinueFromRaNuki}
                 className="btn-tactile flex shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold"
                 style={{
                   backgroundColor: 'var(--accent-amber)',
