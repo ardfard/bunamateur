@@ -532,6 +532,7 @@ impl WaniKaniClient {
                 &auth,
                 &passed_map,
                 &mut subjects_out,
+                Some(&mut removed_subject_ids),
                 &mut subjects_etag,
                 &mut subjects_updated_after,
                 &mut pages_fetched,
@@ -622,6 +623,7 @@ impl WaniKaniClient {
                     &auth,
                     &passed_map,
                     &mut subjects_out,
+                    None,
                     &mut subjects_etag,
                     &mut subjects_updated_after,
                     &mut pages_fetched,
@@ -662,6 +664,7 @@ impl WaniKaniClient {
         auth: &str,
         passed_map: &HashMap<i64, (String, i32)>,
         subjects_out: &mut Vec<(i64, String, String, i32, i32)>,
+        mut removed_subject_ids: Option<&mut Vec<i64>>,
         subjects_etag: &mut Option<String>,
         subjects_updated_after: &mut Option<DateTime<Utc>>,
         pages_fetched: &mut i32,
@@ -706,8 +709,15 @@ impl WaniKaniClient {
                             }
                         }
                         for item in page.data {
-                            if item.data.hidden_at.is_none()
-                                && let Some((stype, srs)) = passed_map.get(&item.id)
+                            if item.data.hidden_at.is_some() {
+                                if let Some(removed) = removed_subject_ids.as_mut()
+                                    && !removed.contains(&item.id)
+                                {
+                                    removed.push(item.id);
+                                }
+                                continue;
+                            }
+                            if let Some((stype, srs)) = passed_map.get(&item.id)
                                 && let Some(chars) = item.data.characters
                             {
                                 subjects_out.push((
@@ -1301,7 +1311,7 @@ mod tests {
                                 {
                                     "id": 102,
                                     "data": {
-                                        "subject_id": 60,
+                                        "subject_id": 50,
                                         "subject_type": "kanji",
                                         "srs_stage": 5,
                                         "passed_at": "2026-11-30T00:00:00Z",
@@ -1398,11 +1408,11 @@ mod tests {
                                             "hidden_at": "2026-10-20T00:00:00Z"
                                         }
                                     })),
-                                    60 => Some(json!({
-                                        "id": 60,
+                                    50 => Some(json!({
+                                        "id": 50,
                                         "data": {
-                                            "characters": "消",
-                                            "level": 5,
+                                            "characters": "月",
+                                            "level": 2,
                                             "hidden_at": "2026-11-28T00:00:00Z"
                                         }
                                     })),
@@ -1477,8 +1487,9 @@ mod tests {
             "hidden subject 30 returned in levels query must not be re-fetched via /subjects?ids="
         );
 
-        // 2. Incremental sync moves newly hidden assignment 10 into removed_subject_ids
-        //    and excludes hidden subject 60 returned by /subjects?ids=.
+        // 2. Incremental sync moves newly hidden assignment 10 and already-stored subject 50
+        //    (whose assignment still has hidden: false while /subjects?ids= returns hidden_at)
+        //    into removed_subject_ids.
         let cursor = WaniKaniSyncCursor {
             user_etag: full.user_etag.clone(),
             summary_etag: full.summary_etag.clone(),
@@ -1491,12 +1502,13 @@ mod tests {
             cached_lessons: full.lessons_available,
             cached_reviews: full.reviews_available,
         };
-        let inc = client
+        let mut inc = client
             .sync_with_progress("test-token", &cursor, false, |_| {})
             .await
             .unwrap();
         assert!(inc.is_incremental);
-        assert_eq!(inc.removed_subject_ids, vec![10]);
+        inc.removed_subject_ids.sort_unstable();
+        assert_eq!(inc.removed_subject_ids, vec![10, 50]);
         let inc_ids: Vec<i64> = inc.subjects.iter().map(|s| s.0).collect();
         assert_eq!(inc_ids, vec![70]);
 
