@@ -8,6 +8,7 @@ use bunamateur::{
         list_reading_passages, load_wanikani_status, reset_stale_wk_running_jobs, run_migrations,
         sanitize_database_url, save_wanikani_sync, seed_content, update_grammar_notes,
     },
+    models::WaniKaniKanjiLevelGroup,
     routes,
     security::{RateLimitConfig, RateLimitRule, SecurityConfig, build_cors_layer},
     seed_data::{SEED_CONJUGATIONS, SEED_PASSAGES},
@@ -474,11 +475,34 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     .unwrap();
     assert!(wk_a.connected);
     assert_eq!(wk_a.kanji_known, 5);
+    assert_eq!(wk_a.known_kanji_list, vec!["日", "本", "生", "学", "語"]);
+    assert_eq!(
+        wk_a.known_kanji_by_level,
+        vec![
+            WaniKaniKanjiLevelGroup {
+                level: 2,
+                kanji: vec!["日".to_string(), "本".to_string()],
+            },
+            WaniKaniKanjiLevelGroup {
+                level: 3,
+                kanji: vec!["生".to_string()],
+            },
+            WaniKaniKanjiLevelGroup {
+                level: 5,
+                kanji: vec!["学".to_string()],
+            },
+            WaniKaniKanjiLevelGroup {
+                level: 10,
+                kanji: vec!["語".to_string()],
+            },
+        ]
+    );
 
     // User B must remain disconnected and have 0 synced kanji (multi-user isolation!)
     let wk_b = load_wanikani_status(&pool, user_b_id).await.unwrap();
     assert!(!wk_b.connected);
     assert_eq!(wk_b.kanji_known, 0);
+    assert!(wk_b.known_kanji_by_level.is_empty());
 
     let raw_stored: String =
         sqlx::query_scalar("SELECT api_token FROM wk_profile WHERE user_id = $1")

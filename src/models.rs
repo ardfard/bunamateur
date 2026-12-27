@@ -328,6 +328,12 @@ pub struct DashboardStats {
     pub srs_settings: SrsSettings,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WaniKaniKanjiLevelGroup {
+    pub level: i32,
+    pub kanji: Vec<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WaniKaniStatus {
     pub connected: bool,
@@ -341,6 +347,8 @@ pub struct WaniKaniStatus {
     pub highlight_known_kanji: bool,
     pub last_synced_at: Option<String>,
     pub known_kanji_list: Vec<String>,
+    #[serde(default)]
+    pub known_kanji_by_level: Vec<WaniKaniKanjiLevelGroup>,
     pub sync_status: String,
     pub sync_progress_pages: i32,
     pub sync_progress_items: i32,

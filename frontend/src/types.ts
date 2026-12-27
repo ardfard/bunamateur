@@ -233,6 +233,11 @@ export interface SrsTierCount {
   count: number
 }
 
+export interface WaniKaniKanjiLevelGroup {
+  level: number
+  kanji: string[]
+}
+
 export interface WaniKaniStatus {
   connected: boolean
   username: string | null
@@ -245,6 +250,7 @@ export interface WaniKaniStatus {
   highlight_known_kanji: boolean
   last_synced_at: string | null
   known_kanji_list: string[]
+  known_kanji_by_level?: WaniKaniKanjiLevelGroup[]
   sync_status: 'idle' | 'running' | 'completed' | 'failed' | string
   sync_progress_pages: number
   sync_progress_items: number
