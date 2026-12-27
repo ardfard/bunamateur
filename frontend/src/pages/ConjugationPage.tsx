@@ -7,14 +7,15 @@ import {
   createDojoDeck,
   shouldAdvanceOnGlobalEnter,
   startNextDojoRound,
+  summarizeDojoRound,
   type DojoDeckState,
+  type DojoRoundStats,
 } from '../utils/conjugationDeck'
 import {
   isAcceptedConjugationAnswer,
   isRaNukiOfPotentialAnswer,
   raNukiNote,
 } from '../utils/conjugationRaNuki'
-import { plural } from '../utils/plural'
 import { applyImeWithCursor, toKanaLive, type ImeMode } from '../utils/romaji'
 import { playSfx } from '../utils/sfx'
 import { speakJapanese, stopJapaneseAudio } from '../utils/speech'
@@ -51,7 +52,7 @@ export const ConjugationPage: React.FC = () => {
     createDojoDeck<ConjugationItem>([]),
   )
   const [roundComplete, setRoundComplete] = useState(false)
-  const [roundStats, setRoundStats] = useState({ total: 0, correct: 0 })
+  const [roundStats, setRoundStats] = useState<DojoRoundStats>({ answered: 0, correct: 0, skipped: 0 })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
@@ -77,8 +78,7 @@ export const ConjugationPage: React.FC = () => {
 
   const current = deck.round[deck.index] ?? null
   const roundTotal = deck.round.length
-  const roundAcc =
-    roundStats.total > 0 ? Math.round((roundStats.correct / roundStats.total) * 100) : 100
+  const roundSummary = summarizeDojoRound(roundStats)
   const roundProgressPct =
     roundTotal > 0
       ? Math.min(100, Math.round(((roundComplete ? roundTotal : deck.index) / roundTotal) * 100))
@@ -124,6 +124,12 @@ export const ConjugationPage: React.FC = () => {
     }
   }, [cancelShakeAnimation, deck.index, deck.round.length, roundComplete])
 
+  const handleContinueFromRaNuki = useCallback(() => {
+    if (deck.round.length === 0 || roundComplete) return
+    setRoundStats((prev) => ({ ...prev, skipped: prev.skipped + 1 }))
+    handleNext()
+  }, [deck.round.length, roundComplete, handleNext])
+
   const handleStartNextRound = useCallback(() => {
     stopJapaneseAudio()
     cancelShakeAnimation()
@@ -133,7 +139,7 @@ export const ConjugationPage: React.FC = () => {
     setShaking(false)
     setBurstKey(0)
     setReward({ key: 0, label: '', tone: 'matcha' })
-    setRoundStats({ total: 0, correct: 0 })
+    setRoundStats({ answered: 0, correct: 0, skipped: 0 })
     setRoundComplete(false)
     setDeck((prev) => startNextDojoRound(prev))
   }, [cancelShakeAnimation])
@@ -158,7 +164,7 @@ export const ConjugationPage: React.FC = () => {
         if (!active) return
         setDeck(createDojoDeck(list))
         setRoundComplete(false)
-        setRoundStats({ total: 0, correct: 0 })
+        setRoundStats({ answered: 0, correct: 0, skipped: 0 })
         setInput('')
         setChecked(null)
         setRaNukiHint(null)
@@ -170,7 +176,7 @@ export const ConjugationPage: React.FC = () => {
         if (!active) return
         setDeck(createDojoDeck([]))
         setRoundComplete(false)
-        setRoundStats({ total: 0, correct: 0 })
+        setRoundStats({ answered: 0, correct: 0, skipped: 0 })
         setError(err instanceof Error ? err.message : 'Failed to load conjugation drills.')
       })
       .finally(() => {
@@ -280,7 +286,7 @@ export const ConjugationPage: React.FC = () => {
     if (correct) {
       setRaNukiHint(null)
       setChecked({ correct: true })
-      setRoundStats((prev) => ({ total: prev.total + 1, correct: prev.correct + 1 }))
+      setRoundStats((prev) => ({ ...prev, answered: prev.answered + 1, correct: prev.correct + 1 }))
       const nextStreak = streak + 1
       const isNewBest =
         !celebratedBestInRunRef.current && nextStreak > bestStreak && nextStreak >= 3
@@ -322,7 +328,7 @@ export const ConjugationPage: React.FC = () => {
 
     setRaNukiHint(null)
     setChecked({ correct: false })
-    setRoundStats((prev) => ({ ...prev, total: prev.total + 1 }))
+    setRoundStats((prev) => ({ ...prev, answered: prev.answered + 1 }))
     setStreak(0)
     celebratedBestInRunRef.current = false
     playSfx('wrong')
@@ -454,9 +460,9 @@ export const ConjugationPage: React.FC = () => {
           }}
         >
           <HankoStamp
-            kanji={roundAcc >= 90 ? '優' : '完'}
-            sublabel={roundAcc >= 90 ? 'EXCELLENT' : 'ROUND DONE'}
-            tone={roundAcc >= 90 ? 'vermilion' : 'matcha'}
+            kanji={roundSummary.isExcellent ? '優' : '完'}
+            sublabel={roundSummary.isExcellent ? 'EXCELLENT' : 'ROUND DONE'}
+            tone={roundSummary.isExcellent ? 'vermilion' : 'matcha'}
             size="md"
           />
 
@@ -465,7 +471,7 @@ export const ConjugationPage: React.FC = () => {
               Round {deck.roundNumber} Complete!
             </h2>
             <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-              You answered {roundStats.correct} of {plural(roundStats.total, 'card')} correctly ({roundAcc}% accuracy).
+              {roundSummary.message}
             </p>
             <p
               className="font-mono-code text-xs font-semibold"
@@ -653,7 +659,7 @@ export const ConjugationPage: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={handleNext}
+                onClick={handleContinueFromRaNuki}
                 className="btn-tactile flex shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold"
                 style={{
                   backgroundColor: 'var(--accent-amber)',

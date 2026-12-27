@@ -6,6 +6,7 @@ import {
   fisherYatesShuffle,
   shouldAdvanceOnGlobalEnter,
   startNextDojoRound,
+  summarizeDojoRound,
   type DojoDeckItem,
   type GlobalEnterCheckInput,
 } from './conjugationDeck'
@@ -352,5 +353,61 @@ describe('shouldAdvanceOnGlobalEnter', () => {
     for (const key of [' ', 'Escape', 'a', '']) {
       expect(shouldAdvanceOnGlobalEnter(baseEnterInput({ key }))).toBe(false)
     }
+  })
+})
+
+describe('summarizeDojoRound', () => {
+  test('formats normal 100% round as excellent', () => {
+    expect(summarizeDojoRound({ answered: 10, correct: 10, skipped: 0 })).toEqual({
+      totalSeen: 10,
+      accuracyPct: 100,
+      isExcellent: true,
+      message: 'You answered 10 of 10 cards correctly (100% accuracy).',
+    })
+  })
+
+  test('formats below-90% round without excellent badge', () => {
+    expect(summarizeDojoRound({ answered: 4, correct: 3, skipped: 0 })).toEqual({
+      totalSeen: 4,
+      accuracyPct: 75,
+      isExcellent: false,
+      message: 'You answered 3 of 4 cards correctly (75% accuracy).',
+    })
+  })
+
+  test('counts a single ら抜き skip in a 4-card round', () => {
+    expect(summarizeDojoRound({ answered: 3, correct: 3, skipped: 1 })).toEqual({
+      totalSeen: 4,
+      accuracyPct: 75,
+      isExcellent: false,
+      message: 'You answered 3 of 4 cards correctly (75% accuracy; 1 skipped via ら抜き hint).',
+    })
+  })
+
+  test('counts a single ら抜き skip in a 10-card round at 90% boundary', () => {
+    expect(summarizeDojoRound({ answered: 9, correct: 9, skipped: 1 })).toEqual({
+      totalSeen: 10,
+      accuracyPct: 90,
+      isExcellent: true,
+      message: 'You answered 9 of 10 cards correctly (90% accuracy; 1 skipped via ら抜き hint).',
+    })
+  })
+
+  test('handles round where all cards were skipped', () => {
+    expect(summarizeDojoRound({ answered: 0, correct: 0, skipped: 1 })).toEqual({
+      totalSeen: 1,
+      accuracyPct: 0,
+      isExcellent: false,
+      message: 'You answered 0 of 1 card correctly (0% accuracy; 1 skipped via ら抜き hint).',
+    })
+  })
+
+  test('handles empty round stats', () => {
+    expect(summarizeDojoRound({ answered: 0, correct: 0, skipped: 0 })).toEqual({
+      totalSeen: 0,
+      accuracyPct: 0,
+      isExcellent: false,
+      message: 'No cards answered this round.',
+    })
   })
 })

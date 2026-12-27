@@ -1,3 +1,5 @@
+import { plural } from './plural'
+
 /** Minimum fields required for conjugation dojo deck scheduling. */
 export interface DojoDeckItem {
   id: number
@@ -247,4 +249,36 @@ export function shouldAdvanceOnGlobalEnter(
     return false
   }
   return true
+}
+
+export interface DojoRoundStats {
+  answered: number
+  correct: number
+  skipped: number
+}
+
+export interface DojoRoundSummary {
+  totalSeen: number
+  accuracyPct: number
+  isExcellent: boolean
+  message: string
+}
+
+/**
+ * Computes end-of-round accuracy and copy, counting cards bypassed via the
+ * ら抜き hint's Continue button so skipped cards never inflate accuracy.
+ */
+export function summarizeDojoRound(stats: DojoRoundStats): DojoRoundSummary {
+  const totalSeen = stats.answered + stats.skipped
+  const accuracyPct = totalSeen > 0 ? Math.round((stats.correct / totalSeen) * 100) : 0
+  const isExcellent = totalSeen > 0 && accuracyPct >= 90
+  let message: string
+  if (totalSeen === 0) {
+    message = 'No cards answered this round.'
+  } else if (stats.skipped > 0) {
+    message = `You answered ${stats.correct} of ${plural(totalSeen, 'card')} correctly (${accuracyPct}% accuracy; ${stats.skipped} skipped via ら抜き hint).`
+  } else {
+    message = `You answered ${stats.correct} of ${plural(totalSeen, 'card')} correctly (${accuracyPct}% accuracy).`
+  }
+  return { totalSeen, accuracyPct, isExcellent, message }
 }
