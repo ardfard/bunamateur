@@ -13,8 +13,8 @@ use crate::models::{
     ImportProgressResponse, JlptAccuracyRow, JlptProgress, LeechGrammarItem, OnboardingState,
     PlacementQuestion, ProgressExportPayload, ProgressExportRow, ReadingAnalyzeResponse,
     ReadingPassage, ReviewQueueItem, SaveVocabBookmarkRequest, SrsSettings, SrsTierCount,
-    StudyAnalyticsResponse, UpdateSrsSettingsRequest, VocabBookmark, WaniKaniStatus,
-    WaniKaniSyncStatus,
+    StudyAnalyticsResponse, UpdateSrsSettingsRequest, VocabBookmark, WaniKaniKanjiLevelGroup,
+    WaniKaniStatus, WaniKaniSyncStatus,
 };
 use crate::nlp::{
     NlpAnalysis, WkSubjectLookup, analyze_japanese_text, match_pattern_against_analysis,
@@ -1307,6 +1307,7 @@ pub async fn load_wanikani_status(pool: &PgPool, user_id: i64) -> Result<WaniKan
             highlight_known_kanji: true,
             last_synced_at: None,
             known_kanji_list: Vec::new(),
+            known_kanji_by_level: Vec::new(),
             sync_status: "idle".to_string(),
             sync_progress_pages: 0,
             sync_progress_items: 0,
@@ -1317,13 +1318,6 @@ pub async fn load_wanikani_status(pool: &PgPool, user_id: i64) -> Result<WaniKan
         });
     };
 
-    let kanji_known: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM wk_subjects WHERE user_id = $1 AND subject_type = 'kanji'",
-    )
-    .bind(user_id)
-    .fetch_one(pool)
-    .await?;
-
     let vocab_known: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM wk_subjects WHERE user_id = $1 AND subject_type = 'vocabulary'",
     )
@@ -1331,8 +1325,8 @@ pub async fn load_wanikani_status(pool: &PgPool, user_id: i64) -> Result<WaniKan
     .fetch_one(pool)
     .await?;
 
-    let known_kanji_list: Vec<String> = sqlx::query_scalar(
-        "SELECT characters
+    let known_kanji_rows: Vec<(String, i32)> = sqlx::query_as(
+        "SELECT characters, level
          FROM wk_subjects
          WHERE user_id = $1 AND subject_type = 'kanji'
          ORDER BY level, subject_id",
@@ -1341,13 +1335,27 @@ pub async fn load_wanikani_status(pool: &PgPool, user_id: i64) -> Result<WaniKan
     .fetch_all(pool)
     .await?;
 
+    let mut known_kanji_list = Vec::with_capacity(known_kanji_rows.len());
+    let mut known_kanji_by_level: Vec<WaniKaniKanjiLevelGroup> = Vec::new();
+    for (characters, level) in known_kanji_rows {
+        known_kanji_list.push(characters.clone());
+        match known_kanji_by_level.last_mut() {
+            Some(group) if group.level == level => group.kanji.push(characters),
+            _ => known_kanji_by_level.push(WaniKaniKanjiLevelGroup {
+                level,
+                kanji: vec![characters],
+            }),
+        }
+    }
+    let kanji_known = known_kanji_list.len();
+
     let connected = profile.api_token.is_some();
 
     Ok(WaniKaniStatus {
         connected,
         username: profile.username,
         level: profile.level,
-        kanji_known: kanji_known as usize,
+        kanji_known,
         vocab_known: vocab_known as usize,
         wk_lessons_available: profile.lessons_available,
         wk_reviews_available: profile.reviews_available,
@@ -1355,6 +1363,7 @@ pub async fn load_wanikani_status(pool: &PgPool, user_id: i64) -> Result<WaniKan
         highlight_known_kanji: profile.highlight_known_kanji,
         last_synced_at: profile.last_synced_at.map(|dt| dt.to_rfc3339()),
         known_kanji_list,
+        known_kanji_by_level,
         sync_status: profile.sync_status,
         sync_progress_pages: profile.sync_progress_pages,
         sync_progress_items: profile.sync_progress_items,

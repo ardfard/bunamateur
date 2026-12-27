@@ -65,12 +65,16 @@ struct WkAssignmentData {
     subject_type: String,
     srs_stage: i32,
     passed_at: Option<String>,
+    #[serde(default)]
+    hidden: bool,
 }
 
 #[derive(Debug, Deserialize)]
 struct WkSubjectData {
     characters: Option<String>,
     level: i32,
+    #[serde(default)]
+    hidden_at: Option<String>,
 }
 
 /// Stored incremental sync state from `wk_profile` used for conditional requests & `updated_after`.
@@ -480,7 +484,9 @@ impl WaniKaniClient {
                     }
 
                     for item in page.data {
-                        if item.data.passed_at.is_some() || item.data.srs_stage >= 5 {
+                        if !item.data.hidden
+                            && (item.data.passed_at.is_some() || item.data.srs_stage >= 5)
+                        {
                             passed_map.insert(
                                 item.data.subject_id,
                                 (item.data.subject_type, item.data.srs_stage),
@@ -526,6 +532,7 @@ impl WaniKaniClient {
                 &auth,
                 &passed_map,
                 &mut subjects_out,
+                Some(&mut removed_subject_ids),
                 &mut subjects_etag,
                 &mut subjects_updated_after,
                 &mut pages_fetched,
@@ -575,7 +582,8 @@ impl WaniKaniClient {
                         }
                         for item in page.data {
                             resolved_ids.insert(item.id);
-                            if let Some((stype, srs)) = passed_map.get(&item.id)
+                            if item.data.hidden_at.is_none()
+                                && let Some((stype, srs)) = passed_map.get(&item.id)
                                 && let Some(chars) = item.data.characters
                             {
                                 subjects_out.push((
@@ -615,6 +623,7 @@ impl WaniKaniClient {
                     &auth,
                     &passed_map,
                     &mut subjects_out,
+                    None,
                     &mut subjects_etag,
                     &mut subjects_updated_after,
                     &mut pages_fetched,
@@ -655,6 +664,7 @@ impl WaniKaniClient {
         auth: &str,
         passed_map: &HashMap<i64, (String, i32)>,
         subjects_out: &mut Vec<(i64, String, String, i32, i32)>,
+        mut removed_subject_ids: Option<&mut Vec<i64>>,
         subjects_etag: &mut Option<String>,
         subjects_updated_after: &mut Option<DateTime<Utc>>,
         pages_fetched: &mut i32,
@@ -699,6 +709,14 @@ impl WaniKaniClient {
                             }
                         }
                         for item in page.data {
+                            if item.data.hidden_at.is_some() {
+                                if let Some(removed) = removed_subject_ids.as_mut()
+                                    && !removed.contains(&item.id)
+                                {
+                                    removed.push(item.id);
+                                }
+                                continue;
+                            }
                             if let Some((stype, srs)) = passed_map.get(&item.id)
                                 && let Some(chars) = item.data.characters
                             {
@@ -1244,6 +1262,255 @@ mod tests {
             "passed subject above user.level must be resolved via /subjects?ids=..., got: {:?}",
             res.subjects
         );
+
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn excludes_hidden_assignments_and_subjects_and_removes_newly_hidden_on_incremental_sync()
+    {
+        let requested_ids_queries: Arc<std::sync::Mutex<Vec<String>>> =
+            Arc::new(std::sync::Mutex::new(Vec::new()));
+        let requested_ids_for_handler = Arc::clone(&requested_ids_queries);
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let base_url = format!("http://{}", addr);
+
+        let app = Router::new()
+            .route(
+                "/user",
+                get(|| async {
+                    Json(json!({ "data": { "username": "hidden_test_user", "level": 5 } }))
+                }),
+            )
+            .route(
+                "/summary",
+                get(|| async {
+                    Json(json!({ "data": { "lessons": [], "reviews": [] } }))
+                }),
+            )
+            .route(
+                "/assignments",
+                get(|Query(params): Query<HashMap<String, String>>| async move {
+                    if params.contains_key("updated_after") {
+                        return Json(json!({
+                            "data_updated_at": "2026-12-01T00:00:00Z",
+                            "pages": { "next_url": null },
+                            "data": [
+                                {
+                                    "id": 101,
+                                    "data": {
+                                        "subject_id": 10,
+                                        "subject_type": "kanji",
+                                        "srs_stage": 8,
+                                        "passed_at": "2026-10-01T00:00:00Z",
+                                        "hidden": true
+                                    }
+                                },
+                                {
+                                    "id": 102,
+                                    "data": {
+                                        "subject_id": 50,
+                                        "subject_type": "kanji",
+                                        "srs_stage": 5,
+                                        "passed_at": "2026-11-30T00:00:00Z",
+                                        "hidden": false
+                                    }
+                                },
+                                {
+                                    "id": 103,
+                                    "data": {
+                                        "subject_id": 70,
+                                        "subject_type": "kanji",
+                                        "srs_stage": 5,
+                                        "passed_at": "2026-11-30T00:00:00Z",
+                                        "hidden": false
+                                    }
+                                }
+                            ]
+                        }));
+                    }
+
+                    Json(json!({
+                        "data_updated_at": "2026-11-25T00:00:00Z",
+                        "pages": { "next_url": null },
+                        "data": [
+                            {
+                                "id": 1,
+                                "data": {
+                                    "subject_id": 10,
+                                    "subject_type": "kanji",
+                                    "srs_stage": 5,
+                                    "passed_at": "2026-10-01T00:00:00Z",
+                                    "hidden": false
+                                }
+                            },
+                            {
+                                "id": 2,
+                                "data": {
+                                    "subject_id": 20,
+                                    "subject_type": "kanji",
+                                    "srs_stage": 8,
+                                    "passed_at": "2026-09-01T00:00:00Z",
+                                    "hidden": true
+                                }
+                            },
+                            {
+                                "id": 3,
+                                "data": {
+                                    "subject_id": 30,
+                                    "subject_type": "kanji",
+                                    "srs_stage": 6,
+                                    "passed_at": "2026-09-10T00:00:00Z",
+                                    "hidden": false
+                                }
+                            },
+                            {
+                                "id": 4,
+                                "data": {
+                                    "subject_id": 40,
+                                    "subject_type": "kanji",
+                                    "srs_stage": 7,
+                                    "passed_at": "2026-09-15T00:00:00Z",
+                                    "hidden": false
+                                }
+                            },
+                            {
+                                "id": 5,
+                                "data": {
+                                    "subject_id": 50,
+                                    "subject_type": "kanji",
+                                    "srs_stage": 5,
+                                    "passed_at": "2026-09-20T00:00:00Z"
+                                }
+                            }
+                        ]
+                    }))
+                }),
+            )
+            .route(
+                "/subjects",
+                get(move |Query(params): Query<HashMap<String, String>>| {
+                    let requested_ids = Arc::clone(&requested_ids_for_handler);
+                    async move {
+                        if let Some(ids) = params.get("ids") {
+                            requested_ids.lock().unwrap().push(ids.clone());
+                            let data: Vec<serde_json::Value> = ids
+                                .split(',')
+                                .filter_map(|s| s.parse::<i64>().ok())
+                                .filter_map(|id| match id {
+                                    40 => Some(json!({
+                                        "id": 40,
+                                        "data": {
+                                            "characters": "隠",
+                                            "level": 12,
+                                            "hidden_at": "2026-10-20T00:00:00Z"
+                                        }
+                                    })),
+                                    50 => Some(json!({
+                                        "id": 50,
+                                        "data": {
+                                            "characters": "月",
+                                            "level": 2,
+                                            "hidden_at": "2026-11-28T00:00:00Z"
+                                        }
+                                    })),
+                                    70 => Some(json!({
+                                        "id": 70,
+                                        "data": {
+                                            "characters": "明",
+                                            "level": 5,
+                                            "hidden_at": null
+                                        }
+                                    })),
+                                    _ => None,
+                                })
+                                .collect();
+                            return Json(json!({
+                                "data_updated_at": "2026-12-01T00:00:00Z",
+                                "pages": { "next_url": null },
+                                "data": data
+                            }));
+                        }
+
+                        Json(json!({
+                            "data_updated_at": "2026-11-25T00:00:00Z",
+                            "pages": { "next_url": null },
+                            "data": [
+                                {
+                                    "id": 10,
+                                    "data": { "characters": "日", "level": 3, "hidden_at": null }
+                                },
+                                {
+                                    "id": 20,
+                                    "data": { "characters": "本", "level": 2, "hidden_at": null }
+                                },
+                                {
+                                    "id": 30,
+                                    "data": {
+                                        "characters": "非",
+                                        "level": 4,
+                                        "hidden_at": "2026-10-15T00:00:00Z"
+                                    }
+                                },
+                                {
+                                    "id": 50,
+                                    "data": { "characters": "月", "level": 2 }
+                                }
+                            ]
+                        }))
+                    }
+                }),
+            );
+
+        let server = tokio::spawn(async move {
+            axum::serve(listener, app).await.unwrap();
+        });
+
+        let client = WaniKaniClient::new(base_url, 5).unwrap();
+
+        // 1. Full sync excludes hidden assignments and hidden subjects (both in levels and by id),
+        //    and does not re-fetch hidden level-range subject 30 via /subjects?ids=.
+        let full = client
+            .sync_with_progress("test-token", &WaniKaniSyncCursor::default(), true, |_| {})
+            .await
+            .unwrap();
+        assert!(!full.is_incremental);
+        let mut full_ids: Vec<i64> = full.subjects.iter().map(|s| s.0).collect();
+        full_ids.sort_unstable();
+        assert_eq!(full_ids, vec![10, 50]);
+        assert!(full.removed_subject_ids.is_empty());
+        assert_eq!(
+            requested_ids_queries.lock().unwrap().clone(),
+            vec!["40".to_string()],
+            "hidden subject 30 returned in levels query must not be re-fetched via /subjects?ids="
+        );
+
+        // 2. Incremental sync moves newly hidden assignment 10 and already-stored subject 50
+        //    (whose assignment still has hidden: false while /subjects?ids= returns hidden_at)
+        //    into removed_subject_ids.
+        let cursor = WaniKaniSyncCursor {
+            user_etag: full.user_etag.clone(),
+            summary_etag: full.summary_etag.clone(),
+            assignments_updated_after: full.assignments_updated_after,
+            assignments_etag: full.assignments_etag.clone(),
+            subjects_updated_after: full.subjects_updated_after,
+            subjects_etag: full.subjects_etag.clone(),
+            cached_username: Some(full.username.clone()),
+            cached_level: full.level,
+            cached_lessons: full.lessons_available,
+            cached_reviews: full.reviews_available,
+        };
+        let mut inc = client
+            .sync_with_progress("test-token", &cursor, false, |_| {})
+            .await
+            .unwrap();
+        assert!(inc.is_incremental);
+        inc.removed_subject_ids.sort_unstable();
+        assert_eq!(inc.removed_subject_ids, vec![10, 50]);
+        let inc_ids: Vec<i64> = inc.subjects.iter().map(|s| s.0).collect();
+        assert_eq!(inc_ids, vec![70]);
 
         server.abort();
     }

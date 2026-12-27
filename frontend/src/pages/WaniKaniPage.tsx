@@ -1,9 +1,15 @@
 import React, { useEffect, useState } from 'react'
-import { CheckCircle2, Clock, KeyRound, RefreshCw, Unlink } from 'lucide-react'
+import { CheckCircle2, ChevronDown, ChevronUp, Clock, Info, KeyRound, RefreshCw, Unlink } from 'lucide-react'
 import { api } from '../api'
 import type { WaniKaniStatus, WaniKaniSyncStatus } from '../types'
 import { RubyText } from '../utils/furigana'
 import { plural } from '../utils/plural'
+import {
+  buildKanjiGridView,
+  formatPassedKanjiCount,
+  PASSED_KANJI_TOOLTIP,
+  shouldShowTokenForm,
+} from '../utils/wanikaniKanji'
 
 type WaniKaniSettings = Pick<
   WaniKaniStatus,
@@ -35,6 +41,9 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
   const [savingSetting, setSavingSetting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  const [replacingToken, setReplacingToken] = useState(false)
+  const [kanjiExpanded, setKanjiExpanded] = useState(false)
+  const [showPassedRule, setShowPassedRule] = useState(false)
   const [liveSync, setLiveSync] = useState<WaniKaniSyncStatus | null>(null)
   // Bumped when the user starts a sync, so polling restarts even if status.sync_status is unchanged.
   const [pollEpoch, setPollEpoch] = useState(0)
@@ -44,6 +53,13 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
   useEffect(() => {
     setSavedSettings(null)
   }, [status])
+  useEffect(() => {
+    if (!status.connected) {
+      setReplacingToken(false)
+      setKanjiExpanded(false)
+      setShowPassedRule(false)
+    }
+  }, [status.connected])
   const settings: WaniKaniSettings = savedSettings ?? {
     smart_furigana: status.smart_furigana,
     highlight_known_kanji: status.highlight_known_kanji,
@@ -111,6 +127,7 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
       setLiveSync(null)
       setPollEpoch((n) => n + 1)
       setToken('')
+      setReplacingToken(false)
       setSuccessMsg(
         `Connected as ${res.username} (Level ${res.level}) — background sync started!`
       )
@@ -145,6 +162,10 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
     try {
       await api.disconnectWaniKani()
       setLiveSync(null)
+      setToken('')
+      setReplacingToken(false)
+      setKanjiExpanded(false)
+      setShowPassedRule(false)
       setSuccessMsg('WaniKani disconnected.')
       onUpdated()
     } catch (err) {
@@ -200,6 +221,9 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
       setSavingSetting(false)
     }
   }
+
+  const kanjiGrid = buildKanjiGridView(status, kanjiExpanded)
+  const showTokenForm = shouldShowTokenForm(status.connected, replacingToken)
 
   return (
     <div
@@ -257,7 +281,9 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
           <div>
             <div className="flex items-center gap-2.5">
               <h2 className="text-lg font-bold">
-                {status.connected ? status.username || 'WaniKani Connected' : 'Connect Your WaniKani Account'}
+                {status.connected
+                  ? `Connected as ${status.username || 'WaniKani learner'}`
+                  : 'Connect Your WaniKani Account'}
               </h2>
               {status.connected && (
                 <span
@@ -268,9 +294,18 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
                 </span>
               )}
             </div>
-            {status.last_synced_at && (
-              <p className="font-mono-code mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-                Last synced: {new Date(status.last_synced_at).toLocaleString()}
+            {status.connected && (
+              <p
+                className="font-mono-code mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                <span>
+                  {status.last_synced_at
+                    ? `Last synced: ${new Date(status.last_synced_at).toLocaleString()}`
+                    : 'Not synced yet'}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span title={PASSED_KANJI_TOOLTIP}>{formatPassedKanjiCount(status.kanji_known)}</span>
               </p>
             )}
           </div>
@@ -299,6 +334,24 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
               >
                 Full Resync
               </button>
+              {!replacingToken && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReplacingToken(true)
+                    setError(null)
+                  }}
+                  disabled={busy}
+                  className="flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                  style={{
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <KeyRound className="h-3.5 w-3.5" />
+                  Replace token
+                </button>
+              )}
               <button
                 onClick={handleDisconnect}
                 disabled={busy}
@@ -348,38 +401,64 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
           </div>
         )}
 
-        {/* Connect Form */}
-        <form onSubmit={handleConnect} className="flex flex-col gap-3 sm:flex-row">
-          <div
-            className="flex flex-1 items-center gap-2.5 rounded-xl border px-3.5 py-2.5"
-            style={{
-              backgroundColor: 'var(--bg-canvas)',
-              borderColor: 'var(--border-subtle)',
-            }}
-          >
-            <KeyRound className="h-4 w-4 shrink-0" style={{ color: 'var(--text-muted)' }} />
-            <input
-              type="password"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              placeholder="Paste WaniKani Personal Access Token (v2, read-only)..."
-              className="w-full bg-transparent text-sm outline-none"
-              style={{ color: 'var(--text-primary)' }}
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={busy || !token.trim()}
-            className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50 cursor-pointer"
-            style={{ backgroundColor: 'var(--wk-pink)' }}
-          >
-            {busy ? 'Syncing...' : 'Connect & Sync'}
-          </button>
-        </form>
+        {/* Connect / Replace Token Form */}
+        {showTokenForm && (
+          <>
+            <form onSubmit={handleConnect} className="flex flex-col gap-3 sm:flex-row">
+              <div
+                className="flex flex-1 items-center gap-2.5 rounded-xl border px-3.5 py-2.5"
+                style={{
+                  backgroundColor: 'var(--bg-canvas)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <KeyRound className="h-4 w-4 shrink-0" style={{ color: 'var(--text-muted)' }} />
+                <input
+                  type="password"
+                  value={token}
+                  onChange={(e) => setToken(e.target.value)}
+                  placeholder={
+                    status.connected
+                      ? 'Paste new WaniKani Personal Access Token (v2, read-only)...'
+                      : 'Paste WaniKani Personal Access Token (v2, read-only)...'
+                  }
+                  className="w-full bg-transparent text-sm outline-none"
+                  style={{ color: 'var(--text-primary)' }}
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={busy || !token.trim()}
+                className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50 cursor-pointer"
+                style={{ backgroundColor: 'var(--wk-pink)' }}
+              >
+                {busy ? 'Syncing...' : status.connected ? 'Update & Sync' : 'Connect & Sync'}
+              </button>
+              {status.connected && replacingToken && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReplacingToken(false)
+                    setToken('')
+                    setError(null)
+                  }}
+                  disabled={busy}
+                  className="rounded-xl border px-4 py-2.5 text-sm font-semibold cursor-pointer disabled:opacity-50"
+                  style={{
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  Cancel
+                </button>
+              )}
+            </form>
 
-        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-          Generate a read-only API v2 token at <strong>wanikani.com/settings/personal_access_tokens</strong>. Your token is encrypted at rest (AES-256-GCM) in PostgreSQL and never sent anywhere except <code>api.wanikani.com/v2</code>.
-        </p>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+              Generate a read-only API v2 token at <strong>wanikani.com/settings/personal_access_tokens</strong>. Your token is encrypted at rest (AES-256-GCM) in PostgreSQL and never sent anywhere except <code>api.wanikani.com/v2</code>.
+            </p>
+          </>
+        )}
       </div>
 
       {/* Live Smart Furigana Controls + Preview */}
@@ -395,7 +474,7 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
 
           <label className="flex items-center justify-between gap-4 cursor-pointer">
             <div>
-              <div className="text-sm font-semibold">Hide Furigana on Mastered Kanji</div>
+              <div className="text-sm font-semibold">Hide Furigana on Passed Kanji (Guru+)</div>
               <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                 Automatically hide readings above kanji passed (Guru+) in WaniKani. Hover any kanji to peek.
               </div>
@@ -499,36 +578,133 @@ export const WaniKaniPage: React.FC<WaniKaniPageProps> = ({
       </div>
 
       {/* Synced Kanji Showcase */}
-      {status.connected && status.known_kanji_list.length > 0 && (
+      {status.connected && kanjiGrid.totalCount > 0 && (
         <div
-          className="flex flex-col gap-3 rounded-2xl border p-6"
+          className="flex flex-col gap-4 rounded-2xl border p-6"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',
           }}
         >
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold">
-              Synced WaniKani Kanji ({status.kanji_known} mastered)
-            </h3>
-            <span className="font-mono-code text-xs" style={{ color: 'var(--wk-pink)' }}>
-              Showing first 80
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {status.known_kanji_list.slice(0, 80).map((k) => (
-              <span
-                key={k}
-                className="font-jp flex h-9 w-9 items-center justify-center rounded-lg text-base font-bold"
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h3 className="text-base font-bold">Synced WaniKani Kanji</h3>
+              <button
+                type="button"
+                title={PASSED_KANJI_TOOLTIP}
+                aria-expanded={showPassedRule}
+                onClick={() => setShowPassedRule((v) => !v)}
+                className="font-mono-code inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold cursor-pointer"
                 style={{
                   backgroundColor: 'var(--wk-pink-soft)',
                   color: 'var(--wk-pink)',
                 }}
               >
-                {k}
+                <span>{formatPassedKanjiCount(status.kanji_known)}</span>
+                <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="font-mono-code text-xs" style={{ color: 'var(--text-muted)' }}>
+                {kanjiGrid.canToggle && !kanjiExpanded
+                  ? `Showing ${kanjiGrid.shownCount} of ${kanjiGrid.totalCount}`
+                  : `Showing all ${kanjiGrid.totalCount}`}
               </span>
+              {kanjiGrid.canToggle && (
+                <button
+                  type="button"
+                  onClick={() => setKanjiExpanded((v) => !v)}
+                  aria-expanded={kanjiExpanded}
+                  className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                  style={{
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  {kanjiExpanded ? (
+                    <>
+                      Collapse
+                      <ChevronUp className="h-3.5 w-3.5" />
+                    </>
+                  ) : (
+                    <>
+                      Show all ({kanjiGrid.totalCount})
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {showPassedRule && (
+            <div
+              className="rounded-xl border px-3.5 py-2.5 text-xs"
+              style={{
+                backgroundColor: 'var(--bg-canvas)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              {PASSED_KANJI_TOOLTIP}
+            </div>
+          )}
+
+          <div className="flex flex-col gap-4">
+            {kanjiGrid.groups.map((group) => (
+              <div key={group.level ?? 'all'} className="flex flex-col gap-2">
+                {group.level !== null && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="text-xs font-semibold"
+                      style={{ color: 'var(--text-secondary)' }}
+                    >
+                      Level {group.level}
+                    </span>
+                    <span
+                      className="font-mono-code text-xs"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      {group.kanji.length < group.totalInLevel
+                        ? `${group.kanji.length} of ${group.totalInLevel}`
+                        : `${group.totalInLevel}`}
+                    </span>
+                  </div>
+                )}
+                <div className="flex flex-wrap gap-1.5">
+                  {group.kanji.map((k, idx) => (
+                    <span
+                      key={`${group.level ?? 'all'}-${k}-${idx}`}
+                      className="font-jp flex h-9 w-9 items-center justify-center rounded-lg text-base font-bold"
+                      style={{
+                        backgroundColor: 'var(--wk-pink-soft)',
+                        color: 'var(--wk-pink)',
+                      }}
+                    >
+                      {k}
+                    </span>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
+
+          {kanjiGrid.canToggle && kanjiExpanded && (
+            <div className="flex justify-center pt-1">
+              <button
+                type="button"
+                onClick={() => setKanjiExpanded(false)}
+                className="inline-flex items-center gap-1 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
+                style={{
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                Collapse
+                <ChevronUp className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

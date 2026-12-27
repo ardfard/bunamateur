@@ -5,9 +5,11 @@ use bunamateur::{
         AppState, TOP_LEECHES_LIMIT, build_review_queue, compute_dashboard,
         compute_study_analytics, detect_grammar_in_text, get_grammar_detail,
         get_wanikani_credentials, list_conjugations, list_grammar_summaries,
-        list_reading_passages, load_wanikani_status, reset_stale_wk_running_jobs, run_migrations,
-        sanitize_database_url, save_wanikani_sync, seed_content, update_grammar_notes,
+        list_reading_passages, load_wanikani_status, load_wanikani_sync_cursor,
+        reset_stale_wk_running_jobs, run_migrations, sanitize_database_url, save_wanikani_sync,
+        seed_content, update_grammar_notes,
     },
+    models::WaniKaniKanjiLevelGroup,
     routes,
     security::{RateLimitConfig, RateLimitRule, SecurityConfig, build_cors_layer},
     seed_data::{SEED_CONJUGATIONS, SEED_PASSAGES},
@@ -474,11 +476,34 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     .unwrap();
     assert!(wk_a.connected);
     assert_eq!(wk_a.kanji_known, 5);
+    assert_eq!(wk_a.known_kanji_list, vec!["日", "本", "生", "学", "語"]);
+    assert_eq!(
+        wk_a.known_kanji_by_level,
+        vec![
+            WaniKaniKanjiLevelGroup {
+                level: 2,
+                kanji: vec!["日".to_string(), "本".to_string()],
+            },
+            WaniKaniKanjiLevelGroup {
+                level: 3,
+                kanji: vec!["生".to_string()],
+            },
+            WaniKaniKanjiLevelGroup {
+                level: 5,
+                kanji: vec!["学".to_string()],
+            },
+            WaniKaniKanjiLevelGroup {
+                level: 10,
+                kanji: vec!["語".to_string()],
+            },
+        ]
+    );
 
     // User B must remain disconnected and have 0 synced kanji (multi-user isolation!)
     let wk_b = load_wanikani_status(&pool, user_b_id).await.unwrap();
     assert!(!wk_b.connected);
     assert_eq!(wk_b.kanji_known, 0);
+    assert!(wk_b.known_kanji_by_level.is_empty());
 
     let raw_stored: String =
         sqlx::query_scalar("SELECT api_token FROM wk_profile WHERE user_id = $1")
@@ -2678,4 +2703,122 @@ async fn test_leech_definition_is_consistent_across_dashboard_analytics_and_gram
             item.grammar_id
         );
     }
+}
+
+#[tokio::test]
+async fn test_wanikani_incremental_hidden_subject_removal_and_cursor_reset_migration() {
+    let _db_guard = DB_TEST_LOCK.lock().await;
+    let pool = reset_and_connect_test_db().await;
+    run_migrations(&pool)
+        .await
+        .expect("migrations should succeed");
+    let user_id = insert_plain_user(&pool, "wk_hidden_reset", true).await;
+    let cipher = TokenCipher::from_key_str(TEST_ENCRYPTION_KEY).unwrap();
+
+    let ts_full = chrono::DateTime::parse_from_rfc3339("2026-11-25T00:00:00Z")
+        .unwrap()
+        .with_timezone(&chrono::Utc);
+    let ts_inc = chrono::DateTime::parse_from_rfc3339("2026-12-01T00:00:00Z")
+        .unwrap()
+        .with_timezone(&chrono::Utc);
+
+    // 1. Save full sync with subjects 10 ("日", level 3) and 50 ("月", level 2) and non-null cursors.
+    let full_sync = WaniKaniSyncResult {
+        username: "wk_hidden_user".to_string(),
+        level: 5,
+        lessons_available: 2,
+        reviews_available: 3,
+        subjects: vec![
+            (10, "kanji".to_string(), "日".to_string(), 3, 5),
+            (50, "kanji".to_string(), "月".to_string(), 2, 5),
+        ],
+        removed_subject_ids: Vec::new(),
+        is_incremental: false,
+        user_etag: Some("\"u-1\"".to_string()),
+        summary_etag: Some("\"s-1\"".to_string()),
+        assignments_updated_after: Some(ts_full),
+        assignments_etag: Some("\"assign-1\"".to_string()),
+        subjects_updated_after: Some(ts_full),
+        subjects_etag: Some("\"subj-1\"".to_string()),
+    };
+    let full_status = save_wanikani_sync(
+        &pool,
+        &cipher,
+        user_id,
+        Some("wk-token-hidden-reset"),
+        &full_sync,
+    )
+    .await
+    .unwrap();
+    assert!(full_status.connected);
+    assert_eq!(full_status.kanji_known, 2);
+    assert_eq!(
+        full_status.known_kanji_by_level,
+        vec![
+            WaniKaniKanjiLevelGroup {
+                level: 2,
+                kanji: vec!["月".to_string()],
+            },
+            WaniKaniKanjiLevelGroup {
+                level: 3,
+                kanji: vec!["日".to_string()],
+            },
+        ]
+    );
+
+    // 2. Apply incremental sync removing assignment-hidden 10 and subject-hidden_at 50, adding 70 ("明", level 5).
+    let inc_sync = WaniKaniSyncResult {
+        username: "wk_hidden_user".to_string(),
+        level: 5,
+        lessons_available: 1,
+        reviews_available: 2,
+        subjects: vec![(70, "kanji".to_string(), "明".to_string(), 5, 5)],
+        removed_subject_ids: vec![10, 50],
+        is_incremental: true,
+        user_etag: Some("\"u-2\"".to_string()),
+        summary_etag: Some("\"s-2\"".to_string()),
+        assignments_updated_after: Some(ts_inc),
+        assignments_etag: Some("\"assign-2\"".to_string()),
+        subjects_updated_after: Some(ts_inc),
+        subjects_etag: Some("\"subj-2\"".to_string()),
+    };
+    save_wanikani_sync(&pool, &cipher, user_id, None, &inc_sync)
+        .await
+        .unwrap();
+
+    let inc_status = load_wanikani_status(&pool, user_id).await.unwrap();
+    assert_eq!(inc_status.kanji_known, 1);
+    assert_eq!(inc_status.known_kanji_list, vec!["明"]);
+    assert_eq!(
+        inc_status.known_kanji_by_level,
+        vec![WaniKaniKanjiLevelGroup {
+            level: 5,
+            kanji: vec!["明".into()],
+        }]
+    );
+
+    // 3. Verify all 4 sync cursor fields are populated before running migration 0015.
+    let cursor_before = load_wanikani_sync_cursor(&pool, user_id).await.unwrap();
+    assert!(cursor_before.assignments_updated_after.is_some());
+    assert!(cursor_before.assignments_etag.is_some());
+    assert!(cursor_before.subjects_updated_after.is_some());
+    assert!(cursor_before.subjects_etag.is_some());
+
+    // 4. Execute migration 0015 and verify cursors are cleared while credentials & subjects remain.
+    sqlx::query(include_str!(
+        "../migrations/0015_reset_wk_sync_cursors_for_hidden_filter.sql"
+    ))
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let cursor_after = load_wanikani_sync_cursor(&pool, user_id).await.unwrap();
+    assert!(cursor_after.assignments_updated_after.is_none());
+    assert!(cursor_after.assignments_etag.is_none());
+    assert!(cursor_after.subjects_updated_after.is_none());
+    assert!(cursor_after.subjects_etag.is_none());
+
+    let status_after = load_wanikani_status(&pool, user_id).await.unwrap();
+    assert!(status_after.connected);
+    assert_eq!(status_after.kanji_known, 1);
 }
