@@ -26,7 +26,7 @@ import type {
 } from '../types'
 import { useToast } from './ToastContext'
 import { playSfx } from '../utils/sfx'
-import { getBrowserTimezone, listTimezones } from '../utils/timezone'
+import { getBrowserTimezone, isSameTimezone, listTimezones } from '../utils/timezone'
 
 export type SettingsTab = 'profile' | 'password' | 'sessions' | 'wanikani'
 
@@ -750,7 +750,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                       </select>
                       <p className="mt-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
                         Your daily goal, streak and heatmap roll over at midnight in this timezone.
-                        {browserTimezone && browserTimezone !== timezone && (
+                        {browserTimezone && !isSameTimezone(browserTimezone, timezone) && (
                           <>
                             {' '}
                             <button

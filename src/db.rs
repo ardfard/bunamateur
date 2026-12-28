@@ -3927,16 +3927,28 @@ pub async fn get_user_srs_settings(pool: &PgPool, user_id: i64) -> Result<SrsSet
     })
 }
 
-/// Zones that browsers may report under a name newer or older than the one in the server's tz
-/// database (for example, Debian/Ubuntu moved the old names to the optional `tzdata-legacy`).
-const TIMEZONE_ALIASES: [(&str, &str); 7] = [
+/// Old and current names of zones that browsers may report under a name missing from the server's
+/// tz database. These are all the names in Chromium's `Intl.supportedValuesOf('timeZone')` that
+/// Debian/Ubuntu ship only in the optional `tzdata-legacy` package.
+pub const TIMEZONE_ALIASES: [(&str, &str); 18] = [
+    ("Africa/Asmera", "Africa/Asmara"),
+    ("America/Buenos_Aires", "America/Argentina/Buenos_Aires"),
+    ("America/Catamarca", "America/Argentina/Catamarca"),
+    ("America/Cordoba", "America/Argentina/Cordoba"),
+    ("America/Godthab", "America/Nuuk"),
+    ("America/Indianapolis", "America/Indiana/Indianapolis"),
+    ("America/Jujuy", "America/Argentina/Jujuy"),
+    ("America/Louisville", "America/Kentucky/Louisville"),
+    ("America/Mendoza", "America/Argentina/Mendoza"),
     ("Asia/Calcutta", "Asia/Kolkata"),
-    ("Asia/Saigon", "Asia/Ho_Chi_Minh"),
     ("Asia/Katmandu", "Asia/Kathmandu"),
     ("Asia/Rangoon", "Asia/Yangon"),
+    ("Asia/Saigon", "Asia/Ho_Chi_Minh"),
+    ("Atlantic/Faeroe", "Atlantic/Faroe"),
     ("Europe/Kiev", "Europe/Kyiv"),
-    ("America/Buenos_Aires", "America/Argentina/Buenos_Aires"),
-    ("America/Godthab", "America/Nuuk"),
+    ("Pacific/Enderbury", "Pacific/Kanton"),
+    ("Pacific/Ponape", "Pacific/Pohnpei"),
+    ("Pacific/Truk", "Pacific/Chuuk"),
 ];
 
 /// Resolves a requested timezone to a name PostgreSQL accepts in `AT TIME ZONE`, or `None` if it

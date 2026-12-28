@@ -2,12 +2,12 @@ use axum::http::{StatusCode, header};
 use bunamateur::{
     crypto::TokenCipher,
     db::{
-        AppState, TOP_LEECHES_LIMIT, build_review_queue, compute_dashboard, compute_dashboard_at,
-        compute_study_analytics, compute_study_analytics_at, detect_grammar_in_text,
-        get_grammar_detail, get_wanikani_credentials, list_conjugations, list_grammar_summaries,
-        list_reading_passages, load_wanikani_status, load_wanikani_sync_cursor,
-        reset_stale_wk_running_jobs, resolve_timezone, run_migrations, sanitize_database_url,
-        save_wanikani_sync, seed_content, update_grammar_notes,
+        AppState, TIMEZONE_ALIASES, TOP_LEECHES_LIMIT, build_review_queue, compute_dashboard,
+        compute_dashboard_at, compute_study_analytics, compute_study_analytics_at,
+        detect_grammar_in_text, get_grammar_detail, get_wanikani_credentials, list_conjugations,
+        list_grammar_summaries, list_reading_passages, load_wanikani_status,
+        load_wanikani_sync_cursor, reset_stale_wk_running_jobs, resolve_timezone, run_migrations,
+        sanitize_database_url, save_wanikani_sync, seed_content, update_grammar_notes,
     },
     models::WaniKaniKanjiLevelGroup,
     routes,
@@ -2977,11 +2977,13 @@ async fn test_today_streak_and_heatmap_follow_learner_timezone() {
         resolve_timezone(&pool, " Asia/Jakarta ").await.unwrap(),
         Some("Asia/Jakarta".to_string())
     );
-    assert!(
-        resolve_timezone(&pool, "Asia/Calcutta")
-            .await
-            .unwrap()
-            .is_some()
-    );
+    for (old, new) in TIMEZONE_ALIASES {
+        // The current name must exist everywhere, since it is what the old one falls back to.
+        assert_eq!(
+            resolve_timezone(&pool, new).await.unwrap().as_deref(),
+            Some(new)
+        );
+        assert!(resolve_timezone(&pool, old).await.unwrap().is_some());
+    }
     assert_eq!(resolve_timezone(&pool, "").await.unwrap(), None);
 }
