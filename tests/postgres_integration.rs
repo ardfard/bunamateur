@@ -2,12 +2,12 @@ use axum::http::{StatusCode, header};
 use bunamateur::{
     crypto::TokenCipher,
     db::{
-        AppState, TOP_LEECHES_LIMIT, build_review_queue, compute_dashboard,
-        compute_study_analytics, detect_grammar_in_text, get_grammar_detail,
-        get_wanikani_credentials, list_conjugations, list_grammar_summaries,
-        list_reading_passages, load_wanikani_status, load_wanikani_sync_cursor,
-        reset_stale_wk_running_jobs, run_migrations, sanitize_database_url, save_wanikani_sync,
-        seed_content, update_grammar_notes,
+        AppState, TIMEZONE_ALIASES, TOP_LEECHES_LIMIT, build_review_queue, compute_dashboard,
+        compute_dashboard_at, compute_study_analytics, compute_study_analytics_at,
+        detect_grammar_in_text, get_grammar_detail, get_wanikani_credentials, list_conjugations,
+        list_grammar_summaries, list_reading_passages, load_wanikani_status,
+        load_wanikani_sync_cursor, reset_stale_wk_running_jobs, resolve_timezone, run_migrations,
+        sanitize_database_url, save_wanikani_sync, seed_content, update_grammar_notes,
     },
     models::WaniKaniKanjiLevelGroup,
     routes,
@@ -1168,6 +1168,46 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .await
         .unwrap();
     assert_eq!(vac_off["vacation_mode"], Value::Bool(false));
+    assert_eq!(vac_off["timezone"], "UTC");
+    assert_eq!(vac_off["timezone_set"], Value::Bool(false));
+
+    // Timezone: detection applies once, an explicit choice always wins, unknown zones are rejected
+    for (payload, expected) in [
+        (
+            json!({ "detected_timezone": "Asia/Jakarta" }),
+            "Asia/Jakarta",
+        ),
+        (
+            json!({ "detected_timezone": "Europe/Paris" }),
+            "Asia/Jakarta",
+        ),
+        (json!({ "timezone": "UTC" }), "UTC"),
+        (json!({ "detected_timezone": "Asia/Jakarta" }), "UTC"),
+        (json!({ "daily_goal": 30 }), "UTC"),
+    ] {
+        let saved: Value = client_a
+            .put(format!("{}/settings/srs", base))
+            .header("X-CSRF-Token", &csrf_a)
+            .json(&payload)
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap()
+            .json()
+            .await
+            .unwrap();
+        assert_eq!(saved["timezone"], expected, "after {payload}");
+        assert_eq!(saved["timezone_set"], Value::Bool(true));
+    }
+    let bad_tz = client_a
+        .put(format!("{}/settings/srs", base))
+        .header("X-CSRF-Token", &csrf_a)
+        .json(&json!({ "timezone": "Mars/Olympus_Mons" }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(bad_tz.status(), StatusCode::BAD_REQUEST);
 
     // Export JSON + CSV from User A and import CSV into User B
     let exported_json = client_a
@@ -2821,4 +2861,129 @@ async fn test_wanikani_incremental_hidden_subject_removal_and_cursor_reset_migra
     let status_after = load_wanikani_status(&pool, user_id).await.unwrap();
     assert!(status_after.connected);
     assert_eq!(status_after.kanji_known, 1);
+}
+
+#[tokio::test]
+async fn test_today_streak_and_heatmap_follow_learner_timezone() {
+    let _db_guard = DB_TEST_LOCK.lock().await;
+    let pool = reset_and_connect_test_db().await;
+    run_migrations(&pool)
+        .await
+        .expect("migrations should succeed");
+    seed_content(&pool).await.expect("seed should succeed");
+    let grammar_id: i64 = sqlx::query_scalar("SELECT id FROM grammar_points ORDER BY id LIMIT 1")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+
+    let at = |s: &str| {
+        chrono::DateTime::parse_from_rfc3339(s)
+            .unwrap()
+            .with_timezone(&chrono::Utc)
+    };
+    let learner = async |name: &str, tz: &str, logs: &[&str]| -> i64 {
+        let id = insert_plain_user(&pool, name, true).await;
+        sqlx::query("UPDATE users SET timezone = $2, timezone_set = TRUE WHERE id = $1")
+            .bind(id)
+            .bind(tz)
+            .execute(&pool)
+            .await
+            .unwrap();
+        for log in logs {
+            sqlx::query(
+                "INSERT INTO review_logs (user_id, grammar_id, correct, mode, reviewed_at)
+                 VALUES ($1, $2, TRUE, 'review', $3)",
+            )
+            .bind(id)
+            .bind(grammar_id)
+            .bind(at(log))
+            .execute(&pool)
+            .await
+            .unwrap();
+        }
+        id
+    };
+    let active_days = async |id: i64, now: &str| -> Vec<(String, i32)> {
+        compute_study_analytics_at(&pool, id, 14, at(now))
+            .await
+            .unwrap()
+            .heatmap
+            .into_iter()
+            .filter(|p| p.total_reviews > 0)
+            .map(|p| (p.date, p.total_reviews))
+            .collect()
+    };
+
+    // 23:30 and 06:30 the next morning in Jakarta: one UTC day, two local days.
+    let night = ["2026-12-10T23:30:00+07:00", "2026-12-11T06:30:00+07:00"];
+    let now = "2026-12-11T06:45:00+07:00";
+    let jakarta = learner("tz_night", "Asia/Jakarta", &night).await;
+    let dash = compute_dashboard_at(&pool, jakarta, at(now)).await.unwrap();
+    assert_eq!((dash.today_reviews, dash.streak_days), (1, 2));
+    assert_eq!(
+        active_days(jakarta, now).await,
+        [("2026-12-10".to_string(), 1), ("2026-12-11".to_string(), 1)]
+    );
+    let analytics = compute_study_analytics_at(&pool, jakarta, 14, at(now))
+        .await
+        .unwrap();
+    assert_eq!(analytics.longest_streak_days, 2);
+    assert_eq!(analytics.heatmap.last().unwrap().date, "2026-12-11");
+
+    let utc = learner("tz_night_utc", "UTC", &night).await;
+    let dash = compute_dashboard_at(&pool, utc, at(now)).await.unwrap();
+    assert_eq!((dash.today_reviews, dash.streak_days), (2, 1));
+
+    // 06:30 and 22:00 in Jakarta: two UTC days, one local day (as are 08:00 and 22:00).
+    let same_day = learner(
+        "tz_day",
+        "Asia/Jakarta",
+        &[
+            "2026-12-10T06:30:00+07:00",
+            "2026-12-10T08:00:00+07:00",
+            "2026-12-10T22:00:00+07:00",
+        ],
+    )
+    .await;
+    let now = "2026-12-10T22:30:00+07:00";
+    let dash = compute_dashboard_at(&pool, same_day, at(now))
+        .await
+        .unwrap();
+    assert_eq!((dash.today_reviews, dash.streak_days), (3, 1));
+    assert_eq!(
+        active_days(same_day, now).await,
+        [("2026-12-10".to_string(), 3)]
+    );
+    // The goal rolls over at local midnight, and yesterday still carries the streak.
+    let dash = compute_dashboard_at(&pool, same_day, at("2026-12-11T00:01:00+07:00"))
+        .await
+        .unwrap();
+    assert_eq!((dash.today_reviews, dash.streak_days), (0, 1));
+
+    // Vacation Mode anchors the streak to the local day it began: 06:45 on the 11th in Jakarta is
+    // still the 10th in UTC, and the streak must hold weeks later.
+    sqlx::query("UPDATE users SET vacation_mode = TRUE, vacation_started_at = $2 WHERE id = $1")
+        .bind(jakarta)
+        .bind(at("2026-12-11T06:45:00+07:00"))
+        .execute(&pool)
+        .await
+        .unwrap();
+    let dash = compute_dashboard_at(&pool, jakarta, at("2026-12-28T12:00:00+07:00"))
+        .await
+        .unwrap();
+    assert_eq!((dash.today_reviews, dash.streak_days), (0, 2));
+
+    assert_eq!(
+        resolve_timezone(&pool, " Asia/Jakarta ").await.unwrap(),
+        Some("Asia/Jakarta".to_string())
+    );
+    for (old, new) in TIMEZONE_ALIASES {
+        // The current name must exist everywhere, since it is what the old one falls back to.
+        assert_eq!(
+            resolve_timezone(&pool, new).await.unwrap().as_deref(),
+            Some(new)
+        );
+        assert!(resolve_timezone(&pool, old).await.unwrap().is_some());
+    }
+    assert_eq!(resolve_timezone(&pool, "").await.unwrap(), None);
 }

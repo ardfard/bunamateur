@@ -20,9 +20,9 @@ use crate::db::{
     list_user_sessions, list_vocab_bookmarks, load_wanikani_status, load_wanikani_sync_status,
     mark_wanikani_sync_progress, ping_database, progress_export_to_csv,
     reset_grammar_progress as db_reset_grammar_progress, reset_onboarding as db_reset_onboarding,
-    revoke_other_user_sessions, revoke_user_session, save_wanikani_token_and_start_sync,
-    spawn_wanikani_sync_job, spawn_wanikani_sync_job_replacing, start_lesson as db_start_lesson,
-    submit_review_transaction, undo_review as db_undo_review,
+    resolve_timezone, revoke_other_user_sessions, revoke_user_session,
+    save_wanikani_token_and_start_sync, spawn_wanikani_sync_job, spawn_wanikani_sync_job_replacing,
+    start_lesson as db_start_lesson, submit_review_transaction, undo_review as db_undo_review,
     update_grammar_notes as db_update_grammar_notes, update_srs_settings as db_update_srs_settings,
     update_user_password_hash, update_user_username,
     update_wanikani_settings as db_update_wanikani_settings, upsert_google_user,
@@ -1018,10 +1018,19 @@ async fn update_srs_settings(
     State(state): State<AppState>,
     auth: AuthUser,
     headers: HeaderMap,
-    Json(req): Json<UpdateSrsSettingsRequest>,
+    Json(mut req): Json<UpdateSrsSettingsRequest>,
 ) -> impl IntoResponse {
     if let Err(err) = verify_csrf(&headers, &auth) {
         return err;
+    }
+
+    for tz in [&mut req.timezone, &mut req.detected_timezone] {
+        let Some(raw) = tz.as_deref() else { continue };
+        match resolve_timezone(&state.pool, raw).await {
+            Ok(Some(name)) => *tz = Some(name),
+            Ok(None) => return err_response(StatusCode::BAD_REQUEST, "Unknown timezone"),
+            Err(e) => return internal_err("resolve_timezone", e),
+        }
     }
 
     match db_update_srs_settings(&state.pool, auth.user_id(), &req).await {

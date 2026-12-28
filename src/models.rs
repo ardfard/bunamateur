@@ -228,6 +228,16 @@ pub struct SrsSettings {
     pub ghost_intensity: String, // "minimal" | "standard" | "heavy"
     pub daily_goal: i32,
     pub preferred_study_path: String,
+    /// IANA timezone that decides the learner's day boundaries.
+    #[serde(default = "default_timezone")]
+    pub timezone: String,
+    /// False until a timezone was detected or chosen (then `timezone` is just the default).
+    #[serde(default)]
+    pub timezone_set: bool,
+}
+
+fn default_timezone() -> String {
+    "UTC".to_string()
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -236,6 +246,10 @@ pub struct UpdateSrsSettingsRequest {
     pub ghost_intensity: Option<String>,
     pub daily_goal: Option<i32>,
     pub preferred_study_path: Option<String>,
+    /// Timezone the learner picked; always applied.
+    pub timezone: Option<String>,
+    /// Timezone reported by the browser; applied only if none has been set yet.
+    pub detected_timezone: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -16,6 +16,7 @@ import { ReviewPage } from './pages/ReviewPage'
 import type { AuthUser, DashboardStats, FuriganaMode, PageTab, ReviewMode } from './types'
 import { buildRoutePath, navigateTo, parseRoute } from './utils/router'
 import { playSfx } from './utils/sfx'
+import { getBrowserTimezone } from './utils/timezone'
 
 function safeGetStorageItem(key: string): string | null {
   try {
@@ -104,6 +105,7 @@ export const App: React.FC = () => {
   const verifyEmailAttemptedRef = useRef(false)
   const lastSmartFuriganaRef = useRef<boolean | null>(null)
   const statsRequestIdRef = useRef(0)
+  const timezoneDetectedForRef = useRef<AuthUser['id'] | null>(null)
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     return safeGetStorageItem('bunamateur-theme') === 'dark'
@@ -273,8 +275,24 @@ export const App: React.FC = () => {
     setStatsLoading(true)
     setStatsError(null)
     try {
-      const data = await api.getDashboard()
+      let data = await api.getDashboard()
       if (statsRequestIdRef.current !== reqId) return
+      // First load for this account: adopt the browser's timezone so days roll at local midnight
+      const detected = getBrowserTimezone()
+      if (
+        !data.srs_settings.timezone_set &&
+        detected &&
+        timezoneDetectedForRef.current !== user.id
+      ) {
+        timezoneDetectedForRef.current = user.id
+        try {
+          await api.updateSrsSettings({ detected_timezone: detected })
+          data = await api.getDashboard()
+        } catch (e) {
+          console.warn('Could not save the detected timezone:', e)
+        }
+        if (statsRequestIdRef.current !== reqId) return
+      }
       setStats(data)
       setStatsError(null)
       if (lastSmartFuriganaRef.current !== data.wanikani.smart_furigana) {
@@ -668,6 +686,8 @@ export const App: React.FC = () => {
         knownKanji={knownKanji}
         onWaniKaniUpdated={handleRefreshAll}
         onRestartOnboarding={handleRefreshAll}
+        timezone={stats?.srs_settings.timezone ?? null}
+        onTimezoneUpdated={handleRefreshAll}
       />
     </div>
   )

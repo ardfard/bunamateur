@@ -3728,12 +3728,15 @@ struct UserPrefsRow {
     vacation_mode: bool,
     vacation_started_at: Option<DateTime<Utc>>,
     ghost_intensity: String,
+    timezone: String,
+    timezone_set: bool,
 }
 
 async fn load_user_prefs(pool: &PgPool, user_id: i64) -> Result<UserPrefsRow> {
     let row: UserPrefsRow = sqlx::query_as(
         "SELECT onboarding_completed, preferred_study_path, placement_jlpt, daily_goal,
-                vacation_mode, vacation_started_at, ghost_intensity
+                vacation_mode, vacation_started_at, ghost_intensity,
+                timezone, timezone_set
          FROM users
          WHERE id = $1",
     )
@@ -3919,9 +3922,72 @@ pub async fn get_user_srs_settings(pool: &PgPool, user_id: i64) -> Result<SrsSet
             .to_string(),
         daily_goal: prefs.daily_goal,
         preferred_study_path: prefs.preferred_study_path,
+        timezone: prefs.timezone,
+        timezone_set: prefs.timezone_set,
     })
 }
 
+/// Old and current names of zones that browsers may report under a name missing from the server's
+/// tz database. These are all the names in Chromium's `Intl.supportedValuesOf('timeZone')` that
+/// Debian/Ubuntu ship only in the optional `tzdata-legacy` package.
+pub const TIMEZONE_ALIASES: [(&str, &str); 18] = [
+    ("Africa/Asmera", "Africa/Asmara"),
+    ("America/Buenos_Aires", "America/Argentina/Buenos_Aires"),
+    ("America/Catamarca", "America/Argentina/Catamarca"),
+    ("America/Cordoba", "America/Argentina/Cordoba"),
+    ("America/Godthab", "America/Nuuk"),
+    ("America/Indianapolis", "America/Indiana/Indianapolis"),
+    ("America/Jujuy", "America/Argentina/Jujuy"),
+    ("America/Louisville", "America/Kentucky/Louisville"),
+    ("America/Mendoza", "America/Argentina/Mendoza"),
+    ("Asia/Calcutta", "Asia/Kolkata"),
+    ("Asia/Katmandu", "Asia/Kathmandu"),
+    ("Asia/Rangoon", "Asia/Yangon"),
+    ("Asia/Saigon", "Asia/Ho_Chi_Minh"),
+    ("Atlantic/Faeroe", "Atlantic/Faroe"),
+    ("Europe/Kiev", "Europe/Kyiv"),
+    ("Pacific/Enderbury", "Pacific/Kanton"),
+    ("Pacific/Ponape", "Pacific/Pohnpei"),
+    ("Pacific/Truk", "Pacific/Chuuk"),
+];
+
+/// Resolves a requested timezone to a name PostgreSQL accepts in `AT TIME ZONE`, or `None` if it
+/// is unknown. Only stored after passing this check, so day queries can rely on it.
+pub async fn resolve_timezone(pool: &PgPool, raw: &str) -> Result<Option<String>> {
+    let name = raw.trim();
+    let mut candidates = vec![name];
+    for (old, new) in TIMEZONE_ALIASES {
+        if name == old {
+            candidates.push(new);
+        } else if name == new {
+            candidates.push(old);
+        }
+    }
+    for candidate in candidates {
+        let known: bool =
+            sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM pg_timezone_names WHERE name = $1)")
+                .bind(candidate)
+                .fetch_one(pool)
+                .await?;
+        if known {
+            return Ok(Some(candidate.to_string()));
+        }
+    }
+    Ok(None)
+}
+
+/// Calendar date of `at` in the given (already validated) timezone.
+async fn local_date(pool: &PgPool, at: DateTime<Utc>, timezone: &str) -> Result<NaiveDate> {
+    Ok(
+        sqlx::query_scalar("SELECT ($1::timestamptz AT TIME ZONE $2)::date")
+            .bind(at)
+            .bind(timezone)
+            .fetch_one(pool)
+            .await?,
+    )
+}
+
+/// Timezones in `req` must already be resolved with [`resolve_timezone`].
 pub async fn update_srs_settings(
     pool: &PgPool,
     user_id: i64,
@@ -3930,7 +3996,8 @@ pub async fn update_srs_settings(
     let mut tx = pool.begin().await?;
     let current: UserPrefsRow = sqlx::query_as(
         "SELECT onboarding_completed, preferred_study_path, placement_jlpt, daily_goal,
-                vacation_mode, vacation_started_at, ghost_intensity
+                vacation_mode, vacation_started_at, ghost_intensity,
+                timezone, timezone_set
          FROM users
          WHERE id = $1
          FOR UPDATE",
@@ -3986,6 +4053,13 @@ pub async fn update_srs_settings(
         .as_deref()
         .map(|s| normalize_study_path(s).to_string())
         .unwrap_or(current.preferred_study_path);
+    let requested_timezone = req.timezone.as_ref().or(if current.timezone_set {
+        None
+    } else {
+        req.detected_timezone.as_ref()
+    });
+    let new_timezone_set = current.timezone_set || requested_timezone.is_some();
+    let new_timezone = requested_timezone.cloned().unwrap_or(current.timezone);
 
     sqlx::query(
         "UPDATE users
@@ -3994,6 +4068,8 @@ pub async fn update_srs_settings(
              ghost_intensity = $4,
              daily_goal = $5,
              preferred_study_path = $6,
+             timezone = $7,
+             timezone_set = $8,
              updated_at = NOW()
          WHERE id = $1",
     )
@@ -4003,6 +4079,8 @@ pub async fn update_srs_settings(
     .bind(&new_intensity)
     .bind(new_goal)
     .bind(&new_path)
+    .bind(&new_timezone)
+    .bind(new_timezone_set)
     .execute(&mut *tx)
     .await?;
 
@@ -4014,6 +4092,8 @@ pub async fn update_srs_settings(
         ghost_intensity: new_intensity,
         daily_goal: new_goal,
         preferred_study_path: new_path,
+        timezone: new_timezone,
+        timezone_set: new_timezone_set,
     })
 }
 
@@ -4481,7 +4561,15 @@ pub async fn import_user_progress(
 }
 
 pub async fn compute_dashboard(pool: &PgPool, user_id: i64) -> Result<DashboardStats> {
-    let now = Utc::now();
+    compute_dashboard_at(pool, user_id, Utc::now()).await
+}
+
+/// [`compute_dashboard`] as of a given instant.
+pub async fn compute_dashboard_at(
+    pool: &PgPool,
+    user_id: i64,
+    now: DateTime<Utc>,
+) -> Result<DashboardStats> {
     let prefs = load_user_prefs(pool, user_id).await?;
 
     let (regular_due, ghost_due): (i64, i64) = if prefs.vacation_mode {
@@ -4564,12 +4652,15 @@ pub async fn compute_dashboard(pool: &PgPool, user_id: i64) -> Result<DashboardS
         100
     };
 
-    let today_start = now.date_naive().and_hms_opt(0, 0, 0).unwrap().and_utc();
+    // "Today" and streak days follow the learner's own timezone.
+    let today = local_date(pool, now, &prefs.timezone).await?;
     let today_reviews: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM review_logs WHERE user_id = $1 AND reviewed_at >= $2",
+        "SELECT COUNT(*) FROM review_logs
+         WHERE user_id = $1 AND reviewed_at >= ($2::date::timestamp AT TIME ZONE $3)",
     )
     .bind(user_id)
-    .bind(today_start)
+    .bind(today)
+    .bind(&prefs.timezone)
     .fetch_one(pool)
     .await?;
 
@@ -4579,23 +4670,21 @@ pub async fn compute_dashboard(pool: &PgPool, user_id: i64) -> Result<DashboardS
     } else {
         now
     };
-    let streak_window_start = (streak_anchor.date_naive() - Duration::days(365))
-        .and_hms_opt(0, 0, 0)
-        .unwrap()
-        .and_utc();
+    let anchor_date = local_date(pool, streak_anchor, &prefs.timezone).await?;
+    let streak_window_start = anchor_date - Duration::days(365);
     let review_days: Vec<NaiveDate> = sqlx::query_scalar(
-        "SELECT DISTINCT (reviewed_at AT TIME ZONE 'UTC')::DATE AS review_day
+        "SELECT DISTINCT (reviewed_at AT TIME ZONE $3)::date AS review_day
          FROM review_logs
-         WHERE user_id = $1 AND reviewed_at >= $2",
+         WHERE user_id = $1 AND reviewed_at >= ($2::date::timestamp AT TIME ZONE $3)",
     )
     .bind(user_id)
     .bind(streak_window_start)
+    .bind(&prefs.timezone)
     .fetch_all(pool)
     .await?;
     let review_day_set: HashSet<NaiveDate> = review_days.into_iter().collect();
 
     let mut streak_days = 0;
-    let anchor_date = streak_anchor.date_naive();
     for d in 0..365 {
         let day = anchor_date - Duration::days(d);
         if review_day_set.contains(&day) {
@@ -4754,6 +4843,8 @@ pub async fn compute_dashboard(pool: &PgPool, user_id: i64) -> Result<DashboardS
             .to_string(),
         daily_goal: prefs.daily_goal,
         preferred_study_path: prefs.preferred_study_path,
+        timezone: prefs.timezone,
+        timezone_set: prefs.timezone_set,
     };
 
     Ok(DashboardStats {
@@ -5157,23 +5248,35 @@ pub async fn compute_study_analytics(
     user_id: i64,
     days: i32,
 ) -> Result<StudyAnalyticsResponse> {
+    compute_study_analytics_at(pool, user_id, days, Utc::now()).await
+}
+
+/// [`compute_study_analytics`] as of a given instant.
+pub async fn compute_study_analytics_at(
+    pool: &PgPool,
+    user_id: i64,
+    days: i32,
+    now: DateTime<Utc>,
+) -> Result<StudyAnalyticsResponse> {
     let window_days = days.clamp(14, 365);
-    let today = Utc::now().date_naive();
+    let timezone = load_user_prefs(pool, user_id).await?.timezone;
+    let today = local_date(pool, now, &timezone).await?;
     let start_date = today - Duration::days((window_days - 1) as i64);
 
     // 1. Daily heatmap aggregation within window
     let daily_rows: Vec<(NaiveDate, i64, i64)> = sqlx::query_as(
-        "SELECT (reviewed_at AT TIME ZONE 'UTC')::date AS day,
+        "SELECT (reviewed_at AT TIME ZONE $3)::date AS day,
                 COUNT(*) AS total,
                 COALESCE(SUM(CASE WHEN correct THEN 1 ELSE 0 END), 0) AS correct
          FROM review_logs
          WHERE user_id = $1
-           AND (reviewed_at AT TIME ZONE 'UTC')::date >= $2
+           AND reviewed_at >= ($2::date::timestamp AT TIME ZONE $3)
          GROUP BY day
          ORDER BY day ASC",
     )
     .bind(user_id)
     .bind(start_date)
+    .bind(&timezone)
     .fetch_all(pool)
     .await?;
 
@@ -5222,12 +5325,13 @@ pub async fn compute_study_analytics(
     };
 
     let all_dates: Vec<NaiveDate> = sqlx::query_scalar(
-        "SELECT DISTINCT (reviewed_at AT TIME ZONE 'UTC')::date AS day
+        "SELECT DISTINCT (reviewed_at AT TIME ZONE $2)::date AS day
          FROM review_logs
          WHERE user_id = $1
          ORDER BY day ASC",
     )
     .bind(user_id)
+    .bind(&timezone)
     .fetch_all(pool)
     .await?;
     let longest_streak_days = compute_longest_streak(&all_dates);
@@ -5562,6 +5666,8 @@ mod tests {
                 ghost_intensity: "standard".to_string(),
                 daily_goal: 20,
                 preferred_study_path: "JLPT Core".to_string(),
+                timezone: "UTC".to_string(),
+                timezone_set: false,
             },
             items: vec![
                 ProgressExportRow {
