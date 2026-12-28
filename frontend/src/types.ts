@@ -285,6 +285,8 @@ export interface SrsSettings {
   ghost_intensity: 'minimal' | 'standard' | 'heavy' | string
   daily_goal: number
   preferred_study_path: string
+  timezone: string
+  timezone_set: boolean
 }
 
 export interface PlacementQuestion {

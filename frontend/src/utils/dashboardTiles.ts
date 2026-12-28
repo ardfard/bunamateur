@@ -46,13 +46,13 @@ export function getStudyStreakTileMeta(
         ? 'Streak paused while Vacation Mode is on (resuming can reset it)'
         : 'Vacation Mode active'
   } else if (streakDays > 0 && todayReviews <= 0) {
-    sub = 'Study before 00:00 UTC to keep it'
+    sub = 'Study before midnight to keep it'
   } else if (streakDays > 0 && goalMet) {
-    sub = 'Daily goal met (resets 00:00 UTC)'
+    sub = 'Daily goal met (resets at midnight)'
   } else if (streakDays > 0) {
-    sub = 'Counted for today (resets 00:00 UTC)'
+    sub = 'Counted for today (resets at midnight)'
   } else {
-    sub = 'Start a review today to begin a streak (resets 00:00 UTC)'
+    sub = 'Start a review today to begin a streak (resets at midnight)'
   }
 
   return {

@@ -49,7 +49,7 @@ describe('getStudyStreakTileMeta', () => {
       badge: '0 / 20 today',
       badgeColor: 'var(--accent-amber)',
       badgePop: false,
-      sub: 'Study before 00:00 UTC to keep it',
+      sub: 'Study before midnight to keep it',
     })
     expect(meta.badge).not.toContain('%')
   })
@@ -60,7 +60,7 @@ describe('getStudyStreakTileMeta', () => {
       badge: '6 / 20 today',
       badgeColor: 'var(--accent-amber)',
       badgePop: false,
-      sub: 'Counted for today (resets 00:00 UTC)',
+      sub: 'Counted for today (resets at midnight)',
     })
     expect(meta.badge).not.toContain('%')
   })
@@ -70,7 +70,7 @@ describe('getStudyStreakTileMeta', () => {
       badge: '20 / 20 today',
       badgeColor: 'var(--accent-matcha)',
       badgePop: true,
-      sub: 'Daily goal met (resets 00:00 UTC)',
+      sub: 'Daily goal met (resets at midnight)',
     })
   })
 
@@ -79,7 +79,7 @@ describe('getStudyStreakTileMeta', () => {
       badge: '0 / 20 today',
       badgeColor: 'var(--accent-amber)',
       badgePop: false,
-      sub: 'Start a review today to begin a streak (resets 00:00 UTC)',
+      sub: 'Start a review today to begin a streak (resets at midnight)',
     })
   })
 
@@ -103,7 +103,7 @@ describe('getStudyStreakTileMeta', () => {
       badge: '0 / 1 today',
       badgeColor: 'var(--accent-amber)',
       badgePop: false,
-      sub: 'Start a review today to begin a streak (resets 00:00 UTC)',
+      sub: 'Start a review today to begin a streak (resets at midnight)',
     })
   })
 })

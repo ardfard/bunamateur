@@ -142,6 +142,8 @@ export const api = {
     ghost_intensity?: string
     daily_goal?: number
     preferred_study_path?: string
+    timezone?: string
+    detected_timezone?: string
   }) =>
     request<SrsSettings>('/api/settings/srs', {
       method: 'PUT',

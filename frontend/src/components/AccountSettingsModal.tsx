@@ -26,6 +26,7 @@ import type {
 } from '../types'
 import { useToast } from './ToastContext'
 import { playSfx } from '../utils/sfx'
+import { getBrowserTimezone, listTimezones } from '../utils/timezone'
 
 export type SettingsTab = 'profile' | 'password' | 'sessions' | 'wanikani'
 
@@ -38,6 +39,8 @@ interface AccountSettingsModalProps {
   knownKanji?: Set<string>
   onWaniKaniUpdated?: () => void
   onRestartOnboarding?: () => Promise<void> | void
+  timezone?: string | null
+  onTimezoneUpdated?: () => Promise<void> | void
 }
 
 function parseUserAgent(ua: string | null): { label: string; isMobile: boolean } {
@@ -112,6 +115,8 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
   knownKanji,
   onWaniKaniUpdated,
   onRestartOnboarding,
+  timezone,
+  onTimezoneUpdated,
 }) => {
   const { toast } = useToast()
   const [tab, setTab] = useState<SettingsTab>(initialTab ?? 'profile')
@@ -147,6 +152,14 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
 
   // Onboarding restart state
   const [restartingOnboarding, setRestartingOnboarding] = useState(false)
+
+  // Timezone state
+  const [savingTimezone, setSavingTimezone] = useState(false)
+  const browserTimezone = useMemo(() => getBrowserTimezone(), [])
+  const timezoneOptions = useMemo(
+    () => listTimezones([timezone ?? null, browserTimezone]),
+    [timezone, browserTimezone]
+  )
 
   const wkStatus = wanikaniStatus ?? fallbackWkStatus
 
@@ -282,6 +295,22 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
       toast.error(msg)
     } finally {
       setSavingProfile(false)
+    }
+  }
+
+  const handleChangeTimezone = async (next: string) => {
+    if (savingTimezone || next === timezone) return
+    setSavingTimezone(true)
+    try {
+      await api.updateSrsSettings({ timezone: next })
+      await onTimezoneUpdated?.()
+      playSfx('save')
+      toast.success('Timezone updated.')
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to update timezone.'
+      toast.error(msg)
+    } finally {
+      setSavingTimezone(false)
     }
   }
 
@@ -690,6 +719,54 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                       </span>
                     </div>
                   </div>
+
+                  {/* Timezone */}
+                  {timezone && (
+                    <div>
+                      <label
+                        htmlFor="account-timezone"
+                        className="mb-1.5 block text-xs font-semibold"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        Timezone
+                      </label>
+                      <select
+                        id="account-timezone"
+                        value={timezone}
+                        disabled={savingTimezone}
+                        onChange={(e) => void handleChangeTimezone(e.target.value)}
+                        className="w-full rounded-xl border px-3.5 py-2.5 text-sm disabled:opacity-60"
+                        style={{
+                          backgroundColor: 'var(--bg-canvas)',
+                          borderColor: 'var(--border-subtle)',
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        {timezoneOptions.map((name) => (
+                          <option key={name} value={name}>
+                            {name.replace(/_/g, ' ')}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="mt-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        Your daily goal, streak and heatmap roll over at midnight in this timezone.
+                        {browserTimezone && browserTimezone !== timezone && (
+                          <>
+                            {' '}
+                            <button
+                              type="button"
+                              disabled={savingTimezone}
+                              onClick={() => void handleChangeTimezone(browserTimezone)}
+                              className="font-semibold underline cursor-pointer disabled:opacity-60"
+                              style={{ color: 'var(--accent-indigo)' }}
+                            >
+                              Use this device&apos;s timezone ({browserTimezone.replace(/_/g, ' ')})
+                            </button>
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  )}
 
                   {/* Username Edit Form */}
                   <form onSubmit={handleSaveProfile} className="flex flex-col gap-4">
