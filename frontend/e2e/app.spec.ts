@@ -192,8 +192,11 @@ test.describe('BunAmateur Core Flows', () => {
     // Merely showing the first passage is not an open
     expect(kinds).toEqual([])
     await markRead.click()
-    await expect(page.getByRole('button', { name: 'Read', exact: true })).toBeDisabled()
+    const readToday = page.getByRole('button', { name: 'Read today' })
+    await expect(readToday).toBeDisabled()
     await expect.poll(() => [...kinds].sort()).toEqual(['reading_done', 'reading_open'])
+    await page.reload()
+    await expect(readToday).toBeDisabled({ timeout: 40_000 })
 
     kinds.length = 0
     await nav.getByRole('link', { name: 'Conjugation' }).click()

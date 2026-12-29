@@ -378,6 +378,8 @@ export interface ReadingPassage {
   wk_readiness_pct: number
   detected_grammar: DetectedGrammar[]
   tokens: AnalyzedToken[]
+  /** Marked as read since the learner's local midnight. */
+  read_today: boolean
 }
 
 export interface ReadingAnalyzeResponse {

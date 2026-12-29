@@ -267,7 +267,6 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
   const [showEnglish, setShowEnglish] = useState(true)
   const [interactivePassage, setInteractivePassage] = useState(true)
   const [selectedPassageToken, setSelectedPassageToken] = useState<AnalyzedToken | null>(null)
-  const [readIds, setReadIds] = useState<Set<number>>(new Set())
   const openedPassagesRef = useRef(new Set<number>())
 
   const [customText, setCustomText] = useState(
@@ -355,10 +354,9 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
   }
 
   const handleMarkRead = (id: number) => {
-    if (readIds.has(id)) return
     recordPassageOpen(id)
     api.recordEvent({ kind: 'reading_done', ref_id: id })
-    setReadIds((prev) => new Set(prev).add(id))
+    setPassages((prev) => prev.map((p) => (p.id === id ? { ...p, read_today: true } : p)))
     playSfx('correct')
   }
 
@@ -698,7 +696,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
 
               <button
                 onClick={() => handleMarkRead(activePassage.id)}
-                disabled={readIds.has(activePassage.id)}
+                disabled={activePassage.read_today}
                 className="btn-tactile flex items-center gap-2 self-start rounded-xl border px-4 py-2 text-sm font-semibold cursor-pointer disabled:cursor-default"
                 style={{
                   backgroundColor: 'var(--accent-matcha-soft)',
@@ -707,7 +705,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
                 }}
               >
                 <Check className="h-4 w-4" />
-                {readIds.has(activePassage.id) ? 'Read' : 'Mark as read'}
+                {activePassage.read_today ? 'Read today' : 'Mark as read'}
               </button>
 
               {/* Detected Grammar Chips */}

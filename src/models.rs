@@ -446,6 +446,8 @@ pub struct ReadingPassage {
     pub wk_readiness_pct: u8,
     pub detected_grammar: Vec<DetectedGrammar>,
     pub tokens: Vec<AnalyzedToken>,
+    /// Marked as read since the learner's local midnight.
+    pub read_today: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]

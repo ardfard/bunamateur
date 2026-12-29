@@ -2443,6 +2443,31 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         ]
     );
 
+    // Finishing a passage counts for the learner's current day, and only for them
+    let read_today = |list: Vec<bunamateur::models::ReadingPassage>| -> Vec<i64> {
+        list.iter().filter(|p| p.read_today).map(|p| p.id).collect()
+    };
+    let passages_b = list_reading_passages(&pool, user_b_id).await.unwrap();
+    assert_eq!(read_today(passages_b), vec![1]);
+    let passages_a = list_reading_passages(&pool, user_a_id).await.unwrap();
+    assert!(read_today(passages_a).is_empty());
+    sqlx::query("UPDATE study_events SET occurred_at = occurred_at - INTERVAL '2 days'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let passages_b = list_reading_passages(&pool, user_b_id).await.unwrap();
+    assert!(read_today(passages_b).is_empty());
+
+    // An older binary must still start after a rollback: its migrations lack the newest one
+    sqlx::query(
+        "INSERT INTO _sqlx_migrations (version, description, success, checksum, execution_time)
+         VALUES (9999, 'from a newer release', TRUE, ''::bytea, 0)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    run_migrations(&pool).await.unwrap();
+
     oauth_server.abort();
     g_server.abort();
     server.abort();

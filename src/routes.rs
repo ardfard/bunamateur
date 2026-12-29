@@ -929,11 +929,20 @@ fn validate_study_event(event: &StudyEventRequest) -> Result<(), &'static str> {
     Ok(())
 }
 
+/// Applies the review-log limit on answer times to events that report one.
+fn drop_implausible_latency(event: &mut StudyEventRequest) {
+    if let Some(value) = event.detail.get("latency_ms")
+        && value.as_i64().and_then(loggable_latency).is_none()
+    {
+        event.detail.remove("latency_ms");
+    }
+}
+
 async fn record_event(
     State(state): State<AppState>,
     auth: AuthUser,
     headers: HeaderMap,
-    Json(req): Json<StudyEventRequest>,
+    Json(mut req): Json<StudyEventRequest>,
 ) -> impl IntoResponse {
     if let Err(err) = verify_csrf(&headers, &auth) {
         return err;
@@ -941,6 +950,7 @@ async fn record_event(
     if let Err(msg) = validate_study_event(&req) {
         return err_response(StatusCode::BAD_REQUEST, msg);
     }
+    drop_implausible_latency(&mut req);
     match record_study_event(&state.pool, auth.user_id(), &req, Utc::now()).await {
         Ok(()) => (StatusCode::OK, Json(json!({ "ok": true }))),
         Err(e) => internal_err("record_event", e),
@@ -2006,5 +2016,23 @@ mod study_event_tests {
         assert_eq!(loggable_latency(1500), Some(1500));
         assert_eq!(loggable_latency(-1), None);
         assert_eq!(loggable_latency(MAX_LOGGED_LATENCY_MS + 1), None);
+
+        let detail_after = |latency: i64| {
+            let mut event: StudyEventRequest = serde_json::from_value(json!({
+                "kind": "dojo_answer", "ref_id": 1, "correct": true,
+                "detail": { "form": "te", "latency_ms": latency }
+            }))
+            .unwrap();
+            drop_implausible_latency(&mut event);
+            json!(event.detail)
+        };
+        assert_eq!(
+            detail_after(1500),
+            json!({ "form": "te", "latency_ms": 1500 })
+        );
+        assert_eq!(
+            detail_after(MAX_LOGGED_LATENCY_MS + 1),
+            json!({ "form": "te" })
+        );
     }
 }
