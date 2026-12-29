@@ -161,6 +161,32 @@ pub struct SubmitAnswerRequest {
     /// How many AlmostRight free retries the client already got for this card.
     #[serde(default)]
     pub near_miss_attempts: u32,
+    /// Time from seeing the card to this answer, as measured by the client.
+    #[serde(default)]
+    pub latency_ms: Option<i64>,
+}
+
+/// What the learner answered and how, stored on the review log for analytics only.
+#[derive(Debug, Clone, Default)]
+pub struct ReviewAnswer {
+    pub sentence_id: Option<i64>,
+    pub user_input: Option<String>,
+    /// Near-miss category ("register", "tense", ...) when the grader recognised the mistake.
+    pub error_category: Option<String>,
+    pub latency_ms: Option<i32>,
+    /// 1 for a first try, plus one per free near-miss retry before it.
+    pub attempt_no: Option<i32>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct StudyEventRequest {
+    pub kind: String,
+    #[serde(default)]
+    pub ref_id: Option<i64>,
+    #[serde(default)]
+    pub correct: Option<bool>,
+    #[serde(default)]
+    pub detail: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, Serialize)]

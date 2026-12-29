@@ -18,7 +18,7 @@ use crate::db::{
     get_user_progress_stages, get_user_srs_settings, get_wanikani_credentials,
     import_user_progress, list_conjugations, list_grammar_summaries, list_reading_passages,
     list_user_sessions, list_vocab_bookmarks, load_wanikani_status, load_wanikani_sync_status,
-    mark_wanikani_sync_progress, ping_database, progress_export_to_csv,
+    mark_wanikani_sync_progress, ping_database, progress_export_to_csv, record_study_event,
     reset_grammar_progress as db_reset_grammar_progress, reset_onboarding as db_reset_onboarding,
     resolve_timezone, revoke_other_user_sessions, revoke_user_session,
     save_wanikani_token_and_start_sync, spawn_wanikani_sync_job, spawn_wanikani_sync_job_replacing,
@@ -34,10 +34,10 @@ use crate::email::{
 use crate::models::{
     AuthProvidersResponse, AuthResponse, ChangePasswordRequest, CompleteOnboardingRequest,
     ForgotPasswordRequest, ImportProgressRequest, LoginRequest, ReadingAnalyzeRequest,
-    RegisterRequest, ResetPasswordRequest, SaveVocabBookmarkRequest, StartLessonRequest,
-    SubmitAnswerRequest, SubmitAnswerResponse, UndoReviewRequest, UpdateNotesRequest,
-    UpdateProfileRequest, UpdateSrsSettingsRequest, VerifyEmailRequest, WaniKaniConnectRequest,
-    WaniKaniSettingsRequest,
+    RegisterRequest, ResetPasswordRequest, ReviewAnswer, SaveVocabBookmarkRequest,
+    StartLessonRequest, StudyEventRequest, SubmitAnswerRequest, SubmitAnswerResponse,
+    UndoReviewRequest, UpdateNotesRequest, UpdateProfileRequest, UpdateSrsSettingsRequest,
+    VerifyEmailRequest, WaniKaniConnectRequest, WaniKaniSettingsRequest,
 };
 use crate::oauth::{
     OAUTH_STATE_COOKIE_NAME, build_clear_oauth_state_cookie, build_google_authorize_url,
@@ -214,6 +214,7 @@ pub fn api_router(state: &AppState) -> Router<AppState> {
         .route("/reviews", get(get_reviews))
         .route("/reviews/submit", post(submit_review))
         .route("/reviews/undo", post(undo_review))
+        .route("/events", post(record_event))
         .route("/lessons/start", post(start_lesson))
         .route("/grammar", get(get_grammar_list))
         .route("/grammar/{id}", get(get_grammar_item))
@@ -765,6 +766,16 @@ async fn submit_review(
         return (StatusCode::OK, Json(json!(resp)));
     }
 
+    let answer = ReviewAnswer {
+        sentence_id: Some(req.sentence_id),
+        user_input: Some(loggable_input(&req.user_input)),
+        error_category: match &grade {
+            GradeOutcome::AlmostRight { category, .. } => Some(category.to_string()),
+            _ => None,
+        },
+        latency_ms: req.latency_ms.and_then(loggable_latency),
+        attempt_no: Some(req.near_miss_attempts.min(MAX_NEAR_MISS_RETRIES) as i32 + 1),
+    };
     let (correct, matched_answer) = match grade {
         GradeOutcome::Correct { matched } => (true, matched),
         GradeOutcome::Incorrect | GradeOutcome::AlmostRight { .. } => (false, String::new()),
@@ -810,6 +821,7 @@ async fn submit_review(
         &req.mode,
         req.is_ghost,
         correct,
+        &answer,
         now,
     )
     .await
@@ -870,6 +882,69 @@ async fn submit_review(
     };
 
     (StatusCode::OK, Json(json!(resp)))
+}
+
+const MAX_LOGGED_INPUT_CHARS: usize = 200;
+/// Longer than this and the learner walked away, so the time says nothing about the answer.
+const MAX_LOGGED_LATENCY_MS: i64 = 10 * 60 * 1000;
+const MAX_EVENT_DETAIL_BYTES: usize = 1024;
+
+/// Typed input as stored on a review log. Postgres text can't hold NUL, which must not fail the
+/// answer.
+fn loggable_input(input: &str) -> String {
+    input
+        .chars()
+        .filter(|c| *c != '\0')
+        .take(MAX_LOGGED_INPUT_CHARS)
+        .collect()
+}
+
+fn loggable_latency(ms: i64) -> Option<i32> {
+    (0..=MAX_LOGGED_LATENCY_MS)
+        .contains(&ms)
+        .then_some(ms as i32)
+}
+
+/// Checks a client-reported learning event; `Err` is the message for a 400.
+fn validate_study_event(event: &StudyEventRequest) -> Result<(), &'static str> {
+    let (needs_ref, needs_correct) = match event.kind.as_str() {
+        "reading_open" | "reading_token_inspect" | "reading_done" | "lesson_taught" => {
+            (true, false)
+        }
+        "dojo_answer" => (true, true),
+        "plan_step_done" => (false, false),
+        _ => return Err("Unknown event kind"),
+    };
+    if needs_ref && event.ref_id.is_none() {
+        return Err("ref_id is required for this event");
+    }
+    if needs_correct && event.correct.is_none() {
+        return Err("correct is required for this event");
+    }
+    let detail = json!(event.detail).to_string();
+    // JSONB can't store NUL either
+    if detail.len() > MAX_EVENT_DETAIL_BYTES || detail.contains("\\u0000") {
+        return Err("Invalid event detail");
+    }
+    Ok(())
+}
+
+async fn record_event(
+    State(state): State<AppState>,
+    auth: AuthUser,
+    headers: HeaderMap,
+    Json(req): Json<StudyEventRequest>,
+) -> impl IntoResponse {
+    if let Err(err) = verify_csrf(&headers, &auth) {
+        return err;
+    }
+    if let Err(msg) = validate_study_event(&req) {
+        return err_response(StatusCode::BAD_REQUEST, msg);
+    }
+    match record_study_event(&state.pool, auth.user_id(), &req, Utc::now()).await {
+        Ok(()) => (StatusCode::OK, Json(json!({ "ok": true }))),
+        Err(e) => internal_err("record_event", e),
+    }
 }
 
 async fn undo_review(
@@ -1899,4 +1974,37 @@ async fn export_vocab_bookmarks(
         tsv,
     )
         .into_response()
+}
+
+#[cfg(test)]
+mod study_event_tests {
+    use super::*;
+
+    fn check(event: serde_json::Value) -> Result<(), &'static str> {
+        validate_study_event(&serde_json::from_value(event).unwrap())
+    }
+
+    #[test]
+    fn events_need_the_fields_their_kind_implies() {
+        assert!(check(json!({ "kind": "reading_open", "ref_id": 1 })).is_ok());
+        assert!(check(json!({ "kind": "reading_open" })).is_err());
+        assert!(check(json!({ "kind": "dojo_answer", "ref_id": 1, "correct": true })).is_ok());
+        assert!(check(json!({ "kind": "dojo_answer", "ref_id": 1 })).is_err());
+        assert!(check(json!({ "kind": "plan_step_done" })).is_ok());
+        assert!(check(json!({ "kind": "other", "ref_id": 1 })).is_err());
+    }
+
+    #[test]
+    fn oversized_event_detail_is_rejected() {
+        let detail = |len: usize| json!({ "kind": "reading_done", "ref_id": 1, "detail": { "x": "a".repeat(len) } });
+        assert!(check(detail(100)).is_ok());
+        assert!(check(detail(MAX_EVENT_DETAIL_BYTES)).is_err());
+    }
+
+    #[test]
+    fn implausible_latency_is_dropped() {
+        assert_eq!(loggable_latency(1500), Some(1500));
+        assert_eq!(loggable_latency(-1), None);
+        assert_eq!(loggable_latency(MAX_LOGGED_LATENCY_MS + 1), None);
+    }
 }

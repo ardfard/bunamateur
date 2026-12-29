@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   Bookmark,
@@ -267,6 +267,8 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
   const [showEnglish, setShowEnglish] = useState(true)
   const [interactivePassage, setInteractivePassage] = useState(true)
   const [selectedPassageToken, setSelectedPassageToken] = useState<AnalyzedToken | null>(null)
+  const [readIds, setReadIds] = useState<Set<number>>(new Set())
+  const openedPassagesRef = useRef(new Set<number>())
 
   const [customText, setCustomText] = useState(
     '毎日日本語を勉強しているおかげで、少しずつ日本の新聞が読めるようになりました。雨にもかかわらず、公園へ行くつもりです。'
@@ -333,6 +335,32 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
   }, [])
 
   const activePassage = passages.find((p) => p.id === selectedId) || passages[0]
+
+  // The first passage is shown without being asked for, so it only counts as opened once used
+  const recordPassageOpen = (id: number) => {
+    if (openedPassagesRef.current.has(id)) return
+    openedPassagesRef.current.add(id)
+    api.recordEvent({ kind: 'reading_open', ref_id: id })
+  }
+
+  const handleSelectPassageToken = (token: AnalyzedToken) => {
+    setSelectedPassageToken(token)
+    if (!activePassage) return
+    recordPassageOpen(activePassage.id)
+    api.recordEvent({
+      kind: 'reading_token_inspect',
+      ref_id: activePassage.id,
+      detail: { surface: token.surface.slice(0, 50), lemma: token.lemma.slice(0, 50) },
+    })
+  }
+
+  const handleMarkRead = (id: number) => {
+    if (readIds.has(id)) return
+    recordPassageOpen(id)
+    api.recordEvent({ kind: 'reading_done', ref_id: id })
+    setReadIds((prev) => new Set(prev).add(id))
+    playSfx('correct')
+  }
 
   const savedLemmas = useMemo(() => {
     const set = new Set<string>()
@@ -523,6 +551,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
                     playSfx('tap')
                     setSelectedId(p.id)
                     setSelectedPassageToken(null)
+                    recordPassageOpen(p.id)
                   }}
                   className="btn-tactile flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
                   style={{
@@ -636,7 +665,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
                     knownKanji={knownKanji}
                     highlightKnown={highlightKnown}
                     selectedToken={selectedPassageToken}
-                    onSelectToken={setSelectedPassageToken}
+                    onSelectToken={handleSelectPassageToken}
                   />
                 ) : (
                   <RubyText
@@ -666,6 +695,20 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
                   {activePassage.english}
                 </p>
               )}
+
+              <button
+                onClick={() => handleMarkRead(activePassage.id)}
+                disabled={readIds.has(activePassage.id)}
+                className="btn-tactile flex items-center gap-2 self-start rounded-xl border px-4 py-2 text-sm font-semibold cursor-pointer disabled:cursor-default"
+                style={{
+                  backgroundColor: 'var(--accent-matcha-soft)',
+                  borderColor: 'var(--accent-matcha)',
+                  color: 'var(--accent-matcha)',
+                }}
+              >
+                <Check className="h-4 w-4" />
+                {readIds.has(activePassage.id) ? 'Read' : 'Mark as read'}
+              </button>
 
               {/* Detected Grammar Chips */}
               <div className="flex flex-col gap-2.5">

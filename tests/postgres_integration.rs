@@ -2299,6 +2299,150 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .unwrap();
     assert_eq!(del_vocab["ok"], true);
 
+    // Review logs keep what was typed and how; near misses are only logged once they count
+    type LoggedAnswer = (
+        Option<i64>,
+        Option<String>,
+        Option<String>,
+        Option<i32>,
+        Option<i32>,
+    );
+    let long_input = "あ\0".repeat(300);
+    for (input, mode, near_miss_attempts, latency_ms, expected) in [
+        (
+            "ていました",
+            "review",
+            2,
+            json!(4200),
+            Some(("ていました".to_string(), Some("tense"), Some(4200), 3)),
+        ),
+        (
+            long_input.as_str(),
+            "review",
+            0,
+            json!(99_999_999_999_i64),
+            Some(("あ".repeat(200), None, None, 1)),
+        ),
+        (
+            "まちがい",
+            "review",
+            0,
+            Value::Null,
+            Some(("まちがい".to_string(), None, None, 1)),
+        ),
+        ("まちがい", "cram", 0, json!(10), None),
+    ] {
+        let resp: Value = client_b
+            .post(format!("{}/reviews/submit", base))
+            .header("X-CSRF-Token", &csrf_b)
+            .json(&json!({
+                "grammar_id": first_gid,
+                "sentence_id": sentence_id,
+                "user_input": input,
+                "mode": mode,
+                "is_ghost": false,
+                "near_miss_attempts": near_miss_attempts,
+                "latency_ms": latency_ms
+            }))
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap()
+            .json()
+            .await
+            .unwrap();
+        assert_eq!(resp["correct"], Value::Bool(false));
+        let Some((input, category, latency, attempt)) = expected else {
+            assert!(
+                resp["review_log_id"].is_null(),
+                "cram answers are not logged"
+            );
+            continue;
+        };
+        let logged: LoggedAnswer = sqlx::query_as(
+            "SELECT sentence_id, user_input, error_category, latency_ms, attempt_no
+             FROM review_logs WHERE id = $1",
+        )
+        .bind(resp["review_log_id"].as_i64().unwrap())
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(
+            logged,
+            (
+                Some(sentence_id),
+                Some(input),
+                category.map(str::to_string),
+                latency,
+                Some(attempt)
+            )
+        );
+    }
+
+    // Learning events: CSRF-protected, validated, and stored for the signed-in user
+    let event_url = format!("{}/events", base);
+    let dojo_event = json!({
+        "kind": "dojo_answer", "ref_id": 1, "correct": false, "detail": { "form": "te" }
+    });
+    let no_csrf = client_b
+        .post(&event_url)
+        .json(&dojo_event)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(no_csrf.status(), StatusCode::FORBIDDEN);
+    for (event, status) in [
+        (dojo_event, StatusCode::OK),
+        (
+            json!({ "kind": "reading_done", "ref_id": 1 }),
+            StatusCode::OK,
+        ),
+        (
+            json!({ "kind": "nonsense", "ref_id": 1 }),
+            StatusCode::BAD_REQUEST,
+        ),
+        (
+            json!({ "kind": "reading_done", "ref_id": 1, "detail": { "x": "\0" } }),
+            StatusCode::BAD_REQUEST,
+        ),
+    ] {
+        let resp = client_b
+            .post(&event_url)
+            .header("X-CSRF-Token", &csrf_b)
+            .json(&event)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), status, "{event}");
+    }
+    type StoredEvent = (i64, String, Option<i64>, Option<bool>, Value);
+    let events: Vec<StoredEvent> = sqlx::query_as(
+        "SELECT user_id, kind, ref_id, correct, detail FROM study_events ORDER BY id",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        events,
+        vec![
+            (
+                user_b_id,
+                "dojo_answer".to_string(),
+                Some(1),
+                Some(false),
+                json!({ "form": "te" })
+            ),
+            (
+                user_b_id,
+                "reading_done".to_string(),
+                Some(1),
+                None,
+                json!({})
+            ),
+        ]
+    );
+
     oauth_server.abort();
     g_server.abort();
     server.abort();
@@ -2741,16 +2885,20 @@ async fn test_leech_definition_is_consistent_across_dashboard_analytics_and_gram
     assert!(filtered_1.is_empty());
 
     // Phase 2: add 4 true leeches, including exact 35% boundary (7/20) and (i32::MAX, i32::MAX).
-    for (offset, (correct, incorrect, ghost)) in [
-        (1, 2, 3),
-        (13, 7, 0),
-        (2, 3, 2),
-        (i32::MAX, i32::MAX, 0),
-    ]
-    .into_iter()
-    .enumerate()
+    for (offset, (correct, incorrect, ghost)) in
+        [(1, 2, 3), (13, 7, 0), (2, 3, 2), (i32::MAX, i32::MAX, 0)]
+            .into_iter()
+            .enumerate()
     {
-        seed_progress(&pool, user_id, grammar_ids[5 + offset], correct, incorrect, ghost).await;
+        seed_progress(
+            &pool,
+            user_id,
+            grammar_ids[5 + offset],
+            correct,
+            incorrect,
+            ghost,
+        )
+        .await;
     }
 
     let dash_2 = compute_dashboard(&pool, user_id).await.unwrap();
@@ -2765,8 +2913,11 @@ async fn test_leech_definition_is_consistent_across_dashboard_analytics_and_gram
     assert_eq!(analytics_2.top_leeches.len(), 4);
     assert_eq!(all_2.iter().filter(|g| g.is_leech).count(), 4);
     let filtered_ids_2: BTreeSet<i64> = filtered_2.iter().map(|g| g.id).collect();
-    let analytics_ids_2: BTreeSet<i64> =
-        analytics_2.top_leeches.iter().map(|g| g.grammar_id).collect();
+    let analytics_ids_2: BTreeSet<i64> = analytics_2
+        .top_leeches
+        .iter()
+        .map(|g| g.grammar_id)
+        .collect();
     assert_eq!(filtered_ids_2, analytics_ids_2);
     let max_leech = analytics_2
         .top_leeches
@@ -2788,7 +2939,15 @@ async fn test_leech_definition_is_consistent_across_dashboard_analytics_and_gram
     .into_iter()
     .enumerate()
     {
-        seed_progress(&pool, user_id, grammar_ids[9 + offset], correct, incorrect, ghost).await;
+        seed_progress(
+            &pool,
+            user_id,
+            grammar_ids[9 + offset],
+            correct,
+            incorrect,
+            ghost,
+        )
+        .await;
     }
 
     let dash_3 = compute_dashboard(&pool, user_id).await.unwrap();
@@ -2796,11 +2955,8 @@ async fn test_leech_definition_is_consistent_across_dashboard_analytics_and_gram
     let all_3 = list_grammar_summaries(&pool, user_id, None, None, None, None)
         .await
         .unwrap();
-    let all_leech_ids_3: BTreeSet<i64> = all_3
-        .iter()
-        .filter(|g| g.is_leech)
-        .map(|g| g.id)
-        .collect();
+    let all_leech_ids_3: BTreeSet<i64> =
+        all_3.iter().filter(|g| g.is_leech).map(|g| g.id).collect();
     assert_eq!(dash_3.leech_count, 11);
     assert_eq!(all_leech_ids_3.len(), 11);
     assert_eq!(analytics_3.top_leeches.len(), TOP_LEECHES_LIMIT as usize);

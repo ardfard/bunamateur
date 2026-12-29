@@ -164,4 +164,42 @@ test.describe('BunAmateur Core Flows', () => {
     expect(dashboardLoads).toBe(1)
     expect(consoleProblems).toEqual([])
   })
+
+  test('Reading Lab and Dojo activity is recorded once per action', async ({ page }) => {
+    test.slow()
+    const suffix = Date.now()
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Create Account' }).first().click()
+    await page.getByPlaceholder('you@example.com').fill(`events-${suffix}@example.com`)
+    await page.getByPlaceholder('akira_jp').fill(`events${suffix}`)
+    await page.getByPlaceholder('At least 8 characters').fill('TestPassword123!')
+    await page.getByRole('button', { name: 'Create Account' }).last().click()
+    await page.getByRole('button', { name: 'Skip Setup' }).click()
+    const nav = page.getByRole('navigation', { name: 'Primary' })
+    await expect(nav).toBeVisible({ timeout: 10_000 })
+
+    const kinds: string[] = []
+    page.on('response', (res) => {
+      if (new URL(res.url()).pathname !== '/api/events') return
+      expect(res.status()).toBe(200)
+      kinds.push(res.request().postDataJSON().kind)
+    })
+
+    await nav.getByRole('link', { name: /Reading/ }).click()
+    const markRead = page.getByRole('button', { name: 'Mark as read' })
+    // Every request re-analyses all passages, which takes ~10s in a debug build
+    await expect(markRead).toBeVisible({ timeout: 40_000 })
+    // Merely showing the first passage is not an open
+    expect(kinds).toEqual([])
+    await markRead.click()
+    await expect(page.getByRole('button', { name: 'Read', exact: true })).toBeDisabled()
+    await expect.poll(() => [...kinds].sort()).toEqual(['reading_done', 'reading_open'])
+
+    kinds.length = 0
+    await nav.getByRole('link', { name: 'Conjugation' }).click()
+    const input = page.getByPlaceholder('Type the conjugated form')
+    await input.fill('x')
+    await input.press('Enter')
+    await expect.poll(() => kinds).toEqual(['dojo_answer'])
+  })
 })
