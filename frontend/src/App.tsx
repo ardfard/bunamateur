@@ -118,6 +118,9 @@ export const App: React.FC = () => {
   const verifyEmailAttemptedRef = useRef(false)
   const lastSmartFuriganaRef = useRef<boolean | null>(null)
   const statsRequestIdRef = useRef(0)
+  // Read by late refreshes (such as a review session closing on sign-out) that hold an old `user`
+  const signedInRef = useRef(false)
+  signedInRef.current = user !== null
   const timezoneDetectedForRef = useRef<AuthUser['id'] | null>(null)
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
@@ -281,7 +284,7 @@ export const App: React.FC = () => {
   }, [user, pendingGrammarSlug, toast])
 
   const loadStats = useCallback(async () => {
-    if (!user) return
+    if (!user || !signedInRef.current) return
     const reqId = ++statsRequestIdRef.current
     setStatsLoading(true)
     setStatsError(null)
@@ -353,6 +356,10 @@ export const App: React.FC = () => {
     setRefreshKey((k) => k + 1)
   }, [loadStats])
 
+  const handleReviewsDueChange = useCallback((reviewsDue: number) => {
+    setStats((prev) => (prev ? { ...prev, reviews_due: reviewsDue } : prev))
+  }, [])
+
   const openAccountModal = useCallback((tab: SettingsTab = 'profile') => {
     setAccountModalTab(tab)
     setAccountModalOpen(true)
@@ -366,8 +373,8 @@ export const App: React.FC = () => {
 
   const handleCloseAccountModal = useCallback(() => {
     setAccountModalOpen(false)
-    leaveSettingsPath(buildRoutePath({ tab: activeTab }))
-  }, [activeTab])
+    leaveSettingsPath(buildRoutePath({ tab: activeTab, reviewMode }))
+  }, [activeTab, reviewMode])
 
   const handleNavigate = useCallback((tab: PageTab) => {
     if (tab === 'wanikani') {
@@ -392,6 +399,7 @@ export const App: React.FC = () => {
     async (nextAction: 'lesson' | 'dashboard') => {
       // Signing up through a settings link leaves the modal waiting behind the wizard
       setAccountModalOpen(false)
+      if (parseRoute(window.location.pathname).settingsTab) navigateTo('/', true)
       await loadStats()
       setRefreshKey((k) => k + 1)
       if (nextAction === 'lesson') {
@@ -662,6 +670,7 @@ export const App: React.FC = () => {
               knownKanji={knownKanji}
               highlightKnown={stats?.wanikani.highlight_known_kanji ?? true}
               onSessionComplete={handleRefreshAll}
+              onReviewsDueChange={handleReviewsDueChange}
               lockedLessons={stats?.locked_lessons ?? 0}
             />
           )}

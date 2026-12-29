@@ -348,6 +348,24 @@ describe('speech playback concurrency, AbortError handling, and blob cache', () 
     expect(spokenTexts).toEqual(['壊れた音声', '壊れた音声'])
   })
 
+  test('a 204 falls back to TTS and is remembered, so the server is asked once', async () => {
+    let fetchCalls = 0
+    Object.defineProperty(globalThis, 'fetch', {
+      configurable: true,
+      writable: true,
+      value: () => {
+        fetchCalls += 1
+        return Promise.resolve(new Response(null, { status: 204 }))
+      },
+    })
+
+    expect(await playSentenceAudio(601, '録音なし', 1.0)).toBe('speech')
+    expect(await playSentenceAudio(601, '録音なし', 1.0)).toBe('speech')
+    expect(fetchCalls).toBe(1)
+    expect(spokenTexts).toEqual(['録音なし', '録音なし'])
+    expect(createdUrls).toEqual([])
+  })
+
   test('transient HTTP and network errors fall back to TTS without caching missing', async () => {
     let fetchCalls = 0
     const responses: Array<() => Promise<Response>> = [

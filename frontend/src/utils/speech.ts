@@ -184,9 +184,9 @@ export async function playSentenceAudio(
     if (seq !== playbackSeq) {
       return 'aborted'
     }
-    if (!res.ok) {
-      // Only a 404 means the sentence has no audio; 429/5xx are transient.
-      if (res.status === 404) {
+    if (!res.ok || res.status === 204) {
+      // 204 means the sentence has no recording and 404 that it doesn't exist; 429/5xx are transient.
+      if (res.status === 204 || res.status === 404) {
         setCachedSentenceAudio(sentenceId, 'missing')
       }
       speakJapanese(fallbackText, rate)

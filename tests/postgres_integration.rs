@@ -942,6 +942,67 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         after_ghost_undo.correct_count, before_ghost.correct_count,
         "ghost undo must decrement correct_count"
     );
+
+    // A ghost that isn't due yet can be answered early in a ghost session. It was never in the due
+    // count, so clearing it must not lower the count; undo makes it due, which raises it by one.
+    sqlx::query(
+        "UPDATE user_progress SET ghost_due_at = NOW() + INTERVAL '1 day'
+         WHERE user_id = $1 AND grammar_id = $2",
+    )
+    .bind(user_a_id)
+    .bind(first_gid)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let due_before = compute_dashboard(&pool, user_a_id)
+        .await
+        .unwrap()
+        .reviews_due;
+    let early_ghost: Value = client_a
+        .post(format!("{}/reviews/submit", base))
+        .header("X-CSRF-Token", &csrf_a)
+        .json(&json!({
+            "grammar_id": first_gid,
+            "sentence_id": sentence_id,
+            "user_input": detail_a.sentences[0].answer,
+            "mode": "review",
+            "is_ghost": true
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(early_ghost["reviews_due"], json!(due_before));
+    let early_undo: Value = client_a
+        .post(format!("{}/reviews/undo", base))
+        .header("X-CSRF-Token", &csrf_a)
+        .json(&json!({
+            "grammar_id": first_gid,
+            "previous_srs_stage": early_ghost["previous_srs_stage"],
+            "previous_ghost_level": early_ghost["previous_ghost_level"],
+            "review_log_id": early_ghost["review_log_id"]
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(early_undo["reviews_due"], json!(due_before + 1));
+    assert_eq!(
+        compute_dashboard(&pool, user_a_id)
+            .await
+            .unwrap()
+            .reviews_due,
+        due_before + 1
+    );
+
     // Reset temporary ghost/streak test state back to clean baseline for subsequent checks
     sqlx::query(
         "UPDATE user_progress
@@ -1891,7 +1952,7 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     );
     assert!(!nlp_resp["detected_grammar"].as_array().unwrap().is_empty());
 
-    // Sentence audio returns 404 when no cached/generated asset is present (triggering client fallback)
+    // Sentence audio returns 204 when no cached/generated asset is present (triggering client fallback)
     let first_sentence_id: i64 =
         sqlx::query_scalar("SELECT id FROM grammar_sentences ORDER BY id LIMIT 1")
             .fetch_one(&pool)
@@ -1902,7 +1963,14 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .send()
         .await
         .unwrap();
-    assert_eq!(audio_miss.status(), StatusCode::NOT_FOUND);
+    assert_eq!(audio_miss.status(), StatusCode::NO_CONTENT);
+    assert_eq!(audio_miss.headers()[header::CACHE_CONTROL], "no-store");
+    let unknown_sentence = client_b
+        .get(format!("{}/audio/sentence/999999999", base))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(unknown_sentence.status(), StatusCode::NOT_FOUND);
 
     // /metrics exposes Prometheus counters including recorded HTTP requests & NLP analyses
     let metrics_text = client_b

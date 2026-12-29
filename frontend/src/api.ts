@@ -183,7 +183,7 @@ export const api = {
     previous_ghost_level: number
     review_log_id: number | null
   }) =>
-    request<{ ok: boolean }>('/api/reviews/undo', {
+    request<{ ok: boolean; reviews_due: number | null }>('/api/reviews/undo', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
