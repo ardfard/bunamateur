@@ -88,7 +88,7 @@ AZURE_SPEECH_KEY=... AZURE_SPEECH_REGION=japaneast \
 bun run scripts/generate_audio.ts --provider azure --voice ja-JP-NanamiNeural --out ./data/audio
 ```
 
-The generator skips files that are already cached and writes a `manifest.json` index. The running server serves cached audio from `GET /api/audio/sentence/:id`.
+The generator skips files that are already cached and writes a `manifest.json` index. The running server serves cached audio from `GET /api/audio/sentence/:id`, which answers `204 No Content` for a sentence without a file.
 
 ## Tests and quality checks
 

@@ -48,7 +48,10 @@ interface ReviewPageProps {
   onChangeFuriganaMode: (m: FuriganaMode) => void
   knownKanji: Set<string>
   highlightKnown: boolean
+  /** Called once when a session with answers ends: finished, restarted or left. */
   onSessionComplete: () => void
+  /** Keeps the due count current between full refreshes, one answer at a time. */
+  onReviewsDueChange?: (delta: number) => void
   lockedLessons: number
 }
 
@@ -57,6 +60,11 @@ const FURIGANA_CYCLE: FuriganaMode[] = ['smart', 'all', 'none']
 const SRS_TIERS = [1, 5, 7, 9, 11, 12]
 
 type RewardTone = 'matcha' | 'amber' | 'vermilion' | 'indigo' | 'pink'
+
+/** Cram and lesson answers don't come off the due count. */
+function clearsDueReview(mode: string): boolean {
+  return mode === 'review' || mode === 'ghost'
+}
 
 function getImeLabel(mode: ImeMode): string {
   switch (mode) {
@@ -77,6 +85,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   knownKanji,
   highlightKnown,
   onSessionComplete,
+  onReviewsDueChange,
   lockedLessons,
 }) => {
   const { toast } = useToast()
@@ -133,6 +142,18 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   const mountedRef = useRef(true)
   const sessionEpochRef = useRef(0)
   const undoingRef = useRef(false)
+  // Whether answers were given since the parent last refreshed its stats
+  const statsStaleRef = useRef(false)
+  const onSessionCompleteRef = useRef(onSessionComplete)
+  useEffect(() => {
+    onSessionCompleteRef.current = onSessionComplete
+  }, [onSessionComplete])
+
+  const flushSession = useCallback(() => {
+    if (!statsStaleRef.current) return
+    statsStaleRef.current = false
+    onSessionCompleteRef.current()
+  }, [])
 
   const clearShakeTimers = useCallback(() => {
     if (shakeRafRef.current !== null) {
@@ -168,8 +189,9 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         undoFocusTimerRef.current = null
       }
       stopJapaneseAudio()
+      flushSession()
     }
-  }, [clearShakeTimers])
+  }, [clearShakeTimers, flushSession])
 
   const selectMode = useCallback(
     (nextMode: ReviewMode) => {
@@ -191,6 +213,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       const effectiveJlpt =
         targetMode === 'cram' || targetMode === 'lesson' ? jlpt : 'ALL'
 
+      flushSession()
       stopJapaneseAudio()
       clearShakeTimers()
       if (undoFocusTimerRef.current !== null) {
@@ -232,7 +255,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         }
       }
     },
-    [clearShakeTimers, toast]
+    [clearShakeTimers, flushSession, toast]
   )
 
   useEffect(() => {
@@ -282,6 +305,10 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       setCompleteBurstKey((k) => k + 1)
     }
   }, [loading, current, sessionStats.total])
+
+  useEffect(() => {
+    if (!loading && !current) flushSession()
+  }, [loading, current, flushSession])
 
   const cycleImeMode = () => {
     playSfx('tap')
@@ -367,7 +394,15 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         near_miss_attempts: nearMissAttempts,
       })
 
-      if (!mountedRef.current || epoch !== sessionEpochRef.current) return
+      if (!res.almost_right) {
+        statsStaleRef.current = true
+        if (clearsDueReview(current.mode)) onReviewsDueChange?.(-1)
+      }
+      if (!mountedRef.current || epoch !== sessionEpochRef.current) {
+        // The session ended while this answer was being saved
+        flushSession()
+        return
+      }
 
       // Non-penalizing "almost right" nuance hint: shake input and let user retry immediately
       if (res.almost_right) {
@@ -438,8 +473,6 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         triggerShake()
         setCardFeedbackAnim('wrong')
       }
-
-      onSessionComplete()
     } catch (err) {
       if (!mountedRef.current || epoch !== sessionEpochRef.current) return
       const missing = extractMissingPrereqs(err)
@@ -450,8 +483,8 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         const lockedId = current.grammar_id
         const lockedIndex = index
         setQueue((prev) => dropRemainingForGrammar(prev, lockedIndex, lockedId))
-        // Refresh parent stats so the empty state reflects the newly locked point.
-        onSessionComplete()
+        // The refresh at session end lets the empty state reflect the newly locked point.
+        statsStaleRef.current = true
         goNext()
         return
       }
@@ -485,7 +518,12 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         previous_ghost_level: result.previous_ghost_level,
         review_log_id: result.review_log_id,
       })
-      if (!mountedRef.current || epoch !== sessionEpochRef.current) return
+      statsStaleRef.current = true
+      if (clearsDueReview(current.mode)) onReviewsDueChange?.(1)
+      if (!mountedRef.current || epoch !== sessionEpochRef.current) {
+        flushSession()
+        return
+      }
       clearShakeTimers()
       setShaking(false)
       playSfx('undo')
@@ -500,7 +538,6 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       setReward((prev) => ({ ...prev, key: 0 }))
       setNearMissAttempts(0)
       setInputValue('')
-      onSessionComplete()
       toast.info('Review undone — give it another try.')
       if (undoFocusTimerRef.current !== null) {
         window.clearTimeout(undoFocusTimerRef.current)
@@ -520,7 +557,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         setUndoing(false)
       }
     }
-  }, [clearShakeTimers, current, result, onSessionComplete, toast])
+  }, [clearShakeTimers, current, flushSession, onReviewsDueChange, result, toast])
 
   // Global keyboard shortcuts for review ergonomics
   useEffect(() => {

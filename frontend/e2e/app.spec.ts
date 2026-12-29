@@ -111,4 +111,57 @@ test.describe('BunAmateur Core Flows', () => {
     await page.goto('/wanikani')
     await expect(page.getByRole('tab', { name: 'WaniKani' })).toHaveAttribute('aria-selected', 'true')
   })
+
+  test('a 10-card session logs nothing to the console and loads the dashboard once', async ({
+    page,
+  }) => {
+    const suffix = Date.now()
+    // Sign up through a settings link, which must not leave Settings behind in the history
+    await page.goto('/settings/study')
+    await page.getByRole('button', { name: 'Create Account' }).first().click()
+    await page.getByPlaceholder('you@example.com').fill(`session-${suffix}@example.com`)
+    await page.getByPlaceholder('akira_jp').fill(`session${suffix}`)
+    await page.getByPlaceholder('At least 8 characters').fill('TestPassword123!')
+    await page.getByRole('button', { name: 'Create Account' }).last().click()
+    await page.getByRole('button', { name: 'Skip Setup' }).click()
+    const nav = page.getByRole('navigation', { name: 'Primary' })
+    await expect(nav).toBeVisible({ timeout: 10_000 })
+    await nav.getByRole('link', { name: 'Grammar' }).click()
+    await page.goBack()
+    await expect(page).toHaveURL(/:\d+\/$/)
+    await expect(page.getByRole('dialog')).toBeHidden()
+
+    const consoleProblems: string[] = []
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' || msg.type() === 'warning') {
+        consoleProblems.push(`${msg.type()}: ${msg.text()} (${msg.location().url})`)
+      }
+    })
+    page.on('pageerror', (err) => consoleProblems.push(`pageerror: ${err.message}`))
+    let dashboardLoads = 0
+    page.on('request', (req) => {
+      if (new URL(req.url()).pathname === '/api/dashboard') dashboardLoads += 1
+    })
+
+    await nav.getByRole('link', { name: /Reviews/ }).click()
+    await page.getByRole('button', { name: 'Cram Mode', exact: true }).click()
+    const input = page.getByPlaceholder('Type the missing grammar')
+    for (let card = 1; card <= 10; card += 1) {
+      await expect(input).toBeEnabled()
+      // Wrap-up keeps five more cards, ending the session at ten
+      if (card === 6) await page.getByRole('button', { name: 'Wrap Up' }).click()
+      const audio = page.waitForResponse(/\/api\/audio\/sentence\//)
+      await page.getByRole('button', { name: 'Listen' }).click()
+      await audio
+      await input.fill('x')
+      await page.getByRole('button', { name: 'Check' }).click()
+      await page.getByRole('button', { name: 'Next' }).click()
+    }
+    await expect(page.getByText('You completed 10 items')).toBeVisible()
+    await nav.getByRole('link', { name: 'Dashboard' }).click()
+    await page.waitForLoadState('networkidle')
+
+    expect(dashboardLoads).toBe(1)
+    expect(consoleProblems).toEqual([])
+  })
 })

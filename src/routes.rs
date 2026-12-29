@@ -1240,11 +1240,14 @@ async fn get_sentence_audio(
             resp_headers.insert("x-audio-source", HeaderValue::from_static(source));
             resp
         }
-        Ok(AudioResolution::NotAvailable) => err_response(
-            StatusCode::NOT_FOUND,
-            "No pre-generated sentence audio available; use client Web Speech fallback",
+        // Having no recording is normal, not an error: the client falls back to Web Speech. A 404
+        // here would be logged by browsers as a console error on every playback. Not cached, so a
+        // recording generated later is picked up.
+        Ok(AudioResolution::NotAvailable) => (
+            StatusCode::NO_CONTENT,
+            [(header::CACHE_CONTROL, "no-store")],
         )
-        .into_response(),
+            .into_response(),
         Err(e) => {
             tracing::warn!(sentence_id, error = %e, "Sentence audio synthesis/lookup failed");
             err_response(

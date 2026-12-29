@@ -1891,7 +1891,7 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
     );
     assert!(!nlp_resp["detected_grammar"].as_array().unwrap().is_empty());
 
-    // Sentence audio returns 404 when no cached/generated asset is present (triggering client fallback)
+    // Sentence audio returns 204 when no cached/generated asset is present (triggering client fallback)
     let first_sentence_id: i64 =
         sqlx::query_scalar("SELECT id FROM grammar_sentences ORDER BY id LIMIT 1")
             .fetch_one(&pool)
@@ -1902,7 +1902,14 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .send()
         .await
         .unwrap();
-    assert_eq!(audio_miss.status(), StatusCode::NOT_FOUND);
+    assert_eq!(audio_miss.status(), StatusCode::NO_CONTENT);
+    assert_eq!(audio_miss.headers()[header::CACHE_CONTROL], "no-store");
+    let unknown_sentence = client_b
+        .get(format!("{}/audio/sentence/999999999", base))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(unknown_sentence.status(), StatusCode::NOT_FOUND);
 
     // /metrics exposes Prometheus counters including recorded HTTP requests & NLP analyses
     let metrics_text = client_b
