@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { Flame, LogOut, Moon, Settings, Sun, Volume2, VolumeX } from 'lucide-react'
-import type { AuthUser, PageTab, WaniKaniStatus } from '../types'
+import type { AuthUser, PageTab, SettingsTab, WaniKaniStatus } from '../types'
 import { buildRoutePath } from '../utils/router'
 import { isSfxEnabled, playSfx, subscribeSfx, toggleSfx } from '../utils/sfx'
-import type { SettingsTab } from './AccountSettingsModal'
 
 interface TopNavProps {
   activeTab: PageTab

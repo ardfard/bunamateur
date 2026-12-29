@@ -87,5 +87,28 @@ test.describe('BunAmateur Core Flows', () => {
     await page.getByRole('button', { name: 'Cram Mode', exact: true }).click()
     await expect(page).toHaveURL(/\/reviews\?mode=cram/)
     await expect(page.getByLabel('Keyboard shortcuts')).toBeVisible({ timeout: 10_000 })
+
+    // Settings opened mid-session gets its own URL; Back closes it without leaving the session
+    await page.getByRole('button', { name: /settings/i }).first().click()
+    await expect(page).toHaveURL(/\/settings\/profile$/)
+    await page.getByRole('tab', { name: 'Study' }).click()
+    await expect(page).toHaveURL(/\/settings\/study$/)
+    await page.goBack()
+    await expect(page).toHaveURL(/\/reviews\?mode=cram/)
+    await expect(page.getByRole('dialog')).toBeHidden()
+
+    // Settings deep links survive a fresh load and a reload
+    await page.goto('/settings/study')
+    await expect(page.getByLabel('Daily goal')).toBeVisible({ timeout: 10_000 })
+    await page.reload()
+    await expect(page.getByLabel('Daily goal')).toBeVisible({ timeout: 10_000 })
+    await page.getByLabel('Daily goal').selectOption('30')
+    await expect(page.getByText('Daily goal updated.')).toBeVisible()
+    await page.getByRole('button', { name: 'Close settings' }).click()
+    await expect(page).toHaveURL(/:\d+\/$/)
+    await expect(page.getByText('0 / 30 today')).toBeVisible()
+
+    await page.goto('/wanikani')
+    await expect(page.getByRole('tab', { name: 'WaniKani' })).toHaveAttribute('aria-selected', 'true')
   })
 })

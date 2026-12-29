@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, RefreshCw } from 'lucide-react'
 import { ApiError, api, setCsrfToken } from './api'
-import { AccountSettingsModal, type SettingsTab } from './components/AccountSettingsModal'
+import { AccountSettingsModal } from './components/AccountSettingsModal'
 import { EmailVerificationBanner } from './components/EmailVerificationBanner'
 import { GrammarDetailModal } from './components/GrammarDetailModal'
 import { OnboardingWizard } from './components/OnboardingWizard'
@@ -13,8 +13,15 @@ import { DashboardPage } from './pages/DashboardPage'
 import { GrammarPage } from './pages/GrammarPage'
 import { ReadingLabPage } from './pages/ReadingLabPage'
 import { ReviewPage } from './pages/ReviewPage'
-import type { AuthUser, DashboardStats, FuriganaMode, PageTab, ReviewMode } from './types'
-import { buildRoutePath, navigateTo, parseRoute } from './utils/router'
+import type { AuthUser, DashboardStats, FuriganaMode, PageTab, ReviewMode, SettingsTab } from './types'
+import {
+  buildRoutePath,
+  leaveSettingsPath,
+  navigateTo,
+  parseRoute,
+  pushSettingsPath,
+  replaceSettingsPath,
+} from './utils/router'
 import { playSfx } from './utils/sfx'
 import { getBrowserTimezone } from './utils/timezone'
 
@@ -63,13 +70,19 @@ function getResetRequestFromLocation(): { active: boolean; token: string; needsS
 
 function getInitialRoute() {
   if (typeof window === 'undefined') {
-    return { tab: 'dashboard' as PageTab, grammarSlug: null as string | null, reviewMode: 'review' as ReviewMode }
+    return {
+      tab: 'dashboard' as PageTab,
+      grammarSlug: null as string | null,
+      reviewMode: 'review' as ReviewMode,
+      settingsTab: null as SettingsTab | null,
+    }
   }
   const parsed = parseRoute(window.location.pathname, window.location.search)
   return {
     tab: parsed.tab,
     grammarSlug: parsed.grammarSlug ?? null,
     reviewMode: parsed.reviewMode ?? 'review',
+    settingsTab: parsed.settingsTab ?? null,
   }
 }
 
@@ -95,9 +108,9 @@ export const App: React.FC = () => {
   const [initialStatsResolved, setInitialStatsResolved] = useState(false)
   const [selectedGrammarId, setSelectedGrammarId] = useState<number | null>(null)
   const [pendingGrammarSlug, setPendingGrammarSlug] = useState<string | null>(initialRoute.grammarSlug)
-  const [accountModalOpen, setAccountModalOpen] = useState(initialRoute.tab === 'wanikani')
+  const [accountModalOpen, setAccountModalOpen] = useState(initialRoute.settingsTab !== null)
   const [accountModalTab, setAccountModalTab] = useState<SettingsTab>(
-    initialRoute.tab === 'wanikani' ? 'wanikani' : 'profile'
+    initialRoute.settingsTab ?? 'profile'
   )
   const [refreshKey, setRefreshKey] = useState(0)
 
@@ -198,12 +211,10 @@ export const App: React.FC = () => {
       setResetFlow({ active: false, token: '' })
 
       const route = parseRoute(window.location.pathname, window.location.search)
-      if (route.tab === 'wanikani') {
-        setActiveTab('dashboard')
-        setAccountModalTab('wanikani')
+      if (route.settingsTab) {
+        // The modal sits on top of whatever page is open, so leave that page as it is
+        setAccountModalTab(route.settingsTab)
         setAccountModalOpen(true)
-        setSelectedGrammarId(null)
-        setPendingGrammarSlug(null)
         return
       }
       setAccountModalOpen(false)
@@ -345,14 +356,18 @@ export const App: React.FC = () => {
   const openAccountModal = useCallback((tab: SettingsTab = 'profile') => {
     setAccountModalTab(tab)
     setAccountModalOpen(true)
+    pushSettingsPath(tab)
+  }, [])
+
+  const handleAccountTabChange = useCallback((tab: SettingsTab) => {
+    setAccountModalTab(tab)
+    replaceSettingsPath(tab)
   }, [])
 
   const handleCloseAccountModal = useCallback(() => {
     setAccountModalOpen(false)
-    if (typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/wanikani') {
-      navigateTo('/', true)
-    }
-  }, [])
+    leaveSettingsPath(buildRoutePath({ tab: activeTab }))
+  }, [activeTab])
 
   const handleNavigate = useCallback((tab: PageTab) => {
     if (tab === 'wanikani') {
@@ -375,6 +390,8 @@ export const App: React.FC = () => {
 
   const handleOnboardingCompleted = useCallback(
     async (nextAction: 'lesson' | 'dashboard') => {
+      // Signing up through a settings link leaves the modal waiting behind the wizard
+      setAccountModalOpen(false)
       await loadStats()
       setRefreshKey((k) => k + 1)
       if (nextAction === 'lesson') {
@@ -515,9 +532,9 @@ export const App: React.FC = () => {
           setAuthNotice(null)
           setUser(u)
           const route = parseRoute(window.location.pathname, window.location.search)
-          if (route.tab === 'wanikani') {
+          if (route.settingsTab) {
             setActiveTab('dashboard')
-            setAccountModalTab('wanikani')
+            setAccountModalTab(route.settingsTab)
             setAccountModalOpen(true)
           } else {
             setActiveTab(route.tab)
@@ -585,6 +602,7 @@ export const App: React.FC = () => {
               stats={stats}
               onStartSession={handleStartSession}
               onNavigate={handleNavigate}
+              onOpenSettings={openAccountModal}
               onSelectGrammar={handleSelectGrammar}
               onRefresh={handleRefreshAll}
               refreshKey={refreshKey}
@@ -680,14 +698,15 @@ export const App: React.FC = () => {
       <AccountSettingsModal
         open={accountModalOpen}
         initialTab={accountModalTab}
+        onTabChange={handleAccountTabChange}
         onClose={handleCloseAccountModal}
         onUserUpdated={(updatedUser) => setUser(updatedUser)}
         wanikaniStatus={stats?.wanikani ?? null}
         knownKanji={knownKanji}
         onWaniKaniUpdated={handleRefreshAll}
         onRestartOnboarding={handleRefreshAll}
-        timezone={stats?.srs_settings.timezone ?? null}
-        onTimezoneUpdated={handleRefreshAll}
+        studySettings={stats?.srs_settings ?? null}
+        onStudySettingsUpdated={handleRefreshAll}
       />
     </div>
   )
