@@ -180,6 +180,8 @@ pub struct SubmitAnswerResponse {
     pub new_ghost_level: i32,
     pub feedback: String,
     pub review_log_id: Option<i64>,
+    /// Reviews due after this answer; None when it changed no schedule (cram, near miss).
+    pub reviews_due: Option<i32>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

@@ -50,8 +50,8 @@ interface ReviewPageProps {
   highlightKnown: boolean
   /** Called once when a session with answers ends: finished, restarted or left. */
   onSessionComplete: () => void
-  /** Keeps the due count current between full refreshes, one answer at a time. */
-  onReviewsDueChange?: (delta: number) => void
+  /** Passes on the server's due count after each answer or undo, between full refreshes. */
+  onReviewsDueChange?: (reviewsDue: number) => void
   lockedLessons: number
 }
 
@@ -60,11 +60,6 @@ const FURIGANA_CYCLE: FuriganaMode[] = ['smart', 'all', 'none']
 const SRS_TIERS = [1, 5, 7, 9, 11, 12]
 
 type RewardTone = 'matcha' | 'amber' | 'vermilion' | 'indigo' | 'pink'
-
-/** Cram and lesson answers don't come off the due count. */
-function clearsDueReview(mode: string): boolean {
-  return mode === 'review' || mode === 'ghost'
-}
 
 function getImeLabel(mode: ImeMode): string {
   switch (mode) {
@@ -396,7 +391,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
 
       if (!res.almost_right) {
         statsStaleRef.current = true
-        if (clearsDueReview(current.mode)) onReviewsDueChange?.(-1)
+        if (res.reviews_due !== null) onReviewsDueChange?.(res.reviews_due)
       }
       if (!mountedRef.current || epoch !== sessionEpochRef.current) {
         // The session ended while this answer was being saved
@@ -512,14 +507,14 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
     undoingRef.current = true
     setUndoing(true)
     try {
-      await api.undoReview({
+      const undone = await api.undoReview({
         grammar_id: current.grammar_id,
         previous_srs_stage: result.previous_srs_stage,
         previous_ghost_level: result.previous_ghost_level,
         review_log_id: result.review_log_id,
       })
       statsStaleRef.current = true
-      if (clearsDueReview(current.mode)) onReviewsDueChange?.(1)
+      if (undone.reviews_due !== null) onReviewsDueChange?.(undone.reviews_due)
       if (!mountedRef.current || epoch !== sessionEpochRef.current) {
         flushSession()
         return

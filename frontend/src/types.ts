@@ -212,6 +212,8 @@ export interface SubmitAnswerResponse {
   new_ghost_level: number
   feedback: string
   review_log_id: number | null
+  /** Reviews due after this answer; null when it changed no schedule (cram, near miss). */
+  reviews_due: number | null
 }
 
 export interface JlptProgress {

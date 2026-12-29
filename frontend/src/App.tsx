@@ -356,10 +356,8 @@ export const App: React.FC = () => {
     setRefreshKey((k) => k + 1)
   }, [loadStats])
 
-  const handleReviewsDueChange = useCallback((delta: number) => {
-    setStats((prev) =>
-      prev ? { ...prev, reviews_due: Math.max(0, prev.reviews_due + delta) } : prev
-    )
+  const handleReviewsDueChange = useCallback((reviewsDue: number) => {
+    setStats((prev) => (prev ? { ...prev, reviews_due: reviewsDue } : prev))
   }, [])
 
   const openAccountModal = useCallback((tab: SettingsTab = 'profile') => {

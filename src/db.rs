@@ -4564,6 +4564,26 @@ pub async fn compute_dashboard(pool: &PgPool, user_id: i64) -> Result<DashboardS
     compute_dashboard_at(pool, user_id, Utc::now()).await
 }
 
+/// Regular and ghost reviews due at `now`; both 0 in Vacation Mode, which pauses them.
+pub async fn count_due_reviews(
+    pool: &PgPool,
+    user_id: i64,
+    now: DateTime<Utc>,
+) -> Result<(i64, i64)> {
+    let counts: (i64, i64) = sqlx::query_as(
+        "SELECT COUNT(*) FILTER (WHERE p.srs_stage > 0 AND p.srs_stage < 12 AND p.next_review_at <= $2),
+                COUNT(*) FILTER (WHERE p.ghost_level > 0 AND p.ghost_due_at <= $2)
+         FROM user_progress p
+         JOIN users u ON u.id = p.user_id
+         WHERE p.user_id = $1 AND NOT u.vacation_mode",
+    )
+    .bind(user_id)
+    .bind(now)
+    .fetch_one(pool)
+    .await?;
+    Ok(counts)
+}
+
 /// [`compute_dashboard`] as of a given instant.
 pub async fn compute_dashboard_at(
     pool: &PgPool,
@@ -4572,28 +4592,7 @@ pub async fn compute_dashboard_at(
 ) -> Result<DashboardStats> {
     let prefs = load_user_prefs(pool, user_id).await?;
 
-    let (regular_due, ghost_due): (i64, i64) = if prefs.vacation_mode {
-        (0, 0)
-    } else {
-        let regular: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM user_progress
-             WHERE user_id = $1 AND srs_stage > 0 AND srs_stage < 12 AND next_review_at IS NOT NULL AND next_review_at <= $2",
-        )
-        .bind(user_id)
-        .bind(now)
-        .fetch_one(pool)
-        .await?;
-
-        let ghost: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM user_progress
-             WHERE user_id = $1 AND ghost_level > 0 AND ghost_due_at IS NOT NULL AND ghost_due_at <= $2",
-        )
-        .bind(user_id)
-        .bind(now)
-        .fetch_one(pool)
-        .await?;
-        (regular, ghost)
-    };
+    let (regular_due, ghost_due) = count_due_reviews(pool, user_id, now).await?;
 
     let new_ids: Vec<i64> = sqlx::query_scalar(
         "SELECT g.id

@@ -10,8 +10,8 @@ use crate::db::{
     SubmitOutcome, analyze_reading_text, build_review_queue, cancel_wanikani_sync_job,
     check_submit_gate, complete_onboarding as db_complete_onboarding, compute_dashboard,
     compute_study_analytics, consume_email_verification_token, consume_password_reset_token,
-    create_email_verification_token, create_password_reset_token, create_session, create_user,
-    delete_session, delete_vocab_bookmark as db_delete_vocab_bookmark,
+    count_due_reviews, create_email_verification_token, create_password_reset_token,
+    create_session, create_user, delete_session, delete_vocab_bookmark as db_delete_vocab_bookmark,
     disconnect_wanikani as db_disconnect_wanikani, export_user_progress, find_user_by_email,
     get_account_profile as db_get_account_profile, get_content_version, get_grammar_detail,
     get_placement_questions, get_sentence_answers, get_sentence_audio_info, get_user_password_hash,
@@ -61,9 +61,10 @@ use axum::{
     response::{IntoResponse, Redirect, Response},
     routing::{delete, get, post, put},
 };
-use chrono::{Duration, Utc};
+use chrono::{DateTime, Duration, Utc};
 use serde::Deserialize;
 use serde_json::json;
+use sqlx::PgPool;
 use std::net::SocketAddr;
 use subtle::ConstantTimeEq;
 use tower_http::limit::RequestBodyLimitLayer;
@@ -669,6 +670,18 @@ async fn get_reviews(
     }
 }
 
+/// Due count to send with a saved answer or undo. The change is already committed, so a failure here
+/// is only logged.
+async fn reviews_due_after(pool: &PgPool, user_id: i64, now: DateTime<Utc>) -> Option<i32> {
+    match count_due_reviews(pool, user_id, now).await {
+        Ok((regular, ghost)) => Some((regular + ghost) as i32),
+        Err(e) => {
+            tracing::warn!(user_id, error = %e, "Counting due reviews failed");
+            None
+        }
+    }
+}
+
 async fn submit_review(
     State(state): State<AppState>,
     auth: AuthUser,
@@ -747,6 +760,7 @@ async fn submit_review(
             new_ghost_level: prev_ghost,
             feedback: hint.clone(),
             review_log_id: None,
+            reviews_due: None,
         };
         return (StatusCode::OK, Json(json!(resp)));
     }
@@ -784,6 +798,7 @@ async fn submit_review(
             new_ghost_level: prev_ghost,
             feedback,
             review_log_id: None,
+            reviews_due: None,
         };
         return (StatusCode::OK, Json(json!(resp)));
     }
@@ -851,6 +866,7 @@ async fn submit_review(
         new_ghost_level: transition.new_ghost_level,
         feedback,
         review_log_id: Some(log_id),
+        reviews_due: reviews_due_after(&state.pool, auth.user_id(), now).await,
     };
 
     (StatusCode::OK, Json(json!(resp)))
@@ -891,7 +907,13 @@ async fn undo_review(
     )
     .await
     {
-        Ok(()) => (StatusCode::OK, Json(json!({ "ok": true }))),
+        Ok(()) => {
+            let reviews_due = reviews_due_after(&state.pool, auth.user_id(), now).await;
+            (
+                StatusCode::OK,
+                Json(json!({ "ok": true, "reviews_due": reviews_due })),
+            )
+        }
         Err(GrammarMutationError::NotFound) => err_response(
             StatusCode::NOT_FOUND,
             "Review log or grammar point not found",
