@@ -5,6 +5,7 @@ import {
   Ghost,
   Palmtree,
   Play,
+  Settings,
   Swords,
   BookMarked,
   Upload,
@@ -13,7 +14,7 @@ import {
 import { api } from '../api'
 import { StudyAnalyticsPanel } from '../components/StudyAnalyticsPanel'
 import { useToast } from '../components/ToastContext'
-import type { DashboardStats, PageTab, ReviewMode } from '../types'
+import type { DashboardStats, PageTab, ReviewMode, SettingsTab } from '../types'
 import { getReviewsDueTileMeta, getStudyStreakTileMeta } from '../utils/dashboardTiles'
 import { formatDashboardLeechSub } from '../utils/leech'
 import { plural } from '../utils/plural'
@@ -23,6 +24,7 @@ interface DashboardPageProps {
   stats: DashboardStats
   onStartSession: (mode: ReviewMode) => void
   onNavigate: (tab: PageTab) => void
+  onOpenSettings: (tab: SettingsTab) => void
   onRefresh: () => void
   onSelectGrammar?: (id: number) => void
   refreshKey?: number
@@ -48,6 +50,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   stats,
   onStartSession,
   onNavigate,
+  onOpenSettings,
   onRefresh,
   onSelectGrammar,
   refreshKey,
@@ -80,32 +83,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       onRefresh()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update Vacation Mode.')
-    } finally {
-      setUpdatingSrs(false)
-    }
-  }
-
-  const handleGhostIntensity = async (intensity: string) => {
-    playSfx('tap')
-    setUpdatingSrs(true)
-    try {
-      await api.updateSrsSettings({ ghost_intensity: intensity })
-      onRefresh()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update Ghost Review intensity.')
-    } finally {
-      setUpdatingSrs(false)
-    }
-  }
-
-  const handleStudyPathChange = async (path: string) => {
-    playSfx('tap')
-    setUpdatingSrs(true)
-    try {
-      await api.updateSrsSettings({ preferred_study_path: path })
-      onRefresh()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update extra-topic priority.')
     } finally {
       setUpdatingSrs(false)
     }
@@ -481,10 +458,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         refreshKey={refreshKey}
       />
 
-      {/* Lower Two-Column Section: SRS Ergonomics & Backup + Bonus Learning Labs */}
+      {/* Lower Two-Column Section: Study Controls & Backup + Bonus Learning Labs */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          {/* SRS Ergonomics & Data Backup */}
+          {/* Study Controls & Data Backup */}
           <div
             className="flex flex-col gap-3.5 rounded-2xl border p-6"
             style={{
@@ -493,7 +470,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             }}
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold">SRS Ergonomics &amp; Backup</h2>
+              <h2 className="text-base font-bold">Study Controls &amp; Backup</h2>
               <span className="font-mono-code text-[11px]" style={{ color: 'var(--text-muted)' }}>
                 Deck v{stats.onboarding.content_version}
               </span>
@@ -529,56 +506,28 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
 
             <div className="flex items-center justify-between gap-3 text-xs">
-              <span className="font-semibold">Ghost Review Intensity</span>
-              <div
-                className="flex rounded-lg border p-0.5"
-                style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}
-              >
-                {(['minimal', 'standard', 'heavy'] as const).map((lvl) => {
-                  const active = stats.srs_settings.ghost_intensity === lvl
-                  return (
-                    <button
-                      key={lvl}
-                      type="button"
-                      disabled={updatingSrs}
-                      onClick={() => handleGhostIntensity(lvl)}
-                      className="btn-tactile rounded-md px-2.5 py-1 text-[11px] font-semibold capitalize cursor-pointer"
-                      style={{
-                        backgroundColor: active ? 'var(--accent-vermilion)' : 'transparent',
-                        color: active ? '#ffffff' : 'var(--text-secondary)',
-                      }}
-                    >
-                      {lvl}
-                    </button>
-                  )
-                })}
+              <div>
+                <div className="font-semibold">Study Settings</div>
+                <div style={{ color: 'var(--text-muted)' }}>
+                  Daily goal, topic priority, ghost reviews &amp; timezone
+                </div>
               </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 text-xs">
-              <div className="flex flex-col">
-                <span className="font-semibold">Extra-topic priority</span>
-                <span style={{ color: 'var(--text-muted)' }}>
-                  Orders grammar outside the core curriculum units. Core units always follow the curriculum order.
-                </span>
-              </div>
-              <select
-                value={stats.srs_settings.preferred_study_path}
-                disabled={updatingSrs}
-                onChange={(e) => handleStudyPathChange(e.target.value)}
-                className="font-mono-code rounded-lg border px-2.5 py-1 text-xs outline-none"
+              <button
+                type="button"
+                onClick={() => {
+                  playSfx('tap')
+                  onOpenSettings('study')
+                }}
+                className="btn-tactile flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
                 style={{
-                  backgroundColor: 'var(--bg-canvas)',
+                  backgroundColor: 'var(--bg-subtle)',
                   borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-primary)',
+                  color: 'var(--text-secondary)',
                 }}
               >
-                {['JLPT Core', 'Genki I', 'Genki II', 'Tobira', 'Quartet'].map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
+                <Settings className="h-3.5 w-3.5" />
+                Open
+              </button>
             </div>
 
             <div

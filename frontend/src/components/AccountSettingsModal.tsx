@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   CheckCircle2,
-  Compass,
+  GraduationCap,
   KeyRound,
   Languages,
   Laptop,
@@ -22,25 +22,26 @@ import type {
   AccountProfileResponse,
   AccountSessionInfo,
   AuthUser,
+  SettingsTab,
+  SrsSettings,
   WaniKaniStatus,
 } from '../types'
+import { StudySettingsPanel } from './StudySettingsPanel'
 import { useToast } from './ToastContext'
 import { playSfx } from '../utils/sfx'
-import { getBrowserTimezone, isSameTimezone, listTimezones } from '../utils/timezone'
-
-export type SettingsTab = 'profile' | 'password' | 'sessions' | 'wanikani'
 
 interface AccountSettingsModalProps {
   open: boolean
   initialTab?: SettingsTab
+  onTabChange?: (tab: SettingsTab) => void
   onClose: () => void
   onUserUpdated: (user: AuthUser) => void
   wanikaniStatus?: WaniKaniStatus | null
   knownKanji?: Set<string>
   onWaniKaniUpdated?: () => void
   onRestartOnboarding?: () => Promise<void> | void
-  timezone?: string | null
-  onTimezoneUpdated?: () => Promise<void> | void
+  studySettings?: SrsSettings | null
+  onStudySettingsUpdated?: () => Promise<void> | void
 }
 
 function parseUserAgent(ua: string | null): { label: string; isMobile: boolean } {
@@ -109,14 +110,15 @@ function formatRelativeTime(iso: string): string {
 export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
   open,
   initialTab,
+  onTabChange,
   onClose,
   onUserUpdated,
   wanikaniStatus,
   knownKanji,
   onWaniKaniUpdated,
   onRestartOnboarding,
-  timezone,
-  onTimezoneUpdated,
+  studySettings,
+  onStudySettingsUpdated,
 }) => {
   const { toast } = useToast()
   const [tab, setTab] = useState<SettingsTab>(initialTab ?? 'profile')
@@ -152,14 +154,6 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
 
   // Onboarding restart state
   const [restartingOnboarding, setRestartingOnboarding] = useState(false)
-
-  // Timezone state
-  const [savingTimezone, setSavingTimezone] = useState(false)
-  const browserTimezone = useMemo(() => getBrowserTimezone(), [])
-  const timezoneOptions = useMemo(
-    () => listTimezones([timezone ?? null, browserTimezone]),
-    [timezone, browserTimezone]
-  )
 
   const wkStatus = wanikaniStatus ?? fallbackWkStatus
 
@@ -298,22 +292,6 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
     }
   }
 
-  const handleChangeTimezone = async (next: string) => {
-    if (savingTimezone || next === timezone) return
-    setSavingTimezone(true)
-    try {
-      await api.updateSrsSettings({ timezone: next })
-      await onTimezoneUpdated?.()
-      playSfx('save')
-      toast.success('Timezone updated.')
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to update timezone.'
-      toast.error(msg)
-    } finally {
-      setSavingTimezone(false)
-    }
-  }
-
   const handleRestartOnboarding = async () => {
     if (restartingOnboarding) return
     setRestartingOnboarding(true)
@@ -425,10 +403,11 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
     dotColor?: string
   }[] = [
     { id: 'profile', label: 'Profile', icon: <User className="h-3.5 w-3.5" /> },
+    { id: 'study', label: 'Study', icon: <GraduationCap className="h-3.5 w-3.5" /> },
     { id: 'password', label: 'Password', icon: <KeyRound className="h-3.5 w-3.5" /> },
     {
       id: 'sessions',
-      label: 'Active Sessions',
+      label: 'Sessions',
       icon: <Monitor className="h-3.5 w-3.5" />,
       badge: sessions.length > 0 ? sessions.length : profile?.active_sessions,
     },
@@ -460,7 +439,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
         <div className="flex items-start justify-between gap-4 pb-5 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
           <div className="flex items-center gap-3">
             <div
-              className="flex h-10 w-10 items-center justify-center rounded-xl"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
               style={{
                 backgroundColor: 'var(--accent-indigo-soft)',
                 color: 'var(--accent-indigo)',
@@ -470,23 +449,23 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
             </div>
             <div>
               <h2 id="account-settings-title" className="text-lg font-bold tracking-tight">
-                Account &amp; Security
+                Settings
               </h2>
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                Manage your profile, password, active device sessions, and WaniKani integration.
+                Manage your profile, study preferences, sign-in, and WaniKani integration.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border transition-colors hover:opacity-80 cursor-pointer"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors hover:opacity-80 cursor-pointer"
             style={{
               borderColor: 'var(--border-subtle)',
               backgroundColor: 'var(--bg-subtle)',
               color: 'var(--text-secondary)',
             }}
-            aria-label="Close account settings"
+            aria-label="Close settings"
           >
             <X className="h-4 w-4" />
           </button>
@@ -494,7 +473,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
 
         {/* Tab Strip */}
         <div
-          className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-xl p-1"
+          className="mt-5 grid grid-cols-3 sm:grid-cols-5 gap-1 rounded-xl p-1"
           style={{ backgroundColor: 'var(--bg-subtle)' }}
           role="tablist"
         >
@@ -510,6 +489,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                   if (tab !== item.id) {
                     playSfx('tap')
                     setTab(item.id)
+                    onTabChange?.(item.id)
                   }
                 }}
                 className="flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
@@ -518,7 +498,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                   color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
                 }}
               >
-                {item.icon}
+                <span className="hidden shrink-0 sm:inline-flex">{item.icon}</span>
                 <span>{item.label}</span>
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
@@ -578,6 +558,13 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                 </button>
               </div>
             )
+          ) : tab === 'study' ? (
+            <StudySettingsPanel
+              settings={studySettings ?? null}
+              onUpdated={onStudySettingsUpdated}
+              onRestartOnboarding={handleRestartOnboarding}
+              restartingOnboarding={restartingOnboarding}
+            />
           ) : loading ? (
             <div className="py-12 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
               Loading account settings...
@@ -720,54 +707,6 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Timezone */}
-                  {timezone && (
-                    <div>
-                      <label
-                        htmlFor="account-timezone"
-                        className="mb-1.5 block text-xs font-semibold"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        Timezone
-                      </label>
-                      <select
-                        id="account-timezone"
-                        value={timezone}
-                        disabled={savingTimezone}
-                        onChange={(e) => void handleChangeTimezone(e.target.value)}
-                        className="w-full rounded-xl border px-3.5 py-2.5 text-sm disabled:opacity-60"
-                        style={{
-                          backgroundColor: 'var(--bg-canvas)',
-                          borderColor: 'var(--border-subtle)',
-                          color: 'var(--text-primary)',
-                        }}
-                      >
-                        {timezoneOptions.map((name) => (
-                          <option key={name} value={name}>
-                            {name.replace(/_/g, ' ')}
-                          </option>
-                        ))}
-                      </select>
-                      <p className="mt-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                        Your daily goal, streak and heatmap roll over at midnight in this timezone.
-                        {browserTimezone && !isSameTimezone(browserTimezone, timezone) && (
-                          <>
-                            {' '}
-                            <button
-                              type="button"
-                              disabled={savingTimezone}
-                              onClick={() => void handleChangeTimezone(browserTimezone)}
-                              className="font-semibold underline cursor-pointer disabled:opacity-60"
-                              style={{ color: 'var(--accent-indigo)' }}
-                            >
-                              Use this device&apos;s timezone ({browserTimezone.replace(/_/g, ' ')})
-                            </button>
-                          </>
-                        )}
-                      </p>
-                    </div>
-                  )}
-
                   {/* Username Edit Form */}
                   <form onSubmit={handleSaveProfile} className="flex flex-col gap-4">
                     <div>
@@ -848,46 +787,6 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                       </button>
                     </div>
                   </form>
-
-                  {/* Study Setup Card */}
-                  <div
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border p-4"
-                    style={{
-                      backgroundColor: 'var(--bg-canvas)',
-                      borderColor: 'var(--border-subtle)',
-                    }}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-                        style={{
-                          backgroundColor: 'var(--accent-indigo-soft)',
-                          color: 'var(--accent-indigo)',
-                        }}
-                      >
-                        <Compass className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold">Study Setup</div>
-                        <p className="mt-0.5 text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                          Revisit your study path, daily goal, JLPT placement check, and WaniKani link.
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={restartingOnboarding}
-                      onClick={() => void handleRestartOnboarding()}
-                      className="shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-opacity hover:opacity-85 disabled:opacity-50 cursor-pointer"
-                      style={{
-                        borderColor: 'var(--border-subtle)',
-                        backgroundColor: 'var(--bg-surface)',
-                        color: 'var(--text-primary)',
-                      }}
-                    >
-                      {restartingOnboarding ? 'Launching...' : 'Re-run Onboarding Wizard'}
-                    </button>
-                  </div>
                 </div>
               )}
 

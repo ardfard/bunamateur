@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { buildRoutePath, parseRoute } from './router'
 
+const SETTINGS_TABS = ['profile', 'study', 'password', 'sessions', 'wanikani'] as const
+
 describe('parseRoute', () => {
   test('parses root and primary tabs', () => {
     expect(parseRoute('/')).toEqual({ tab: 'dashboard' })
@@ -8,7 +10,7 @@ describe('parseRoute', () => {
     expect(parseRoute('/grammar')).toEqual({ tab: 'grammar', grammarSlug: null })
     expect(parseRoute('/conjugation')).toEqual({ tab: 'conjugation' })
     expect(parseRoute('/reading')).toEqual({ tab: 'reading' })
-    expect(parseRoute('/wanikani')).toEqual({ tab: 'wanikani' })
+    expect(parseRoute('/wanikani')).toEqual({ tab: 'wanikani', settingsTab: 'wanikani' })
   })
 
   test('parses review modes from query string', () => {
@@ -26,6 +28,20 @@ describe('parseRoute', () => {
       tab: 'grammar',
       grammarSlug: 'のに',
     })
+  })
+
+  test('parses a deep link for every settings tab', () => {
+    for (const settingsTab of SETTINGS_TABS) {
+      expect(parseRoute(`/settings/${settingsTab}`)).toEqual({ tab: 'dashboard', settingsTab })
+      expect(parseRoute(`/settings/${settingsTab}/`)).toEqual({ tab: 'dashboard', settingsTab })
+    }
+  })
+
+  test('opens the profile tab for bare or unknown settings paths', () => {
+    for (const path of ['/settings', '/settings/', '/settings/nope', '/settings/study/extra']) {
+      expect(parseRoute(path)).toEqual({ tab: 'dashboard', settingsTab: 'profile' })
+    }
+    expect(parseRoute('/settingsx')).toEqual({ tab: 'dashboard' })
   })
 
   test('falls back cleanly to dashboard on unknown routes', () => {
@@ -46,5 +62,12 @@ describe('buildRoutePath', () => {
     expect(buildRoutePath({ tab: 'conjugation' })).toBe('/conjugation')
     expect(buildRoutePath({ tab: 'reading' })).toBe('/reading')
     expect(buildRoutePath({ tab: 'wanikani' })).toBe('/wanikani')
+  })
+
+  test('round-trips settings tabs', () => {
+    for (const settingsTab of SETTINGS_TABS) {
+      const route = { tab: 'dashboard', settingsTab } as const
+      expect(parseRoute(buildRoutePath(route))).toEqual(route)
+    }
   })
 })

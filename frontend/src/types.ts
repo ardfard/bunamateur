@@ -388,6 +388,8 @@ export interface ConjugationItem {
   example_en: string
 }
 
+export type SettingsTab = 'profile' | 'study' | 'password' | 'sessions' | 'wanikani'
+
 export type PageTab = 'dashboard' | 'reviews' | 'grammar' | 'conjugation' | 'reading' | 'wanikani'
 export type ReviewMode = 'review' | 'lesson' | 'cram' | 'ghost'
 export type FuriganaMode = 'smart' | 'all' | 'none'
