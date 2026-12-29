@@ -35,6 +35,7 @@ import {
   type LessonStep,
 } from '../utils/lessonSteps'
 import { plural } from '../utils/plural'
+import { REVIEW_PLACEHOLDER, getImeHelp } from '../utils/answerInput'
 import { applyImeWithCursor, toKanaLive, type ImeMode } from '../utils/romaji'
 import { playSfx } from '../utils/sfx'
 import { dropRemainingForGrammar, extractMissingPrereqs, lockedMessage } from '../utils/gating'
@@ -1071,7 +1072,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
               <form onSubmit={handleSubmit} className="w-full max-w-xl">
                 <div className={shaking ? 'animate-shake' : undefined}>
                   <div
-                    className={`flex items-center gap-2 rounded-xl border-2 px-4 py-2.5 transition-colors ${
+                    className={`flex flex-wrap items-center justify-end sm:flex-nowrap gap-2 rounded-xl border-2 px-4 py-2.5 transition-colors ${
                       cardFeedbackAnim === 'correct'
                         ? 'animate-correct-glow'
                         : cardFeedbackAnim === 'wrong'
@@ -1097,14 +1098,10 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                       onCompositionStart={handleCompositionStart}
                       onCompositionEnd={handleCompositionEnd}
                       disabled={Boolean(result)}
-                      placeholder={
-                        imeMode === 'hiragana'
-                          ? 'Type romaji (e.g. noni -> のに) or kana...'
-                          : imeMode === 'katakana'
-                            ? 'Type romaji -> カタカナ...'
-                            : 'Type Japanese directly (OS IME)...'
-                      }
-                      className="font-jp w-full bg-transparent text-xl font-semibold outline-none"
+                      placeholder={REVIEW_PLACEHOLDER}
+                      aria-label={REVIEW_PLACEHOLDER}
+                      aria-describedby="review-ime-help"
+                      className="font-jp min-w-0 grow basis-full sm:basis-0 bg-transparent text-xl font-semibold placeholder:text-base sm:placeholder:text-xl outline-none"
                       style={{ color: 'var(--text-primary)' }}
                       autoComplete="off"
                       spellCheck={false}
@@ -1156,6 +1153,13 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                     </button>
                   </div>
                 </div>
+                <p
+                  id="review-ime-help"
+                  className="mt-2 text-left text-xs"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  {getImeHelp(imeMode)}
+                </p>
 
                 {/* Action Strip under Input */}
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
