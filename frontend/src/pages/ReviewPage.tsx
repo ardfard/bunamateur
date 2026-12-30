@@ -10,18 +10,18 @@ import {
   RotateCcw,
   Volume2,
   XCircle,
-  Sparkles,
 } from 'lucide-react'
 import { api } from '../api'
 import {
   ComboBadge,
   ConfettiBurst,
   FloatingReward,
-  HankoStamp,
 } from '../components/DelightEffects'
 import { LessonContent } from '../components/LessonContent'
+import { SessionEnd } from '../components/SessionEnd'
 import { useToast } from '../components/ToastContext'
 import type {
+  DashboardStats,
   FuriganaMode,
   ReviewMode,
   ReviewQueueItem,
@@ -37,6 +37,12 @@ import {
 import { plural } from '../utils/plural'
 import { REVIEW_PLACEHOLDER, getImeHelp } from '../utils/answerInput'
 import { applyImeWithCursor, toKanaLive, type ImeMode } from '../utils/romaji'
+import {
+  MAX_CARD_TIME_MS,
+  retryQueue,
+  summarizeSession,
+  type SessionAnswer,
+} from '../utils/sessionSummary'
 import { playSfx } from '../utils/sfx'
 import { dropRemainingForGrammar, extractMissingPrereqs, lockedMessage } from '../utils/gating'
 import { playSentenceAudio, stopJapaneseAudio } from '../utils/speech'
@@ -52,7 +58,9 @@ interface ReviewPageProps {
   onSessionComplete: () => void
   /** Passes on the server's due count after each answer or undo, between full refreshes. */
   onReviewsDueChange?: (reviewsDue: number) => void
-  lockedLessons: number
+  onGoToDashboard: () => void
+  stats: DashboardStats | null
+  statsLoading: boolean
 }
 
 const IME_CYCLE: ImeMode[] = ['hiragana', 'katakana', 'off']
@@ -81,7 +89,9 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   highlightKnown,
   onSessionComplete,
   onReviewsDueChange,
-  lockedLessons,
+  onGoToDashboard,
+  stats,
+  statsLoading,
 }) => {
   const { toast } = useToast()
 
@@ -92,6 +102,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   const [queue, setQueue] = useState<ReviewQueueItem[]>([])
   const [index, setIndex] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   const [inputValue, setInputValue] = useState('')
   const [imeMode, setImeMode] = useState<ImeMode>('hiragana')
@@ -103,7 +114,9 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   const [wrappingUp, setWrappingUp] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [undoing, setUndoing] = useState(false)
-  const [sessionStats, setSessionStats] = useState({ correct: 0, total: 0 })
+  const [answers, setAnswers] = useState<SessionAnswer[]>([])
+  // Answers given in "Try these again"; null until that round starts
+  const [retryAnswers, setRetryAnswers] = useState<SessionAnswer[] | null>(null)
   const [lessonStepState, setLessonStepState] = useState<{
     cardKey: string
     step: LessonStep
@@ -138,12 +151,18 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   const sessionEpochRef = useRef(0)
   const undoingRef = useRef(false)
   const answerStartRef = useRef(0)
+  const lastAnswerAtRef = useRef(0)
   // Whether answers were given since the parent last refreshed its stats
   const statsStaleRef = useRef(false)
   const onSessionCompleteRef = useRef(onSessionComplete)
   useEffect(() => {
     onSessionCompleteRef.current = onSessionComplete
   }, [onSessionComplete])
+
+  const statsRef = useRef(stats)
+  useEffect(() => {
+    statsRef.current = stats
+  }, [stats])
 
   const flushSession = useCallback(() => {
     if (!statsStaleRef.current) return
@@ -229,7 +248,9 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       setWrappingUp(false)
       setInputValue('')
       setShowHint(false)
-      setSessionStats({ correct: 0, total: 0 })
+      setAnswers([])
+      setRetryAnswers(null)
+      setLoadFailed(false)
       setCombo(0)
       comboBeforeResultRef.current = 0
       setCardFeedbackAnim('none')
@@ -241,10 +262,23 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         const items = await api.getReviews(targetMode, effectiveJlpt, 20)
         if (!mountedRef.current || epoch !== sessionEpochRef.current) return
         setQueue(items)
+        lastAnswerAtRef.current = performance.now()
+        // Nothing due although the stats say otherwise: refresh them
+        const known = statsRef.current
+        if (
+          targetMode === 'review' &&
+          items.length === 0 &&
+          known &&
+          (known.reviews_due > 0 ||
+            (known.next_review_at !== null && Date.parse(known.next_review_at) <= Date.now()))
+        ) {
+          statsStaleRef.current = true
+        }
       } catch {
         if (!mountedRef.current || epoch !== sessionEpochRef.current) return
         toast.error('Failed to load review queue.')
         setQueue([])
+        setLoadFailed(true)
       } finally {
         if (mountedRef.current && epoch === sessionEpochRef.current) {
           setLoading(false)
@@ -295,12 +329,12 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   }, [cardInstanceKey])
 
   useEffect(() => {
-    if (!loading && !current && sessionStats.total > 0 && !celebratedCompleteRef.current) {
+    if (!loading && !current && answers.length > 0 && !celebratedCompleteRef.current) {
       celebratedCompleteRef.current = true
       playSfx('complete')
       setCompleteBurstKey((k) => k + 1)
     }
-  }, [loading, current, sessionStats.total])
+  }, [loading, current, answers.length])
 
   useEffect(() => {
     if (!loading && !current) flushSession()
@@ -398,7 +432,8 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       })
 
       if (!res.almost_right) {
-        statsStaleRef.current = true
+        // Retried cards change nothing on the server
+        if (retryAnswers === null) statsStaleRef.current = true
         if (res.reviews_due !== null) onReviewsDueChange?.(res.reviews_due)
       }
       if (!mountedRef.current || epoch !== sessionEpochRef.current) {
@@ -420,10 +455,16 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       setNuanceShakeHint(null)
       setNearMissAttempts(0)
       setResult(res)
-      setSessionStats((prev) => ({
-        correct: prev.correct + (res.correct ? 1 : 0),
-        total: prev.total + 1,
-      }))
+      const answeredAt = performance.now()
+      const answer: SessionAnswer = {
+        item: current,
+        input: finalInput,
+        result: res,
+        timeMs: Math.min(answeredAt - lastAnswerAtRef.current, MAX_CARD_TIME_MS),
+      }
+      lastAnswerAtRef.current = answeredAt
+      if (retryAnswers === null) setAnswers((prev) => [...prev, answer])
+      else setRetryAnswers((prev) => [...(prev ?? []), answer])
 
       comboBeforeResultRef.current = combo
 
@@ -509,6 +550,18 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
     toast.info(`Wrap-up activated: ${plural(remaining, 'item')} remaining.`)
   }
 
+  const handleRetryMisses = () => {
+    playSfx('tap')
+    sessionEpochRef.current += 1
+    setQueueEpoch(sessionEpochRef.current)
+    setQueue(retryQueue(summarizeSession(answers).misses))
+    setRetryAnswers([])
+    setIndex(0)
+    setCombo(0)
+    setWrappingUp(false)
+    lastAnswerAtRef.current = performance.now()
+  }
+
   const handleUndo = useCallback(async () => {
     if (!current || !result || result.review_log_id == null || undoingRef.current) return
     const epoch = sessionEpochRef.current
@@ -530,10 +583,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       clearShakeTimers()
       setShaking(false)
       playSfx('undo')
-      setSessionStats((prev) => ({
-        correct: Math.max(0, prev.correct - (result.correct ? 1 : 0)),
-        total: Math.max(0, prev.total - 1),
-      }))
+      setAnswers((prev) => prev.slice(0, -1))
       setCombo(comboBeforeResultRef.current)
       setResult(null)
       setCardFeedbackAnim('none')
@@ -667,8 +717,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   ])
 
   const progressPct = queue.length > 0 ? Math.min(100, Math.round((index / queue.length) * 100)) : 0
-  const sessionAcc =
-    sessionStats.total > 0 ? Math.round((sessionStats.correct / sessionStats.total) * 100) : 100
+  const sessionAcc = summarizeSession(retryAnswers ?? answers).accuracy
 
   return (
     <div className="flex flex-col">
@@ -789,7 +838,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
               </button>
             )}
 
-            {queue.length > 0 && (
+            {queue.length > 0 && current && (
               <span className="font-mono-code text-xs" style={{ color: 'var(--text-secondary)' }}>
                 {Math.min(index + 1, queue.length)} / {queue.length} • {sessionAcc}%
               </span>
@@ -809,59 +858,42 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
           >
             Preparing your Japanese grammar session...
           </div>
-        ) : !current ? (
+        ) : loadFailed ? (
           <div
-            className="relative overflow-hidden animate-card-enter flex flex-col items-center gap-4 rounded-2xl border px-6 py-16 text-center"
+            className="flex flex-col items-center gap-4 rounded-2xl border px-6 py-16 text-center"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-subtle)',
             }}
           >
-            <ConfettiBurst burstKey={completeBurstKey} variant="celebration" />
-            {sessionStats.total > 0 ? (
-              <HankoStamp
-                kanji={sessionAcc >= 90 ? '優' : '完'}
-                sublabel={sessionAcc >= 90 ? 'EXCELLENT' : 'COMPLETE'}
-                tone={sessionAcc >= 90 ? 'vermilion' : 'matcha'}
-                size="md"
-              />
-            ) : (
-              <Sparkles className="h-10 w-10" style={{ color: 'var(--accent-matcha)' }} />
-            )}
-            <h2 className="font-jp text-2xl font-bold">
-              お疲れ様でした！ Session Complete
-            </h2>
-            <p className="max-w-md text-sm" style={{ color: 'var(--text-secondary)' }}>
-              {sessionStats.total > 0
-                ? `You completed ${plural(sessionStats.total, 'item')} with ${sessionAcc}% accuracy.`
-                : mode === 'lesson' && effectiveJlpt === 'ALL' && lockedLessons > 0
-                  ? lockedLessons === 1
-                    ? '1 point is waiting on prerequisites — keep reviewing to unlock it.'
-                    : `${lockedLessons} points are waiting on prerequisites — keep reviewing to unlock them.`
-                  : `No items currently queued in ${mode} mode.`}
-            </p>
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => selectMode('lesson')}
-                className="btn-tactile rounded-xl px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
-                style={{ backgroundColor: 'var(--accent-indigo)' }}
-              >
-                Learn New Grammar
-              </button>
-              <button
-                type="button"
-                onClick={() => selectMode('cram')}
-                className="btn-tactile rounded-xl border px-5 py-2.5 text-sm font-semibold cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--bg-subtle)',
-                  borderColor: 'var(--border-subtle)',
-                }}
-              >
-                Practice in Cram Mode
-              </button>
-            </div>
+            <h2 className="text-lg font-bold">Could not load your cards</h2>
+            <button
+              type="button"
+              onClick={() => setReloadSeq((s) => s + 1)}
+              className="btn-tactile rounded-xl px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
+              style={{ backgroundColor: 'var(--accent-vermilion)' }}
+            >
+              Try again
+            </button>
           </div>
+        ) : !current ? (
+          <SessionEnd
+            mode={mode}
+            summary={summarizeSession(answers)}
+            retryAnswers={retryAnswers}
+            queueEmpty={queue.length === 0}
+            jlptFilter={effectiveJlpt}
+            burstKey={completeBurstKey}
+            stats={stats}
+            statsLoading={statsLoading}
+            furiganaMode={furiganaMode}
+            knownKanji={knownKanji}
+            highlightKnown={highlightKnown}
+            onSelectMode={selectMode}
+            onClearJlptFilter={() => setJlptFilter('ALL')}
+            onRetryMisses={handleRetryMisses}
+            onGoToDashboard={onGoToDashboard}
+          />
         ) : (
           <>
             {/* Session Badges */}

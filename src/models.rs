@@ -364,6 +364,8 @@ pub struct DashboardStats {
     pub leech_count: i32,
     pub jlpt_progress: Vec<JlptProgress>,
     pub forecast_24h: Vec<ForecastBucket>,
+    /// When the next review comes due; none when nothing is scheduled or in vacation mode.
+    pub next_review_at: Option<String>,
     pub srs_breakdown: Vec<SrsTierCount>,
     pub wanikani: WaniKaniStatus,
     pub onboarding: OnboardingState,

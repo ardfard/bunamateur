@@ -671,7 +671,9 @@ export const App: React.FC = () => {
               highlightKnown={stats?.wanikani.highlight_known_kanji ?? true}
               onSessionComplete={handleRefreshAll}
               onReviewsDueChange={handleReviewsDueChange}
-              lockedLessons={stats?.locked_lessons ?? 0}
+              onGoToDashboard={() => handleNavigate('dashboard')}
+              stats={stats}
+              statsLoading={statsLoading}
             />
           )}
 
