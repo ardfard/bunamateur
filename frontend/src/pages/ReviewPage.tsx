@@ -137,6 +137,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   const mountedRef = useRef(true)
   const sessionEpochRef = useRef(0)
   const undoingRef = useRef(false)
+  const answerStartRef = useRef(0)
   // Whether answers were given since the parent last refreshed its stats
   const statsStaleRef = useRef(false)
   const onSessionCompleteRef = useRef(onSessionComplete)
@@ -305,6 +306,12 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
     if (!loading && !current) flushSession()
   }, [loading, current, flushSession])
 
+  // Answer time runs from when the card can be answered, across near-miss retries
+  const answering = !loading && !result && lessonStep === 'cloze'
+  useEffect(() => {
+    if (answering) answerStartRef.current = performance.now()
+  }, [answering, cardInstanceKey])
+
   const cycleImeMode = () => {
     playSfx('tap')
     setImeMode((prev) => IME_CYCLE[(IME_CYCLE.indexOf(prev) + 1) % IME_CYCLE.length])
@@ -387,6 +394,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         mode: current.mode,
         is_ghost: current.is_ghost,
         near_miss_attempts: nearMissAttempts,
+        latency_ms: Math.round(performance.now() - answerStartRef.current),
       })
 
       if (!res.almost_right) {

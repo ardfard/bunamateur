@@ -16,6 +16,7 @@ import type {
   ReviewQueueItem,
   SrsSettings,
   StudyAnalyticsResponse,
+  StudyEvent,
   SubmitAnswerRequest,
   SubmitAnswerResponse,
   VocabBookmark,
@@ -187,6 +188,15 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  /** Fire and forget: losing an event must never get in the learner's way. */
+  recordEvent: (event: StudyEvent) => {
+    request<{ ok: boolean }>('/api/events', {
+      method: 'POST',
+      body: JSON.stringify(event),
+      keepalive: true,
+    }).catch(() => {})
+  },
 
   startLesson: (grammar_id: number) =>
     request<{ ok: boolean }>('/api/lessons/start', {

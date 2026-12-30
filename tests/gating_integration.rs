@@ -3,7 +3,7 @@ use bunamateur::db::{
     compute_dashboard, load_gating_context, reset_grammar_progress, run_migrations, seed_content,
     start_lesson, submit_review_transaction,
 };
-use bunamateur::models::CompleteOnboardingRequest;
+use bunamateur::models::{CompleteOnboardingRequest, ReviewAnswer};
 use chrono::Utc;
 use sqlx::{PgPool, postgres::PgPoolOptions};
 
@@ -161,9 +161,18 @@ async fn test_curriculum_gating_end_to_end() {
         "locked start must not create a progress row"
     );
 
-    match submit_review_transaction(&pool, user, dep_id, "lesson", false, true, Utc::now())
-        .await
-        .unwrap()
+    match submit_review_transaction(
+        &pool,
+        user,
+        dep_id,
+        "lesson",
+        false,
+        true,
+        &ReviewAnswer::default(),
+        Utc::now(),
+    )
+    .await
+    .unwrap()
     {
         SubmitOutcome::Locked(missing) => assert!(!missing.is_empty()),
         _ => panic!("expected Locked on stage-0 submit"),
@@ -184,9 +193,18 @@ async fn test_curriculum_gating_end_to_end() {
     // Started point with unmet prereq still reviews.
     set_stage(&pool, user, dep_id, 1).await;
     assert!(matches!(
-        submit_review_transaction(&pool, user, dep_id, "review", false, true, Utc::now())
-            .await
-            .unwrap(),
+        submit_review_transaction(
+            &pool,
+            user,
+            dep_id,
+            "review",
+            false,
+            true,
+            &ReviewAnswer::default(),
+            Utc::now()
+        )
+        .await
+        .unwrap(),
         SubmitOutcome::Applied { .. }
     ));
     assert!(

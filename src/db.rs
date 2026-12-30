@@ -12,9 +12,9 @@ use crate::models::{
     ForecastBucket, GrammarPointDetail, GrammarPointSummary, GrammarSentence,
     ImportProgressResponse, JlptAccuracyRow, JlptProgress, LeechGrammarItem, OnboardingState,
     PlacementQuestion, ProgressExportPayload, ProgressExportRow, ReadingAnalyzeResponse,
-    ReadingPassage, ReviewQueueItem, SaveVocabBookmarkRequest, SrsSettings, SrsTierCount,
-    StudyAnalyticsResponse, UpdateSrsSettingsRequest, VocabBookmark, WaniKaniKanjiLevelGroup,
-    WaniKaniStatus, WaniKaniSyncStatus,
+    ReadingPassage, ReviewAnswer, ReviewQueueItem, SaveVocabBookmarkRequest, SrsSettings,
+    SrsTierCount, StudyAnalyticsResponse, StudyEventRequest, UpdateSrsSettingsRequest,
+    VocabBookmark, WaniKaniKanjiLevelGroup, WaniKaniStatus, WaniKaniSyncStatus,
 };
 use crate::nlp::{
     NlpAnalysis, WkSubjectLookup, analyze_japanese_text, match_pattern_against_analysis,
@@ -2908,6 +2908,7 @@ pub async fn submit_review_transaction(
     mode: &str,
     is_ghost: bool,
     correct: bool,
+    answer: &ReviewAnswer,
     now: DateTime<Utc>,
 ) -> Result<SubmitOutcome> {
     let mut tx = pool.begin().await?;
@@ -3021,8 +3022,9 @@ pub async fn submit_review_transaction(
 
     let log_id: i64 = sqlx::query_scalar(
         "INSERT INTO review_logs
-             (user_id, grammar_id, correct, mode, is_ghost, reviewed_at, previous_srs_stage, previous_ghost_level)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+             (user_id, grammar_id, correct, mode, is_ghost, reviewed_at, previous_srs_stage, previous_ghost_level,
+              sentence_id, user_input, error_category, latency_ms, attempt_no)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
          RETURNING id",
     )
     .bind(user_id)
@@ -3033,6 +3035,11 @@ pub async fn submit_review_transaction(
     .bind(now)
     .bind(prev_srs)
     .bind(prev_ghost)
+    .bind(answer.sentence_id)
+    .bind(&answer.user_input)
+    .bind(&answer.error_category)
+    .bind(answer.latency_ms)
+    .bind(answer.attempt_no)
     .fetch_one(&mut *tx)
     .await?;
 
@@ -3125,6 +3132,27 @@ pub async fn record_review_submission(
 
     tx.commit().await?;
     Ok(log_id)
+}
+
+pub async fn record_study_event(
+    pool: &PgPool,
+    user_id: i64,
+    event: &StudyEventRequest,
+    now: DateTime<Utc>,
+) -> Result<()> {
+    sqlx::query(
+        "INSERT INTO study_events (user_id, kind, ref_id, correct, detail, occurred_at)
+         VALUES ($1, $2, $3, $4, $5, $6)",
+    )
+    .bind(user_id)
+    .bind(&event.kind)
+    .bind(event.ref_id)
+    .bind(event.correct)
+    .bind(sqlx::types::Json(&event.detail))
+    .bind(now)
+    .execute(pool)
+    .await?;
+    Ok(())
 }
 
 /// Undo one SRS-affecting review. The review log is single-use and must belong to the user and
@@ -3642,6 +3670,20 @@ pub async fn list_reading_passages(pool: &PgPool, user_id: i64) -> Result<Vec<Re
     .fetch_all(pool)
     .await?;
 
+    let now = Utc::now();
+    let timezone = load_user_prefs(pool, user_id).await?.timezone;
+    let today = local_date(pool, now, &timezone).await?;
+    let read_today: Vec<i64> = sqlx::query_scalar(
+        "SELECT DISTINCT ref_id FROM study_events
+         WHERE user_id = $1 AND kind = 'reading_done' AND ref_id IS NOT NULL
+           AND occurred_at >= ($2::date::timestamp AT TIME ZONE $3)",
+    )
+    .bind(user_id)
+    .bind(today)
+    .bind(&timezone)
+    .fetch_all(pool)
+    .await?;
+
     let mut out = Vec::with_capacity(rows.len());
     for row in rows {
         let plain = strip_ruby_markup(&row.content_ruby);
@@ -3658,6 +3700,7 @@ pub async fn list_reading_passages(pool: &PgPool, user_id: i64) -> Result<Vec<Re
             wk_readiness_pct: wk_pct,
             detected_grammar: detected,
             tokens: analysis.tokens,
+            read_today: read_today.contains(&row.id),
         });
     }
     Ok(out)

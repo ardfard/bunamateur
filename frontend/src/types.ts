@@ -194,6 +194,22 @@ export interface SubmitAnswerRequest {
   is_ghost: boolean
   /** AlmostRight free retries already received for this card this review. */
   near_miss_attempts: number
+  /** Time from seeing the card to this answer. */
+  latency_ms?: number
+}
+
+/** Learning events outside SRS reviews. `ref_id` is the passage, Dojo item or grammar point. */
+export interface StudyEvent {
+  kind:
+    | 'reading_open'
+    | 'reading_token_inspect'
+    | 'reading_done'
+    | 'dojo_answer'
+    | 'lesson_taught'
+    | 'plan_step_done'
+  ref_id?: number
+  correct?: boolean
+  detail?: Record<string, string | number | boolean>
 }
 
 export interface SubmitAnswerResponse {
@@ -362,6 +378,8 @@ export interface ReadingPassage {
   wk_readiness_pct: number
   detected_grammar: DetectedGrammar[]
   tokens: AnalyzedToken[]
+  /** Marked as read since the learner's local midnight. */
+  read_today: boolean
 }
 
 export interface ReadingAnalyzeResponse {

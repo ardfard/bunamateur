@@ -73,6 +73,7 @@ export const ConjugationPage: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null)
   const nextRoundBtnRef = useRef<HTMLButtonElement>(null)
   const isComposingRef = useRef(false)
+  const answerStartRef = useRef(0)
   const shakeTimerRef = useRef<number | null>(null)
   const shakeRafRef = useRef<number | null>(null)
   const celebratedBestInRunRef = useRef(false)
@@ -226,6 +227,25 @@ export const ConjugationPage: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [checked, roundComplete, handleNext, handleStartNextRound])
 
+  const awaitingAnswer = !loading && !checked && !roundComplete
+  useEffect(() => {
+    if (awaitingAnswer) answerStartRef.current = performance.now()
+  }, [awaitingAnswer, deck.roundNumber, deck.index])
+
+  const recordAnswer = (item: ConjugationItem, answer: string, correct: boolean) => {
+    api.recordEvent({
+      kind: 'dojo_answer',
+      ref_id: item.id,
+      correct,
+      detail: {
+        form: item.target_form,
+        word_type: item.word_type,
+        input: answer.slice(0, 50),
+        latency_ms: Math.round(performance.now() - answerStartRef.current),
+      },
+    })
+  }
+
   const cycleImeMode = () => {
     playSfx('tap')
     setImeMode((prev) => IME_CYCLE[(IME_CYCLE.indexOf(prev) + 1) % IME_CYCLE.length])
@@ -287,6 +307,7 @@ export const ConjugationPage: React.FC = () => {
     if (correct) {
       setRaNukiHint(null)
       setChecked({ correct: true })
+      recordAnswer(current, finalAns, true)
       setRoundStats((prev) => ({ ...prev, answered: prev.answered + 1, correct: prev.correct + 1 }))
       const nextStreak = streak + 1
       const isNewBest =
@@ -329,6 +350,7 @@ export const ConjugationPage: React.FC = () => {
 
     setRaNukiHint(null)
     setChecked({ correct: false })
+    recordAnswer(current, finalAns, false)
     setRoundStats((prev) => ({ ...prev, answered: prev.answered + 1 }))
     setStreak(0)
     celebratedBestInRunRef.current = false
