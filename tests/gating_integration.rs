@@ -356,4 +356,15 @@ async fn test_curriculum_gating_end_to_end() {
     .await
     .unwrap();
     assert_eq!(bf_max, 7, "backfill raises max_srs_stage to srs_stage");
+
+    // An older binary must still start after a rollback, when the database has a migration it
+    // doesn't know.
+    sqlx::query(
+        "INSERT INTO _sqlx_migrations (version, description, success, checksum, execution_time)
+         VALUES (9999, 'from a newer release', TRUE, ''::bytea, 0)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    run_migrations(&pool).await.unwrap();
 }

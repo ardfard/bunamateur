@@ -328,7 +328,11 @@ pub fn sanitize_database_url(url: &str) -> String {
 }
 
 pub async fn run_migrations(pool: &PgPool) -> Result<()> {
-    sqlx::migrate!("./migrations")
+    let mut migrator = sqlx::migrate!("./migrations");
+    // Rolling back starts an older binary on a database that newer migrations already changed.
+    // Migrations are additive, so it can run there, but by default sqlx refuses to start.
+    migrator.set_ignore_missing(true);
+    migrator
         .run(pool)
         .await
         .context("Failed to run embedded PostgreSQL migrations")?;
