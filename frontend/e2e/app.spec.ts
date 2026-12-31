@@ -205,4 +205,99 @@ test.describe('BunAmateur Core Flows', () => {
     await input.press('Enter')
     await expect.poll(() => kinds).toEqual(['dojo_answer'])
   })
+
+  test('session end sums up and always offers a next step', async ({ page }) => {
+    // Answers about 25 cards through the page
+    test.setTimeout(90_000)
+    const suffix = Date.now()
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Create Account' }).first().click()
+    await page.getByPlaceholder('you@example.com').fill(`end-${suffix}@example.com`)
+    await page.getByPlaceholder('akira_jp').fill(`end${suffix}`)
+    await page.getByPlaceholder('At least 8 characters').fill('TestPassword123!')
+    await page.getByRole('button', { name: 'Create Account' }).last().click()
+    await page.getByRole('button', { name: 'Skip Setup' }).click()
+    await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible({ timeout: 10_000 })
+
+    // Stand in for a schedule that would take days to build up; cards and grading stay real
+    const cards = await (await page.request.get('/api/reviews?mode=cram&limit=25')).json()
+    expect(cards).toHaveLength(25)
+    let due = cards.slice(0, 1).map((c: object) => ({ ...c, mode: 'review' }))
+    let nextReviewAt: string | null = null
+    const submittedModes: string[] = []
+    await page.route('**/api/reviews?mode=review*', (route) =>
+      route.fulfill({ json: due.slice(0, 20) })
+    )
+    let statsDown = false
+    await page.route('**/api/dashboard', async (route) => {
+      if (statsDown) return route.fulfill({ status: 500, json: { error: 'down' } })
+      const res = await route.fetch()
+      const json = { ...(await res.json()), reviews_due: due.length, next_review_at: nextReviewAt }
+      await route.fulfill({ response: res, json })
+    })
+    await page.route('**/api/reviews/submit', async (route) => {
+      const body = route.request().postDataJSON()
+      submittedModes.push(body.mode)
+      const res = await route.fetch({ postData: { ...body, mode: 'cram' } })
+      const json = await res.json()
+      if (body.mode === 'review' && !json.almost_right) {
+        due = due.filter((c: { grammar_id: number }) => c.grammar_id !== body.grammar_id)
+        json.reviews_due = due.length
+      }
+      await route.fulfill({ response: res, json })
+    })
+    const input = page.getByPlaceholder('Type the missing grammar')
+    const answer = async (text: string) => {
+      await expect(input).toBeEnabled()
+      await input.fill(text)
+      await page.getByRole('button', { name: 'Check' }).click()
+      await page.getByRole('button', { name: 'Next', exact: true }).click()
+    }
+
+    // One item, missed, then asked again without touching the schedule
+    await page.goto('/reviews')
+    await answer('x')
+    await expect(page.getByText(/^You completed 1 item in .*: 0 correct \(0%\)\.$/)).toBeVisible()
+    await expect(page.getByText('Still shaky (1)')).toBeVisible()
+    await expect(page.getByText('You wrote')).toBeVisible()
+    await page.getByRole('button', { name: 'Try these again' }).click()
+    await answer(cards[0].answer)
+    await expect(page.getByText('Right on the second try')).toBeVisible()
+    await expect(page.getByText(/^You completed 1 item /)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Try these again' })).toHaveCount(0)
+    expect(submittedModes).toEqual(['review', 'cram'])
+    await expect(page.getByRole('button', { name: 'Next: learn new grammar' })).toBeVisible()
+
+    // A backlog of 25: twenty cards, then the remaining five
+    due = cards.map((c: object) => ({ ...c, mode: 'review' }))
+    await page.reload()
+    for (let i = 0; i < 20; i += 1) await answer('x')
+    await expect(page.getByRole('heading', { name: '5 reviews still due' })).toBeVisible()
+    await expect(page.getByText('Session Complete')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Continue (5 more)' }).click()
+    await expect(page.getByText('1 / 5')).toBeVisible()
+
+    // Stats that never loaded: no claim about what is due, and a way to find out
+    statsDown = true
+    due = due.slice(0, 2)
+    await page.reload()
+    await answer('x')
+    await answer('x')
+    await expect(page.getByText("Couldn't check what's next.")).toBeVisible()
+    await expect(page.getByText(/Session Complete|Done for today/)).toHaveCount(0)
+    statsDown = false
+    due = cards.slice(0, 3)
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect(page.getByRole('button', { name: 'Continue (3 more)' })).toBeVisible()
+
+    // Nothing due
+    due = []
+    nextReviewAt = new Date(Date.now() + 200 * 60_000 - 5_000).toISOString()
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Nothing due right now' })).toBeVisible()
+    await expect(page.getByText(/Next review in 3 h (20|19) m/)).toBeVisible()
+    await expect(page.getByText('Session Complete')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Next: learn new grammar' }).click()
+    await expect(page).toHaveURL(/lesson/)
+  })
 })

@@ -3236,3 +3236,69 @@ async fn test_today_streak_and_heatmap_follow_learner_timezone() {
     }
     assert_eq!(resolve_timezone(&pool, "").await.unwrap(), None);
 }
+
+#[tokio::test]
+async fn test_backlog_continues_past_the_first_batch_and_next_review_is_reported() {
+    use chrono::Utc;
+
+    let _db_guard = DB_TEST_LOCK.lock().await;
+    let pool = reset_and_connect_test_db().await;
+    run_migrations(&pool).await.unwrap();
+    seed_content(&pool).await.unwrap();
+    let user_id = insert_plain_user(&pool, "backlog", true).await;
+
+    let now = Utc::now();
+    let dash = compute_dashboard_at(&pool, user_id, now).await.unwrap();
+    assert_eq!(dash.next_review_at, None, "nothing is scheduled yet");
+
+    // 25 due, and one more coming up in 200 minutes
+    sqlx::query(
+        "INSERT INTO user_progress (user_id, grammar_id, srs_stage, next_review_at)
+         SELECT $1, g.id, 2,
+                CASE WHEN g.n <= 25 THEN $2 - INTERVAL '1 hour' ELSE $2 + INTERVAL '200 minutes' END
+         FROM (SELECT id, ROW_NUMBER() OVER (ORDER BY id) AS n FROM grammar_points) g
+         WHERE g.n <= 26",
+    )
+    .bind(user_id)
+    .bind(now)
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let dash = compute_dashboard_at(&pool, user_id, now).await.unwrap();
+    assert_eq!(dash.reviews_due, 25);
+    let next = chrono::DateTime::parse_from_rfc3339(&dash.next_review_at.unwrap()).unwrap();
+    // Postgres keeps microseconds, so compare to the second
+    let off = next.with_timezone(&Utc) - now - chrono::Duration::minutes(200);
+    assert_eq!(off.num_seconds(), 0);
+
+    let first = build_review_queue(&pool, user_id, "review", None, 20)
+        .await
+        .unwrap();
+    assert_eq!(first.len(), 20);
+    let answered: Vec<i64> = first.iter().map(|i| i.grammar_id).collect();
+    sqlx::query(
+        "UPDATE user_progress SET next_review_at = $3 + INTERVAL '1 day'
+         WHERE user_id = $1 AND grammar_id = ANY($2)",
+    )
+    .bind(user_id)
+    .bind(&answered)
+    .bind(now)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let rest = build_review_queue(&pool, user_id, "review", None, 20)
+        .await
+        .unwrap();
+    assert_eq!(rest.len(), 5);
+    assert!(rest.iter().all(|i| !answered.contains(&i.grammar_id)));
+
+    sqlx::query("UPDATE users SET vacation_mode = TRUE, vacation_started_at = $2 WHERE id = $1")
+        .bind(user_id)
+        .bind(now)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let dash = compute_dashboard_at(&pool, user_id, now).await.unwrap();
+    assert_eq!(dash.next_review_at, None, "vacation mode pauses reviews");
+}

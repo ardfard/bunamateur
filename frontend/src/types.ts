@@ -339,6 +339,8 @@ export interface DashboardStats {
   leech_count: number
   jlpt_progress: JlptProgress[]
   forecast_24h: ForecastBucket[]
+  /** When the next review comes due; null when none is scheduled or in vacation mode. */
+  next_review_at: string | null
   srs_breakdown: SrsTierCount[]
   wanikani: WaniKaniStatus
   onboarding: OnboardingState

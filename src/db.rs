@@ -4812,6 +4812,12 @@ pub async fn compute_dashboard_at(
         }
     }
 
+    let next_review_at = due_times
+        .iter()
+        .filter(|dt| **dt > now)
+        .min()
+        .map(|dt| dt.to_rfc3339());
+
     let bucket_specs: [(&str, i64, i64); 8] = [
         ("Now", -99999, 0),
         ("+3h", 0, 3),
@@ -4908,6 +4914,7 @@ pub async fn compute_dashboard_at(
         leech_count: leech_count as i32,
         jlpt_progress,
         forecast_24h,
+        next_review_at,
         srs_breakdown,
         wanikani,
         onboarding,
