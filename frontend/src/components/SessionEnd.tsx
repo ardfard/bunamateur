@@ -32,6 +32,7 @@ interface SessionEndProps {
   onClearJlptFilter: () => void
   onRetryMisses: () => void
   onGoToDashboard: () => void
+  onReloadStats: () => void
 }
 
 const MAX_LISTED_POINTS = 8
@@ -106,6 +107,7 @@ export const SessionEnd: React.FC<SessionEndProps> = ({
   onClearJlptFilter,
   onRetryMisses,
   onGoToDashboard,
+  onReloadStats,
 }) => {
   const answered = summary.total > 0
   // An empty review queue is the newest word on what is due
@@ -141,11 +143,15 @@ export const SessionEnd: React.FC<SessionEndProps> = ({
     primary = { label: 'Back to dashboard', onClick: onGoToDashboard }
   }
 
+  // Without stats it is unknown whether reviews are still due
+  const moreToDo = !stats || reviewsDue > 0
   const empty = emptyMessage(mode, jlptFilter, stats)
   const title = answered
-    ? reviewsDue > 0
-      ? `Good work! ${plural(reviewsDue, 'review')} still due`
-      : 'お疲れ様でした！ Session Complete'
+    ? !stats
+      ? 'お疲れ様でした！ Good work!'
+      : reviewsDue > 0
+        ? `Good work! ${plural(reviewsDue, 'review')} still due`
+        : 'お疲れ様でした！ Session Complete'
     : empty.title
 
   const untilNext = stats?.next_review_at
@@ -174,9 +180,9 @@ export const SessionEnd: React.FC<SessionEndProps> = ({
       <div className="flex flex-col items-center gap-4 text-center">
         {answered ? (
           <HankoStamp
-            kanji={summary.accuracy >= 90 ? '優' : reviewsDue > 0 ? '良' : '完'}
+            kanji={summary.accuracy >= 90 ? '優' : moreToDo ? '良' : '完'}
             sublabel={
-              summary.accuracy >= 90 ? 'EXCELLENT' : reviewsDue > 0 ? 'GOOD WORK' : 'COMPLETE'
+              summary.accuracy >= 90 ? 'EXCELLENT' : moreToDo ? 'GOOD WORK' : 'COMPLETE'
             }
             tone={summary.accuracy >= 90 ? 'vermilion' : 'matcha'}
             size="md"
@@ -283,6 +289,23 @@ export const SessionEnd: React.FC<SessionEndProps> = ({
         <p className="text-center text-sm" style={{ color: 'var(--text-muted)' }}>
           Checking what's next...
         </p>
+      ) : !stats && !filteredOut ? (
+        <div className="flex flex-col items-center gap-3 text-center">
+          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+            {answered
+              ? "Couldn't check what's next. Your answers are saved."
+              : "Couldn't check what's next."}
+          </p>
+          <button
+            type="button"
+            onClick={onReloadStats}
+            className="btn-tactile flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
+            style={{ backgroundColor: 'var(--accent-indigo)' }}
+          >
+            <RotateCcw className="h-4 w-4" />
+            Try again
+          </button>
+        </div>
       ) : (
         <div className="flex flex-col items-center gap-3 text-center">
           {step.kind === 'done' && !filteredOut && (

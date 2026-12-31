@@ -207,6 +207,8 @@ test.describe('BunAmateur Core Flows', () => {
   })
 
   test('session end sums up and always offers a next step', async ({ page }) => {
+    // Answers about 25 cards through the page
+    test.setTimeout(90_000)
     const suffix = Date.now()
     await page.goto('/')
     await page.getByRole('button', { name: 'Create Account' }).first().click()
@@ -226,7 +228,9 @@ test.describe('BunAmateur Core Flows', () => {
     await page.route('**/api/reviews?mode=review*', (route) =>
       route.fulfill({ json: due.slice(0, 20) })
     )
+    let statsDown = false
     await page.route('**/api/dashboard', async (route) => {
+      if (statsDown) return route.fulfill({ status: 500, json: { error: 'down' } })
       const res = await route.fetch()
       const json = { ...(await res.json()), reviews_due: due.length, next_review_at: nextReviewAt }
       await route.fulfill({ response: res, json })
@@ -272,6 +276,19 @@ test.describe('BunAmateur Core Flows', () => {
     await expect(page.getByText('Session Complete')).toHaveCount(0)
     await page.getByRole('button', { name: 'Continue (5 more)' }).click()
     await expect(page.getByText('1 / 5')).toBeVisible()
+
+    // Stats that never loaded: no claim about what is due, and a way to find out
+    statsDown = true
+    due = due.slice(0, 2)
+    await page.reload()
+    await answer('x')
+    await answer('x')
+    await expect(page.getByText("Couldn't check what's next.")).toBeVisible()
+    await expect(page.getByText(/Session Complete|Done for today/)).toHaveCount(0)
+    statsDown = false
+    due = cards.slice(0, 3)
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect(page.getByRole('button', { name: 'Continue (3 more)' })).toBeVisible()
 
     // Nothing due
     due = []

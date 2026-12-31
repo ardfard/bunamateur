@@ -893,6 +893,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
             onClearJlptFilter={() => setJlptFilter('ALL')}
             onRetryMisses={handleRetryMisses}
             onGoToDashboard={onGoToDashboard}
+            onReloadStats={onSessionComplete}
           />
         ) : (
           <>
