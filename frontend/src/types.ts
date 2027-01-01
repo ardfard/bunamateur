@@ -357,6 +357,7 @@ export interface DetectedGrammar {
   srs_stage: number
   srs_label: string
   matched_token: string
+  studied_recently?: boolean
 }
 
 export interface AnalyzedToken {
@@ -372,6 +373,11 @@ export interface AnalyzedToken {
   is_content_word: boolean
 }
 
+export interface ReadingPhrase extends AnalyzedToken {
+  is_function_word: boolean
+  grammar_notes?: string[]
+}
+
 export interface ReadingPassage {
   id: number
   title: string
@@ -382,6 +388,7 @@ export interface ReadingPassage {
   wk_readiness_pct: number
   detected_grammar: DetectedGrammar[]
   tokens: AnalyzedToken[]
+  phrases?: ReadingPhrase[]
   /** Marked as read since the learner's local midnight. */
   read_today: boolean
 }
@@ -393,6 +400,7 @@ export interface ReadingAnalyzeResponse {
   wk_readiness_pct: number
   detected_grammar: DetectedGrammar[]
   tokens: AnalyzedToken[]
+  phrases?: ReadingPhrase[]
   annotated_ruby: string
   analyzer_engine: string
 }

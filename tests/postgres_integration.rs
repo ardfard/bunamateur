@@ -6,8 +6,9 @@ use bunamateur::{
         compute_dashboard_at, compute_study_analytics, compute_study_analytics_at,
         detect_grammar_in_text, get_grammar_detail, get_wanikani_credentials, list_conjugations,
         list_grammar_summaries, list_reading_passages, load_wanikani_status,
-        load_wanikani_sync_cursor, reset_stale_wk_running_jobs, resolve_timezone, run_migrations,
-        sanitize_database_url, save_wanikani_sync, seed_content, update_grammar_notes,
+        load_wanikani_sync_cursor, reading_passage_cache_hits, reset_stale_wk_running_jobs,
+        resolve_timezone, run_migrations, sanitize_database_url, save_wanikani_sync, seed_content,
+        update_grammar_notes,
     },
     models::WaniKaniKanjiLevelGroup,
     routes,
@@ -3549,4 +3550,161 @@ async fn test_smart_sentence_selection_ghost_differs_retry_preserves_srs_and_und
 
     server.abort();
 }
+
+#[tokio::test]
+async fn test_reading_passages_phrases_caching_and_recent_grammar() {
+    let _db_guard = DB_TEST_LOCK.lock().await;
+    let pool = reset_and_connect_test_db().await;
+    run_migrations(&pool)
+        .await
+        .expect("migrations should succeed");
+    seed_content(&pool).await.expect("seed should succeed");
+
+    let user_a = insert_plain_user(&pool, "reading_a", true).await;
+    let user_b = insert_plain_user(&pool, "reading_b", true).await;
+
+    let te_iru_id: i64 = sqlx::query_scalar("SELECT id FROM grammar_points WHERE slug = 'te-iru'")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+
+    // Give User A known WaniKani kanji covering 勉強 and a few other passage 1 kanji, plus a
+    // vocab level on 勉強する so we can verify per-user wk_readiness_pct and wk_known.
+    for (idx, (ch, level)) in [("勉", 12), ("強", 7), ("毎", 5), ("日", 2)]
+        .into_iter()
+        .enumerate()
+    {
+        sqlx::query(
+            "INSERT INTO wk_subjects (user_id, subject_id, subject_type, characters, level, srs_stage)
+             VALUES ($1, $2, 'kanji', $3, $4, 5)",
+        )
+        .bind(user_a)
+        .bind(1000 + idx as i64)
+        .bind(ch)
+        .bind(level)
+        .execute(&pool)
+        .await
+        .unwrap();
+    }
+    sqlx::query(
+        "INSERT INTO wk_subjects (user_id, subject_id, subject_type, characters, level, srs_stage)
+         VALUES ($1, 2000, 'vocabulary', '勉強する', 12, 5)",
+    )
+    .bind(user_a)
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    // Give User A SRS progress and a recent non-retry review on te-iru.
+    sqlx::query(
+        "INSERT INTO user_progress (user_id, grammar_id, srs_stage, ghost_level, correct_count, incorrect_count, streak)
+         VALUES ($1, $2, 3, 0, 2, 0, 2)",
+    )
+    .bind(user_a)
+    .bind(te_iru_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO review_logs (user_id, grammar_id, correct, mode, reviewed_at)
+         VALUES ($1, $2, TRUE, 'review', NOW() - INTERVAL '2 days')",
+    )
+    .bind(user_a)
+    .bind(te_iru_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let hits_before_a = reading_passage_cache_hits();
+    let passages_a = list_reading_passages(&pool, user_a).await.unwrap();
+    assert!(!passages_a.is_empty());
+
+    let hits_before_b = reading_passage_cache_hits();
+    let passages_b = list_reading_passages(&pool, user_b).await.unwrap();
+    let hits_after_b = reading_passage_cache_hits();
+
+    assert!(
+        hits_after_b >= hits_before_b + passages_b.len(),
+        "expected cache hits for every passage on User B call (before_a={hits_before_a}, before_b={hits_before_b}, after_b={hits_after_b}, count={})",
+        passages_b.len()
+    );
+
+    let p1_a = &passages_a[0];
+    let p1_b = &passages_b[0];
+
+    // User-specific WK readiness must not leak across cached entries.
+    assert!(p1_a.wk_readiness_pct > 0);
+    assert_eq!(p1_b.wk_readiness_pct, 0);
+
+    // Passage 1 phrases include a single 勉強している phrase with lemma 勉強する and a ている note.
+    let benkyo_a = p1_a
+        .phrases
+        .iter()
+        .find(|p| p.surface == "勉強している")
+        .expect("User A passage 1 should contain 勉強している phrase");
+    assert_eq!(benkyo_a.lemma, "勉強する");
+    assert!(benkyo_a.wk_known);
+    assert_eq!(benkyo_a.wk_level, Some(12));
+    assert!(
+        benkyo_a.grammar_notes.iter().any(|n| n.contains("ている")),
+        "expected ている grammar note on 勉強している, got {:?}",
+        benkyo_a.grammar_notes
+    );
+
+    let benkyo_b = p1_b
+        .phrases
+        .iter()
+        .find(|p| p.surface == "勉強している")
+        .expect("User B passage 1 should contain 勉強している phrase");
+    assert_eq!(benkyo_b.lemma, "勉強する");
+    assert!(!benkyo_b.wk_known, "User B wk_known must not leak from User A");
+    assert_eq!(benkyo_b.wk_level, None, "User B wk_level must not leak from User A");
+
+    // detected_grammar marks te-iru as studied_recently and srs_stage = 3 only for User A.
+    let te_iru_a = p1_a
+        .detected_grammar
+        .iter()
+        .find(|g| g.grammar_id == te_iru_id)
+        .expect("passage 1 should detect te-iru for User A");
+    assert!(te_iru_a.studied_recently);
+    assert_eq!(te_iru_a.srs_stage, 3);
+
+    let te_iru_b = p1_b
+        .detected_grammar
+        .iter()
+        .find(|g| g.grammar_id == te_iru_id)
+        .expect("passage 1 should detect te-iru for User B");
+    assert!(
+        !te_iru_b.studied_recently,
+        "User B studied_recently must not leak from User A"
+    );
+    assert_eq!(
+        te_iru_b.srs_stage, 0,
+        "User B srs_stage must not leak from User A"
+    );
+
+    // Retry-only or stale (>14d) review logs must not mark studied_recently = true.
+    let user_c = insert_plain_user(&pool, "reading_c", true).await;
+    sqlx::query(
+        "INSERT INTO review_logs (user_id, grammar_id, correct, mode, reviewed_at)
+         VALUES ($1, $2, TRUE, 'retry', NOW() - INTERVAL '1 day'),
+                ($1, $2, TRUE, 'review', NOW() - INTERVAL '15 days')",
+    )
+    .bind(user_c)
+    .bind(te_iru_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let passages_c = list_reading_passages(&pool, user_c).await.unwrap();
+    let te_iru_c = passages_c[0]
+        .detected_grammar
+        .iter()
+        .find(|g| g.grammar_id == te_iru_id)
+        .expect("passage 1 should detect te-iru for User C");
+    assert!(
+        !te_iru_c.studied_recently,
+        "retry or >14d reviews must not set studied_recently"
+    );
+}
+
 

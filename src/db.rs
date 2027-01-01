@@ -17,10 +17,15 @@ use crate::models::{
     VocabBookmark, WaniKaniKanjiLevelGroup, WaniKaniStatus, WaniKaniSyncStatus,
 };
 use crate::nlp::{
-    NlpAnalysis, WkSubjectLookup, analyze_japanese_text, match_pattern_against_analysis,
+    AnalyzedToken, NlpAnalysis, WkSubjectLookup, analyze_japanese_text,
+    match_pattern_against_analysis,
 };
 use crate::oauth::{GoogleOAuthConfig, GoogleProfile, derive_username_base};
 use crate::observability::MetricsRegistry;
+use crate::reading_phrases::{
+    ReadingPhrase, apply_wk_enrichment_phrases, apply_wk_enrichment_tokens,
+    group_tokens_into_phrases,
+};
 use crate::security::{RateLimiter, SecurityConfig};
 use crate::seed_data::{SEED_CONJUGATIONS, SEED_PASSAGES};
 use crate::seed_data_extra::{CONTENT_SCHEMA_VERSION, all_seed_grammar, sentences_for_grammar};
@@ -39,9 +44,11 @@ use anyhow::{Context, Result};
 use chrono::{DateTime, Duration, NaiveDate, Utc};
 use sha2::{Digest, Sha256};
 use sqlx::{FromRow, PgPool, postgres::PgPoolOptions};
+use std::collections::hash_map::DefaultHasher;
 use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::hash::{Hash, Hasher};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Arc, OnceLock, RwLock};
 use std::time::Duration as StdDuration;
 
 pub const DEFAULT_DATABASE_URL: &str = "postgres://ardfard@127.0.0.1:5432/bunamateur_dev";
@@ -3661,6 +3668,95 @@ pub async fn load_wk_subject_lookup(pool: &PgPool, user_id: i64) -> Result<WkSub
     Ok(lookup)
 }
 
+struct CachedPassageAnalysis {
+    plain: String,
+    tokens: Vec<AnalyzedToken>,
+    phrases: Vec<ReadingPhrase>,
+    matched_grammar: Vec<(i64, String)>,
+}
+
+const READING_PASSAGE_CACHE_MAX_ENTRIES: usize = 256;
+
+type ReadingPassageCacheMap = HashMap<(i64, u64, u64), Arc<CachedPassageAnalysis>>;
+
+static READING_PASSAGE_CACHE: OnceLock<RwLock<ReadingPassageCacheMap>> = OnceLock::new();
+static READING_PASSAGE_CACHE_HITS: AtomicUsize = AtomicUsize::new(0);
+
+pub fn reading_passage_cache_hits() -> usize {
+    READING_PASSAGE_CACHE_HITS.load(Ordering::Relaxed)
+}
+
+fn reading_passage_cache() -> &'static RwLock<ReadingPassageCacheMap> {
+    READING_PASSAGE_CACHE.get_or_init(|| RwLock::new(HashMap::new()))
+}
+
+fn hash_content_ruby(content_ruby: &str) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    content_ruby.hash(&mut hasher);
+    hasher.finish()
+}
+
+fn hash_grammar_patterns(rows: &[GrammarMatchRow]) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    for row in rows {
+        row.id.hash(&mut hasher);
+        row.match_patterns.hash(&mut hasher);
+    }
+    hasher.finish()
+}
+
+fn get_or_compute_passage_analysis(
+    passage_id: i64,
+    content_ruby: &str,
+    grammar_hash: u64,
+    grammar_rows: &[GrammarMatchRow],
+) -> Arc<CachedPassageAnalysis> {
+    let key = (passage_id, hash_content_ruby(content_ruby), grammar_hash);
+    let cache = reading_passage_cache();
+
+    if let Ok(guard) = cache.read()
+        && let Some(hit) = guard.get(&key)
+    {
+        READING_PASSAGE_CACHE_HITS.fetch_add(1, Ordering::Relaxed);
+        return Arc::clone(hit);
+    }
+
+    let neutral_wk = WkSubjectLookup::default();
+    let plain = strip_ruby_markup(content_ruby);
+    let analysis = analyze_japanese_text(&plain, &neutral_wk);
+    let phrases = group_tokens_into_phrases(&analysis.tokens, &neutral_wk);
+    let matched_grammar = grammar_rows
+        .iter()
+        .filter_map(|row| {
+            row.match_patterns
+                .iter()
+                .filter(|pat| !pat.is_empty())
+                .find_map(|pat| match_pattern_against_analysis(pat.as_str(), &plain, &analysis))
+                .map(|matched| (row.id, matched))
+        })
+        .collect();
+
+    let entry = Arc::new(CachedPassageAnalysis {
+        plain,
+        tokens: analysis.tokens,
+        phrases,
+        matched_grammar,
+    });
+
+    if let Ok(mut guard) = cache.write() {
+        if let Some(hit) = guard.get(&key) {
+            READING_PASSAGE_CACHE_HITS.fetch_add(1, Ordering::Relaxed);
+            return Arc::clone(hit);
+        }
+        if guard.len() >= READING_PASSAGE_CACHE_MAX_ENTRIES {
+            guard.clear();
+        }
+        guard.insert(key, Arc::clone(&entry));
+    }
+
+    entry
+}
+
 fn match_grammar_patterns(
     rows: &[GrammarMatchRow],
     plain: &str,
@@ -3682,6 +3778,7 @@ fn match_grammar_patterns(
                 srs_stage: row.srs_stage,
                 srs_label: srs_stage_label(row.srs_stage),
                 matched_token: matched,
+                studied_recently: false,
             });
         }
     }
@@ -3715,6 +3812,7 @@ pub async fn analyze_reading_text(
     let plain = strip_ruby_markup(text);
     let (known_cnt, total_cnt, pct, unknown) = compute_kanji_readiness(&plain, &known_chars);
     let analysis = analyze_japanese_text(&plain, &wk);
+    let phrases = group_tokens_into_phrases(&analysis.tokens, &wk);
     let detected = match_grammar_patterns(&grammar_rows, &plain, &analysis);
 
     Ok(ReadingAnalyzeResponse {
@@ -3724,6 +3822,7 @@ pub async fn analyze_reading_text(
         wk_readiness_pct: pct,
         detected_grammar: detected,
         tokens: analysis.tokens,
+        phrases,
         annotated_ruby: analysis.annotated_ruby,
         analyzer_engine: analysis.analyzer_engine,
     })
@@ -3762,6 +3861,9 @@ pub async fn list_reading_passages(pool: &PgPool, user_id: i64) -> Result<Vec<Re
     let wk = load_wk_subject_lookup(pool, user_id).await?;
     let known_chars = known_kanji_chars(&wk.known_kanji);
     let grammar_rows = load_grammar_match_rows(pool, user_id).await?;
+    let grammar_by_id: HashMap<i64, &GrammarMatchRow> =
+        grammar_rows.iter().map(|r| (r.id, r)).collect();
+    let grammar_hash = hash_grammar_patterns(&grammar_rows);
 
     let rows: Vec<ReadingPassageRow> = sqlx::query_as(
         "SELECT id, title, jlpt_level, topic, content_ruby, english
@@ -3772,6 +3874,18 @@ pub async fn list_reading_passages(pool: &PgPool, user_id: i64) -> Result<Vec<Re
     .await?;
 
     let now = Utc::now();
+    let recent_cutoff = now - Duration::days(14);
+    let recent_grammar_ids: HashSet<i64> = sqlx::query_scalar::<_, i64>(
+        "SELECT DISTINCT grammar_id FROM review_logs
+         WHERE user_id = $1 AND mode <> 'retry' AND reviewed_at >= $2",
+    )
+    .bind(user_id)
+    .bind(recent_cutoff)
+    .fetch_all(pool)
+    .await?
+    .into_iter()
+    .collect();
+
     let timezone = load_user_prefs(pool, user_id).await?.timezone;
     let today = local_date(pool, now, &timezone).await?;
     let read_today: Vec<i64> = sqlx::query_scalar(
@@ -3787,10 +3901,33 @@ pub async fn list_reading_passages(pool: &PgPool, user_id: i64) -> Result<Vec<Re
 
     let mut out = Vec::with_capacity(rows.len());
     for row in rows {
-        let plain = strip_ruby_markup(&row.content_ruby);
-        let (_, _, wk_pct, _) = compute_kanji_readiness(&plain, &known_chars);
-        let analysis = analyze_japanese_text(&plain, &wk);
-        let detected = match_grammar_patterns(&grammar_rows, &plain, &analysis);
+        let cached =
+            get_or_compute_passage_analysis(row.id, &row.content_ruby, grammar_hash, &grammar_rows);
+        let (_, _, wk_pct, _) = compute_kanji_readiness(&cached.plain, &known_chars);
+
+        let mut tokens = cached.tokens.clone();
+        let mut phrases = cached.phrases.clone();
+        apply_wk_enrichment_tokens(&mut tokens, &wk);
+        apply_wk_enrichment_phrases(&mut phrases, &wk);
+
+        let detected = cached
+            .matched_grammar
+            .iter()
+            .filter_map(|(gid, matched)| {
+                let g = grammar_by_id.get(gid)?;
+                Some(DetectedGrammar {
+                    grammar_id: g.id,
+                    title: g.title.clone(),
+                    meaning: g.meaning.clone(),
+                    jlpt_level: g.jlpt_level.clone(),
+                    srs_stage: g.srs_stage,
+                    srs_label: srs_stage_label(g.srs_stage),
+                    matched_token: matched.clone(),
+                    studied_recently: recent_grammar_ids.contains(gid),
+                })
+            })
+            .collect();
+
         out.push(ReadingPassage {
             id: row.id,
             title: row.title,
@@ -3800,7 +3937,8 @@ pub async fn list_reading_passages(pool: &PgPool, user_id: i64) -> Result<Vec<Re
             english: row.english,
             wk_readiness_pct: wk_pct,
             detected_grammar: detected,
-            tokens: analysis.tokens,
+            tokens,
+            phrases,
             read_today: read_today.contains(&row.id),
         });
     }

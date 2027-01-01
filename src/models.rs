@@ -1,5 +1,6 @@
 use crate::lesson::{GrammarLesson, LessonMistake};
 use crate::nlp::AnalyzedToken;
+use crate::reading_phrases::ReadingPhrase;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -449,6 +450,8 @@ pub struct ReadingPassage {
     pub wk_readiness_pct: u8,
     pub detected_grammar: Vec<DetectedGrammar>,
     pub tokens: Vec<AnalyzedToken>,
+    #[serde(default)]
+    pub phrases: Vec<ReadingPhrase>,
     /// Marked as read since the learner's local midnight.
     pub read_today: bool,
 }
@@ -467,6 +470,8 @@ pub struct DetectedGrammar {
     pub srs_stage: i32,
     pub srs_label: String,
     pub matched_token: String,
+    #[serde(default)]
+    pub studied_recently: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -477,6 +482,8 @@ pub struct ReadingAnalyzeResponse {
     pub wk_readiness_pct: u8,
     pub detected_grammar: Vec<DetectedGrammar>,
     pub tokens: Vec<AnalyzedToken>,
+    #[serde(default)]
+    pub phrases: Vec<ReadingPhrase>,
     pub annotated_ruby: String,
     pub analyzer_engine: String,
 }

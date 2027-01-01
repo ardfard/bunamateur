@@ -19,14 +19,24 @@ import {
 import { api } from '../api'
 import { useToast } from '../components/ToastContext'
 import type {
-  AnalyzedToken,
   FuriganaMode,
   ReadingAnalyzeResponse,
   ReadingPassage,
+  ReadingPhrase,
   VocabBookmark,
 } from '../types'
 import { RubyText } from '../utils/furigana'
 import { plural } from '../utils/plural'
+import {
+  getGrammarChipState,
+  isPhraseInteractive,
+  normalizeDisplayPhrases,
+  readTapParticlesPref,
+  sortReadingPassages,
+  summarizePassageProgress,
+  writeTapParticlesPref,
+  type PassageSortMode,
+} from '../utils/readingLab'
 import { playSfx } from '../utils/sfx'
 import { speakJapanese, stopJapaneseAudio } from '../utils/speech'
 
@@ -38,16 +48,18 @@ interface ReadingLabPageProps {
 }
 
 interface TokenStreamProps {
-  tokens: AnalyzedToken[]
+  phrases: ReadingPhrase[]
+  tapParticles: boolean
   furiganaMode: FuriganaMode
   knownKanji: Set<string>
   highlightKnown: boolean
-  selectedToken: AnalyzedToken | null
-  onSelectToken: (token: AnalyzedToken) => void
+  selectedToken: ReadingPhrase | null
+  onSelectToken: (token: ReadingPhrase) => void
 }
 
-const InteractiveTokenStream: React.FC<TokenStreamProps> = ({
-  tokens,
+export const InteractiveTokenStream: React.FC<TokenStreamProps> = ({
+  phrases,
+  tapParticles,
   furiganaMode,
   knownKanji,
   highlightKnown,
@@ -56,47 +68,64 @@ const InteractiveTokenStream: React.FC<TokenStreamProps> = ({
 }) => {
   return (
     <span className="font-jp leading-[2.3]">
-      {tokens.map((tok, idx) => {
-        const clickable = tok.is_content_word || tok.glosses.length > 0
-        if (!clickable) {
+      {phrases.map((phrase, idx) => {
+        if (isPhraseInteractive(phrase, tapParticles)) {
+          const isSelected =
+            selectedToken?.surface === phrase.surface && selectedToken?.lemma === phrase.lemma
+          const firstNote = phrase.grammar_notes?.[0]
+          const baseTitle =
+            phrase.glosses.length > 0
+              ? `${phrase.reading} — ${phrase.glosses[0]}`
+              : phrase.reading
+          const title = firstNote
+            ? baseTitle
+              ? `${baseTitle} (${firstNote})`
+              : firstNote
+            : baseTitle
           return (
-            <span key={idx} className="inline">
-              {tok.surface}
+            <button
+              key={idx}
+              type="button"
+              onClick={() => {
+                playSfx('pop')
+                onSelectToken(phrase)
+              }}
+              className="inline cursor-pointer rounded-xs border-0 bg-transparent p-0 m-0 align-baseline text-inherit font-inherit leading-inherit decoration-dotted underline-offset-4 transition-colors hover:underline"
+              style={{
+                backgroundColor: isSelected
+                  ? 'var(--accent-indigo-soft)'
+                  : phrase.wk_known && highlightKnown
+                    ? 'rgba(236, 72, 153, 0.08)'
+                    : 'transparent',
+                outline: isSelected ? '1px solid var(--accent-indigo)' : 'none',
+              }}
+              title={title}
+            >
+              <RubyText
+                text={phrase.ruby}
+                furiganaMode={furiganaMode}
+                knownKanji={knownKanji}
+                highlightKnown={highlightKnown}
+              />
+            </button>
+          )
+        }
+        if (phrase.is_function_word && !tapParticles) {
+          return (
+            <span key={idx} className="inline transition-opacity hover:opacity-60">
+              <RubyText
+                text={phrase.ruby}
+                furiganaMode={furiganaMode}
+                knownKanji={knownKanji}
+                highlightKnown={highlightKnown}
+              />
             </span>
           )
         }
-        const isSelected =
-          selectedToken?.surface === tok.surface && selectedToken?.lemma === tok.lemma
         return (
-          <button
-            key={idx}
-            type="button"
-            onClick={() => {
-              playSfx('pop')
-              onSelectToken(tok)
-            }}
-            className="mx-[1px] inline rounded-md px-0.5 transition-colors hover:underline cursor-pointer"
-            style={{
-              backgroundColor: isSelected
-                ? 'var(--accent-indigo-soft)'
-                : tok.wk_known && highlightKnown
-                  ? 'rgba(236, 72, 153, 0.08)'
-                  : 'transparent',
-              outline: isSelected ? '1px solid var(--accent-indigo)' : 'none',
-            }}
-            title={
-              tok.glosses.length > 0
-                ? `${tok.reading} — ${tok.glosses[0]}`
-                : tok.reading
-            }
-          >
-            <RubyText
-              text={tok.ruby}
-              furiganaMode={furiganaMode}
-              knownKanji={knownKanji}
-              highlightKnown={highlightKnown}
-            />
-          </button>
+          <span key={idx} className="inline">
+            {phrase.surface}
+          </span>
         )
       })}
     </span>
@@ -104,14 +133,14 @@ const InteractiveTokenStream: React.FC<TokenStreamProps> = ({
 }
 
 interface DictionaryInspectorProps {
-  token: AnalyzedToken
+  token: ReadingPhrase
   isSaved: boolean
   saving: boolean
-  onSave: (token: AnalyzedToken) => void
+  onSave: (token: ReadingPhrase) => void
   onClose: () => void
 }
 
-const DictionaryInspector: React.FC<DictionaryInspectorProps> = ({
+export const DictionaryInspector: React.FC<DictionaryInspectorProps> = ({
   token,
   isSaved,
   saving,
@@ -235,6 +264,31 @@ const DictionaryInspector: React.FC<DictionaryInspectorProps> = ({
         </div>
       )}
 
+      {token.grammar_notes && token.grammar_notes.length > 0 && (
+        <div
+          className="flex flex-col gap-1 rounded-lg border px-3 py-2 text-xs"
+          style={{
+            backgroundColor: 'var(--accent-indigo-soft)',
+            borderColor: 'var(--accent-indigo)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <div
+            className="font-mono-code text-[10px] font-bold uppercase tracking-wider"
+            style={{ color: 'var(--accent-indigo)' }}
+          >
+            Grammar breakdown
+          </div>
+          <ul className="space-y-0.5">
+            {token.grammar_notes.map((note, idx) => (
+              <li key={idx} className="font-jp leading-snug">
+                {note}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {token.glosses.length > 0 ? (
         <ol className="list-inside list-decimal space-y-0.5 text-sm">
           {token.glosses.map((g, idx) => (
@@ -264,16 +318,20 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
   const [passagesError, setPassagesError] = useState<string | null>(null)
   const [passagesRetryKey, setPassagesRetryKey] = useState(0)
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [sortMode, setSortMode] = useState<PassageSortMode>('recommended')
+  const [tapParticles, setTapParticles] = useState<boolean>(() => readTapParticlesPref())
   const [showEnglish, setShowEnglish] = useState(true)
   const [interactivePassage, setInteractivePassage] = useState(true)
-  const [selectedPassageToken, setSelectedPassageToken] = useState<AnalyzedToken | null>(null)
+  const [selectedPassageToken, setSelectedPassageToken] = useState<ReadingPhrase | null>(null)
   const openedPassagesRef = useRef(new Set<number>())
+  const knownKanjiSizeRef = useRef(knownKanji.size)
+  knownKanjiSizeRef.current = knownKanji.size
 
   const [customText, setCustomText] = useState(
     '毎日日本語を勉強しているおかげで、少しずつ日本の新聞が読めるようになりました。雨にもかかわらず、公園へ行くつもりです。'
   )
   const [analysis, setAnalysis] = useState<ReadingAnalyzeResponse | null>(null)
-  const [selectedCustomToken, setSelectedCustomToken] = useState<AnalyzedToken | null>(null)
+  const [selectedCustomToken, setSelectedCustomToken] = useState<ReadingPhrase | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
   const [analyzeError, setAnalyzeError] = useState<string | null>(null)
 
@@ -300,7 +358,9 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
         if (!active) return
         setPassages(list)
         if (list.length > 0) {
-          setSelectedId((prev) => prev ?? list[0].id)
+          const hasWk = knownKanjiSizeRef.current > 0 || list.some((p) => p.wk_readiness_pct > 0)
+          const defaultId = sortReadingPassages(list, 'recommended', hasWk)[0]?.id ?? list[0].id
+          setSelectedId((prev) => prev ?? defaultId)
         }
       })
       .catch((err) => {
@@ -333,7 +393,47 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
     }
   }, [])
 
-  const activePassage = passages.find((p) => p.id === selectedId) || passages[0]
+  const hasWaniKani = knownKanji.size > 0 || passages.some((p) => p.wk_readiness_pct > 0)
+
+  const sortedPassages = useMemo(
+    () => sortReadingPassages(passages, sortMode, hasWaniKani),
+    [passages, sortMode, hasWaniKani]
+  )
+
+  const activePassage = sortedPassages.find((p) => p.id === selectedId) || sortedPassages[0]
+
+  const activeSummary = useMemo(
+    () => (activePassage ? summarizePassageProgress(activePassage) : null),
+    [activePassage]
+  )
+
+  const activePassagePhrases = useMemo(
+    () =>
+      activePassage
+        ? normalizeDisplayPhrases(activePassage.phrases, activePassage.tokens)
+        : [],
+    [activePassage]
+  )
+
+  const customPhrases = useMemo(
+    () => (analysis ? normalizeDisplayPhrases(analysis.phrases, analysis.tokens) : []),
+    [analysis]
+  )
+
+  const handleToggleTapParticles = () => {
+    playSfx('tap')
+    const next = !tapParticles
+    setTapParticles(next)
+    writeTapParticlesPref(next)
+    if (!next) {
+      setSelectedPassageToken((tok) =>
+        tok && tok.is_function_word && !tok.is_content_word ? null : tok
+      )
+      setSelectedCustomToken((tok) =>
+        tok && tok.is_function_word && !tok.is_content_word ? null : tok
+      )
+    }
+  }
 
   // The first passage is shown without being asked for, so it only counts as opened once used
   const recordPassageOpen = (id: number) => {
@@ -342,7 +442,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
     api.recordEvent({ kind: 'reading_open', ref_id: id })
   }
 
-  const handleSelectPassageToken = (token: AnalyzedToken) => {
+  const handleSelectPassageToken = (token: ReadingPhrase) => {
     setSelectedPassageToken(token)
     if (!activePassage) return
     recordPassageOpen(activePassage.id)
@@ -381,10 +481,10 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
     })
   }, [bookmarks, vocabSearch])
 
-  const isTokenSaved = (token: AnalyzedToken) =>
+  const isTokenSaved = (token: ReadingPhrase) =>
     savedLemmas.has(token.lemma || token.surface)
 
-  const handleSaveToken = async (token: AnalyzedToken, contextSentence: string) => {
+  const handleSaveToken = async (token: ReadingPhrase, contextSentence: string) => {
     const lemmaKey = token.lemma || token.surface
     if (!lemmaKey) return
     setSavingLemma(lemmaKey)
@@ -539,27 +639,105 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
             </div>
           ) : null}
 
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span
+              className="text-xs font-bold uppercase tracking-wider"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              Curated Passages
+            </span>
+            <div
+              className="inline-flex rounded-lg border p-0.5"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+              }}
+              role="group"
+              aria-label="Sort curated passages"
+            >
+              <button
+                type="button"
+                aria-pressed={sortMode === 'recommended'}
+                onClick={() => {
+                  playSfx('tap')
+                  setSortMode('recommended')
+                }}
+                className="rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer"
+                style={{
+                  backgroundColor:
+                    sortMode === 'recommended' ? 'var(--accent-indigo-soft)' : 'transparent',
+                  color:
+                    sortMode === 'recommended' ? 'var(--accent-indigo)' : 'var(--text-secondary)',
+                }}
+              >
+                Recommended
+              </button>
+              <button
+                type="button"
+                aria-pressed={sortMode === 'level'}
+                onClick={() => {
+                  playSfx('tap')
+                  setSortMode('level')
+                }}
+                className="rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer"
+                style={{
+                  backgroundColor:
+                    sortMode === 'level' ? 'var(--accent-indigo-soft)' : 'transparent',
+                  color: sortMode === 'level' ? 'var(--accent-indigo)' : 'var(--text-secondary)',
+                }}
+              >
+                By Level
+              </button>
+            </div>
+          </div>
+
           <div className="flex flex-wrap gap-2">
-            {passages.map((p) => {
+            {sortedPassages.map((p) => {
               const active = activePassage?.id === p.id
+              const summary = summarizePassageProgress(p)
               return (
                 <button
                   key={p.id}
+                  type="button"
                   onClick={() => {
                     playSfx('tap')
                     setSelectedId(p.id)
                     setSelectedPassageToken(null)
                     recordPassageOpen(p.id)
                   }}
-                  className="btn-tactile flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
+                  className="btn-tactile flex flex-col items-start gap-0.5 rounded-xl border px-3.5 py-2 text-left transition-colors cursor-pointer"
                   style={{
                     backgroundColor: active ? 'var(--accent-vermilion)' : 'var(--bg-surface)',
                     borderColor: active ? 'var(--accent-vermilion)' : 'var(--border-subtle)',
                     color: active ? '#ffffff' : 'var(--text-secondary)',
                   }}
                 >
-                  <span className="font-mono-code opacity-85">{p.jlpt_level}</span>
-                  <span>{p.topic}</span>
+                  <div className="flex items-center gap-2 text-xs font-semibold">
+                    <span className="font-mono-code opacity-85">{p.jlpt_level}</span>
+                    <span>{p.topic}</span>
+                    {p.read_today && (
+                      <span
+                        className="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold"
+                        style={{
+                          backgroundColor: active
+                            ? 'rgba(255, 255, 255, 0.22)'
+                            : 'var(--accent-matcha-soft)',
+                          color: active ? '#ffffff' : 'var(--accent-matcha)',
+                        }}
+                      >
+                        <Check className="h-3 w-3" />
+                        Read
+                      </span>
+                    )}
+                  </div>
+                  <span
+                    className="text-[11px]"
+                    style={{
+                      color: active ? 'rgba(255, 255, 255, 0.85)' : 'var(--text-muted)',
+                    }}
+                  >
+                    {summary.shortLabel}
+                  </span>
                 </button>
               )
             })}
@@ -622,6 +800,24 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
                     {interactivePassage ? 'JMdict Popover On' : 'Plain Ruby'}
                   </button>
                   <button
+                    type="button"
+                    aria-pressed={tapParticles}
+                    onClick={handleToggleTapParticles}
+                    className="btn-tactile flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                    style={{
+                      backgroundColor: tapParticles
+                        ? 'var(--accent-indigo-soft)'
+                        : 'var(--bg-subtle)',
+                      borderColor: tapParticles
+                        ? 'var(--accent-indigo)'
+                        : 'var(--border-subtle)',
+                      color: tapParticles ? 'var(--accent-indigo)' : 'var(--text-secondary)',
+                    }}
+                    title="Allow clicking particles, auxiliaries, and copulas"
+                  >
+                    Tap particles
+                  </button>
+                  <button
                     onClick={() => speakJapanese(activePassage.content_ruby, 0.88)}
                     className="btn-tactile flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
                     style={{
@@ -656,9 +852,10 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
                   borderColor: 'var(--border-subtle)',
                 }}
               >
-                {interactivePassage && activePassage.tokens && activePassage.tokens.length > 0 ? (
+                {interactivePassage && activePassagePhrases.length > 0 ? (
                   <InteractiveTokenStream
-                    tokens={activePassage.tokens}
+                    phrases={activePassagePhrases}
+                    tapParticles={tapParticles}
                     furiganaMode={furiganaMode}
                     knownKanji={knownKanji}
                     highlightKnown={highlightKnown}
@@ -710,48 +907,84 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
 
               {/* Detected Grammar Chips */}
               <div className="flex flex-col gap-2.5">
-                <div
-                  className="text-xs font-bold uppercase tracking-wider"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  Detected Grammar Points ({activePassage.detected_grammar.length}) — Click to Inspect
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div
+                    className="text-xs font-bold uppercase tracking-wider"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    Detected Grammar Points ({activePassage.detected_grammar.length}) — Click to Inspect
+                  </div>
+                  {activeSummary && (
+                    <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                      {activeSummary.sentenceLabel}
+                    </span>
+                  )}
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {activePassage.detected_grammar.map((dg) => (
-                    <button
-                      key={dg.grammar_id}
-                      onClick={() => onSelectGrammar(dg.grammar_id)}
-                      className="btn-tactile flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors hover:opacity-85 cursor-pointer"
-                      style={{
-                        backgroundColor: 'var(--bg-subtle)',
-                        borderColor: 'var(--border-subtle)',
-                      }}
-                    >
-                      <div>
-                        <div className="font-jp text-sm font-bold">
-                          {dg.title}{' '}
-                          <span
-                            className="font-mono-code text-[11px] font-semibold"
-                            style={{ color: 'var(--accent-indigo)' }}
-                          >
-                            ({dg.jlpt_level})
-                          </span>
-                        </div>
-                        <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                          {dg.meaning}
-                        </div>
-                      </div>
-                      <span
-                        className="font-mono-code shrink-0 text-[11px] font-semibold"
+                  {activePassage.detected_grammar.map((dg) => {
+                    const chipState = getGrammarChipState(dg)
+                    const chipColor =
+                      chipState.tone === 'matcha'
+                        ? 'var(--accent-matcha)'
+                        : chipState.tone === 'indigo'
+                          ? 'var(--accent-indigo)'
+                          : 'var(--text-muted)'
+                    const chipBg =
+                      chipState.tone === 'matcha'
+                        ? 'var(--accent-matcha-soft)'
+                        : chipState.tone === 'indigo'
+                          ? 'var(--accent-indigo-soft)'
+                          : 'var(--bg-canvas)'
+                    return (
+                      <button
+                        key={dg.grammar_id}
+                        type="button"
+                        onClick={() => onSelectGrammar(dg.grammar_id)}
+                        className="btn-tactile flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-colors hover:opacity-85 cursor-pointer"
                         style={{
-                          color:
-                            dg.srs_stage > 0 ? 'var(--accent-matcha)' : 'var(--accent-vermilion)',
+                          backgroundColor: 'var(--bg-subtle)',
+                          borderColor: 'var(--border-subtle)',
                         }}
                       >
-                        {dg.srs_label}
-                      </span>
-                    </button>
-                  ))}
+                        <div>
+                          <div className="font-jp text-sm font-bold">
+                            {dg.title}{' '}
+                            <span
+                              className="font-mono-code text-[11px] font-semibold"
+                              style={{ color: 'var(--accent-indigo)' }}
+                            >
+                              ({dg.jlpt_level})
+                            </span>
+                          </div>
+                          <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                            {dg.meaning}
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 flex-col items-end gap-1">
+                          <span
+                            className="font-mono-code rounded-md px-1.5 py-0.5 text-[11px] font-semibold"
+                            style={{
+                              backgroundColor: chipBg,
+                              color: chipColor,
+                            }}
+                          >
+                            {chipState.label}
+                          </span>
+                          {dg.studied_recently && (
+                            <span
+                              className="font-mono-code rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+                              style={{
+                                backgroundColor: 'var(--accent-vermilion-soft)',
+                                color: 'var(--accent-vermilion)',
+                              }}
+                            >
+                              Recent
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
             </div>
@@ -859,7 +1092,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
               </div>
 
               {/* Interactive Auto-Furigana + JMdict Tokenized View */}
-              {analysis.tokens.length > 0 && (
+              {customPhrases.length > 0 && (
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">
                     <div
@@ -883,7 +1116,8 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
                     }}
                   >
                     <InteractiveTokenStream
-                      tokens={analysis.tokens}
+                      phrases={customPhrases}
+                      tapParticles={tapParticles}
                       furiganaMode={furiganaMode}
                       knownKanji={knownKanji}
                       highlightKnown={highlightKnown}
