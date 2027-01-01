@@ -76,6 +76,23 @@ const PAST_MARKERS: &[&str] = &[
     "かった",
 ];
 
+fn ends_with_verb_past_da(trimmed: &str) -> bool {
+    if let Some(prefix) = trimmed.strip_suffix("いだ") {
+        return !prefix.is_empty()
+            && trimmed != "よていだ"
+            && trimmed != "あいだ"
+            && !["みたいだ", "せいだ", "くらいだ", "ぐらいだ"]
+                .iter()
+                .any(|s| trimmed.ends_with(s));
+    }
+    if let Some(prefix) = trimmed.strip_suffix("んだ") {
+        return !(prefix.is_empty()
+            || trimmed.ends_with("もんだ")
+            || prefix.ends_with(['な', 'る', 'い', 'う', 'く', 'ぐ', 'つ', 'ぬ', 'ぶ', 'む']));
+    }
+    false
+}
+
 /// Classifies a cloze sentence along register, tense, and polarity axes so sentence
 /// rotation can prefer contrasting grammatical forms over repeats.
 pub fn classify_sentence_form(answer: &str, jp_after: &str, hint: &str) -> SentenceForm {
@@ -106,10 +123,14 @@ pub fn classify_sentence_form(answer: &str, jp_after: &str, hint: &str) -> Sente
     let trimmed_answer = plain_answer
         .trim()
         .trim_end_matches(['。', '！', '？', '!', '?', '」']);
+    let hint_for_tense = hint_lc
+        .replace("non-past", "")
+        .replace("nonpast", "")
+        .replace("non past", "");
     let tense = if contains_any(PAST_MARKERS)
         || trimmed_answer.ends_with('た')
-        || trimmed_answer.ends_with('だ')
-        || hint_lc.contains("past")
+        || ends_with_verb_past_da(trimmed_answer)
+        || hint_for_tense.contains("past")
     {
         FormTense::Past
     } else {
@@ -498,5 +519,67 @@ mod tests {
         );
         let idx = select_next_sentence(&pair, &skewed, None).unwrap();
         assert_eq!(pair[idx].id, 2);
+    }
+
+    #[test]
+    fn distinguishes_verb_past_da_from_nonpast_copula_and_explanatory_da() {
+        let nonpast_answers = [
+            "はずだ",
+            "つもりだ",
+            "一方だ",
+            "静かだ",
+            "みたいだ",
+            "せいだ",
+            "ものだ",
+            "もんだ",
+            "のだ",
+            "んだ",
+            "行くんだ",
+            "食べるんだ",
+            "ないんだ",
+            "学生なんだ",
+            "よていだ",
+            "あいだ",
+            "くらいだ",
+            "ぐらいだ",
+            "だ",
+        ];
+        for answer in nonpast_answers {
+            assert_eq!(
+                classify_sentence_form(answer, "。", "").tense,
+                FormTense::NonPast,
+                "expected NonPast for {answer:?}"
+            );
+        }
+
+        let past_answers = ["飲んだ", "のんだ", "泳いだ", "急いだ", "遊んだ", "行ったんだ"];
+        for answer in past_answers {
+            assert_eq!(
+                classify_sentence_form(answer, "。", "").tense,
+                FormTense::Past,
+                "expected Past for {answer:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn handles_nonpast_and_past_tense_hints() {
+        let nonpast_hints = [
+            "polite nonpast • (as arranged) we'll have a meeting",
+            "casual non-past • end up eating all of it",
+            "non past form",
+        ];
+        for hint in nonpast_hints {
+            assert_eq!(
+                classify_sentence_form("〜", "", hint).tense,
+                FormTense::NonPast,
+                "expected NonPast for hint {hint:?}"
+            );
+        }
+
+        assert_eq!(
+            classify_sentence_form("〜", "", "polite past • went to Tokyo").tense,
+            FormTense::Past
+        );
     }
 }

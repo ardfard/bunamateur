@@ -2,8 +2,12 @@ import type { ReviewQueueItem } from '../types'
 
 export const RETRY_CARD_GAP = 4
 
-export function shouldEnqueueInSessionRetry(card: ReviewQueueItem, correct: boolean): boolean {
-  return !correct && (card.mode === 'review' || card.mode === 'lesson')
+export function shouldEnqueueInSessionRetry(
+  card: ReviewQueueItem,
+  correct: boolean,
+  wrappingUp = false,
+): boolean {
+  return !correct && !wrappingUp && (card.mode === 'review' || card.mode === 'lesson')
 }
 
 export function buildRetryQueueItem(

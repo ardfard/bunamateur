@@ -143,6 +143,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   const mountedRef = useRef(true)
   const sessionEpochRef = useRef(0)
   const undoingRef = useRef(false)
+  const wrappingUpRef = useRef(false)
   const answerStartRef = useRef(0)
   // Whether answers were given since the parent last refreshed its stats
   const statsStaleRef = useRef(false)
@@ -233,6 +234,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       setQueuedRetryForCurrent(false)
       setNuanceShakeHint(null)
       setNearMissAttempts(0)
+      wrappingUpRef.current = false
       setWrappingUp(false)
       setInputValue('')
       setShowHint(false)
@@ -498,7 +500,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         playSfx('wrong')
         triggerShake()
         setCardFeedbackAnim('wrong')
-        if (shouldEnqueueInSessionRetry(current, res.correct)) {
+        if (shouldEnqueueInSessionRetry(current, res.correct, wrappingUpRef.current)) {
           const preview = insertRetryCard(queue, index, current, res.review_log_id)
           setQueue((prev) => insertRetryCard(prev, index, current, res.review_log_id).queue)
           setQueuedRetryForCurrent(preview.inserted)
@@ -532,7 +534,18 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
     playSfx('pop')
     const cap = Math.min(queue.length, index + 5)
     const remaining = Math.max(0, cap - index)
+    const trimmed = queue.slice(0, cap)
     setQueue((prev) => prev.slice(0, cap))
+    if (
+      queuedRetryForCurrent &&
+      current &&
+      !trimmed.some(
+        (item, i) => i > index && item.mode === 'retry' && item.grammar_id === current.grammar_id
+      )
+    ) {
+      setQueuedRetryForCurrent(false)
+    }
+    wrappingUpRef.current = true
     setWrappingUp(true)
     toast.info(`Wrap-up activated: ${plural(remaining, 'item')} remaining.`)
   }

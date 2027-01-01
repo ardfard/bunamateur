@@ -87,6 +87,18 @@ describe('shouldEnqueueInSessionRetry', () => {
     expect(shouldEnqueueInSessionRetry(makeCard({ mode: 'retry' }), false)).toBe(false)
     expect(shouldEnqueueInSessionRetry(makeCard({ mode: 'cram' }), false)).toBe(false)
   })
+
+  test('returns false for misses in review and lesson modes when wrappingUp is true', () => {
+    expect(shouldEnqueueInSessionRetry(makeCard({ mode: 'review' }), false, true)).toBe(false)
+    expect(shouldEnqueueInSessionRetry(makeCard({ mode: 'lesson' }), false, true)).toBe(false)
+  })
+
+  test('returns true for misses in review and lesson modes when wrappingUp is false or omitted', () => {
+    expect(shouldEnqueueInSessionRetry(makeCard({ mode: 'review' }), false, false)).toBe(true)
+    expect(shouldEnqueueInSessionRetry(makeCard({ mode: 'lesson' }), false, false)).toBe(true)
+    expect(shouldEnqueueInSessionRetry(makeCard({ mode: 'review' }), false)).toBe(true)
+    expect(shouldEnqueueInSessionRetry(makeCard({ mode: 'lesson' }), false)).toBe(true)
+  })
 })
 
 describe('buildRetryQueueItem', () => {
