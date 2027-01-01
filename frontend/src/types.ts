@@ -179,11 +179,15 @@ export interface ReviewQueueItem {
   srs_label: string
   is_ghost: boolean
   ghost_level: number
-  mode: 'review' | 'lesson' | 'cram'
+  mode: 'review' | 'lesson' | 'cram' | 'retry'
   /** Rich lesson for Learn New pre-cloze flow; optional. */
   lesson?: GrammarLesson | null
   /** Convenience copy of lesson mistakes for post-miss feedback. */
   mistakes?: LessonMistake[]
+  /** Alternate sentence shown when re-queueing this item as an in-session retry. */
+  retry_sentence?: GrammarSentence | null
+  /** Client-only review log id associated with the miss that queued this retry. */
+  retry_for_log_id?: number | null
 }
 
 export interface SubmitAnswerRequest {

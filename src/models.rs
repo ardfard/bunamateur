@@ -142,13 +142,16 @@ pub struct ReviewQueueItem {
     pub srs_label: String,
     pub is_ghost: bool,
     pub ghost_level: i32,
-    pub mode: String, // "review" | "lesson" | "cram"
+    pub mode: String, // "review" | "lesson" | "cram" | "retry"
     /// Rich lesson for Learn New pre-cloze flow; optional.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lesson: Option<GrammarLesson>,
     /// Convenience copy of lesson mistakes for post-miss feedback (also inside `lesson`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mistakes: Vec<LessonMistake>,
+    /// Alternate sentence for an in-session retry if the learner misses this card.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retry_sentence: Option<GrammarSentence>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -156,7 +159,7 @@ pub struct SubmitAnswerRequest {
     pub grammar_id: i64,
     pub sentence_id: i64,
     pub user_input: String,
-    pub mode: String, // "review" | "lesson" | "cram"
+    pub mode: String, // "review" | "lesson" | "cram" | "retry"
     pub is_ghost: bool,
     /// How many AlmostRight free retries the client already got for this card.
     #[serde(default)]

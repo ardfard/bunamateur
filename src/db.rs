@@ -24,6 +24,9 @@ use crate::observability::MetricsRegistry;
 use crate::security::{RateLimiter, SecurityConfig};
 use crate::seed_data::{SEED_CONJUGATIONS, SEED_PASSAGES};
 use crate::seed_data_extra::{CONTENT_SCHEMA_VERSION, all_seed_grammar, sentences_for_grammar};
+use crate::sentence_select::{
+    SentenceCandidate, SentenceExposure, classify_sentence_form, select_next_sentence,
+};
 use crate::srs::{
     GhostIntensity, SrsTransition, compute_srs_transition_with_intensity, srs_interval_hours,
     srs_stage_label,
@@ -3134,6 +3137,39 @@ pub async fn record_review_submission(
     Ok(log_id)
 }
 
+/// Records an in-session retry answer in `review_logs` without modifying `user_progress`.
+///
+/// Retry logs keep `previous_srs_stage` and `previous_ghost_level` NULL so they count toward
+/// sentence exposure rotation while remaining excluded from undo and aggregate review stats.
+pub async fn record_retry_review_log(
+    pool: &PgPool,
+    user_id: i64,
+    grammar_id: i64,
+    correct: bool,
+    answer: &ReviewAnswer,
+    now: DateTime<Utc>,
+) -> Result<i64> {
+    let log_id: i64 = sqlx::query_scalar(
+        "INSERT INTO review_logs
+             (user_id, grammar_id, correct, mode, is_ghost, reviewed_at, previous_srs_stage, previous_ghost_level,
+              sentence_id, user_input, error_category, latency_ms, attempt_no)
+         VALUES ($1, $2, $3, 'retry', FALSE, $4, NULL, NULL, $5, $6, $7, $8, $9)
+         RETURNING id",
+    )
+    .bind(user_id)
+    .bind(grammar_id)
+    .bind(correct)
+    .bind(now)
+    .bind(answer.sentence_id)
+    .bind(&answer.user_input)
+    .bind(&answer.error_category)
+    .bind(answer.latency_ms)
+    .bind(answer.attempt_no)
+    .fetch_one(pool)
+    .await?;
+    Ok(log_id)
+}
+
 pub async fn record_study_event(
     pool: &PgPool,
     user_id: i64,
@@ -3190,7 +3226,7 @@ pub async fn undo_review(
 
     let row: Option<(bool, bool, Option<i32>, Option<i32>)> = sqlx::query_as(
         "DELETE FROM review_logs
-         WHERE id = $1 AND user_id = $2 AND grammar_id = $3
+         WHERE id = $1 AND user_id = $2 AND grammar_id = $3 AND mode <> 'retry'
          RETURNING correct, is_ghost, previous_srs_stage, previous_ghost_level",
     )
     .bind(lid)
@@ -3459,6 +3495,48 @@ pub async fn build_review_queue(
             .push(s);
     }
 
+    #[derive(FromRow)]
+    struct SentenceExposureRow {
+        grammar_id: i64,
+        sentence_id: i64,
+        shown_count: i64,
+        last_shown_at: Option<DateTime<Utc>>,
+        last_log_id: Option<i64>,
+    }
+
+    let exposure_rows: Vec<SentenceExposureRow> = sqlx::query_as(
+        "SELECT grammar_id,
+                sentence_id,
+                COUNT(*) AS shown_count,
+                MAX(reviewed_at) AS last_shown_at,
+                MAX(id) AS last_log_id
+         FROM review_logs
+         WHERE user_id = $1
+           AND grammar_id = ANY($2)
+           AND sentence_id IS NOT NULL
+         GROUP BY grammar_id, sentence_id",
+    )
+    .bind(user_id)
+    .bind(&grammar_ids)
+    .fetch_all(pool)
+    .await?;
+
+    let mut exposure_by_grammar: HashMap<i64, HashMap<i64, SentenceExposure>> = HashMap::new();
+    for row in exposure_rows {
+        exposure_by_grammar
+            .entry(row.grammar_id)
+            .or_default()
+            .insert(
+                row.sentence_id,
+                SentenceExposure {
+                    shown_count: row.shown_count,
+                    last_shown_at: row.last_shown_at,
+                    last_log_id: row.last_log_id.unwrap_or(0),
+                },
+            );
+    }
+
+    let empty_history: HashMap<i64, SentenceExposure> = HashMap::new();
     let mut items = Vec::with_capacity(candidates.len());
     for (g, is_ghost, item_mode) in candidates {
         let Some(sentences) = sentences_by_grammar.get(&g.id) else {
@@ -3467,9 +3545,31 @@ pub async fn build_review_queue(
         if sentences.is_empty() {
             continue;
         }
-        // Rotate sentence by SRS stage so higher reviews test alternate example sentences
-        let idx = (g.srs_stage.max(0) as usize) % sentences.len();
+        let history = exposure_by_grammar.get(&g.id).unwrap_or(&empty_history);
+        let sentence_candidates: Vec<SentenceCandidate> = sentences
+            .iter()
+            .map(|s| SentenceCandidate {
+                id: s.id,
+                form: classify_sentence_form(&s.answer, &s.jp_after, &s.hint),
+            })
+            .collect();
+        let idx = select_next_sentence(&sentence_candidates, history, None).unwrap_or(0);
         let s = &sentences[idx];
+        let retry_sentence =
+            select_next_sentence(&sentence_candidates, history, Some(s.id)).map(|r_idx| {
+                let rs = &sentences[r_idx];
+                GrammarSentence {
+                    id: rs.id,
+                    grammar_id: rs.grammar_id,
+                    jp_before: rs.jp_before.clone(),
+                    jp_after: rs.jp_after.clone(),
+                    answer: rs.answer.clone(),
+                    alt_answers: rs.alt_answers.clone(),
+                    hint: rs.hint.clone(),
+                    english: rs.english.clone(),
+                    nuance_note: rs.nuance_note.clone(),
+                }
+            });
 
         let lesson = g.lesson.map(|j| j.0);
         let mistakes = lesson
@@ -3501,6 +3601,7 @@ pub async fn build_review_queue(
             mode: item_mode.to_string(),
             lesson,
             mistakes,
+            retry_sentence,
         });
     }
 
@@ -4685,7 +4786,7 @@ pub async fn compute_dashboard_at(
         "SELECT COUNT(*),
                 COALESCE(SUM(CASE WHEN correct THEN 1 ELSE 0 END), 0)::BIGINT
          FROM review_logs
-         WHERE user_id = $1 AND reviewed_at >= $2",
+         WHERE user_id = $1 AND reviewed_at >= $2 AND mode <> 'retry'",
     )
     .bind(user_id)
     .bind(week_ago)
@@ -4702,7 +4803,9 @@ pub async fn compute_dashboard_at(
     let today = local_date(pool, now, &prefs.timezone).await?;
     let today_reviews: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM review_logs
-         WHERE user_id = $1 AND reviewed_at >= ($2::date::timestamp AT TIME ZONE $3)",
+         WHERE user_id = $1
+           AND reviewed_at >= ($2::date::timestamp AT TIME ZONE $3)
+           AND mode <> 'retry'",
     )
     .bind(user_id)
     .bind(today)
@@ -4721,7 +4824,9 @@ pub async fn compute_dashboard_at(
     let review_days: Vec<NaiveDate> = sqlx::query_scalar(
         "SELECT DISTINCT (reviewed_at AT TIME ZONE $3)::date AS review_day
          FROM review_logs
-         WHERE user_id = $1 AND reviewed_at >= ($2::date::timestamp AT TIME ZONE $3)",
+         WHERE user_id = $1
+           AND reviewed_at >= ($2::date::timestamp AT TIME ZONE $3)
+           AND mode <> 'retry'",
     )
     .bind(user_id)
     .bind(streak_window_start)
@@ -5317,6 +5422,7 @@ pub async fn compute_study_analytics_at(
          FROM review_logs
          WHERE user_id = $1
            AND reviewed_at >= ($2::date::timestamp AT TIME ZONE $3)
+           AND mode <> 'retry'
          GROUP BY day
          ORDER BY day ASC",
     )
@@ -5358,7 +5464,7 @@ pub async fn compute_study_analytics_at(
         "SELECT COUNT(*),
                 COALESCE(SUM(CASE WHEN correct THEN 1 ELSE 0 END), 0)
          FROM review_logs
-         WHERE user_id = $1",
+         WHERE user_id = $1 AND mode <> 'retry'",
     )
     .bind(user_id)
     .fetch_one(pool)
@@ -5373,7 +5479,7 @@ pub async fn compute_study_analytics_at(
     let all_dates: Vec<NaiveDate> = sqlx::query_scalar(
         "SELECT DISTINCT (reviewed_at AT TIME ZONE $2)::date AS day
          FROM review_logs
-         WHERE user_id = $1
+         WHERE user_id = $1 AND mode <> 'retry'
          ORDER BY day ASC",
     )
     .bind(user_id)
@@ -5389,7 +5495,7 @@ pub async fn compute_study_analytics_at(
                 COALESCE(SUM(CASE WHEN r.correct THEN 1 ELSE 0 END), 0) AS correct
          FROM review_logs r
          JOIN grammar_points g ON g.id = r.grammar_id
-         WHERE r.user_id = $1
+         WHERE r.user_id = $1 AND r.mode <> 'retry'
          GROUP BY g.jlpt_level",
     )
     .bind(user_id)

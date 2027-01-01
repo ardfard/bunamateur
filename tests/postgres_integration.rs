@@ -3236,3 +3236,317 @@ async fn test_today_streak_and_heatmap_follow_learner_timezone() {
     }
     assert_eq!(resolve_timezone(&pool, "").await.unwrap(), None);
 }
+
+#[tokio::test]
+async fn test_smart_sentence_selection_ghost_differs_retry_preserves_srs_and_undo_works() {
+    let _db_guard = DB_TEST_LOCK.lock().await;
+    let pool = reset_and_connect_test_db().await;
+    run_migrations(&pool)
+        .await
+        .expect("migrations should succeed");
+    seed_content(&pool).await.expect("seed should succeed");
+
+    let cipher = TokenCipher::from_key_str(TEST_ENCRYPTION_KEY).unwrap();
+    let security = SecurityConfig {
+        allowed_origins: vec!["https://app.bunamateur.test".to_string()],
+        cookie_secure: false,
+        session_ttl_days: 7,
+        trust_proxy: false,
+        rate_limits: RateLimitConfig {
+            auth: RateLimitRule {
+                max_requests: 20,
+                window: Duration::from_secs(60),
+            },
+            wanikani: RateLimitRule {
+                max_requests: 20,
+                window: Duration::from_secs(60),
+            },
+            general: RateLimitRule {
+                max_requests: 200,
+                window: Duration::from_secs(60),
+            },
+        },
+    };
+    let state = AppState::from_pool_with_config(pool.clone(), cipher, security)
+        .await
+        .unwrap();
+    let app = build_test_app(state);
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let server = tokio::spawn(async move {
+        axum::serve(
+            listener,
+            app.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .await
+        .unwrap();
+    });
+
+    let base = format!("http://{}/api", addr);
+    let client = reqwest::Client::builder()
+        .cookie_store(true)
+        .build()
+        .unwrap();
+    let reg_resp: Value = client
+        .post(format!("{}/auth/register", base))
+        .json(&json!({
+            "email": "smart_select@example.com",
+            "username": "smart_select_jp",
+            "password": "super-secret-password-1"
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let user_id = reg_resp["user"]["id"].as_i64().unwrap();
+    let csrf = reg_resp["csrf_token"].as_str().unwrap().to_string();
+
+    // 1. Seed progress for 'te-iru' at srs_stage = 2, ghost_level = 0, due now.
+    let grammar_id: i64 = sqlx::query_scalar("SELECT id FROM grammar_points WHERE slug = 'te-iru'")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let sentence_count: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM grammar_sentences WHERE grammar_id = $1")
+            .bind(grammar_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert!(sentence_count >= 2, "te-iru must have at least 2 sentences");
+
+    sqlx::query(
+        "INSERT INTO user_progress (user_id, grammar_id, srs_stage, next_review_at, ghost_level)
+         VALUES ($1, $2, 2, NOW() - INTERVAL '1 minute', 0)",
+    )
+    .bind(user_id)
+    .bind(grammar_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    // 2. Fetch initial review queue and capture primary + retry sentences.
+    let initial_queue = build_review_queue(&pool, user_id, "review", None, 20)
+        .await
+        .unwrap();
+    assert_eq!(initial_queue.len(), 1);
+    let first_item = &initial_queue[0];
+    assert_eq!(first_item.grammar_id, grammar_id);
+    assert!(!first_item.is_ghost);
+    let first_sentence_id = first_item.sentence_id;
+    let retry_sentence = first_item
+        .retry_sentence
+        .clone()
+        .expect("multi-sentence item must include retry_sentence");
+    assert_ne!(retry_sentence.id, first_sentence_id);
+
+    // 3. Submit a miss in regular review mode.
+    let miss_resp: Value = client
+        .post(format!("{}/reviews/submit", base))
+        .header("X-CSRF-Token", &csrf)
+        .json(&json!({
+            "grammar_id": grammar_id,
+            "sentence_id": first_sentence_id,
+            "user_input": "まちがい",
+            "mode": "review",
+            "is_ghost": false,
+            "near_miss_attempts": 0
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(miss_resp["correct"], Value::Bool(false));
+    let miss_log_id = miss_resp["review_log_id"]
+        .as_i64()
+        .expect("miss must return review_log_id");
+
+    type ProgressSnapshot = (
+        i32,
+        Option<chrono::DateTime<chrono::Utc>>,
+        i32,
+        Option<chrono::DateTime<chrono::Utc>>,
+        i32,
+        i32,
+        i32,
+    );
+    let snapshot: ProgressSnapshot = sqlx::query_as(
+        "SELECT srs_stage, next_review_at, ghost_level, ghost_due_at,
+                correct_count, incorrect_count, streak
+         FROM user_progress
+         WHERE user_id = $1 AND grammar_id = $2",
+    )
+    .bind(user_id)
+    .bind(grammar_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert!(snapshot.2 > 0, "miss should spawn a ghost review");
+
+    // 4. Make the ghost review due immediately and verify it selects a different sentence.
+    sqlx::query(
+        "UPDATE user_progress
+         SET ghost_due_at = NOW() - INTERVAL '1 minute'
+         WHERE user_id = $1 AND grammar_id = $2",
+    )
+    .bind(user_id)
+    .bind(grammar_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let ghost_queue = build_review_queue(&pool, user_id, "review", None, 20)
+        .await
+        .unwrap();
+    assert_eq!(ghost_queue.len(), 1);
+    let ghost_item = &ghost_queue[0];
+    assert!(ghost_item.is_ghost);
+    assert_ne!(
+        ghost_item.sentence_id, first_sentence_id,
+        "ghost review must not repeat the just-missed sentence"
+    );
+
+    // Restore exact snapshot ghost_due_at before checking retry invariance.
+    sqlx::query(
+        "UPDATE user_progress
+         SET ghost_due_at = $3
+         WHERE user_id = $1 AND grammar_id = $2",
+    )
+    .bind(user_id)
+    .bind(grammar_id)
+    .bind(snapshot.3)
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    // 5. Submit an in-session retry with the correct answer for retry_sentence.
+    let retry_input = bunamateur::wanikani::strip_ruby_markup(&retry_sentence.answer);
+    let retry_resp: Value = client
+        .post(format!("{}/reviews/submit", base))
+        .header("X-CSRF-Token", &csrf)
+        .json(&json!({
+            "grammar_id": grammar_id,
+            "sentence_id": retry_sentence.id,
+            "user_input": retry_input,
+            "mode": "retry",
+            "is_ghost": false,
+            "near_miss_attempts": 0
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(retry_resp["correct"], Value::Bool(true));
+    assert!(retry_resp["review_log_id"].is_null());
+    assert!(retry_resp["reviews_due"].is_null());
+
+    let after_retry: ProgressSnapshot = sqlx::query_as(
+        "SELECT srs_stage, next_review_at, ghost_level, ghost_due_at,
+                correct_count, incorrect_count, streak
+         FROM user_progress
+         WHERE user_id = $1 AND grammar_id = $2",
+    )
+    .bind(user_id)
+    .bind(grammar_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        after_retry, snapshot,
+        "in-session retry must not alter user_progress"
+    );
+
+    let (retry_log_id, logged_sentence_id, logged_prev_srs, logged_prev_ghost): (
+        i64,
+        Option<i64>,
+        Option<i32>,
+        Option<i32>,
+    ) = sqlx::query_as(
+        "SELECT id, sentence_id, previous_srs_stage, previous_ghost_level
+         FROM review_logs
+         WHERE user_id = $1 AND grammar_id = $2 AND mode = 'retry'",
+    )
+    .bind(user_id)
+    .bind(grammar_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(logged_sentence_id, Some(retry_sentence.id));
+    assert_eq!(logged_prev_srs, None);
+    assert_eq!(logged_prev_ghost, None);
+
+    let dash = compute_dashboard(&pool, user_id).await.unwrap();
+    assert_eq!(
+        dash.today_reviews, 1,
+        "retry log must not double-count today_reviews"
+    );
+    let analytics = compute_study_analytics(&pool, user_id, 14).await.unwrap();
+    assert_eq!(
+        analytics.total_reviews_all_time, 1,
+        "retry log must not count toward study analytics totals"
+    );
+
+    // 6a. Attempting to undo the retry log row must fail and leave it intact.
+    let undo_retry = client
+        .post(format!("{}/reviews/undo", base))
+        .header("X-CSRF-Token", &csrf)
+        .json(&json!({
+            "grammar_id": grammar_id,
+            "previous_srs_stage": 2,
+            "previous_ghost_level": 0,
+            "review_log_id": retry_log_id
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert!(
+        undo_retry.status() == StatusCode::BAD_REQUEST
+            || undo_retry.status() == StatusCode::NOT_FOUND,
+        "undo on retry log must return 400/404, got {}",
+        undo_retry.status()
+    );
+    let retry_still_there: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM review_logs WHERE id = $1 AND mode = 'retry'")
+            .bind(retry_log_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(retry_still_there, 1);
+
+    // 6b. Undoing the original miss restores pre-miss srs_stage = 2, ghost_level = 0.
+    let undo_miss = client
+        .post(format!("{}/reviews/undo", base))
+        .header("X-CSRF-Token", &csrf)
+        .json(&json!({
+            "grammar_id": grammar_id,
+            "previous_srs_stage": 2,
+            "previous_ghost_level": 0,
+            "review_log_id": miss_log_id
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(undo_miss.status(), StatusCode::OK);
+    let restored: (i32, i32) = sqlx::query_as(
+        "SELECT srs_stage, ghost_level FROM user_progress WHERE user_id = $1 AND grammar_id = $2",
+    )
+    .bind(user_id)
+    .bind(grammar_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(restored, (2, 0));
+
+    server.abort();
+}
+

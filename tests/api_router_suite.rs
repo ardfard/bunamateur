@@ -757,6 +757,7 @@ fn test_lesson_loader_validator_and_api_json_shape() {
         mode: "lesson".into(),
         lesson: Some(te.clone()),
         mistakes: te.mistakes.clone(),
+        retry_sentence: None,
     };
     let queue_json = serde_json::to_value(&queue_item).unwrap();
     assert!(queue_json.get("lesson").is_some());

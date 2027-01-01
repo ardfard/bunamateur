@@ -14,5 +14,6 @@ pub mod routes;
 pub mod security;
 pub mod seed_data;
 pub mod seed_data_extra;
+pub mod sentence_select;
 pub mod srs;
 pub mod wanikani;
