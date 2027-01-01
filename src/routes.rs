@@ -18,7 +18,8 @@ use crate::db::{
     get_user_progress_stages, get_user_srs_settings, get_wanikani_credentials,
     import_user_progress, list_conjugations, list_grammar_summaries, list_reading_passages,
     list_user_sessions, list_vocab_bookmarks, load_wanikani_status, load_wanikani_sync_status,
-    mark_wanikani_sync_progress, ping_database, progress_export_to_csv, record_study_event,
+    mark_wanikani_sync_progress, ping_database, progress_export_to_csv, record_retry_review_log,
+    record_study_event,
     reset_grammar_progress as db_reset_grammar_progress, reset_onboarding as db_reset_onboarding,
     resolve_timezone, revoke_other_user_sessions, revoke_user_session,
     save_wanikani_token_and_start_sync, spawn_wanikani_sync_job, spawn_wanikani_sync_job_replacing,
@@ -693,10 +694,10 @@ async fn submit_review(
         return err;
     }
 
-    if !matches!(req.mode.as_str(), "review" | "lesson" | "cram") {
+    if !matches!(req.mode.as_str(), "review" | "lesson" | "cram" | "retry") {
         return err_response(
             StatusCode::BAD_REQUEST,
-            "Invalid review mode; expected 'review', 'lesson', or 'cram'",
+            "Invalid review mode; expected 'review', 'lesson', 'cram', or 'retry'",
         );
     }
 
@@ -792,6 +793,54 @@ async fn submit_review(
             "Correct! (Cram mode does not alter SRS schedules)".to_string()
         } else {
             format!("Expected 「{}」. Keep drilling in Cram mode!", primary)
+        };
+        let resp = SubmitAnswerResponse {
+            correct,
+            almost_right: false,
+            nuance_hint: None,
+            nuance_category: None,
+            matched_answer,
+            expected_answer: primary,
+            alt_answers: alts,
+            previous_srs_stage: prev_srs,
+            new_srs_stage: prev_srs,
+            new_srs_label: srs_stage_label(prev_srs),
+            next_review_at: None,
+            previous_ghost_level: prev_ghost,
+            new_ghost_level: prev_ghost,
+            feedback,
+            review_log_id: None,
+            reviews_due: None,
+        };
+        return (StatusCode::OK, Json(json!(resp)));
+    }
+
+    if req.mode == "retry" {
+        let (prev_srs, prev_ghost) =
+            match get_user_progress_stages(&state.pool, auth.user_id(), req.grammar_id).await {
+                Ok(Some(v)) => v,
+                Ok(None) => return err_response(StatusCode::NOT_FOUND, "Grammar point not found"),
+                Err(e) => return internal_err("submit_review.get_progress_stages_retry", e),
+            };
+        if let Err(e) = record_retry_review_log(
+            &state.pool,
+            auth.user_id(),
+            req.grammar_id,
+            correct,
+            &answer,
+            now,
+        )
+        .await
+        {
+            return internal_err("submit_review.record_retry_review_log", e);
+        }
+        let feedback = if correct {
+            "Nice recovery! (In-session retry — SRS schedule unchanged)".to_string()
+        } else {
+            format!(
+                "Expected 「{}」. (In-session retry — already scheduled for review)",
+                primary
+            )
         };
         let resp = SubmitAnswerResponse {
             correct,

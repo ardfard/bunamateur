@@ -39,6 +39,11 @@ import { REVIEW_PLACEHOLDER, getImeHelp } from '../utils/answerInput'
 import { applyImeWithCursor, toKanaLive, type ImeMode } from '../utils/romaji'
 import { playSfx } from '../utils/sfx'
 import { dropRemainingForGrammar, extractMissingPrereqs, lockedMessage } from '../utils/gating'
+import {
+  insertRetryCard,
+  removeRetryCardForLog,
+  shouldEnqueueInSessionRetry,
+} from '../utils/reviewQueue'
 import { playSentenceAudio, stopJapaneseAudio } from '../utils/speech'
 
 interface ReviewPageProps {
@@ -97,6 +102,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   const [imeMode, setImeMode] = useState<ImeMode>('hiragana')
   const [showHint, setShowHint] = useState(false)
   const [result, setResult] = useState<SubmitAnswerResponse | null>(null)
+  const [queuedRetryForCurrent, setQueuedRetryForCurrent] = useState(false)
   const [nuanceShakeHint, setNuanceShakeHint] = useState<string | null>(null)
   const [nearMissAttempts, setNearMissAttempts] = useState(0)
   const [shaking, setShaking] = useState(false)
@@ -137,6 +143,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
   const mountedRef = useRef(true)
   const sessionEpochRef = useRef(0)
   const undoingRef = useRef(false)
+  const wrappingUpRef = useRef(false)
   const answerStartRef = useRef(0)
   // Whether answers were given since the parent last refreshed its stats
   const statsStaleRef = useRef(false)
@@ -224,8 +231,10 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       setQueueEpoch(epoch)
       setIndex(0)
       setResult(null)
+      setQueuedRetryForCurrent(false)
       setNuanceShakeHint(null)
       setNearMissAttempts(0)
+      wrappingUpRef.current = false
       setWrappingUp(false)
       setInputValue('')
       setShowHint(false)
@@ -361,6 +370,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
     }
     setShaking(false)
     setResult(null)
+    setQueuedRetryForCurrent(false)
     setNuanceShakeHint(null)
     setNearMissAttempts(0)
     setInputValue('')
@@ -398,7 +408,9 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       })
 
       if (!res.almost_right) {
-        statsStaleRef.current = true
+        if (current.mode !== 'retry') {
+          statsStaleRef.current = true
+        }
         if (res.reviews_due !== null) onReviewsDueChange?.(res.reviews_due)
       }
       if (!mountedRef.current || epoch !== sessionEpochRef.current) {
@@ -420,14 +432,27 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       setNuanceShakeHint(null)
       setNearMissAttempts(0)
       setResult(res)
-      setSessionStats((prev) => ({
-        correct: prev.correct + (res.correct ? 1 : 0),
-        total: prev.total + 1,
-      }))
+      if (current.mode !== 'retry') {
+        setSessionStats((prev) => ({
+          correct: prev.correct + (res.correct ? 1 : 0),
+          total: prev.total + 1,
+        }))
+      }
 
       comboBeforeResultRef.current = combo
 
-      if (res.correct) {
+      if (current.mode === 'retry') {
+        if (res.correct) {
+          playSfx('correct')
+          rewardSeqRef.current += 1
+          setReward({ key: rewardSeqRef.current, label: 'Recovered!', tone: 'matcha' })
+          setCardFeedbackAnim('correct')
+        } else {
+          playSfx('wrong')
+          triggerShake()
+          setCardFeedbackAnim('wrong')
+        }
+      } else if (res.correct) {
         const nextCombo = combo + 1
         setCombo(nextCombo)
 
@@ -475,6 +500,11 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         playSfx('wrong')
         triggerShake()
         setCardFeedbackAnim('wrong')
+        if (shouldEnqueueInSessionRetry(current, res.correct, wrappingUpRef.current)) {
+          const preview = insertRetryCard(queue, index, current, res.review_log_id)
+          setQueue((prev) => insertRetryCard(prev, index, current, res.review_log_id).queue)
+          setQueuedRetryForCurrent(preview.inserted)
+        }
       }
     } catch (err) {
       if (!mountedRef.current || epoch !== sessionEpochRef.current) return
@@ -504,7 +534,18 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
     playSfx('pop')
     const cap = Math.min(queue.length, index + 5)
     const remaining = Math.max(0, cap - index)
+    const trimmed = queue.slice(0, cap)
     setQueue((prev) => prev.slice(0, cap))
+    if (
+      queuedRetryForCurrent &&
+      current &&
+      !trimmed.some(
+        (item, i) => i > index && item.mode === 'retry' && item.grammar_id === current.grammar_id
+      )
+    ) {
+      setQueuedRetryForCurrent(false)
+    }
+    wrappingUpRef.current = true
     setWrappingUp(true)
     toast.info(`Wrap-up activated: ${plural(remaining, 'item')} remaining.`)
   }
@@ -530,6 +571,10 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       clearShakeTimers()
       setShaking(false)
       playSfx('undo')
+      setQueue((prev) =>
+        removeRetryCardForLog(prev, index, result.review_log_id, current.grammar_id)
+      )
+      setQueuedRetryForCurrent(false)
       setSessionStats((prev) => ({
         correct: Math.max(0, prev.correct - (result.correct ? 1 : 0)),
         total: Math.max(0, prev.total - 1),
@@ -560,7 +605,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         setUndoing(false)
       }
     }
-  }, [clearShakeTimers, current, flushSession, onReviewsDueChange, result, toast])
+  }, [clearShakeTimers, current, flushSession, index, onReviewsDueChange, result, toast])
 
   // Global keyboard shortcuts for review ergonomics
   useEffect(() => {
@@ -629,13 +674,14 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
         }
       }
 
-      // Backspace: Undo & Retry when an incorrect non-cram result is shown
+      // Backspace: Undo & Retry when an incorrect non-cram, non-retry result is shown
       if (
         e.key === 'Backspace' &&
         result &&
         !result.correct &&
         result.review_log_id != null &&
-        current.mode !== 'cram'
+        current.mode !== 'cram' &&
+        current.mode !== 'retry'
       ) {
         if (canUseNonTypingShortcut && !e.repeat) {
           e.preventDefault()
@@ -890,6 +936,18 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                     {hasRichLesson
                       ? 'New Lesson — Read, then practice'
                       : 'New Lesson — Study Structure Below, Then Type!'}
+                  </span>
+                )}
+                {current.mode === 'retry' && (
+                  <span
+                    className="flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
+                    style={{
+                      backgroundColor: 'var(--accent-amber-soft)',
+                      color: 'var(--accent-amber)',
+                    }}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Session Retry • No SRS change
                   </span>
                 )}
                 <span
@@ -1218,7 +1276,11 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                         {showHint ? 'Hide Grammar Hint' : 'Show Grammar Hint'}
                       </button>
                     )}
-                    {result && !result.correct && result.review_log_id != null && current.mode !== 'cram' && (
+                    {result &&
+                      !result.correct &&
+                      result.review_log_id != null &&
+                      current.mode !== 'cram' &&
+                      current.mode !== 'retry' && (
                       <button
                         type="button"
                         disabled={undoing}
@@ -1255,7 +1317,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
               {/* Result Banner */}
               {result && (
                 <div
-                  className="animate-fade-up flex w-full max-w-xl items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm"
+                  className="animate-fade-up flex w-full max-w-xl flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm"
                   style={{
                     backgroundColor: result.correct
                       ? 'var(--accent-matcha-soft)'
@@ -1263,13 +1325,20 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                     color: result.correct ? 'var(--accent-matcha)' : 'var(--accent-vermilion)',
                   }}
                 >
-                  <div className="flex items-center gap-2.5 font-semibold">
+                  <div className="flex items-start gap-2.5">
                     {result.correct ? (
                       <CheckCircle2 className="h-5 w-5 shrink-0" />
                     ) : (
                       <XCircle className="h-5 w-5 shrink-0" />
                     )}
-                    <span>{result.feedback}</span>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-semibold">{result.feedback}</span>
+                      {!result.correct && queuedRetryForCurrent && (
+                        <span className="text-xs font-medium opacity-90">
+                          Queued for a quick retry later in this session.
+                        </span>
+                      )}
+                    </div>
                   </div>
                   {result.alt_answers.length > 0 && (
                     <span className="font-jp text-xs opacity-90">
