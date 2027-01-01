@@ -188,3 +188,16 @@ export function isPhraseInteractive(
 ): boolean {
   return phrase.is_content_word || (tapParticles && phrase.is_function_word)
 }
+
+export function buildVocabBookmarkPayload(token: ReadingPhrase, contextSentence: string) {
+  return {
+    surface: token.surface,
+    lemma: token.lemma || token.surface,
+    reading: token.lemma_reading ?? token.reading,
+    pos: token.pos,
+    glosses: token.glosses,
+    jlpt: token.jlpt,
+    wk_level: token.wk_level,
+    context_sentence: contextSentence,
+  }
+}

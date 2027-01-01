@@ -3569,7 +3569,8 @@ async fn test_reading_passages_phrases_caching_and_recent_grammar() {
         .unwrap();
 
     // Give User A known WaniKani kanji covering 勉強 and a few other passage 1 kanji, plus a
-    // vocab level on 勉強する so we can verify per-user wk_readiness_pct and wk_known.
+    // bare-noun vocab level on 勉強 (distinct from kanji 勉=12 and 強=7) so we can verify
+    // per-user wk_readiness_pct, bare-noun suru fallback, and wk_known.
     for (idx, (ch, level)) in [("勉", 12), ("強", 7), ("毎", 5), ("日", 2)]
         .into_iter()
         .enumerate()
@@ -3588,7 +3589,7 @@ async fn test_reading_passages_phrases_caching_and_recent_grammar() {
     }
     sqlx::query(
         "INSERT INTO wk_subjects (user_id, subject_id, subject_type, characters, level, srs_stage)
-         VALUES ($1, 2000, 'vocabulary', '勉強する', 12, 5)",
+         VALUES ($1, 2000, 'vocabulary', '勉強', 15, 5)",
     )
     .bind(user_a)
     .execute(&pool)
@@ -3643,8 +3644,9 @@ async fn test_reading_passages_phrases_caching_and_recent_grammar() {
         .find(|p| p.surface == "勉強している")
         .expect("User A passage 1 should contain 勉強している phrase");
     assert_eq!(benkyo_a.lemma, "勉強する");
+    assert_eq!(benkyo_a.lemma_reading, "べんきょうする");
     assert!(benkyo_a.wk_known);
-    assert_eq!(benkyo_a.wk_level, Some(12));
+    assert_eq!(benkyo_a.wk_level, Some(15));
     assert!(
         benkyo_a.grammar_notes.iter().any(|n| n.contains("ている")),
         "expected ている grammar note on 勉強している, got {:?}",

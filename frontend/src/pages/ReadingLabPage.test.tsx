@@ -6,6 +6,7 @@ import { DictionaryInspector, InteractiveTokenStream } from './ReadingLabPage'
 const STUDYING_PHRASE: ReadingPhrase = {
   surface: '勉強している',
   lemma: '勉強する',
+  lemma_reading: 'べんきょうする',
   reading: 'べんきょうしている',
   pos: 'verb',
   glosses: ['to study'],
@@ -107,6 +108,7 @@ describe('DictionaryInspector', () => {
     )
 
     expect(html).toContain('勉強する')
+    expect(html).toContain('べんきょうする')
     expect(html).toContain('ている = ongoing action or resulting state')
     expect(html).toContain('to study')
   })

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import type { AnalyzedToken, DetectedGrammar, ReadingPassage, ReadingPhrase } from '../types'
 import {
   TAP_PARTICLES_STORAGE_KEY,
+  buildVocabBookmarkPayload,
   getGrammarChipState,
   isPhraseInteractive,
   normalizeDisplayPhrases,
@@ -365,5 +366,110 @@ describe('isPhraseInteractive', () => {
 
     expect(isPhraseInteractive(punct, false)).toBe(false)
     expect(isPhraseInteractive(punct, true)).toBe(false)
+  })
+})
+
+describe('buildVocabBookmarkPayload', () => {
+  test('uses lemma_reading and preserves bookmark metadata for inflected verbs', () => {
+    const token: ReadingPhrase = {
+      ...makeToken({
+        surface: '勉強している',
+        lemma: '勉強する',
+        reading: 'べんきょうしている',
+        pos: 'verb',
+        glosses: ['to study'],
+        jlpt: 'N5',
+        wk_level: 12,
+      }),
+      is_function_word: false,
+      lemma_reading: 'べんきょうする',
+    }
+
+    expect(buildVocabBookmarkPayload(token, '毎日勉強している。')).toEqual({
+      surface: '勉強している',
+      lemma: '勉強する',
+      reading: 'べんきょうする',
+      pos: 'verb',
+      glosses: ['to study'],
+      jlpt: 'N5',
+      wk_level: 12,
+      context_sentence: '毎日勉強している。',
+    })
+  })
+
+  test('preserves explicit empty lemma_reading instead of falling back to partial reading', () => {
+    const token: ReadingPhrase = {
+      ...makeToken({
+        surface: '同居している',
+        lemma: '同居する',
+        reading: 'している',
+        pos: 'verb',
+        glosses: ['to live together'],
+        jlpt: 'N2',
+        wk_level: null,
+      }),
+      is_function_word: false,
+      lemma_reading: '',
+    }
+
+    expect(buildVocabBookmarkPayload(token, '友だちと同居している。')).toEqual({
+      surface: '同居している',
+      lemma: '同居する',
+      reading: '',
+      pos: 'verb',
+      glosses: ['to live together'],
+      jlpt: 'N2',
+      wk_level: null,
+      context_sentence: '友だちと同居している。',
+    })
+  })
+
+  test('falls back to token reading when lemma_reading is undefined', () => {
+    const token: ReadingPhrase = {
+      ...makeToken({
+        surface: '猫',
+        lemma: '猫',
+        reading: 'ねこ',
+      }),
+      is_function_word: false,
+    }
+
+    expect(buildVocabBookmarkPayload(token, '猫がいる。')).toEqual({
+      surface: '猫',
+      lemma: '猫',
+      reading: 'ねこ',
+      pos: 'noun',
+      glosses: ['cat'],
+      jlpt: 'N5',
+      wk_level: 15,
+      context_sentence: '猫がいる。',
+    })
+  })
+
+  test('falls back to surface when lemma is empty', () => {
+    const token: ReadingPhrase = {
+      ...makeToken({
+        surface: 'ピカピカ',
+        lemma: '',
+        reading: 'ぴかぴか',
+        pos: 'adverb',
+        glosses: ['sparkling'],
+        jlpt: null,
+        wk_level: null,
+      }),
+      is_function_word: false,
+      lemma_reading: 'ぴかぴか',
+    }
+
+    expect(buildVocabBookmarkPayload(token, '床がピカピカだ。')).toEqual({
+      surface: 'ピカピカ',
+      lemma: 'ピカピカ',
+      reading: 'ぴかぴか',
+      pos: 'adverb',
+      glosses: ['sparkling'],
+      jlpt: null,
+      wk_level: null,
+      context_sentence: '床がピカピカだ。',
+    })
   })
 })

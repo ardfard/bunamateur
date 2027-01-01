@@ -27973,6 +27973,38 @@ pub fn is_godan_verb_dict(surface: &str) -> bool {
     lexicon_has_kind(surface, WordKind::Godan)
 }
 
+/// True when `surface` (kanji surface or kana reading) is a suru-noun in the embedded lexicon.
+pub fn is_suru_noun_dict(surface: &str) -> bool {
+    lexicon_has_kind(surface, WordKind::SuruNoun)
+}
+
+/// True when `surface` appears directly as a surface entry in the embedded lexicon.
+pub fn is_in_lexicon_dict(surface: &str) -> bool {
+    lexicon_has_surface(surface)
+}
+
+/// Returns the dictionary hiragana reading of `lemma` from the embedded lexicon when present,
+/// preferring a base entry (`lemma.is_none()`) matching `pos` if given.
+pub fn lookup_lexicon_reading(lemma: &str, pos: Option<&str>) -> Option<&'static str> {
+    let entries = lexicon().by_surface.get(lemma)?;
+    if let Some(target_pos) = pos {
+        if let Some(entry) = entries
+            .iter()
+            .find(|e| e.lemma.is_none() && e.kind.pos_str() == target_pos)
+        {
+            return Some(entry.reading);
+        }
+        if let Some(entry) = entries.iter().find(|e| e.kind.pos_str() == target_pos) {
+            return Some(entry.reading);
+        }
+    }
+    entries
+        .iter()
+        .find(|e| e.lemma.is_none())
+        .or_else(|| entries.first())
+        .map(|e| e.reading)
+}
+
 /// True when `surface` (kanji surface or kana reading) appears in the embedded
 /// lexicon as a nominal, adverbial, particle, pronoun, or な-adjective word
 /// (used by SRS grading to avoid treating words like くらい/あんない/だいたい as い-adj).

@@ -28,6 +28,7 @@ import type {
 import { RubyText } from '../utils/furigana'
 import { plural } from '../utils/plural'
 import {
+  buildVocabBookmarkPayload,
   getGrammarChipState,
   isPhraseInteractive,
   normalizeDisplayPhrases,
@@ -261,6 +262,9 @@ export const DictionaryInspector: React.FC<DictionaryInspectorProps> = ({
           <span className="font-jp font-bold" style={{ color: 'var(--text-primary)' }}>
             {token.lemma}
           </span>
+          {token.lemma_reading && token.lemma_reading !== token.lemma && (
+            <span className="font-jp ml-1">【{token.lemma_reading}】</span>
+          )}
         </div>
       )}
 
@@ -489,16 +493,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
     if (!lemmaKey) return
     setSavingLemma(lemmaKey)
     try {
-      const saved = await api.saveVocabBookmark({
-        surface: token.surface,
-        lemma: lemmaKey,
-        reading: token.reading,
-        pos: token.pos,
-        glosses: token.glosses,
-        jlpt: token.jlpt,
-        wk_level: token.wk_level,
-        context_sentence: contextSentence,
-      })
+      const saved = await api.saveVocabBookmark(buildVocabBookmarkPayload(token, contextSentence))
       setBookmarks((prev) => {
         const filtered = prev.filter((b) => b.id !== saved.id && b.lemma !== saved.lemma)
         return [saved, ...filtered]
@@ -691,7 +686,7 @@ export const ReadingLabPage: React.FC<ReadingLabPageProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2" role="region" aria-label="Curated passages">
             {sortedPassages.map((p) => {
               const active = activePassage?.id === p.id
               const summary = summarizePassageProgress(p)

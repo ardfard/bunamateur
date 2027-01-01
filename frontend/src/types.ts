@@ -376,6 +376,7 @@ export interface AnalyzedToken {
 export interface ReadingPhrase extends AnalyzedToken {
   is_function_word: boolean
   grammar_notes?: string[]
+  lemma_reading?: string
 }
 
 export interface ReadingPassage {
