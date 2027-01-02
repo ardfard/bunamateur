@@ -3,12 +3,14 @@ import type {
   AccountSessionInfo,
   AuthProvidersResponse,
   AuthResponse,
+  CheckPlacementAnswerResponse,
   ConjugationItem,
   DashboardStats,
   GrammarPointDetail,
   GrammarPointSummary,
   ImportProgressResponse,
   OnboardingState,
+  PlacementAnswerSubmission,
   PlacementQuestion,
   ReadingAnalyzeResponse,
   ReadingPassage,
@@ -120,11 +122,22 @@ export const api = {
 
   getPlacementQuestions: () => request<PlacementQuestion[]>('/api/onboarding/placement'),
 
+  checkPlacementAnswer: (payload: {
+    grammar_id: number
+    sentence_id: number
+    user_input: string
+  }) =>
+    request<CheckPlacementAnswerResponse>('/api/onboarding/placement/check', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
   completeOnboarding: (payload: {
     study_path: string
     placement_jlpt: string
     daily_goal?: number
     known_grammar_ids: number[]
+    placement_answers?: PlacementAnswerSubmission[]
   }) =>
     request<OnboardingState>('/api/onboarding/complete', {
       method: 'POST',

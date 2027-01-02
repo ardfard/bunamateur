@@ -33,12 +33,13 @@ use crate::email::{
     build_email_verification_email, build_password_reset_email, build_welcome_email,
 };
 use crate::models::{
-    AuthProvidersResponse, AuthResponse, ChangePasswordRequest, CompleteOnboardingRequest,
-    ForgotPasswordRequest, ImportProgressRequest, LoginRequest, ReadingAnalyzeRequest,
-    RegisterRequest, ResetPasswordRequest, ReviewAnswer, SaveVocabBookmarkRequest,
-    StartLessonRequest, StudyEventRequest, SubmitAnswerRequest, SubmitAnswerResponse,
-    UndoReviewRequest, UpdateNotesRequest, UpdateProfileRequest, UpdateSrsSettingsRequest,
-    VerifyEmailRequest, WaniKaniConnectRequest, WaniKaniSettingsRequest,
+    AuthProvidersResponse, AuthResponse, ChangePasswordRequest, CheckPlacementAnswerRequest,
+    CheckPlacementAnswerResponse, CompleteOnboardingRequest, ForgotPasswordRequest,
+    ImportProgressRequest, LoginRequest, ReadingAnalyzeRequest, RegisterRequest,
+    ResetPasswordRequest, ReviewAnswer, SaveVocabBookmarkRequest, StartLessonRequest,
+    StudyEventRequest, SubmitAnswerRequest, SubmitAnswerResponse, UndoReviewRequest,
+    UpdateNotesRequest, UpdateProfileRequest, UpdateSrsSettingsRequest, VerifyEmailRequest,
+    WaniKaniConnectRequest, WaniKaniSettingsRequest,
 };
 use crate::oauth::{
     OAUTH_STATE_COOKIE_NAME, build_clear_oauth_state_cookie, build_google_authorize_url,
@@ -53,7 +54,7 @@ use crate::security::{
 use crate::srs::{
     GradeOutcome, MAX_NEAR_MISS_RETRIES, grade_answer, srs_interval_hours, srs_stage_label,
 };
-use crate::wanikani::WaniKaniClient;
+use crate::wanikani::{WaniKaniClient, strip_ruby_markup};
 use axum::{
     Json, Router,
     extract::{ConnectInfo, DefaultBodyLimit, Path, Query, State},
@@ -205,6 +206,10 @@ pub fn api_router(state: &AppState) -> Router<AppState> {
         .route("/vocab/bookmarks/{id}", delete(delete_vocab_bookmark))
         .route("/content/version", get(get_curriculum_version))
         .route("/onboarding/placement", get(get_onboarding_placement))
+        .route(
+            "/onboarding/placement/check",
+            post(check_onboarding_placement),
+        )
         .route("/onboarding/complete", post(complete_onboarding))
         .route("/onboarding/reset", post(reset_onboarding))
         .route(
@@ -1130,6 +1135,57 @@ async fn get_onboarding_placement(
         Ok(items) => (StatusCode::OK, Json(json!(items))),
         Err(e) => internal_err("get_onboarding_placement", e),
     }
+}
+
+async fn check_onboarding_placement(
+    State(state): State<AppState>,
+    auth: AuthUser,
+    headers: HeaderMap,
+    Json(req): Json<CheckPlacementAnswerRequest>,
+) -> impl IntoResponse {
+    if let Err(err) = verify_csrf(&headers, &auth) {
+        return err;
+    }
+
+    if req.user_input.chars().count() > 200 {
+        return err_response(StatusCode::BAD_REQUEST, "Answer input is too long");
+    }
+
+    let (primary, alts, sentence_hint, jp_after, grammar_slug, jp_before) =
+        match get_sentence_answers(&state.pool, req.sentence_id, req.grammar_id).await {
+            Ok(Some(v)) => v,
+            Ok(None) => return err_response(StatusCode::NOT_FOUND, "Sentence not found"),
+            Err(e) => return internal_err("check_onboarding_placement.get_sentence_answers", e),
+        };
+
+    let expected_plain = strip_ruby_markup(&primary);
+    let resp = match grade_answer(
+        &req.user_input,
+        &primary,
+        &alts,
+        &sentence_hint,
+        &grammar_slug,
+        &jp_after,
+        &jp_before,
+    ) {
+        GradeOutcome::Correct { .. } => CheckPlacementAnswerResponse {
+            outcome: "correct".to_string(),
+            expected_answer: Some(expected_plain),
+            feedback: "Correct!".to_string(),
+        },
+        GradeOutcome::AlmostRight { hint, .. } => CheckPlacementAnswerResponse {
+            outcome: "almost".to_string(),
+            expected_answer: None,
+            feedback: hint,
+        },
+        GradeOutcome::Incorrect => CheckPlacementAnswerResponse {
+            outcome: "incorrect".to_string(),
+            expected_answer: Some(expected_plain.clone()),
+            feedback: format!("Expected 「{}」", expected_plain),
+        },
+    };
+
+    (StatusCode::OK, Json(json!(resp)))
 }
 
 async fn complete_onboarding(

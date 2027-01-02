@@ -215,4 +215,88 @@ test.describe('BunAmateur Core Flows', () => {
     await input.press('Enter')
     await expect.poll(() => kinds).toEqual(['dojo_answer'])
   })
+
+  test('fresh account tested placement verifies answers, sets N3 lesson order, and preserves progress on re-run', async ({
+    page,
+  }) => {
+    const suffix = Date.now()
+    const email = `placement-${suffix}@example.com`
+    const username = `placement${suffix}`
+    const password = 'TestPassword123!'
+
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Create Account' }).first().click()
+    await page.getByPlaceholder('you@example.com').fill(email)
+    await page.getByPlaceholder('akira_jp').fill(username)
+    await page.getByPlaceholder('At least 8 characters').fill(password)
+    await page.getByRole('button', { name: 'Create Account' }).last().click()
+
+    // Step 1: choose Tobira study path and continue to placement check
+    await expect(page.getByRole('button', { name: 'Skip Setup' })).toBeVisible({
+      timeout: 10_000,
+    })
+    await page.getByRole('button', { name: /Tobira/ }).click()
+    await page.getByRole('button', { name: 'Continue to Placement Check →' }).click()
+
+    // Step 2: select 〜おかげで and 〜わけではない and verify them
+    const okageBtn = page.getByRole('button', { name: /〜おかげで/ })
+    await expect(okageBtn).toBeVisible({ timeout: 10_000 })
+    await okageBtn.click()
+    await page.getByRole('button', { name: /〜わけではない/ }).click()
+    await page.getByRole('button', { name: 'Verify 2 selected →' }).click()
+
+    // Answer 〜おかげで correctly on first try -> Guru I (stage 5)
+    const clozeInput = page.getByPlaceholder('Type the missing grammar')
+    await expect(clozeInput).toBeVisible()
+    await clozeInput.fill('おかげで')
+    await expect(clozeInput).toHaveValue('おかげで')
+    await page.getByRole('button', { name: 'Check Answer' }).click()
+    await expect(page.getByText(/Guru I/)).toBeVisible()
+    await page.getByRole('button', { name: 'Next →' }).click()
+
+    // Answer 〜わけではない incorrectly -> Apprentice I (stage 1)
+    await expect(clozeInput).toBeEnabled()
+    await clozeInput.fill('ちがう')
+    await expect(clozeInput).toHaveValue('ちがう')
+    await page.getByRole('button', { name: 'Check Answer' }).click()
+    await expect(page.getByText(/Apprentice I/)).toBeVisible()
+    await page.getByRole('button', { name: 'See Results →' }).click()
+
+    // Summary shows N3 starting level; continue through WaniKani step and start first lesson
+    await expect(page.getByText(/Verified Starting Level:\s*N3/i)).toBeVisible()
+    await page.getByRole('button', { name: 'Continue →' }).click()
+    await page.getByRole('button', { name: 'Skip for now →' }).click()
+    await page.getByRole('button', { name: 'Start First Lesson →' }).click()
+
+    // First lesson should be N3, not だ / です
+    await expect(page).toHaveURL(/\/reviews\?mode=lesson/, { timeout: 10_000 })
+    await expect(page.getByText(/N3 •/)).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText('だ / です')).toHaveCount(0)
+
+    // Verify backend SRS stages from tested placement
+    const grammarRes = await page.request.get('/api/grammar')
+    expect(grammarRes.ok()).toBeTruthy()
+    const grammarList = (await grammarRes.json()) as Array<{ slug: string; srs_stage: number }>
+    expect(grammarList.find((g) => g.slug === 'okage-de')?.srs_stage).toBe(5)
+    expect(grammarList.find((g) => g.slug === 'wake-dewa-nai')?.srs_stage).toBe(1)
+
+    // Re-running onboarding and skipping setup must preserve existing progress
+    await page.goto('/settings/study')
+    await page.getByRole('button', { name: 'Re-run Onboarding Wizard' }).click()
+    await expect(page.getByRole('button', { name: 'Skip Setup' })).toBeVisible({
+      timeout: 10_000,
+    })
+    await page.getByRole('button', { name: 'Skip Setup' }).click()
+    await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible({
+      timeout: 10_000,
+    })
+
+    const grammarAfterRes = await page.request.get('/api/grammar')
+    expect(grammarAfterRes.ok()).toBeTruthy()
+    const grammarAfterList = (await grammarAfterRes.json()) as Array<{
+      slug: string
+      srs_stage: number
+    }>
+    expect(grammarAfterList.find((g) => g.slug === 'okage-de')?.srs_stage).toBe(5)
+  })
 })

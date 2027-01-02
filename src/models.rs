@@ -294,6 +294,41 @@ pub struct PlacementQuestion {
     pub study_path: String,
     pub sample_jp: String,
     pub sample_en: String,
+    #[serde(default)]
+    pub sentence_id: i64,
+    #[serde(default)]
+    pub jp_before: String,
+    #[serde(default)]
+    pub jp_after: String,
+    #[serde(default)]
+    pub hint: String,
+}
+
+fn default_placement_attempts() -> u8 {
+    1
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CheckPlacementAnswerRequest {
+    pub grammar_id: i64,
+    pub sentence_id: i64,
+    pub user_input: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CheckPlacementAnswerResponse {
+    pub outcome: String, // "correct" | "almost" | "incorrect"
+    pub expected_answer: Option<String>,
+    pub feedback: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct PlacementAnswerSubmission {
+    pub grammar_id: i64,
+    pub sentence_id: i64,
+    pub user_input: String,
+    #[serde(default = "default_placement_attempts")]
+    pub attempts: u8,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -303,6 +338,8 @@ pub struct CompleteOnboardingRequest {
     pub daily_goal: Option<i32>,
     #[serde(default)]
     pub known_grammar_ids: Vec<i64>,
+    #[serde(default)]
+    pub placement_answers: Vec<PlacementAnswerSubmission>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
