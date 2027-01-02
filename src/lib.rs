@@ -10,6 +10,7 @@ pub mod models;
 pub mod nlp;
 pub mod oauth;
 pub mod observability;
+pub mod reading_phrases;
 pub mod routes;
 pub mod security;
 pub mod seed_data;

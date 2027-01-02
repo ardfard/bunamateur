@@ -187,8 +187,9 @@ test.describe('BunAmateur Core Flows', () => {
 
     await nav.getByRole('link', { name: /Reading/ }).click()
     const markRead = page.getByRole('button', { name: 'Mark as read' })
-    // Every request re-analyses all passages, which takes ~10s in a debug build
     await expect(markRead).toBeVisible({ timeout: 40_000 })
+    const firstPassageTitle = (await page.locator('h2').first().textContent())?.trim() ?? ''
+    expect(firstPassageTitle).not.toBe('')
     // Merely showing the first passage is not an open
     expect(kinds).toEqual([])
     await markRead.click()
@@ -196,7 +197,16 @@ test.describe('BunAmateur Core Flows', () => {
     await expect(readToday).toBeDisabled()
     await expect.poll(() => [...kinds].sort()).toEqual(['reading_done', 'reading_open'])
     await page.reload()
-    await expect(readToday).toBeDisabled({ timeout: 40_000 })
+    // Recommended sort opens the next unread passage while keeping a Read badge on the finished one
+    const readPassageBtn = page
+      .getByRole('region', { name: 'Curated passages' })
+      .getByRole('button', { name: /\bRead\b/ })
+    await expect(readPassageBtn).toBeVisible({ timeout: 40_000 })
+    kinds.length = 0
+    await readPassageBtn.click()
+    await expect(page.locator('h2').first()).toHaveText(firstPassageTitle)
+    await expect(readToday).toBeDisabled()
+    await expect.poll(() => kinds).toEqual(['reading_open'])
 
     kinds.length = 0
     await nav.getByRole('link', { name: 'Conjugation' }).click()
