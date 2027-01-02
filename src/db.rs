@@ -11,10 +11,11 @@ use crate::models::{
     ConjugationItem, ContentVersionInfo, DailyActivityPoint, DashboardStats, DetectedGrammar,
     ForecastBucket, GrammarPointDetail, GrammarPointSummary, GrammarSentence,
     ImportProgressResponse, JlptAccuracyRow, JlptProgress, LeechGrammarItem, OnboardingState,
-    PlacementQuestion, ProgressExportPayload, ProgressExportRow, ReadingAnalyzeResponse,
-    ReadingPassage, ReviewAnswer, ReviewQueueItem, SaveVocabBookmarkRequest, SrsSettings,
-    SrsTierCount, StudyAnalyticsResponse, StudyEventRequest, UpdateSrsSettingsRequest,
-    VocabBookmark, WaniKaniKanjiLevelGroup, WaniKaniStatus, WaniKaniSyncStatus,
+    PlacementAnswerSubmission, PlacementQuestion, ProgressExportPayload,
+    ProgressExportRow, ReadingAnalyzeResponse, ReadingPassage, ReviewAnswer, ReviewQueueItem,
+    SaveVocabBookmarkRequest, SrsSettings, SrsTierCount, StudyAnalyticsResponse, StudyEventRequest,
+    UpdateSrsSettingsRequest, VocabBookmark, WaniKaniKanjiLevelGroup, WaniKaniStatus,
+    WaniKaniSyncStatus,
 };
 use crate::nlp::{
     AnalyzedToken, NlpAnalysis, WkSubjectLookup, analyze_japanese_text,
@@ -33,8 +34,8 @@ use crate::sentence_select::{
     SentenceCandidate, SentenceExposure, classify_sentence_form, select_next_sentence,
 };
 use crate::srs::{
-    GhostIntensity, SrsTransition, compute_srs_transition_with_intensity, srs_interval_hours,
-    srs_stage_label,
+    GhostIntensity, GradeOutcome, SrsTransition, compute_srs_transition_with_intensity,
+    grade_answer, srs_interval_hours, srs_stage_label,
 };
 use crate::wanikani::{
     DEFAULT_WK_API_BASE, WaniKaniClient, WaniKaniSyncCursor, WaniKaniSyncProgress,
@@ -2731,7 +2732,13 @@ where
 {
     let rows: Vec<GatingRow> = sqlx::query_as(
         "SELECT g.id, g.slug, g.title, g.prerequisites,
-                COALESCE(p.max_srs_stage, 0) AS max_srs_stage
+                CASE
+                    WHEN (CASE g.jlpt_level WHEN 'N5' THEN 1 WHEN 'N4' THEN 2 WHEN 'N3' THEN 3 WHEN 'N2' THEN 4 WHEN 'N1' THEN 5 ELSE 6 END)
+                         < COALESCE((SELECT CASE u.placement_jlpt WHEN 'N5' THEN 1 WHEN 'N4' THEN 2 WHEN 'N3' THEN 3 WHEN 'N2' THEN 4 WHEN 'N1' THEN 5 ELSE 1 END
+                                     FROM users u WHERE u.id = $1), 1)
+                    THEN GREATEST(COALESCE(p.max_srs_stage, 0), 5)
+                    ELSE COALESCE(p.max_srs_stage, 0)
+                END AS max_srs_stage
          FROM grammar_points g
          LEFT JOIN user_progress p ON p.grammar_id = g.id AND p.user_id = $1",
     )
@@ -3364,10 +3371,11 @@ pub async fn build_review_queue(
 ) -> Result<Vec<ReviewQueueItem>> {
     let now = Utc::now();
     let jlpt = jlpt_filter.unwrap_or("ALL").to_uppercase();
-    let settings = get_user_srs_settings(pool, user_id).await?;
+    let prefs = load_user_prefs(pool, user_id).await?;
+    let placement_rank = jlpt_rank(&prefs.placement_jlpt).min(5);
 
     // Vacation mode pauses due reviews & ghost reviews (Cram & Lessons stay available)
-    if settings.vacation_mode && (mode == "review" || mode == "ghost") {
+    if prefs.vacation_mode && (mode == "review" || mode == "ghost") {
         return Ok(Vec::new());
     }
 
@@ -3417,13 +3425,16 @@ pub async fn build_review_queue(
                  FROM grammar_points g
                  LEFT JOIN user_progress p ON p.grammar_id = g.id AND p.user_id = $1
                  WHERE COALESCE(p.srs_stage, 0) = 0
-                 ORDER BY g.sort_order ASC NULLS LAST,
-                          CASE WHEN $2 <> 'JLPT Core' AND g.study_path = $2 THEN 0 ELSE 1 END,
-                          CASE g.jlpt_level WHEN 'N5' THEN 1 WHEN 'N4' THEN 2 WHEN 'N3' THEN 3 WHEN 'N2' THEN 4 ELSE 5 END,
-                          g.id",
+                 ORDER BY
+                     CASE WHEN (CASE g.jlpt_level WHEN 'N5' THEN 1 WHEN 'N4' THEN 2 WHEN 'N3' THEN 3 WHEN 'N2' THEN 4 WHEN 'N1' THEN 5 ELSE 6 END) >= $3 THEN 0 ELSE 1 END,
+                     CASE g.jlpt_level WHEN 'N5' THEN 1 WHEN 'N4' THEN 2 WHEN 'N3' THEN 3 WHEN 'N2' THEN 4 WHEN 'N1' THEN 5 ELSE 6 END,
+                     g.sort_order ASC NULLS LAST,
+                     CASE WHEN $2 <> 'JLPT Core' AND g.study_path = $2 THEN 0 ELSE 1 END,
+                     g.id",
             )
             .bind(user_id)
-            .bind(&settings.preferred_study_path)
+            .bind(&prefs.preferred_study_path)
+            .bind(placement_rank)
             .fetch_all(pool)
             .await?;
             let ctx = load_gating_context(pool, user_id).await?;
@@ -4042,6 +4053,58 @@ fn normalize_study_path(raw: &str) -> &'static str {
     }
 }
 
+pub fn jlpt_rank(level: &str) -> i32 {
+    match level.trim().to_ascii_uppercase().as_str() {
+        "N5" => 1,
+        "N4" => 2,
+        "N3" => 3,
+        "N2" => 4,
+        "N1" => 5,
+        _ => 6,
+    }
+}
+
+pub fn infer_placement_from_passed(
+    placement_questions: &[PlacementQuestion],
+    passed_grammar_ids: &HashSet<i64>,
+    extra_passed_levels: &[String],
+) -> &'static str {
+    if passed_grammar_ids.is_empty() {
+        return "N5";
+    }
+    let levels = ["N1", "N2", "N3", "N4", "N5"];
+    let highest = levels.into_iter().find(|&lvl| {
+        placement_questions
+            .iter()
+            .any(|q| q.jlpt_level == lvl && passed_grammar_ids.contains(&q.grammar_id))
+            || extra_passed_levels
+                .iter()
+                .any(|extra| extra.eq_ignore_ascii_case(lvl))
+    });
+    let Some(highest) = highest else {
+        return "N5";
+    };
+    let total_at_highest = placement_questions
+        .iter()
+        .filter(|q| q.jlpt_level == highest)
+        .count();
+    let passed_at_highest = placement_questions
+        .iter()
+        .filter(|q| q.jlpt_level == highest && passed_grammar_ids.contains(&q.grammar_id))
+        .count();
+    if total_at_highest > 0 && passed_at_highest >= total_at_highest && highest != "N1" {
+        match highest {
+            "N5" => "N4",
+            "N4" => "N3",
+            "N3" => "N2",
+            "N2" => "N1",
+            _ => highest,
+        }
+    } else {
+        highest
+    }
+}
+
 fn normalize_jlpt(raw: &str) -> &'static str {
     match raw.trim().to_ascii_uppercase().as_str() {
         "N4" => "N4",
@@ -4060,10 +4123,12 @@ struct PlacementRow {
     meaning: String,
     jlpt_level: String,
     study_path: String,
+    sentence_id: i64,
     jp_before: String,
     answer: String,
     jp_after: String,
     english: String,
+    hint: String,
 }
 
 /// Returns a curated 12-question diagnostic placement check spanning N5 to N1:
@@ -4087,7 +4152,7 @@ pub async fn get_placement_questions(pool: &PgPool) -> Result<Vec<PlacementQuest
 
     let rows: Vec<PlacementRow> = sqlx::query_as(
         "SELECT g.id AS grammar_id, g.slug, g.title, g.meaning, g.jlpt_level, g.study_path,
-                s.jp_before, s.answer, s.jp_after, s.english
+                s.id AS sentence_id, s.jp_before, s.answer, s.jp_after, s.english, s.hint
          FROM grammar_points g
          JOIN grammar_sentences s ON s.grammar_id = g.id AND s.position = 0
          WHERE g.slug = ANY($1)
@@ -4099,15 +4164,22 @@ pub async fn get_placement_questions(pool: &PgPool) -> Result<Vec<PlacementQuest
 
     Ok(rows
         .into_iter()
-        .map(|r| PlacementQuestion {
-            grammar_id: r.grammar_id,
-            slug: r.slug,
-            title: r.title,
-            meaning: r.meaning,
-            jlpt_level: r.jlpt_level,
-            study_path: r.study_path,
-            sample_jp: strip_ruby_markup(&format!("{}{}{}", r.jp_before, r.answer, r.jp_after)),
-            sample_en: r.english,
+        .map(|r| {
+            let sample_jp = strip_ruby_markup(&format!("{}{}{}", r.jp_before, r.answer, r.jp_after));
+            PlacementQuestion {
+                grammar_id: r.grammar_id,
+                slug: r.slug,
+                title: r.title,
+                meaning: r.meaning,
+                jlpt_level: r.jlpt_level,
+                study_path: r.study_path,
+                sample_jp,
+                sample_en: r.english,
+                sentence_id: r.sentence_id,
+                jp_before: r.jp_before,
+                jp_after: r.jp_after,
+                hint: r.hint,
+            }
         })
         .collect())
 }
@@ -4139,9 +4211,76 @@ pub async fn complete_onboarding(
     req: &CompleteOnboardingRequest,
 ) -> Result<OnboardingState> {
     let study_path = normalize_study_path(&req.study_path);
-    let placement_jlpt = normalize_jlpt(&req.placement_jlpt);
     let daily_goal = req.daily_goal.unwrap_or(20).clamp(5, 200);
-    let next_due = Utc::now() + Duration::hours(srs_interval_hours(5).unwrap_or(96));
+    let now = Utc::now();
+    let next_due = now + Duration::hours(srs_interval_hours(5).unwrap_or(96));
+
+    // Deduplicate tested placement answers by grammar_id (keep last entry, max 100)
+    let mut dedup_rev: Vec<&PlacementAnswerSubmission> = Vec::new();
+    let mut seen_tested = HashSet::new();
+    for ans in req.placement_answers.iter().rev() {
+        if seen_tested.insert(ans.grammar_id) {
+            dedup_rev.push(ans);
+        }
+    }
+    dedup_rev.truncate(100);
+    dedup_rev.reverse();
+
+    let mut graded_updates: Vec<(i64, i32)> = Vec::new();
+    let mut passed_ids: HashSet<i64> = HashSet::new();
+    let mut tested_grammar_ids: HashSet<i64> = HashSet::new();
+
+    for ans in dedup_rev {
+        tested_grammar_ids.insert(ans.grammar_id);
+        if ans.user_input.trim().is_empty() {
+            continue;
+        }
+        let Some((primary, alts, sentence_hint, jp_after, grammar_slug, jp_before)) =
+            get_sentence_answers(pool, ans.sentence_id, ans.grammar_id).await?
+        else {
+            continue;
+        };
+        let outcome = grade_answer(
+            &ans.user_input,
+            &primary,
+            &alts,
+            &sentence_hint,
+            &grammar_slug,
+            &jp_after,
+            &jp_before,
+        );
+        let target_stage = match outcome {
+            GradeOutcome::Correct { .. } => {
+                passed_ids.insert(ans.grammar_id);
+                if ans.attempts <= 1 { 5 } else { 4 }
+            }
+            GradeOutcome::AlmostRight { .. } => 2,
+            GradeOutcome::Incorrect => 1,
+        };
+        graded_updates.push((ans.grammar_id, target_stage));
+    }
+
+    let placement_jlpt = if !req.placement_answers.is_empty() && req.known_grammar_ids.is_empty() {
+        let placement_questions = get_placement_questions(pool).await?;
+        let curated_ids: HashSet<i64> =
+            placement_questions.iter().map(|q| q.grammar_id).collect();
+        let extra_ids: Vec<i64> = passed_ids
+            .iter()
+            .copied()
+            .filter(|id| !curated_ids.contains(id))
+            .collect();
+        let extra_passed_levels: Vec<String> = if extra_ids.is_empty() {
+            Vec::new()
+        } else {
+            sqlx::query_scalar("SELECT jlpt_level FROM grammar_points WHERE id = ANY($1)")
+                .bind(&extra_ids)
+                .fetch_all(pool)
+                .await?
+        };
+        infer_placement_from_passed(&placement_questions, &passed_ids, &extra_passed_levels)
+    } else {
+        normalize_jlpt(&req.placement_jlpt)
+    };
 
     let mut tx = pool.begin().await?;
     sqlx::query(
@@ -4160,13 +4299,31 @@ pub async fn complete_onboarding(
     .execute(&mut *tx)
     .await?;
 
-    // Mark self-assessed placement items at Guru I (stage 5) without fabricating review logs
+    // Apply performance-based initial SRS stages from server-graded placement answers
+    for (grammar_id, target_stage) in graded_updates {
+        let item_due = now + Duration::hours(srs_interval_hours(target_stage).unwrap_or(4));
+        sqlx::query(
+            "INSERT INTO user_progress (user_id, grammar_id, srs_stage, next_review_at)
+             VALUES ($1, $2, $3, $4)
+             ON CONFLICT (user_id, grammar_id) DO UPDATE SET
+                 srs_stage = CASE WHEN user_progress.srs_stage = 0 THEN EXCLUDED.srs_stage ELSE user_progress.srs_stage END,
+                 next_review_at = COALESCE(user_progress.next_review_at, EXCLUDED.next_review_at)",
+        )
+        .bind(user_id)
+        .bind(grammar_id)
+        .bind(target_stage)
+        .bind(item_due)
+        .execute(&mut *tx)
+        .await?;
+    }
+
+    // Mark legacy self-assessed placement items at Guru I (stage 5) without fabricating review logs
     let mut seen_known = HashSet::new();
     let known_ids: Vec<i64> = req
         .known_grammar_ids
         .iter()
         .copied()
-        .filter(|id| seen_known.insert(*id))
+        .filter(|id| !tested_grammar_ids.contains(id) && seen_known.insert(*id))
         .take(500)
         .collect();
 
@@ -4177,7 +4334,7 @@ pub async fn complete_onboarding(
              FROM grammar_points g
              WHERE g.id = ANY($2)
              ON CONFLICT (user_id, grammar_id) DO UPDATE SET
-                 srs_stage = CASE WHEN user_progress.srs_stage = 0 THEN 5 ELSE user_progress.srs_stage END,
+                 srs_stage = CASE WHEN user_progress.srs_stage = 0 THEN EXCLUDED.srs_stage ELSE user_progress.srs_stage END,
                  next_review_at = COALESCE(user_progress.next_review_at, EXCLUDED.next_review_at)",
         )
         .bind(user_id)
@@ -6052,5 +6209,84 @@ mod tests {
                 "is_leech_progress({correct}, {incorrect}) should be {expected}"
             );
         }
+    }
+
+    #[test]
+    fn infer_placement_from_passed_rules() {
+        let mk = |id: i64, lvl: &str| PlacementQuestion {
+            grammar_id: id,
+            slug: format!("g-{id}"),
+            title: String::new(),
+            meaning: String::new(),
+            jlpt_level: lvl.to_string(),
+            study_path: "JLPT Core".to_string(),
+            sample_jp: String::new(),
+            sample_en: String::new(),
+            sentence_id: id * 10,
+            jp_before: String::new(),
+            jp_after: String::new(),
+            hint: String::new(),
+        };
+        let curated = vec![
+            mk(1, "N5"),
+            mk(2, "N5"),
+            mk(3, "N5"),
+            mk(4, "N4"),
+            mk(5, "N4"),
+            mk(6, "N4"),
+            mk(7, "N3"),
+            mk(8, "N3"),
+            mk(9, "N3"),
+            mk(10, "N2"),
+            mk(11, "N2"),
+            mk(12, "N1"),
+        ];
+        let set = |ids: &[i64]| ids.iter().copied().collect::<HashSet<i64>>();
+
+        assert_eq!(infer_placement_from_passed(&curated, &set(&[]), &[]), "N5");
+        assert_eq!(infer_placement_from_passed(&curated, &set(&[1]), &[]), "N5");
+        assert_eq!(
+            infer_placement_from_passed(&curated, &set(&[1, 2, 3]), &[]),
+            "N4"
+        );
+        assert_eq!(
+            infer_placement_from_passed(&curated, &set(&[1, 2, 3, 4, 5]), &[]),
+            "N4"
+        );
+        assert_eq!(
+            infer_placement_from_passed(&curated, &set(&[4, 5, 6]), &[]),
+            "N3"
+        );
+        assert_eq!(
+            infer_placement_from_passed(&curated, &set(&[7]), &[]),
+            "N3"
+        );
+        assert_eq!(
+            infer_placement_from_passed(&curated, &set(&[7, 8, 9]), &[]),
+            "N2"
+        );
+        assert_eq!(
+            infer_placement_from_passed(&curated, &set(&[10, 11]), &[]),
+            "N1"
+        );
+        assert_eq!(
+            infer_placement_from_passed(&curated, &set(&[12]), &[]),
+            "N1"
+        );
+        // Failed N3 (not in passed_ids) with partial N4 passed -> stays N4
+        assert_eq!(
+            infer_placement_from_passed(&curated, &set(&[4, 5]), &[]),
+            "N4"
+        );
+        // Non-curated N3 item passed via extra_passed_levels
+        assert_eq!(
+            infer_placement_from_passed(&curated, &set(&[999]), &["N3".to_string()]),
+            "N3"
+        );
+        // Unknown-only passed id with empty extra levels falls back to N5
+        assert_eq!(
+            infer_placement_from_passed(&curated, &set(&[999]), &[]),
+            "N5"
+        );
     }
 }

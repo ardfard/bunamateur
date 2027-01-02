@@ -320,6 +320,23 @@ export interface PlacementQuestion {
   study_path: string
   sample_jp: string
   sample_en: string
+  sentence_id?: number
+  jp_before?: string
+  jp_after?: string
+  hint?: string
+}
+
+export interface CheckPlacementAnswerResponse {
+  outcome: 'correct' | 'almost' | 'incorrect'
+  expected_answer: string | null
+  feedback: string
+}
+
+export interface PlacementAnswerSubmission {
+  grammar_id: number
+  sentence_id: number
+  user_input: string
+  attempts: number
 }
 
 export interface ImportProgressResponse {

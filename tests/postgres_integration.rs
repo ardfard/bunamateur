@@ -1348,12 +1348,17 @@ async fn test_multi_user_auth_csrf_encryption_cors_limits_and_isolation() {
         .await
         .unwrap();
     assert!(!lesson_q.is_empty());
+    // user_b_id completed onboarding at placement_jlpt = "N3", so build_review_queue orders N3+ lessons first.
     let unlearned_lesson_gid: i64 = sqlx::query_scalar(
         "SELECT g.id
          FROM grammar_points g
          LEFT JOIN user_progress p ON p.grammar_id = g.id AND p.user_id = $1
          WHERE COALESCE(p.srs_stage, 0) = 0 AND g.lesson IS NOT NULL
-         ORDER BY g.sort_order ASC NULLS LAST, g.id
+         ORDER BY
+             CASE WHEN (CASE g.jlpt_level WHEN 'N5' THEN 1 WHEN 'N4' THEN 2 WHEN 'N3' THEN 3 WHEN 'N2' THEN 4 WHEN 'N1' THEN 5 ELSE 6 END) >= 3 THEN 0 ELSE 1 END,
+             CASE g.jlpt_level WHEN 'N5' THEN 1 WHEN 'N4' THEN 2 WHEN 'N3' THEN 3 WHEN 'N2' THEN 4 WHEN 'N1' THEN 5 ELSE 6 END,
+             g.sort_order ASC NULLS LAST,
+             g.id
          LIMIT 1",
     )
     .bind(user_b_id)
@@ -3709,4 +3714,462 @@ async fn test_reading_passages_phrases_caching_and_recent_grammar() {
     );
 }
 
+#[tokio::test]
+async fn test_onboarding_tested_placement_ordering_and_rerun_preservation() {
+    let _db_guard = DB_TEST_LOCK.lock().await;
+    let pool = reset_and_connect_test_db().await;
+    run_migrations(&pool)
+        .await
+        .expect("migrations should succeed");
+    seed_content(&pool).await.expect("seed should succeed");
 
+    let cipher = TokenCipher::from_key_str(TEST_ENCRYPTION_KEY).unwrap();
+    let security = SecurityConfig {
+        allowed_origins: vec!["https://app.bunamateur.test".to_string()],
+        cookie_secure: false,
+        session_ttl_days: 7,
+        trust_proxy: false,
+        rate_limits: RateLimitConfig {
+            auth: RateLimitRule {
+                max_requests: 20,
+                window: Duration::from_secs(60),
+            },
+            wanikani: RateLimitRule {
+                max_requests: 20,
+                window: Duration::from_secs(60),
+            },
+            general: RateLimitRule {
+                max_requests: 200,
+                window: Duration::from_secs(60),
+            },
+        },
+    };
+    let state = AppState::from_pool_with_config(pool.clone(), cipher, security)
+        .await
+        .unwrap();
+    let app = build_test_app(state);
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let server = tokio::spawn(async move {
+        axum::serve(
+            listener,
+            app.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .await
+        .unwrap();
+    });
+
+    let base = format!("http://{}/api", addr);
+
+    // Register User N3
+    let client_n3 = reqwest::Client::builder()
+        .cookie_store(true)
+        .build()
+        .unwrap();
+    let reg_n3: Value = client_n3
+        .post(format!("{}/auth/register", base))
+        .json(&json!({
+            "email": "placement_n3@example.com",
+            "username": "placement_n3",
+            "password": "super-secret-password-1"
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let user_n3 = reg_n3["user"]["id"].as_i64().unwrap();
+    let csrf_n3 = reg_n3["csrf_token"].as_str().unwrap().to_string();
+
+    // 1. GET /api/onboarding/placement returns cloze metadata for all 12 items
+    let placement: Vec<Value> = client_n3
+        .get(format!("{}/onboarding/placement", base))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(placement.len(), 12);
+    let by_slug = |slug: &str| -> &Value {
+        placement
+            .iter()
+            .find(|item| item["slug"].as_str() == Some(slug))
+            .unwrap_or_else(|| panic!("missing placement item for {slug}"))
+    };
+    for item in &placement {
+        assert!(
+            item["sentence_id"].as_i64().unwrap_or(0) > 0,
+            "sentence_id must be > 0 for {item}"
+        );
+        let jp_before = item["jp_before"].as_str().unwrap_or("");
+        let jp_after = item["jp_after"].as_str().unwrap_or("");
+        assert!(
+            !jp_before.is_empty() || !jp_after.is_empty(),
+            "at least one of jp_before/jp_after must be non-empty for {item}"
+        );
+        assert!(
+            item.get("hint").and_then(|v| v.as_str()).is_some(),
+            "hint string must be present for {item}"
+        );
+    }
+
+    let te_iru = by_slug("te-iru");
+    let te_oku = by_slug("te-oku");
+    let tame_ni = by_slug("tame-ni");
+    let okage_de = by_slug("okage-de");
+    let wake_dewa_nai = by_slug("wake-dewa-nai");
+    let noni = by_slug("noni");
+
+    let gid = |v: &Value| v["grammar_id"].as_i64().unwrap();
+    let sid = |v: &Value| v["sentence_id"].as_i64().unwrap();
+
+    // 2. POST /api/onboarding/placement/check grading checks
+    let missing_csrf = client_n3
+        .post(format!("{}/onboarding/placement/check", base))
+        .json(&json!({
+            "grammar_id": gid(okage_de),
+            "sentence_id": sid(okage_de),
+            "user_input": "おかげで"
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(missing_csrf.status(), StatusCode::FORBIDDEN);
+
+    let too_long = client_n3
+        .post(format!("{}/onboarding/placement/check", base))
+        .header("X-CSRF-Token", &csrf_n3)
+        .json(&json!({
+            "grammar_id": gid(okage_de),
+            "sentence_id": sid(okage_de),
+            "user_input": "あ".repeat(201)
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(too_long.status(), StatusCode::BAD_REQUEST);
+
+    let check_correct: Value = client_n3
+        .post(format!("{}/onboarding/placement/check", base))
+        .header("X-CSRF-Token", &csrf_n3)
+        .json(&json!({
+            "grammar_id": gid(okage_de),
+            "sentence_id": sid(okage_de),
+            "user_input": "おかげで"
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(check_correct["outcome"], "correct");
+    assert_eq!(check_correct["expected_answer"], "おかげで");
+
+    let check_almost: Value = client_n3
+        .post(format!("{}/onboarding/placement/check", base))
+        .header("X-CSRF-Token", &csrf_n3)
+        .json(&json!({
+            "grammar_id": gid(te_iru),
+            "sentence_id": sid(te_iru),
+            "user_input": "ていました"
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(check_almost["outcome"], "almost");
+    assert!(
+        check_almost["expected_answer"].is_null(),
+        "almost outcome must not spoil expected_answer: {check_almost}"
+    );
+
+    let check_incorrect: Value = client_n3
+        .post(format!("{}/onboarding/placement/check", base))
+        .header("X-CSRF-Token", &csrf_n3)
+        .json(&json!({
+            "grammar_id": gid(wake_dewa_nai),
+            "sentence_id": sid(wake_dewa_nai),
+            "user_input": "ちがう"
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(check_incorrect["outcome"], "incorrect");
+    assert!(
+        check_incorrect["expected_answer"]
+            .as_str()
+            .is_some_and(|s| !s.is_empty()),
+        "incorrect outcome must include expected_answer: {check_incorrect}"
+    );
+
+    // 3. Complete onboarding for User N3 with tested placement_answers
+    let done_n3: Value = client_n3
+        .post(format!("{}/onboarding/complete", base))
+        .header("X-CSRF-Token", &csrf_n3)
+        .json(&json!({
+            "study_path": "JLPT Core",
+            "placement_jlpt": "N5",
+            "daily_goal": 20,
+            "known_grammar_ids": [],
+            "placement_answers": [
+                {
+                    "grammar_id": gid(okage_de),
+                    "sentence_id": sid(okage_de),
+                    "user_input": "おかげで",
+                    "attempts": 1
+                },
+                {
+                    "grammar_id": gid(te_oku),
+                    "sentence_id": sid(te_oku),
+                    "user_input": "ておきます",
+                    "attempts": 2
+                },
+                {
+                    "grammar_id": gid(te_iru),
+                    "sentence_id": sid(te_iru),
+                    "user_input": "ていました",
+                    "attempts": 2
+                },
+                {
+                    "grammar_id": gid(wake_dewa_nai),
+                    "sentence_id": sid(wake_dewa_nai),
+                    "user_input": "ちがう",
+                    "attempts": 1
+                },
+                {
+                    "grammar_id": gid(tame_ni),
+                    "sentence_id": sid(tame_ni),
+                    "user_input": "   ",
+                    "attempts": 1
+                }
+            ]
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(done_n3["placement_jlpt"], "N3");
+
+    let stage_of = |uid: i64, grammar_id: i64| {
+        let pool = pool.clone();
+        async move {
+            sqlx::query_scalar::<_, i32>(
+                "SELECT srs_stage FROM user_progress WHERE user_id = $1 AND grammar_id = $2",
+            )
+            .bind(uid)
+            .bind(grammar_id)
+            .fetch_optional(&pool)
+            .await
+            .unwrap()
+        }
+    };
+    assert_eq!(stage_of(user_n3, gid(okage_de)).await, Some(5));
+    assert_eq!(stage_of(user_n3, gid(te_oku)).await, Some(4));
+    assert_eq!(stage_of(user_n3, gid(te_iru)).await, Some(2));
+    assert_eq!(stage_of(user_n3, gid(wake_dewa_nai)).await, Some(1));
+    assert_eq!(stage_of(user_n3, gid(tame_ni)).await, None);
+
+    let queue_n3 = build_review_queue(&pool, user_n3, "lesson", None, 10)
+        .await
+        .unwrap();
+    assert!(!queue_n3.is_empty());
+    assert_eq!(
+        queue_n3[0].jlpt_level, "N3",
+        "placed N3 learner lesson queue must start with N3"
+    );
+    assert!(
+        queue_n3.iter().all(|q| q.grammar_id != gid(okage_de)),
+        "stage-5 okage-de must not appear in lesson queue"
+    );
+
+    // 4. Register User N5 (all answers wrong on N3 items)
+    let client_n5 = reqwest::Client::builder()
+        .cookie_store(true)
+        .build()
+        .unwrap();
+    let reg_n5: Value = client_n5
+        .post(format!("{}/auth/register", base))
+        .json(&json!({
+            "email": "placement_n5@example.com",
+            "username": "placement_n5",
+            "password": "super-secret-password-1"
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let user_n5 = reg_n5["user"]["id"].as_i64().unwrap();
+    let csrf_n5 = reg_n5["csrf_token"].as_str().unwrap().to_string();
+
+    let n3_items: Vec<&Value> = placement
+        .iter()
+        .filter(|item| item["jlpt_level"].as_str() == Some("N3"))
+        .collect();
+    assert_eq!(n3_items.len(), 3);
+    let wrong_n3_answers: Vec<Value> = n3_items
+        .iter()
+        .map(|item| {
+            json!({
+                "grammar_id": gid(item),
+                "sentence_id": sid(item),
+                "user_input": "ちがう",
+                "attempts": 1
+            })
+        })
+        .collect();
+
+    let done_n5: Value = client_n5
+        .post(format!("{}/onboarding/complete", base))
+        .header("X-CSRF-Token", &csrf_n5)
+        .json(&json!({
+            "study_path": "JLPT Core",
+            "placement_jlpt": "N3",
+            "daily_goal": 20,
+            "known_grammar_ids": [],
+            "placement_answers": wrong_n3_answers
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(done_n5["placement_jlpt"], "N5");
+    for item in n3_items {
+        assert_eq!(
+            stage_of(user_n5, gid(item)).await,
+            Some(1),
+            "failed N3 placement item must be stage 1, never Guru I"
+        );
+    }
+
+    let queue_n5 = build_review_queue(&pool, user_n5, "lesson", None, 10)
+        .await
+        .unwrap();
+    assert!(!queue_n5.is_empty());
+    assert_eq!(
+        queue_n5[0].jlpt_level, "N5",
+        "N5 learner lesson queue must start with N5"
+    );
+
+    // 5. Re-running onboarding preserves existing progress > 0
+    sqlx::query(
+        "INSERT INTO user_progress (user_id, grammar_id, srs_stage, next_review_at)
+         VALUES ($1, $2, 7, NOW() + INTERVAL '14 days')
+         ON CONFLICT (user_id, grammar_id) DO UPDATE SET srs_stage = 7",
+    )
+    .bind(user_n3)
+    .bind(gid(noni))
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    client_n3
+        .post(format!("{}/onboarding/reset", base))
+        .header("X-CSRF-Token", &csrf_n3)
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap();
+
+    let rerun_n3_wrong: Value = client_n3
+        .post(format!("{}/onboarding/complete", base))
+        .header("X-CSRF-Token", &csrf_n3)
+        .json(&json!({
+            "study_path": "JLPT Core",
+            "placement_jlpt": "N5",
+            "daily_goal": 20,
+            "known_grammar_ids": [],
+            "placement_answers": [
+                {
+                    "grammar_id": gid(okage_de),
+                    "sentence_id": sid(okage_de),
+                    "user_input": "ちがう",
+                    "attempts": 1
+                },
+                {
+                    "grammar_id": gid(noni),
+                    "sentence_id": sid(noni),
+                    "user_input": "ちがう",
+                    "attempts": 1
+                }
+            ]
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(rerun_n3_wrong["placement_jlpt"], "N5");
+    assert_eq!(
+        stage_of(user_n3, gid(okage_de)).await,
+        Some(5),
+        "re-running onboarding must not lower stage-5 progress"
+    );
+    assert_eq!(
+        stage_of(user_n3, gid(noni)).await,
+        Some(7),
+        "re-running onboarding must not lower stage-7 progress"
+    );
+
+    // Also rerun with fresh empty answers
+    client_n3
+        .post(format!("{}/onboarding/reset", base))
+        .header("X-CSRF-Token", &csrf_n3)
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap();
+    client_n3
+        .post(format!("{}/onboarding/complete", base))
+        .header("X-CSRF-Token", &csrf_n3)
+        .json(&json!({
+            "study_path": "JLPT Core",
+            "placement_jlpt": "N5",
+            "daily_goal": 20,
+            "known_grammar_ids": [],
+            "placement_answers": []
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap();
+    assert_eq!(stage_of(user_n3, gid(okage_de)).await, Some(5));
+    assert_eq!(stage_of(user_n3, gid(noni)).await, Some(7));
+
+    server.abort();
+}

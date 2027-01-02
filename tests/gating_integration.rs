@@ -267,6 +267,7 @@ async fn test_curriculum_gating_end_to_end() {
             placement_jlpt: "N5".to_string(),
             daily_goal: Some(20),
             known_grammar_ids: vec![p_prereq],
+            placement_answers: vec![],
         },
     )
     .await
